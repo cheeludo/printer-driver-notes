@@ -40,6 +40,12 @@ public class ItemRegistry {
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HammockBlockEntity> HAMMOCK_BLOCK_ENTITY;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.BlackjackTableBlockEntity> BLACKJACK_TABLE_BLOCK_ENTITY;
     public static Item CASINO_CHIP, GAME_CONTROLLER, POOL_CUE, BEACH_HOUSE_BLUEPRINT;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiBlockEntity> HIFI_BLOCK_ENTITY;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiOutputBlockEntity> HIFI_OUTPUT_BLOCK_ENTITY;
+    public static Item SPEAKER_CABLE, CAR_KEYS;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CasinoBlockEntity> CASINO_BLOCK_ENTITY;
+    public static Block SLOT_MACHINE, ROULETTE_TABLE, POOL_LOUNGER;
+    public static Block AMPLIFIER, SPEAKER, SUBWOOFER, WALL_TV;
     public static Block FRIDGE, LOVE_LETTER_DRAWER, STOVE, FIREPLACE, PRESENT, CHRISTMAS_TREE, MIRROR, VANITY, PLUSHIE;
 
     /** Register a block + item in the furniture tab. */
@@ -120,6 +126,29 @@ public class ItemRegistry {
         deco("wedding_arch", false, true, "wedding", 1.5f, SoundType.WOOL, 0, new double[]{0, 0, 6, 16, 2, 10});
         home("easel", com.beckytidus.girlfriendmod.block.EaselBlock::new, 1.0f, H, st -> 0);
         storage("piggy_bank", 1, 0.8f, new double[]{4, 0, 3, 12, 9, 13});
+        // casino floor (with the blackjack table)
+        SLOT_MACHINE = home("slot_machine", com.beckytidus.girlfriendmod.block.CasinoBlocks.SlotMachine::new, 2.0f, SoundType.METAL, st -> 7);
+        ROULETTE_TABLE = home("roulette_table", com.beckytidus.girlfriendmod.block.CasinoBlocks.RouletteTable::new, 2.0f, H, st -> 0);
+        CASINO_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "casino"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.CasinoBlockEntity::new, java.util.Set.of(SLOT_MACHINE, ROULETTE_TABLE)));
+        // by the pool
+        POOL_LOUNGER = home("pool_lounger", p -> new com.beckytidus.girlfriendmod.block.FurnitureBlock(p, true, true, "poolside", new double[]{0, 0, 0, 16, 6, 16}, new double[]{0, 6, 0, 16, 12, 5}), 1.0f, H, st -> 0);
+        // the hi-fi: amp + speakers + subwoofer + wall TV, wired with the speaker cable
+        AMPLIFIER = home("amplifier", com.beckytidus.girlfriendmod.block.HifiBlocks.Amp::new, 1.5f, SoundType.METAL, st -> 3);
+        SPEAKER = home("speaker", p -> new com.beckytidus.girlfriendmod.block.HifiBlocks.Speaker(p, new double[]{3, 0, 4, 13, 16, 13}), 1.5f, H, st -> 0);
+        SUBWOOFER = home("subwoofer", p -> new com.beckytidus.girlfriendmod.block.HifiBlocks.Subwoofer(p, new double[]{1, 0, 1, 15, 14, 15}), 2.0f, H, st -> 0);
+        WALL_TV = home("wall_tv", com.beckytidus.girlfriendmod.block.HifiBlocks.WallTv::new, 1.5f, SoundType.GLASS,
+            st -> st.getValue(com.beckytidus.girlfriendmod.block.HifiBlocks.WallTv.LIT) ? 9 : 0);
+        HIFI_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "amplifier"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.HifiBlockEntity::new, java.util.Set.of(AMPLIFIER)));
+        HIFI_OUTPUT_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "hifi_output"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.HifiOutputBlockEntity::new, java.util.Set.of(SPEAKER, SUBWOOFER, WALL_TV)));
+        Identifier keysId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "car_keys");
+        CAR_KEYS = Registry.register(BuiltInRegistries.ITEM, keysId, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), keysId))));
+        Identifier cableId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "speaker_cable");
+        SPEAKER_CABLE = Registry.register(BuiltInRegistries.ITEM, cableId, new com.beckytidus.girlfriendmod.block.HifiBlocks.Cable(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), cableId))));
         home("sunroof", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Growth(p, FULL), 0.5f, SoundType.GLASS, st -> 0);
         home("grow_light", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Growth(p, new double[]{1, 13, 1, 15, 16, 15}), 0.5f, SoundType.GLASS, st -> 15);
     }

@@ -1853,6 +1853,7 @@ public class GirlFriendEntity extends PathfinderMob {
             return ride.subtract(com.beckytidus.girlfriendmod.interaction.Closeness.rideOffset(mode, you.getYRot()));
         }
         net.minecraft.world.phys.Vec3 base = super.getVehicleAttachmentPoint(vehicle);
+        if (vehicle instanceof CarEntity) return base; // the car seats her itself
         String type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).getPath();
         if (vehicle.getPassengers().indexOf(this) > 0 && !type.contains("boat") && !type.contains("raft") && !type.contains("camel")) {
             net.minecraft.world.phys.Vec3 back = net.minecraft.world.phys.Vec3.directionFromRotation(0, vehicle.getYRot()).scale(type.contains("minecart") ? 0.35 : 0.6);

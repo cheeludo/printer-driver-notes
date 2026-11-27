@@ -227,7 +227,7 @@ public final class Blackjack {
     }
 
     /** 10 chips per emerald, both ways. */
-    private static void bank(ServerPlayer player, String action, int amount) {
+    public static void bank(ServerPlayer player, String action, int amount) {
         int n = Math.max(1, Math.min(64, amount));
         if (action.equals("buy")) {
             int have = count(player, Items.EMERALD.getDefaultInstance());
@@ -518,11 +518,11 @@ public final class Blackjack {
         inv.setChanged();
     }
 
-    private static void take(ServerPlayer p, int chips) {
+    public static void take(ServerPlayer p, int chips) {
         remove(p, ItemRegistry.CASINO_CHIP.getDefaultInstance(), chips);
     }
 
-    private static void give(ServerPlayer p, int chips) {
+    public static void give(ServerPlayer p, int chips) {
         while (chips > 0) {
             int k = Math.min(99, chips);
             ItemStack s = new ItemStack(ItemRegistry.CASINO_CHIP, k);

@@ -69,6 +69,11 @@ public final class PlayerAnimTracker {
             }
         }
         if (wanted == null) {
+            // in the car: hands on the wheel (and turning it), or riding along
+            wanted = com.beckytidus.girlfriendmod.client.car.CarClient.seatAnimation(avatar, false);
+            if (wanted != null) key = -9100 - wanted.length();
+        }
+        if (wanted == null) {
             // not in a scene: holding her hand, or carrying her
             for (GirlFriendEntity g : avatar.level().getEntitiesOfClass(GirlFriendEntity.class, avatar.getBoundingBox().inflate(4))) {
                 if (g.getClosenessPartner() == id && g.getCloseness() != com.beckytidus.girlfriendmod.interaction.Closeness.NONE) {

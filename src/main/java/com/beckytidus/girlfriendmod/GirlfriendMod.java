@@ -34,6 +34,7 @@ public class GirlfriendMod implements ModInitializer {
 		ItemRegistry.register();
 		FabricDefaultAttributeRegistry.register(EntityRegistry.GIRLFRIEND, GirlFriendEntity.createGirlfriendAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.FRIEND, GirlFriendEntity.createGirlfriendAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.CAR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		com.beckytidus.girlfriendmod.util.ModSettings.load();
 		com.beckytidus.girlfriendmod.interaction.OwnerEvents.register();
 		com.beckytidus.girlfriendmod.talk.Senses.init();
@@ -92,6 +93,8 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.CASINO_CHIP);
 			output.accept(ItemRegistry.GAME_CONTROLLER);
 			output.accept(ItemRegistry.POOL_CUE);
+			output.accept(ItemRegistry.SPEAKER_CABLE);
+			output.accept(ItemRegistry.CAR_KEYS);
 			output.accept(ItemRegistry.BEACH_HOUSE_BLUEPRINT);
 			output.accept(ItemRegistry.HEART_COMPASS);
 			output.accept(ItemRegistry.AREA_BRUSH);

@@ -207,7 +207,21 @@ public class HomeLife {
     private void roadTrip(ServerLevel level, ServerPlayer owner, Entity v) {
         rideTicks++;
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()).getPath();
-        boolean boat = type.contains("boat") || type.contains("raft"), cart = type.contains("minecart"), horse = !boat && !cart;
+        boolean boat = type.contains("boat") || type.contains("raft"), cart = type.contains("minecart"), car = v instanceof com.beckytidus.girlfriendmod.entity.CarEntity, horse = !boat && !cart && !car;
+        if (car && rideTicks == 200) {
+            life.sweet().check(owner, "road_trip");
+            if (v.getCustomName() == null) {
+                String[] names = {"Cupcake", "Pinky", "Sweet Ride", "Bubblegum", "Lil Cherry", "Princess Wheels"};
+                String name = names[gf.getRandom().nextInt(names.length)];
+                gf.ask("Our car needs a name! Can we call her " + name + "? 🚗💕", () -> {
+                    v.setCustomName(Component.literal(name));
+                    gf.say("*pats the dashboard* Hi " + name + "~ drive safe, okay? You've got my whole world in here.");
+                }, () -> gf.say("Okay okay, you name her then~"));
+                return;
+            }
+        }
+        if (car && rideTicks % 900 == 450) gf.say(gf.pick("*sticks her arm out the window* Wheee~ 🌬️", "Roll the windows down! ...oh wait, there are none. Hehe~",
+            "*puts her hand on yours on the gear stick* Road trip with you is my favorite thing.", "Can we get milkshakes? Pretend milkshakes? 🥤", "*sings along to nothing* La la la~ you're so cute when you drive"));
         // name the horse
         if (horse && rideTicks == 200 && v.getCustomName() == null && !namedHorses.contains(v.getUUID()) && v instanceof net.minecraft.world.entity.Mob) {
             namedHorses.add(v.getUUID());

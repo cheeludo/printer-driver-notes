@@ -1,0 +1,128 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "body": "girlfriend-mod:block/wall_tv_body",
+  "screen": "girlfriend-mod:block/wall_tv_show",
+  "led": "minecraft:block/lime_concrete",
+  "particle": "girlfriend-mod:block/wall_tv_body"
+ },
+ "elements": [
+  {
+   "from": [
+    -14,
+    -3,
+    14
+   ],
+   "to": [
+    30,
+    22,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#body",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#body",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#body"
+    },
+    "west": {
+     "texture": "#body"
+    },
+    "up": {
+     "texture": "#body"
+    },
+    "down": {
+     "texture": "#body"
+    }
+   }
+  },
+  {
+   "from": [
+    -13,
+    -2,
+    13.8
+   ],
+   "to": [
+    29,
+    21,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#screen",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "light_emission": 12
+  },
+  {
+   "from": [
+    4,
+    6,
+    15.5
+   ],
+   "to": [
+    12,
+    12,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#body"
+    },
+    "south": {
+     "texture": "#body"
+    },
+    "east": {
+     "texture": "#body"
+    },
+    "west": {
+     "texture": "#body"
+    },
+    "up": {
+     "texture": "#body"
+    },
+    "down": {
+     "texture": "#body"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    -2.6,
+    13.7
+   ],
+   "to": [
+    8.5,
+    -2.3,
+    13.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#led"
+    }
+   }
+  }
+ ]
+}

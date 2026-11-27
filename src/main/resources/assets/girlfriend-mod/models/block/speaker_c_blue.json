@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "textures": {"c": "minecraft:block/blue_wool", "particle": "minecraft:block/oak_planks"}, "elements": [{"from": [3, 0, 12.9], "to": [13, 16, 13], "faces": {"north": {"texture": "#c"}, "east": {"texture": "#c"}, "south": {"texture": "#c"}, "west": {"texture": "#c"}, "up": {"texture": "#c"}, "down": {"texture": "#c"}}}]}

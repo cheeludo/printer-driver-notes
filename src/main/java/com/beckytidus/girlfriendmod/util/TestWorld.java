@@ -103,7 +103,7 @@ public final class TestWorld {
         }
         // chests by the door with everything to try
         List<ItemStack> kit = new ArrayList<>(List.of(
-            new ItemStack(ItemRegistry.POOL_CUE), new ItemStack(Items.TOTEM_OF_UNDYING, 8), new ItemStack(Items.DIAMOND, 32), new ItemStack(Items.EMERALD, 64),
+            new ItemStack(ItemRegistry.POOL_CUE), new ItemStack(ItemRegistry.SPEAKER_CABLE), new ItemStack(ItemRegistry.CAR_KEYS), new ItemStack(ItemRegistry.CASINO_CHIP, 64), new ItemStack(Items.TOTEM_OF_UNDYING, 8), new ItemStack(Items.DIAMOND, 32), new ItemStack(Items.EMERALD, 64),
             new ItemStack(Items.POPPY, 32), new ItemStack(Items.ROSE_BUSH, 8), new ItemStack(Items.COOKIE, 32), new ItemStack(Items.CAKE, 2),
             new ItemStack(Items.WHEAT, 32), new ItemStack(Items.EGG, 16), new ItemStack(Items.BEEF, 16), new ItemStack(Items.MILK_BUCKET),
             new ItemStack(Items.NAME_TAG, 2), new ItemStack(Items.GOLD_INGOT, 16), new ItemStack(Items.WRITABLE_BOOK, 2),

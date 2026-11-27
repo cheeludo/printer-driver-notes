@@ -163,6 +163,15 @@
     "pool_splash_gf",
     "pool_splash_player",
     "pool_edge_gf",
-    "pool_edge_player"
+    "pool_edge_player",
+    "lounge_player",
+    "lounge_gf",
+    "lounge_hand_player",
+    "lounge_hand_gf",
+    "car_drive_player",
+    "car_steer_left_player",
+    "car_steer_right_player",
+    "car_ride_player",
+    "car_ride_gf"
   ]
 }

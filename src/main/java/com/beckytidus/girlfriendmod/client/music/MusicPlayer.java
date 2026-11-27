@@ -84,6 +84,7 @@ public final class MusicPlayer {
         List<Path> list = songs();
         if (list.isEmpty()) return;
         stopSound();
+        if (HifiPlayer.isPlaying()) HifiPlayer.stop(); // one stereo at a time
         index = Math.floorMod(i, list.size());
         playingAt = at;
         current = new Track(list.get(index), at);
@@ -137,6 +138,10 @@ public final class MusicPlayer {
 
     /** She hears it too: dances along (or stops). */
     private static void tellHer(String title) {
+        tellHer(title, playingAt);
+    }
+
+    static void tellHer(String title, BlockPos playingAt) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         GirlFriendEntity best = null;

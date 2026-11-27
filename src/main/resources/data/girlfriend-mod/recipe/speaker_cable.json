@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:string",
+  "minecraft:copper_ingot",
+  "minecraft:black_dye"
+ ],
+ "result": {
+  "id": "girlfriend-mod:speaker_cable",
+  "count": 1
+ }
+}

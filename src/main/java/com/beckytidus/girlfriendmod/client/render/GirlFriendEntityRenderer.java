@@ -146,6 +146,9 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
             state.stage = stage;
             if (stage != null) action = stage.girlfriendAnimation;
             key = entity.getInteractionSeq();
+        } else if (com.beckytidus.girlfriendmod.client.car.CarClient.seatAnimation(entity, true) != null) {
+            action = "car_ride_gf"; // in your car: arm out the window, hair in the wind
+            key = -9100;
         } else if (entity.getCloseness() != com.beckytidus.girlfriendmod.interaction.Closeness.NONE
             && (entity.getCloseness() != com.beckytidus.girlfriendmod.interaction.Closeness.HAND || state.emote == GirlFriendEntity.EMOTE_NONE)) {
             // holding your hand / in your arms / on your back

@@ -346,6 +346,11 @@ public final class Sweet {
         BUCKET.put("love_tree", "Plant our love tree");
         BUCKET.put("pool", "Play pool");
         BUCKET.put("blackjack", "Play blackjack");
+        BUCKET.put("casino_night", "Spin the roulette wheel");
+        BUCKET.put("jackpot", "Hit a jackpot together");
+        BUCKET.put("road_trip", "Go on a drive in our car");
+        BUCKET.put("poolside", "Lounge by the pool");
+        BUCKET.put("dance_party", "Dance to the hi-fi");
         BUCKET.put("matching", "Wear matching outfits");
         BUCKET.put("wedding", "Get married 💍");
     }

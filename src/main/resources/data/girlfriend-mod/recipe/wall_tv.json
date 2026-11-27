@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:black_concrete",
+  "minecraft:black_concrete",
+  "minecraft:glass_pane",
+  "minecraft:redstone"
+ ],
+ "result": {
+  "id": "girlfriend-mod:wall_tv",
+  "count": 1
+ }
+}

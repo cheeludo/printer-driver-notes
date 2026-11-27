@@ -37,6 +37,12 @@ public class GirlfriendModClient implements ClientModInitializer {
             ctx -> new com.beckytidus.girlfriendmod.client.furniture.PoolTableRenderer());
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.CARVED_INITIALS_BLOCK_ENTITY,
             ctx -> new com.beckytidus.girlfriendmod.client.furniture.CarvedInitialsRenderer());
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.HIFI_OUTPUT_BLOCK_ENTITY,
+            ctx -> new com.beckytidus.girlfriendmod.client.furniture.HifiRenderer());
+        com.beckytidus.girlfriendmod.block.HifiBlocks.Amp.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.music.HifiScreen(pos));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.HifiPlayer::tick);
+        com.beckytidus.girlfriendmod.client.casino.CasinoClient.register();
+        com.beckytidus.girlfriendmod.client.car.CarClient.register();
         com.beckytidus.girlfriendmod.block.MusicBoxBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.music.MusicScreen(pos));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.MusicPlayer::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.StartupLock::tick);

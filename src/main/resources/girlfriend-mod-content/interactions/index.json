@@ -52,6 +52,7 @@
     "blackjack_hand",
     "pool_float",
     "pool_splash",
-    "pool_edge"
+    "pool_edge",
+    "poolside"
   ]
 }

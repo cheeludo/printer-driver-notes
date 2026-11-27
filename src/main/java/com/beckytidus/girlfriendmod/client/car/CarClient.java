@@ -1,0 +1,26 @@
+package com.beckytidus.girlfriendmod.client.car;
+
+import com.beckytidus.girlfriendmod.entity.CarEntity;
+import com.beckytidus.girlfriendmod.registry.EntityRegistry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.world.entity.Entity;
+
+/** The car on the client: its renderer, and which animation the people in it play (driving / riding along). */
+@Environment(EnvType.CLIENT)
+public final class CarClient {
+    private CarClient() {
+    }
+
+    public static void register() {
+        EntityRendererRegistry.register(EntityRegistry.CAR, CarRenderer::new);
+    }
+
+    /** The animation for someone sitting in a car (null = not in one): the driver steers, the passenger rides along. */
+    public static String seatAnimation(Entity who, boolean girlfriend) {
+        if (!(who.getVehicle() instanceof CarEntity car)) return null;
+        if (girlfriend) return "car_ride_gf";
+        return car.getControllingPassenger() == who ? (Math.abs(car.steer) > 0.1f ? (car.steer > 0 ? "car_steer_left_player" : "car_steer_right_player") : "car_drive_player") : "car_ride_player";
+    }
+}
