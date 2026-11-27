@@ -1,0 +1,64 @@
+{
+  "name": "Stretch together",
+  "description": "Morning stretches side by side.",
+  "menu_order": 20,
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.0,
+    "side": 0.9,
+    "face_each_other": false
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "stretch",
+      "girlfriend_animation": "stretch_gf",
+      "player_animation": "stretch_player",
+      "duration": 120,
+      "choice_prompt": "She peeks over at you mid-stretch and giggles.",
+      "choices": [
+        {
+          "label": "Again!",
+          "next": "stretch"
+        },
+        {
+          "label": "Done",
+          "next": "end",
+          "say": "*bumps her hip into yours* Good morning, workout buddy~"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Reach for the sky~ \u2600\ufe0f",
+            "Stretchy stretch! Copy me~",
+            "*yawns mid-stretch* Mmmh~"
+          ]
+        },
+        {
+          "t": 85,
+          "say": [
+            "Touch your toes! ...I can't either. Hehe.",
+            "*wobbles* Whoa\u2014",
+            "Ow ow ow my legs~"
+          ]
+        },
+        {
+          "t": 112,
+          "particle": "heart",
+          "count": 2,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "relationship": 1,
+    "mood": 8
+  }
+}

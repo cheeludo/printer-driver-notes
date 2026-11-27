@@ -23,7 +23,10 @@ public final class CarClient {
     public static String seatAnimation(Entity who, boolean girlfriend) {
         if (!(who.getVehicle() instanceof CarEntity car)) return null;
         if (car.isDriveIn()) return girlfriend ? "couch_relax_gf" : car.getControllingPassenger() == who ? "couch_sit_player" : "car_ride_player"; // snuggled up for the movie
-        if (girlfriend) return "car_ride_gf";
+        if (girlfriend) {
+            long t = who.level().getOverworldClockTime() % 24000;
+            return t > 14000 && t < 22500 ? "couch_relax_gf" : "car_ride_gf"; // late at night she dozes on your shoulder
+        }
         return car.getControllingPassenger() == who ? (Math.abs(car.steer) > 0.1f ? (car.steer > 0 ? "car_steer_left_player" : "car_steer_right_player") : "car_drive_player") : "car_ride_player";
     }
 }

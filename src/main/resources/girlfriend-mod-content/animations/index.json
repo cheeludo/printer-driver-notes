@@ -191,6 +191,8 @@
     "feed_gf",
     "feed_player",
     "pinky_gf",
-    "pinky_player"
+    "pinky_player",
+    "stretch_gf",
+    "stretch_player"
   ]
 }

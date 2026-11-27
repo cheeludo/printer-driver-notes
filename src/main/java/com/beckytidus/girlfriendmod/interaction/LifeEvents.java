@@ -175,6 +175,7 @@ public final class LifeEvents {
         if (def.id.contains("hug") || def.id.contains("kiss") || def.id.contains("cuddle") || def.id.equals("hold")) jealousy().touched(def.id);
         if (gf.getOwner() instanceof ServerPlayer bo) {
             sweet().checkInteraction(bo, def.id);
+            if (def.id.contains("kiss")) sweet().kissed(bo);
             if (def.id.equals("photo_booth")) gf.giveToOwner(sweet().photoStrip());
         }
         if (def.id.contains("hug") || def.id.contains("kiss") || def.id.contains("cuddle")) makeUp("hug");
@@ -520,6 +521,7 @@ public final class LifeEvents {
             return;
         }
         if (owner.distanceToSqr(gf) > 6 * 6 || gf.isInInteraction()) return;
+        if (id.contains("kiss")) sweet().kissed(owner);
         gf.getLookControl().setLookAt(owner);
         gf.triggerEmote(id.contains("kiss") ? com.beckytidus.girlfriendmod.anim.Emotes.BLOW_KISS : com.beckytidus.girlfriendmod.anim.Emotes.HUG, 40);
         gf.setExpression(GirlFriendEntity.FACE_BLUSH, 100);

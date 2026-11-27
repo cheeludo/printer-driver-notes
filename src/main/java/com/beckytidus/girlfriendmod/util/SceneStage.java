@@ -340,6 +340,14 @@ public final class SceneStage {
             sw.radio(p, "Test Song");
             var strip = sw.photoStrip();
             boolean ok = b1[0] == b0[0] + 7 && sw.has("arcade") && sw.has("hot_tub_music") && strip.getHoverName().getString().contains("Photo Strip");
+            // a kiss a day: the streak
+            for (int k = 0; k < 3; k++) {
+                sw.testYesterdayKiss();
+                sw.kissed(p);
+            }
+            int streak = sw.kissStreak();
+            sw.kissed(p); // a second kiss today doesn't count twice
+            GirlfriendMod.LOGGER.info("GF CHECK kiss_streak streak={} sameDay={} {}", streak, sw.kissStreak(), streak >= 3 && sw.kissStreak() == streak && sw.has("kiss_streak") ? "PASS" : "FAIL");
             // our song
             sw.ourSong(p, "First Song");
             boolean song = sw.ourSong(p, sw.ourSongTitle()) && sw.has("our_song");

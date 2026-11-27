@@ -47,7 +47,7 @@ public final class Sweet {
     private final java.util.Set<String> done = new java.util.LinkedHashSet<>();
 
     public String save() {
-        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.rom=" + breakfastDay + "," + letterDay + "," + rainDanceDay + "," + (gaveJar ? 1 : 0) + "," + lanternDay + "," + (gaveRing ? 1 : 0) + "\nsw.song=" + ourSong.replace("\n", " ") + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
+        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.rom=" + breakfastDay + "," + letterDay + "," + rainDanceDay + "," + (gaveJar ? 1 : 0) + "," + lanternDay + "," + (gaveRing ? 1 : 0) + "\nsw.song=" + ourSong.replace("\n", " ") + "\nsw.kiss=" + lastKissDay + "," + kissStreak + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
             + "\nsw.done=" + String.join(",", done) + "\n";
     }
 
@@ -57,6 +57,11 @@ public final class Sweet {
             switch (k) {
                 case "sw.real" -> lastRealDay = v;
                 case "sw.song" -> ourSong = v;
+                case "sw.kiss" -> {
+                    String[] p = v.split(",");
+                    lastKissDay = Long.parseLong(p[0]);
+                    kissStreak = Integer.parseInt(p[1]);
+                }
                 case "sw.rom" -> {
                     String[] p = v.split(",");
                     breakfastDay = Long.parseLong(p[0]);
@@ -315,6 +320,40 @@ public final class Sweet {
         return why;
     }
 
+    // ================================================================ the kiss streak
+
+    private long lastKissDay = -10;
+    private int kissStreak;
+
+    /** Test: pretend the last kiss was yesterday. */
+    public void testYesterdayKiss() {
+        lastKissDay = today() - 1;
+    }
+
+    public int kissStreak() {
+        return kissStreak;
+    }
+
+    /** A kiss today keeps the streak going (one a day counts); she celebrates the milestones. */
+    public void kissed(ServerPlayer owner) {
+        long d = today();
+        if (d == lastKissDay) return;
+        kissStreak = d - lastKissDay == 1 ? kissStreak + 1 : 1;
+        lastKissDay = d;
+        String msg = switch (kissStreak) {
+            case 3 -> "Three days of kisses in a row~ 💋 Don't you dare break the streak!";
+            case 7 -> "A whole WEEK of kisses! 💋x7 *gives you a rose* I'm keeping count, you know.";
+            case 14 -> "Two weeks straight!! You're the best kisser in all of Minecraft. Officially.";
+            case 30 -> "THIRTY DAYS. A month of kisses. *happy tears* I love you so much it's silly.";
+            default -> null;
+        };
+        if (msg == null) return;
+        gf.say(msg);
+        if (kissStreak == 7) gf.giveToOwner(named(Items.POPPY, 1, "A Rose for My Kisser ♥"));
+        if (gf.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HEART, gf.getX(), gf.getY() + 2, gf.getZ(), 8, 0.5, 0.3, 0.5, 0);
+        check(owner, "kiss_streak");
+    }
+
     // ================================================================ our song
 
     private String ourSong = "";
@@ -346,6 +385,11 @@ public final class Sweet {
         gf.say(gf.pick("*gasps* IT'S OUR SONG!! 💕 Dance with me!", "Our song~ *grabs your hands and sways*", "*eyes go soft* ...you put on our song."));
         if (gf.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HEART, gf.getX(), gf.getY() + 2, gf.getZ(), 6, 0.4, 0.3, 0.4, 0);
         check(owner, "our_song");
+        com.beckytidus.girlfriendmod.util.Later.run(60, () -> {
+            InteractionDef dance = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("slow_dance");
+            if (dance != null && gf.isAlive() && !gf.isInInteraction() && gf.distanceToSqr(owner) < 10 * 10)
+                ask(owner, "Slow dance with me? It's OUR song~ 🥺💕", () -> gf.startInteraction(owner, dance, true), () -> gf.say("*sways by herself, smiling at you*"));
+        });
         return true;
     }
 
@@ -776,6 +820,7 @@ public final class Sweet {
         BUCKET.put("road_trip", "Go on a drive in our car");
         BUCKET.put("poolside", "Lounge by the pool");
         BUCKET.put("dance_party", "Dance to the hi-fi");
+        BUCKET.put("kiss_streak", "Kiss every day for 3 days");
         BUCKET.put("our_song", "Hear our song again");
         BUCKET.put("hide_seek", "Play hide and seek");
         BUCKET.put("lanterns", "Let sky lanterns go");
