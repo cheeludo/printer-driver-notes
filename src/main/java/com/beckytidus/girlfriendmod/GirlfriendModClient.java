@@ -133,7 +133,11 @@ public class GirlfriendModClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "fade"), com.beckytidus.girlfriendmod.client.extra.FadeHud::extract);
         ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.network.FadePayload.TYPE, (payload, context) -> com.beckytidus.girlfriendmod.client.extra.FadeHud.start(payload.out(), payload.hold(), payload.in()));
         com.beckytidus.girlfriendmod.block.HouseBlocks.Opens.openScreen = (kind, pos) -> Minecraft.getInstance().gui.setScreen(kind.equals("calendar")
-            ? new com.beckytidus.girlfriendmod.client.extra.CalendarScreen() : new com.beckytidus.girlfriendmod.client.extra.LoveSignScreen(pos));
+            ? new com.beckytidus.girlfriendmod.client.extra.CalendarScreen() : kind.equals("arcade") ? new com.beckytidus.girlfriendmod.client.extra.ArcadeScreen(pos)
+            : new com.beckytidus.girlfriendmod.client.extra.LoveSignScreen(pos));
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.PhotoBooth::tick);
+        com.beckytidus.girlfriendmod.client.car.CarRadio.register();
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.car.CarRadio::tick);
         com.beckytidus.girlfriendmod.block.ClosetBlock.openScreen = gf -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(gf, null));
         com.beckytidus.girlfriendmod.block.MirrorBlock.openScreen = gf -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(gf, null));
         com.beckytidus.girlfriendmod.block.SewingTableBlock.openScreen = () -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.ClothesDesignerScreen(null));

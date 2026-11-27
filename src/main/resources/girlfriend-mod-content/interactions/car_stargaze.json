@@ -1,0 +1,119 @@
+{
+  "name": "Stars on the hood",
+  "description": "Lie back on the car's hood together and watch the stars (park somewhere open at night).",
+  "show_in_menu": false,
+  "menu_order": 48,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 100,
+  "position": {
+    "distance": 0.0,
+    "side": 0.7,
+    "face_each_other": false
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "stars",
+      "girlfriend_animation": "lounge_gf",
+      "player_animation": "lounge_player",
+      "duration": 240,
+      "choice_prompt": "She leans back on the windshield and points at the sky.",
+      "choices": [
+        {
+          "label": "Hold her hand",
+          "next": "hands"
+        },
+        {
+          "label": "Keep watching",
+          "next": "stars"
+        },
+        {
+          "label": "Head home",
+          "next": "end",
+          "say": "*slides off the hood* Best date ever~"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*climbs onto the hood and pats the spot next to her* Come here~",
+            "The hood's still warm... perfect.",
+            "Look how many there are! \u2728"
+          ]
+        },
+        {
+          "t": 80,
+          "say": [
+            "See that bright one? That's yours now. I named it after you~",
+            "*traces a heart between the stars* There. Our constellation.",
+            "Make a wish! ...I already know mine."
+          ]
+        },
+        {
+          "t": 160,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        },
+        {
+          "t": 200,
+          "say": [
+            "Shooting star!! Did you see it?!",
+            "I could stay out here all night with you.",
+            "*yawns* ...don't let me fall asleep out here. Or do. Carry me?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hands",
+      "girlfriend_animation": "lounge_hand_gf",
+      "player_animation": "lounge_hand_player",
+      "duration": 200,
+      "choice_prompt": "Her fingers lace through yours under the stars.",
+      "choices": [
+        {
+          "label": "Stay like this",
+          "next": "hands"
+        },
+        {
+          "label": "Let go",
+          "next": "stars"
+        },
+        {
+          "label": "Head home",
+          "next": "end",
+          "say": "*kisses your hand* Thank you for tonight \ud83d\udc95"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*squeezes your hand* ...hi.",
+            "Stars are pretty. You're prettier.",
+            "*rests her head toward you* Mmm~"
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 5,
+    "relationship": 3,
+    "mood": 15
+  },
+  "finish_lines": [
+    "That was magical~",
+    "Stargazing again soon, okay?"
+  ]
+}

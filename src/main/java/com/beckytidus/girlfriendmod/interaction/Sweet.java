@@ -47,7 +47,7 @@ public final class Sweet {
     private final java.util.Set<String> done = new java.util.LinkedHashSet<>();
 
     public String save() {
-        return "sw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
+        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
             + "\nsw.done=" + String.join(",", done) + "\n";
     }
 
@@ -56,6 +56,11 @@ public final class Sweet {
         try {
             switch (k) {
                 case "sw.real" -> lastRealDay = v;
+                case "sw.arc" -> {
+                    String[] p = v.split(",");
+                    arcadeYou = Integer.parseInt(p[0]);
+                    arcadeHer = Integer.parseInt(p[1]);
+                }
                 case "sw.days" -> {
                     String[] p = v.split(",");
                     picnicDay = Long.parseLong(p[0]);
@@ -141,6 +146,125 @@ public final class Sweet {
         if (d - noteDay >= 2 && !outside && dist < 24 * 24 && gf.getRandom().nextInt(30) == 0) {
             if (stickyNote(level)) noteDay = d;
         }
+    }
+
+    /** You turned on the car radio: she sings along (and dances in her seat). */
+    public void radio(ServerPlayer owner, String song) {
+        if (song.isBlank() || gf.getRandom().nextInt(3) == 0 && !song.equals(lastRadio)) return;
+        lastRadio = song;
+        gf.say(gf.pick("*turns it up* \"" + song + "\"!! I LOVE this one~ 🎶", "*sings along way too loud* 🎤💕", "*dances in her seat* Road trip playlist~",
+            "*holds your hand on the gear stick and hums* ♪"));
+        gf.triggerEmote(Emotes.DANCE, 40);
+        check(owner, "road_trip");
+    }
+
+    private String lastRadio = "";
+
+    /** The printed photo strip you get to keep (the picture itself goes to your phone). */
+    public ItemStack photoStrip() {
+        ItemStack s = new ItemStack(Items.PAPER);
+        s.set(DataComponents.CUSTOM_NAME, Component.literal("Photo Strip ♥"));
+        s.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("You and " + gf.getDisplayNameForChat() + ", four poses").withColor(0xFFC2DE),
+            Component.literal(com.beckytidus.girlfriendmod.util.GameCalendar.format(today())).withColor(0xB9A9C0))));
+        return s;
+    }
+
+    /** In the hot tub (or hot spring) while the hi-fi plays: every so often she melts into you. */
+    public void hotTubMusic(ServerPlayer owner, String song) {
+        check(owner, "hot_tub_music");
+        gf.say(gf.pick("*sinks into the bubbles with you* Mmm... our song~ 🎶", "*rests her head on your shoulder and hums along to " + song + "*",
+            "Warm water, music, you... I'm never getting out. 💕", "*splashes you a tiny bit* Dance with me in here~"));
+        if (gf.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HEART, gf.getX(), gf.getY() + 1.4, gf.getZ(), 3, 0.3, 0.2, 0.3, 0);
+        gf.setMoodLevel(gf.getMoodLevel() + 3);
+    }
+
+    // ================================================================ the arcade: Heart Catcher high scores
+
+    private int arcadeYou, arcadeHer;
+
+    /** You finished a game of Heart Catcher: she cheers, then takes her turn and tries to beat you. */
+    public void arcade(ServerPlayer owner, int score) {
+        score = Math.max(0, Math.min(999, score));
+        boolean best = score > arcadeYou;
+        if (best) arcadeYou = score;
+        check(owner, "arcade");
+        gf.say(best ? gf.pick("NEW HIGH SCORE! " + score + "!! *claps* Okay okay, my turn~", score + "?! Show-off~ *cracks her knuckles* Move over.")
+            : gf.pick(score + " points! Not bad~ My turn!", "Aww, " + score + ". Let me show you how it's done~"));
+        int target = Math.max(arcadeYou, arcadeHer);
+        int hers = Math.max(3, target - 6 + gf.getRandom().nextInt(14)); // sometimes she wins, sometimes not
+        final int you = score;
+        com.beckytidus.girlfriendmod.util.Later.run(80, () -> {
+            if (!gf.isAlive()) return;
+            gf.triggerEmote(hers > you ? Emotes.CHEER : Emotes.POUT, 40);
+            if (hers > arcadeHer) arcadeHer = hers;
+            gf.say(hers > you ? gf.pick("*slams the button* " + hers + "!!! I WIN! 🏆 Loser buys milkshakes~", hers + "! Beat you~ *sticks her tongue out*")
+                : gf.pick("*slumps* Only " + hers + "... you win. Kiss for the champion? 💕", hers + "... rigged machine! Rematch. Now."));
+        });
+    }
+
+    public int[] arcadeBests() {
+        return new int[]{arcadeYou, arcadeHer};
+    }
+
+    // ================================================================ car dates: the drive-in, and stargazing on the hood
+
+    private int parked;
+    private net.minecraft.world.phys.Vec3 lastCarPos;
+    private long driveInDay = -10, hoodDay = -10;
+
+    /** Every tick while she rides in your car. */
+    public void carTick(ServerLevel level, ServerPlayer owner, com.beckytidus.girlfriendmod.entity.CarEntity car) {
+        boolean still = lastCarPos != null && lastCarPos.distanceToSqr(car.position()) < 0.0004;
+        lastCarPos = car.position();
+        parked = still ? parked + 1 : 0;
+        if (!still && car.isDriveIn()) car.setDriveIn(false);
+        if (parked < 60 || parked % 20 != 0) return;
+        BlockPos tv = litTvAhead(level, car);
+        if (tv != null && !car.isDriveIn()) {
+            car.setDriveIn(true);
+            gf.say(gf.pick("*gasps* A drive-in movie!! *scoots over and snuggles into you* 🎬💕", "Ooh, it's starting! *leans her head on your shoulder*",
+                "Best seats in the house~ *steals your arm and wraps it around her*"));
+            if (today() != driveInDay) {
+                driveInDay = today();
+                popcorn(owner);
+                check(owner, "drive_in");
+            }
+            return;
+        }
+        if (tv == null && car.isDriveIn()) car.setDriveIn(false);
+        long t = level.getOverworldClockTime() % 24000;
+        if (tv == null && t > 13500 && t < 22500 && parked >= 200 && today() != hoodDay && !gf.asks().busy() && level.canSeeSky(car.blockPosition().above())) {
+            hoodDay = today();
+            ask(owner, gf.pick("Look at all the stars... ✨ Wanna lie on the hood with me and watch them?", "*points up* Let's lie on the hood and stargaze~ Pleeease?"),
+                () -> hoodStargaze(owner, car), () -> gf.say("Okay~ I'll just look at them from here then. *holds your hand*"));
+        }
+    }
+
+    private BlockPos litTvAhead(ServerLevel level, com.beckytidus.girlfriendmod.entity.CarEntity car) {
+        net.minecraft.world.phys.Vec3 look = net.minecraft.world.phys.Vec3.directionFromRotation(0, car.getYRot());
+        BlockPos c = car.blockPosition();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-16, -3, -16), c.offset(16, 8, 16))) {
+            var st = level.getBlockState(p);
+            boolean lit = st.getBlock() instanceof com.beckytidus.girlfriendmod.block.HifiBlocks.WallTv && st.getValue(com.beckytidus.girlfriendmod.block.HifiBlocks.WallTv.LIT)
+                || st.getBlock() instanceof com.beckytidus.girlfriendmod.block.TvBlock && st.getValue(com.beckytidus.girlfriendmod.block.TvBlock.LIT);
+            if (!lit) continue;
+            net.minecraft.world.phys.Vec3 to = net.minecraft.world.phys.Vec3.atCenterOf(p).subtract(car.position());
+            double d = to.horizontalDistance();
+            if (d > 2 && (to.x * look.x + to.z * look.z) / d > 0.6) return p.immutable();
+        }
+        return null;
+    }
+
+    /** Out of the car and up onto the hood, leaning back on the windshield, side by side. */
+    public String hoodStargaze(ServerPlayer owner, com.beckytidus.girlfriendmod.entity.CarEntity car) {
+        InteractionDef def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("car_stargaze");
+        if (def == null) return "no car_stargaze";
+        car.setDriveIn(false);
+        owner.stopRiding();
+        gf.stopRiding();
+        String why = gf.startInteractionAt(owner, def, car.hoodSpot(0.35, 0.75), car.getYRot());
+        if (why == null) check(owner, "hood_stars");
+        return why;
     }
 
     // ================================================================ a real good morning (your real clock)
@@ -351,6 +475,11 @@ public final class Sweet {
         BUCKET.put("road_trip", "Go on a drive in our car");
         BUCKET.put("poolside", "Lounge by the pool");
         BUCKET.put("dance_party", "Dance to the hi-fi");
+        BUCKET.put("drive_in", "Drive-in movie in our car");
+        BUCKET.put("hood_stars", "Stargaze on the car's hood");
+        BUCKET.put("arcade", "Play the arcade together");
+        BUCKET.put("photo_booth", "Take a photo booth strip");
+        BUCKET.put("hot_tub_music", "Hot tub date with music");
         BUCKET.put("matching", "Wear matching outfits");
         BUCKET.put("wedding", "Get married 💍");
     }

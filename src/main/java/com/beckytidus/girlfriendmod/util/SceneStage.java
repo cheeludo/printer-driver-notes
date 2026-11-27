@@ -62,7 +62,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
-        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -281,6 +281,66 @@ public final class SceneStage {
             gf.teleportTo(1.5, Y + 1, 0.5);
             gf.life().bigDays().startFireworks(level, p, false);
             check = () -> cmd(server, "time set noon");
+            return null;
+        }
+        if (id.equals("toy_car_drivein") || id.equals("toy_car_hood")) {
+            // parked in front of a TV that's on: a drive-in movie; at night under the open sky: stars on the hood
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            boolean drive = id.equals("toy_car_drivein");
+            if (drive) {
+                for (int dx = -3; dx <= 3; dx++) for (int dy = 1; dy <= 4; dy++) level.setBlock(new BlockPos(dx, Y + dy, -7), Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(0, Y + 3, -6), com.beckytidus.girlfriendmod.registry.ItemRegistry.WALL_TV.defaultBlockState()
+                    .setValue(com.beckytidus.girlfriendmod.block.HifiBlocks.WallTv.FACING, Direction.SOUTH).setValue(com.beckytidus.girlfriendmod.block.HifiBlocks.WallTv.LIT, true), 3);
+            } else cmd(server, "time set 18000");
+            com.beckytidus.girlfriendmod.entity.CarEntity car = new com.beckytidus.girlfriendmod.entity.CarEntity(EntityRegistry.CAR, level);
+            car.snapTo(0.5, Y + 1, 0.5, 180, 0); // facing north, toward the TV
+            car.setYHeadRot(180);
+            car.yBodyRot = 180;
+            level.addFreshEntity(car);
+            p.stopRiding();
+            tp(server, p, 2.5, Y + 1, 0.5, 90, 0);
+            p.startRiding(car, true, true);
+            gf.startRiding(car, true, true);
+            var sw = gf.life().sweet();
+            int pop0 = p.getInventory().countItem(net.minecraft.world.item.Items.MUSHROOM_STEW);
+            String why = "";
+            if (drive) {
+                for (int i = 0; i < 100; i++) sw.carTick(level, p, car);
+                boolean on = car.isDriveIn();
+                boolean pop = p.getInventory().countItem(net.minecraft.world.item.Items.MUSHROOM_STEW) > pop0;
+                GirlfriendMod.LOGGER.info("GF CHECK drive_in on={} popcorn={} {}", on, pop, on && pop ? "PASS" : "FAIL");
+                check = () -> {
+                    p.stopRiding();
+                    gf.stopRiding();
+                    car.discard();
+                };
+            } else {
+                why = sw.hoodStargaze(p, car);
+                boolean started = why == null && gf.getSession() != null && gf.getSession().def().id.equals("car_stargaze") && !p.isPassenger();
+                GirlfriendMod.LOGGER.info("GF CHECK car_hood started={} why={} her={} you={} {}", started, why, gf.position(), p.position(), started ? "PASS" : "FAIL");
+                check = () -> {
+                    car.discard();
+                    cmd(server, "time set noon");
+                };
+            }
+            return null;
+        }
+        if (id.equals("toy_more")) {
+            // the arcade high scores, the hot tub with music, the car radio's sing-along
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            gf.teleportTo(0.5, Y + 1, -1.5);
+            tp(server, p, 0.5, Y + 1, 2.5, 180, 10);
+            var sw = gf.life().sweet();
+            int[] b0 = sw.arcadeBests().clone();
+            sw.arcade(p, b0[0] + 7);
+            int[] b1 = sw.arcadeBests();
+            sw.hotTubMusic(p, "Test Song");
+            sw.radio(p, "Test Song");
+            var strip = sw.photoStrip();
+            boolean ok = b1[0] == b0[0] + 7 && sw.has("arcade") && sw.has("hot_tub_music") && strip.getHoverName().getString().contains("Photo Strip");
+            GirlfriendMod.LOGGER.info("GF CHECK more arcadeBest={}->{} hotTub={} strip='{}' {}", b0[0], b1[0], sw.has("hot_tub_music"), strip.getHoverName().getString(), ok ? "PASS" : "FAIL");
             return null;
         }
         if (id.equals("toy_sweet")) {

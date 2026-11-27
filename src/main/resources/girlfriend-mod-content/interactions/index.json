@@ -53,6 +53,8 @@
     "pool_float",
     "pool_splash",
     "pool_edge",
-    "poolside"
+    "poolside",
+    "car_stargaze",
+    "photo_booth"
   ]
 }

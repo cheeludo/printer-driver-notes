@@ -173,7 +173,10 @@ public final class LifeEvents {
             });
         }
         if (def.id.contains("hug") || def.id.contains("kiss") || def.id.contains("cuddle") || def.id.equals("hold")) jealousy().touched(def.id);
-        if (gf.getOwner() instanceof ServerPlayer bo) sweet().checkInteraction(bo, def.id);
+        if (gf.getOwner() instanceof ServerPlayer bo) {
+            sweet().checkInteraction(bo, def.id);
+            if (def.id.equals("photo_booth")) gf.giveToOwner(sweet().photoStrip());
+        }
         if (def.id.contains("hug") || def.id.contains("kiss") || def.id.contains("cuddle")) makeUp("hug");
         if (def.id.contains("kiss") || def.id.contains("hug") || def.id.equals("hold") || def.id.contains("cuddle")) romance().love("touch");
         home.count(def.id.contains("kiss") ? "kiss" : def.id.contains("hug") || def.id.equals("hold") ? "hug" : def.id.startsWith("date_") ? "date" : "cuddle");

@@ -201,5 +201,9 @@
  "block.girlfriend-mod.pool_lounger": "Pool Lounger",
  "item.girlfriend-mod.pool_lounger": "Pool Lounger",
  "item.girlfriend-mod.car_keys": "Car Keys",
- "entity.girlfriend-mod.car": "Car"
+ "entity.girlfriend-mod.car": "Car",
+ "key.girlfriend-mod.car_radio": "Car radio (on / next song, double-tap: off)",
+ "key.category.girlfriend-mod.car": "Girlfriend Mod: Car",
+ "block.girlfriend-mod.photo_booth": "Photo Booth",
+ "item.girlfriend-mod.photo_booth": "Photo Booth"
 }

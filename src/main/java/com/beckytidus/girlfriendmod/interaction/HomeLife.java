@@ -208,6 +208,7 @@ public class HomeLife {
         rideTicks++;
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()).getPath();
         boolean boat = type.contains("boat") || type.contains("raft"), cart = type.contains("minecart"), car = v instanceof com.beckytidus.girlfriendmod.entity.CarEntity, horse = !boat && !cart && !car;
+        if (car) life.sweet().carTick(level, owner, (com.beckytidus.girlfriendmod.entity.CarEntity) v);
         if (car && rideTicks == 200) {
             life.sweet().check(owner, "road_trip");
             if (v.getCustomName() == null) {

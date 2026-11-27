@@ -44,7 +44,7 @@ public class ItemRegistry {
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiOutputBlockEntity> HIFI_OUTPUT_BLOCK_ENTITY;
     public static Item SPEAKER_CABLE, CAR_KEYS;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CasinoBlockEntity> CASINO_BLOCK_ENTITY;
-    public static Block SLOT_MACHINE, ROULETTE_TABLE, POOL_LOUNGER;
+    public static Block SLOT_MACHINE, ROULETTE_TABLE, POOL_LOUNGER, PHOTO_BOOTH;
     public static Block AMPLIFIER, SPEAKER, SUBWOOFER, WALL_TV;
     public static Block FRIDGE, LOVE_LETTER_DRAWER, STOVE, FIREPLACE, PRESENT, CHRISTMAS_TREE, MIRROR, VANITY, PLUSHIE;
 
@@ -114,7 +114,7 @@ public class ItemRegistry {
         // fun
         home("piano", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Perform(p, "piano", new double[]{0, 0, 2, 16, 16, 14}), 2.0f, H, st -> 0);
         home("karaoke_mic", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Perform(p, "karaoke", new double[]{5, 0, 5, 11, 16, 11}), 1.0f, SoundType.METAL, st -> 0);
-        deco("arcade_cabinet", false, true, null, 2.0f, SoundType.METAL, 7, new double[]{2, 0, 2, 14, 16, 14});
+        home("arcade_cabinet", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Opens(p, "arcade", true, new double[]{2, 0, 2, 14, 16, 14}), 2.0f, SoundType.METAL, st -> 7);
         POOL_TABLE = home("pool_table", com.beckytidus.girlfriendmod.block.PoolTableBlock::new, 2.0f, H, st -> 0);
         POOL_TABLE_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "pool_table"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.PoolTableBlockEntity::new, java.util.Set.of(POOL_TABLE)));
@@ -131,6 +131,7 @@ public class ItemRegistry {
         ROULETTE_TABLE = home("roulette_table", com.beckytidus.girlfriendmod.block.CasinoBlocks.RouletteTable::new, 2.0f, H, st -> 0);
         CASINO_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "casino"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.CasinoBlockEntity::new, java.util.Set.of(SLOT_MACHINE, ROULETTE_TABLE)));
+        PHOTO_BOOTH = home("photo_booth", p -> new com.beckytidus.girlfriendmod.block.FurnitureBlock(p, false, true, "photo_booth", new double[]{1, 0, 1, 15, 16, 15}), 1.5f, H, st -> 4);
         // by the pool
         POOL_LOUNGER = home("pool_lounger", p -> new com.beckytidus.girlfriendmod.block.FurnitureBlock(p, true, true, "poolside", new double[]{0, 0, 0, 16, 6, 16}, new double[]{0, 6, 0, 16, 12, 5}), 1.0f, H, st -> 0);
         // the hi-fi: amp + speakers + subwoofer + wall TV, wired with the speaker cable

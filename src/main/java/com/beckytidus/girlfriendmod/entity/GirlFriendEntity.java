@@ -1973,6 +1973,20 @@ public class GirlFriendEntity extends PathfinderMob {
      * @return null on success, otherwise a cute explanation for the player
      */
     @Nullable
+    private net.minecraft.world.phys.Vec3 startAt;
+    private float startAtYaw;
+
+    /** Starts a scene at a given spot (you there, her beside you), e.g. lying on the car's hood. */
+    public String startInteractionAt(ServerPlayer player, InteractionDef def, net.minecraft.world.phys.Vec3 spot, float yaw) {
+        startAt = spot;
+        startAtYaw = yaw;
+        try {
+            return startInteraction(player, def, true);
+        } finally {
+            startAt = null;
+        }
+    }
+
     public String startInteraction(ServerPlayer player, InteractionDef def, boolean ignoreCooldown) {
         if (!isOwnedBy(player)) return getDisplayNameForChat() + " only does that with her person.";
         if (session != null) return getDisplayNameForChat() + " is already busy with you~";
@@ -2008,6 +2022,7 @@ public class GirlFriendEntity extends PathfinderMob {
         }
         interactionLastUse.put(def.id, now);
         session = furniture == null ? new InteractionSession(this, player, def) : new InteractionSession(this, player, def, furniture);
+        if (startAt != null) session.relocate(startAt, startAtYaw);
         if (def.id.equals("sunset") && furniture == null) {
             if (sunsetSpot != null && sunsetDim.equals(level().dimension().toString()) && player.position().distanceTo(sunsetSpot) < 512) {
                 // your spot: fade to black, go there, fade back in (and the same on the way home)
@@ -2056,6 +2071,13 @@ public class GirlFriendEntity extends PathfinderMob {
 
     private void musicTick() {
         if (musicAt == null) return;
+        // a hot tub date with the music on
+        String scene = isInInteraction() ? getInteractionId() : "";
+        if ((scene.equals("hot_tub") || scene.equals("hot_spring") || scene.equals("bath")) && ++musicTicks % 300 == 60 && getOwner() instanceof ServerPlayer o) {
+            life.sweet().hotTubMusic(o, musicTitle);
+            return;
+        }
+        if (!scene.isEmpty() && (scene.equals("hot_tub") || scene.equals("hot_spring") || scene.equals("bath"))) return;
         if (++musicTicks > 20 * 60 * 10 || isInInteraction() || isPassenger() || getCloseness() != 0) {
             musicAt = null;
             musicTitle = "";

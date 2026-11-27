@@ -1,0 +1,124 @@
+{
+  "name": "Photo booth",
+  "description": "Four silly photos together, printed as a photo strip.",
+  "menu_order": 49,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "anchor": {
+    "block": "girlfriend-mod:photo_booth",
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.32,
+        0.0,
+        1.7
+      ],
+      "yaw": 180
+    },
+    "girlfriend": {
+      "offset": [
+        0.32,
+        0.0,
+        1.7
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "smile",
+      "girlfriend_animation": "emote_pose",
+      "player_animation": "emote_wave",
+      "duration": 70,
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Say cheese~! \ud83d\udcf8",
+            "Smile!!"
+          ]
+        },
+        {
+          "t": 50,
+          "particle": "heart",
+          "count": 1
+        }
+      ],
+      "next": "kiss"
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "emote_blow_kiss",
+      "player_animation": "emote_shy",
+      "duration": 70,
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*blows a kiss at the camera*",
+            "Muah~"
+          ]
+        },
+        {
+          "t": 50,
+          "particle": "heart",
+          "count": 1
+        }
+      ],
+      "next": "lean"
+    },
+    {
+      "id": "lean",
+      "girlfriend_animation": "emote_lean",
+      "player_animation": "emote_cross_arms",
+      "duration": 70,
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*leans on your shoulder* Cool couple pose~",
+            "Look cool! ...pfft, you can't."
+          ]
+        },
+        {
+          "t": 50,
+          "particle": "heart",
+          "count": 1
+        }
+      ],
+      "next": "silly"
+    },
+    {
+      "id": "silly",
+      "girlfriend_animation": "emote_peek",
+      "player_animation": "emote_gasp",
+      "duration": 70,
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Silly face!! \ud83d\ude1c",
+            "Last one, make it weird~"
+          ]
+        },
+        {
+          "t": 50,
+          "particle": "heart",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 10
+  },
+  "finish_lines": [
+    "*grabs the strip* We look SO cute!!",
+    "Ahh~ I'm keeping these forever."
+  ]
+}

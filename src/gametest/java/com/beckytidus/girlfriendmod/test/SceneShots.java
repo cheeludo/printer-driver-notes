@@ -259,6 +259,60 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.takeScreenshot("ui_casino_slots_stopped");
                 ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+                // the arcade: Heart Catcher mid-game, then a whole game played by a perfect basket
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    var arc = new com.beckytidus.girlfriendmod.client.extra.ArcadeScreen(mc.player.blockPosition());
+                    mc.gui.setScreen(arc);
+                    arc.autoplay(220);
+                });
+                ctx.waitTicks(2);
+                ctx.takeScreenshot("ui_menus_arcade");
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.ArcadeScreen arc) {
+                        int score = arc.autoplay(700);
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK arcade score={} {}", score, score >= 15 ? "PASS" : "FAIL");
+                    }
+                    mc.gui.setScreen(null);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                // the car radio: plays from the car while you're in it, stops when you get out
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_car_drivein"));
+                ctx.waitTicks(20);
+                ctx.runOnClient(mc -> {
+                    boolean in = mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity;
+                    boolean on = in && com.beckytidus.girlfriendmod.client.car.CarRadio.play(mc, (com.beckytidus.girlfriendmod.entity.CarEntity) mc.player.getVehicle(), 0);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK car_radio inCar={} on={} song='{}' {}", in, on,
+                        com.beckytidus.girlfriendmod.client.car.CarRadio.nowPlaying(), in && on && com.beckytidus.girlfriendmod.client.car.CarRadio.isOn() ? "PASS" : "FAIL");
+                });
+                ctx.waitTicks(5);
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK car_radio_off off={} {}",
+                    !com.beckytidus.girlfriendmod.client.car.CarRadio.isOn(), !com.beckytidus.girlfriendmod.client.car.CarRadio.isOn() ? "PASS" : "FAIL"));
+                // the photo booth: four poses, then the printed strip
+                com.beckytidus.girlfriendmod.client.extra.PhotoBooth.last = null;
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "photo_booth"));
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                });
+                ctx.waitTicks(320);
+                java.nio.file.Path stripShot = ctx.takeScreenshot("ui_photo_booth_after");
+                java.nio.file.Path strip = com.beckytidus.girlfriendmod.client.extra.PhotoBooth.last;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK photo_strip file={} {}", strip, strip != null && java.nio.file.Files.exists(strip) ? "PASS" : "FAIL");
+                if (strip != null) {
+                    try {
+                        java.nio.file.Files.copy(strip, stripShot.resolveSibling("zz_photo_strip.png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    } catch (Exception e) {
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("GF strip copy", e);
+                    }
+                }
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                sp.getServer().runOnServer(SceneStage::stop);
             }
         }
     }

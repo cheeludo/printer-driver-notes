@@ -290,6 +290,8 @@ public final class GirlfriendActions {
             }
             case "music" -> gf.hearMusic(payload.argument(), player); // "title|jukebox pos" (empty title = stopped)
             case "dream" -> gf.life().dreamt();
+            case "arcade" -> gf.life().sweet().arcade(player, parseInt(payload.argument()));
+            case "radio" -> gf.life().sweet().radio(player, payload.argument());
             case "dance_done" -> { // the slow dance ended: score 0..100
                 int score = parseInt(payload.argument());
                 gf.setExpression(GirlFriendEntity.FACE_BLUSH, 120);

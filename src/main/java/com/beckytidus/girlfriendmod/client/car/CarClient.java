@@ -20,6 +20,7 @@ public final class CarClient {
     /** The animation for someone sitting in a car (null = not in one): the driver steers, the passenger rides along. */
     public static String seatAnimation(Entity who, boolean girlfriend) {
         if (!(who.getVehicle() instanceof CarEntity car)) return null;
+        if (car.isDriveIn()) return girlfriend ? "couch_relax_gf" : car.getControllingPassenger() == who ? "couch_sit_player" : "car_ride_player"; // snuggled up for the movie
         if (girlfriend) return "car_ride_gf";
         return car.getControllingPassenger() == who ? (Math.abs(car.steer) > 0.1f ? (car.steer > 0 ? "car_steer_left_player" : "car_steer_right_player") : "car_drive_player") : "car_ride_player";
     }

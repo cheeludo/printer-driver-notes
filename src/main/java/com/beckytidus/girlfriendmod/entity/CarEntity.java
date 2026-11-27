@@ -32,6 +32,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CarEntity extends Mob {
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    /** Parked in front of a TV that's on: a drive-in movie (she snuggles over to your seat). */
+    private static final EntityDataAccessor<Boolean> DRIVE_IN = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     public static final double MAX_SPEED = 0.55, REVERSE = 0.18;
     /** Current speed along the way it faces (blocks / tick); negative = reversing. */
     private double speed;
@@ -52,6 +54,20 @@ public class CarEntity extends Mob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(COLOR, DyeColor.PINK.getId());
+        builder.define(DRIVE_IN, false);
+    }
+
+    public boolean isDriveIn() {
+        return entityData.get(DRIVE_IN);
+    }
+
+    public void setDriveIn(boolean on) {
+        entityData.set(DRIVE_IN, on);
+    }
+
+    /** A spot on the hood, in world space: side = + to the car's left (driver side), forward = blocks toward the nose. */
+    public Vec3 hoodSpot(double side, double forward) {
+        return position().add(new Vec3(side, 0.7, forward).yRot(-getYRot() * ((float) Math.PI / 180F)));
     }
 
     public DyeColor getColor() {
@@ -188,6 +204,7 @@ public class CarEntity extends Mob {
         Vec3 look = Vec3.directionFromRotation(0, getYRot());
         double along = dx * look.x + dz * look.z;
         wheelSpin += (float) (along / 0.22); // radians: distance / wheel radius
+        if (getPassengers().isEmpty() && isDriveIn() && !level().isClientSide()) setDriveIn(false);
         if (getControllingPassenger() == null) {
             speed *= 0.8;
             steer *= 0.7f;
