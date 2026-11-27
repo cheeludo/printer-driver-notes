@@ -65,3 +65,9 @@ Right-click the ground with Car Keys to park it. Right-click to get in: you driv
 
 # Bucket list
 Say "bucket list" and she hands you your little book of dates. She ticks things off as you do them.
+
+# Car dates
+Park facing a TV that's on for a drive-in movie. At night under the open sky she'll ask to lie on the hood and watch the stars. Press R in the car for the radio (R again: next song, double-tap: off).
+
+# Arcade, photo booth, bar
+Arcade Cabinet: Heart Catcher (she tries to beat your score). Photo Booth: four poses and a photo strip in your phone. Two Bar Stools side by side: bar night.
