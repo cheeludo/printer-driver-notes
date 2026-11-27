@@ -64,6 +64,13 @@ public final class HifiPlayer {
         return song == null ? null : TAPS.get(pos);
     }
 
+    /** Every playing tap with its spot (tests). */
+    public static List<HifiSelfTest.BlockPosTap> taps() {
+        List<HifiSelfTest.BlockPosTap> out = new ArrayList<>();
+        for (Map.Entry<BlockPos, HifiAudio.Tap> e : TAPS.entrySet()) out.add(new HifiSelfTest.BlockPosTap(e.getKey(), e.getValue()));
+        return out;
+    }
+
     /** Average loudness across the outputs (for the amp's meter). */
     public static float level() {
         float s = 0;

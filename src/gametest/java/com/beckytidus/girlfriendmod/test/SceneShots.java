@@ -158,6 +158,95 @@ public class SceneShots implements FabricClientGameTest {
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
                 sp.getServer().runOnServer(SceneStage::stop);
+                // the scene panel: her choices plus Hold close and Stop (no more Shift / Space), chat still visible
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(40);
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_panel screen={} {}",
+                    mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName(),
+                    mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen ? "PASS" : "FAIL"));
+                ctx.takeScreenshot("ui_menus_scene_panel");
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+                // the hi-fi: a test song through the wired speakers, the amp panel, and the TV's visualizer
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_hifi"));
+                ctx.waitTicks(20);
+                ctx.runOnClient(mc -> {
+                    try {
+                        com.beckytidus.girlfriendmod.client.music.HifiSelfTest.writeTestSong(com.beckytidus.girlfriendmod.client.music.MusicPlayer.folder().resolve("Test Song.wav"), 20f);
+                    } catch (java.io.IOException e) {
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("GF hifi test song", e);
+                    }
+                    com.beckytidus.girlfriendmod.client.music.HifiPlayer.play(new net.minecraft.core.BlockPos(0, SceneStage.Y + 1, -2), 0);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hifi_play playing={} outputs={} {}", com.beckytidus.girlfriendmod.client.music.HifiPlayer.isPlaying(),
+                        com.beckytidus.girlfriendmod.client.music.HifiPlayer.taps().size(),
+                        com.beckytidus.girlfriendmod.client.music.HifiPlayer.isPlaying() && com.beckytidus.girlfriendmod.client.music.HifiPlayer.taps().size() == 4 ? "PASS" : "FAIL");
+                });
+                for (int k = 0; k < 10; k++) {
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.music.HifiSelfTest.pump());
+                    ctx.waitTicks(1);
+                }
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.music.HifiScreen(new net.minecraft.core.BlockPos(0, SceneStage.Y + 1, -2)));
+                    com.beckytidus.girlfriendmod.client.music.HifiSelfTest.pump();
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("ui_menus_hifi");
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(0.5, SceneStage.Y + 2.6, 2.5);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 8;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    com.beckytidus.girlfriendmod.client.music.HifiSelfTest.pump();
+                });
+                ctx.waitTicks(2);
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.music.HifiSelfTest.pump());
+                ctx.takeScreenshot("ui_hifi_room_visualizer");
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.music.HifiPlayer.stop();
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                });
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+                // the casino panels (small, top-right), and the wheel spinning on the table
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_casino"));
+                ctx.waitTicks(100);
+                for (String game : new String[]{"slots", "wheel"}) {
+                    ctx.runOnClient(mc -> {
+                        if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                        mc.options.setCameraType(CameraType.FIRST_PERSON);
+                        net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(game.equals("slots") ? -2 : 1, SceneStage.Y + 1, -1);
+                        mc.gui.setScreen(game.equals("slots") ? new com.beckytidus.girlfriendmod.client.casino.SlotScreen(at) : new com.beckytidus.girlfriendmod.client.casino.RouletteScreen(at));
+                    });
+                    ctx.waitTicks(5);
+                    ctx.takeScreenshot("ui_menus_casino_" + game);
+                }
+                sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.interaction.Casino.spinWheel(server.getPlayerList().getPlayers().get(0),
+                    new net.minecraft.core.BlockPos(1, SceneStage.Y + 1, -1), 1, 0, 1));
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(1.5, SceneStage.Y + 2.6, 0.2);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 60;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("ui_casino_wheel_spinning");
+                ctx.waitTicks(80);
+                ctx.takeScreenshot("ui_casino_wheel_landed");
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                sp.getServer().runOnServer(SceneStage::stop);
             }
         }
     }

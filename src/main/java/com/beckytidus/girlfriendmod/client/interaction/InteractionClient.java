@@ -150,7 +150,7 @@ public final class InteractionClient {
         }
         InteractionDef.Stage stage = def.stage(gf.getInteractionStage());
         // the little panel (her choices, Hold close, Stop) is always up during a scene; it comes back after you close chat
-        if (stage != null && mc.gui.screen() == null && stoppedSeq != gf.getInteractionSeq()) {
+        if (stage != null && mc.gui.screen() == null && stoppedSeq != gf.getInteractionSeq() && !mc.gui.hud.isHidden()) {
             lastChoiceSeq = gf.getInteractionSeq();
             mc.gui.setScreen(new InteractionChoiceScreen(gf, def, stage));
         }

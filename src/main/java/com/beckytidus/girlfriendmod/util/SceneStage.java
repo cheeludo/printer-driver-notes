@@ -62,6 +62,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -280,6 +281,156 @@ public final class SceneStage {
             gf.teleportTo(1.5, Y + 1, 0.5);
             gf.life().bigDays().startFireworks(level, p, false);
             check = () -> cmd(server, "time set noon");
+            return null;
+        }
+        if (id.equals("toy_sweet")) {
+            // the cozy batch: bucket list, fort, sticky notes, popcorn, comfort, bedtime story, "i'm sad" heard
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            for (int dx = -3; dx <= 3; dx++) for (int dy = 1; dy <= 3; dy++) level.setBlock(new BlockPos(dx, Y + dy, -3), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+            gf.teleportTo(0.5, Y + 1, -1.5);
+            tp(server, p, 0.5, Y + 1, 3.5, 180, 15);
+            var sw = gf.life().sweet();
+            StringBuilder r = new StringBuilder();
+            boolean ok = true;
+            int before = sw.doneCount();
+            sw.check(p, "blanket_fort");
+            int once = sw.doneCount();
+            sw.check(p, "blanket_fort"); // only counts once
+            sw.checkInteraction(p, "date_stargaze");
+            boolean bucket = once - before <= 1 && sw.has("blanket_fort") && sw.has("stargazing") && sw.doneCount() <= once + 1;
+            var book = sw.bucketBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+            int pages = book == null ? 0 : book.pages().size();
+            r.append(" bucket=").append(before).append("->").append(sw.doneCount()).append(" pages=").append(pages);
+            ok &= bucket && pages >= 1;
+            int fort = sw.testFort(level, p);
+            int down = sw.takeDownFort(level);
+            r.append(" fort=").append(fort).append(" down=").append(down);
+            ok &= fort >= 9 && down == fort;
+            int frames0 = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new net.minecraft.world.phys.AABB(gf.blockPosition()).inflate(8)).size();
+            boolean note = false;
+            for (int i = 0; i < 6 && !note; i++) note = sw.stickyNote(level);
+            int frames1 = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new net.minecraft.world.phys.AABB(gf.blockPosition()).inflate(8)).size();
+            r.append(" note=").append(note).append(" frames=").append(frames0).append("->").append(frames1);
+            ok &= note && frames1 == frames0 + 1;
+            int popBefore = p.getInventory().countItem(net.minecraft.world.item.Items.MUSHROOM_STEW);
+            sw.popcorn(p);
+            boolean pop = p.getInventory().countItem(net.minecraft.world.item.Items.MUSHROOM_STEW) == popBefore + 1;
+            r.append(" popcorn=").append(pop);
+            ok &= pop;
+            boolean sadHeard = com.beckytidus.girlfriendmod.chat.GirlfriendChatHandler.SAD.matcher("ugh i had a really bad day").find()
+                && com.beckytidus.girlfriendmod.chat.GirlfriendChatHandler.SAD.matcher("im so sad").find() && !com.beckytidus.girlfriendmod.chat.GirlfriendChatHandler.SAD.matcher("what a good day").find();
+            sw.comfort(p);
+            sw.bedtimeStory(p);
+            r.append(" sad=").append(sadHeard);
+            ok &= sadHeard;
+            GirlfriendMod.LOGGER.info("GF CHECK sweet{} {}", r, ok ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("toy_hifi")) {
+            // amp + left/right speakers + a subwoofer + a wall TV: wiring, channels, and the sound really split up
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            for (int dx = -4; dx <= 4; dx++) for (int dy = 1; dy <= 4; dy++) level.setBlock(new BlockPos(dx, Y + dy, -4), Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
+            BlockPos amp = new BlockPos(0, Y + 1, -2), spL = new BlockPos(-3, Y + 1, -2), spR = new BlockPos(3, Y + 1, -2), sub = new BlockPos(-2, Y + 1, -3), tvAt = new BlockPos(0, Y + 3, -3);
+            level.setBlock(amp, com.beckytidus.girlfriendmod.registry.ItemRegistry.AMPLIFIER.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING, Direction.NORTH), 3);
+            level.setBlock(spL, com.beckytidus.girlfriendmod.registry.ItemRegistry.SPEAKER.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING, Direction.NORTH)
+                .setValue(com.beckytidus.girlfriendmod.block.HifiBlocks.CHANNEL, com.beckytidus.girlfriendmod.block.HifiBlocks.Channel.LEFT), 3);
+            level.setBlock(spR, com.beckytidus.girlfriendmod.registry.ItemRegistry.SPEAKER.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING, Direction.NORTH)
+                .setValue(com.beckytidus.girlfriendmod.block.HifiBlocks.CHANNEL, com.beckytidus.girlfriendmod.block.HifiBlocks.Channel.RIGHT), 3);
+            level.setBlock(sub, com.beckytidus.girlfriendmod.registry.ItemRegistry.SUBWOOFER.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING, Direction.NORTH)
+                .setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.COLOR, net.minecraft.world.item.DyeColor.PURPLE), 3);
+            level.setBlock(tvAt, com.beckytidus.girlfriendmod.registry.ItemRegistry.WALL_TV.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.HifiBlocks.WallTv.FACING, Direction.SOUTH)
+                .setValue(com.beckytidus.girlfriendmod.block.HifiBlocks.WallTv.LIT, true), 3);
+            var be = com.beckytidus.girlfriendmod.block.HifiBlockEntity.at(level, amp);
+            StringBuilder r = new StringBuilder();
+            boolean ok = be != null;
+            if (be != null) {
+                be.links.clear();
+                int n = be.linkNearby(16);
+                int un = be.toggle(spR), re = be.toggle(spR);
+                r.append(" linked=").append(n).append(" unplug=").append(un).append(" replug=").append(re);
+                ok &= n == 4 && un == -1 && re == 1;
+                be.set(90, 70);
+                ok &= be.volume == 90 && be.bass == 70;
+            }
+            String kinds = ((com.beckytidus.girlfriendmod.block.HifiBlocks.Output) level.getBlockState(spL).getBlock()).kind(level.getBlockState(spL)) + ","
+                + ((com.beckytidus.girlfriendmod.block.HifiBlocks.Output) level.getBlockState(sub).getBlock()).kind(level.getBlockState(sub)) + ","
+                + ((com.beckytidus.girlfriendmod.block.HifiBlocks.Output) level.getBlockState(tvAt).getBlock()).kind(level.getBlockState(tvAt));
+            r.append(" kinds=").append(kinds);
+            ok &= kinds.equals("left,sub,tv");
+            String dsp = com.beckytidus.girlfriendmod.client.music.HifiSelfTest.run(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("hifi-test"));
+            r.append(" dsp=[").append(dsp).append("]");
+            ok &= dsp.endsWith("|PASS");
+            gf.teleportTo(1.5, Y + 1, 0.5);
+            tp(server, p, 0.5, Y + 1, 4.5, 180, 8);
+            GirlfriendMod.LOGGER.info("GF CHECK hifi{} {}", r, ok ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("toy_casino")) {
+            // slots and roulette: the payout math, a spin takes the bet and shows a result, and later pays it
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            BlockPos slot = new BlockPos(-2, Y + 1, -1), wheel = new BlockPos(1, Y + 1, -1);
+            level.setBlock(slot, com.beckytidus.girlfriendmod.registry.ItemRegistry.SLOT_MACHINE.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING, Direction.NORTH), 3);
+            level.setBlock(wheel, com.beckytidus.girlfriendmod.registry.ItemRegistry.ROULETTE_TABLE.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING, Direction.NORTH), 3);
+            gf.teleportTo(-0.5, Y + 1, 1.0);
+            tp(server, p, 0.5, Y + 1, 2.5, 180, 25);
+            boolean math = com.beckytidus.girlfriendmod.interaction.Casino.slotPays(6, 6, 6) == 77 && com.beckytidus.girlfriendmod.interaction.Casino.slotPays(0, 1, 2) == 1
+                && com.beckytidus.girlfriendmod.interaction.Casino.slotPays(3, 3, 1) == 2 && com.beckytidus.girlfriendmod.interaction.Casino.slotPays(1, 2, 3) == 0
+                && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(0, 0, 1) == 2 && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(0, 0, 2) == 0
+                && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(6, 17, 17) == 36 && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(3, 0, 0) == 0
+                && com.beckytidus.girlfriendmod.interaction.Casino.WHEEL_ORDER.length == 37;
+            p.getInventory().clearContent();
+            com.beckytidus.girlfriendmod.interaction.Blackjack.give(p, 40);
+            com.beckytidus.girlfriendmod.interaction.Casino.spinSlots(p, slot, 10);
+            int afterSlot = com.beckytidus.girlfriendmod.interaction.Blackjack.chips(p);
+            var sbe = (com.beckytidus.girlfriendmod.block.CasinoBlockEntity) level.getBlockEntity(slot);
+            String slotResult = sbe == null ? "" : sbe.result;
+            com.beckytidus.girlfriendmod.interaction.Casino.spinSlots(p, slot, 10); // busy: ignored
+            boolean busy = com.beckytidus.girlfriendmod.interaction.Blackjack.chips(p) == afterSlot;
+            com.beckytidus.girlfriendmod.interaction.Casino.spinWheel(p, wheel, 0, 0, 5);
+            var wbe = (com.beckytidus.girlfriendmod.block.CasinoBlockEntity) level.getBlockEntity(wheel);
+            String wheelResult = wbe == null ? "" : wbe.result;
+            int afterWheel = com.beckytidus.girlfriendmod.interaction.Blackjack.chips(p);
+            String[] sp = slotResult.split("\\|"), wp = wheelResult.split("\\|");
+            int expect = 40 - 10 - 5 + (sp.length >= 4 ? Integer.parseInt(sp[3]) : 0) + (wp.length >= 5 ? Integer.parseInt(wp[4]) : 0);
+            boolean shown = sp.length == 4 && sp[0].equals("slots") && wp.length == 5 && wp[0].equals("wheel");
+            GirlfriendMod.LOGGER.info("GF CHECK casino_spin math={} slot='{}' wheel='{}' chips 40->{}->{} busyIgnored={} {}", math, slotResult, wheelResult, afterSlot, afterWheel, busy,
+                math && shown && afterSlot == 30 && afterWheel == 25 && busy ? "PASS" : "FAIL");
+            // the winnings arrive when the reels stop / the ball lands
+            com.beckytidus.girlfriendmod.util.Later.run(com.beckytidus.girlfriendmod.interaction.Casino.WHEEL_TICKS + 5, () -> GirlfriendMod.LOGGER.info("GF CHECK casino_payout chips={} expected={} {}", com.beckytidus.girlfriendmod.interaction.Blackjack.chips(p), expect,
+                com.beckytidus.girlfriendmod.interaction.Blackjack.chips(p) == expect ? "PASS" : "FAIL"));
+            return null;
+        }
+        if (id.equals("toy_car")) {
+            // the car: you drive (left seat), she rides along (right seat), and it packs away into car keys
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            com.beckytidus.girlfriendmod.entity.CarEntity car = new com.beckytidus.girlfriendmod.entity.CarEntity(EntityRegistry.CAR, level);
+            car.snapTo(0.5, Y + 1, 0.5, 0, 0);
+            car.setColor(net.minecraft.world.item.DyeColor.PINK);
+            level.addFreshEntity(car);
+            p.stopRiding();
+            tp(server, p, 2.5, Y + 1, 0.5, 90, 0);
+            boolean in = p.startRiding(car, true, true);
+            boolean her = gf.startRiding(car, true, true);
+            boolean driver = car.getControllingPassenger() == p;
+            car.positionRider(p);
+            car.positionRider(gf);
+            double gap = p.position().distanceTo(gf.position());
+            check = () -> {
+                boolean third = new com.beckytidus.girlfriendmod.entity.FriendEntity(EntityRegistry.FRIEND, level).startRiding(car, true, true);
+                p.stopRiding();
+                gf.stopRiding();
+                // punch it: it turns back into keys
+                p.getInventory().clearContent();
+                car.hurtServer(level, level.damageSources().playerAttack(p), 1f);
+                boolean keys = p.getInventory().countItem(com.beckytidus.girlfriendmod.registry.ItemRegistry.CAR_KEYS) == 1 && car.isRemoved();
+                GirlfriendMod.LOGGER.info("GF CHECK car in={} her={} driver={} seatGap={} noThirdSeat={} keys={} {}", in, her, driver, String.format("%.2f", gap), !third, keys,
+                    in && her && driver && gap > 0.5 && gap < 1.0 && !third && keys ? "PASS" : "FAIL");
+                if (!car.isRemoved()) car.discard();
+            };
             return null;
         }
         if (id.equals("check_new_stuff")) {

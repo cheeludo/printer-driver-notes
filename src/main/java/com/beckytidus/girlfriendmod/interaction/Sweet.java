@@ -377,6 +377,10 @@ public final class Sweet {
         if (id != null) check(owner, id);
     }
 
+    public boolean has(String id) {
+        return done.contains(id);
+    }
+
     public int doneCount() {
         return done.size();
     }

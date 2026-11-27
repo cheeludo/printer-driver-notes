@@ -287,7 +287,7 @@ public final class HifiAudio {
         private short[] l = new short[0], r = new short[0];
         // filter state
         private double x1, x2, y1, y2, x1b, x2b, y1b, y2b, shelf;
-        private final double[] lp = new double[9];
+        private final double[] lp = new double[8], lpK = new double[8];
         private final double b0, b1, b2, a1, a2;
 
         Tap(Song song, String kind, float volume, float bass) {
@@ -304,6 +304,7 @@ public final class HifiAudio {
             b2 = b0;
             a1 = -2 * cos / a0;
             a2 = (1 - alpha) / a0;
+            for (int b = 0; b < lpK.length; b++) lpK[b] = Math.exp(-2 * Math.PI * 60 * Math.pow(2.2, b) / song.rate);
         }
 
         @Override
@@ -355,14 +356,12 @@ public final class HifiAudio {
                 y = Math.tanh(y * 1.1) / 1.1; // soft clip instead of crackling
                 sum += y * y;
                 if (tv) {
-                    // crude bands: differences of one-pole low-passes
-                    double in = x;
+                    // crude bands: a ladder of one-pole low-passes; each band is what one lets through that the one below doesn't
                     double prev = 0;
                     for (int b = 0; b < lp.length; b++) {
-                        double fc = 60 * Math.pow(2.2, b);
-                        double k = Math.exp(-2 * Math.PI * fc / song.rate);
-                        lp[b] = lp[b] * k + in * (1 - k);
-                        if (b > 0 && b - 1 < bandSum.length) bandSum[b - 1] += Math.abs(lp[b] - prev);
+                        double k = lpK[b];
+                        lp[b] = lp[b] * k + x * (1 - k);
+                        bandSum[b] += Math.abs(lp[b] - prev);
                         prev = lp[b];
                     }
                 }
