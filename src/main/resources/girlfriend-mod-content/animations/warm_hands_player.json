@@ -1,0 +1,52 @@
+{
+  "_comment": "Your hands held together in front of you, in hers.",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -62,
+          -20,
+          0
+        ],
+        "60": [
+          -62,
+          -20,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -62,
+          20,
+          0
+        ],
+        "60": [
+          -62,
+          20,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          12,
+          0,
+          0
+        ],
+        "60": [
+          12,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

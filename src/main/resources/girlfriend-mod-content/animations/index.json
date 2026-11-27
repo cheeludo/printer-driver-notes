@@ -193,6 +193,10 @@
     "pinky_gf",
     "pinky_player",
     "stretch_gf",
-    "stretch_player"
+    "stretch_player",
+    "cheek_kiss_gf",
+    "cheek_kiss_player",
+    "warm_hands_gf",
+    "warm_hands_player"
   ]
 }

@@ -1,0 +1,39 @@
+{
+  "_comment": "Turning your cheek for her kiss, a little stunned smile after.",
+  "length": 60,
+  "loop": false,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "10": [
+          6,
+          -22,
+          0
+        ],
+        "32": [
+          6,
+          -22,
+          0
+        ],
+        "42": [
+          0,
+          0,
+          0
+        ],
+        "60": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "Watch the rain",
+  "description": "Hold her from behind at the window and watch the rain.",
+  "show_in_menu": false,
+  "menu_order": 23,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 100,
+  "position": {
+    "distance": 0.6,
+    "face_each_other": false
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "watch",
+      "girlfriend_animation": "backhug_gf",
+      "player_animation": "backhug_player",
+      "duration": 200,
+      "choice_prompt": "Raindrops race down the glass. She leans back into you.",
+      "choices": [
+        {
+          "label": "Stay",
+          "next": "watch"
+        },
+        {
+          "label": "Let go",
+          "next": "end",
+          "say": "*turns and hugs you properly* Rainy days with you are my favorite."
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*leans back into you* I love the sound of rain...",
+            "That drop is winning! No\u2014 that one!",
+            "Let's stay in all day. Just like this."
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 2,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 2,
+    "mood": 10
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Cheek kiss",
+  "description": "She tiptoes up and kisses your cheek.",
+  "menu_order": 4,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 40,
+  "position": {
+    "distance": 0.42,
+    "side": 0.12,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "kiss",
+      "girlfriend_animation": "cheek_kiss_gf",
+      "player_animation": "cheek_kiss_player",
+      "duration": 60,
+      "events": [
+        {
+          "t": 18,
+          "sound": "minecraft:entity.experience_orb.pickup",
+          "volume": 0.4,
+          "pitch": 1.8
+        },
+        {
+          "t": 20,
+          "say": [
+            "*mwah* ...hehe \ud83d\udc8b",
+            "*tiptoes* ...gotcha~",
+            "*kisses your cheek and hides her face*"
+          ]
+        },
+        {
+          "t": 36,
+          "face": "blush",
+          "particle": "heart",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "relationship": 1,
+    "mood": 6
+  }
+}

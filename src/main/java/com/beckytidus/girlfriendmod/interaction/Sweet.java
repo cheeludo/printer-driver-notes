@@ -441,6 +441,14 @@ public final class Sweet {
         return spot.toShortString() + "|" + (stillHidden && !hiding());
     }
 
+    private static boolean nearGlass(ServerLevel level, BlockPos at) {
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-3, 0, -3), at.offset(3, 2, 3))) {
+            String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).getPath();
+            if (path.contains("glass")) return true;
+        }
+        return false;
+    }
+
     private BlockPos findHideSpot(ServerLevel level, ServerPlayer owner) {
         BlockPos best = null;
         var r = gf.getRandom();
@@ -529,8 +537,28 @@ public final class Sweet {
         return new ItemStack(Items.GOLD_NUGGET);
     }
 
+    private long windowDay = -10, warmDay = -10;
+
     private void surpriseTick(ServerLevel level, ServerPlayer owner, double dist) {
         long t = level.getOverworldClockTime() % 24000, d = today();
+        // raining and you're inside by a window: watch it together
+        if (level.isRaining() && !level.canSeeSky(owner.blockPosition()) && d != windowDay && dist < 6 * 6 && free(owner, dist) && nearGlass(level, owner.blockPosition())
+            && gf.getRandom().nextInt(20) == 0) {
+            windowDay = d;
+            InteractionDef def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("rain_window");
+            if (def != null) ask(owner, gf.pick("*presses her nose to the window* Look at the rain~ Hold me while we watch? 🌧️", "Come watch the rain with me? Pleeease?"),
+                () -> gf.startInteraction(owner, def, true), () -> gf.say("Okay~ *watches it alone, humming*"));
+            return;
+        }
+        // in the snow with cold hands
+        if (level.getBiome(owner.blockPosition()).value().coldEnoughToSnow(owner.blockPosition(), level.getSeaLevel()) && d != warmDay && dist < 6 * 6 && free(owner, dist)
+            && gf.getRandom().nextInt(25) == 0) {
+            warmDay = d;
+            InteractionDef def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("warm_hands");
+            if (def != null) ask(owner, gf.pick("Your hands look so cold! Give them here~ 🥶", "Brrr! Let me warm your hands up?"), () -> gf.startInteraction(owner, def, true),
+                () -> gf.say("Okay, but put them in your pockets at least!"));
+            return;
+        }
         if (!gaveRing && gf.getRelationshipTier().atLeast(RelationshipTier.DATING) && life.daysTogether() >= 7 && dist < 5 * 5 && free(owner, dist) && gf.getRandom().nextInt(40) == 0) {
             promiseRing(owner);
             return;

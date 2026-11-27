@@ -1,0 +1,72 @@
+{
+  "_comment": "Holding your cold hands in hers up by her mouth, blowing warm air on them.",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -70,
+          -24,
+          0
+        ],
+        "30": [
+          -74,
+          -24,
+          0
+        ],
+        "60": [
+          -70,
+          -24,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -70,
+          24,
+          0
+        ],
+        "30": [
+          -74,
+          24,
+          0
+        ],
+        "60": [
+          -70,
+          24,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          14,
+          0,
+          0
+        ],
+        "20": [
+          20,
+          0,
+          0
+        ],
+        "40": [
+          14,
+          0,
+          0
+        ],
+        "60": [
+          14,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

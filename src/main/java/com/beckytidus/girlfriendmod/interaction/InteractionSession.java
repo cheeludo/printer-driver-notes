@@ -617,6 +617,9 @@ public final class InteractionSession {
             case "angry", "angry_villager" -> ParticleTypes.ANGRY_VILLAGER;
             case "crit", "stars" -> ParticleTypes.CRIT;
             case "totem", "totem_of_undying" -> ParticleTypes.TOTEM_OF_UNDYING;
+            case "cloud", "breath" -> ParticleTypes.CLOUD;
+            case "petals", "cherry", "cherry_leaves" -> ParticleTypes.CHERRY_LEAVES;
+            case "bubbles", "bubble" -> ParticleTypes.BUBBLE_POP;
             default -> null;
         };
     }
