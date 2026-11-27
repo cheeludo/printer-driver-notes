@@ -35,6 +35,11 @@
           "t": 10,
           "sound": "minecraft:block.note_block.chime",
           "pitch": 1.2
+        },
+        {
+          "t": 20,
+          "particle": "petals",
+          "count": 6
         }
       ]
     },
@@ -82,6 +87,11 @@
             "I could stay like this forever."
           ],
           "mood": 2
+        },
+        {
+          "t": 20,
+          "particle": "petals",
+          "count": 6
         }
       ]
     },
@@ -107,6 +117,11 @@
           "t": 12,
           "sound": "minecraft:block.amethyst_block.chime",
           "pitch": 1.5
+        },
+        {
+          "t": 20,
+          "particle": "petals",
+          "count": 6
         }
       ]
     },
@@ -132,6 +147,11 @@
         {
           "t": 14,
           "affection": 1
+        },
+        {
+          "t": 20,
+          "particle": "petals",
+          "count": 6
         }
       ]
     },
@@ -139,7 +159,14 @@
       "id": "outro",
       "girlfriend_animation": "slowdance_outro_gf",
       "player_animation": "slowdance_outro_player",
-      "next": "end"
+      "next": "end",
+      "events": [
+        {
+          "t": 20,
+          "particle": "petals",
+          "count": 6
+        }
+      ]
     }
   ],
   "rewards": {

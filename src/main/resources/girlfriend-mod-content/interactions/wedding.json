@@ -41,7 +41,7 @@
       "choice_prompt": "Do you take her to be yours, forever?",
       "choices": [
         {
-          "label": "I do ♥",
+          "label": "I do \u2665",
           "next": "kiss"
         },
         {
@@ -66,6 +66,11 @@
           "say": [
             "...to cook for you, cuddle you, and steal the blankets forever. I do. I do, I do, I do."
           ]
+        },
+        {
+          "t": 20,
+          "particle": "petals",
+          "count": 6
         }
       ]
     },
@@ -87,9 +92,14 @@
         {
           "t": 20,
           "say": [
-            "*kisses you as the petals fall* We're MARRIED!!! ♥♥♥"
+            "*kisses you as the petals fall* We're MARRIED!!! \u2665\u2665\u2665"
           ],
           "face": "blush"
+        },
+        {
+          "t": 20,
+          "particle": "petals",
+          "count": 6
         }
       ]
     }

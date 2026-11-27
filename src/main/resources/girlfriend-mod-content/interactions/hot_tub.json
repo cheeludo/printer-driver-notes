@@ -76,6 +76,11 @@
             "*leans her head back on your shoulder*",
             "Look at the stars from here..."
           ]
+        },
+        {
+          "t": 20,
+          "particle": "bubbles",
+          "count": 6
         }
       ]
     }

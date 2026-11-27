@@ -118,8 +118,31 @@ public final class Sweet {
 
     private boolean helloChecked;
 
+    private net.minecraft.world.phys.Vec3 lastOwnerPos;
+    private int stillSeconds;
+    private long lastLean;
+
+    /** You've been standing still a while (reading, building, AFK): she comes over and leans on you. */
+    private void idleLean(ServerLevel level, ServerPlayer owner, double dist) {
+        boolean still = lastOwnerPos != null && lastOwnerPos.distanceToSqr(owner.position()) < 0.01;
+        lastOwnerPos = owner.position();
+        stillSeconds = still ? stillSeconds + 1 : 0;
+        if (stillSeconds < 40 || level.getGameTime() - lastLean < 20 * 60 * 6 || !free(owner, dist) || dist > 12 * 12) return;
+        lastLean = level.getGameTime();
+        gf.getNavigation().moveTo(owner, 0.9);
+        com.beckytidus.girlfriendmod.util.Later.run(60, () -> {
+            if (!gf.isAlive() || gf.distanceToSqr(owner) > 3 * 3) return;
+            gf.getLookControl().setLookAt(owner);
+            gf.triggerEmote(Emotes.LEAN, 80);
+            gf.setExpression(GirlFriendEntity.FACE_BLUSH, 80);
+            gf.say(gf.pick("*leans her head on your shoulder* ...don't mind me~", "*wraps her arms around your arm* I'm just gonna stay here.",
+                "*rests her chin on your shoulder* Whatcha doing? ...mind if I watch?", "*quietly holds your hand while you work*"));
+        });
+    }
+
     void tick(ServerLevel level, ServerPlayer owner, double dist) {
         hideTick(level, owner);
+        idleLean(level, owner, dist);
         if (!helloChecked) {
             helloChecked = true;
             realHello(owner);

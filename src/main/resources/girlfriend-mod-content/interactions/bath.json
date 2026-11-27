@@ -82,6 +82,11 @@
           "particle": "heart",
           "count": 4,
           "mood": 4
+        },
+        {
+          "t": 20,
+          "particle": "petals",
+          "count": 6
         }
       ]
     }
