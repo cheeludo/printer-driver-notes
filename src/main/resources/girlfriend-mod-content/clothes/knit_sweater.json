@@ -1,0 +1,10 @@
+{
+  "name": "Ribbed Knit Sweater",
+  "slot": "top",
+  "texture": "knit_sweater",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#D8B4A0"
+}

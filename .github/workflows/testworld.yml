@@ -1,0 +1,41 @@
+# Builds the ready-made test world (every piece of furniture, game tables, hot spring, pool, farm, a chest kit)
+# with a real server and uploads it as the "test-world" artifact. Run by hand or when the builder changes.
+name: test-world
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/main/java/com/beckytidus/girlfriendmod/util/TestWorld.java'
+
+permissions:
+  contents: write
+
+jobs:
+  world:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - run: chmod +x ./gradlew
+      - name: build the world
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\npause-when-empty-seconds=0\nspawn-protection=0\nsync-chunk-writes=true\ngamemode=creative\nlevel-name=GF Test World\n' > run/server.properties
+          GF_SMOKE_TEST=world timeout 900 ./gradlew runServer --no-daemon > world.log 2>&1 || true
+          grep -h "test world\|GF TEST WORLD" world.log || true
+          grep -q "GF TEST WORLD DONE" world.log || { tail -80 world.log; exit 1; }
+          cd run && rm -f "GF Test World/session.lock" && zip -qr ../gf-test-world.zip "GF Test World"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-world
+          path: gf-test-world.zip
+      - name: publish to the test-world release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view test-world >/dev/null 2>&1 || gh release create test-world --title "GF Test World" --notes "Ready-made test world (unzip into .minecraft/saves)" --prerelease
+          gh release upload test-world gf-test-world.zip --clobber

@@ -1,0 +1,137 @@
+{
+  "name": "Campfire night",
+  "description": "Sit by a campfire together: s'mores, stories and stars.",
+  "category": "fun",
+  "menu_order": 45,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 150,
+  "anchor": {
+    "block": "minecraft:campfire",
+    "range": 6,
+    "player": {
+      "offset": [
+        0.32,
+        0,
+        1.4
+      ],
+      "yaw": 180
+    },
+    "girlfriend": {
+      "offset": [
+        -0.32,
+        0,
+        1.4
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "fire",
+      "girlfriend_animation": "cuddle_sit_gf",
+      "player_animation": "cuddle_sit_player",
+      "duration": 240,
+      "eye": [
+        0,
+        0.92,
+        0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_side_gf",
+      "love_animation_player": "love_squeeze_side_player",
+      "choice_prompt": "The campfire crackles. She's wrapped in your jacket.",
+      "choices": [
+        {
+          "label": "Another s'more",
+          "next": "fire"
+        },
+        {
+          "label": "Lie back and stargaze",
+          "next": "stars",
+          "say": "*lies back on the grass* Come here~ look up."
+        },
+        {
+          "label": "Head to bed",
+          "next": "end",
+          "say": "Best. Camping trip. Ever. *yawns*"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*toasts a marshmallow* Golden brown... perfect. Open up~",
+            "Tell me a scary story! ...okay not TOO scary. Hold my hand first."
+          ]
+        },
+        {
+          "t": 60,
+          "action": "smores"
+        },
+        {
+          "t": 130,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        },
+        {
+          "t": 200,
+          "say": [
+            "*leans on your shoulder* I could stay out here forever with you.",
+            "Listen... crickets. And your heartbeat. I like both."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stars",
+      "girlfriend_animation": "bed_lie_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 240,
+      "eye": [
+        0,
+        0.35,
+        0
+      ],
+      "choice_prompt": "So many stars out here, away from everything.",
+      "choices": [
+        {
+          "label": "Keep watching",
+          "next": "stars"
+        },
+        {
+          "label": "Back to the fire",
+          "next": "fire"
+        },
+        {
+          "label": "Head to bed",
+          "next": "end",
+          "say": "*kisses your cheek* Thank you for tonight \u2665"
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "See that bright one? That's ours now. I decided.",
+            "*points* Shooting star! Make a wish! ...I already know mine."
+          ]
+        },
+        {
+          "t": 150,
+          "particle": "heart",
+          "count": 4,
+          "mood": 5
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 14
+  }
+}

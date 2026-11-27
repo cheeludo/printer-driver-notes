@@ -1,0 +1,9 @@
+{
+  "name": "Cat Caf\u00e9 Maid Dress",
+  "slot": "outfit",
+  "cost": 5,
+  "texture": "costume_maid_outfit",
+  "tags": [
+    "costume"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Backless Halter Mini Dress",
+  "slot": "outfit",
+  "texture": "backless_halter_mini",
+  "cost": 4,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#E63946"
+}

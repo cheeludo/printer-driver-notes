@@ -1,0 +1,87 @@
+{
+  "name": "Porch swing",
+  "description": "Swing together on the porch swing (needs two swing pieces side by side).",
+  "menu_order": 39,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 150,
+  "anchor": {
+    "block": "girlfriend-mod:porch_swing",
+    "double": true,
+    "range": 5,
+    "player": {
+      "offset": [
+        -0.31,
+        0.44,
+        0.15
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.31,
+        0.44,
+        0.15
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "swing",
+      "girlfriend_animation": "swing_sit_gf",
+      "player_animation": "swing_sit_player",
+      "duration": 240,
+      "eye": [
+        0,
+        1.0,
+        0.0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_side_gf",
+      "love_animation_player": "love_squeeze_side_player",
+      "choice_prompt": "Back and forth, nice and slow.",
+      "choices": [
+        {
+          "label": "Keep swinging",
+          "next": "swing"
+        },
+        {
+          "label": "Stop",
+          "next": "end",
+          "say": "That was lovely~ same time tomorrow?"
+        }
+      ],
+      "events": [
+        {
+          "t": 15,
+          "say": [
+            "*kicks her feet* Wheee~ okay, gently.",
+            "Look at the sky... it's so pretty tonight.",
+            "This feels like summer forever."
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        },
+        {
+          "t": 190,
+          "say": [
+            "*leans her head on your shoulder*",
+            "Let's grow old on this swing, okay?"
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 2,
+    "mood": 12
+  }
+}

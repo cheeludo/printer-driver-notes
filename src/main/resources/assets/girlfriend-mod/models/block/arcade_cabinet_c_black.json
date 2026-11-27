@@ -1,0 +1,211 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "body": "minecraft:block/black_concrete",
+  "screen": "girlfriend-mod:block/arcade_screen",
+  "btn": "minecraft:block/red_concrete",
+  "particle": "minecraft:block/black_concrete"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    30,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#body",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#body",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#body",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#body",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#body"
+    },
+    "down": {
+     "texture": "#body"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    18,
+    13.9
+   ],
+   "to": [
+    13,
+    27,
+    14.1
+   ],
+   "faces": {
+    "south": {
+     "texture": "#screen",
+     "uv": [
+      3,
+      5,
+      13,
+      14
+     ]
+    }
+   },
+   "light_emission": 12
+  },
+  {
+   "from": [
+    2,
+    13,
+    14
+   ],
+   "to": [
+    14,
+    15,
+    17
+   ],
+   "faces": {
+    "north": {
+     "texture": "#body"
+    },
+    "east": {
+     "texture": "#body",
+     "uv": [
+      13,
+      1,
+      16,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#body"
+    },
+    "west": {
+     "texture": "#body",
+     "uv": [
+      13,
+      1,
+      16,
+      3
+     ]
+    },
+    "up": {
+     "texture": "#body",
+     "uv": [
+      2,
+      13,
+      14,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#body",
+     "uv": [
+      2,
+      13,
+      14,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    15,
+    15
+   ],
+   "to": [
+    6,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#btn"
+    },
+    "east": {
+     "texture": "#btn"
+    },
+    "south": {
+     "texture": "#btn"
+    },
+    "west": {
+     "texture": "#btn"
+    },
+    "up": {
+     "texture": "#btn"
+    },
+    "down": {
+     "texture": "#btn"
+    }
+   }
+  },
+  {
+   "from": [
+    9,
+    15,
+    15
+   ],
+   "to": [
+    10,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#btn"
+    },
+    "east": {
+     "texture": "#btn"
+    },
+    "south": {
+     "texture": "#btn"
+    },
+    "west": {
+     "texture": "#btn"
+    },
+    "up": {
+     "texture": "#btn"
+    },
+    "down": {
+     "texture": "#btn"
+    }
+   }
+  }
+ ]
+}

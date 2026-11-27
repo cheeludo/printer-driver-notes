@@ -1,0 +1,128 @@
+{
+  "_comment": "Lying behind her on your side, holding her in your arms.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 12,
+  "blend_out": 10,
+  "bones": {
+    "root": {
+      "rotation": {
+        "0": [
+          -90,
+          0,
+          -90
+        ],
+        "80": [
+          -90,
+          0,
+          -90
+        ]
+      },
+      "position": {
+        "0": [
+          0,
+          4,
+          0
+        ],
+        "40": {
+          "value": [
+            0,
+            4.2,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "80": {
+          "value": [
+            0,
+            4,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -78,
+          0,
+          -6
+        ],
+        "40": {
+          "value": [
+            -74,
+            0,
+            -6
+          ],
+          "ease": "in_out_sine"
+        },
+        "80": {
+          "value": [
+            -78,
+            0,
+            -6
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -60,
+          0,
+          0
+        ],
+        "80": [
+          -60,
+          0,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          10,
+          0,
+          -6
+        ],
+        "80": [
+          10,
+          0,
+          -6
+        ]
+      }
+    },
+    "right_leg": {
+      "rotation": {
+        "0": [
+          -26,
+          0,
+          0
+        ],
+        "80": [
+          -26,
+          0,
+          0
+        ]
+      }
+    },
+    "left_leg": {
+      "rotation": {
+        "0": [
+          -16,
+          0,
+          0
+        ],
+        "80": [
+          -16,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

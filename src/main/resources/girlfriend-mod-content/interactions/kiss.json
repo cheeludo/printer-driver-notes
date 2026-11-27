@@ -1,0 +1,21 @@
+{
+  "_comment": "Played by the kiss button in her menu. Dialogue and rewards for it live in the mod code; this file controls the animation and placement.",
+  "name": "Kiss",
+  "description": "A sweet kiss.",
+  "show_in_menu": false,
+  "menu_order": 2,
+  "position": {
+    "distance": 0.44,
+    "side": 0.0
+  },
+  "camera": "keep",
+  "lock_movement": true,
+  "stages": [
+    {
+      "id": "main",
+      "girlfriend_animation": "pair_kiss_gf",
+      "player_animation": "pair_kiss_player",
+      "duration": 50
+    }
+  ]
+}

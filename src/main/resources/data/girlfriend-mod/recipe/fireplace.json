@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bricks",
+    "minecraft:bricks",
+    "minecraft:bricks",
+    "minecraft:campfire"
+  ],
+  "result": {
+    "id": "girlfriend-mod:fireplace",
+    "count": 1
+  }
+}

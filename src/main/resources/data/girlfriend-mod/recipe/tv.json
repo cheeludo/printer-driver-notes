@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:black_concrete",
+    "minecraft:black_concrete",
+    "minecraft:glass_pane",
+    "minecraft:glass_pane",
+    "minecraft:redstone",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "girlfriend-mod:tv",
+    "count": 1
+  }
+}

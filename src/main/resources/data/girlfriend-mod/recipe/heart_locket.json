@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "NGN",
+    " N "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "N": "minecraft:gold_nugget",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "girlfriend-mod:heart_locket",
+    "count": 1
+  }
+}

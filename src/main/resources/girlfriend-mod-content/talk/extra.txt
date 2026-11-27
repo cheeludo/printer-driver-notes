@@ -1,0 +1,269 @@
+# More lines for the most-used sections (they add to the same keys in the other files).
+
+[listen]
+Mmhm~ *rests her chin on your shoulder* Keep going.
+Ooh, really? I didn't know that.
+*hums* I could listen to you talk all day.
+Hehe, you're cute when you explain things.
+Tell me more, {pet}. I want to hear everything.
+*plays with your fingers while you talk* Mhm, mhm~
+And how did that make you feel? *giggles* Sorry, I sound like a therapist. But really, how?
+That's so interesting... okay, not as interesting as your face, but close.
+*nods very seriously* Yes. Absolutely. I agree with whatever that was.
+Wait, say that again? I got distracted by your voice.
+You always say the most random things~ I love it.
+*leans closer* Go on, I'm all ears. And all heart.
+Honestly? I just like that you talk to me.
+Hmm, I never thought about it like that.
+*smiles at you* You've got a really nice way of putting things.
+Is that so? *squeezes your hand* Tell me the whole story.
+Oh? Oh. Okay, I'm intrigued now.
+Mm~ I love our little talks.
+
+[listen.good]
+That's amazing, {pet}! *bounces* I'm so happy for you!
+See? I told you today would be good~
+Yes! That's my boy!
+*claps* Love that. Love you. Love that.
+Ooh, good news makes me want to hug you. So I'm going to. *hugs you*
+That's the best thing I've heard all day~
+
+[listen.bad]
+Oh no... *hugs your arm* I'm sorry, {pet}.
+That's not fair. You don't deserve that.
+Ugh. Want me to be mad at it with you? I'm very good at being mad on your behalf.
+Hey. It's going to be okay. I'm right here.
+*rubs your back* Let it out. I'm not going anywhere.
+Bad days don't get to win. Not while I'm around.
+
+[greet]
+Hey stranger~ Oh wait, you're my boyfriend. Hi, boyfriend.
+Hi hi hi! Okay I'll stop. Hi.
+There you are! I was about to send a search party. The search party was me.
+*brightens up* Oh! Hi, {pet}~ Perfect timing.
+Hey, cutie~ Miss me? Say yes.
+Hello, my favorite human~
+Hiiii~ Come here, I have a hug with your name on it.
+
+[love.mid]
+I love you too~ *kisses your nose* Boop.
+You're so sappy. I love it. I love YOU.
+*grins* I knew you'd say that. I love you back, dummy.
+Hehe~ I'm going to replay that in my head all night.
+
+[love.high]
+I love you so much it scares me sometimes. In a good way.
+And I love you, {pet}. Every version of you. Grumpy you, sleepy you, covered-in-dirt you.
+*hugs you tight* Say it every day, okay? I'll never get tired of it.
+You're my favorite thing about every single day.
+
+[miss.apart.mid]
+I miss you more~ Hurry home, I'll make it worth it.
+Aww, come back then! I've been hugging your pillow.
+I miss you too! The house is so boring without you in it.
+
+[compliment.mid]
+*covers her face* Stop it~ ...Okay, one more.
+Hehe, you always know what to say.
+You're going to make me blush all day, you know that?
+*twirls her hair* You think so? Really? Hehe~
+
+[compliment]
+Oh, stop~ *pushes your shoulder* ...Don't actually stop.
+You noticed! I wasn't sure if you'd notice~
+*smiles really big* That made my whole day.
+
+[feel.good]
+Yay~ Good! You deserve to feel good.
+That's my favorite thing to hear~
+*happy wiggle* Good, good. That makes me happy too.
+
+[feel.bad]
+*hugs you right away* Hey. I'm here. Whatever it is.
+Talk to me, {pet}. Or don't. I'll just hold you either way.
+I'm sorry it's like that right now. It won't be forever. I promise.
+*kisses your forehead* Let me take care of you tonight.
+
+[feel.tired]
+You've been going nonstop, {pet}. Sit. I'll get you a snack.
+*pats her lap* Head goes here. Doctor's orders.
+Tired boys get cuddles and naps. That's the rule.
+
+[feel.happy]
+Your happy face is my favorite face~
+*grins* You're glowing, you know that?
+
+[feel.sad]
+Sad is allowed, {pet}. I'll be sad with you. And then I'll make you laugh. Deal?
+*holds your face in her hands* You're not alone. Not ever. You have me.
+
+[greet.short]
+Oh, hey you~
+Hiii~ ♥
+Hey, {pet}~
+
+[thanks]
+Mhm~ Anything for you.
+Of course, silly~ That's what girlfriends are for.
+You don't have to thank me. But I like it when you do~
+
+[laugh]
+*snorts* Okay that was cute.
+Hehe, your laugh is contagious~
+*giggles* Stop, you're going to make me laugh too.
+
+[yes.loose]
+Good~ *nods*
+I knew you'd say that~
+Okay!
+
+[no.loose]
+No? Hmm... okay~
+*pouts a tiny bit* Okay then.
+
+[unknownq]
+Ooh, good question. Let me think... *thinks* ...Nope. Kiss instead?
+I don't know, but I bet we can figure it out together.
+Hmm, you'd have to ask someone smarter than me~ But I'll pretend I know: yes.
+That's a mystery, {pet}. Like why you're so cute. Nobody knows.
+
+[obs.mining]
+*whispers* It's so quiet down here. Just us and the rocks. Romantic rocks.
+Did you hear that? ...Okay it was a bat. I'm fine. Keep mining.
+I'll carry the extra cobblestone. ...Okay, you carry it. I'll carry the vibes.
+You're getting so good at this. My little miner.
+Promise me you'll stop when your pickaxe breaks. Not when you do.
+
+[obs.exploring]
+Every new place with you feels like a little date.
+Look at that view! ...Okay, now look at me. Thank you.
+Where to next, captain? I'm ready.
+I love not knowing where we're going. As long as you're leading.
+Can we build a little house here someday? It's so pretty.
+
+[obs.building]
+You're so creative, {pet}. I could never make that.
+Can I put a flower pot somewhere? Please? Just one?
+*hands you blocks you didn't ask for* Helping!
+
+[obs.fighting]
+Behind you! ...Oh, you saw it. Good boy~
+You're so brave... *swoons* Okay, careful though.
+I'll keep count! That's... a lot. You're amazing.
+
+[obs.resting]
+Let's just sit here for a while. No plans. Just us.
+*lies down in the grass next to you* The clouds look like hearts today. Well. That one does.
+You know what I like? Quiet moments like this. With you.
+
+[obs.night]
+Look up, {pet}~ So many stars tonight.
+It's so peaceful at night... as long as no zombies show up.
+*shivers* It's getting chilly... share your warmth?
+
+[inner.random]
+If I was a block, I'd be a flower pot. Small, cute, and full of love.
+I've decided that clouds are just sky marshmallows. Don't fact check me.
+What if the moon is just the sun's night-light? ...Okay, I'll stop.
+I wonder if villagers have girlfriends. I bet they're very hmm-mantic.
+Sometimes I talk to the flowers. They're good listeners. You're better though.
+Do you think the ender dragon is lonely? Maybe she just needed a hug.
+I want to learn to play the piano. So I can play you a love song. Badly.
+I tried to teach a parrot to say your name. It said "cracker". Close enough.
+If I could bottle a feeling, I'd bottle how I feel when you hug me.
+I think raindrops race each other down the windows. My raindrop always wins.
+Do you think snow golems dream about summer?
+Sometimes I practice our wedding dance in my head. ...I said nothing.
+Why do pillows get cold on one side? It's a conspiracy.
+If we were both cats, I'd still follow you around the house.
+I made up a song about you earlier. It goes "he's cute, he's mine, he's cute, he's mine." It's a work in progress.
+
+[inner.us.mid]
+I used to be so shy around you. Now I can't stop talking. You did that.
+Every time you come back, my heart does a little jump. Every time.
+You're kind of my favorite person to exist next to.
+Do you ever think about how lucky we are? Because I do. A lot.
+
+[inner.us.high]
+Even when we're doing nothing, I'm happy. That's how I know it's real.
+I hope you know how loved you are. Like, really, deeply loved.
+I think I'd follow you anywhere. Even into the Nether. Probably. Maybe. Yes.
+*laces her fingers with yours* This. Just this. Forever.
+
+[inner.happy]
+I'm in such a good mood~ It's contagious, right? Are you happy too?
+You know what? Today's perfect. Don't change anything.
+*does a little spin* I don't know, I just feel good!
+
+[inner.clingy]
+Can I come with you? Wherever you go? Forever? Okay good, glad we agree.
+I just want to be near you. That's it. That's the whole plan.
+*holds the back of your shirt* So I don't lose you.
+
+[inner.worry]
+You'd come home if you were hurt, right? You wouldn't just keep going? ...Promise me.
+I worry when you go into caves alone. I know, I know. I still worry.
+
+[joke]
+Why did the enderman break up with his girlfriend? He needed space.
+What do you call a creeper that tells jokes? A real blast at parties.
+Why do skeletons never fight each other? They don't have the guts.
+What's a villager's favorite kind of music? Hmm-hop.
+Why did the bee get married? Because he found his honey~ *points at herself*
+What do you get when you cross a sheep and a kangaroo? A woolly jumper!
+What did the pickaxe say to the stone? "You rock." ...I'm sorry. I'm not sorry.
+
+[did.generic]
+Look at you being all productive~ I'm impressed.
+Ooh! Did you take pictures? I want to see.
+You did that? *gasp* My talented boyfriend!
+
+[praise]
+Good boy~ You're doing so well. I mean it.
+The best. My best boy. My only boy. My favorite boy.
+*kisses your cheek* You did great, {pet}. Like always.
+
+[wants]
+make a flower crown
+go on a boat ride
+find a cherry grove
+build a treehouse
+have a pillow fight
+plant sunflowers
+go look at the ocean at night
+tame a cat together
+have a picnic on a mountain
+
+[something]
+I had a dream about you last night. We were in a giant cake. Don't ask.
+Okay, confession: sometimes I say "good night" to your pillow when you're not home.
+Fun fact: I've loved you since... well, a really long time. That's the fact.
+Here's something: you make me want to be better. Every day.
+
+[q.hobby]
+What's something you're really good at that I don't know about?
+
+[q.dream]
+Where do you see us in a year? ...You can be honest. Just say "together".
+
+[obs.hisday]
+You've had such a busy day~ You {deed}! Come rest with me.
+
+[mem]
+You know what I was thinking about? {memory}. Best day ever.
+I still smile when I remember... {memory}.
+
+[text.miss.mid]
+did you eat?? 🥺 mommy's asking
+just thinking about you. as usual. hehe
+send me a selfie. for science 📸
+are you being safe out there?? text me back
+
+[text.miss.high]
+I looked at our pictures again. I miss your face 🥺
+counting down until I get to hug you again 💕
+come home baby. I made the bed extra cozy
+
+[text.her.home]
+I rearranged the pillows. you're going to love it. or not notice. both are fine
+the house misses you. I miss you more though

@@ -1,0 +1,9 @@
+{
+  "name": "Plum Crop Sweater",
+  "slot": "top",
+  "cost": 3,
+  "tags": [
+    "warm"
+  ],
+  "texture": "plum_crop_sweater"
+}

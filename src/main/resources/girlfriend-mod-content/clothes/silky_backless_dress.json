@@ -1,0 +1,10 @@
+{
+  "name": "Silky Backless Dress",
+  "slot": "outfit",
+  "texture": "silky_backless_dress",
+  "cost": 5,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#D4AF37"
+}

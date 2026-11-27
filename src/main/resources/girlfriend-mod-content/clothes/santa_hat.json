@@ -1,0 +1,11 @@
+{
+  "name": "Santa Hat",
+  "slot": "accessory",
+  "texture": "santa_hat",
+  "cost": 1,
+  "tags": [
+    "christmas"
+  ],
+  "default_color": "#C8102E",
+  "over_hair": true
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Backpack",
+  "slot": "jewelry",
+  "texture": "backpack",
+  "cost": 0,
+  "tags": [],
+  "default_color": "#A0673E",
+  "over_hair": true
+}

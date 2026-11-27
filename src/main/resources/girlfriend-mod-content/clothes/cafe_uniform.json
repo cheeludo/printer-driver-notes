@@ -1,0 +1,8 @@
+{
+  "name": "Classic Cafe Dress",
+  "slot": "outfit",
+  "texture": "cafe_uniform",
+  "cost": 5,
+  "tags": [],
+  "default_color": "#1E1E24"
+}

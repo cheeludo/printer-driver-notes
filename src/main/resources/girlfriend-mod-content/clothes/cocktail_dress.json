@@ -1,0 +1,8 @@
+{
+  "name": "Cocktail Dress",
+  "slot": "outfit",
+  "texture": "cocktail_dress",
+  "cost": 5,
+  "tags": [],
+  "default_color": "#BF616A"
+}

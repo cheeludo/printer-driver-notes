@@ -1,0 +1,8 @@
+{
+  "name": "Classic Ballet Flats",
+  "slot": "shoes",
+  "texture": "ballet_flats",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#E5989B"
+}

@@ -1,0 +1,167 @@
+{
+ "_comment": "Princess carry: lying across your arms, arms around your neck.",
+ "length": 60,
+ "loop": true,
+ "hold": true,
+ "blend_in": 6,
+ "blend_out": 6,
+ "bones": {
+  "root": {
+   "rotation": {
+    "0": [
+     -78,
+     0,
+     0
+    ],
+    "30": {
+     "value": [
+      -80,
+      0,
+      2
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -78,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   },
+   "position": {
+    "0": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "right_leg": {
+   "rotation": {
+    "0": [
+     44,
+     0,
+     4
+    ],
+    "30": {
+     "value": [
+      50,
+      0,
+      2
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      44,
+      0,
+      4
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_leg": {
+   "rotation": {
+    "0": [
+     40,
+     0,
+     -4
+    ],
+    "30": {
+     "value": [
+      52,
+      0,
+      -6
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      40,
+      0,
+      -4
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -150,
+     -20,
+     0
+    ],
+    "30": {
+     "value": [
+      -148,
+      -22,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -150,
+      -20,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -140,
+     30,
+     0
+    ],
+    "30": {
+     "value": [
+      -138,
+      28,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -140,
+      30,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     30,
+     -25,
+     0
+    ],
+    "30": {
+     "value": [
+      32,
+      -28,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      30,
+      -25,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

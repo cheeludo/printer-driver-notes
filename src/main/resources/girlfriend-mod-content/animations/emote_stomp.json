@@ -1,0 +1,103 @@
+{
+ "_comment": "A pouty little stomp.",
+ "length": 24,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "right_leg": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "5": [
+     -35,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "out_bounce"
+    },
+    "24": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "3": {
+     "value": [
+      -5,
+      0,
+      10
+     ],
+     "ease": "out_back"
+    },
+    "24": [
+     -5,
+     0,
+     10
+    ]
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "3": {
+     "value": [
+      -5,
+      0,
+      -10
+     ],
+     "ease": "out_back"
+    },
+    "24": [
+     -5,
+     0,
+     -10
+    ]
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "3": {
+     "value": [
+      10,
+      0,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "24": [
+     10,
+     0,
+     0
+    ]
+   }
+  }
+ }
+}

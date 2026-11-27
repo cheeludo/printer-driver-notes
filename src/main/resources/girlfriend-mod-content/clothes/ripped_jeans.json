@@ -1,0 +1,10 @@
+{
+  "name": "Distressed Boyfriend Jeans",
+  "slot": "bottom",
+  "texture": "ripped_jeans",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#5E81AC"
+}

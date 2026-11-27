@@ -1,0 +1,80 @@
+{
+ "name": "Sit at the pool edge",
+ "description": "Sit on the edge of the pool together with your legs in the water.",
+ "category": "furniture",
+ "menu_order": 62,
+ "cooldown": 60,
+ "anchor": {
+  "block": "minecraft:water",
+  "edge": true,
+  "range": 6,
+  "player": {
+   "offset": [
+    -0.42,
+    0.0,
+    0.0
+   ],
+   "yaw": 0
+  },
+  "girlfriend": {
+   "offset": [
+    0.42,
+    0.0,
+    0.0
+   ],
+   "yaw": 0
+  }
+ },
+ "camera": "third_person_back",
+ "stages": [
+  {
+   "id": "sit",
+   "girlfriend_animation": "pool_edge_gf",
+   "player_animation": "pool_edge_player",
+   "duration": 300,
+   "love_meter": true,
+   "love_animation_girlfriend": "love_squeeze_side_gf",
+   "love_animation_player": "love_squeeze_side_player",
+   "events": [
+    {
+     "t": 15,
+     "say": [
+      "*kicks her feet in the water* It's so warm~",
+      "*leans her head on your shoulder* Mmm..."
+     ]
+    },
+    {
+     "t": 150,
+     "say": [
+      "*splashes your leg with her foot* Oops~",
+      "The water is all sparkly... like your eyes. Ew, that was cheesy. I meant it though."
+     ],
+     "mood": 4
+    }
+   ],
+   "choice_prompt": "At the pool edge...",
+   "choices": [
+    {
+     "label": "Jump in together!",
+     "next": "end",
+     "say": "*grabs your hand* On three! One... TWO! *jumps* 💦"
+    },
+    {
+     "label": "Stay a bit longer",
+     "next": "sit"
+    }
+   ],
+   "choice_timeout": 300,
+   "timeout_next": "end"
+  }
+ ],
+ "rewards": {
+  "affection": 3,
+  "relationship": 2,
+  "mood": 12
+ },
+ "finish_lines": [
+  "That was nice~ My toes are all wrinkly now.",
+  "*dries her feet on your leg* Hehe~"
+ ]
+}

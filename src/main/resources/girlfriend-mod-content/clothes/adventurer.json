@@ -1,0 +1,10 @@
+{
+  "name": "Adventurer Outfit",
+  "slot": "outfit",
+  "texture": "adventurer",
+  "cost": 3,
+  "tags": [
+    "adventure"
+  ],
+  "default_color": "#6E8B5A"
+}

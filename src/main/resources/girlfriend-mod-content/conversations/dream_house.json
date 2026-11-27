@@ -1,0 +1,102 @@
+{
+  "requires": {
+    "tier": "DATING"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "If we built a house together, what would it look like?"
+      ],
+      "options": [
+        {
+          "text": "Cozy cottage",
+          "next": "cottage",
+          "mood": 2
+        },
+        {
+          "text": "Giant castle",
+          "next": "castle",
+          "mood": 2
+        },
+        {
+          "text": "Treehouse!",
+          "next": "tree",
+          "mood": 3
+        },
+        {
+          "text": "Wherever you are",
+          "next": "you",
+          "affection": 2
+        }
+      ]
+    },
+    "cottage": {
+      "say": [
+        "With flower boxes in every window! And a cat. We need a cat."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Two cats.",
+          "next": "cats",
+          "mood": 3
+        },
+        {
+          "text": "A dog too",
+          "next": "cats",
+          "mood": 2
+        }
+      ]
+    },
+    "cats": {
+      "say": [
+        "A whole pet family! I'm already naming them in my head."
+      ],
+      "emote": "dance",
+      "options": [
+        {
+          "text": "We're getting carried away",
+          "affection": 1
+        }
+      ]
+    },
+    "castle": {
+      "say": [
+        "Ooh, with a tower! I'll be the princess and you can be... also a princess. Equality."
+      ],
+      "emote": "cheer",
+      "options": [
+        {
+          "text": "Deal",
+          "mood": 3
+        }
+      ]
+    },
+    "tree": {
+      "say": [
+        "A treehouse!! With a rope ladder and lanterns. You're a genius."
+      ],
+      "emote": "cheer",
+      "options": [
+        {
+          "text": "I know",
+          "mood": 2
+        }
+      ]
+    },
+    "you": {
+      "say": [
+        "...Okay, that's the sweetest answer and also not helpful for blueprints. *smiles anyway*"
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "Hehe",
+          "affection": 1,
+          "relationship": 1
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

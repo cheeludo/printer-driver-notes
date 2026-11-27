@@ -1,0 +1,60 @@
+{
+ "_comment": "Walking hand in hand: her left hand reaching for yours.",
+ "length": 40,
+ "loop": true,
+ "hold": true,
+ "blend_in": 6,
+ "blend_out": 6,
+ "bones": {
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -10,
+     0,
+     -16
+    ],
+    "20": {
+     "value": [
+      -14,
+      0,
+      -18
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      -10,
+      0,
+      -16
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     -8,
+     -4
+    ],
+    "20": {
+     "value": [
+      2,
+      -10,
+      -5
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      0,
+      -8,
+      -4
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

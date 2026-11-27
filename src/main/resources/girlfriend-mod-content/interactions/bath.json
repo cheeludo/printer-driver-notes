@@ -1,0 +1,98 @@
+{
+  "name": "Bath together",
+  "description": "Relax in the bathtub together. Needs two tub pieces side by side.",
+  "menu_order": 36,
+  "requires": {
+    "tier": "PARTNER"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "girlfriend-mod:bathtub",
+    "double": true,
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.45,
+        0.125,
+        0.0
+      ],
+      "yaw": 90
+    },
+    "girlfriend": {
+      "offset": [
+        0.18,
+        0.125,
+        0.0
+      ],
+      "yaw": 90
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "soak",
+      "girlfriend_animation": "bath_gf",
+      "player_animation": "bath_player",
+      "duration": 300,
+      "eye": [
+        0,
+        1.08,
+        0
+      ],
+      "outfit_context": "swim",
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_back_gf",
+      "love_animation_player": "love_squeeze_back_player",
+      "choice_prompt": "Warm water, bubbles, and her leaning back on you...",
+      "choices": [
+        {
+          "label": "Stay in",
+          "next": "soak"
+        },
+        {
+          "label": "Get out",
+          "next": "end",
+          "say": "Noooo it's so warm... okay, fine~"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*sinks into the water* Ahh~ perfect.",
+            "Bubbles! *giggles*",
+            "*leans back against you* Mmm, warm."
+          ]
+        },
+        {
+          "t": 20,
+          "particle": "happy",
+          "count": 6
+        },
+        {
+          "t": 120,
+          "say": [
+            "*plays with the bubbles*",
+            "I'm going all pruny and I don't care~",
+            "This is the best idea you've ever had."
+          ]
+        },
+        {
+          "t": 200,
+          "particle": "heart",
+          "count": 4,
+          "mood": 4
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 5,
+    "relationship": 2,
+    "mood": 14
+  },
+  "finish_lines": [
+    "So relaxing~",
+    "Same time tomorrow? *wrings out her hair*"
+  ]
+}

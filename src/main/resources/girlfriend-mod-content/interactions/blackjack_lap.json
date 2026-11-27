@@ -1,0 +1,68 @@
+{
+  "name": "Blackjack (on your lap)",
+  "description": "Started by sitting down at a blackjack table.",
+  "show_in_menu": false,
+  "menu_order": 99,
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "cooldown": 0,
+  "anchor": {
+    "block": "girlfriend-mod:blackjack_table",
+    "range": 5,
+    "player": {
+      "offset": [
+        0,
+        0.56,
+        -1.0
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        -0.32,
+        0.8,
+        -0.86
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "play",
+      "girlfriend_animation": "blackjack_lap_gf",
+      "player_animation": "board_play_player",
+      "duration": 400,
+      "next": "play",
+      "eye": [
+        0,
+        1.0,
+        0
+      ],
+      "events": [
+        {
+          "t": 120,
+          "say": [
+            "*leans back against your chest* Comfy~ Don't mind me, just play.",
+            "*plays with your hair while you think*",
+            "Am I distracting you? ...Good~"
+          ]
+        },
+        {
+          "t": 300,
+          "say": [
+            "*kisses your jaw* For luck.",
+            "*swings her legs* Vivian keeps looking over here. He's MINE, lady~",
+            "You're warm... I could fall asleep here. After we win."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "relationship": 1,
+    "mood": 6
+  }
+}

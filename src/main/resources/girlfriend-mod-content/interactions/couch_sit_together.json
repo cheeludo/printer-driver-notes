@@ -1,0 +1,80 @@
+{
+  "_comment": "Starts when you right-click a couch (two pieces side by side): you sit, she sits beside you and scoots in.",
+  "name": "Sit together",
+  "description": "Right-click a couch to sit down together.",
+  "show_in_menu": false,
+  "anchor": {
+    "block": "girlfriend-mod:couch",
+    "double": true,
+    "range": 4,
+    "player": {
+      "offset": [
+        -0.45,
+        0.5,
+        -0.05
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.45,
+        0.5,
+        -0.05
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "keep",
+  "stages": [
+    {
+      "id": "sit",
+      "girlfriend_animation": "couch_relax_gf",
+      "player_animation": "couch_relax_player",
+      "duration": 24000,
+      "eye": [
+        0,
+        1.0,
+        0.0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_side_gf",
+      "love_animation_player": "love_squeeze_side_player",
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*sits down next to you* Comfy~",
+            "Couch time!",
+            "*plops down beside you*"
+          ]
+        },
+        {
+          "t": 75,
+          "say": [
+            "*scoots closer and rests her head on your shoulder*",
+            "...is this okay? *leans on you*",
+            "Mmm. Better."
+          ]
+        },
+        {
+          "t": 80,
+          "particle": "heart",
+          "count": 3
+        },
+        {
+          "t": 600,
+          "say": [
+            "I like doing nothing with you.",
+            "*hums quietly*",
+            "We should get a fireplace."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "relationship": 1,
+    "mood": 6
+  }
+}

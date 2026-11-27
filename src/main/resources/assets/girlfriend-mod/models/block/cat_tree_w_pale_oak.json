@@ -1,0 +1,129 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "wood": "minecraft:block/pale_oak_planks",
+  "particle": "minecraft:block/pale_oak_planks"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    2,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood"
+    },
+    "east": {
+     "texture": "#wood"
+    },
+    "south": {
+     "texture": "#wood"
+    },
+    "west": {
+     "texture": "#wood"
+    },
+    "up": {
+     "texture": "#wood"
+    },
+    "down": {
+     "texture": "#wood"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    10,
+    2
+   ],
+   "to": [
+    10,
+    12,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood"
+    },
+    "east": {
+     "texture": "#wood"
+    },
+    "south": {
+     "texture": "#wood"
+    },
+    "west": {
+     "texture": "#wood"
+    },
+    "up": {
+     "texture": "#wood"
+    },
+    "down": {
+     "texture": "#wood"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    22,
+    6
+   ],
+   "to": [
+    15,
+    24,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood",
+     "uv": [
+      1,
+      8,
+      10,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#wood",
+     "uv": [
+      1,
+      8,
+      10,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#wood",
+     "uv": [
+      6,
+      8,
+      15,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#wood",
+     "uv": [
+      6,
+      8,
+      15,
+      10
+     ]
+    },
+    "up": {
+     "texture": "#wood"
+    },
+    "down": {
+     "texture": "#wood"
+    }
+   }
+  }
+ ]
+}

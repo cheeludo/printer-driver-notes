@@ -1,0 +1,54 @@
+{
+ "_comment": "Pointing at something.",
+ "length": 30,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "4": {
+     "value": [
+      -90,
+      -6,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "30": [
+     -90,
+     -6,
+     0
+    ]
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "4": {
+     "value": [
+      0,
+      -8,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "30": [
+     0,
+     -8,
+     0
+    ]
+   }
+  }
+ }
+}

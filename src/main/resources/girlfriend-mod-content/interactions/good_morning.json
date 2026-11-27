@@ -1,0 +1,103 @@
+{
+  "_comment": "Starts by itself when you wake up after sleeping together: you stay in bed while she wakes you up.",
+  "name": "Good morning",
+  "show_in_menu": false,
+  "anchor": {
+    "block": "#minecraft:beds",
+    "double": true,
+    "range": 4,
+    "player": {
+      "offset": [
+        -0.4,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.4,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "first_person",
+  "stages": [
+    {
+      "id": "wake",
+      "girlfriend_animation": "morning_stretch_gf",
+      "player_animation": "bed_lie_player",
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "events": [
+        {
+          "t": 5,
+          "say": [
+            "*yaaawns* Mmm... morning~",
+            "*stretches* Good morning, sleepyhead~",
+            "*blinks at you* ...you're still here. Good."
+          ]
+        },
+        {
+          "t": 45,
+          "say": [
+            "*kisses your cheek*",
+            "*nuzzles your neck* Five more minutes?"
+          ]
+        },
+        {
+          "t": 45,
+          "particle": "heart",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "cuddle",
+      "girlfriend_animation": "bed_lie_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 200,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_bed_gf",
+      "love_animation_player": "love_squeeze_bed_player",
+      "choice_prompt": "She's not letting you go yet...",
+      "choices": [
+        {
+          "label": "Five more minutes",
+          "next": "cuddle",
+          "say": "Yay~ *snuggles back in*"
+        },
+        {
+          "label": "Get up",
+          "next": "end",
+          "say": "Okaaay... carry me? Hehe, kidding~"
+        }
+      ],
+      "events": [
+        {
+          "t": 60,
+          "say": [
+            "You're so warm in the morning.",
+            "Did you dream about me?",
+            "Let's stay in bed all day."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 10
+  }
+}

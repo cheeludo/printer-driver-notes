@@ -1,0 +1,11 @@
+{
+  "name": "Flannel Pajama Pants",
+  "slot": "bottom",
+  "texture": "flannel_pj_pants",
+  "cost": 3,
+  "tags": [
+    "sleep",
+    "warm"
+  ],
+  "default_color": "#BF616A"
+}

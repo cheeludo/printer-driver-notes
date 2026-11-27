@@ -1,0 +1,68 @@
+# Scene screenshots: runs the real game client under a virtual display, starts every scene on fresh
+# furniture and saves pictures from several angles (artifact "scene-screenshots").
+name: scene-screenshots
+# Only when asked (it's the long one): run it by hand, or put [scenes] in a commit message.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'build.gradle'
+      - '.github/workflows/scenes.yml'
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: "Only these scene ids (comma-separated). Empty = all."
+        required: false
+        default: ""
+
+concurrency:
+  group: scenes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[scenes]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - name: virtual display and software graphics
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 > /dev/null
+      - name: take the pictures
+        env:
+          GF_SCENES: ${{ inputs.scenes }}
+          CI: "true"
+        run: |
+          chmod +x ./gradlew
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 3000 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
+          grep -n "What went wrong" -A20 shots.log || true
+          grep -nE "error:|Exception|GF SCENE|Caused by" shots.log | grep -v "^\s*[0-9]*:\s*at " | head -80 || true
+          ls build/run/clientGameTest/screenshots 2>/dev/null | head -400 || true
+      - name: publish the pictures to the scene-shots branch
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p /tmp/out && cp -r build/run/clientGameTest/screenshots/. /tmp/out/ 2>/dev/null || true
+          cp shots.log /tmp/out/ 2>/dev/null || true
+          cp build/run/clientGameTest/logs/latest.log /tmp/out/game.log 2>/dev/null || true
+          cd /tmp/out
+          git init -q -b scene-shots && git config user.name ci && git config user.email ci@example.com
+          git add -A && git commit -qm "scene shots for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" scene-shots
+      - name: keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: scene-screenshots
+          path: |
+            build/run/clientGameTest/screenshots/
+            build/run/clientGameTest/logs/latest.log
+            shots.log
+          if-no-files-found: warn

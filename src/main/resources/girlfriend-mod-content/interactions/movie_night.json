@@ -1,0 +1,132 @@
+{
+  "name": "Movie night",
+  "description": "Watch TV together on the couch (needs two couch pieces and a TV nearby). She'll probably fall asleep on you.",
+  "menu_order": 42,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "girlfriend-mod:couch",
+    "double": true,
+    "range": 5,
+    "player": {
+      "offset": [
+        -0.31,
+        0.5,
+        -0.05
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.31,
+        0.5,
+        -0.05
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "watch",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 320,
+      "eye": [
+        0,
+        1.0,
+        0.0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_side_gf",
+      "love_animation_player": "love_squeeze_side_player",
+      "next": "asleep",
+      "events": [
+        {
+          "t": 2,
+          "action": "tv_on"
+        },
+        {
+          "t": 15,
+          "say": [
+            "Movie night!! I made popcorn~ *hands you the bowl*",
+            "Shh, it's starting! ...the blueberry puppy movie. Again.",
+            "*throws a blanket over both of you* Perfect."
+          ]
+        },
+        {
+          "t": 80,
+          "action": "popcorn"
+        },
+        {
+          "t": 140,
+          "say": [
+            "*hides her face in your shoulder* Tell me when the scary part's over!",
+            "Aww, look at him! *squeezes your arm*",
+            "*steals your popcorn* What? Sharing is caring."
+          ]
+        },
+        {
+          "t": 200,
+          "action": "popcorn"
+        },
+        {
+          "t": 260,
+          "say": [
+            "*yawns* I'm not sleepy... I'm just resting my eyes...",
+            "*snuggles in* mm... comfy..."
+          ],
+          "face": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "asleep",
+      "girlfriend_animation": "movie_sleep_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 300,
+      "eye": [
+        0,
+        1.0,
+        0.0
+      ],
+      "choice_prompt": "She fell asleep on your shoulder.",
+      "choices": [
+        {
+          "label": "Let her sleep",
+          "next": "asleep"
+        },
+        {
+          "label": "Carry her to bed",
+          "next": "end",
+          "say": "*mumbles* ...mm... love you... *snuggles into your arms*"
+        },
+        {
+          "label": "Wake her gently",
+          "next": "end",
+          "say": "*blinks* Did I fall asleep? ...did I drool on you? Don't answer that."
+        }
+      ],
+      "events": [
+        {
+          "t": 5,
+          "face": "sleepy",
+          "narrate": "She's fast asleep, breathing softly against you."
+        },
+        {
+          "t": 150,
+          "particle": "heart",
+          "count": 2,
+          "mood": 4
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 14
+  }
+}

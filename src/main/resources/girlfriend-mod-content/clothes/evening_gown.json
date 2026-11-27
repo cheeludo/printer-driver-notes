@@ -1,0 +1,8 @@
+{
+  "name": "Evening Gown",
+  "slot": "outfit",
+  "texture": "evening_gown",
+  "cost": 6,
+  "tags": [],
+  "default_color": "#8E2430"
+}

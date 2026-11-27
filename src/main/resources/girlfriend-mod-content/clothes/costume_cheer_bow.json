@@ -1,0 +1,10 @@
+{
+  "name": "Big Cheer Bow",
+  "slot": "accessory",
+  "cost": 1,
+  "over_hair": true,
+  "texture": "costume_cheer_bow",
+  "tags": [
+    "costume"
+  ]
+}

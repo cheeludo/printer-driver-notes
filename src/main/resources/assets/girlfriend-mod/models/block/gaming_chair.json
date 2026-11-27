@@ -1,0 +1,324 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "girlfriend-mod:block/gaming_leather",
+  "leather": "girlfriend-mod:block/gaming_leather",
+  "cup": "girlfriend-mod:block/gaming_cupholder"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    3,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leather"
+    },
+    "east": {
+     "texture": "#leather"
+    },
+    "south": {
+     "texture": "#leather"
+    },
+    "west": {
+     "texture": "#leather"
+    },
+    "up": {
+     "texture": "#leather"
+    },
+    "down": {
+     "texture": "#leather"
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    3,
+    3
+   ],
+   "to": [
+    13.5,
+    8,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leather"
+    },
+    "east": {
+     "texture": "#leather"
+    },
+    "south": {
+     "texture": "#leather"
+    },
+    "west": {
+     "texture": "#leather"
+    },
+    "up": {
+     "texture": "#leather"
+    },
+    "down": {
+     "texture": "#leather"
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    3,
+    15
+   ],
+   "to": [
+    13.5,
+    6,
+    17
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leather"
+    },
+    "east": {
+     "texture": "#leather",
+     "uv": [
+      14,
+      10,
+      16,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#leather"
+    },
+    "west": {
+     "texture": "#leather",
+     "uv": [
+      14,
+      10,
+      16,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#leather",
+     "uv": [
+      2.5,
+      14,
+      13.5,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#leather",
+     "uv": [
+      2.5,
+      14,
+      13.5,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    4,
+    0
+   ],
+   "to": [
+    13.5,
+    21,
+    4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leather",
+     "uv": [
+      2.5,
+      0,
+      13.5,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#leather",
+     "uv": [
+      12,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leather",
+     "uv": [
+      2.5,
+      0,
+      13.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#leather",
+     "uv": [
+      0,
+      0,
+      4,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#leather"
+    },
+    "down": {
+     "texture": "#leather"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     4,
+     3
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    4,
+    17,
+    1.5
+   ],
+   "to": [
+    12,
+    21,
+    5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leather",
+     "uv": [
+      4,
+      11,
+      12,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#leather",
+     "uv": [
+      11,
+      11,
+      14.5,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#leather",
+     "uv": [
+      4,
+      11,
+      12,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#leather",
+     "uv": [
+      1.5,
+      11,
+      5,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#leather"
+    },
+    "down": {
+     "texture": "#leather"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     4,
+     3
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    0,
+    3,
+    2
+   ],
+   "to": [
+    2.5,
+    11,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leather"
+    },
+    "east": {
+     "texture": "#leather"
+    },
+    "south": {
+     "texture": "#leather"
+    },
+    "west": {
+     "texture": "#leather"
+    },
+    "up": {
+     "texture": "#cup"
+    },
+    "down": {
+     "texture": "#leather"
+    }
+   }
+  },
+  {
+   "from": [
+    13.5,
+    3,
+    2
+   ],
+   "to": [
+    16,
+    11,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leather"
+    },
+    "east": {
+     "texture": "#leather"
+    },
+    "south": {
+     "texture": "#leather"
+    },
+    "west": {
+     "texture": "#leather"
+    },
+    "up": {
+     "texture": "#cup"
+    },
+    "down": {
+     "texture": "#leather"
+    }
+   }
+  }
+ ]
+}

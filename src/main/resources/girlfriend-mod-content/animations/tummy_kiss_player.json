@@ -1,0 +1,94 @@
+{
+  "_comment": "Love meter: you nuzzle and kiss her tummy.",
+  "length": 24,
+  "loop": true,
+  "hold": true,
+  "blend_in": 4,
+  "blend_out": 8,
+  "bones": {
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "6": {
+          "value": [
+            10,
+            10,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "12": {
+          "value": [
+            2,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "18": {
+          "value": [
+            10,
+            -10,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "24": {
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "root": {
+      "additive": true,
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "6": {
+          "value": [
+            0,
+            0,
+            -0.6
+          ],
+          "ease": "in_out_sine"
+        },
+        "12": {
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "18": {
+          "value": [
+            0,
+            0,
+            -0.6
+          ],
+          "ease": "in_out_sine"
+        },
+        "24": {
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    }
+  }
+}

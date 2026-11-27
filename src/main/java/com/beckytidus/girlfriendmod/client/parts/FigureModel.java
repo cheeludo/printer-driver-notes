@@ -1,0 +1,162 @@
+package com.beckytidus.girlfriendmod.client.parts;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import org.joml.Vector3f;
+
+/**
+ * Her curvy figure, drawn instead of the plain body and legs: an hourglass torso (from his block build: under her
+ * chest the waist pinches in, then the hips flare out), a round two-lobed rear, and thighs that flow out of the hips.
+ * Everything is textured from her own skin (and the outer layer on top), stretched row by row so the art follows
+ * the shape. Model pixels: +x = her left, +y = DOWN, +z = BACK; the front faces -z.
+ *
+ * Sliders (1 = the default, gentle curves): hips (how wide), waist (how pinched), rear (how round), thighs (how full).
+ */
+@Environment(EnvType.CLIENT)
+public final class FigureModel {
+    private FigureModel() {
+    }
+
+    /** His build, from right under her chest (top) down to her hips: widths in blocks, 9 = her normal width. */
+    private static final float[] PROFILE = {9, 9, 7, 5, 5, 5, 7, 9, 11, 13, 13, 15, 15, 15, 15, 15};
+    /** The build covers body rows 4..12 (above that is her chest, full width). */
+    private static final float BUILD_TOP = 4f, BUILD_ROW = 0.5f;
+    private static final int ROWS = 24, COLS = 8;
+
+    public record Shape(float hips, float waist, float rear, float thighs) {
+    }
+
+    /** Her width (in pixels) at body row y (0 = shoulders, 12 = hips). */
+    public static float width(float y, Shape s) {
+        float rel = 1f;
+        float c0 = BUILD_TOP + BUILD_ROW / 2;
+        if (y > c0) {
+            float t = (y - c0) / BUILD_ROW;
+            int i = (int) Math.floor(t);
+            if (i >= PROFILE.length - 1) rel = PROFILE[PROFILE.length - 1] / 9f;
+            else {
+                float f = t - i;
+                rel = (PROFILE[i] * (1 - f) + PROFILE[i + 1] * f) / 9f;
+            }
+        }
+        return 8f * (1 + (rel - 1) * (rel > 1 ? 0.56f * s.hips : 0.6f * s.waist));
+    }
+
+    /** How far her back sticks out at (x, y): two round lobes low on her back. */
+    private static float rear(float x, float y, float halfWidth, Shape s) {
+        if (s.rear <= 0.001f) return 0;
+        float xr = Math.abs(x) / Math.max(0.5f, halfWidth);
+        float a = (xr - 0.5f) / 0.5f, b = (y - 9.6f) / 1.9f;
+        float v = 1 - a * a - b * b;
+        return v <= 0 ? 0 : 1.1f * s.rear * (float) Math.sqrt(v);
+    }
+
+    // ================================================================ torso
+
+    /** Draws her torso. outer: the jacket layer (inflated a little, outer-layer texture). */
+    public static void torso(PoseStack.Pose pose, VertexConsumer vc, Shape s, boolean outer, int light, int overlay) {
+        float in = outer ? 0.25f : 0f;
+        int V = outer ? 32 : 16;
+        float[][] zb = new float[ROWS][COLS];
+        float[] w = new float[ROWS];
+        for (int k = 0; k < ROWS; k++) {
+            float y0 = 12f * k / ROWS, y1 = 12f * (k + 1) / ROWS, yc = (y0 + y1) / 2;
+            w[k] = width(yc, s);
+            for (int i = 0; i < COLS; i++) {
+                float xc = -w[k] / 2 + (i + 0.5f) * w[k] / COLS;
+                zb[k][i] = 2 + rear(xc, yc, w[k] / 2, s);
+            }
+        }
+        Vector3f n = new Vector3f();
+        for (int k = 0; k < ROWS; k++) {
+            float y0 = 12f * k / ROWS, y1 = 12f * (k + 1) / ROWS;
+            float v0 = V + 4 + y0, v1 = V + 4 + y1;
+            float yy0 = k == 0 ? y0 - in : y0, yy1 = k == ROWS - 1 ? y1 + in : y1;
+            float cw = w[k] / COLS;
+            for (int i = 0; i < COLS; i++) {
+                float x0 = -w[k] / 2 + i * cw, x1 = x0 + cw;
+                if (i == 0) x0 -= in;
+                if (i == COLS - 1) x1 += in;
+                float z0 = -2 - in, z1 = zb[k][i] + in;
+                float fu = 16 + 4 + i, bu = 16 + 4 + 8 + 4 + (7 - i);
+                // front and back
+                quad(pose, vc, n, light, overlay, 0, 0, -1, x0, yy0, z0, x1, yy0, z0, x1, yy1, z0, x0, yy1, z0, fu, v0, fu + 1, v0, fu + 1, v1, fu, v1);
+                quad(pose, vc, n, light, overlay, 0, 0, 1, x1, yy0, z1, x0, yy0, z1, x0, yy1, z1, x1, yy1, z1, bu, v0, bu + 1, v0, bu + 1, v1, bu, v1);
+                // her sides
+                if (i == 0) quad(pose, vc, n, light, overlay, -1, 0, 0, x0, yy0, z1, x0, yy0, z0, x0, yy1, z0, x0, yy1, z1, 16, v0, 20, v0, 20, v1, 16, v1);
+                if (i == COLS - 1) quad(pose, vc, n, light, overlay, 1, 0, 0, x1, yy0, z0, x1, yy0, z1, x1, yy1, z1, x1, yy1, z0, 28, v0, 32, v0, 32, v1, 28, v1);
+                // steps between columns of different depth (the rear's curve): the back texture of the deeper one
+                if (i < COLS - 1 && Math.abs(zb[k][i] - zb[k][i + 1]) > 0.01f) {
+                    boolean mine = zb[k][i] > zb[k][i + 1];
+                    float zLo = Math.min(zb[k][i], zb[k][i + 1]) + in, zHi = Math.max(zb[k][i], zb[k][i + 1]) + in;
+                    float u = mine ? bu : 16 + 4 + 8 + 4 + (6 - i);
+                    float sx = x1;
+                    if (mine) quad(pose, vc, n, light, overlay, 1, 0, 0, sx, yy0, zLo, sx, yy0, zHi, sx, yy1, zHi, sx, yy1, zLo, u, v0, u + 1, v0, u + 1, v1, u, v1);
+                    else quad(pose, vc, n, light, overlay, -1, 0, 0, sx, yy0, zHi, sx, yy0, zLo, sx, yy1, zLo, sx, yy1, zHi, u, v0, u + 1, v0, u + 1, v1, u, v1);
+                }
+                // top and bottom: real ones at her shoulders / hips, thin strips of her front elsewhere (ledges; not on the see-through outer layer)
+                if (k == 0) quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, fu, V, fu + 1, V, fu + 1, V + 4, fu, V + 4);
+                else if (!outer) quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, fu, v0, fu + 1, v0, fu + 1, v0 + 0.5f, fu, v0 + 0.5f);
+                float du = 16 + 4 + 8 + i;
+                if (k == ROWS - 1) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, du, V, du + 1, V, du + 1, V + 4, du, V + 4);
+                else if (!outer) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, fu, v1 - 0.5f, fu + 1, v1 - 0.5f, fu + 1, v1, fu, v1);
+            }
+        }
+    }
+
+    // ================================================================ legs
+
+    /**
+     * One leg (in the leg bone's space: x -2..2, y 0..12). side: -1 her right leg (outer side -x), +1 her left.
+     * The thigh starts as wide as her hips and tapers to the knee.
+     */
+    public static void leg(PoseStack.Pose pose, VertexConsumer vc, Shape s, int side, boolean outer, int light, int overlay) {
+        float in = outer ? 0.25f : 0f;
+        int U = side < 0 ? 0 : (outer ? 0 : 16), V = side < 0 ? (outer ? 32 : 16) : 48;
+        float hipHalf = width(11.75f, s) / 2;
+        float flare = Math.max(0, hipHalf - 3.9f);
+        float t = s.thighs;
+        Vector3f n = new Vector3f();
+        for (int k = 0; k < ROWS; k++) {
+            float y0 = 12f * k / ROWS, y1 = 12f * (k + 1) / ROWS, yc = (y0 + y1) / 2;
+            float taper = yc < 7 ? (float) Math.pow(1 - yc / 7, 1.4) : 0;
+            float full = yc < 10 ? (float) Math.sin(Math.PI * yc / 10) : 0;
+            float out = flare * taper + 0.55f * t * full * (yc < 5 ? Math.max(taper, 0.6f) : 1);
+            float inner = 0.22f * t * full;
+            float front = 0.35f * t * full, back = 0.4f * t * full + 0.5f * s.rear * Math.max(0, 1 - yc / 3.5f);
+            float x0 = side < 0 ? -2 - out : -2 - inner, x1 = side < 0 ? 2 + inner : 2 + out;
+            x0 -= in;
+            x1 += in;
+            float z0 = -2 - front - in, z1 = 2 + back + in;
+            float yy0 = k == 0 ? y0 - in : y0, yy1 = k == ROWS - 1 ? y1 + in : y1;
+            float v0 = V + 4 + y0, v1 = V + 4 + y1;
+            quad(pose, vc, n, light, overlay, 0, 0, -1, x0, yy0, z0, x1, yy0, z0, x1, yy1, z0, x0, yy1, z0, U + 4, v0, U + 8, v0, U + 8, v1, U + 4, v1);
+            quad(pose, vc, n, light, overlay, 0, 0, 1, x1, yy0, z1, x0, yy0, z1, x0, yy1, z1, x1, yy1, z1, U + 12, v0, U + 16, v0, U + 16, v1, U + 12, v1);
+            quad(pose, vc, n, light, overlay, -1, 0, 0, x0, yy0, z1, x0, yy0, z0, x0, yy1, z0, x0, yy1, z1, U, v0, U + 4, v0, U + 4, v1, U, v1);
+            quad(pose, vc, n, light, overlay, 1, 0, 0, x1, yy0, z0, x1, yy0, z1, x1, yy1, z1, x1, yy1, z0, U + 8, v0, U + 12, v0, U + 12, v1, U + 8, v1);
+            if (k == 0) quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, U + 4, V, U + 8, V, U + 8, V + 4, U + 4, V + 4);
+            else if (!outer) quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, U + 4, v0, U + 8, v0, U + 8, v0 + 0.5f, U + 4, v0 + 0.5f);
+            if (k == ROWS - 1) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, U + 8, V, U + 12, V, U + 12, V + 4, U + 8, V + 4);
+            else if (!outer) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, U + 4, v1 - 0.5f, U + 8, v1 - 0.5f, U + 8, v1, U + 4, v1);
+        }
+    }
+
+    // ================================================================ one textured quad (pixels; uv in skin pixels of 64)
+
+    private static void quad(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float nx, float ny, float nz,
+                             float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz,
+                             float au, float av, float bu, float bv, float cu, float cv, float du, float dv) {
+        pose.transformNormal(nx, ny, nz, n);
+        n.normalize();
+        vertex(pose, vc, n, light, overlay, ax, ay, az, au, av);
+        vertex(pose, vc, n, light, overlay, bx, by, bz, bu, bv);
+        vertex(pose, vc, n, light, overlay, cx, cy, cz, cu, cv);
+        vertex(pose, vc, n, light, overlay, dx, dy, dz, du, dv);
+    }
+
+    private static void vertex(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float x, float y, float z, float u, float v) {
+        vc.addVertex(pose, x / 16f, y / 16f, z / 16f).setColor(-1).setUv(u / 64f, v / 64f).setOverlay(overlay).setLight(light).setNormal(n.x(), n.y(), n.z());
+    }
+}

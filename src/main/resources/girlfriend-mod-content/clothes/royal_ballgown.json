@@ -1,0 +1,8 @@
+{
+  "name": "Royal Ballgown",
+  "slot": "outfit",
+  "texture": "royal_ballgown",
+  "cost": 6,
+  "tags": [],
+  "default_color": "#E63946"
+}

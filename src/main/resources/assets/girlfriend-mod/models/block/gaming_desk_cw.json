@@ -1,0 +1,171 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "girlfriend-mod:block/gaming_desk",
+  "top": "girlfriend-mod:block/gaming_desk",
+  "kb": "girlfriend-mod:block/gaming_keyboard"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    12,
+    0
+   ],
+   "to": [
+    16,
+    13,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#top"
+    },
+    "east": {
+     "texture": "#top"
+    },
+    "south": {
+     "texture": "#top"
+    },
+    "west": {
+     "texture": "#top"
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "down": {
+     "texture": "#top"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    13,
+    9
+   ],
+   "to": [
+    14,
+    13.6,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#top"
+    },
+    "east": {
+     "texture": "#top"
+    },
+    "south": {
+     "texture": "#top"
+    },
+    "west": {
+     "texture": "#top"
+    },
+    "up": {
+     "texture": "#kb"
+    },
+    "down": {
+     "texture": "#top"
+    }
+   },
+   "light_emission": 9
+  },
+  {
+   "from": [
+    14.5,
+    0,
+    1
+   ],
+   "to": [
+    15.5,
+    12,
+    2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#top"
+    },
+    "east": {
+     "texture": "#top"
+    },
+    "south": {
+     "texture": "#top"
+    },
+    "west": {
+     "texture": "#top"
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "down": {
+     "texture": "#top"
+    }
+   }
+  },
+  {
+   "from": [
+    14.5,
+    0,
+    14
+   ],
+   "to": [
+    15.5,
+    12,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#top"
+    },
+    "east": {
+     "texture": "#top"
+    },
+    "south": {
+     "texture": "#top"
+    },
+    "west": {
+     "texture": "#top"
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "down": {
+     "texture": "#top"
+    }
+   }
+  },
+  {
+   "from": [
+    14.5,
+    1,
+    2
+   ],
+   "to": [
+    15.5,
+    2,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#top"
+    },
+    "east": {
+     "texture": "#top"
+    },
+    "south": {
+     "texture": "#top"
+    },
+    "west": {
+     "texture": "#top"
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "down": {
+     "texture": "#top"
+    }
+   }
+  }
+ ]
+}

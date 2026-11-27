@@ -1,0 +1,10 @@
+{
+  "name": "Cozy Sweater",
+  "slot": "top",
+  "texture": "sweater",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#C9A0E8"
+}

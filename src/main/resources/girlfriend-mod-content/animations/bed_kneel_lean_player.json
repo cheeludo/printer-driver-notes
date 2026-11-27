@@ -1,0 +1,154 @@
+{
+  "_comment": "Love meter: you lean down close over her, hands on the bed beside her.",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 8,
+  "blend_out": 10,
+  "loop_start": 14,
+  "bones": {
+    "root": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": {
+          "value": [
+            34,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "37": {
+          "value": [
+            31,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            34,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      },
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": {
+          "value": [
+            0,
+            0,
+            -2.5
+          ],
+          "ease": "in_out_sine"
+        },
+        "37": {
+          "value": [
+            0,
+            0,
+            -2.2
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            0,
+            0,
+            -2.5
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": {
+          "value": [
+            -40,
+            0,
+            6
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -40,
+            0,
+            6
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "left_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": {
+          "value": [
+            -40,
+            0,
+            -6
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -40,
+            0,
+            -6
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": {
+          "value": [
+            -12,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -12,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    }
+  }
+}

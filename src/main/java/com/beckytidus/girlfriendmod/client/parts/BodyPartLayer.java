@@ -1,0 +1,147 @@
+package com.beckytidus.girlfriendmod.client.parts;
+
+import com.beckytidus.girlfriendmod.client.anim.PlayerAnimHolder;
+import com.beckytidus.girlfriendmod.client.render.GirlfriendRenderState;
+import com.beckytidus.girlfriendmod.content.BodyPart;
+import com.beckytidus.girlfriendmod.content.GirlfriendContent;
+import com.beckytidus.girlfriendmod.interaction.InteractionDef;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Draws the extra shapes from parts/*.json on her (and, if a part says so, on players). */
+@Environment(EnvType.CLIENT)
+public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    private static final Map<BodyPart, Model<AvatarRenderState>> MODELS = new IdentityHashMap<>();
+    private static int builtForVersion = -1;
+    private final boolean girlfriend;
+
+    public BodyPartLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, boolean girlfriend) {
+        super(parent);
+        this.girlfriend = girlfriend;
+    }
+
+    @Override
+    public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
+        Map<String, BodyPart> parts = GirlfriendContent.parts();
+        if (parts.isEmpty() || state.skin == null) return;
+        InteractionDef.Stage stage;
+        GirlfriendRenderState g = state instanceof GirlfriendRenderState gs ? gs : null;
+        if (g != null) {
+            if (!girlfriend) return;
+            stage = g.stage;
+        } else {
+            if (girlfriend) return;
+            stage = state instanceof PlayerAnimHolder h ? h.girlfriendMod$getStage() : null;
+        }
+        if (builtForVersion != GirlfriendContent.version()) {
+            MODELS.clear();
+            builtForVersion = GirlfriendContent.version();
+        }
+        PlayerModel m = getParentModel();
+        ModelPart[] bones = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+        Identifier texture = state.skin.body().texturePath();
+        if (g != null) drawFigure(poseStack, collector, light, state, g, m, texture);
+        for (BodyPart part : parts.values()) {
+            if (girlfriend ? !part.appliesToGirlfriend() : !part.appliesToPlayer()) continue;
+            if (!visible(part, stage)) continue;
+            float size = g == null || part.sizeSetting == null ? 1f
+                : "rear".equals(part.sizeSetting) ? g.rearSize : "bust".equals(part.sizeSetting) ? g.bustSize : 1f;
+            float s = part.sizeSetting == null ? 1f : Math.clamp(size, 0f, com.beckytidus.girlfriendmod.entity.GirlFriendEntity.MAX_FIGURE);
+            if (part.sizeSetting != null && s <= 0.001f) continue;
+            ModelPart bone = bones[part.bone.ordinal()];
+            if (!bone.visible) continue;
+            poseStack.pushPose();
+            bone.translateAndRotate(poseStack);
+            poseStack.translate(part.pivot[0] / 16f, part.pivot[1] / 16f, part.pivot[2] / 16f);
+            if (part.rotation[2] != 0) poseStack.rotateDegrees(Axis.ZP, part.rotation[2]);
+            if (part.rotation[1] != 0) poseStack.rotateDegrees(Axis.YP, part.rotation[1]);
+            if (part.rotation[0] != 0) poseStack.rotateDegrees(Axis.XP, part.rotation[0]);
+            if (part.sizeSetting != null) {
+                // past 2 she keeps growing, a little less in height so the shape stays round
+                float sw = s <= 2 ? s : 2 + (s - 2) * 0.85f, sh = s <= 2 ? s : 2 + (s - 2) * 0.6f;
+                poseStack.scale(lerp(part.scaleAtMin[0], part.scaleAtMax[0], sw), lerp(part.scaleAtMin[1], part.scaleAtMax[1], sh),
+                    Math.max(0.01f, lerp(part.scaleAtMin[2], part.scaleAtMax[2], sw)));
+            }
+            if (!part.cubes.isEmpty()) renderColoredCutoutModel(model(part), texture, poseStack, collector, light, state, -1, 1);
+            if (!part.spheres.isEmpty()) {
+                int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
+                float squish = part.squish && g != null ? g.squish : 0f;
+                float bodyZ = -part.pivot[2];
+                // fuller figure, deeper shading (none on parts without a size slider)
+                float shade = part.sizeSetting == null ? 0f : Math.min(1.3f, 0.45f + 0.28f * s);
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture),
+                    (pose, vc) -> { for (BodyPart.Sphere sp : part.spheres) Spheres.draw(pose, vc, sp, light, overlay, squish, bodyZ, shade); });
+            }
+            poseStack.popPose();
+        }
+    }
+
+    /** Her curvy torso and thighs (FigureModel), in place of the plain body and legs. */
+    private static void drawFigure(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, GirlfriendRenderState g, PlayerModel m,
+                                   Identifier texture) {
+        int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
+        FigureModel.Shape shape = new FigureModel.Shape(g.hipsSize, g.waistSize, g.rearSize, g.thighSize);
+        if (m.body.visible) {
+            poseStack.pushPose();
+            m.body.translateAndRotate(poseStack);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, false, light, overlay));
+            collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, true, light, overlay));
+            poseStack.popPose();
+        }
+        ModelPart[] legs = {m.rightLeg, m.leftLeg};
+        for (int i = 0; i < 2; i++) {
+            if (!legs[i].visible) continue;
+            int side = i == 0 ? -1 : 1;
+            poseStack.pushPose();
+            legs[i].translateAndRotate(poseStack);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, false, light, overlay));
+            collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, true, light, overlay));
+            poseStack.popPose();
+        }
+    }
+
+    private static boolean visible(BodyPart part, InteractionDef.Stage stage) {
+        if (stage != null) {
+            if (stage.hideParts.contains(part.id)) return false;
+            if (stage.showParts.contains(part.id)) return true;
+        }
+        return part.defaultVisible;
+    }
+
+    private static float lerp(float a, float b, float t) {
+        return a + (b - a) * t;
+    }
+
+    private static Model<AvatarRenderState> model(BodyPart part) {
+        return MODELS.computeIfAbsent(part, p -> {
+            if (p.cubes.isEmpty()) return null;
+            List<ModelPart.Cube> cubes = new ArrayList<>();
+            for (BodyPart.Cube c : p.cubes) {
+                cubes.add(new ModelPart.Cube(c.u(), c.v(), c.origin()[0], c.origin()[1], c.origin()[2], c.size()[0], c.size()[1], c.size()[2],
+                    c.inflate(), c.inflate(), c.inflate(), c.mirror(), 64f, 64f, EnumSet.allOf(Direction.class)));
+            }
+            ModelPart root = new ModelPart(cubes, Map.of());
+            return new Model<AvatarRenderState>(root, RenderTypes::entityCutout) {
+            };
+        });
+    }
+}

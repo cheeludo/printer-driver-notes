@@ -1,0 +1,220 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "glass": "girlfriend-mod:block/mirror_glass",
+  "a": "minecraft:block/blue_concrete",
+  "b": "minecraft:block/pink_concrete",
+  "frame": "minecraft:block/gold_block",
+  "particle": "minecraft:block/oak_planks"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    12,
+    0.5
+   ],
+   "to": [
+    13,
+    24,
+    1.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#frame",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#frame",
+     "uv": [
+      14.5,
+      4,
+      15.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#frame",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#frame",
+     "uv": [
+      0.5,
+      4,
+      1.5,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#frame"
+    },
+    "down": {
+     "texture": "#frame"
+    }
+   }
+  },
+  {
+   "from": [
+    3.8,
+    12.8,
+    1.5
+   ],
+   "to": [
+    12.2,
+    23.2,
+    1.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glass",
+     "uv": [
+      3.8,
+      5.6,
+      12.2,
+      16.0
+     ]
+    },
+    "east": {
+     "texture": "#glass",
+     "uv": [
+      14.4,
+      5.6,
+      14.5,
+      16.0
+     ]
+    },
+    "south": {
+     "texture": "#glass",
+     "uv": [
+      3.8,
+      5.6,
+      12.2,
+      16.0
+     ]
+    },
+    "west": {
+     "texture": "#glass",
+     "uv": [
+      1.5,
+      5.6,
+      1.6,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#glass"
+    },
+    "down": {
+     "texture": "#glass"
+    }
+   }
+  },
+  {
+   "from": [
+    11,
+    12,
+    4
+   ],
+   "to": [
+    12,
+    14.5,
+    5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#a"
+    },
+    "east": {
+     "texture": "#a"
+    },
+    "south": {
+     "texture": "#a"
+    },
+    "west": {
+     "texture": "#a"
+    },
+    "up": {
+     "texture": "#a"
+    },
+    "down": {
+     "texture": "#a"
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    12,
+    5
+   ],
+   "to": [
+    13.5,
+    13.5,
+    6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b"
+    },
+    "east": {
+     "texture": "#b"
+    },
+    "south": {
+     "texture": "#b"
+    },
+    "west": {
+     "texture": "#b"
+    },
+    "up": {
+     "texture": "#b"
+    },
+    "down": {
+     "texture": "#b"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    12,
+    5
+   ],
+   "to": [
+    5,
+    12.5,
+    7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#a"
+    },
+    "east": {
+     "texture": "#a"
+    },
+    "south": {
+     "texture": "#a"
+    },
+    "west": {
+     "texture": "#a"
+    },
+    "up": {
+     "texture": "#a"
+    },
+    "down": {
+     "texture": "#a"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Baseball Cap",
+  "slot": "accessory",
+  "texture": "baseball_cap",
+  "cost": 2,
+  "tags": [],
+  "over_hair": true,
+  "default_color": "#2E3440"
+}

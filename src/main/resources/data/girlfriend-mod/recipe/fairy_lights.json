@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "girlfriend-mod:fairy_lights",
+    "count": 4
+  }
+}

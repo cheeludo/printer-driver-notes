@@ -1,0 +1,8 @@
+{
+  "name": "White Tights",
+  "slot": "socks",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#FFFFFF",
+  "texture": "white_tights"
+}

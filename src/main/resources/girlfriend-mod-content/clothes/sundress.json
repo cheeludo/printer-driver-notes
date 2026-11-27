@@ -1,0 +1,10 @@
+{
+  "name": "Sundress",
+  "slot": "outfit",
+  "texture": "sundress",
+  "cost": 4,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#FFE08A"
+}

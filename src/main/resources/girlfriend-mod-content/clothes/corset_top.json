@@ -1,0 +1,8 @@
+{
+  "name": "Corset Bustier Top",
+  "slot": "top",
+  "texture": "corset_top",
+  "cost": 4,
+  "tags": [],
+  "default_color": "#2B2D36"
+}

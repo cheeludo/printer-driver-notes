@@ -1,0 +1,56 @@
+{
+  "requires": {
+    "tier": "SOULMATE"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Wait, wait. Is that a scratch? Let me see. Give me your arm."
+      ],
+      "emote": "beg",
+      "options": [
+        {
+          "text": "It's nothing!",
+          "next": "nothing",
+          "mood": 1
+        },
+        {
+          "text": "*holds out arm*",
+          "next": "fix",
+          "affection": 1
+        }
+      ]
+    },
+    "nothing": {
+      "say": [
+        "Nothing? It's a whole scratch! Arm. Now, please."
+      ],
+      "emote": "pout",
+      "options": [
+        {
+          "text": "*holds out arm*",
+          "next": "fix",
+          "affection": 1
+        }
+      ]
+    },
+    "fix": {
+      "say": [
+        "*gently wraps it up* There. And a kiss to make it better. *mwah*"
+      ],
+      "emote": "kiss",
+      "options": [
+        {
+          "text": "All better",
+          "affection": 2,
+          "relationship": 1
+        },
+        {
+          "text": "Thanks, mommy",
+          "affection": 2
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

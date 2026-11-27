@@ -1,0 +1,8 @@
+{
+  "name": "Halter Crop Top",
+  "slot": "top",
+  "texture": "halter_crop_top",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#ECEFF4"
+}

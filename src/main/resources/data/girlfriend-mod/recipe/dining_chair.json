@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "#minecraft:wool"
+  ],
+  "result": {
+    "id": "girlfriend-mod:dining_chair",
+    "count": 2
+  }
+}

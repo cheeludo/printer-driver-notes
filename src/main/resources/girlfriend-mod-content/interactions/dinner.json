@@ -1,0 +1,124 @@
+{
+  "name": "Dinner together",
+  "description": "Sit across from each other at the dinner table (put dining chairs on both sides) and eat. She might feed you~",
+  "menu_order": 37,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "girlfriend-mod:dinner_table",
+    "range": 4,
+    "player": {
+      "offset": [
+        0,
+        0.56,
+        -0.85
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0,
+        0.56,
+        0.85
+      ],
+      "yaw": 180
+    },
+    "min_length": 3
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "eat",
+      "girlfriend_animation": "dinner_eat_gf",
+      "player_animation": "dinner_eat_player",
+      "duration": 200,
+      "eye": [
+        0,
+        1.0,
+        0
+      ],
+      "choice_prompt": "She smiles at you across the table.",
+      "choices": [
+        {
+          "label": "Keep eating",
+          "next": "eat"
+        },
+        {
+          "label": "\"Feed me~\"",
+          "next": "feed"
+        },
+        {
+          "label": "Done",
+          "next": "end",
+          "say": "Thank you for dinner, {player} \u2665 ...I'll do the dishes. Kidding, YOU do them."
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "Itadakimasu~! *digs in*",
+            "I made your favorite! ...or I tried to.",
+            "Candlelight dinner for two~ fancy, right?",
+            "How is it? Be honest! ...but also say it's good."
+          ]
+        },
+        {
+          "t": 60,
+          "action": "dinner"
+        },
+        {
+          "t": 140,
+          "say": [
+            "*kicks your foot under the table* Hehe.",
+            "You've got a little... *wipes your cheek* there~",
+            "This is nice. Just us."
+          ]
+        },
+        {
+          "t": 160,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "girlfriend_animation": "dinner_feed_gf",
+      "player_animation": "dinner_eat_player",
+      "duration": 120,
+      "eye": [
+        0,
+        1.0,
+        0
+      ],
+      "next": "eat",
+      "events": [
+        {
+          "t": 5,
+          "say": [
+            "Say ahh~ \u2665",
+            "Open wide, here comes the airplane~ *giggles*",
+            "One bite for me~"
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 50,
+          "action": "feed",
+          "particle": "heart",
+          "count": 4,
+          "affection": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 12
+  }
+}

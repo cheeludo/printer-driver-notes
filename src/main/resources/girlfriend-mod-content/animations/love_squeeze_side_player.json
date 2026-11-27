@@ -1,0 +1,147 @@
+{
+  "_comment": "Love meter: you lean into her (she's on your right).",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 10,
+  "loop_start": 12,
+  "bones": {
+    "root": {
+      "additive": true,
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -0.6,
+            0,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -0.54,
+            0.0,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -0.6,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            0,
+            0,
+            -8
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            0.0,
+            0.0,
+            -7.2
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            0,
+            0,
+            -8
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -4,
+            -6,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -3.6,
+            -5.4,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -4,
+            -6,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "left_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -4,
+            6,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -3.6,
+            5.4,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -4,
+            6,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    }
+  }
+}

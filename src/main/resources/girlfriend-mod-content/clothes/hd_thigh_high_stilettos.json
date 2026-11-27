@@ -1,0 +1,11 @@
+{
+  "name": "HD Thigh-High Stiletto Boots",
+  "slot": "shoes",
+  "texture": "hd_thigh_high_stilettos",
+  "cost": 5,
+  "tags": [
+    "warm",
+    "formal"
+  ],
+  "default_color": "#1E1E24"
+}

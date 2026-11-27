@@ -1,0 +1,117 @@
+{
+  "_comment": "Lying with your head on her tummy, arms around her waist and back.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 12,
+  "blend_out": 10,
+  "bones": {
+    "root": {
+      "rotation": {
+        "0": [
+          90,
+          0,
+          0
+        ],
+        "80": [
+          90,
+          0,
+          0
+        ]
+      },
+      "position": {
+        "0": [
+          0,
+          2,
+          0
+        ],
+        "40": {
+          "value": [
+            0,
+            2.2,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "80": {
+          "value": [
+            0,
+            2,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -150,
+          0,
+          -28
+        ],
+        "80": [
+          -150,
+          0,
+          -28
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -150,
+          0,
+          28
+        ],
+        "80": [
+          -150,
+          0,
+          28
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          -40,
+          0,
+          0
+        ],
+        "80": [
+          -40,
+          0,
+          0
+        ]
+      }
+    },
+    "right_leg": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          4
+        ],
+        "80": [
+          0,
+          0,
+          4
+        ]
+      }
+    },
+    "left_leg": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          -4
+        ],
+        "80": [
+          0,
+          0,
+          -4
+        ]
+      }
+    }
+  }
+}

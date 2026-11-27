@@ -1,0 +1,120 @@
+{
+  "requires": {
+    "tier": "DATING"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "So... I've been thinking. Should we have cute nicknames for each other?"
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "Yes!",
+          "next": "pick",
+          "affection": 1
+        },
+        {
+          "text": "I already call you mine",
+          "next": "mine",
+          "affection": 2,
+          "relationship": 1
+        },
+        {
+          "text": "Hmm, maybe...",
+          "next": "pick"
+        }
+      ]
+    },
+    "mine": {
+      "say": [
+        "...You can't just DO that to my heart. *covers face*"
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "Too late~",
+          "next": "pick",
+          "mood": 2
+        }
+      ]
+    },
+    "pick": {
+      "say": [
+        "Okay, okay! What should I call you?"
+      ],
+      "options": [
+        {
+          "text": "Babe",
+          "next": "babe",
+          "affection": 1
+        },
+        {
+          "text": "Sweetheart",
+          "next": "sweet",
+          "affection": 1
+        },
+        {
+          "text": "Hero",
+          "next": "hero",
+          "mood": 2
+        },
+        {
+          "text": "Just my name",
+          "next": "name",
+          "mood": 1
+        }
+      ]
+    },
+    "babe": {
+      "say": [
+        "Babe! Classic. You're my babe now. Officially."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "And you're mine",
+          "affection": 2
+        }
+      ]
+    },
+    "sweet": {
+      "say": [
+        "Sweetheart... I like how that sounds. Very old-fashioned romantic."
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "You deserve romance",
+          "affection": 2
+        }
+      ]
+    },
+    "hero": {
+      "say": [
+        "My hero! You DO save me from creepers a lot... wait, I save you. Hmm."
+      ],
+      "emote": "cheer",
+      "options": [
+        {
+          "text": "We save each other",
+          "affection": 2,
+          "relationship": 1
+        }
+      ]
+    },
+    "name": {
+      "say": [
+        "{player} it is! It's already my favorite word anyway~"
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Aww",
+          "affection": 1
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

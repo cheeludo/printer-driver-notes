@@ -1,0 +1,520 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "crop_top",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/crop_top",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "tshirt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/tshirt",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "tank_top",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/tank_top",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "sweater",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/sweater",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "hoodie",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/hoodie",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "skirt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/skirt",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "shorts",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/shorts",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "pants",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/pants",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "thigh_highs",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/thigh_highs",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "striped_socks",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/striped_socks",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "sneakers",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/sneakers",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "boots",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/boots",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "sundress",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/sundress",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "pajamas",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/pajamas",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "swimsuit",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/swimsuit",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "bikini",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/bikini",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "hair_bow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/hair_bow",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "headband",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/headband",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "santa_lingerie",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/santa_lingerie",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "santa_hat",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/santa_hat",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "jewelry_necklace",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/jewelry_necklace",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "jewelry_bracelet",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/jewelry_bracelet",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "jewelry_earrings",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/jewelry_earrings",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "jewelry_ring",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/jewelry_ring",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "jewelry_diamond_ring",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/jewelry_diamond_ring",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "towel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/towel",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "wedding_dress",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/wedding_dress",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "veil",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/veil",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "witch_costume",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/witch_costume",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "cargo_shorts",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/cargo_shorts",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "adventurer",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/adventurer",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "backpack",
+        "model": {
+          "type": "minecraft:model",
+          "model": "girlfriend-mod:item/clothing/backpack",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:select",
+      "property": "minecraft:custom_model_data",
+      "index": 1,
+      "cases": [
+        {
+          "when": "top",
+          "model": {
+            "type": "minecraft:model",
+            "model": "girlfriend-mod:item/clothing/tshirt",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -1
+              }
+            ]
+          }
+        },
+        {
+          "when": "bottom",
+          "model": {
+            "type": "minecraft:model",
+            "model": "girlfriend-mod:item/clothing/skirt",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -1
+              }
+            ]
+          }
+        },
+        {
+          "when": "socks",
+          "model": {
+            "type": "minecraft:model",
+            "model": "girlfriend-mod:item/clothing/thigh_highs",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -1
+              }
+            ]
+          }
+        },
+        {
+          "when": "shoes",
+          "model": {
+            "type": "minecraft:model",
+            "model": "girlfriend-mod:item/clothing/sneakers",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -1
+              }
+            ]
+          }
+        },
+        {
+          "when": "accessory",
+          "model": {
+            "type": "minecraft:model",
+            "model": "girlfriend-mod:item/clothing/hair_bow",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -1
+              }
+            ]
+          }
+        },
+        {
+          "when": "outfit",
+          "model": {
+            "type": "minecraft:model",
+            "model": "girlfriend-mod:item/clothing/sundress",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -1
+              }
+            ]
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "girlfriend-mod:item/clothing/tshirt",
+        "tints": [
+          {
+            "type": "minecraft:dye",
+            "default": -1
+          }
+        ]
+      }
+    }
+  }
+}

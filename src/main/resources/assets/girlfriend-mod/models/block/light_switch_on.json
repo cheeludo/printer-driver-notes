@@ -1,0 +1,131 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "plate": "girlfriend-mod:block/light_switch",
+  "particle": "girlfriend-mod:block/light_switch",
+  "nub": "girlfriend-mod:block/light_switch_nub"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    4,
+    0
+   ],
+   "to": [
+    11,
+    12,
+    1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#plate",
+     "uv": [
+      5,
+      4,
+      11,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#plate",
+     "uv": [
+      5,
+      4,
+      11,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#plate",
+     "uv": [
+      5,
+      4,
+      11,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#plate",
+     "uv": [
+      5,
+      4,
+      11,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#plate",
+     "uv": [
+      5,
+      4,
+      11,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#plate",
+     "uv": [
+      5,
+      4,
+      11,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    8,
+    1
+   ],
+   "to": [
+    9,
+    10,
+    2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#nub"
+    },
+    "south": {
+     "texture": "#nub"
+    },
+    "east": {
+     "texture": "#nub"
+    },
+    "west": {
+     "texture": "#nub"
+    },
+    "up": {
+     "texture": "#nub"
+    },
+    "down": {
+     "texture": "#nub"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  }
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "minecraft:block/quartz_block_side",
+  "tub": "minecraft:block/quartz_block_side",
+  "water": "girlfriend-mod:block/bath_water"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    2,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tub"
+    },
+    "east": {
+     "texture": "#tub"
+    },
+    "south": {
+     "texture": "#tub"
+    },
+    "west": {
+     "texture": "#tub"
+    },
+    "up": {
+     "texture": "#tub"
+    },
+    "down": {
+     "texture": "#tub"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    2,
+    0
+   ],
+   "to": [
+    16,
+    10,
+    2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tub"
+    },
+    "east": {
+     "texture": "#tub"
+    },
+    "south": {
+     "texture": "#tub"
+    },
+    "west": {
+     "texture": "#tub"
+    },
+    "up": {
+     "texture": "#tub"
+    },
+    "down": {
+     "texture": "#tub"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    2,
+    14
+   ],
+   "to": [
+    16,
+    10,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tub"
+    },
+    "east": {
+     "texture": "#tub"
+    },
+    "south": {
+     "texture": "#tub"
+    },
+    "west": {
+     "texture": "#tub"
+    },
+    "up": {
+     "texture": "#tub"
+    },
+    "down": {
+     "texture": "#tub"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    2,
+    2
+   ],
+   "to": [
+    16,
+    8,
+    14
+   ],
+   "faces": {
+    "up": {
+     "texture": "#water"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    2,
+    2
+   ],
+   "to": [
+    2,
+    10,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tub"
+    },
+    "east": {
+     "texture": "#tub"
+    },
+    "south": {
+     "texture": "#tub"
+    },
+    "west": {
+     "texture": "#tub"
+    },
+    "up": {
+     "texture": "#tub"
+    },
+    "down": {
+     "texture": "#tub"
+    }
+   }
+  },
+  {
+   "from": [
+    14,
+    2,
+    2
+   ],
+   "to": [
+    16,
+    10,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tub"
+    },
+    "east": {
+     "texture": "#tub"
+    },
+    "south": {
+     "texture": "#tub"
+    },
+    "west": {
+     "texture": "#tub"
+    },
+    "up": {
+     "texture": "#tub"
+    },
+    "down": {
+     "texture": "#tub"
+    }
+   }
+  }
+ ]
+}

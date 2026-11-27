@@ -1,0 +1,178 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "box": "minecraft:block/light_gray_concrete",
+  "flag": "minecraft:block/red_concrete",
+  "particle": "minecraft:block/oak_planks"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    12,
+    3
+   ],
+   "to": [
+    12,
+    18,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#box",
+     "uv": [
+      4,
+      10,
+      12,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#box",
+     "uv": [
+      3,
+      10,
+      13,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#box",
+     "uv": [
+      4,
+      10,
+      12,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#box",
+     "uv": [
+      3,
+      10,
+      13,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#box"
+    },
+    "down": {
+     "texture": "#box"
+    }
+   }
+  },
+  {
+   "from": [
+    12,
+    14,
+    8
+   ],
+   "to": [
+    12.5,
+    20,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flag",
+     "uv": [
+      3.5,
+      10,
+      4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#flag",
+     "uv": [
+      7,
+      10,
+      8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#flag",
+     "uv": [
+      12,
+      10,
+      12.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#flag",
+     "uv": [
+      8,
+      10,
+      9,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#flag"
+    },
+    "down": {
+     "texture": "#flag"
+    }
+   }
+  },
+  {
+   "from": [
+    12,
+    18,
+    8
+   ],
+   "to": [
+    12.5,
+    20,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flag",
+     "uv": [
+      3.5,
+      12,
+      4,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#flag",
+     "uv": [
+      5,
+      12,
+      8,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#flag",
+     "uv": [
+      12,
+      12,
+      12.5,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#flag",
+     "uv": [
+      8,
+      12,
+      11,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#flag"
+    },
+    "down": {
+     "texture": "#flag"
+    }
+   }
+  }
+ ]
+}

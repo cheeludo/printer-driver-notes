@@ -1,0 +1,43 @@
+{
+  "_comment": "Pats her head (loops).",
+  "length": 6,
+  "loop": true,
+  "hold": true,
+  "blend_in": 4,
+  "blend_out": 5,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -130,
+          -20,
+          0
+        ],
+        "3": [
+          -118,
+          -20,
+          0
+        ],
+        "6": [
+          -130,
+          -20,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          15,
+          0,
+          0
+        ],
+        "6": [
+          15,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

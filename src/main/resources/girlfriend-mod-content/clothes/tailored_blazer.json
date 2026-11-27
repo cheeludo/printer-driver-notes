@@ -1,0 +1,10 @@
+{
+  "name": "Tailored Blazer",
+  "slot": "top",
+  "texture": "tailored_blazer",
+  "cost": 5,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#2E3440"
+}

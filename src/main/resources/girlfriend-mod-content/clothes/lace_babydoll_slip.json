@@ -1,0 +1,11 @@
+{
+  "name": "Lace-Trim Babydoll Dress",
+  "slot": "outfit",
+  "texture": "lace_babydoll_slip",
+  "cost": 4,
+  "tags": [
+    "sleep",
+    "light"
+  ],
+  "default_color": "#C9A0E8"
+}

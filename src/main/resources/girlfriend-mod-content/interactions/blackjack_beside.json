@@ -1,0 +1,68 @@
+{
+  "name": "Blackjack (beside you)",
+  "description": "Started by sitting down at a blackjack table.",
+  "show_in_menu": false,
+  "menu_order": 99,
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "cooldown": 0,
+  "anchor": {
+    "block": "girlfriend-mod:blackjack_table",
+    "range": 5,
+    "player": {
+      "offset": [
+        0,
+        0.56,
+        -1.0
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        -0.85,
+        0.56,
+        -1.0
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "first_person",
+  "stages": [
+    {
+      "id": "play",
+      "girlfriend_animation": "board_play_gf",
+      "player_animation": "board_play_player",
+      "duration": 400,
+      "next": "play",
+      "eye": [
+        0,
+        1.0,
+        0
+      ],
+      "events": [
+        {
+          "t": 120,
+          "say": [
+            "*rests her chin on your shoulder* What are we at?",
+            "Hit or stand? ...I'd hit. I always hit.",
+            "*whispers* I think Vivian is cheating. Nobody's that pretty AND that lucky."
+          ]
+        },
+        {
+          "t": 300,
+          "say": [
+            "*hugs your arm tighter* This is so fun~",
+            "You look so cool at a card table, you know that?",
+            "If we win big you're taking me on a shopping date~"
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "relationship": 1,
+    "mood": 6
+  }
+}

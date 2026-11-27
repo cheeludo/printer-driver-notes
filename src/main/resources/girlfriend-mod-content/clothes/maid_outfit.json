@@ -1,0 +1,8 @@
+{
+  "name": "Frilly Maid Dress",
+  "slot": "outfit",
+  "texture": "maid_outfit",
+  "cost": 5,
+  "tags": [],
+  "default_color": "#1F2024"
+}

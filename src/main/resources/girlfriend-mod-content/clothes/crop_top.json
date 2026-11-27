@@ -1,0 +1,10 @@
+{
+  "name": "Crop Top",
+  "slot": "top",
+  "texture": "crop_top",
+  "cost": 2,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#F4A6C8"
+}

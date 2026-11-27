@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PGP",
+    "GLG",
+    "PGP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "G": "minecraft:glass_pane",
+    "L": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "girlfriend-mod:light_panel",
+    "count": 4
+  }
+}

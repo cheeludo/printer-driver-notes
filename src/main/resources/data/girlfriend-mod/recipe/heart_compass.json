@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "GPG",
+    " G "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:pink_dye"
+  },
+  "result": {
+    "id": "girlfriend-mod:heart_compass",
+    "count": 1
+  }
+}

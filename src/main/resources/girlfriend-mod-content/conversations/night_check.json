@@ -1,0 +1,74 @@
+{
+  "requires": {
+    "tier": "PARTNER"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Did you drink water today? Eat something real? Sleep enough?"
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Yes to all of them!",
+          "next": "good",
+          "mood": 2
+        },
+        {
+          "text": "...Define 'real'",
+          "next": "nope",
+          "mood": 1
+        },
+        {
+          "text": "Will you take care of me?",
+          "next": "care",
+          "affection": 2
+        }
+      ]
+    },
+    "good": {
+      "say": [
+        "Look at you being responsible! I'm so proud of you~"
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Thanks ♥",
+          "affection": 1
+        }
+      ]
+    },
+    "nope": {
+      "say": [
+        "{player}! That's it, you're getting a proper meal and an early bedtime. No arguing!"
+      ],
+      "emote": "pout",
+      "options": [
+        {
+          "text": "Yes ma'am",
+          "next": "care",
+          "affection": 1
+        },
+        {
+          "text": "...Okay fine",
+          "next": "care",
+          "mood": 1
+        }
+      ]
+    },
+    "care": {
+      "say": [
+        "Always. Someone has to look after you, and I want it to be me."
+      ],
+      "emote": "hug",
+      "options": [
+        {
+          "text": "I'm lucky",
+          "affection": 2,
+          "relationship": 1
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

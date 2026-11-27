@@ -1,0 +1,64 @@
+{
+  "requires": {
+    "tier": "SOULMATE"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Hey. Come here a second. I just need to tell you something."
+      ],
+      "emote": "beg",
+      "options": [
+        {
+          "text": "What is it?",
+          "next": "say",
+          "affection": 1
+        }
+      ]
+    },
+    "say": {
+      "say": [
+        "You're so good. You try so hard. And you always come back to me. I love that about you."
+      ],
+      "emote": "hug",
+      "options": [
+        {
+          "text": "I'll always come back",
+          "next": "always",
+          "affection": 2,
+          "relationship": 1
+        },
+        {
+          "text": "*hides face*",
+          "next": "shy",
+          "affection": 1
+        }
+      ]
+    },
+    "always": {
+      "say": [
+        "I know, baby. And I'll always be waiting with my arms open."
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "♥",
+          "affection": 2
+        }
+      ]
+    },
+    "shy": {
+      "say": [
+        "Aww, are you blushing? Mommy made you blush~ That's adorable."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Stoooop",
+          "mood": 3
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

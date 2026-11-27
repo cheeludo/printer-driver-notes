@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:black_concrete",
+    "minecraft:black_concrete",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "girlfriend-mod:gaming_desk",
+    "count": 2
+  }
+}

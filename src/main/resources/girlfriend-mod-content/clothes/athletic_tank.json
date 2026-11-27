@@ -1,0 +1,8 @@
+{
+  "name": "Athletic Tank Top",
+  "slot": "top",
+  "texture": "athletic_tank",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#E5E9F0"
+}

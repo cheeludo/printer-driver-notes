@@ -1,0 +1,91 @@
+{
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Do you ever look at the stars and wonder if someone up there is looking back?"
+      ],
+      "options": [
+        {
+          "text": "All the time",
+          "next": "same",
+          "affection": 1
+        },
+        {
+          "text": "Only when I'm with you",
+          "next": "smooth",
+          "affection": 2,
+          "relationship": 1
+        },
+        {
+          "text": "Mostly I look at the moon",
+          "next": "moon",
+          "mood": 1
+        }
+      ]
+    },
+    "same": {
+      "say": [
+        "Me too! Maybe someone up there is having a picnic right now."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Let's have one too",
+          "next": "picnic",
+          "mood": 3
+        },
+        {
+          "text": "That's a cute thought",
+          "affection": 1
+        }
+      ]
+    },
+    "smooth": {
+      "say": [
+        "...That was so smooth I don't know what to do with myself."
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "Hold my hand?",
+          "affection": 2,
+          "emote": "hug"
+        },
+        {
+          "text": "*wink*",
+          "mood": 2
+        }
+      ]
+    },
+    "moon": {
+      "say": [
+        "The moon's cool too! It's like the night's nightlight."
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "You're my nightlight",
+          "next": "smooth",
+          "affection": 1
+        }
+      ]
+    },
+    "picnic": {
+      "say": [
+        "A starlight picnic! I'll bring cookies, you bring a blanket. It's a date~"
+      ],
+      "emote": "dance",
+      "options": [
+        {
+          "text": "It's a date ♥",
+          "affection": 2,
+          "relationship": 1
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

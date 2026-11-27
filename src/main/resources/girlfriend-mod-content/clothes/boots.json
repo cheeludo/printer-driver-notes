@@ -1,0 +1,10 @@
+{
+  "name": "Boots",
+  "slot": "shoes",
+  "texture": "boots",
+  "cost": 3,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#7A5236"
+}

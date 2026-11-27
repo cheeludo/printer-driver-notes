@@ -1,0 +1,147 @@
+{
+  "_comment": "Love meter: she presses in close (facing you).",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 10,
+  "loop_start": 12,
+  "bones": {
+    "root": {
+      "additive": true,
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            0,
+            0.3,
+            1.0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            0.0,
+            0.27,
+            0.9
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            0,
+            0.3,
+            1.0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -4,
+            0,
+            6
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -3.6,
+            0.0,
+            5.4
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -4,
+            0,
+            6
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -6,
+            -8,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -5.4,
+            -7.2,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -6,
+            -8,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "left_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -6,
+            8,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -5.4,
+            7.2,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -6,
+            8,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    }
+  }
+}

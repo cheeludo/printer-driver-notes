@@ -1,0 +1,322 @@
+# About her: how she feels, her day, what she's doing, her favorites (value|why), things she can't stand.
+
+[her.feel.happy]
+I'm so good! Like, sparkly good. You know why? *points at you*
+Happy~ Really, really happy. Today feels soft and warm.
+Honestly? Amazing. I woke up, you existed, it's been great since.
+I'm wonderful~ My heart's doing that fluttery thing again.
+So good! I've been humming all day and I don't even know the song.
+
+[her.feel.okay]
+I'm good~ A little better now that you asked.
+Pretty good! Nothing special, but you're here, so that's special.
+I'm okay~ Just a regular day. Regular days with you are my favorite kind though.
+Mm, good! A little sleepy, a little cuddly. The usual.
+
+[her.feel.low]
+Honestly? Not great today... *leans on you* But you asking helps.
+A little sad, I don't know why. Can I just stay close to you for a while?
+Kind of down... it's silly. Hold my hand and I'll feel better, I think.
+I've had better days... *small smile* but this part, right now, is nice.
+
+[her.feel.lonely]
+Lonely without you, honestly... the house is so quiet.
+I'm okay... I just miss you. A lot. Like, a weird amount.
+Better now that you're talking to me. It's been a long, quiet day.
+
+[her.feel.clingy]
+Clingy. Very clingy. Dangerously clingy. Don't go anywhere.
+I'm good, but I need about four hundred hugs. Minimum.
+I'm fine! I just want to be attached to you today. Physically. Like a backpack.
+
+[her.feel.sleepy]
+*yawns* Sleepy... it's so late. Are you sleepy too?
+Mm, tired... all I want is to fall asleep on your shoulder.
+
+[her.day]
+Hmm, today I {herday}. And I missed you through all of it~
+Let's see... I {herday}! Busy girl. Now I'm resting. On you.
+Oh! I {herday}. And now I'm talking to you, which is the best part.
+Well, I {herday}... but mostly I was waiting for you, if I'm honest.
+
+[her.day.short]
+Oh, and I {herday} today!
+I {herday} today, by the way~
+
+[her.day.empty]
+Honestly? Nothing much... I just waited for you. Is that sad? That's sad.
+Quiet day! I napped, I thought about you, I napped again.
+Pretty lazy, to be honest~ I saved all my energy for you.
+
+[her.day.together]
+I spent it with you, silly~ Best day ever. Ten out of ten.
+Following you around like a lost puppy. Highly recommend, actually.
+
+[ask.back.feel]
+How about you, {pet}? How are you really?
+And you? How are you feeling?
+What about you? Tell me the truth~
+How's my favorite person doing?
+
+[ask.back.day]
+How was yours? Tell me everything.
+What about you? What did you get up to?
+Your turn~ How was your day?
+
+[ask.back.fav]
+What's yours? Tell me~
+What about you? What's your favorite {cat}?
+Your turn! Favorite {cat}, go.
+
+[her.fav]
+My favorite {cat}? {fav}! {reason}
+Ooh, easy~ {fav}. {reason}
+{fav}, definitely. {reason}
+Hmm... {fav}! {reason}
+
+[her.fav.short]
+{fav}! Hands down~
+My favorite {cat}? {fav}, obviously.
+
+[fav.unknown]
+My favorite {cat}? Hmm... I've never thought about it! What's yours?
+Ooh, I don't know~ Maybe whatever yours is? Hehe.
+
+[her.doing.with]
+Watching you, obviously~ It's my favorite hobby.
+Just being with you~ That's all I'm doing. It's plenty.
+Hanging out with my favorite person! Wait, that's you.
+
+[her.doing.with.mining]
+Watching you mine and holding the torch. Very important job.
+Making sure you don't dig straight down. I'm the safety department.
+
+[her.doing.with.building]
+Watching you build~ You get this little focused face. It's adorable.
+Supervising! You're doing great. Maybe a window there?
+
+[her.doing.with.fighting]
+Cheering for you! GO GO GO! *waves*
+Hiding behind you, obviously~ You fight, I cheer.
+
+[her.doing.with.fishing]
+Waiting for you to catch me something shiny~
+
+[her.doing.with.farming]
+Helping! ...Okay, watching. Watching counts as helping.
+
+[her.doing.with.chopping]
+Watching you chop wood. Very lumberjack of you. Very attractive.
+
+[her.doing.with.exploring]
+Following you on our adventure~ Where are we going?
+
+[her.doing.with.swimming]
+Splashing you, mostly~ *splash*
+
+[her.doing.with.resting]
+Resting with you~ This is nice. Let's never move.
+
+[her.doing.home]
+Just relaxing at home~ Thinking about you, mostly.
+Not much! Waiting for you to come back.
+
+[her.doing.cook]
+Cooking! Something yummy for us~ Don't peek!
+I'm in the kitchen making food. You'd better be hungry.
+
+[her.doing.farm]
+Taking care of the crops~ They're growing so well!
+Out in the garden, getting dirt everywhere. Worth it.
+
+[her.doing.tidy]
+Tidying up! The chests were a mess. Who did that? ...I'm looking at you.
+Organizing everything~ It's weirdly relaxing.
+
+[her.doing.tv]
+Watching TV on the couch~ It's not the same without you though.
+The blueberry puppy show is on! Come watch with me~
+
+[her.doing.animals]
+Feeding the animals~ They love me. Almost as much as you do.
+
+[her.doing.protect]
+Keeping watch so no monsters get near the house~ Your brave girlfriend.
+
+[her.doing.sleepy]
+Lying in bed... *yawns* waiting for you.
+
+[her.doing.busy]
+Busy~ But never too busy for you.
+
+[her.doing.following]
+Following you around~ Where are we going?
+
+# what she did today, as phrases (I ...)
+[herday.cook]
+cooked us something yummy
+made food (it came out great, by the way)
+spent forever in the kitchen
+
+[herday.farm]
+watered every single crop
+worked in the garden
+harvested a bunch of veggies
+
+[herday.tidy]
+organized all the chests
+cleaned up the house
+tidied everything up
+
+[herday.tv]
+watched TV for way too long
+binged the blueberry puppy show
+lay on the couch watching TV
+
+[herday.animals]
+fed all the animals
+played with the animals
+named a chicken after you
+
+[herday.protect]
+kept watch around the house
+chased off a zombie (bravely, from far away)
+
+[herday.following]
+followed you around
+went on an adventure with you
+stuck to you like glue
+
+[herday.home]
+hung around the house
+daydreamed about you
+rearranged the pillows six times
+
+[herday.sleepy]
+took a nap
+slept in
+dozed off on the couch
+
+[herday.busy]
+did some couple stuff with you
+spent quality time with my favorite person
+
+# her favorites: value|why
+[fav.color]
+pink|It's soft and happy, like how you make me feel.
+lavender|It's calm and dreamy. Like a sunset that's about to be a night.
+baby blue|It's the color of the sky right before you wake up.
+red|It's the color of love. Obviously. And strawberries.
+mint green|It's fresh and cute and it looks good with everything.
+yellow|It's like sunshine you can wear.
+white|It's clean and soft, like a fresh blanket.
+purple|It's mysterious. Like me. *wiggles eyebrows*
+
+[fav.food]
+pancakes|Fluffy, sweet, warm... basically a hug you can eat.
+strawberries|Sweet and red and perfect for feeding to someone~
+pasta|Twirly and cozy and you can share one plate. Like the dog movie.
+sushi|It's pretty AND tasty. Like me. Kidding. Mostly.
+cookies|Warm cookies fixes literally everything. Science.
+ramen|Slurpy noodles on a cold night? Perfection.
+pizza|Cheesy and shareable and great at midnight.
+cake|Every day can be a celebration if you have cake.
+
+[fav.dessert]
+cake|Frosting is my love language. Besides you.
+cookies|Warm, gooey, chocolatey~
+ice cream|Cold and sweet... especially sharing one cone.
+
+[fav.drink]
+hot cocoa|Cozy in a mug~
+strawberry milk|It's pink AND tasty.
+tea|Calming. Like hugging you.
+
+[fav.animal]
+fox|They're fluffy and sneaky and they sleep curled up like little cinnamon rolls.
+cat|Soft, independent, secretly clingy. Like me.
+bunny|Tiny nose. Wiggly ears. I can't handle it.
+axolotl|They're always smiling! They're pink! They're perfect!
+wolf|Loyal forever. That's romantic.
+panda|They're lazy and round and they sneeze. Iconic.
+otter|They hold hands when they sleep so they don't drift apart.
+
+[fav.season]
+spring|Everything blooms and the air smells like flowers.
+autumn|Cozy sweaters, warm drinks, crunchy leaves. Cuddle season.
+winter|Snow, blankets, and an excuse to steal your body heat.
+summer|Beach days and long golden evenings with you.
+
+[fav.place]
+cherry grove|Pink trees everywhere. It's like walking through a dream.
+meadow|Flowers, butterflies, soft grass. Perfect for picnics.
+beach|Waves, sunsets, and sand between my toes.
+flower forest|It's literally a forest of flowers. Need I say more?
+home|Anywhere with you. But our house is my favorite place.
+mountains|You can see everything from up there. It's breathtaking.
+
+[fav.flower]
+tulip|They come in every color and they look like little cups of sunshine.
+rose|Classic. Romantic. A little dramatic. Like me.
+sunflower|They always face the sun. I always face you.
+cherry blossom|They're soft and pink and fall like snow.
+lily of the valley|Tiny white bells. So delicate.
+peony|Big fluffy pink pompoms. I want a hundred.
+cornflower|That soft blue is so pretty.
+
+[fav.time]
+sunset|Everything turns golden and pink and you always look so handsome in it.
+night|The stars come out and it's just us.
+morning|Waking up next to you, coffee, sleepy kisses.
+evening|Cozy time. Blanket time. You time.
+
+[fav.music]
+pop|Catchy songs I can dance to in the kitchen.
+love songs|Every single one reminds me of you.
+lo-fi|Soft and cozy, for rainy days.
+music box tunes|They sound like dreams.
+
+[fav.mob]
+allay|They give you things and dance to music. Best mob, no contest.
+axolotl|They smile! Always!
+fox|Sleepy little thieves. I love them.
+cat|They bring you presents. Weird presents, but presents.
+
+[fav.ore]
+amethyst|It's purple and it sings when you touch it.
+diamond|They sparkle like your eyes. Don't laugh. It's true.
+emerald|Green and pretty, and the villagers go crazy for them.
+
+[fav.hobby]
+baking|Flour everywhere, warm cookies, happy tummies.
+gardening|Watching things grow is so relaxing.
+painting|I'm not good. But it's fun.
+dancing|Spinning around the kitchen with you is my cardio.
+reading|Love stories. Obviously.
+cuddling|It's a hobby. It counts. I'm an expert.
+
+[fav.movie]
+the blueberry puppy show|It's so wholesome! The puppy is a blueberry! What's not to love?
+romantic comedies|Love AND laughing? Sign me up.
+cartoons|They're colorful and nobody has to be sad.
+
+[fav.game]
+board games with you|Because I always win. Mostly.
+blackjack|Especially when Vivian deals and I beat you.
+hide and seek|I always hide in the same spot because I WANT you to find me.
+
+# things she can't stand
+[hate]
+spider
+spiders
+phantom
+phantoms
+silverfish
+warden
+the warden
+creeper
+creepers
+cave spiders
+drowned
+nether
+the nether

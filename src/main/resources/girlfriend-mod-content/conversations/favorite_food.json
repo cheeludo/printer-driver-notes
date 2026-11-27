@@ -1,0 +1,100 @@
+{
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "weight": 2,
+  "nodes": {
+    "start": {
+      "say": [
+        "Can I ask you something kinda random?",
+        "Okay, important question. Super important."
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Of course!",
+          "next": "q",
+          "mood": 1
+        },
+        {
+          "text": "Is it about food?",
+          "next": "guess",
+          "mood": 2
+        }
+      ]
+    },
+    "guess": {
+      "say": [
+        "...How did you know?! Okay, yes. It's about food."
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "I know you well~",
+          "next": "q",
+          "affection": 1
+        }
+      ]
+    },
+    "q": {
+      "say": [
+        "What's your favorite food? I want to make it for you someday."
+      ],
+      "options": [
+        {
+          "text": "Cake, obviously",
+          "next": "cake",
+          "affection": 1
+        },
+        {
+          "text": "Anything you cook",
+          "next": "yours",
+          "affection": 2,
+          "relationship": 1
+        },
+        {
+          "text": "Golden carrots. Fancy.",
+          "next": "carrot",
+          "mood": 2
+        }
+      ]
+    },
+    "cake": {
+      "say": [
+        "Cake! Good answer. I'll bake you one with too much frosting~"
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Perfect.",
+          "mood": 3
+        }
+      ]
+    },
+    "yours": {
+      "say": [
+        "S-stop, you can't just say stuff like that... *hides her face*"
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "I mean it!",
+          "affection": 2
+        }
+      ]
+    },
+    "carrot": {
+      "say": [
+        "Ooh, look at you with expensive taste. I'll find you a whole stack!"
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Hehe, deal.",
+          "mood": 2
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

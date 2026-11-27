@@ -1,0 +1,10 @@
+{
+  "name": "Leather Biker Jacket",
+  "slot": "top",
+  "texture": "biker_jacket",
+  "cost": 5,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#1E1E24"
+}

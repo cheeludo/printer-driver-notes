@@ -1,0 +1,10 @@
+{
+  "name": "Cropped Zip Hoodie",
+  "slot": "top",
+  "texture": "cropped_zip_hoodie",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#D8DEE9"
+}

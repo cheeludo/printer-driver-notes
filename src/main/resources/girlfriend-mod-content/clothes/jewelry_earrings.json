@@ -1,0 +1,9 @@
+{
+  "name": "Gold Earrings",
+  "slot": "jewelry",
+  "texture": "jewelry_earrings",
+  "cost": 0,
+  "tags": [],
+  "default_color": "#FFC83C",
+  "over_hair": true
+}

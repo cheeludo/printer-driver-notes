@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gold_ingot",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "girlfriend-mod:gold_ring",
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Reading Glasses",
+  "slot": "accessory",
+  "texture": "reading_glasses",
+  "cost": 2,
+  "tags": [],
+  "over_hair": true,
+  "default_color": "#3B4252"
+}

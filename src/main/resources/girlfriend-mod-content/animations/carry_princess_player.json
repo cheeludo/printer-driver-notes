@@ -1,0 +1,85 @@
+{
+ "_comment": "Princess carry: both arms holding her up.",
+ "length": 60,
+ "loop": true,
+ "hold": true,
+ "blend_in": 6,
+ "blend_out": 6,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -70,
+     10,
+     0
+    ],
+    "30": {
+     "value": [
+      -72,
+      10,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -70,
+      10,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -70,
+     -10,
+     0
+    ],
+    "30": {
+     "value": [
+      -72,
+      -10,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -70,
+      -10,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "body": {
+   "rotation": {
+    "0": [
+     -3,
+     0,
+     0
+    ],
+    "30": {
+     "value": [
+      -4,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -3,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

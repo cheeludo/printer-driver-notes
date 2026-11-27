@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RWR"
+  ],
+  "key": {
+    "R": "minecraft:red_wool",
+    "W": "minecraft:white_wool"
+  },
+  "result": {
+    "id": "girlfriend-mod:picnic_blanket",
+    "count": 3
+  }
+}

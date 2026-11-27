@@ -1,0 +1,10 @@
+{
+  "name": "Flannel Plaid Overshirt",
+  "slot": "top",
+  "texture": "flannel_overshirt",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#BF616A"
+}

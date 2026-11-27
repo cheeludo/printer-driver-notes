@@ -1,0 +1,130 @@
+{
+ "name": "Head in her lap",
+ "description": "Lie on the couch with your head in her lap. Needs two couch pieces.",
+ "menu_order": 33,
+ "requires": {
+  "tier": "DATING"
+ },
+ "cooldown": 100,
+ "anchor": {
+  "block": "girlfriend-mod:couch",
+  "double": true,
+  "range": 6,
+  "player": {
+   "offset": [
+    -0.87,
+    0.5,
+    0.33
+   ],
+   "yaw": -90
+  },
+  "girlfriend": {
+   "offset": [
+    0.75,
+    0.5,
+    -0.05
+   ],
+   "yaw": 0
+  }
+ },
+ "camera": "third_person_front",
+ "stages": [
+  {
+   "id": "lap",
+   "girlfriend_animation": "lap_lie_gf",
+   "player_animation": "lap_lie_player",
+   "duration": 300,
+   "eye": [
+    0,
+    0.5,
+    -1.5
+   ],
+   "love_meter": true,
+   "love_animation_girlfriend": "love_squeeze_front_gf",
+   "love_animation_player": "love_squeeze_front_player",
+   "choice_prompt": "She runs her fingers through your hair...",
+   "choices": [
+    {
+     "label": "Stay",
+     "next": "lap"
+    },
+    {
+     "label": "Sit up",
+     "next": "end",
+     "say": "Already? Okay... come back anytime~"
+    }
+   ],
+   "events": [
+    {
+     "t": 10,
+     "say": [
+      "Come here~ *pats her lap*",
+      "Lie down, baby. Let me take care of you.",
+      "*guides your head onto her lap*"
+     ]
+    },
+    {
+     "t": 60,
+     "sound": "minecraft:block.note_block.harp",
+     "pitch": 1.0,
+     "volume": 0.4
+    },
+    {
+     "t": 70,
+     "sound": "minecraft:block.note_block.harp",
+     "pitch": 1.19,
+     "volume": 0.4
+    },
+    {
+     "t": 80,
+     "sound": "minecraft:block.note_block.harp",
+     "pitch": 1.33,
+     "volume": 0.4
+    },
+    {
+     "t": 95,
+     "sound": "minecraft:block.note_block.harp",
+     "pitch": 1.19,
+     "volume": 0.4
+    },
+    {
+     "t": 110,
+     "sound": "minecraft:block.note_block.harp",
+     "pitch": 1.0,
+     "volume": 0.4
+    },
+    {
+     "t": 100,
+     "say": [
+      "*hums softly and strokes your hair*",
+      "Close your eyes~ I've got you.",
+      "You work so hard. Rest now."
+     ]
+    },
+    {
+     "t": 200,
+     "particle": "heart",
+     "count": 4,
+     "mood": 3
+    },
+    {
+     "t": 260,
+     "say": [
+      "*kisses your forehead*",
+      "My sweet boy~",
+      "I could stay like this all day."
+     ]
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "affection": 5,
+  "relationship": 2,
+  "mood": 12
+ },
+ "finish_lines": [
+  "Feel better?",
+  "Anytime you need my lap, it's yours~"
+ ]
+}

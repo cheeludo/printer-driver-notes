@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "textures": {"sheer": "minecraft:block/white_stained_glass", "particle": "minecraft:block/oak_planks"}, "elements": [{"from": [0, 0, 1.6], "to": [16, 15, 1.8], "faces": {"north": {"texture": "#sheer"}, "south": {"texture": "#sheer"}}}]}

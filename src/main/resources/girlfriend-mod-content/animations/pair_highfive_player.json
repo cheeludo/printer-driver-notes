@@ -1,0 +1,62 @@
+{
+  "length": 30,
+  "loop": false,
+  "hold": true,
+  "blend_in": 4,
+  "blend_out": 5,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "6": {
+          "value": [
+            -150,
+            0,
+            25
+          ],
+          "ease": "out_quad"
+        },
+        "10": {
+          "value": [
+            -170,
+            -10,
+            -5
+          ],
+          "ease": "in_quad"
+        },
+        "14": {
+          "value": [
+            -155,
+            0,
+            15
+          ],
+          "ease": "out_back"
+        },
+        "28": [
+          -150,
+          0,
+          20
+        ]
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "6": [
+          -10,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

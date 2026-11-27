@@ -1,0 +1,85 @@
+{
+  "name": "Hold her",
+  "description": "Pull her into a long, quiet embrace.",
+  "menu_order": 20,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 100,
+  "position": {
+    "distance": 0.47
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "hold",
+      "girlfriend_animation": "hold_gf",
+      "player_animation": "hold_player",
+      "duration": 80,
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_front_gf",
+      "love_animation_player": "love_squeeze_front_player",
+      "bust_squish": 0.15,
+      "choice_prompt": "She melts into your arms...",
+      "choices": [
+        {
+          "label": "Kiss her forehead",
+          "next": "forehead"
+        },
+        {
+          "label": "Keep holding",
+          "next": "hold"
+        },
+        {
+          "label": "Let go",
+          "next": "end",
+          "say": "...Okay. Thank you. I needed that."
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*sighs happily*",
+            "Mmm... five more minutes.",
+            "You're so warm.",
+            "I feel so safe right here."
+          ]
+        },
+        {
+          "t": 40,
+          "particle": "heart",
+          "count": 3,
+          "mood": 2
+        }
+      ]
+    },
+    {
+      "id": "forehead",
+      "girlfriend_animation": "hold_forehead_kiss_gf",
+      "player_animation": "hold_forehead_kiss_player",
+      "next": "hold",
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*blushes all the way up to her ears*",
+            "Hehe... that tickles.",
+            "Do that again sometime~"
+          ],
+          "affection": 1
+        },
+        {
+          "t": 10,
+          "particle": "heart",
+          "count": 6
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 2,
+    "mood": 8
+  }
+}

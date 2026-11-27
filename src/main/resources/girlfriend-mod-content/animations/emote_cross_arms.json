@@ -1,0 +1,98 @@
+{
+ "_comment": "Arms crossed, a little huffy.",
+ "length": 40,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "5": {
+     "value": [
+      -58,
+      -42,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     -58,
+     -42,
+     0
+    ]
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "5": {
+     "value": [
+      -62,
+      42,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     -62,
+     42,
+     0
+    ]
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "5": {
+     "value": [
+      -6,
+      18,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     -6,
+     18,
+     0
+    ]
+   }
+  },
+  "body": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "5": {
+     "value": [
+      0,
+      8,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     0,
+     8,
+     0
+    ]
+   }
+  }
+ }
+}

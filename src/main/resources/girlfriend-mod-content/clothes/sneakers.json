@@ -1,0 +1,8 @@
+{
+  "name": "Sneakers",
+  "slot": "shoes",
+  "texture": "sneakers",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#FFFFFF"
+}

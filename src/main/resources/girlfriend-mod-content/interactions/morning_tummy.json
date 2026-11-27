@@ -1,0 +1,101 @@
+{
+  "name": "Tummy cuddles",
+  "description": "She pulls you down onto her tummy and holds you there. Hold Shift to kiss her tummy. Needs two beds side by side.",
+  "menu_order": 33,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "#minecraft:beds",
+    "double": true,
+    "range": 6,
+    "player": {
+      "offset": [
+        -1.2,
+        0.5625,
+        0.75
+      ],
+      "yaw": 90
+    },
+    "girlfriend": {
+      "offset": [
+        0.35,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "pull",
+      "girlfriend_animation": "tummy_pull_gf",
+      "player_animation": "tummy_hug_player",
+      "duration": 50,
+      "events": [
+        {
+          "t": 2,
+          "say": [
+            "*grabs you with both hands* Come here~",
+            "*pulls you down onto her tummy* Mine.",
+            "Nope, you're not getting up. *tugs you close*"
+          ]
+        }
+      ],
+      "next": "tummy"
+    },
+    {
+      "id": "tummy",
+      "girlfriend_animation": "tummy_pull_gf",
+      "player_animation": "tummy_hug_player",
+      "duration": 240,
+      "love_meter": true,
+      "love_animation_girlfriend": "tummy_giggle_gf",
+      "love_animation_player": "tummy_kiss_player",
+      "love_lines": [
+        "*giggles* That tickles!",
+        "*squirms* Hehe~ stop~ ...don't stop.",
+        "*runs her fingers through your hair* Good boy~",
+        "Tummy kisses?! *melts*"
+      ],
+      "love_full_lines": [
+        "*hugs your head to her tummy* I could stay like this forever~",
+        "*giggling, pink-cheeked* Okay okay, you win! I love you!"
+      ],
+      "choice_prompt": "She's playing with your hair...",
+      "choices": [
+        {
+          "label": "Stay like this",
+          "next": "tummy"
+        },
+        {
+          "label": "Get up",
+          "next": "end",
+          "say": "Fiiine... but tonight you're my pillow again."
+        }
+      ],
+      "events": [
+        {
+          "t": 40,
+          "say": [
+            "*plays with your hair* Comfy?",
+            "Mmm... morning, my love."
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 4,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 1,
+    "mood": 12
+  }
+}

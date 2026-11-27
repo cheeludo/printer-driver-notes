@@ -1,0 +1,107 @@
+package com.beckytidus.girlfriendmod.interaction;
+
+import com.beckytidus.girlfriendmod.entity.FriendEntity;
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.phone.PhoneServer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.LodestoneTracker;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/** Your death (inside jokes + she rescues your things) and her compass. */
+public final class OwnerEvents {
+    private static final java.util.Map<UUID, Long> LAST_CHEER = new java.util.HashMap<>();
+
+    private OwnerEvents() {
+    }
+
+    public static void register() {
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
+            if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) return;
+            for (GirlFriendEntity gf : sl.getEntitiesOfClass(GirlFriendEntity.class, sp.getBoundingBox().inflate(32), g -> g.isAlive() && !(g instanceof FriendEntity) && g.isOwnedBy(sp)))
+                gf.life().helper().onLogBroken(sl, pos, state);
+        });
+        // you beat a monster near her: she cheers you on (now and then)
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (!(entity instanceof net.minecraft.world.entity.monster.Enemy) || !(source.getEntity() instanceof ServerPlayer hero)) return;
+            long now = hero.level().getGameTime();
+            if (now - LAST_CHEER.getOrDefault(hero.getUUID(), -10_000L) < 2400 || hero.getRandom().nextInt(3) != 0) return;
+            for (GirlFriendEntity gf : ((ServerLevel) hero.level()).getEntitiesOfClass(GirlFriendEntity.class, hero.getBoundingBox().inflate(16),
+                g -> g.isAlive() && !(g instanceof FriendEntity) && g.isOwnedBy(hero) && !g.isInInteraction())) {
+                LAST_CHEER.put(hero.getUUID(), now);
+                gf.say(gf.pick("My hero~ Good boy!", "*claps* Good boy! You got it!", "That's my good boy~ You okay?", "Wow... good boy. Come here, let me check you're not hurt.",
+                    "Who's my brave boy? You are~"));
+                break;
+            }
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (!(entity instanceof ServerPlayer player)) return;
+            ServerLevel level = (ServerLevel) player.level();
+            String how = source.getMsgId();
+            if (source.getEntity() != null && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(source.getEntity().getType()).getPath().equals("creeper")) how = "creeper";
+            for (GirlFriendEntity gf : level.getEntitiesOfClass(GirlFriendEntity.class, player.getBoundingBox().inflate(512),
+                g -> g.isAlive() && !(g instanceof FriendEntity) && g.isOwnedBy(player))) {
+                gf.life().home().onOwnerDied(how);
+                gf.life().home().startRescue(level, player.blockPosition());
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------- her compass
+
+    public static final String COMPASS_TAG = "girlfriend_compass";
+
+    /** Right-click her with a plain compass: it becomes "<Name>'s Compass ♥" and always points to her. */
+    public static boolean makeCompass(ServerPlayer player, GirlFriendEntity gf, ItemStack held) {
+        if (!held.is(Items.COMPASS) || held.has(DataComponents.LODESTONE_TRACKER) || held.has(DataComponents.CUSTOM_DATA)) return false;
+        ItemStack compass = held.split(1);
+        CompoundTag tag = new CompoundTag();
+        tag.putString(COMPASS_TAG, gf.getUUID().toString());
+        compass.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        compass.set(DataComponents.CUSTOM_NAME, Component.literal(gf.getDisplayNameForChat() + "'s Compass ♥"));
+        compass.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(gf.level().dimension(), gf.blockPosition())), false));
+        if (!player.getInventory().add(compass)) player.drop(compass, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        gf.say(gf.pick("A compass that always points to me? *giggles* Now you'll never lose me~", "*kisses the compass* There. Now it knows the way to my heart."));
+        gf.spawnHeartParticles();
+        return true;
+    }
+
+    public static void tickCompasses(MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            var inv = player.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack s = inv.getItem(i);
+                if (!s.is(Items.COMPASS)) continue;
+                CustomData data = s.get(DataComponents.CUSTOM_DATA);
+                if (data == null) continue;
+                String id = data.copyTag().getStringOr(COMPASS_TAG, "");
+                if (id.isEmpty()) continue;
+                GlobalPos target = null;
+                try {
+                    UUID uuid = UUID.fromString(id);
+                    for (ServerLevel l : server.getAllLevels()) {
+                        if (l.getEntity(uuid) instanceof GirlFriendEntity g) {
+                            target = GlobalPos.of(l.dimension(), g.blockPosition());
+                            break;
+                        }
+                    }
+                } catch (IllegalArgumentException ignored) {
+                }
+                if (target == null) target = PhoneServer.lastKnown(player.getUUID());
+                if (target != null) s.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(target), false));
+            }
+        }
+    }
+}

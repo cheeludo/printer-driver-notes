@@ -1,0 +1,10 @@
+{
+  "name": "Opaque Tights",
+  "slot": "socks",
+  "cost": 2,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#8C807C",
+  "texture": "opaque_tights"
+}

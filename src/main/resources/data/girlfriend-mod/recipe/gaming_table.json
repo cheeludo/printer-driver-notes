@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:black_concrete",
+    "minecraft:black_concrete",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "girlfriend-mod:gaming_table",
+    "count": 2
+  }
+}

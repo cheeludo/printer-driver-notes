@@ -1,0 +1,158 @@
+{
+ "_comment": "Floating on your back beside her.",
+ "length": 80,
+ "loop": true,
+ "hold": true,
+ "blend_in": 8,
+ "blend_out": 8,
+ "bones": {
+  "root": {
+   "rotation": {
+    "0": [
+     -84,
+     0,
+     0
+    ],
+    "40": {
+     "value": [
+      -86,
+      0,
+      -3
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      -84,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   },
+   "position": {
+    "0": [
+     0,
+     14,
+     0
+    ],
+    "40": {
+     "value": [
+      0,
+      14.6,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      0,
+      14,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     48
+    ],
+    "40": {
+     "value": [
+      0,
+      0,
+      52
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      0,
+      0,
+      48
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     -60
+    ],
+    "40": {
+     "value": [
+      0,
+      0,
+      -66
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      0,
+      0,
+      -60
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_leg": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     8
+    ],
+    "40": {
+     "value": [
+      0,
+      0,
+      10
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      0,
+      0,
+      8
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_leg": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     -8
+    ],
+    "40": {
+     "value": [
+      0,
+      0,
+      -10
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      0,
+      0,
+      -8
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

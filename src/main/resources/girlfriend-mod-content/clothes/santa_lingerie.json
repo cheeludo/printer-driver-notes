@@ -1,0 +1,10 @@
+{
+  "name": "Santa Lingerie",
+  "slot": "outfit",
+  "texture": "santa_lingerie",
+  "cost": 2,
+  "tags": [
+    "christmas"
+  ],
+  "default_color": "#C8102E"
+}

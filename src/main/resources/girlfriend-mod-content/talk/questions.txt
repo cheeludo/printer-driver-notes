@@ -1,0 +1,354 @@
+# Questions she asks you, how she reacts to your answer ({answer}), and how she brings it up later ({fact}).
+
+[q.fav_color]
+Random question~ What's your favorite color?
+Hey, {pet}... what's your favorite color? I want to know everything about you.
+Okay, important question. Favorite color. Go.
+
+[qr.fav_color]
+{answer}~ That's such a good color. I'm going to wear more {answer} for you.
+{answer}? Okay, noted. Our future house is getting {answer} curtains.
+Ooh, {answer}! I can totally see it. It suits you.
+
+[recall.fav_color]
+I found some {fact} flowers today and thought of you. Because it's your favorite color, remember?
+*shows you her nails* I painted them {fact}. Guess why~
+Everything {fact} reminds me of you now. It's a problem.
+
+[q.fav_food]
+What's your favorite food? I'm asking for... research. Romantic research.
+If you could eat one thing forever, what would it be?
+What's your comfort food, {pet}? I want to be able to make it for you.
+
+[qr.fav_food]
+{answer}?! Okay. I'm learning how to make {answer}. Starting tomorrow.
+{answer}~ Good taste! I'll surprise you with some someday.
+Ooh, {answer}! Now I'm hungry. Thanks a lot~
+
+[recall.fav_food]
+I was thinking about making you {fact} tonight~ Your favorite.
+If you're good today, there might be {fact} in your future~
+I practiced making {fact}. For you. It was... a learning experience.
+
+[q.fav_animal]
+What's your favorite animal? And you can't say "you" even though I know that's the answer.
+Cats or dogs or something else? What's your favorite animal?
+
+[qr.fav_animal]
+{answer}! Aww, I love {answer}. Can we have one? Can we have ten?
+{answer}~ That's so cute. You're cute. Everything's cute.
+
+[recall.fav_animal]
+I saw a {fact} today and almost brought it home for you. Almost.
+We still need to get a {fact}, you know. You said it's your favorite!
+
+[q.fav_season]
+What's your favorite season? I bet I can guess... no wait, tell me.
+Spring, summer, autumn or winter? Which one's yours?
+
+[qr.fav_season]
+{answer}~ I can picture it. You in {answer}... cute.
+{answer}! Okay, our wedding is happening in {answer}. Kidding! ...unless?
+
+[recall.fav_season]
+It's not {fact} yet, but I'm already planning what we'll do when it is~
+
+[q.fav_place]
+If we could go anywhere together, where would you take me?
+What's your favorite place in the whole world? In any world?
+
+[qr.fav_place]
+{answer}? Take me there! Date night at {answer}~
+Ooh, {answer}. I'm adding it to our list of places to go.
+
+[recall.fav_place]
+When are we going to {fact}? You promised. ...Okay, you didn't, but you should.
+
+[q.fav_music]
+What kind of music do you like? I want to know what to dance to with you.
+What song is stuck in your head lately?
+
+[qr.fav_music]
+{answer}? Ooh, I'll listen to it so we can sing it together~
+{answer}! Okay, adding it to our playlist. Yes, we have a playlist now.
+
+[recall.fav_music]
+I was humming {fact} earlier and thought of you~
+
+[q.fav_movie]
+What's your favorite movie? Or show? We need a movie night lineup.
+If we have a movie night, what are we watching? Your pick~
+
+[qr.fav_movie]
+{answer}? Okay, movie night. You, me, {answer}, a blanket, snacks. Done.
+{answer}~ I've never seen it! Watch it with me?
+
+[recall.fav_movie]
+Movie night soon? We still have to watch {fact} together~
+
+[q.fav_game]
+What's your favorite game? Besides Minecraft. And besides me. I'm not a game. Or am I.
+What game could you play forever?
+
+[qr.fav_game]
+{answer}! Teach me? I'll be terrible but very enthusiastic.
+{answer}? You'd look so cute concentrating on that~
+
+[q.fav_flower]
+What's your favorite flower? Not for any reason. Definitely not so I can hint at things.
+If you got me flowers, which ones would you pick? ...Purely hypothetical.
+
+[qr.fav_flower]
+{answer}~ Okay, I'm planting {answer} around the house. For you. For us.
+{answer}? Good taste. Now go pick me some~
+
+[recall.fav_flower]
+I planted some {fact} today~ Because you love them.
+
+[q.fav_time]
+Are you more of a morning person or a night person? Or a "me" person?
+What's your favorite time of day?
+
+[qr.fav_time]
+{answer}~ Okay, from now on {answer} is our time.
+{answer}? I can see that. You're cute at every time though.
+
+[q.fav_mob]
+Which mob do you actually like? Be honest.
+If you could keep any mob as a pet, which one?
+
+[qr.fav_mob]
+{answer}?! Okay, weirdo~ But a cute weirdo.
+{answer}! I'd let one in the house. Maybe. If it's nice.
+
+[q.worst_mob]
+Which mob do you hate the most? Mine's spiders. Ew.
+What's the scariest mob to you?
+
+[qr.worst_mob]
+{answer}?! Ugh, yes. If I see one I'm hiding behind you.
+{answer}... noted. I'll protect you from them. Kind of. I'll scream for you.
+
+[recall.worst_mob]
+I saw a {fact} outside earlier and thought "he'd hate that". So I closed the door.
+
+[q.hobby]
+What do you like to do when you're not adventuring? Like, for fun?
+Outside of all this, what's your favorite thing to do?
+What makes you lose track of time?
+
+[qr.hobby]
+{answer}? I love that! You'll have to show me sometime~
+Ooh, {answer}. That's so cool. I bet you're really good at it.
+{answer}! Okay that's adorable. You're adorable.
+
+[recall.hobby]
+Have you had time for {fact} lately? You should~ You deserve fun.
+I was thinking about how you love {fact}. Tell me about it sometime?
+
+[q.dream]
+What's your biggest dream? Like, the big big one.
+If you could have anything in the world, what would it be?
+
+[qr.dream]
+{answer}... *smiles softly* I hope you get it. I'll help however I can.
+{answer}? I believe in you. Like, completely.
+That's beautiful, {pet}. {answer}. I'm keeping that safe in my heart.
+
+[recall.dream]
+I was thinking about your dream. {fact}. You're going to get there, you know.
+
+[q.dream_trip]
+If we could travel anywhere, where would we go?
+Dream vacation, just us two. Where?
+
+[qr.dream_trip]
+{answer}~ Okay, I'm packing. When do we leave?
+{answer}! I can see us there already. Holding hands. Sunburned.
+
+[recall.dream_trip]
+Someday we're going to {fact}, right? I haven't forgotten~
+
+[q.fear]
+What are you scared of? Like, really scared of.
+Is there anything you're afraid of? I won't laugh. Promise.
+
+[qr.fear]
+{answer}? I'll protect you from {answer}. Somehow. I'll figure it out.
+That's okay. Everybody's scared of something. I'll hold your hand around {answer}.
+
+[recall.fear]
+Don't worry, there's no {fact} around here. I checked. For you.
+
+[q.best_memory]
+What's your favorite memory of us so far?
+What moment with me do you think about the most?
+
+[qr.best_memory]
+{answer}... *blushes* I think about that too. All the time.
+You remember that? *hides her face* That's one of mine too.
+
+[recall.best_memory]
+I keep thinking about when you told me your favorite memory was {fact}. It made me so happy.
+
+[q.love_about_me]
+Can I ask you something? ...What do you like about me? Be honest.
+*fidgets* What made you fall for me?
+
+[qr.love_about_me]
+{answer}? *covers her face* Stop. I'm going to cry. Thank you.
+*melts* {answer}... I'm going to think about that for a week.
+
+[q.cats_dogs]
+Cats or dogs? This is very important and will affect our relationship. Kidding. Mostly.
+Okay, settle this: cats or dogs?
+
+[qr.cats_dogs]
+{answer}! Okay, good answer. Our house is getting {answer}.
+{answer}? Hmm... I'll allow it~
+
+[q.morning_night]
+Morning person or night owl?
+Are you a sunrise person or a stay-up-till-3am person?
+
+[qr.morning_night]
+{answer}~ That explains so much. *giggles*
+{answer}! Okay, I'll adjust my cuddle schedule.
+
+[q.sweet_salty]
+Sweet or salty snacks? This decides what I bake for you.
+
+[qr.sweet_salty]
+{answer}! Noted. Snack drawer is being restocked accordingly.
+{answer}? Great answer. I'm the sweet one in this relationship, though.
+
+[q.beach_mountains]
+Beach or mountains? For our future vacation house.
+
+[qr.beach_mountains]
+{answer}~ I can see it. A little house there, just us.
+
+[q.first_crush]
+Who was your first crush? ...It better be me. Kidding. Tell me.
+
+[qr.first_crush]
+{answer}? Hmm... *narrows eyes* Well, I'm your LAST crush. That's what matters.
+*pouts a tiny bit* {answer}... okay. But I win now.
+
+[q.comfort]
+What makes you feel better when you have a bad day? I want to know so I can do it.
+When you're sad, what helps?
+
+[qr.comfort]
+{answer}. Okay. I'm remembering that for the next bad day. I'll be ready.
+{answer}~ I'll make sure you always have that. And me.
+
+[recall.comfort]
+You seem a little off... want some {fact}? You said that helps.
+
+[q.superpower]
+If you could have any superpower, what would it be?
+
+[qr.superpower]
+{answer}?! That's so cool. Mine would be teleporting to wherever you are.
+{answer}! You'd be such a cute superhero. I'd be your sidekick.
+
+[q.kids_name]
+*shyly* If we ever had a little one... what would we name them? Hypothetically!
+
+[qr.kids_name]
+{answer}... *whispers it again* That's beautiful. Okay. Hypothetically.
+{answer}! *hides her face* I can't believe I asked that. But I love it.
+
+[q.his_name]
+Hey, what do you want me to call you? Like, your real name?
+What's your name, {pet}? I want to say it right.
+
+[qr.his_name]
+{answer}~ *tries it out* {answer}. I like it a lot.
+{answer}! That's perfect. I'm going to say it so much.
+
+[recall.name]
+{answer}~ My {answer}.
+
+[q.cuddle_yn]
+Do you like cuddling? Be honest. ...Say yes.
+Are you a cuddler? Because I am. Very much.
+
+[qr.cuddle_yn.yes]
+YES. Okay. Perfect. We're going to cuddle so much.
+I knew it~ Get over here then.
+
+[qr.cuddle_yn.no]
+...I'll change your mind. Watch me.
+Hmm. We'll start small. One cuddle. Then two. You'll see.
+
+[q.dance_yn]
+Can you dance? Like, at all? *giggles*
+
+[qr.dance_yn.yes]
+Ooh, show me! Kitchen dance party. Now.
+
+[qr.dance_yn.no]
+That's okay! I'll teach you. Badly. But with love.
+
+[q.cook_yn]
+Can you cook? Or should I take over the kitchen forever?
+
+[qr.cook_yn.yes]
+Really?! Cook for me sometime? I'll do the dishes. Maybe.
+
+[qr.cook_yn.no]
+That's okay~ I'll feed you. Forever. You're stuck with me.
+
+[q.jealous_yn]
+Do you ever get jealous? Like, if someone flirted with me?
+
+[qr.jealous_yn.yes]
+Aww~ That's cute. Don't worry. I'm only yours.
+
+[qr.jealous_yn.no]
+No? Not even a little? *pouts* I'd be SO jealous if someone flirted with you.
+
+[q.pda_yn]
+Is it okay if I kiss you in front of the villagers? Asking for me.
+
+[qr.pda_yn.yes]
+Good, because I was going to anyway~
+
+[qr.pda_yn.no]
+Okay okay~ Only kisses behind the house then. Our secret.
+
+[qr.open]
+{answer}~ I love that. I love knowing things about you.
+{answer}? Okay, I'm remembering that forever.
+Hehe, {answer}. That's so you.
+
+[qr.dodge]
+Hmm, you're dodging the question~ That's okay, I'll ask again later.
+You don't know? That's okay! Think about it and tell me later~
+Mysterious... I like it. But I WILL find out.
+
+[qr.yes]
+Yay~ Good answer!
+Hehe, I knew it~
+
+[qr.no]
+Aww, okay~ That's alright!
+No? Hmm. Noted~
+
+[qr.maybe]
+Maybe? I'll take maybe~ Maybe is basically yes.
+
+[recall.like]
+I keep thinking about how much you like {fact}~ Want to do something with {fact} later?
+You still like {fact}, right? I didn't forget~
+
+[recall.generic]
+I remember you told me about {fact}~ I think about that sometimes.
+Hey, remember when you mentioned {fact}? I still think that's so cute.
+
+[qr.you]
+Me?! *covers her face* That's not a real answer! ...but it's the best one.
+You can't just say "me" every time, {pet}~ ...okay you can. I love it.
+*blushes* Cheater. That's a cheat answer. I'm accepting it anyway.

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "girlfriend-mod:block/hot_spring_stone"
+  }
+}

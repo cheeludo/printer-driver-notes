@@ -1,0 +1,80 @@
+{
+  "name": "Sit on my lap",
+  "description": "Sit on stairs (a chair) and she curls up on your lap.",
+  "menu_order": 31,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "#minecraft:stairs",
+    "range": 6,
+    "player": {
+      "offset": [
+        0,
+        0.5,
+        -0.05
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0,
+        0.5,
+        0.64
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "lap",
+      "girlfriend_animation": "lap_sit_gf",
+      "player_animation": "lap_sit_player",
+      "duration": 160,
+      "eye": [
+        0,
+        1.0,
+        0.0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_lap_gf",
+      "love_animation_player": "love_squeeze_lap_player",
+      "bust_squish": 0.2,
+      "choice_prompt": "She wraps her arms around your neck.",
+      "choices": [
+        {
+          "label": "Stay like this",
+          "next": "lap"
+        },
+        {
+          "label": "Let her up",
+          "next": "end"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*hops onto your lap facing you* Hi~",
+            "Is this seat taken? Hehe.",
+            "Comfy chair. Comfier you.",
+            "*wraps her arms around your neck* Hiii~"
+          ]
+        },
+        {
+          "t": 80,
+          "particle": "heart",
+          "count": 4,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 10
+  }
+}

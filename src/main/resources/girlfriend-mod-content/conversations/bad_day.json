@@ -1,0 +1,85 @@
+{
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Hey... how are you doing? Like, really?"
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Pretty good!",
+          "next": "good",
+          "mood": 2
+        },
+        {
+          "text": "Kinda rough day",
+          "next": "rough",
+          "affection": 1
+        },
+        {
+          "text": "Better now that you asked",
+          "next": "better",
+          "affection": 2
+        }
+      ]
+    },
+    "good": {
+      "say": [
+        "Yay! Good days deserve a celebration. *does a tiny happy dance*"
+      ],
+      "emote": "dance",
+      "options": [
+        {
+          "text": "Hehe",
+          "mood": 2
+        }
+      ]
+    },
+    "rough": {
+      "say": [
+        "Aw... come here. You don't have to talk about it. I'm just glad you're here."
+      ],
+      "emote": "hug",
+      "options": [
+        {
+          "text": "Thanks. That helps.",
+          "next": "help",
+          "affection": 2,
+          "relationship": 1
+        },
+        {
+          "text": "Can I have a hug?",
+          "affection": 2,
+          "emote": "hug"
+        }
+      ]
+    },
+    "help": {
+      "say": [
+        "Anytime. Seriously. I'm always on your side."
+      ],
+      "options": [
+        {
+          "text": "♥",
+          "affection": 1
+        }
+      ]
+    },
+    "better": {
+      "say": [
+        "Hehe, I'm glad I could help just by existing~"
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "You help a lot",
+          "affection": 2
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

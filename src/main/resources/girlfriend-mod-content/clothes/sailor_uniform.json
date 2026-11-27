@@ -1,0 +1,8 @@
+{
+  "name": "Sailor Uniform",
+  "slot": "outfit",
+  "texture": "sailor_uniform",
+  "cost": 4,
+  "tags": [],
+  "default_color": "#273C75"
+}

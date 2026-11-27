@@ -1,0 +1,10 @@
+{
+  "name": "Athleisure Tracksuit",
+  "slot": "outfit",
+  "texture": "tracksuit",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#3B4252"
+}

@@ -1,0 +1,107 @@
+{
+ "name": "Storm in bed",
+ "description": "Thunder outside: hide under the covers together until it passes. Needs a bed (two side by side, or a double bed).",
+ "category": "love",
+ "menu_order": 50,
+ "requires": {
+  "tier": "JUST_MET"
+ },
+ "cooldown": 60,
+ "camera": "third_person_back",
+ "stages": [
+  {
+   "id": "hide",
+   "girlfriend_animation": "bed_lie_gf",
+   "player_animation": "bed_lie_player",
+   "duration": 260,
+   "eye": [
+    0,
+    0.4,
+    -1.5
+   ],
+   "love_meter": true,
+   "love_animation_girlfriend": "love_squeeze_bed_gf",
+   "love_animation_player": "love_squeeze_bed_player",
+   "choice_prompt": "*BOOM* She squeezes you tighter.",
+   "choices": [
+    {
+     "label": "Hold her",
+     "next": "hide"
+    },
+    {
+     "label": "It's over~",
+     "next": "end",
+     "say": "*peeks out from the blanket* ...is it gone? Thank you for staying with me."
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "action": "thunder"
+    },
+    {
+     "t": 5,
+     "say": [
+      "*pulls the covers over both of your heads* Don't let go, okay?",
+      "*trembling under the blanket* Talk to me so I don't hear the thunder..."
+     ]
+    },
+    {
+     "t": 90,
+     "say": [
+      "*BOOM* EEK! *buries her face in your shoulder*",
+      "*whispers* ...you're really brave, you know?"
+     ]
+    },
+    {
+     "t": 160,
+     "particle": "heart",
+     "count": 3,
+     "mood": 5
+    },
+    {
+     "t": 200,
+     "say": [
+      "I'm not scared when you're here.",
+      "*calmer now* ...this is kind of nice, actually."
+     ],
+     "face": "blush"
+    },
+    {
+     "t": 88,
+     "action": "thunder"
+    },
+    {
+     "t": 180,
+     "action": "thunder"
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "affection": 4,
+  "relationship": 2,
+  "mood": 12
+ },
+ "anchor": {
+  "block": "#minecraft:beds",
+  "double": true,
+  "range": 6,
+  "player": {
+   "offset": [
+    -0.4,
+    0.5625,
+    1.45
+   ],
+   "yaw": 0
+  },
+  "girlfriend": {
+   "offset": [
+    0.4,
+    0.5625,
+    1.45
+   ],
+   "yaw": 0
+  }
+ }
+}

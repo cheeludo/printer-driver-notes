@@ -1,0 +1,22 @@
+{
+  "_comment": "Played by the highfive button in her menu. Dialogue and rewards for it live in the mod code; this file controls the animation and placement.",
+  "name": "High five",
+  "description": "Up top!",
+  "show_in_menu": false,
+  "menu_order": 4,
+  "position": {
+    "distance": 0.9,
+    "side": 0.0
+  },
+  "camera": "keep",
+  "lock_movement": true,
+  "stages": [
+    {
+      "id": "main",
+      "girlfriend_animation": "pair_highfive_gf",
+      "player_animation": "pair_highfive_player",
+      "duration": 30
+    }
+  ],
+  "category": "fun"
+}

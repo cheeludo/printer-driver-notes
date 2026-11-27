@@ -1,0 +1,10 @@
+{
+  "name": "Cropped Denim Jacket",
+  "slot": "top",
+  "texture": "denim_jacket",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#5E81AC"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Stage Idol Dress, Gloves & Boots",
+  "slot": "outfit",
+  "cost": 5,
+  "texture": "costume_idol_outfit",
+  "tags": [
+    "costume"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Pleated Tennis Skirt",
+  "slot": "bottom",
+  "texture": "pleated_skirt",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#2E3440"
+}

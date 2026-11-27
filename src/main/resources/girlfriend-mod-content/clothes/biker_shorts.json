@@ -1,0 +1,8 @@
+{
+  "name": "Athletic Biker Shorts",
+  "slot": "bottom",
+  "texture": "biker_shorts",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#2B2D36"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "LED Cat-Ear Headphones",
+  "slot": "accessory",
+  "texture": "cat_headphones",
+  "cost": 4,
+  "tags": [],
+  "over_hair": true,
+  "default_color": "#2E3440"
+}

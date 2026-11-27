@@ -1,0 +1,76 @@
+{
+  "name": "Sit and cuddle",
+  "description": "Sit down together, she leans on your shoulder.",
+  "menu_order": 22,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 100,
+  "position": {
+    "distance": 0.0,
+    "side": 0.56,
+    "face_each_other": false
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "cuddle",
+      "girlfriend_animation": "cuddle_sit_gf",
+      "player_animation": "cuddle_sit_player",
+      "duration": 160,
+      "eye": [
+        0,
+        0.92,
+        0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_side_gf",
+      "love_animation_player": "love_squeeze_side_player",
+      "choice_prompt": "She rests her head on your shoulder.",
+      "choices": [
+        {
+          "label": "Stay a while longer",
+          "next": "cuddle"
+        },
+        {
+          "label": "Head home",
+          "next": "end"
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "This is my favorite place in every world.",
+            "*hums softly*",
+            "Can we watch the sky for a bit?",
+            "I could fall asleep like this..."
+          ]
+        },
+        {
+          "t": 80,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        },
+        {
+          "t": 120,
+          "say": [
+            "{player}?... Nothing. I just like saying your name.",
+            "*nuzzles closer*",
+            "Thank you for always coming back to me."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 10
+  },
+  "finish_lines": [
+    "That was so peaceful~",
+    "Let's do that every evening, okay?"
+  ]
+}

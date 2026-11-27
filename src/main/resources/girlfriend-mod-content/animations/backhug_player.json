@@ -1,0 +1,81 @@
+{
+  "_comment": "Arms around her waist from behind, chin on her shoulder.",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 8,
+  "blend_out": 8,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -78,
+          -28,
+          0
+        ],
+        "30": [
+          -76,
+          -31,
+          0
+        ],
+        "60": [
+          -78,
+          -28,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -78,
+          28,
+          0
+        ],
+        "30": [
+          -76,
+          31,
+          0
+        ],
+        "60": [
+          -78,
+          28,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          22,
+          0,
+          -16
+        ],
+        "30": [
+          22,
+          0,
+          -13
+        ],
+        "60": [
+          22,
+          0,
+          -16
+        ]
+      }
+    },
+    "root": {
+      "rotation": {
+        "0": [
+          7,
+          0,
+          0
+        ],
+        "60": [
+          7,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

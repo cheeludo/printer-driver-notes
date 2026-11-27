@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:leather",
+    "minecraft:leather",
+    "minecraft:string",
+    "minecraft:chest"
+  ],
+  "result": {
+    "id": "girlfriend-mod:adventurer_backpack",
+    "count": 1
+  }
+}

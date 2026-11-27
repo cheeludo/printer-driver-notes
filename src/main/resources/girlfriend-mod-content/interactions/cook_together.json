@@ -1,0 +1,81 @@
+{
+  "name": "Cook together",
+  "description": "Cook a meal together at the stove. It might even turn out edible.",
+  "menu_order": 47,
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "cooldown": 300,
+  "anchor": {
+    "block": "girlfriend-mod:stove",
+    "range": 4,
+    "player": {
+      "offset": [
+        -0.35,
+        0,
+        1.0
+      ],
+      "yaw": 180
+    },
+    "girlfriend": {
+      "offset": [
+        0.35,
+        0,
+        1.0
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "cook",
+      "girlfriend_animation": "cook_stir_gf",
+      "player_animation": "cook_stir_player",
+      "duration": 240,
+      "eye": [
+        0,
+        1.62,
+        0
+      ],
+      "choice_prompt": "Dinner's done!",
+      "choices": [
+        {
+          "label": "Cook another",
+          "next": "cook"
+        },
+        {
+          "label": "Let's eat!",
+          "next": "end",
+          "say": "Itadakimasu~! *feeds you the first bite*"
+        }
+      ],
+      "events": [
+        {
+          "t": 5,
+          "say": [
+            "Okay, chef! First, we stir. Gently~ like this. *guides your hand*",
+            "My secret recipe! Don't tell anyone~"
+          ]
+        },
+        {
+          "t": 100,
+          "say": [
+            "More salt? ...less salt. LESS SALT!",
+            "*sneaks a taste* Mmm! Okay, it's working!",
+            "*bumps your hip* Hey, partner~"
+          ]
+        },
+        {
+          "t": 200,
+          "action": "cook"
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 2,
+    "mood": 10
+  }
+}

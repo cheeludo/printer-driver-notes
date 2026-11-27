@@ -1,0 +1,10 @@
+{
+  "name": "Bikini & Sheer Sarong",
+  "slot": "outfit",
+  "texture": "sarong_swimsuit",
+  "cost": 4,
+  "tags": [
+    "swim"
+  ],
+  "default_color": "#48CAE4"
+}

@@ -1,0 +1,76 @@
+{
+ "_comment": "Leaning to the side to peek.",
+ "length": 34,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "body": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      0,
+      0,
+      14
+     ],
+     "ease": "out_back"
+    },
+    "34": [
+     0,
+     0,
+     14
+    ]
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      0,
+      10,
+      16
+     ],
+     "ease": "out_back"
+    },
+    "34": [
+     0,
+     10,
+     16
+    ]
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      -30,
+      0,
+      10
+     ],
+     "ease": "out_back"
+    },
+    "34": [
+     -30,
+     0,
+     10
+    ]
+   }
+  }
+ }
+}

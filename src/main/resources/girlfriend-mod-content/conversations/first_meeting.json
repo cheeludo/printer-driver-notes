@@ -1,0 +1,50 @@
+{
+  "requires": {
+    "tier": "DATING"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Do you remember the first thing I ever said to you?"
+      ],
+      "options": [
+        {
+          "text": "'Can I tag along?'",
+          "next": "remember",
+          "affection": 2,
+          "relationship": 1
+        },
+        {
+          "text": "Uh... hi?",
+          "next": "forgot",
+          "mood": 1
+        }
+      ]
+    },
+    "remember": {
+      "say": [
+        "You remember! I was SO nervous. I almost walked away."
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "I'm glad you didn't",
+          "affection": 2
+        }
+      ]
+    },
+    "forgot": {
+      "say": [
+        "Close enough, hehe. I asked if I could tag along. Best decision I ever made."
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Mine too",
+          "affection": 2
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

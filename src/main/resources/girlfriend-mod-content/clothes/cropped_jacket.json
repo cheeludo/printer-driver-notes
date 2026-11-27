@@ -1,0 +1,10 @@
+{
+  "name": "Cropped Jacket",
+  "slot": "top",
+  "texture": "cropped_jacket",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#3B4252"
+}

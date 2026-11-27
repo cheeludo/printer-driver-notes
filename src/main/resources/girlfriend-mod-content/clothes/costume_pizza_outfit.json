@@ -1,0 +1,9 @@
+{
+  "name": "Pizza Delivery Uniform",
+  "slot": "outfit",
+  "cost": 4,
+  "texture": "costume_pizza_outfit",
+  "tags": [
+    "costume"
+  ]
+}

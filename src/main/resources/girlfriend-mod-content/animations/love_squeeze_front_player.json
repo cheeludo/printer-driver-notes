@@ -1,0 +1,147 @@
+{
+  "_comment": "Love meter: you pull her in.",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 10,
+  "loop_start": 12,
+  "bones": {
+    "root": {
+      "additive": true,
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            0,
+            0,
+            0.3
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            0.0,
+            0.0,
+            0.27
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            0,
+            0,
+            0.3
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            2,
+            0,
+            -4
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            1.8,
+            0.0,
+            -3.6
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            2,
+            0,
+            -4
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -4,
+            -10,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -3.6,
+            -9.0,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -4,
+            -10,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "left_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -4,
+            10,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -3.6,
+            9.0,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -4,
+            10,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:purple_wool",
+    "minecraft:white_wool",
+    "minecraft:amethyst_shard",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "girlfriend-mod:costume_magic",
+    "count": 1
+  }
+}

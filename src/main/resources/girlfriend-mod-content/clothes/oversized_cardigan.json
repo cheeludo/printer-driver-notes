@@ -1,0 +1,10 @@
+{
+  "name": "Oversized Cardigan",
+  "slot": "top",
+  "texture": "oversized_cardigan",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#D4A373"
+}

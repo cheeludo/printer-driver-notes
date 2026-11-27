@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:red_wool",
+    "minecraft:white_wool",
+    "minecraft:bread",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "girlfriend-mod:costume_pizza",
+    "count": 1
+  }
+}

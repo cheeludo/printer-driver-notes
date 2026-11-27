@@ -1,0 +1,32 @@
+{
+ "_comment": "Tilting her head curiously.",
+ "length": 26,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "5": {
+     "value": [
+      0,
+      6,
+      18
+     ],
+     "ease": "out_back"
+    },
+    "26": [
+     0,
+     6,
+     18
+    ]
+   }
+  }
+ }
+}

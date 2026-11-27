@@ -1,0 +1,10 @@
+{
+  "name": "Winter Puffer Coat",
+  "slot": "top",
+  "texture": "winter_puffer",
+  "cost": 5,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#ECEFF4"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:white_concrete",
+    "minecraft:white_concrete",
+    "minecraft:ice"
+  ],
+  "result": {
+    "id": "girlfriend-mod:fridge",
+    "count": 1
+  }
+}

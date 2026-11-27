@@ -1,0 +1,8 @@
+{
+  "name": "Striped Knee-High Socks",
+  "slot": "socks",
+  "texture": "striped_knee_socks",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#2B2D36"
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:pink_wool",
+    "minecraft:white_wool",
+    "minecraft:feather",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "girlfriend-mod:costume_cheer",
+    "count": 1
+  }
+}

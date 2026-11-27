@@ -1,0 +1,10 @@
+{
+  "name": "Pizza Delivery Cap",
+  "slot": "accessory",
+  "cost": 1,
+  "over_hair": true,
+  "texture": "costume_pizza_cap",
+  "tags": [
+    "costume"
+  ]
+}

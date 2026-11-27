@@ -1,0 +1,113 @@
+{
+  "_comment": "Love meter: she pulls you closer and looks up at you, blushing.",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 8,
+  "blend_out": 10,
+  "loop_start": 14,
+  "bones": {
+    "right_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": {
+          "value": [
+            -10,
+            0,
+            -4
+          ],
+          "ease": "in_out_sine"
+        },
+        "37": {
+          "value": [
+            -8,
+            0,
+            -4
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -10,
+            0,
+            -4
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "left_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": {
+          "value": [
+            -10,
+            0,
+            4
+          ],
+          "ease": "in_out_sine"
+        },
+        "37": {
+          "value": [
+            -8,
+            0,
+            4
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -10,
+            0,
+            4
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": {
+          "value": [
+            -10,
+            0,
+            6
+          ],
+          "ease": "in_out_sine"
+        },
+        "37": {
+          "value": [
+            -8,
+            0,
+            4
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -10,
+            0,
+            6
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    }
+  }
+}

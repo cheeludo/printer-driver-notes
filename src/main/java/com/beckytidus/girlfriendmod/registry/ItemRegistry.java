@@ -1,0 +1,297 @@
+package com.beckytidus.girlfriendmod.registry;
+
+import com.beckytidus.girlfriendmod.GirlfriendMod;
+import com.beckytidus.girlfriendmod.item.GirlFriendSummonerItem;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import com.beckytidus.girlfriendmod.block.SewingTableBlock;
+
+public class ItemRegistry {
+    public static Item GIRLFRIEND_SUMMONER;
+    public static Item CLOTHING;
+    public static Item HEART_LOCKET;
+    public static Item HEART_COMPASS;
+    public static Item PHONE;
+    public static Block GLASS_DOOR;
+    public static Item AREA_BRUSH;
+    public static Item AREA_RULER;
+    public static Item AREA_POST;
+    public static Block SEWING_TABLE;
+    public static Item SEWING_TABLE_ITEM;
+    public static final java.util.List<Item> FURNITURE_ITEMS = new java.util.ArrayList<>();
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.StorageBlockEntity> STORAGE_BLOCK_ENTITY;
+    public static Item CAMERA, UMBRELLA, SCRAPBOOK, GUIDE, BACKPACK, BUILDING_CHALK;
+    public static final java.util.List<Item> COSTUMES = new java.util.ArrayList<>();
+    public static final java.util.List<Item> JEWELRY = new java.util.ArrayList<>();
+    public static Block LIGHT_SWITCH;
+    public static Block LIGHT_PANEL;
+    public static Block PLATE, DINNER_TABLE, PHOTO_FRAME;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity> PHOTO_FRAME_BLOCK_ENTITY;
+    public static Block BLACKJACK_TABLE, HAMMOCK, POOL_TABLE, LOVE_LOCK, CARVED_INITIALS;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CarvedInitialsBlockEntity> CARVED_INITIALS_BLOCK_ENTITY;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.PoolTableBlockEntity> POOL_TABLE_BLOCK_ENTITY;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HammockBlockEntity> HAMMOCK_BLOCK_ENTITY;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.BlackjackTableBlockEntity> BLACKJACK_TABLE_BLOCK_ENTITY;
+    public static Item CASINO_CHIP, GAME_CONTROLLER, POOL_CUE, BEACH_HOUSE_BLUEPRINT;
+    public static Block FRIDGE, LOVE_LETTER_DRAWER, STOVE, FIREPLACE, PRESENT, CHRISTMAS_TREE, MIRROR, VANITY, PLUSHIE;
+
+    /** Register a block + item in the furniture tab. */
+    private static Block home(String name, java.util.function.Function<BlockBehaviour.Properties, Block> make, float strength, SoundType sound,
+                              java.util.function.ToIntFunction<net.minecraft.world.level.block.state.BlockState> light) {
+        Identifier id = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, name);
+        Block block = Registry.register(BuiltInRegistries.BLOCK, id, make.apply(BlockBehaviour.Properties.of()
+            .strength(strength).sound(sound).noOcclusion().lightLevel(light).setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), id))));
+        FURNITURE_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, id,
+            new BlockItem(block, new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), id)))));
+        return block;
+    }
+
+    private static final java.util.List<Block> HOUSE_STORAGE = new java.util.ArrayList<>();
+
+    private static Block storage(String name, int rows, float strength, double[]... boxes) {
+        Block b = home(name, p -> new com.beckytidus.girlfriendmod.block.StorageBlock(p, rows, net.minecraft.sounds.SoundEvents.BARREL_OPEN, boxes), strength, SoundType.WOOD, st -> 0);
+        HOUSE_STORAGE.add(b);
+        return b;
+    }
+
+    private static void deco(String name, boolean connects, boolean dyeable, String sit, float strength, SoundType sound, int light, double[]... boxes) {
+        home(name, p -> new com.beckytidus.girlfriendmod.block.FurnitureBlock(p, connects, dyeable, sit, boxes), strength, sound, st -> light);
+    }
+
+    /** The whole-house furniture set. */
+    private static void registerHouse() {
+        var H = SoundType.WOOD;
+        var lit = com.beckytidus.girlfriendmod.block.LitFurnitureBlock.LIT;
+        double[] FULL = {0, 0, 0, 16, 16, 16};
+        // living room
+        deco("coffee_table", true, false, null, 1.5f, H, 0, new double[]{0, 6, 0, 16, 7, 16});
+        deco("bookcase", false, false, null, 1.5f, H, 0, FULL);
+        deco("floor_lamp", false, true, null, 1.0f, SoundType.METAL, 14, new double[]{5, 0, 5, 11, 16, 11});
+        deco("ceiling_fan", false, false, null, 1.0f, H, 0, new double[]{1, 9, 1, 15, 16, 15});
+        deco("beanbag", false, true, null, 0.5f, SoundType.WOOL, 0, new double[]{1, 0, 1, 15, 8, 15});
+        deco("rug", true, true, null, 0.2f, SoundType.WOOL, 0, new double[]{0, 0, 0, 16, 0.6, 16});
+        deco("wall_clock", false, false, null, 0.5f, H, 0, new double[]{3, 3, 0, 13, 13, 1});
+        deco("potted_plant", false, false, null, 0.3f, SoundType.GRASS, 0, new double[]{4, 0, 4, 12, 14, 12});
+        deco("curtains", true, true, null, 0.3f, SoundType.WOOL, 0, new double[]{0, 0, 0, 16, 16, 3});
+        deco("cat_tree", false, true, null, 1.0f, H, 0, new double[]{1, 0, 1, 15, 16, 15});
+        // kitchen
+        deco("kitchen_counter", true, false, null, 2.0f, SoundType.STONE, 0, FULL);
+        home("kitchen_sink", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Sink(p, false, FULL), 2.0f, SoundType.STONE, st -> 0);
+        storage("cabinet", 2, 1.5f, new double[]{0, 2, 0, 16, 16, 10});
+        home("coffee_maker", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.CoffeeMaker(p, new double[]{4, 0, 4, 12, 11, 13}), 1.0f, SoundType.METAL, st -> 0);
+        deco("microwave", false, true, null, 1.0f, SoundType.METAL, 0, new double[]{2, 0, 3, 14, 7, 13});
+        deco("toaster", false, true, null, 1.0f, SoundType.METAL, 0, new double[]{4, 0, 5, 12, 7, 11});
+        deco("bar_stool", false, true, null, 1.0f, H, 0, new double[]{4, 0, 4, 12, 14, 12});
+        // bedroom
+        storage("nightstand", 1, 1.5f, new double[]{1, 0, 1, 15, 12, 15});
+        storage("dresser", 3, 1.5f, new double[]{0, 0, 2, 16, 15, 16});
+        // bathroom
+        home("toilet", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Toilet(p, new double[]{3, 0, 1, 13, 16, 15}), 1.5f, SoundType.STONE, st -> 0);
+        home("bathroom_sink", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Sink(p, false, new double[]{1, 0, 2, 15, 12, 16}), 1.5f, SoundType.STONE, st -> 0);
+        deco("towel_rack", false, true, null, 0.5f, H, 0, new double[]{1, 0, 0, 15, 11, 3});
+        deco("shower", false, false, null, 1.5f, SoundType.GLASS, 0, new double[]{0, 0, 0, 16, 1, 16}, new double[]{0, 0, 0, 16, 16, 0.5}, new double[]{0, 0, 0, 0.5, 16, 16},
+            new double[]{15.5, 0, 0, 16, 16, 16});
+        // outdoor
+        home("hot_tub", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.HotTub(p, new double[]{0, 0, 0, 16, 10, 16}), 2.0f, H, st -> 6);
+        deco("patio_set", false, true, null, 1.5f, H, 0, new double[]{3, 0, 3, 13, 11, 13});
+        deco("garden_arch", false, true, null, 1.5f, H, 0, new double[]{0, 0, 6, 2, 16, 10}, new double[]{14, 0, 6, 16, 16, 10});
+        storage("mailbox", 1, 1.0f, new double[]{4, 0, 3, 12, 16, 13});
+        home("bbq_grill", p -> new com.beckytidus.girlfriendmod.block.LitFurnitureBlock(p, false, null, new double[]{2, 0, 2, 14, 13, 14}), 2.0f, SoundType.METAL, st -> st.getValue(lit) ? 10 : 0);
+        home("fire_pit", p -> new com.beckytidus.girlfriendmod.block.LitFurnitureBlock(p, true, "fire_pit", new double[]{1, 0, 1, 15, 3, 15}), 2.0f, SoundType.STONE, st -> st.getValue(lit) ? 15 : 0);
+        // fun
+        home("piano", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Perform(p, "piano", new double[]{0, 0, 2, 16, 16, 14}), 2.0f, H, st -> 0);
+        home("karaoke_mic", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Perform(p, "karaoke", new double[]{5, 0, 5, 11, 16, 11}), 1.0f, SoundType.METAL, st -> 0);
+        deco("arcade_cabinet", false, true, null, 2.0f, SoundType.METAL, 7, new double[]{2, 0, 2, 14, 16, 14});
+        POOL_TABLE = home("pool_table", com.beckytidus.girlfriendmod.block.PoolTableBlock::new, 2.0f, H, st -> 0);
+        POOL_TABLE_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "pool_table"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.PoolTableBlockEntity::new, java.util.Set.of(POOL_TABLE)));
+        home("telescope", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Perform(p, "telescope", new double[]{3, 0, 3, 13, 16, 13}), 1.0f, H, st -> 0);
+        deco("game_table", false, false, "board_game", 1.5f, H, 0, new double[]{1, 0, 1, 15, 13, 15});
+        // special
+        home("calendar", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Opens(p, "calendar", true, new double[]{3, 2, 0, 13, 14, 1}), 0.5f, H, st -> 0);
+        home("love_sign", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Opens(p, "love_sign", true, new double[]{1, 0, 6, 15, 16, 10}), 1.0f, H, st -> 0);
+        deco("wedding_arch", false, true, "wedding", 1.5f, SoundType.WOOL, 0, new double[]{0, 0, 6, 16, 2, 10});
+        home("easel", com.beckytidus.girlfriendmod.block.EaselBlock::new, 1.0f, H, st -> 0);
+        storage("piggy_bank", 1, 0.8f, new double[]{4, 0, 3, 12, 9, 13});
+        home("sunroof", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Growth(p, FULL), 0.5f, SoundType.GLASS, st -> 0);
+        home("grow_light", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Growth(p, new double[]{1, 13, 1, 15, 16, 15}), 0.5f, SoundType.GLASS, st -> 15);
+    }
+
+    private static void registerHome() {
+        var lit = com.beckytidus.girlfriendmod.block.LitFurnitureBlock.LIT;
+        FRIDGE = home("fridge", p -> new com.beckytidus.girlfriendmod.block.StorageBlock(p, 3, net.minecraft.sounds.SoundEvents.BARREL_OPEN, new double[]{1, 0, 1, 15, 16, 15}), 2.5f, SoundType.METAL, st -> 0);
+        STOVE = home("stove", p -> new com.beckytidus.girlfriendmod.block.LitFurnitureBlock(p, false, null, new double[]{0, 0, 0, 16, 15, 16}), 2.5f, SoundType.METAL, st -> st.getValue(lit) ? 10 : 0);
+        furniture("dinner_table", true, true, "dinner", 1.5f, SoundType.WOOD, new double[]{0, 13, 0, 16, 15, 16}, new double[]{7, 0, 7, 9, 13, 9});
+        DINNER_TABLE = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "dinner_table"));
+        PLATE = home("plate", com.beckytidus.girlfriendmod.block.PlateBlock::new, 0.3f, SoundType.DECORATED_POT, st -> 0);
+        PHOTO_FRAME = home("photo_frame", com.beckytidus.girlfriendmod.block.PhotoFrameBlock::new, 0.5f, SoundType.WOOD, st -> 0);
+        PHOTO_FRAME_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "photo_frame"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity::new, java.util.Set.of(PHOTO_FRAME)));
+        BLACKJACK_TABLE = home("blackjack_table", com.beckytidus.girlfriendmod.block.BlackjackTableBlock::new, 1.5f, SoundType.WOOD, st -> 0);
+        BLACKJACK_TABLE_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "blackjack_table"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.BlackjackTableBlockEntity::new, java.util.Set.of(BLACKJACK_TABLE)));
+        Identifier chipId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "casino_chip");
+        CASINO_CHIP = Registry.register(BuiltInRegistries.ITEM, chipId, new Item(new Item.Properties().stacksTo(99).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), chipId))));
+        furniture("dining_chair", false, true, "dinner", 1.5f, SoundType.WOOD, new double[]{2, 0, 2, 14, 8, 14}, new double[]{2, 8, 2, 14, 18, 4});
+        FIREPLACE = home("fireplace", p -> new com.beckytidus.girlfriendmod.block.LitFurnitureBlock(p, true, "fireplace_cuddle", new double[]{0, 0, 0, 16, 16, 7}, new double[]{0, 0, 0, 2, 16, 16},
+            new double[]{14, 0, 0, 16, 16, 16}, new double[]{0, 12, 0, 16, 16, 16}), 3.0f, SoundType.STONE, st -> st.getValue(lit) ? 14 : 0);
+        furniture("porch_swing", true, true, "porch_swing", 1.5f, SoundType.WOOD, new double[]{0, 4, 2, 16, 8, 14}, new double[]{0, 8, 1, 16, 16, 4});
+        HAMMOCK = home("hammock", com.beckytidus.girlfriendmod.block.HammockBlock::new, 0.8f, SoundType.WOOL, st -> 0);
+        HAMMOCK_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "hammock"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.HammockBlockEntity::new, java.util.Set.of(HAMMOCK)));
+        MIRROR = home("mirror", p -> new com.beckytidus.girlfriendmod.block.MirrorBlock(p, new double[]{1, 0, 0, 15, 16, 3}), 1.0f, SoundType.GLASS, st -> 0);
+        VANITY = home("vanity", p -> new com.beckytidus.girlfriendmod.block.FurnitureBlock(p, false, true, null, new double[]{0, 0, 0, 16, 12, 10}), 1.5f, SoundType.WOOD, st -> 0);
+        LIGHT_SWITCH = home("light_switch", com.beckytidus.girlfriendmod.block.LightSwitchBlock::new, 0.5f, SoundType.STONE, st -> 0);
+        LIGHT_PANEL = home("light_panel", com.beckytidus.girlfriendmod.block.LightPanelBlock::new, 0.4f, SoundType.GLASS,
+            st -> st.getValue(com.beckytidus.girlfriendmod.block.LightPanelBlock.LIT) ? 15 : 0);
+        PLUSHIE = home("plushie", p -> new com.beckytidus.girlfriendmod.block.FurnitureBlock(p, false, true, null, new double[]{4, 0, 5, 12, 10, 11}), 0.3f, SoundType.WOOL, st -> 0);
+        furnitureLit("fairy_lights", 11, true, false, null, 0.2f, SoundType.GLASS, new double[]{0, 6, 0, 16, 10, 2});
+        CHRISTMAS_TREE = home("christmas_tree", p -> new com.beckytidus.girlfriendmod.block.ChristmasTreeBlock(p, new double[]{2, 0, 2, 14, 16, 14}), 1.0f, SoundType.GRASS, st -> 12);
+        PRESENT = home("present", p -> new com.beckytidus.girlfriendmod.block.PresentBlock(p, new double[]{3, 0, 3, 13, 9, 13}), 0.5f, SoundType.WOOL, st -> 0);
+        LOVE_LETTER_DRAWER = home("love_letter_drawer", p -> new com.beckytidus.girlfriendmod.block.StorageBlock(p, 1, net.minecraft.sounds.SoundEvents.CHISELED_BOOKSHELF_PICKUP, new double[]{1, 0, 1, 15, 14, 15}), 1.5f, SoundType.WOOD, st -> 0);
+        registerHouse();
+        java.util.Set<Block> storage = new java.util.HashSet<>(java.util.List.of(FRIDGE, LOVE_LETTER_DRAWER, PRESENT));
+        storage.addAll(HOUSE_STORAGE);
+        STORAGE_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "storage"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.StorageBlockEntity::new, storage));
+    }
+
+    private static void furniture(String name, boolean connects, boolean dyeable, String sit, float strength, SoundType sound, double[]... boxes) {
+        furnitureLit(name, 0, connects, dyeable, sit, strength, sound, boxes);
+    }
+
+    private static void furnitureLit(String name, int light, boolean connects, boolean dyeable, String sit, float strength, SoundType sound, double[]... boxes) {
+        Identifier id = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, name);
+        Block block = Registry.register(BuiltInRegistries.BLOCK, id, new com.beckytidus.girlfriendmod.block.FurnitureBlock(BlockBehaviour.Properties.of()
+            .strength(strength).sound(sound).noOcclusion().lightLevel(st -> light).setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), id)), connects, dyeable, sit, boxes));
+        FURNITURE_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, id,
+            new BlockItem(block, new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), id)))));
+    }
+
+    public static void register() {
+        Identifier id = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "girlfriend_summoner");
+        ResourceKey<Item> key = ResourceKey.create(BuiltInRegistries.ITEM.key(), id);
+
+        Item.Properties settings = new Item.Properties()
+                .stacksTo(1)
+                .setId(key);
+
+        GIRLFRIEND_SUMMONER = Registry.register(
+            BuiltInRegistries.ITEM,
+            id,
+            new GirlFriendSummonerItem(settings)
+        );
+
+
+        Identifier clothingId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "clothing");
+        CLOTHING = Registry.register(BuiltInRegistries.ITEM, clothingId,
+            new Item(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), clothingId))));
+
+        Identifier locketId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "heart_locket");
+        HEART_LOCKET = Registry.register(BuiltInRegistries.ITEM, locketId,
+            new com.beckytidus.girlfriendmod.item.HeartLocketItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), locketId))));
+
+        furniture("couch", true, true, "couch_sit_together", 1.5f, SoundType.WOOL, new double[]{0, 0, 0, 16, 8, 16}, new double[]{0, 8, 0, 16, 16, 4});
+        furniture("rocking_chair", false, true, "rocking_chair", 1.5f, SoundType.WOOD, new double[]{2, 0, 2, 14, 8, 14}, new double[]{2, 8, 2, 14, 16, 4});
+        furniture("picnic_blanket", false, false, "stargazing", 0.3f, SoundType.WOOL, new double[]{0, 0, 0, 16, 1, 16});
+        furniture("gaming_chair", false, false, "gaming_chair", 1.5f, SoundType.WOOL, new double[]{1, 0, 1, 15, 8, 15}, new double[]{2, 8, 0, 14, 20, 4});
+        furniture("gaming_desk", true, false, null, 2.0f, SoundType.METAL, new double[]{0, 12, 0, 16, 13, 16});
+        furniture("gaming_table", true, false, null, 2.0f, SoundType.METAL, new double[]{0, 12, 0, 16, 13, 16});
+        home("love_jukebox", com.beckytidus.girlfriendmod.block.MusicBoxBlock::new, 1.5f, SoundType.WOOD, st -> 6);
+        LOVE_LOCK = home("love_lock", com.beckytidus.girlfriendmod.block.LoveLockBlock::new, 1.0f, SoundType.METAL, st -> 0);
+        Identifier carveId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "carved_initials");
+        CARVED_INITIALS = Registry.register(BuiltInRegistries.BLOCK, carveId, new com.beckytidus.girlfriendmod.block.CarvedInitialsBlock(BlockBehaviour.Properties.of()
+            .strength(1.0f).sound(SoundType.WOOD).noOcclusion().setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), carveId))));
+        CARVED_INITIALS_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, carveId,
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.CarvedInitialsBlockEntity::new, java.util.Set.of(CARVED_INITIALS)));
+        Identifier padId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "game_controller");
+        GAME_CONTROLLER = Registry.register(BuiltInRegistries.ITEM, padId, new Item(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), padId))));
+        Identifier bhId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "beach_house_blueprint");
+        BEACH_HOUSE_BLUEPRINT = Registry.register(BuiltInRegistries.ITEM, bhId, new com.beckytidus.girlfriendmod.item.BlueprintItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), bhId)), "beach_house"));
+        Identifier cueId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "pool_cue");
+        POOL_CUE = Registry.register(BuiltInRegistries.ITEM, cueId, new com.beckytidus.girlfriendmod.item.PoolCueItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), cueId))));
+        furnitureLit("gaming_monitor", 6, true, false, null, 1.0f, SoundType.GLASS, new double[]{0, 0, 6, 16, 12, 10});
+        furnitureLit("gaming_pc", 9, false, false, null, 2.0f, SoundType.METAL, new double[]{4, 0, 2, 12, 16, 14});
+        Identifier tvId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "tv");
+        Block tv = Registry.register(BuiltInRegistries.BLOCK, tvId, new com.beckytidus.girlfriendmod.block.TvBlock(BlockBehaviour.Properties.of()
+            .strength(1.5f).sound(SoundType.GLASS).noOcclusion().lightLevel(st -> st.getValue(com.beckytidus.girlfriendmod.block.TvBlock.LIT) ? 10 : 0)
+            .setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), tvId))));
+        FURNITURE_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, tvId, new BlockItem(tv, new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), tvId)))));
+        registerHome();
+        Identifier camId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "camera");
+        CAMERA = Registry.register(BuiltInRegistries.ITEM, camId, new com.beckytidus.girlfriendmod.item.CameraItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), camId))));
+        Identifier umbId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "umbrella");
+        UMBRELLA = Registry.register(BuiltInRegistries.ITEM, umbId, new Item(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), umbId))));
+        Identifier gId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "girlfriend_guide");
+        GUIDE = Registry.register(BuiltInRegistries.ITEM, gId, new com.beckytidus.girlfriendmod.item.GuideBookItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), gId))));
+        Identifier chalkId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "building_chalk");
+        BUILDING_CHALK = Registry.register(BuiltInRegistries.ITEM, chalkId, new com.beckytidus.girlfriendmod.item.BuildingChalkItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), chalkId))));
+        Identifier bpId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "adventurer_backpack");
+        BACKPACK = Registry.register(BuiltInRegistries.ITEM, bpId, new Item(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), bpId))));
+        Identifier sbId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "scrapbook");
+        SCRAPBOOK = Registry.register(BuiltInRegistries.ITEM, sbId, new com.beckytidus.girlfriendmod.item.ScrapbookItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), sbId))));
+        for (String role : new String[]{"pizza", "idol", "maid", "cheer", "nurse", "magic"}) {
+            Identifier cid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "costume_" + role);
+            COSTUMES.add(Registry.register(BuiltInRegistries.ITEM, cid, new com.beckytidus.girlfriendmod.item.CostumeItem(new Item.Properties().stacksTo(1)
+                .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), cid)), role)));
+        }
+        for (String kind : new String[]{"necklace", "bracelet", "earrings", "ring", "diamond_ring"}) {
+            Identifier jid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "gold_" + kind);
+            JEWELRY.add(Registry.register(BuiltInRegistries.ITEM, jid, new com.beckytidus.girlfriendmod.item.JewelryItem(new Item.Properties().stacksTo(1)
+                .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), jid)), kind)));
+        }
+        furniture("bathtub", true, false, "bath", 2.0f, SoundType.STONE, new double[]{0, 0, 0, 16, 2, 16}, new double[]{0, 0, 0, 16, 10, 2}, new double[]{0, 0, 14, 16, 10, 16});
+
+        for (var kind : com.beckytidus.girlfriendmod.zone.ZoneToolItem.Kind.values()) {
+            String n = switch (kind) { case BRUSH -> "area_brush"; case RULER -> "area_ruler"; default -> "heart_compass"; };
+            Identifier tid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, n);
+            Item tool = Registry.register(BuiltInRegistries.ITEM, tid, new com.beckytidus.girlfriendmod.zone.ZoneToolItem(
+                new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), tid)), kind));
+            switch (kind) { case BRUSH -> AREA_BRUSH = tool; case RULER -> AREA_RULER = tool; default -> HEART_COMPASS = tool; }
+        }
+        Identifier postId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "heart_post");
+        Block post = Registry.register(BuiltInRegistries.BLOCK, postId, new com.beckytidus.girlfriendmod.zone.AreaPostBlock(BlockBehaviour.Properties.of()
+            .strength(1.0f).sound(SoundType.WOOD).noOcclusion().setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), postId))));
+        AREA_POST = Registry.register(BuiltInRegistries.ITEM, postId, new BlockItem(post, new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), postId))));
+
+        Identifier bedId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "double_bed");
+        Block bed = Registry.register(BuiltInRegistries.BLOCK, bedId, new com.beckytidus.girlfriendmod.block.DoubleBedBlock(BlockBehaviour.Properties.of()
+            .strength(0.4f).sound(SoundType.WOOD).noOcclusion().setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), bedId))));
+        FURNITURE_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, bedId, new BlockItem(bed, new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), bedId)))));
+
+        Identifier phoneId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "phone");
+        PHONE = Registry.register(BuiltInRegistries.ITEM, phoneId, new com.beckytidus.girlfriendmod.phone.PhoneItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), phoneId))));
+        Identifier closetId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "closet");
+        Block closetBlock = Registry.register(BuiltInRegistries.BLOCK, closetId, new com.beckytidus.girlfriendmod.block.ClosetBlock(BlockBehaviour.Properties.of()
+            .strength(2.0f).sound(SoundType.WOOD).noOcclusion().setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), closetId))));
+        FURNITURE_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, closetId, new BlockItem(closetBlock, new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), closetId)))));
+
+        Identifier glassDoorId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "sliding_glass_door");
+        Block glassDoor = Registry.register(BuiltInRegistries.BLOCK, glassDoorId, new com.beckytidus.girlfriendmod.block.SlidingDoorBlock(BlockBehaviour.Properties.of()
+            .strength(1.0f).sound(SoundType.GLASS).noOcclusion().setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), glassDoorId))));
+        GLASS_DOOR = glassDoor;
+        FURNITURE_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, glassDoorId, new BlockItem(glassDoor,
+            new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), glassDoorId)))));
+
+        Identifier springId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "hot_spring_stone");
+        Block spring = Registry.register(BuiltInRegistries.BLOCK, springId, new com.beckytidus.girlfriendmod.block.HotSpringStoneBlock(BlockBehaviour.Properties.of()
+            .strength(1.5f).sound(SoundType.STONE).lightLevel(st -> 6).setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), springId))));
+        FURNITURE_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, springId, new BlockItem(spring, new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), springId)))));
+
+        Identifier tableId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "sewing_table");
+        SEWING_TABLE = Registry.register(BuiltInRegistries.BLOCK, tableId, new SewingTableBlock(BlockBehaviour.Properties.of()
+            .strength(2.5f).sound(SoundType.WOOD).setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), tableId))));
+        SEWING_TABLE_ITEM = Registry.register(BuiltInRegistries.ITEM, tableId,
+            new BlockItem(SEWING_TABLE, new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), tableId))));
+    }
+}

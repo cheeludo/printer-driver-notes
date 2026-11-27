@@ -1,0 +1,8 @@
+{
+  "name": "Knee Socks",
+  "slot": "socks",
+  "texture": "striped_socks",
+  "cost": 1,
+  "tags": [],
+  "default_color": "#F4A6C8"
+}

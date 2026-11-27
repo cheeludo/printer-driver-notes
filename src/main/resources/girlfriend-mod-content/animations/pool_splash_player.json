@@ -1,0 +1,64 @@
+{
+ "_comment": "Splashing her back.",
+ "length": 24,
+ "loop": true,
+ "hold": true,
+ "blend_in": 8,
+ "blend_out": 8,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -20,
+     0,
+     10
+    ],
+    "12": [
+     -20,
+     0,
+     10
+    ],
+    "18": {
+     "value": [
+      -95,
+      -20,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "24": [
+     -20,
+     0,
+     10
+    ]
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -20,
+     0,
+     -10
+    ],
+    "6": {
+     "value": [
+      -95,
+      20,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "12": [
+     -20,
+     0,
+     -10
+    ],
+    "24": [
+     -20,
+     0,
+     -10
+    ]
+   }
+  }
+ }
+}

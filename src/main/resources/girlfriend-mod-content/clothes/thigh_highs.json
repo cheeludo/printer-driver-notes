@@ -1,0 +1,10 @@
+{
+  "name": "Thigh-High Socks",
+  "slot": "socks",
+  "texture": "thigh_highs",
+  "cost": 1,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#FFFFFF"
+}

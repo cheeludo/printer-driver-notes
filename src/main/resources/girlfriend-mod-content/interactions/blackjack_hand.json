@@ -1,0 +1,68 @@
+{
+  "name": "Blackjack (her own hand)",
+  "description": "Started by sitting down at a blackjack table.",
+  "show_in_menu": false,
+  "menu_order": 99,
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "cooldown": 0,
+  "anchor": {
+    "block": "girlfriend-mod:blackjack_table",
+    "range": 5,
+    "player": {
+      "offset": [
+        0,
+        0.56,
+        -1.0
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        -0.85,
+        0.56,
+        -1.0
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "first_person",
+  "stages": [
+    {
+      "id": "play",
+      "girlfriend_animation": "board_play_gf",
+      "player_animation": "board_play_player",
+      "duration": 400,
+      "next": "play",
+      "eye": [
+        0,
+        1.0,
+        0
+      ],
+      "events": [
+        {
+          "t": 120,
+          "say": [
+            "*peeks at your cards* ...Don't look at mine!",
+            "*stacks her chips into a little tower*",
+            "Loser buys dinner~ Just saying."
+          ]
+        },
+        {
+          "t": 300,
+          "say": [
+            "I'm SO good at this. Watch and learn, babe.",
+            "*nudges your foot under the table* Focus~",
+            "Vivian, deal me something nice or I'm telling."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "relationship": 1,
+    "mood": 6
+  }
+}

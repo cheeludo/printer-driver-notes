@@ -1,0 +1,10 @@
+{
+  "name": "Snow Bunny Parka Set",
+  "slot": "outfit",
+  "texture": "snow_bunny_outfit",
+  "cost": 6,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#F8F9FA"
+}

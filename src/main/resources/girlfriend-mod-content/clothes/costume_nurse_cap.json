@@ -1,0 +1,10 @@
+{
+  "name": "Nurse Cap",
+  "slot": "accessory",
+  "cost": 1,
+  "over_hair": true,
+  "texture": "costume_nurse_cap",
+  "tags": [
+    "costume"
+  ]
+}

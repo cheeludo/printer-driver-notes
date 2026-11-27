@@ -1,0 +1,94 @@
+# Her inner life: what she feels, wants, worries about, dreams about, remembers.
+
+[inner.happy]
+I'm so happy right now. Like, stupidly happy. It's your fault.
+Do you ever just feel... full? Like there's no room for anything else because you're too happy? That's me right now.
+*hums to herself* Sorry, I'm just in a really good mood~
+I keep smiling for no reason. Well. There's one reason. *looks at you*
+Today feels like the kind of day I want to remember.
+
+[inner.okay]
+Hmm... I was just thinking about how quiet it is. Nice quiet, though.
+*swings your hand* This is nice. Just walking. Just us.
+You know what I like about you? You make normal days feel special.
+I was daydreaming. About what? ...You'll never know. *blushes*
+
+[inner.low]
+*quietly* Can I tell you something? I've been feeling a little down today. Being near you helps.
+Sorry if I'm quiet. I'm just in my head today... stay close?
+Sometimes I worry I'm not enough for you. *shakes head* Ignore me. I'm being silly.
+
+[inner.lonely]
+I missed you today. Like, a lot. More than usual.
+When you're gone, I talk to the cat about you. The cat is tired of hearing about you.
+The house feels so big without you in it.
+
+[inner.clingy]
+*grabs your hand* Don't mind me. I'm just attaching myself to you. Permanently.
+I need you to know I want to be wherever you are. Always. Even the boring places.
+Can I hold your hand? And your arm? And your whole entire you?
+*follows you very closely* I'm not clingy. I'm... attentive.
+
+[inner.sleepy]
+*yawns* I'm getting so sleepy... is it bedtime yet?
+*leans on you, eyes half closed* You're like a pillow but better.
+
+[inner.herday]
+Oh! I forgot to tell you, I {herday} today~
+Guess what? I {herday}. I wanted to tell you all day.
+
+[inner.want]
+I really want to go {want} with you sometime. Like, soon. Like, today.
+*tugs your sleeve* Can we go {want} later? Pleeease?
+I've been daydreaming about going {want} with you all day.
+
+[inner.random]
+Do you think fish get thirsty?
+If you were a mob, you'd be an allay. You bring me things and you make me happy.
+Sometimes I wonder what villagers dream about. Probably emeralds.
+I named a cloud after you earlier. It was the fluffiest one.
+I think the moon looks extra pretty tonight. Or maybe that's just you next to me.
+If I could have any superpower, I'd make it so we never have to be apart. Is that a superpower? It is now.
+Do you think cats know we love them? I hope so.
+I tried to count the stars once. I got to 47 and fell asleep on your shoulder.
+Why do creepers hug people before exploding? ...Wait. Is that what hugging is? No. Hugging is good.
+What if bees have names for us? I hope mine's "nice lady".
+I learned a new recipe today! In my head. I haven't tried it. It's theoretical.
+If we had a boat, I'd name it after you.
+Sometimes I wonder what you were like as a little kid. I bet you were adorable.
+
+[inner.us.low]
+I'm really glad I met you. I don't know if I said that before.
+Being around you makes me braver, I think.
+*glances at you, then away* ...Nothing! I was just looking.
+
+[inner.us.mid]
+Do you remember when we first met? I was so nervous. Now look at us~
+I like who I am when I'm with you. Is that weird?
+I keep thinking "this is it, I can't like him more" and then I do. It keeps happening.
+You make me feel safe. Just so you know.
+
+[inner.us.high]
+Sometimes I look at you and think "he's mine" and I get butterflies all over again.
+We're a really good team, you know that?
+I love our little life. The house, the garden, the mornings. You.
+You're the best thing that ever happened to me. I mean that.
+I don't think I could ever get tired of you. Not in a hundred years.
+
+[inner.future]
+Can I tell you a secret? I think about our future a lot. Like... a lot a lot.
+Someday I want a bigger garden. With roses. And a swing. And you on the swing.
+Do you think we'll still be like this when we're old? I hope so. I want to be old with you.
+I want to grow old with you. Is that too much? It's too much. I don't care.
+What if we built a little cabin somewhere far away? Just for weekends. Just for us.
+
+[inner.worry]
+You'd tell me if something was wrong, right? I worry about you out there.
+Please be careful when you go off alone... I don't know what I'd do without you.
+Sometimes I worry you'll get bored of me. *shakes her head* Ignore me.
+Do you get enough sleep? Be honest. ...I knew it.
+
+[mem]
+I was just remembering... {memory}. I smile every time I think about it.
+Hey... remember? {memory}. That's still one of my favorite days.
+*smiles to herself* I wrote about it in my diary: {memory}. I read it sometimes.

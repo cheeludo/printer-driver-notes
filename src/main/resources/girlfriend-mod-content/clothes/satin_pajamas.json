@@ -1,0 +1,10 @@
+{
+  "name": "Satin Pajama Set",
+  "slot": "outfit",
+  "texture": "satin_pajamas",
+  "cost": 4,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#F2C6DE"
+}

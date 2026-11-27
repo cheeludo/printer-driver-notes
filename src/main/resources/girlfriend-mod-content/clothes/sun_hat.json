@@ -1,0 +1,11 @@
+{
+  "name": "Ribbon Sun Hat",
+  "slot": "accessory",
+  "texture": "sun_hat",
+  "cost": 3,
+  "tags": [
+    "swim"
+  ],
+  "over_hair": true,
+  "default_color": "#F5EBE0"
+}

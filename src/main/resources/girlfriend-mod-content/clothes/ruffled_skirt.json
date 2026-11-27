@@ -1,0 +1,8 @@
+{
+  "name": "Ruffled Tiered Skirt",
+  "slot": "bottom",
+  "texture": "ruffled_skirt",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#FFFFFF"
+}

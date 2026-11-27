@@ -1,0 +1,8 @@
+{
+  "name": "Athletic Crew Socks",
+  "slot": "socks",
+  "texture": "crew_socks",
+  "cost": 1,
+  "tags": [],
+  "default_color": "#FFFFFF"
+}

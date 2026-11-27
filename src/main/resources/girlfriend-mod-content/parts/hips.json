@@ -1,0 +1,15 @@
+{
+  "_comment": "Her hourglass hips: the lower body drawn a little wider and rounder than her waist (with whatever she's wearing on it), outer layer too. Tied to the Rear buttons. Model pixels relative to the body bone: +x = her left, +y = DOWN, +z = BACK.",
+  "applies_to": "girlfriend",
+  "bone": "body",
+  "pivot": [0, 9.5, 0],
+  "rotation": [0, 0, 0],
+  "cubes": [
+    {"origin": [-4, -2.5, -2], "size": [8, 5, 4], "uv": [16, 23]},
+    {"origin": [-4, -2.5, -2], "size": [8, 5, 4], "uv": [16, 39], "inflate": 0.25}
+  ],
+  "default_visible": false,
+  "size_setting": "rear",
+  "scale_at_min": [1.04, 1.0, 1.03],
+  "scale_at_max": [1.16, 1.0, 1.1]
+}

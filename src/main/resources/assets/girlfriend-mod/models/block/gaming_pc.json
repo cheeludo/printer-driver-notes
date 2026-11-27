@@ -1,0 +1,43 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "girlfriend-mod:block/gaming_pc_glass",
+  "case": "girlfriend-mod:block/gaming_pc_case",
+  "glass": "girlfriend-mod:block/gaming_pc_glass"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    0,
+    2
+   ],
+   "to": [
+    12,
+    16,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#case"
+    },
+    "east": {
+     "texture": "#glass"
+    },
+    "south": {
+     "texture": "#glass"
+    },
+    "west": {
+     "texture": "#glass"
+    },
+    "up": {
+     "texture": "#case"
+    },
+    "down": {
+     "texture": "#case"
+    }
+   },
+   "light_emission": 10
+  }
+ ]
+}

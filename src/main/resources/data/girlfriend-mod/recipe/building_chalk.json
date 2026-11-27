@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:white_dye",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "id": "girlfriend-mod:building_chalk",
+    "count": 1
+  }
+}

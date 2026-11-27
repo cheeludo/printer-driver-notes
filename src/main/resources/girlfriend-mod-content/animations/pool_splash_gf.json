@@ -1,0 +1,114 @@
+{
+ "_comment": "Splashing you, giggling.",
+ "length": 24,
+ "loop": true,
+ "hold": true,
+ "blend_in": 8,
+ "blend_out": 8,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -20,
+     0,
+     10
+    ],
+    "6": {
+     "value": [
+      -95,
+      -20,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "12": [
+     -20,
+     0,
+     10
+    ],
+    "24": [
+     -20,
+     0,
+     10
+    ]
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -20,
+     0,
+     -10
+    ],
+    "12": [
+     -20,
+     0,
+     -10
+    ],
+    "18": {
+     "value": [
+      -95,
+      20,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "24": [
+     -20,
+     0,
+     -10
+    ]
+   }
+  },
+  "body": {
+   "rotation": {
+    "0": [
+     6,
+     0,
+     0
+    ],
+    "12": {
+     "value": [
+      10,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      6,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     6
+    ],
+    "12": {
+     "value": [
+      0,
+      0,
+      -6
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      0,
+      0,
+      6
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

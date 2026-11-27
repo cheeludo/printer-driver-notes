@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "textures": {"glass": "minecraft:block/glass", "particle": "minecraft:block/oak_planks"}, "elements": [{"from": [1, 7, 1], "to": [15, 7.2, 15], "faces": {"north": {"texture": "#glass"}, "east": {"texture": "#glass"}, "south": {"texture": "#glass"}, "west": {"texture": "#glass"}, "up": {"texture": "#glass"}, "down": {"texture": "#glass"}}}]}

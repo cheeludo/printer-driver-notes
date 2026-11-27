@@ -1,0 +1,10 @@
+{
+  "name": "Knit Leg Warmers",
+  "slot": "socks",
+  "texture": "leg_warmers",
+  "cost": 2,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#F5EBE0"
+}

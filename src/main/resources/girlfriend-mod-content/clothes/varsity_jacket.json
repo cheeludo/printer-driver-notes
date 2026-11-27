@@ -1,0 +1,10 @@
+{
+  "name": "Varsity Letterman Jacket",
+  "slot": "top",
+  "texture": "varsity_jacket",
+  "cost": 5,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#8E2430"
+}

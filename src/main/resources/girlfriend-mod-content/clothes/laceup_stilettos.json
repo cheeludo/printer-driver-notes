@@ -1,0 +1,8 @@
+{
+  "name": "Lace-Up Stilettos",
+  "slot": "shoes",
+  "texture": "laceup_stilettos",
+  "cost": 4,
+  "tags": [],
+  "default_color": "#2B2B33"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Sunglasses",
+  "slot": "accessory",
+  "texture": "sunglasses",
+  "cost": 2,
+  "tags": [],
+  "over_hair": true,
+  "default_color": "#2E3440"
+}

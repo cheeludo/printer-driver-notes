@@ -1,0 +1,11 @@
+{
+  "name": "Pajamas",
+  "slot": "outfit",
+  "texture": "pajamas",
+  "cost": 5,
+  "tags": [
+    "sleep",
+    "warm"
+  ],
+  "default_color": "#B8D8F8"
+}

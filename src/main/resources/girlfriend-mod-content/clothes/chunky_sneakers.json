@@ -1,0 +1,8 @@
+{
+  "name": "Chunky Sneakers",
+  "slot": "shoes",
+  "texture": "chunky_sneakers",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#ECEFF4"
+}

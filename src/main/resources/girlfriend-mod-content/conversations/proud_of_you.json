@@ -1,0 +1,53 @@
+{
+  "requires": {
+    "tier": "SOULMATE"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Hey. I just wanted to say I'm really proud of you. For everything."
+      ],
+      "emote": "hug",
+      "options": [
+        {
+          "text": "Where's this coming from?",
+          "next": "why",
+          "affection": 1
+        },
+        {
+          "text": "I'm proud of you too",
+          "next": "too",
+          "affection": 2,
+          "relationship": 1
+        }
+      ]
+    },
+    "why": {
+      "say": [
+        "You keep going, even when it's hard. You come back to me every time. That matters."
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Thank you... really",
+          "affection": 2,
+          "relationship": 1
+        }
+      ]
+    },
+    "too": {
+      "say": [
+        "...Okay, now I'm going to cry. Happy tears! Come here."
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "*hug her*",
+          "affection": 2,
+          "emote": "hug"
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

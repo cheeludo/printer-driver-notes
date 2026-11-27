@@ -1,0 +1,9 @@
+{
+  "name": "Magical Girl Dress",
+  "slot": "outfit",
+  "cost": 5,
+  "texture": "costume_magic_outfit",
+  "tags": [
+    "costume"
+  ]
+}

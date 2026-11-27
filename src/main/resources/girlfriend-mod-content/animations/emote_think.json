@@ -1,0 +1,81 @@
+{
+ "_comment": "Finger on her chin, thinking.",
+ "length": 40,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      -105,
+      -38,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     -105,
+     -38,
+     0
+    ]
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      -35,
+      30,
+      0
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     -35,
+     30,
+     0
+    ]
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      -10,
+      12,
+      10
+     ],
+     "ease": "out_back"
+    },
+    "22": [
+     -10,
+     6,
+     10
+    ],
+    "40": [
+     -10,
+     12,
+     10
+    ]
+   }
+  }
+ }
+}

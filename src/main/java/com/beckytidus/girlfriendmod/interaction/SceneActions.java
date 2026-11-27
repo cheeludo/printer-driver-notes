@@ -1,0 +1,243 @@
+package com.beckytidus.girlfriendmod.interaction;
+
+import com.beckytidus.girlfriendmod.block.LitFurnitureBlock;
+import com.beckytidus.girlfriendmod.block.TvBlock;
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.registry.ItemRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Side effects that interaction events can trigger with "action": "...". */
+public final class SceneActions {
+    private SceneActions() {
+    }
+
+    private static net.minecraft.world.item.ItemStack pillow() {
+        net.minecraft.world.item.ItemStack p = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("white_wool")));
+        p.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Pillow"));
+        return p;
+    }
+
+    private static boolean isPillow(net.minecraft.world.item.ItemStack s) {
+        return !s.isEmpty() && s.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME) && "Pillow".equals(s.getHoverName().getString())
+            && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals("white_wool");
+    }
+
+    /** When a scene ends: take back anything it handed out. */
+    /** Blankets a scene laid out, taken away again when it ends. */
+    private static final java.util.Map<java.util.UUID, java.util.List<BlockPos>> BLANKETS = new java.util.HashMap<>();
+
+    private static void layBlanket(GirlFriendEntity gf, ServerPlayer player, ServerLevel level) {
+        net.minecraft.world.level.block.Block blanket = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(com.beckytidus.girlfriendmod.GirlfriendMod.MOD_ID, "picnic_blanket"));
+        java.util.List<BlockPos> laid = BLANKETS.computeIfAbsent(gf.getUUID(), k -> new java.util.ArrayList<>());
+        BlockPos a = gf.blockPosition(), b = player.blockPosition();
+        java.util.Set<BlockPos> spots = new java.util.LinkedHashSet<>();
+        spots.add(a);
+        spots.add(b);
+        spots.add(BlockPos.containing((gf.getX() + player.getX()) / 2, gf.getY(), (gf.getZ() + player.getZ()) / 2));
+        for (BlockPos p : spots) {
+            BlockState here = level.getBlockState(p);
+            boolean free = here.isAir() || here.canBeReplaced();
+            if (!free || !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) continue;
+            BlockState st = blanket.defaultBlockState();
+            if (st.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
+                st = st.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, gf.getDirection());
+            level.setBlock(p, st, 3);
+            laid.add(p.immutable());
+        }
+        level.playSound(null, a, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1f, 1f);
+    }
+
+    /** A controller handed out for a gaming scene (marked, so only those get taken back). */
+    private static net.minecraft.world.item.ItemStack controller() {
+        net.minecraft.world.item.ItemStack s = new net.minecraft.world.item.ItemStack(ItemRegistry.GAME_CONTROLLER);
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        t.putBoolean("gf_scene", true);
+        s.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t));
+        return s;
+    }
+
+    private static boolean isSceneController(net.minecraft.world.item.ItemStack s) {
+        if (!s.is(ItemRegistry.GAME_CONTROLLER)) return false;
+        var data = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return data != null && data.copyTag().getBooleanOr("gf_scene", false);
+    }
+
+    private static void handControllers(GirlFriendEntity gf, ServerPlayer player, boolean her) {
+        if (her && gf.getMainHandItem().isEmpty()) gf.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, controller());
+        if (player.getMainHandItem().isEmpty()) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, controller());
+        else if (player.getOffhandItem().isEmpty()) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, controller());
+    }
+
+    public static void cleanup(GirlFriendEntity gf, ServerPlayer player) {
+        if (isSceneController(gf.getMainHandItem())) gf.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        if (player != null) {
+            if (isSceneController(player.getMainHandItem())) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            if (isSceneController(player.getOffhandItem())) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            // and any that ended up in the inventory
+            var inv = player.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) if (isSceneController(inv.getItem(i))) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        java.util.List<BlockPos> laid = BLANKETS.remove(gf.getUUID());
+        if (laid != null && gf.level() instanceof ServerLevel sl) {
+            for (BlockPos p : laid) {
+                var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(sl.getBlockState(p).getBlock());
+                if (id.getPath().equals("picnic_blanket")) sl.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        if (isPillow(gf.getMainHandItem())) gf.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        if (player != null && isPillow(player.getOffhandItem())) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
+    public static void run(String action, GirlFriendEntity gf, ServerPlayer player, ServerLevel level) {
+        switch (action) {
+            case "controllers" -> handControllers(gf, player, true); // a controller each
+            case "controller" -> handControllers(gf, player, false); // just you (she's busy giving you a massage)
+            case "splash" -> { // a splash fight: water flying between you
+                double mx = (gf.getX() + player.getX()) / 2, mz = (gf.getZ() + player.getZ()) / 2;
+                level.sendParticles(ParticleTypes.SPLASH, mx, gf.getY() + 1.0, mz, 40, 0.6, 0.4, 0.6, 0.2);
+                level.sendParticles(ParticleTypes.BUBBLE_POP, mx, gf.getY() + 0.8, mz, 8, 0.5, 0.2, 0.5, 0.05);
+                level.playSound(null, gf.blockPosition(), SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 0.8f, 1.2f);
+            }
+            case "blanket" -> layBlanket(gf, player, level); // a picnic blanket under us, folded away afterwards
+            case "pillows" -> { // a pillow each (only into empty hands), taken back when the scene ends
+                if (gf.getMainHandItem().isEmpty()) gf.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, pillow());
+                if (player.getOffhandItem().isEmpty()) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, pillow());
+            }
+            case "thunder" -> { // a storm outside: a lightning flash in the distance and the boom (nothing gets hit)
+                double ang = level.getRandom().nextDouble() * Math.PI * 2;
+                double x = player.getX() + Math.cos(ang) * 28, z = player.getZ() + Math.sin(ang) * 28;
+                net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                if (bolt != null) {
+                    bolt.setVisualOnly(true);
+                    bolt.snapTo(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) x, (int) z), z);
+                    level.addFreshEntity(bolt);
+                }
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER, net.minecraft.sounds.SoundSource.WEATHER, 1.2f, 0.9f);
+            }
+            case "tv_on" -> {
+                BlockPos tv = find(level, player.blockPosition(), 10, st -> st.getBlock() instanceof TvBlock);
+                if (tv != null && !level.getBlockState(tv).getValue(TvBlock.LIT)) level.setBlock(tv, level.getBlockState(tv).setValue(TvBlock.LIT, true), 3);
+            }
+            case "fireplace_on" -> {
+                BlockPos fp = find(level, player.blockPosition(), 6, st -> st.is(ItemRegistry.FIREPLACE));
+                if (fp != null) LitFurnitureBlock.setLit(level, fp, true);
+            }
+            case "dinner", "feed" -> {
+                player.getFoodData().eat(action.equals("feed") ? 3 : 6, 0.8f);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.7f, 1.0f);
+                if (action.equals("dinner")) player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
+            }
+            case "warm" -> player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 160, 0));
+            case "popcorn" -> {
+                player.getFoodData().eat(1, 0.2f);
+                level.sendParticles(ParticleTypes.CLOUD, (gf.getX() + player.getX()) / 2, player.getY() + 1.1, (gf.getZ() + player.getZ()) / 2, 4, 0.2, 0.05, 0.2, 0.0);
+            }
+            case "rage" -> level.sendParticles(ParticleTypes.ANGRY_VILLAGER, gf.getX(), gf.getY() + 2.0, gf.getZ(), 2, 0.2, 0.1, 0.2, 0.0);
+            case "win" -> level.sendParticles(ParticleTypes.HAPPY_VILLAGER, gf.getX(), gf.getY() + 2.0, gf.getZ(), 8, 0.4, 0.3, 0.4, 0.0);
+            case "gift" -> gf.giveHandmadeGift(player);
+            case "feathers" -> level.sendParticles(ParticleTypes.CLOUD, (gf.getX() + player.getX()) / 2, player.getY() + 1.4, (gf.getZ() + player.getZ()) / 2, 14, 0.5, 0.4, 0.5, 0.05);
+            case "cook" -> {
+                int roll = gf.getRandom().nextInt(10);
+                net.minecraft.world.item.ItemStack food;
+                if (roll < 7) {
+                    food = new net.minecraft.world.item.ItemStack(roll < 4 ? net.minecraft.world.item.Items.RABBIT_STEW : net.minecraft.world.item.Items.MUSHROOM_STEW);
+                    food.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Our Homemade Stew ♥"));
+                    gf.say(gf.pick("It's PERFECT. We're a team~ *high fives you*", "Mmm! Okay, we're opening a restaurant."));
+                    level.sendParticles(ParticleTypes.HEART, gf.getX(), gf.getY() + 2, gf.getZ(), 4, 0.3, 0.3, 0.3, 0);
+                } else {
+                    food = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHARCOAL);
+                    food.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Burnt Pancakes (we tried)"));
+                    gf.say(gf.pick("IT'S ON FIRE! *waves a towel at it* ...pizza?", "Okay, so... it's crispy. VERY crispy. *giggles*"));
+                    level.sendParticles(ParticleTypes.FLAME, gf.getX(), gf.getY() + 1.2, gf.getZ(), 10, 0.3, 0.2, 0.3, 0.02);
+                    level.sendParticles(ParticleTypes.LARGE_SMOKE, gf.getX(), gf.getY() + 1.5, gf.getZ(), 6, 0.3, 0.2, 0.3, 0.02);
+                }
+                if (!player.getInventory().add(food)) player.drop(food, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            }
+            case "face_mask" -> {
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getEyeY(), player.getZ(), 10, 0.2, 0.15, 0.2, 0.0);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, gf.getX(), gf.getEyeY(), gf.getZ(), 10, 0.2, 0.15, 0.2, 0.0);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 0.6f, 1.4f);
+            }
+            case "spa_glow" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 2400, 0));
+                player.removeEffect(MobEffects.MINING_FATIGUE);
+                player.removeEffect(MobEffects.SLOWNESS);
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.3, 0.5, 0.3, 0.01);
+            }
+            case "massage" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 2400, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.HASTE, 2400, 0));
+                level.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 0.8, player.getZ(), 3, 0.3, 0.1, 0.3, 0.0);
+            }
+            case "smores" -> {
+                net.minecraft.world.item.ItemStack sm = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COOKIE, 3);
+                sm.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Toasty S'mores \uD83D\uDD25"));
+                if (!player.getInventory().add(sm)) player.drop(sm, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                player.getFoodData().eat(4, 0.6f);
+                level.sendParticles(ParticleTypes.SMOKE, (gf.getX() + player.getX()) / 2, player.getY() + 1.0, (gf.getZ() + player.getZ()) / 2, 4, 0.1, 0.1, 0.1, 0.01);
+            }
+            case "sunscreen" -> {
+                level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.6, player.getZ(), 5, 0.3, 0.1, 0.3, 0.0);
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
+            }
+            case "sandcastle" -> {
+                var look = player.getLookAngle();
+                BlockPos base = BlockPos.containing(player.getX() + look.x * 2.2, player.getY(), player.getZ() + look.z * 2.2);
+                for (int dy = 1; dy >= -1; dy--) {
+                    BlockPos b = base.above(dy);
+                    if (level.getBlockState(b).isAir() && level.getBlockState(b.below()).isFaceSturdy(level, b.below(), net.minecraft.core.Direction.UP)) {
+                        base = b;
+                        break;
+                    }
+                }
+                if (level.getBlockState(base).isAir()) {
+                    net.minecraft.world.level.block.Block wall = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("sandstone_wall"));
+                    level.setBlock(base, net.minecraft.world.level.block.Blocks.SANDSTONE.defaultBlockState(), 3);
+                    if (level.getBlockState(base.above()).isAir()) level.setBlock(base.above(), wall.defaultBlockState(), 3);
+                    for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                        BlockPos side = base.relative(d);
+                        if (level.getBlockState(side).isAir() && level.getBlockState(side.below()).isFaceSturdy(level, side.below(), net.minecraft.core.Direction.UP))
+                            level.setBlock(side, net.minecraft.world.level.block.Blocks.SANDSTONE_SLAB.defaultBlockState(), 3);
+                    }
+                    level.playSound(null, base, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 1f, 1f);
+                    gf.say(gf.pick("*sticks a shell on top* TA-DA! Our castle! ♥", "It's perfect. We're royalty now."));
+                }
+            }
+            case "wedding_dress" -> {
+                if (gf.life().isEngaged()) gf.wearTemporarily("wedding_dress:FFFFFF:F5F0FF:solid;veil:FFFFFF:FFFFFF:solid", 6000); // ~5 minutes, or until you dress her
+            }
+            case "wed" -> {
+                if (!gf.life().isEngaged()) {
+                    gf.say("Wait— we're not even engaged yet! *giggles* Ring first, silly~ 💍");
+                } else gf.life().home().wed(player);
+            }
+            default -> {
+            }
+        }
+    }
+
+    public static BlockPos find(ServerLevel level, BlockPos center, int r, java.util.function.Predicate<BlockState> test) {
+        BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -3, -r), center.offset(r, 3, r))) {
+            if (test.test(level.getBlockState(p))) {
+                double d = p.distSqr(center);
+                if (d < bestD) {
+                    bestD = d;
+                    best = p.immutable();
+                }
+            }
+        }
+        return best;
+    }
+}

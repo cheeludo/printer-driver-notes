@@ -1,0 +1,98 @@
+{
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "weight": 2,
+  "nodes": {
+    "start": {
+      "say": [
+        "Would you rather fight one giant chicken or a hundred tiny creepers?"
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Giant chicken",
+          "next": "chicken",
+          "mood": 2
+        },
+        {
+          "text": "Tiny creepers",
+          "next": "creepers",
+          "mood": 2
+        },
+        {
+          "text": "I'd hide behind you",
+          "next": "hide",
+          "affection": 1
+        }
+      ]
+    },
+    "chicken": {
+      "say": [
+        "Brave! I'd make a LOT of nuggets afterwards. You'd be a legend."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Ask me another!",
+          "next": "q2",
+          "mood": 1
+        },
+        {
+          "text": "Hehe"
+        }
+      ]
+    },
+    "creepers": {
+      "say": [
+        "Tiny creepers are just angry little bushes. You'd be fine. Probably."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Ask me another!",
+          "next": "q2",
+          "mood": 1
+        },
+        {
+          "text": "Probably?!",
+          "mood": 2
+        }
+      ]
+    },
+    "hide": {
+      "say": [
+        "Aww, I'd protect you! With my sword. And my frying pan, if needed."
+      ],
+      "emote": "cheer",
+      "options": [
+        {
+          "text": "My hero",
+          "next": "q2",
+          "affection": 1
+        }
+      ]
+    },
+    "q2": {
+      "say": [
+        "Would you rather live in the Nether or the End forever?"
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Nether, it's warm",
+          "mood": 2
+        },
+        {
+          "text": "End, it's quiet",
+          "mood": 2
+        },
+        {
+          "text": "Neither, here with you",
+          "affection": 2
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "girlfriend-mod:block/photo_frame"}, "facing=east": {"model": "girlfriend-mod:block/photo_frame", "y": 90}, "facing=south": {"model": "girlfriend-mod:block/photo_frame", "y": 180}, "facing=west": {"model": "girlfriend-mod:block/photo_frame", "y": 270}}}

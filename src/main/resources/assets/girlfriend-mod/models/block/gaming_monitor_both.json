@@ -1,0 +1,213 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "girlfriend-mod:block/gaming_pc_case",
+    "case": "girlfriend-mod:block/gaming_pc_case",
+    "game": "girlfriend-mod:block/gaming_monitor_screen",
+    "code": "girlfriend-mod:block/gaming_monitor_code",
+    "middle": "girlfriend-mod:block/gaming_monitor_middle"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        -3,
+        6
+      ],
+      "to": [
+        11,
+        -2.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            5,
+            2.5,
+            11,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            6,
+            2.5,
+            10,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            5,
+            2.5,
+            11,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            6,
+            2.5,
+            10,
+            3.0
+          ]
+        },
+        "up": {
+          "texture": "#case"
+        },
+        "down": {
+          "texture": "#case"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        -2.5,
+        8.5
+      ],
+      "to": [
+        8.5,
+        3,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            7.5,
+            10.5,
+            8.5,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            6.5,
+            10.5,
+            7.5,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            7.5,
+            10.5,
+            8.5,
+            16.0
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            8.5,
+            10.5,
+            9.5,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#case"
+        },
+        "down": {
+          "texture": "#case"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.5,
+        2,
+        7
+      ],
+      "to": [
+        16.5,
+        12,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            0,
+            4,
+            16,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#case"
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            0,
+            4,
+            16,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#case"
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            0,
+            7,
+            16,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            0,
+            7.5,
+            16,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2.5,
+        8.5
+      ],
+      "to": [
+        16,
+        11.5,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#middle"
+        },
+        "east": {
+          "texture": "#middle"
+        },
+        "south": {
+          "texture": "#middle"
+        },
+        "west": {
+          "texture": "#middle"
+        },
+        "up": {
+          "texture": "#middle"
+        },
+        "down": {
+          "texture": "#middle"
+        }
+      },
+      "light_emission": 12
+    }
+  ]
+}

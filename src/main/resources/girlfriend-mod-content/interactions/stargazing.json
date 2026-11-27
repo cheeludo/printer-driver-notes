@@ -1,0 +1,92 @@
+{
+  "name": "Stargazing",
+  "description": "Lie on picnic blankets and watch the sky. Needs picnic blankets in a 2x2 square.",
+  "menu_order": 35,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "girlfriend-mod:picnic_blanket",
+    "double": true,
+    "min_depth": 2,
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.4,
+        0.0625,
+        1.45
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.4,
+        0.0625,
+        1.45
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "gaze",
+      "girlfriend_animation": "bed_lie_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 240,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_bed_gf",
+      "love_animation_player": "love_squeeze_bed_player",
+      "choice_prompt": "She points up at the sky.",
+      "choices": [
+        {
+          "label": "Keep watching",
+          "next": "gaze"
+        },
+        {
+          "label": "Head home",
+          "next": "end",
+          "say": "Thank you for tonight. Really."
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "Look! That cloud looks like a heart~",
+            "*points* That one's ours. Our star.",
+            "The sky's so big... and I'm right here with you."
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        },
+        {
+          "t": 200,
+          "say": [
+            "Make a wish~ I already made mine. It's you.",
+            "*rests her head on your shoulder* Perfect."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 5,
+    "relationship": 2,
+    "mood": 12
+  },
+  "finish_lines": [
+    "Best date ever~",
+    "Let's do this every clear night."
+  ]
+}

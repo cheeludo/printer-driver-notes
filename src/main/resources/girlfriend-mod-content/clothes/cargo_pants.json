@@ -1,0 +1,10 @@
+{
+  "name": "Baggy Cargo Pants",
+  "slot": "bottom",
+  "texture": "cargo_pants",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#4C566A"
+}

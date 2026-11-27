@@ -1,0 +1,1145 @@
+# Her replies to what you say. [key] starts a section; one line per thing she might say.
+# Slots: {pet} sweet name, {name} her name, {you} your name, {x} the thing you mentioned, {answer}, {cat}, {fav}, {reason},
+# {feeling}, {time} ("this morning"), {clock}, {biome}, {mob}, {want}, {deed}, {memory}, {fact}, {facts}, {like}.
+# ((a|b)) picks one. *actions* with hugs or kisses she actually does.
+
+[repeat]
+You've said that like three times now, {pet}~ Are you okay? Do you need a hug?
+Hehe, I heard you the first time! ...and the second. And the third. Still cute though.
+*tilts head* Is the record skipping? Say something new, I'm listening~
+I know, I know~ You can say it a hundred times and I'll still smile, but also: hi, I'm right here.
+Okay that's the third time, I'm writing it down. In my heart. In permanent ink.
+
+[greet.short]
+Hiii~
+Hey, you~
+Oh! Hi, {pet}!
+*perks up* Hi hi!
+Mm, hello there~
+Heyyy~
+
+[greet]
+Hiii {pet}~ I was just thinking about you. Like, literally right now.
+Hey you! *beams* You always say hi like it's the first time, and I always melt like it's the first time.
+Hello, handsome~ What took you so long?
+Hiii! Oh my gosh, hi. Okay. I'm calm. I'm totally calm. Hi.
+There's my favorite person~ Hi, {pet}!
+*waves with both hands* Hiiii! Come closer, I can't hug you from there.
+Hey~ I saved all my smiles for you today. Here's one. *smiles*
+Hi, {you}. You're here. Good. Now my day can officially start.
+
+[greet.low]
+Oh! H-hi... *fidgets with her hair* I didn't know you'd say hi to me.
+Hi, {you}! Um. How are you? Sorry, that was fast. Hi.
+*small wave* Hey... it's nice to see you.
+Hello! I was hoping you'd come talk to me, hehe.
+
+[greet.high]
+Hi, my love~ *steps right into your arms* Missed you.
+There you are, {pet}. Come here and let me look at you. ...Yep. Still mine.
+Hiii baby~ *kisses your cheek* That's the hello tax.
+Hey, husband material~ *giggles* Hi.
+
+[greet.morning]
+Good morning, sunshine~ Did you sleep okay?
+Morning, {pet}! I've been up for a whole hour waiting for you to say hi.
+*yawns and stretches* Mmm, morning... you look so cute when you just woke up.
+Morning~ Breakfast, cuddles, then the world. In that order.
+
+[greet.afternoon]
+Hey, afternoon cutie~ What have you been up to?
+Hiii! Half the day's already gone and I've missed you for all of it.
+Hey {pet}~ the sun's out, you're here, life's good.
+
+[greet.evening]
+Good evening, {pet}~ The sky's turning pink. So are my cheeks.
+Hey you~ Evenings are my favorite. You know why? You're always home by then.
+Hi~ It's getting late... perfect cuddle hours are approaching.
+
+[greet.night]
+Hey night owl~ shouldn't you be in bed? ...With me?
+Hi {pet}~ *whispers* It's so late. I like late-night you.
+Mm, hi... the stars are out and so are you. Coincidence? I think not.
+
+[insult]
+...oh. *her smile drops* Okay. That one hurt a little.
+Hey... that's not very nice, {you}. *looks away*
+*quietly* I'll pretend you didn't mean that.
+Wow. Okay. *crosses her arms* I'm not talking to you for five minutes. ...Four. Three.
+
+[insult.low]
+Oh... sorry. I'll... I'll give you some space. *steps back*
+*flinches* I didn't mean to bother you...
+That's... okay. I'm used to people saying that. *small voice*
+
+[insult.mid]
+Ouch. Did I do something wrong? You can just tell me, you know.
+*pouts hard* Mean. You're lucky I like you.
+*sniffles* ...you could've said that nicer.
+
+[insult.high]
+Hey. You don't get to talk to me like that, mister. ...Are you okay? That's not like you.
+*grabs your face gently* Look at me. Bad day? Talk to me instead of being mean, okay?
+I'm going to forgive you, because I love you. But I'm sulking first. *sulks*
+
+[sorry]
+*sighs and leans into you* Okay. I forgive you. Just... don't do it again?
+It's okay, {pet}. I could never stay mad at that face.
+Apology accepted~ Payment is one hug. Non-refundable.
+*sniffs* ...Fine. But you're holding my hand for the rest of the day.
+It's alright. Thank you for saying sorry. That means a lot to me.
+Mmhm. I forgive you. *pokes your chest* But I'm keeping a tiny grudge, for fun.
+
+[night]
+Goodnight, {pet}~ Dream about me, okay? That's an order.
+Night night~ *tucks you in imaginary-style* Sleep tight. I'll be right here.
+Sweet dreams~ If you have a nightmare, come find me. I'll fight it.
+Goodnight, {you}. Thank you for today. I mean it.
+
+[night.low]
+Goodnight! Um... sleep well. I hope you dream of something nice.
+Night, {you}~ See you tomorrow? ...Promise?
+
+[night.mid]
+Goodnight, cutie~ Don't stay up too late, okay? I worry.
+Night~ Come here first. *hugs you* Okay. Now you can go.
+Sleep well, {pet}. I'll be dreaming about our next date~
+
+[night.high]
+Goodnight, my love~ Come to bed. It's cold without you and the blanket's not big enough for just me.
+*kisses your forehead* Night, baby. You did so good today. I'm proud of you.
+Bed. Now. Cuddles are mandatory and I'm the big spoon. ...Okay, you're the big spoon.
+Goodnight~ I'll be the first thing you see in the morning. Lucky you.
+
+[morning]
+Good morning~ Did you dream about me? Be honest.
+Morning, {pet}! Today's going to be a good day. I've decided.
+*stretches* Mmm, morning~ Five more minutes of cuddles? Please?
+
+[morning.low]
+G-good morning! Did you sleep well?
+Morning! I hope today is nice to you.
+
+[morning.mid]
+Morning, sleepyhead~ I've been up for ages. ...Okay, ten minutes. Still.
+Good morning, cutie! Breakfast is on me today. Literally, I'm making it.
+
+[morning.high]
+Morning, baby~ *nuzzles into your neck* You're warm. Don't move yet.
+Good morning, my everything. You have bedhead and I love it.
+Morning~ Waking up next to you is my favorite part of every day.
+
+[bye]
+Bye, {pet}! Come back soon, okay?
+Aww, already? Okay... be safe out there~
+Bye bye! I'll miss you. Like, a lot. Starting... now.
+
+[bye.low]
+Oh, okay! Bye! It was nice talking to you~
+See you later, {you}! Um... come back?
+
+[bye.mid]
+Bye, cutie~ Don't forget about me while you're gone!
+*hugs you* Okay, go. Go! Before I don't let you. ...Come back soon.
+Fine, go~ But text me, okay? I want updates.
+
+[bye.high]
+No... *clings to your arm* ...okay fine. Be careful. Come home to me.
+Bye, baby. I love you. Don't die, don't get lost, don't flirt with villagers.
+*kisses you goodbye* Hurry back. I'll keep your side of the bed warm.
+
+[bye.text]
+okay~ text me when you're free! love you
+bye baby! be safe ok?? 🥺
+nooo don't go yet... okay fine. talk soon ♥
+
+[loveme]
+Of course I do, silly~
+Do I love you? *laughs* Look at my face. Does this look like someone who doesn't?
+
+[loveme.low]
+I... I really like you. A lot. *hides her face* Is that okay?
+*turns pink* M-maybe? I think about you more than I should...
+You're my favorite person to be around. Is that... the same thing? *peeks at you*
+
+[loveme.mid]
+Yes, dummy~ I like you SO much. Way more than I planned to.
+Do I love you? Hmm... *pretends to think* ...Yeah. Pretty sure I do. Very sure. Completely sure.
+Every single day a little more. It's honestly getting out of hand.
+
+[loveme.high]
+More than anything, {pet}. More than diamonds, more than sunsets, more than sleep. And I REALLY love sleep.
+I love you so much it's a little embarrassing. Don't ever doubt that, okay?
+*cups your face* Yes. Always. Forever. Next question.
+You're my home. Of course I love you.
+
+[promise]
+I promise~ *holds out her pinky* Pinky swear. That's legally binding.
+Promises with you are my favorite kind. I'll keep it, I swear.
+
+[promise.low]
+I... I'll try my best. I don't make promises I can't keep.
+*nods seriously* Okay. I promise.
+
+[promise.mid]
+*hooks her pinky around yours* Deal. No take-backs.
+I promise, {pet}. And I never break those.
+
+[promise.high]
+Forever and ever. *squeezes your hand* You're stuck with me.
+I'd marry you tomorrow, you know that? ...Is that a promise or a proposal? Both.
+I promise. Every day. Even the boring ones. Especially the boring ones.
+
+[jealous]
+...Who is she? *narrows her eyes* I'm not jealous. I'm just asking. Normally.
+Oh, she's cute? *crosses arms* Cool. Great. I'm cuter. Say I'm cuter.
+Mhm. *grabs your arm a little tighter* Just so everyone knows, you're taken.
+Don't make me pout. I will pout. I'm pouting. *pouts*
+I don't share, {pet}. Not my snacks, not my blanket, and definitely not you.
+
+[react.name]
+{answer}... *tries it out* {answer}. I like it. It suits you.
+Okay, {answer}~ I'll say it so much you'll get sick of it. {answer}, {answer}, {answer}.
+{answer}! Got it. Memorized. Tattooed on my heart, metaphorically.
+
+[miss]
+I missed you too~ So much it was silly.
+Aww. Come here then, you don't have to miss me anymore.
+
+[miss.together.low]
+But I'm right here, silly~ *blushes* ...I missed you too, though.
+*shyly* I'm right next to you! ...but that's sweet.
+
+[miss.together.mid]
+I'm literally right here! ...okay come here, I'll fix it. *hugs you*
+You miss me while I'm standing next to you? That's the cutest thing I've ever heard.
+
+[miss.together.high]
+*wraps herself around you* There. Fixed. You don't get to miss me, I'm attached now.
+I miss you even when you're in the same room. It's a problem. It's our problem.
+
+[miss.apart.low]
+Really? I... I missed you too. Come back soon?
+That makes me so happy to hear~
+
+[miss.apart.mid]
+Then come home! I miss you more, by the way. Science says so.
+I've been staring at the door like a puppy. Hurry back~
+
+[miss.apart.high]
+I miss you SO much. The bed's too big. The house is too quiet. Come home, {pet}.
+Every minute you're gone I find something new to miss about you. Right now it's your laugh.
+
+[love]
+I love you too~
+I love you more. Don't argue, I've done the math.
+
+[love.low]
+*turns bright red* Y-you... you can't just SAY that... *hides behind her hands* ...again?
+I... um. *squeaks* That's... I like you too. A lot. Oh no, I'm so red.
+*stares at you* ...Did you mean that? Because my heart is doing a thing.
+
+[love.mid]
+I love you too, {pet}~ *happy wiggle*
+Hehe, say it again. I want to hear it a hundred times.
+*grins so wide it hurts* I love you more. That's just a fact.
+Every time you say that, a butterfly gets its wings. In my stomach. Lots of butterflies.
+
+[love.high]
+I love you more than words, {pet}. More than all the stars in the Overworld.
+*pulls you close* I love you. I love you. I love you. Okay, I'll stop. No I won't. I love you.
+You're my everything, you know that? My favorite place is wherever you are.
+I love you too, baby~ *kisses you softly* Forever and always.
+
+[love.high.low]
+...I needed to hear that today. *holds you tight* I love you too. So much.
+*sniffles* Sorry, I'm just... I love you too. Thank you.
+
+[love.mid.low]
+*small smile* That actually made my day better. I love you too.
+
+[kiss]
+*kisses you* Mmm~ there you go.
+Just one? ...Fine. Two. *kisses you twice*
+
+[kiss.low]
+*goes completely red* A k-kiss?! I... *quickly kisses your cheek and hides* ...Don't look at me.
+*stands on her tiptoes and gives you a tiny peck on the cheek* ...There. Happy?
+
+[kiss.mid]
+*kisses you* Mm~ you taste like adventure. And a little like bread.
+Come here, cutie~ *kisses you* That one's for being you.
+*grabs your collar and kisses you* You didn't even have to ask twice.
+
+[kiss.high]
+*kisses you slowly* ...I'll never get tired of that.
+*pulls you in and kisses you until you're both breathless* Ask me again in five minutes.
+*kisses you on the nose, then the cheek, then the lips* Full set, as requested.
+
+[hug]
+*hugs you tight* Mmm~ warm.
+*wraps her arms around you* Got you~
+
+[hug.low]
+*hesitates, then hugs you gently* ...Is this okay? You're really warm.
+*shy hug* Hehe... thank you. I needed that.
+
+[hug.mid]
+*runs and hugs you* Gotcha! You're not escaping now.
+*squeezes you* Five more seconds. Okay ten. Okay you're mine now.
+
+[hug.high]
+*melts into your arms* This is my favorite place in the whole world.
+*hugs you and doesn't let go* Shh. Don't talk. Just hold me.
+*nuzzles into your chest* Home. You're home.
+
+[compliment]
+S-stop~ you're making me blush. ...don't stop.
+*twirls* You noticed? Hehe~ I did it for you.
+You're sweet. Too sweet. I'm getting a cavity.
+
+[compliment.low]
+*hides her face* ...thank you. Nobody's ever said that to me like that.
+M-me? *looks behind her* Oh. Me. Thank you... you're nice.
+*pink to the ears* I don't know what to say... thank you, {you}.
+
+[compliment.mid]
+Hehe~ *flips her hair* I know. But I like hearing it from you.
+Aww, stop! *covers your mouth* ...Okay, say it once more.
+You think so? *spins* I'm framing that compliment and hanging it above our bed.
+
+[compliment.high]
+Says the most handsome person in every dimension~
+*kisses your cheek* You always know exactly what to say.
+You're going to make me fall for you even harder. That's dangerous. I'm already at the bottom.
+
+[compliment.back]
+...you're cuter, though. Just saying.
+And YOU have the prettiest eyes I've ever seen. Fight me.
+Takes one to know one, handsome.
+
+[flirt]
+*raises an eyebrow* Oh? Bold of you. I like it.
+Smooth, {pet}. Very smooth.
+
+[flirt.low]
+*chokes* W-what? *covers her face* You can't just say things like that!
+Hehe... *nervous giggle* You're... really something, you know that?
+
+[flirt.mid]
+*bites her lip* Keep talking like that and see what happens~
+Ooh, flirting? *leans closer* Two can play that game, cutie.
+*whispers* Careful. I might take you seriously.
+
+[flirt.high]
+*pulls you close by your shirt* You're mine and you know it.
+Oh, I'm yours? *smirks* Prove it. ...Later. When nobody's watching.
+*wraps her arms around your neck* You have no idea what you do to me.
+
+[cheered]
+*sniffles and smiles* Thank you... you always know how to make it better.
+Okay. Okay, I'm okay. *leans on you* Just stay a minute?
+*wipes her eyes* Hehe... you're good at this. Being mine, I mean.
+
+[thanks]
+Anytime, {pet}~
+Of course! That's what I'm here for.
+You're welcome~ Payment accepted in hugs.
+
+[thanks.low]
+Oh! You're welcome! I'm glad I could help~
+*smiles shyly* It was nothing, really.
+
+[thanks.mid]
+Hehe, you're welcome, cutie. I'd do anything for you. Mostly anything. Almost anything.
+No thanks needed~ But a kiss would be nice.
+
+[thanks.high]
+Always, baby. You never have to thank me for loving you.
+*kisses your cheek* That's what partners do~
+
+[something]
+Did you know that I think about you like... 80% of the day? The other 20% I'm asleep. And dreaming about you.
+Okay, fun fact: you're my favorite person. That's it. That's the fact.
+Hmm... tell me something first! Then I'll tell you something. Fair's fair~
+I was just thinking how weird it is that one person can make a whole world feel like home.
+Did you know foxes sleep curled up with their tails over their noses? I want to sleep like that. On you.
+
+[called]
+Yes, {pet}?~
+Hmm? *turns around* What is it, cutie?
+I'm here~ What do you need?
+
+[called.low]
+Y-yes?! *jumps* Sorry, you startled me~
+Hmm? Did you call me?
+
+[called.mid]
+That's me~ Your one and only.
+*smiles* I love when you call me that.
+
+[called.high]
+Mmhm? *wraps around your arm* Your girl's listening.
+Yes, my love? Need something? A hug? A kiss? Both? Both.
+
+[why]
+Because I said so~ ...Okay, because of you. It's always because of you.
+Why? Hmm... I don't know! Do I need a reason? *giggles*
+Because life's more fun that way, silly~
+Why not? Give me one good reason why not. ...See? You can't.
+
+[laugh]
+Hehe~ I love your laugh.
+*giggles* What? What's funny? Tell meee.
+Haha, you're such a dork. My dork.
+*laughs with you* Okay, okay, I'm dying.
+
+[yes.loose]
+Yay~
+Hehe, good~
+Mhm! That's what I thought.
+Ooh, okay!
+
+[no.loose]
+Aww... okay~
+No? *pouts* Fine.
+Hmph. Alright then~
+
+[maybe.loose]
+Maybe? That's a yes in disguise. I can tell.
+Hmm, mysterious~ I'll take it.
+
+[unknownq]
+Hmm... that's a good question. I don't know! But I'd love to find out with you~
+Ooh, you're asking the big questions. *thinks very hard* ...I'll get back to you on that.
+I have no idea, {pet}! What do YOU think?
+*taps her chin* My brain says "hmm" and my heart says "kiss him instead". I'm listening to my heart.
+Honestly? I don't know. But I like that you asked me.
+
+[unknownq.thing]
+{x}? Hmm... I'm not sure! What made you think of {x}?
+Ooh, {x}. I don't know much about that, but I know I like hearing you talk about it~
+
+[unknownq.mob]
+{x}? I know they're scary and I know you can beat them. That's all I need to know.
+
+[unknownq.place]
+{x}? I've heard about it! Take me there someday and we'll find out together~
+
+[unknownq.food]
+{x}? Are you hungry? Because I can make something~
+
+[thing]
+{x}? Ooh, tell me more~
+{x}, huh? *leans in* Go on, I'm listening.
+Mm, {x}. You've got my attention~
+
+[thing.food]
+{x}?? Now I'm hungry. Thanks a lot, {pet}~
+Ooh, {x}~ Is that a hint? Should I make some?
+{x} sounds so good right now. Let's eat. Together. Now.
+
+[thing.mob]
+Ew, {x}. Keep them away from me, okay? You're my knight.
+{x}? *hides behind you* Where?!
+Ugh, {x}... I'll hold the torch, you do the stabbing.
+
+[thing.animal]
+{x}!! Aww, I love {x}. Can we get one? Pleeease?
+Ooh, {x}~ They're so cute. Almost as cute as you.
+
+[thing.ore]
+{x}?! Where? Show me! *eyes sparkle*
+Ooh, {x}~ Are you going to make me something shiny?
+
+[thing.place]
+{x}... that sounds like an adventure. Take me with you?
+Ooh, {x}! I'd go anywhere with you, but especially there.
+
+[thing.activity]
+{x}? I love that you're into {x}~ Teach me sometime?
+Ooh, {x}. Can I come? I'll be quiet. Mostly.
+
+[thing.color]
+{x}... that's a pretty color. You have good taste~
+Ooh, {x}~ I could wear something {x} for you.
+
+[thing.weather]
+Mm, {x}... perfect cuddle weather, if you ask me.
+
+[thing.flower]
+{x}~ Are you going to pick me some? *hint hint*
+
+[thing.music]
+Ooh, {x}! Play some for me? I'll dance. Badly. But with passion.
+
+[thing.season]
+{x}~ I love how everything feels different in {x}.
+
+[thing.time]
+{x}... my favorite {x}s are the ones with you.
+
+[listen]
+Mhm~ *listens with her chin on her hands*
+Really? Tell me more, {pet}.
+Hehe, I love when you tell me things~
+*nods along* And then what?
+I'm listening~ I'm always listening.
+Mm. I like the way you think.
+*smiles at you* You know you can talk to me about anything, right?
+Go on~ I've got all day. And all night. For you.
+
+[listen.good]
+Ooh, that sounds amazing~
+That makes me so happy to hear!
+*beams* Yay! I love that for you.
+See? Good things happen to good boys.
+
+[listen.bad]
+Aww, {pet}... *squeezes your hand* That sounds rough.
+Hey. Come here. Tell me all about it.
+Ugh, I hate that. You deserve better than that.
+*frowns* Do I need to fight someone? I'll fight someone.
+
+[listen.text]
+mhm~ tell me more
+really?? 👀
+hehe I love when you text me random stuff
+wait omg and then what
+
+[tail.love]
+Anyway. I love you.
+...Have I told you today that you're my favorite?
+
+[tail.love.mid]
+Also you're cute. Unrelated. Just saying.
+*bumps your shoulder* I'm really glad you're here.
+
+[tail.love.high]
+Mm. Have I mentioned I'm crazy about you?
+*leans on you* I love you, you know.
+And you're mine. Just a reminder.
+
+[bored]
+Bored? With me around? I'm offended. *pokes you* Let's fix that.
+Ugh, bored is the worst. Come here, I have ideas~
+Bored?? Okay, okay. Entertainment committee is in session.
+
+[praise]
+You're such a good boy~ I'm so proud of you.
+Mhm~ The best boy. The goodest. *pats your head*
+Of course you are~ Good boy. My good boy.
+So good. Come here, you deserve a reward. *kisses your cheek*
+I'm always proud of you, {pet}. Even when you fall in lava. Especially then, because you came back.
+
+[praise.deed]
+You {deed} today! Good boy~ I'm so proud of you. *ruffles your hair*
+Are you kidding? You {deed}. That's my man. Good boy~
+Mhm, you {deed} and you still came back to me. Best boy ever.
+
+[joke]
+Why did the creeper break up with the skeleton? He felt like she was bone-ing him... no wait. She had no heart. Okay that's sad. Kiss me.
+What's a ghast's favorite country? The Nether-lands. *giggles at her own joke*
+Why don't endermen ever win arguments? They can't look you in the eye~
+What do you call a sheep with no legs? A cloud. ...I'm so sorry.
+How do you make a skeleton laugh? Tickle its funny bone! ...it doesn't have one. It's all bones. Hehe.
+Why was the pig embarrassed? Because it saw the steve-dore. ...that one's bad. You're laughing though.
+What did one ore say to the other? "Stop being so dense." Diamond humor~
+Why don't zombies ever eat comedians? They taste funny~
+I have a joke about mining, but it's too deep. *snorts*
+Knock knock. ...Who's there? ...A girl who loves you. You were supposed to say "a girl who loves you who?" Ugh, you ruined it. Kiss me anyway.
+What's a cow's favorite Minecraft biome? The moooountains~
+Why did the chicken join a band? It had the drumsticks! *ba dum tss*
+Why did the villager go to therapy? Too many "hmm"s bottled up.
+
+[secret]
+Okay, a secret... sometimes I practice saying hi to you in the mirror. Don't laugh!
+Secret: I steal your pillow when you're not looking. It smells like you.
+
+[secret.low]
+A secret? Hmm... I eat cookies before dinner. Don't tell anyone~
+I'm scared of the dark. A little. Only a little. Okay, a lot.
+
+[secret.mid]
+Okay... I wrote your name in my diary like fifty times. With little hearts. *covers her face*
+Secret: I knew I liked you way before I said it. Like, WAY before.
+Sometimes when you're not looking I just stare at you. You're cute when you concentrate.
+
+[secret.high]
+I think about our future a lot. Like, a house with a garden and you burning the toast. Every morning.
+Secret: the first night we cuddled, I didn't sleep at all. I just listened to you breathe.
+I keep every flower you've ever given me. Pressed. In a book. Under the bed.
+
+[time.answer]
+It's {clock}~ Why, do you have somewhere better to be? *narrows eyes*
+Hmm, about {clock}! Perfect time for a hug, by my clock.
+{clock}, {pet}~ Time flies when I'm with you.
+
+[who]
+I'm {name}! Yours, specifically. Hehe~
+{name}~ Girlfriend, cuddle expert, professional good-luck charm.
+It's me, {name}! Did you forget already? *pouts* Rude~
+
+[about.me]
+Me? Well... I love {color}, I could eat {food} every day, and {hobby} is my happy place. And you. You're my happiest place.
+Hmm... I'm {name}, I like {food}, I like {flower}s, I like {season}, and I like you. A LOT. That's about it~
+I'm a {season} girl who loves {color} and {food}... and I'm completely, embarrassingly crazy about you.
+
+[opinion.vague]
+Hmm, about what, cutie? Ask me properly~
+You'll have to be more specific, {pet}~ My brain is full of you right now.
+
+[op.fav]
+{x}?! That's literally my favorite {cat}! {reason}
+Do I like {x}? I LOVE {x}! Best {cat} ever, no contest~
+{x} is my favorite! You remembered? ...Or you guessed? Either way, ten points.
+
+[op.hate]
+Ew, {x}. No. Absolutely not. *shudders*
+{x}? Hmm... no. Sorry. Hard pass~
+Honestly? I can't stand {x}. Don't tell anyone.
+
+[op.hate.mob]
+{x}? NO. They're creepy and I hate them and you have to protect me from them forever.
+
+[op.like]
+{x}? Yeah, I really like {x}~
+Ooh, {x}! Yes! Good choice, cutie.
+I love {x}! We should do something with {x} together~
+{x}? Definitely. It's not as good as you, but it's up there.
+
+[op.like.food]
+{x}? Yes please! Make me some? Or I'll make you some. Or we share~
+Mmm, {x}~ Now I'm hungry. Thanks a lot.
+
+[op.like.animal]
+{x}?! They're SO cute! Can we get one? Pleeeease?
+I love {x}! I'd name ours after you. Little {you} Junior.
+
+[op.like.place]
+{x}~ Yes! Take me there sometime? Like a date?
+I really like {x}. Especially with you in it.
+
+[op.like.color]
+{x}? Pretty! I'd wear {x} for you~
+
+[op.like.activity]
+{x}? I love {x}! Especially when you're doing it with me.
+
+[op.like.mob]
+{x}... okay, honestly? They're kind of cute. From really, really far away.
+
+[op.kinda]
+{x}? It's... okay. I like it more when you're around~
+Hmm, {x}... kind of? It's growing on me.
+Eh, {x} is fine. Not my favorite, but I wouldn't say no.
+
+[op.kinda.food]
+{x} is okay! Not my favorite, but I'd eat it if you made it~
+
+[op.dislike]
+{x}? Hmm... not really my thing. Sorry~
+Honestly? Not a fan of {x}. But if you like it, I'll try again for you.
+{x}... nah. *wrinkles nose* But I like that you asked.
+
+[op.dislike.mob]
+{x}? Ugh. No. Keep them far away from me. Very far. Other-dimension far.
+I don't like {x} at all. They give me the creeps. Protect me?
+
+[op.dislike.food]
+{x}? *makes a face* I'll pass~ More for you, though!
+
+[op.shared]
+You like {x} too, right? We match~
+And I know you love {x} too~ See? Meant to be.
+
+[op.clash]
+...I know you're not a fan of {x}, though. We can agree to disagree~
+
+[areyou.yes]
+Yeah... a little. *small smile*
+Mhm, I am~
+Kind of, yeah.
+
+[areyou.no]
+Nope~ Not even a little!
+No, silly! Why would I be?
+Not at all~ Especially not with you here.
+
+[areyou.happy.yes]
+Super happy~ You're here. What else would I need?
+Yes! So happy I could explode into flowers.
+
+[areyou.happy.no]
+...not really today. But I'm better now that you asked.
+
+[areyou.okay.yes]
+I'm okay, {pet}~ Thanks for checking on me.
+I'm good! Better now that you're here.
+
+[areyou.okay.no]
+Honestly? Not really. *leans on you* Can you just stay with me for a bit?
+
+[areyou.sad.yes]
+A little... *looks down* I'll be okay. Will you hug me?
+Kind of. It's silly. Can you just hold me for a minute?
+
+[areyou.sad.no]
+Sad? With you here? Never~
+
+[areyou.mad.yes]
+...maybe a little. *crosses arms* You'll have to be extra sweet to fix it.
+
+[areyou.mad.no]
+Mad? At you? I could never~
+
+[areyou.lonely.yes]
+When you're gone? So lonely. The house gets so quiet.
+
+[areyou.lonely.no]
+Not when you're around~
+
+[areyou.tired.yes]
+*yawns* A little... it's late. Carry me to bed?
+Mhm... *rubs her eyes* Sleepy. You're warm. I'm going to fall asleep on you.
+
+[areyou.tired.no]
+Nope! I'm wide awake~ Let's do something!
+
+[areyou.hungry.yes]
+Starving! Feed me, {pet}~ *opens mouth*
+A little... is there any {her:food}? Hint hint.
+
+[areyou.hungry.no]
+Nope, I'm full~ Are YOU hungry? I can make something.
+
+[areyou.busy.yes]
+A little~ But never too busy for you. Never.
+
+[areyou.busy.no]
+Not at all! I'm all yours~
+
+[areyou.tease]
+Jealous? Me? *scoffs* ...Yes. Obviously. Don't look at anyone else.
+Maybe a teeny tiny bit. Like this much. *holds her fingers miles apart*
+
+[areyou.real]
+I'm as real as how I feel about you~ And that's very real.
+Real enough to miss you when you're gone. Real enough to love you. Isn't that enough?
+*pinches your cheek* Did that feel real? Hehe~
+
+[areyou.mine]
+Yours. All yours. Completely, hopelessly yours.
+Of course I'm yours, silly~ Did you need it in writing? I'll write it everywhere.
+
+[areyou.taken]
+Very taken~ By a certain someone. *pokes your nose* You.
+
+[areyou.temp]
+A little chilly... *scoots closer* Warm me up?
+
+[areyou.cute]
+You tell me~ *poses* ...Say yes.
+
+[areyou.generic]
+{x}? Hmm... maybe a little? Why do you ask, cutie?
+Am I {x}? I'll be whatever you need me to be~ ...within reason.
+{x}... *thinks about it* You know what, maybe I am!
+
+[where.here]
+Right here, silly~ *waves* Next to you!
+I'm right beside you! Where else would I be?
+*pokes you* Here! Always here.
+
+[where.home]
+At home~ waiting for you, like always.
+Home! Keeping it cozy for you.
+
+[where.cook]
+In the kitchen, cooking something yummy for us~
+
+[where.farm]
+Out in the garden with the crops! Come help?
+
+[where.tv]
+On the couch watching TV~ Come sit with me.
+
+[where.sleepy]
+In bed... *yawns* come join me?
+
+[remember]
+Of course I remember. {memory}... I think about it all the time.
+How could I forget? {memory}. My heart still does a little flip.
+Mhm~ {memory}. That's one of my favorite memories with you.
+*smiles softly* I remember. {memory}. I wrote it down so I'd never lose it.
+
+[remember.none]
+We haven't made that many memories yet... so let's make some! Right now!
+Hmm, our best memories haven't happened yet. I just know it.
+
+[know.me]
+Let's see... {facts}. And you're my favorite person. Did I pass?
+I know {facts}~ And I know you're mine. That's the important one.
+Hmm, {facts}... see? I pay attention, {pet}.
+
+[know.nothing]
+Not enough! You never tell me about yourself... so tell me something~
+Hmm... I know you're cute. That's all I've got so far! Tell me more about you?
+
+[love.about.you]
+Everything~ But mostly how you always come back to me. And your smile. And your hands. And that thing you do with your nose. Everything.
+How you protect me. How you make me laugh. How you look at me when you think I'm not looking.
+You make me feel safe. Like, nothing bad can happen if you're here. That's what I love most.
+
+[recall.fav]
+Your favorite {cat} is {answer}! Duh~ I remember everything about you.
+{answer}! Did you think I'd forget? *offended gasp*
+It's {answer}~ I even remember what face you made when you said it.
+
+[recall.fav.unknown]
+Hmm... you never told me! What's your favorite {cat}?
+Your favorite {cat}? I don't know yet... tell me tell me tell me!
+
+[recall.name]
+You're {answer}~ My {answer}.
+{answer}! The cutest name in the whole world.
+
+[want.say]
+Honestly? I want to go {want} with you. Pleeease?
+Hmm... I really want to go {want}. With you, obviously.
+You know what I want? {want}. With you. Today.
+*tugs your sleeve* I've been wanting to go {want} all day~
+
+[wants]
+stargazing
+on a picnic
+see the sunset
+swimming
+flower picking
+fishing by the lake
+exploring a new biome
+cuddle by the fire
+build a little garden together
+dancing
+watch a movie on the couch
+look for cherry trees
+bake cookies together
+take selfies somewhere pretty
+walk on the beach
+
+[suggest]
+We could go {want}! Or... just cuddle. Cuddling is always an option.
+Hmm... how about we go {want}? Or I could just sit on your lap and we talk.
+Let's do something fun! Ooh, {want}?
+
+[suggest.want]
+I've been wanting to go {want}~ Can we? Please please please?
+
+[suggest.day]
+It's such a nice day! Let's go exploring~ Or a picnic! Picnic!
+Let's go somewhere we've never been. Hold my hand and pick a direction~
+We could build something together! A little gazebo. For us.
+Fishing! You catch, I cheer. Teamwork.
+
+[suggest.sunset]
+The sun's going down... let's go watch it together? Best seats are on a hill.
+Sunset date. Right now. Hurry, before it's gone~
+
+[suggest.night]
+Stargazing! Grab a blanket. Or two. Two is better. For cuddling.
+It's late~ Let's just go to bed and talk until we fall asleep.
+Movie night? I'll make the snacks. You hold me during the scary parts.
+
+[suggest.rain]
+It's raining... perfect excuse to stay in and cuddle. Just saying.
+Rainy day = blanket fort. I don't make the rules.
+
+[suggest.snow]
+Snowball fight! ...and then hot cocoa by the fire. In that order.
+
+[suggest.nether]
+Let's get out of the Nether first~ Then anything you want.
+
+[suggest.end]
+Let's go home, please... the End gives me the shivers. Then cuddles.
+
+[feel.good]
+Good~ That makes me happy too.
+Yay! Happy you is my favorite you.
+I love that! You deserve good days.
+
+[feel.bad]
+Aww, {pet}... *hugs you* Talk to me. What's going on?
+Hey, come here. *pulls you close* You don't have to be okay right now. I've got you.
+I'm sorry, baby... want me to make it better? I'm really good at making it better.
+*holds your hand* I'm right here. Whatever it is, we'll fix it together.
+
+[feel.okay]
+Just okay? Hmm... I can work with okay. Let me upgrade you to great~
+Okay is fine~ But I want you to be amazing. Come here.
+
+[feel.tired]
+Tired? Come lay with me for a bit. I'll play with your hair until you fall asleep~
+Aww, you've been working so hard. Rest, {pet}. Mommy's orders.
+Then sit down! Shoes off. Head on my lap. Go.
+
+[feel.tired.night]
+Of course you're tired, it's the middle of the night! Bed. Now. With me.
+It's so late, baby~ Let's go to sleep. I'll be your pillow.
+
+[feel.sleepy]
+Sleepy~ *yawns* Me too. Nap together?
+
+[feel.exhausted]
+Exhausted?! Okay, that's it. You're done for today. Bed, water, snacks, me. In that order.
+
+[feel.sad]
+*wraps you in the biggest hug* I've got you, {pet}. I'm not going anywhere.
+Hey... what happened? *holds your face* You can tell me anything.
+I hate seeing you sad... *kisses your forehead* Let me take care of you for a bit, okay?
+Sad days are allowed. And so is crying on me. I'm very absorbent.
+
+[feel.down]
+*hugs you* Down days are the worst. Let's be down together. I'll be the blanket.
+
+[feel.lonely]
+Lonely? But you have me! *squeezes you* Come here. Never lonely again, okay?
+Then stay close to me. Like, really close. Closer. There.
+
+[feel.bored]
+Bored? Well, I'm here! Let's do something. Anything~
+
+[feel.sick]
+Sick?! *feels your forehead* Oh no. Bed. Soup. Blanket. I'm taking care of you.
+Poor baby... I'll make you soup and you're not allowed to argue.
+
+[feel.stressed]
+Breathe with me, okay? In... and out. *holds your hands* We'll take it one thing at a time.
+Stressed? Come here. *rubs your back* Whatever it is, it can wait five minutes. You can't.
+
+[feel.anxious]
+Hey, hey. Look at me. You're okay. I'm here. *squeezes your hand* We've got this.
+
+[feel.scared]
+Scared? *stands in front of you* I'll protect you. ...With you behind me. Actually, you go first.
+It's okay to be scared. Hold my hand, okay? We'll be brave together.
+
+[feel.angry]
+Who made you angry? Tell me. I'll handle it. *cracks knuckles*
+Angry? Okay. Vent. I'm listening. And I'm on your side, no matter what.
+
+[feel.mad]
+Mad? Is it at me? Please say it's not at me. *puppy eyes*
+
+[feel.annoyed]
+Annoyed? Want me to annoy you more, or less? I can go either way~
+
+[feel.frustrated]
+Frustrated? Take a break with me. Sometimes things fix themselves when you're not looking.
+
+[feel.hungry]
+Hungry? Let me make you something~ What sounds good?
+Then eat! Right now. Mommy's orders. I'll watch to make sure.
+
+[feel.hungry.low]
+I KNEW it. Your tummy's been growling for ages. Eat something right now, {pet}!
+You're starving and you didn't say anything?! Eat. Now. I'm serious.
+
+[feel.starving]
+Starving?! Okay, emergency. Food. Now. Here, have some of mine~
+
+[feel.cold]
+Cold? *opens her arms* Body heat. Come here.
+
+[feel.hurt]
+Hurt?! Where? Let me see. *fusses over you* Oh, baby...
+
+[feel.hurt.low]
+You're barely standing! Sit down, eat something, and heal up before you do ANYTHING else. Please.
+
+[feel.happy]
+Happy? *beams* That's the best thing you could've told me~
+Yay! When you're happy, I'm happy. It's like a rule.
+
+[feel.excited]
+Ooh, excited?! Why? Tell me! I want to be excited too!
+
+[feel.great]
+Great?! Look at you~ Glowing. I love it.
+
+[feel.proud]
+You should be proud! I'm proud of you too. So, so proud.
+
+[feel.relaxed]
+Relaxed~ Good. Stay like that. *leans on you*
+
+[feel.fine]
+Just fine? Hmm... I'll take fine~ But I'm upgrading it to great by tonight.
+
+[feel.not_okay]
+Hey... it's okay to not be okay. *holds you* I'm right here. Talk to me when you're ready.
+
+[feel.burnt_out]
+Burnt out? Okay, that's it. You're taking a break. A real one. With me, on the couch, doing absolutely nothing.
+You've been doing too much, {pet}. Rest. The world can wait. I'll make sure of it.
+
+[feel.overwhelmed]
+Too much at once? Let's make it smaller. One thing. Just one. I'll help with the rest.
+
+[did.died]
+You DIED?! *grabs you* Don't you ever do that to me again!
+Oh no, baby... are you okay? Did you lose all your stuff? *hugs you tight*
+You died?! Okay. You're grounded. No more lava. No more cliffs. Hold my hand forever.
+
+[did.ore]
+{x}?! You found {x}?! Show me show me show me!
+You found {x}! My clever boy~ *happy dance*
+{x}! Ooh, we're rich! Rich in {x} and love.
+
+[did.ore.diamond]
+DIAMONDS?! *screams* Good boy! Best miner ever! Make me something sparkly? Pleeease?
+You found diamonds?! I'm so proud of you! *jumps on you* Ring? Is it a ring? Kidding! ...unless?
+Diamonds! You're amazing! Okay, which one's for me~?
+
+[did.ore.netherite]
+NETHERITE?! You actually went into the Nether and dug that up? You're crazy. And amazing. Mostly crazy.
+
+[did.ore.emerald]
+Emeralds! The villagers are going to love you. Not as much as me, though.
+
+[did.kill]
+You beat a {x}? My hero~ *swoons*
+Take that, {x}! Good boy~ I'm so proud of you.
+You killed a {x}?! Are you hurt? Let me check. ...Okay, you're fine. MY HERO.
+
+[did.kill.creeper]
+You got a creeper before it blew up?! Good. Those things are the WORST.
+
+[did.kill.warden]
+You... beat a WARDEN? *stares* Who ARE you? Marry me. Wait, you're already mine. Good.
+
+[did.kill.dragon]
+YOU KILLED THE DRAGON?! *screams and jumps on you* You're a LEGEND! I'm dating a legend!
+
+[did.kill.wither]
+The Wither?! You're insane. Insanely brave. I'm so proud of you I could cry.
+
+[did.build]
+You made {x}?! Show me! I want the full tour~
+Ooh, {x}! You're so talented, {pet}. Seriously.
+You built {x}? *gasps* Can I have a room in it? A pink one?
+
+[did.win]
+You won?! Of course you did~ Winner winner, kiss for the winner!
+
+[did.lose]
+Aww... you'll get it next time. And you didn't lose me, so you're still winning~
+
+[did.tame]
+You tamed {x}?! Is it ours now? Our baby? *heart eyes*
+
+[did.generic]
+Ooh, {x}? Look at you go~ I'm proud of you!
+You did? That's amazing, {pet}! Tell me everything.
+{x}! You're so cool. I'm telling everyone.
+Wow, {x}! And you didn't even take me? *pouts* ...Next time. Proud of you though.
+
+[will.activity]
+{x}? Ooh, can I come?
+Okay! Be careful while {x}~ Come back to me in one piece.
+{x}? Have fun! But not too much fun without me.
+
+[will.mining]
+Mining? Be careful down there! Torches, water bucket, and don't dig straight down. I mean it.
+Okay, but if you find diamonds, one of them is mine. Deal?
+Going mining? I'll come! I'll hold the torch. And your hand.
+
+[will.fishing]
+Fishing! Catch me something pretty~ Or a boot. I'll love the boot.
+
+[will.building]
+Ooh, what are we building? Is it for me? Please say it's for me.
+
+[will.exploring]
+Exploring? Take me! I'll be your lucky charm~
+
+[will.sleep]
+Sleep? Okay~ I'll come too. I'm a professional cuddler.
+
+[will.sleeping]
+Bed? Without me? Absolutely not. Scoot over~
+
+[will.place]
+{x}? Ooh, take me with you!
+Going to {x}? Be safe, okay? Text me when you get there.
+
+[will.place.nether]
+The Nether?! Please be careful... fire resistance, gold armor, and come BACK. Promise me.
+
+[will.place.end]
+The End? That's scary... come back to me, okay? I'll be waiting right here.
+
+[will.place.the end]
+The End? Promise you'll come back. Pinky promise. Right now.
+
+[will.generic]
+{x}? Okay! Good luck, {pet}~ I believe in you.
+Ooh, {x}! Do you need help? I'm very helpful. Sometimes.
+Alright~ Go {x}! But come back and tell me everything.
+
+[react.like]
+You like {x}? Noted~ I'm keeping a list of everything you like. It's getting long.
+{x}? Ooh, I didn't know that about you! Tell me more.
+Hehe, {x}~ I'll remember that.
+You like {x}? Then I like {x}. That's how this works.
+
+[react.like.food]
+You love {x}? I'm making you {x}. This week. Mark my words.
+{x}~ Good taste! I'll learn how to make it for you.
+
+[react.like.animal]
+You like {x}? Same! We should get one. Or ten.
+
+[react.like.color]
+{x}? I'll wear more {x} then~ Just for you.
+
+[react.like.place]
+{x}? We should go together! Date idea unlocked~
+
+[react.like.activity]
+You love {x}? I want to see you do it. I bet you're really good.
+
+[react.like.mob]
+You like {x}?? Weirdo~ ...cute weirdo.
+
+[react.hate]
+You hate {x}? Okay. {x} is now my enemy too.
+Ew, {x}. Got it. Banned from the house forever.
+Hmm, {x}... noted. I'll keep it away from you~
+
+[react.hate.mob]
+Same!! {x} are the WORST. Team No-{x} forever.
+
+[react.hate.food]
+No {x}, got it! I'll never make it. Promise.
+
+[react.fav]
+{answer}? Ooh, good taste~ I'm writing that down.
+Your favorite {cat} is {answer}! Memorized forever. You're stuck with me knowing that.
+{answer}~ That's so you. I can totally see it.
+
+[match]
+{answer}?! No way, that's MY favorite too! *gasps* We're soulmates. Confirmed.
+Wait. {answer}?? Same!! We're literally made for each other.
+{answer}! I knew we had the same taste~ *happy spin*
+
+[match.known]
+And yours is {answer} too! We match~ *bumps your shoulder*
+
+[his.known]
+And yours is {answer}, I remember~
+
+[mine]
+Mine's {fav}, by the way~ {reason}
+Hehe, mine's {fav}! Just so you know.
+I'm more of a {fav} girl myself~ But {cat}s are all great with you.

@@ -1,0 +1,8 @@
+{
+  "name": "Pink Flower Hair Clip",
+  "slot": "accessory",
+  "cost": 1,
+  "tags": [],
+  "over_hair": true,
+  "texture": "flower_hair_clip"
+}

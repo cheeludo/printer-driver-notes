@@ -1,0 +1,39 @@
+package com.beckytidus.girlfriendmod.client.render;
+
+import com.beckytidus.girlfriendmod.anim.AnimChannel;
+import com.beckytidus.girlfriendmod.interaction.InteractionDef;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+
+@Environment(EnvType.CLIENT)
+public class GirlfriendRenderState extends AvatarRenderState {
+    public int emote;
+    /** Ticks the current emote has been playing, with partial tick. */
+    public float emoteTime;
+    public boolean sitting;
+    public boolean sulking;
+    /** Resting pose layer (sit, sulk) and action layer (emotes, interactions), sampled for this frame. */
+    public final AnimChannel.Layer baseLayer = new AnimChannel.Layer();
+    public final AnimChannel.Layer actionLayer = new AnimChannel.Layer();
+    /** Love-meter squeeze, played on top of everything. */
+    public final AnimChannel.Layer pulseLayer = new AnimChannel.Layer();
+    /** 0..1: how pressed-in her bust/rear are this frame. */
+    public float squish;
+    /** Current interaction stage (for body parts it shows/hides), or null. */
+    public InteractionDef.Stage stage;
+    /** Her figure sliders, 0..2. */
+    public float bustSize;
+    public float rearSize;
+    /** Her curves (FigureModel). */
+    public float hipsSize = 1, waistSize = 1, thighSize = 1;
+    /** Live eyes (EyeLayer): which eyes are open (1 = image-left eye, 2 = image-right), iris positions in eye cells, the plain skin to sample. */
+    public int eyeMask;
+    /** Little pink hearts over her eyes during scenes; pulse 0..1 (stronger while you hold her close with Shift). */
+    public boolean heartEyes;
+    public float heartPulse;
+    /** In a menu: how far you've dragged her around. */
+    public float previewSpin;
+    public float irisL, irisR, irisY;
+    public net.minecraft.resources.Identifier eyeTexture;
+}

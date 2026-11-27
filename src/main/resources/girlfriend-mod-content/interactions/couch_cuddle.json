@@ -1,0 +1,92 @@
+{
+  "name": "Couch cuddles",
+  "description": "Snuggle up on the couch. Needs two couch pieces side by side.",
+  "menu_order": 32,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 100,
+  "anchor": {
+    "block": "girlfriend-mod:couch",
+    "double": true,
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.31,
+        0.5,
+        -0.05
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.31,
+        0.5,
+        -0.05
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "cuddle",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 200,
+      "eye": [
+        0,
+        1.0,
+        0.0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_side_gf",
+      "love_animation_player": "love_squeeze_side_player",
+      "choice_prompt": "She tucks her feet up and leans on you.",
+      "choices": [
+        {
+          "label": "Stay a while",
+          "next": "cuddle"
+        },
+        {
+          "label": "Get up",
+          "next": "end",
+          "say": "Aww... okay. Best couch ever~"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*flops onto the couch next to you* Movie night?",
+            "Scoot over~ *snuggles in*",
+            "This couch was a great idea."
+          ]
+        },
+        {
+          "t": 90,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        },
+        {
+          "t": 150,
+          "say": [
+            "*yawns* I'm so comfy...",
+            "Can we just live on this couch?",
+            "You're warmer than any blanket."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 10
+  },
+  "finish_lines": [
+    "Couch dates are the best dates~",
+    "Same time tomorrow?"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+ "_comment": "Leaning in close to you.",
+ "length": 40,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "body": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      12,
+      0,
+      -4
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     12,
+     0,
+     -4
+    ]
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      6,
+      8,
+      12
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     6,
+     8,
+     12
+    ]
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      -20,
+      0,
+      6
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     -20,
+     0,
+     6
+    ]
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      -30,
+      10,
+      -4
+     ],
+     "ease": "out_back"
+    },
+    "40": [
+     -30,
+     10,
+     -4
+    ]
+   }
+  }
+ }
+}

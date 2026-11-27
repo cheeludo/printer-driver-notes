@@ -1,0 +1,70 @@
+{
+  "requires": {
+    "tier": "SOULMATE"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "It's getting late, sweetheart. Are you sleepy?"
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "A little...",
+          "next": "tuck",
+          "affection": 1
+        },
+        {
+          "text": "Nope! Wide awake!",
+          "next": "fib",
+          "mood": 2
+        }
+      ]
+    },
+    "fib": {
+      "say": [
+        "Hmm, your eyes say otherwise, little fibber. Come on, bedtime~"
+      ],
+      "emote": "pout",
+      "options": [
+        {
+          "text": "...Fine",
+          "next": "tuck",
+          "affection": 1
+        }
+      ]
+    },
+    "tuck": {
+      "say": [
+        "Let's find a bed. I'll tuck you in and stay right next to you until you fall asleep."
+      ],
+      "emote": "hug",
+      "options": [
+        {
+          "text": "Will you hum something?",
+          "next": "hum",
+          "affection": 2
+        },
+        {
+          "text": "Goodnight ♥",
+          "affection": 1,
+          "relationship": 1
+        }
+      ]
+    },
+    "hum": {
+      "say": [
+        "*hums a soft little lullaby* ...Sweet dreams, baby."
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "*yawns*",
+          "affection": 2,
+          "relationship": 1
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

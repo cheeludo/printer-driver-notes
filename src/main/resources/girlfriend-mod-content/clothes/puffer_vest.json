@@ -1,0 +1,10 @@
+{
+  "name": "Quilted Puffer Vest",
+  "slot": "top",
+  "texture": "puffer_vest",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#E07A5F"
+}

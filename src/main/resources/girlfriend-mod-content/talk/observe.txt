@@ -1,0 +1,172 @@
+# What she says about what you're doing and the world around you.
+
+[obs.mining]
+You've been mining forever~ Find anything sparkly for me yet?
+*holds the torch higher* Careful, {pet}. I don't like how deep we are.
+Every time you hit an ore I get excited. Is it diamonds? It's coal. It's always coal.
+You look so focused when you mine. It's kind of hot, honestly.
+Do you ever wonder who put all these ores down here? ...No? Just me?
+Mining date. Romantic, dusty, a little scary. Ten out of ten.
+I'm keeping count of the blocks you mine. Kidding. ...Mostly kidding.
+
+[obs.chopping]
+Chop chop~ You're like a lumberjack. A very cute lumberjack.
+Save me some of that wood? I want to build a little flower box.
+You look so strong chopping trees. I'm just going to stand here and watch. Professionally.
+Don't forget to replant! The trees have feelings. Probably.
+
+[obs.farming]
+Farming together is so peaceful~ Little seeds, little hopes.
+You're so gentle with the crops. It's cute.
+I love when you help in the garden. We're like a real little family.
+
+[obs.digging]
+Digging, digging~ Are we building something or burying something? Don't answer that.
+You're getting dirt everywhere, {pet}. ...It's cute on you, though.
+
+[obs.building]
+Ooh, what are you building? Is it for me? Tell me it's for me.
+*tilts head* I like it! Maybe a window there? Just a suggestion~
+You get this little focused face when you build. I could watch you all day.
+I'll stay quiet so you can concentrate. *two seconds later* It looks amazing.
+
+[obs.fighting]
+Be careful! *hides behind you* Get them, {pet}!
+My hero~ Look at you go!
+Watch out! ...Okay, you've got it. You've totally got it.
+I'm cheering for you! Very loudly! From back here!
+
+[obs.fishing]
+Fishing is so relaxing~ *rests her head on your shoulder* Catch me something pretty.
+Any bites? Besides me? *nibbles your ear*
+I'll name every fish you catch. That one's Gerald.
+
+[obs.swimming]
+*splashes you* Hehe! The water's so nice~
+Swimming with you feels like a little vacation.
+Race you! ...Wait, I'm not good at swimming. Carry me.
+
+[obs.riding]
+Look at you on your horse~ Very prince-charming of you.
+Can I ride with you? I'll hold on really tight~
+
+[obs.flying]
+You're FLYING! Show-off~ Take me with you next time!
+*shields her eyes* Don't crash! I'm too young to be a widow! ...Okay, girlfriend-widow.
+
+[obs.exploring]
+Where are we going, {pet}? I'll follow you anywhere. Even there.
+I love exploring with you. Every new place feels like a date.
+Ooh, I've never been here before~ Hold my hand?
+We should mark this spot. This is where you looked extra cute.
+
+[obs.resting]
+*sits next to you* Taking a break? Good. Breaks are important~
+Mm, it's nice just sitting here with you. No talking needed.
+*leans her head on your shoulder* Five more minutes like this?
+
+[obs.sleeping]
+*whispers* He's so cute when he sleeps...
+
+[obs.hisday]
+You {deed} today, you know~ That's my hardworking boy.
+Did you realize you {deed} today? Good boy. You deserve a reward.
+I'm so proud of you, {pet}. You {deed} today. Come here.
+
+[obs.weather.rain]
+It's raining~ Share your umbrella? *squeezes under your arm*
+I love the sound of rain... especially with you next to me.
+Rain rain~ Hold me closer, I'm getting wet!
+Rainy days are cuddle days. That's the law.
+*holds out her hand to catch raindrops* It's so pretty when it rains.
+
+[obs.weather.thunder]
+*jumps at the thunder and grabs your arm* I'm not scared! ...Hold me anyway.
+Thunderstorm... can we go inside? Please? I'll hold your hand the whole time.
+*flinches* That one was close... *hides in your arms*
+
+[obs.weather.snow]
+It's snowing! *catches a snowflake on her tongue* Hehe~
+Brrr... *snuggles into your side* Warm me up?
+Snowball fight later? I'm warning you, I have terrible aim.
+*hides her cold hands in your pockets* What? They're cold.
+
+[obs.sunset]
+Look at the sky, {pet}... it's all pink and orange. Like a painting.
+Sunsets are prettier with you. I don't know why, they just are.
+*watches the sun go down* Let's stop for a second? Just to watch?
+
+[obs.night]
+The stars are coming out~ Want to stay up and look at them?
+It's getting dark... stay close to me, okay?
+Night time is my favorite. Everything's quiet and it's just us.
+*yawns* It's late... bed soon? With cuddles?
+
+[obs.dawn]
+The sun's coming up~ A brand new day with you.
+Morning light makes everything look soft. Including you.
+
+[obs.nether]
+It's so hot here... and scary. Hold my hand, okay?
+I don't like the Nether. Everything wants to set me on fire. Let's hurry?
+*whispers* Ghasts sound like crying babies. I hate it here. Love you though.
+
+[obs.end]
+This place gives me the shivers... don't look the endermen in the eye.
+It's so quiet and empty here. Let's go home soon?
+
+[obs.underground]
+It's so dark down here... stay close, okay?
+I can't see the sky. I don't like not seeing the sky. Hold my hand?
+*whispers* Did you hear that? ...Probably nothing. Probably.
+
+[obs.hurt]
+You're hurt, {pet}! Eat something, please. Right now. I'm worried.
+Hey, your health is low... let's be careful for a bit, okay? For me?
+*fusses over you* You're all scratched up! Rest! Eat! Let me take care of you!
+
+[obs.hungry]
+Your tummy's growling~ Eat something, okay? I'm watching.
+When did you last eat, {pet}? Be honest. ...That's what I thought. Eat.
+
+[obs.mob]
+There's a {mob} over there... *grabs your sleeve* Be careful.
+Ew, a {mob}. Get it, {pet}! Or let's run. Running is also good.
+*points* {mob}! {mob}! Do the thing! The stabbing thing!
+
+[obs.biome.cherry grove]
+Everything's pink here! It's like walking through a dream~ Can we live here?
+The cherry trees are so pretty... *catches a petal* This one's for you.
+
+[obs.biome.flower forest]
+So many flowers! Pick me some? Or I'll pick you some. Let's both pick.
+
+[obs.biome.meadow]
+A meadow~ Perfect picnic spot. Just saying. Loudly.
+
+[obs.biome.beach]
+The beach! *kicks off her shoes* Let's walk by the water~
+
+[obs.biome.desert]
+It's so hot... I'm melting. Carry me? Please?
+
+[obs.biome.snowy plains]
+It's so white and quiet here... like the whole world is asleep.
+
+[obs.biome.swamp]
+Ew, the swamp. Watch out for witches. And slimes. And mud. Mostly mud.
+
+[obs.biome.jungle]
+It's so green here! And loud! Is that a parrot? I want a parrot.
+
+[obs.biome.mushroom fields]
+Mushroom cows! MUSHROOM COWS! Can we take one home?!
+
+[obs.biome.dark forest]
+It's so dark in this forest... *holds your hand tighter*
+
+[obs.biome.ocean]
+The ocean is so big... it makes me feel tiny. Good thing I have you.
+
+[obs.biome.badlands]
+All these orange and red layers... it's like the ground is a sunset.

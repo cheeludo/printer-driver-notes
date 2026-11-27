@@ -1,0 +1,167 @@
+package com.beckytidus.girlfriendmod.client.screen;
+
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.network.GirlfriendActionPayload;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
+
+/** Her figure: bust (painted shading), hips, waist, rear and thighs, with her turning slowly in the preview. */
+@Environment(EnvType.CLIENT)
+public class FigureScreen extends Screen {
+    private static final int PINK = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
+    private static final String[] KEYS = {"bust", "hips", "waist", "rear", "thighs"};
+    private static final String[] LABELS = {"Bust", "Hips", "Waist", "Rear", "Thighs"};
+        private final GirlFriendEntity girlfriend;
+    private final Screen parent;
+    private int left, top;
+    private static final int W = 300, H = 200;
+
+    public FigureScreen(GirlFriendEntity girlfriend, Screen parent) {
+        super(Component.literal("Figure"));
+        this.girlfriend = girlfriend;
+        this.parent = parent;
+    }
+
+    private static final float[] MAX = {GirlFriendEntity.MAX_FIGURE, GirlFriendEntity.MAX_HIPS, GirlFriendEntity.MAX_WAIST, GirlFriendEntity.MAX_FIGURE, GirlFriendEntity.MAX_THIGHS};
+    /** Presets: petite, her default, curvy, all the way. */
+    private static final String[] PRESET_NAMES = {"Petite", "Default", "Curvy", "Max"};
+    private static final float[][] PRESETS = {{0.4f, 0.8f, 1.2f, 0.7f, 0.8f}, {1f, 1f, 1f, 1f, 1f}, {1.8f, 1.7f, 1.3f, 1.9f, 1.8f},
+        {GirlFriendEntity.MAX_FIGURE, GirlFriendEntity.MAX_HIPS, GirlFriendEntity.MAX_WAIST, GirlFriendEntity.MAX_FIGURE, GirlFriendEntity.MAX_THIGHS}};
+
+    private float value(int i) {
+        return switch (i) {
+            case 0 -> girlfriend.getBustSize();
+            case 1 -> girlfriend.getHipsSize();
+            case 2 -> girlfriend.getWaistSize();
+            case 3 -> girlfriend.getRearSize();
+            default -> girlfriend.getThighSize();
+        };
+    }
+
+    /** Shows it on her right away (your screen), the server makes it stick. */
+    private void setLocal(int i, float v) {
+        switch (i) {
+            case 0 -> girlfriend.setBustSize(v);
+            case 1 -> girlfriend.setHipsSize(v);
+            case 2 -> girlfriend.setWaistSize(v);
+            case 3 -> girlfriend.setRearSize(v);
+            default -> girlfriend.setThighSize(v);
+        }
+    }
+
+    private void commit(int i, float v) {
+        setLocal(i, v);
+        send(KEYS[i] + "=" + v);
+    }
+
+    private final class Slider extends net.minecraft.client.gui.components.AbstractSliderButton {
+        private final int i;
+        private long lastSent;
+
+        Slider(int x, int y, int w, int i) {
+            super(x, y, w, 18, Component.empty(), Math.clamp(value(i) / MAX[i], 0.0, 1.0));
+            this.i = i;
+            updateMessage();
+        }
+
+        private float current() {
+            return Math.round((float) value * MAX[i] * 10f) / 10f;
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(Component.literal(LABELS[i] + ": " + Math.round(current() * 100) + "%"));
+        }
+
+        @Override
+        protected void applyValue() {
+            setLocal(i, current());
+            // while dragging, a few updates a second is plenty; the final value goes when you let go
+            long now = System.currentTimeMillis();
+            if (now - lastSent > 250) {
+                lastSent = now;
+                send(KEYS[i] + "=" + current());
+            }
+        }
+
+        @Override
+        public void onRelease(net.minecraft.client.input.MouseButtonEvent event) {
+            super.onRelease(event);
+            commit(i, current());
+        }
+    }
+
+    @Override
+    protected void init() {
+        left = (width - W) / 2;
+        top = (height - H) / 2;
+        int x = left + 120, y = top + 24;
+        for (int i = 0; i < KEYS.length; i++) {
+            addRenderableWidget(new Slider(x, y, W - 128, i));
+            y += 26;
+        }
+        int bw = (W - 128 - 6) / 4;
+        for (int p = 0; p < PRESETS.length; p++) {
+            int pi = p;
+            addRenderableWidget(Button.builder(Component.literal(PRESET_NAMES[p]), b -> {
+                for (int i = 0; i < KEYS.length; i++) commit(i, PRESETS[pi][i]);
+                rebuildWidgets();
+            }).bounds(x + p * (bw + 2), y + 2, bw, 16).build());
+        }
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + W - 70, top + H - 26, 60, 20).build());
+    }
+
+    private void send(String arg) {
+        ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "figure", arg));
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        super.extractBackground(g, mouseX, mouseY, a);
+        g.fill(left - 1, top - 1, left + W + 1, top + H + 1, PINK);
+        g.fill(left, top, left + W, top + H, 0xF0201820);
+        g.fill(left + 6, top + 6, left + 112, top + H - 6, 0xFF2C2230);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        super.extractRenderState(g, mouseX, mouseY, a);
+        HerPreview.draw(g, left + 8, top + 8, left + 110, top + H - 8, 58, girlfriend);
+        g.text(font, "♥ Her figure", left + 120, top + 10, PINK, false);
+        g.text(font, "drag her to turn her around", left + 10, top + H - 16, MUTED, false);
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.gui.setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        if (super.mouseClicked(event, doubleClick)) return true;
+        return HerPreview.clicked(event);
+    }
+
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+        if (HerPreview.dragged(event, dx)) return true;
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        HerPreview.released();
+        return super.mouseReleased(event);
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Lounge Sweatpants",
+  "slot": "bottom",
+  "texture": "lounge_sweatpants",
+  "cost": 3,
+  "tags": [
+    "sleep",
+    "warm"
+  ],
+  "default_color": "#B48EAD"
+}

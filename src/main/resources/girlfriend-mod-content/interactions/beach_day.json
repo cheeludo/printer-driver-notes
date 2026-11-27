@@ -1,0 +1,117 @@
+{
+  "name": "Beach day",
+  "description": "Sunbathing, sandcastles and splashing (on a beach).",
+  "category": "fun",
+  "menu_order": 46,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 300,
+  "position": {
+    "distance": 0.0,
+    "side": 0.8,
+    "face_each_other": false
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "sun",
+      "girlfriend_animation": "bed_lie_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 240,
+      "eye": [
+        0,
+        0.35,
+        0
+      ],
+      "outfit_context": "swim",
+      "choice_prompt": "Warm sand, waves, and her head on your chest.",
+      "choices": [
+        {
+          "label": "Build a sandcastle",
+          "next": "castle"
+        },
+        {
+          "label": "Keep tanning",
+          "next": "sun"
+        },
+        {
+          "label": "Pack up",
+          "next": "end",
+          "say": "*shakes sand out of her hair* Same time tomorrow? \u2665"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "action": "sunscreen",
+          "say": [
+            "Sunscreen on my back please~ *hands you the bottle*",
+            "*spreads out the towel* Lie down, I'll do your sunscreen first~"
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        },
+        {
+          "t": 200,
+          "say": [
+            "Mmm... the waves are so relaxing.",
+            "*draws a heart in the sand with her finger*"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "castle",
+      "girlfriend_animation": "cuddle_sit_gf",
+      "player_animation": "cuddle_sit_player",
+      "duration": 200,
+      "eye": [
+        0,
+        0.92,
+        0
+      ],
+      "outfit_context": "swim",
+      "choice_prompt": "Sandy hands and a very serious architect.",
+      "choices": [
+        {
+          "label": "Back to the sun",
+          "next": "sun"
+        },
+        {
+          "label": "Pack up",
+          "next": "end",
+          "say": "Our castle will stand forever. Or until the tide. \u2665"
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "Okay, you do the towers, I'll do the moat. TEAMWORK.",
+            "*pats the sand* This is our dream house. Mini version."
+          ]
+        },
+        {
+          "t": 100,
+          "action": "sandcastle"
+        },
+        {
+          "t": 150,
+          "particle": "heart",
+          "count": 3,
+          "mood": 5
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 15
+  }
+}

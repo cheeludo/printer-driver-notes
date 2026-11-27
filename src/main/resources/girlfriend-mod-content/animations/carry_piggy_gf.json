@@ -1,0 +1,160 @@
+{
+ "_comment": "Piggyback: hugging you from behind.",
+ "length": 50,
+ "loop": true,
+ "hold": true,
+ "blend_in": 6,
+ "blend_out": 6,
+ "bones": {
+  "body": {
+   "rotation": {
+    "0": [
+     14,
+     0,
+     0
+    ],
+    "25": {
+     "value": [
+      16,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "50": {
+     "value": [
+      14,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_leg": {
+   "rotation": {
+    "0": [
+     -82,
+     22,
+     0
+    ],
+    "25": {
+     "value": [
+      -78,
+      24,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "50": {
+     "value": [
+      -82,
+      22,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_leg": {
+   "rotation": {
+    "0": [
+     -82,
+     -22,
+     0
+    ],
+    "25": {
+     "value": [
+      -86,
+      -24,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "50": {
+     "value": [
+      -82,
+      -22,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -96,
+     -22,
+     0
+    ],
+    "25": {
+     "value": [
+      -98,
+      -20,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "50": {
+     "value": [
+      -96,
+      -22,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -96,
+     22,
+     0
+    ],
+    "25": {
+     "value": [
+      -98,
+      20,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "50": {
+     "value": [
+      -96,
+      22,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     16,
+     -10,
+     0
+    ],
+    "25": {
+     "value": [
+      18,
+      10,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "50": {
+     "value": [
+      16,
+      -10,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

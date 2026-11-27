@@ -1,0 +1,70 @@
+{
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Compliment battle. Right now. I go first: you have really nice hands."
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "You have a really cute laugh",
+          "next": "r2",
+          "affection": 1
+        },
+        {
+          "text": "...I forfeit, you win",
+          "next": "forfeit",
+          "mood": 2
+        }
+      ]
+    },
+    "forfeit": {
+      "say": [
+        "No forfeiting! Fight me. Lovingly."
+      ],
+      "emote": "pout",
+      "options": [
+        {
+          "text": "Fine! Your eyes are pretty",
+          "next": "r2",
+          "affection": 1
+        }
+      ]
+    },
+    "r2": {
+      "say": [
+        "Okay, okay... you always make me feel safe.",
+        "Hmph. You make every biome feel like home."
+      ],
+      "options": [
+        {
+          "text": "You make me want to be braver",
+          "next": "r3",
+          "affection": 2
+        },
+        {
+          "text": "You're the best thing in this world",
+          "next": "r3",
+          "affection": 2
+        }
+      ]
+    },
+    "r3": {
+      "say": [
+        "...I lost. I'm too flustered. *hides behind her hands*"
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "Victory ♥",
+          "affection": 1,
+          "relationship": 1
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

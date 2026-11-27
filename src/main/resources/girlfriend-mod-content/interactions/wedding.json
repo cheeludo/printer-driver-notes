@@ -1,0 +1,102 @@
+{
+  "name": "Wedding",
+  "description": "Marry her under the wedding arch. (You have to be engaged first~)",
+  "menu_order": 49,
+  "requires": {
+    "tier": "PARTNER"
+  },
+  "cooldown": 100,
+  "anchor": {
+    "block": "girlfriend-mod:wedding_arch",
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.42,
+        0,
+        0.6
+      ],
+      "yaw": 90
+    },
+    "girlfriend": {
+      "offset": [
+        0.42,
+        0,
+        0.6
+      ],
+      "yaw": -90
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "vows",
+      "girlfriend_animation": "slowdance_sway_gf",
+      "player_animation": "slowdance_sway_player",
+      "duration": 200,
+      "eye": [
+        0,
+        1.62,
+        0
+      ],
+      "choice_prompt": "Do you take her to be yours, forever?",
+      "choices": [
+        {
+          "label": "I do ♥",
+          "next": "kiss"
+        },
+        {
+          "label": "Not yet...",
+          "next": "end",
+          "say": "*smiles softly* Okay. When you're ready. I'll wait forever."
+        }
+      ],
+      "events": [
+        {
+          "t": 1,
+          "action": "wedding_dress"
+        },
+        {
+          "t": 20,
+          "say": [
+            "*holding your hands, eyes shining* I promise to love you through every sunrise, every storm, every creeper explosion..."
+          ]
+        },
+        {
+          "t": 110,
+          "say": [
+            "...to cook for you, cuddle you, and steal the blankets forever. I do. I do, I do, I do."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "pair_kiss_gf",
+      "player_animation": "pair_kiss_player",
+      "duration": 120,
+      "eye": [
+        0,
+        1.62,
+        0
+      ],
+      "events": [
+        {
+          "t": 2,
+          "action": "wed"
+        },
+        {
+          "t": 20,
+          "say": [
+            "*kisses you as the petals fall* We're MARRIED!!! ♥♥♥"
+          ],
+          "face": "blush"
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 10,
+    "relationship": 5,
+    "mood": 30
+  }
+}

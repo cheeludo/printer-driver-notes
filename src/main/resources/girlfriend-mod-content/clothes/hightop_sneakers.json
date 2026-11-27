@@ -1,0 +1,8 @@
+{
+  "name": "High-Top Canvas Sneakers",
+  "slot": "shoes",
+  "texture": "hightop_sneakers",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#2E3440"
+}

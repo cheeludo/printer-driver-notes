@@ -1,0 +1,185 @@
+{
+  "_comment": "Example of a full interaction: several stages, choices, timed events, rewards and craving. Copy it to config/girlfriend-mod/interactions/ and change anything.",
+  "name": "Slow dance",
+  "description": "Hold her close and sway. Spin her, dip her, or just enjoy it.",
+  "show_in_menu": true,
+  "menu_order": 10,
+  "requires": {
+    "tier": "CRUSH",
+    "min_mood": 20
+  },
+  "cooldown": 200,
+  "position": {
+    "distance": 0.48,
+    "side": 0,
+    "face_each_other": true
+  },
+  "camera": "third_person_back",
+  "lock_movement": true,
+  "cancel_on_sneak": true,
+  "stages": [
+    {
+      "id": "intro",
+      "girlfriend_animation": "slowdance_intro_gf",
+      "player_animation": "slowdance_intro_player",
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Okay... just follow my lead~",
+            "Hold me close, okay?",
+            "*takes your hands and puts them on her waist*"
+          ]
+        },
+        {
+          "t": 10,
+          "sound": "minecraft:block.note_block.chime",
+          "pitch": 1.2
+        }
+      ]
+    },
+    {
+      "id": "sway",
+      "girlfriend_animation": "slowdance_sway_gf",
+      "player_animation": "slowdance_sway_player",
+      "duration": 60,
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_front_gf",
+      "love_animation_player": "love_squeeze_front_player",
+      "bust_squish": 0.1,
+      "choice_prompt": "She rests her head on your shoulder...",
+      "choices": [
+        {
+          "label": "Spin her",
+          "next": "spin"
+        },
+        {
+          "label": "Dip her",
+          "next": "dip"
+        },
+        {
+          "label": "Finish",
+          "next": "outro",
+          "say": "Already? ...Okay, one more second. *squeezes you*"
+        }
+      ],
+      "events": [
+        {
+          "t": 0,
+          "particle": "note",
+          "count": 3
+        },
+        {
+          "t": 20,
+          "particle": "heart",
+          "count": 3
+        },
+        {
+          "t": 40,
+          "say": [
+            "This is nice...",
+            "Your heartbeat is so loud, hehe.",
+            "I could stay like this forever."
+          ],
+          "mood": 2
+        }
+      ]
+    },
+    {
+      "id": "spin",
+      "girlfriend_animation": "slowdance_spin_gf",
+      "player_animation": "slowdance_spin_player",
+      "next": "sway",
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Wheee~!",
+            "*giggles*"
+          ]
+        },
+        {
+          "t": 12,
+          "particle": "heart",
+          "count": 6
+        },
+        {
+          "t": 12,
+          "sound": "minecraft:block.amethyst_block.chime",
+          "pitch": 1.5
+        }
+      ]
+    },
+    {
+      "id": "dip",
+      "girlfriend_animation": "slowdance_dip_gf",
+      "player_animation": "slowdance_dip_player",
+      "next": "outro",
+      "events": [
+        {
+          "t": 8,
+          "say": [
+            "W-whoa! *giggles*",
+            "Don't drop me!",
+            "So dramatic~ I love it."
+          ]
+        },
+        {
+          "t": 14,
+          "particle": "heart",
+          "count": 8
+        },
+        {
+          "t": 14,
+          "affection": 1
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "girlfriend_animation": "slowdance_outro_gf",
+      "player_animation": "slowdance_outro_player",
+      "next": "end"
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 10
+  },
+  "finish_lines": [
+    "Thank you for the dance, {player}~",
+    "Best. Dance. Ever.",
+    "My heart's still racing!"
+  ],
+  "craving": {
+    "_comment": "She'll want this again: it builds back up after you do it, and she'll bring presents and ask. Set enabled to false to turn it off.",
+    "enabled": true,
+    "attachment_gain": 15,
+    "content_minutes": 5,
+    "build_minutes": 15,
+    "ask_every_minutes": 3,
+    "max_gifts_per_ask": 4,
+    "gift_items": [],
+    "ask_lines": [
+      "Um... {player}? Can we dance again? I brought you something~",
+      "*holds out a present* Pretty please? One more slow dance?",
+      "I can't stop thinking about our dance... again? Please?",
+      "I'll give you anything! Just... dance with me? *puppy eyes*"
+    ],
+    "yes_lines": [
+      "Yay!! Come here~",
+      "Eeee! Okay okay, hold me!",
+      "*grabs your hands immediately*"
+    ],
+    "no_lines": [
+      "Okay~ later then! I'll save the next dance for you.",
+      "Hehe, I can wait. You're worth it!",
+      "Aww, okay! Keep the present anyway~"
+    ],
+    "after_lines": [
+      "That feeling... I want it all the time now. Hehe.",
+      "Okay, I'm happy for a while. ...A little while."
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Shearling Snow Boots",
+  "slot": "shoes",
+  "texture": "snow_boots",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#B08968"
+}

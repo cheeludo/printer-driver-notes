@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_pane",
+    "minecraft:glass_pane",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "girlfriend-mod:mirror",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Tailored Trousers",
+  "slot": "bottom",
+  "texture": "tailored_trousers",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#2E3440"
+}

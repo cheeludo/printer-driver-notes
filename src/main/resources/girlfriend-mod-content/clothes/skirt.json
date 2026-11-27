@@ -1,0 +1,10 @@
+{
+  "name": "Pleated Skirt",
+  "slot": "bottom",
+  "texture": "skirt",
+  "cost": 2,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#3A3F6B"
+}

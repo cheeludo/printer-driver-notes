@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "PPP",
+    "S S"
+  ],
+  "key": {
+    "G": "minecraft:green_wool",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "girlfriend-mod:blackjack_table",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Yoga Leggings",
+  "slot": "bottom",
+  "texture": "yoga_leggings",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#3B4252"
+}

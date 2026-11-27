@@ -1,0 +1,49 @@
+# Getting started
+Right-click her to open her menu. Spend time together, feed her and bring gifts, and your hearts go up.
+
+# Her menu
+* Hug, Pat, Kiss, Dance
+* Following / Stay: she comes with you or waits
+* Interact ♥: things to do together
+* Wardrobe and Outfits: dress her up
+* Bag, Places, Her diary, Plan a date
+
+# Holding her
+In hugs and cuddles, hold Shift to fill the Love meter. Space or Esc lets go.
+When she asks you something, pick Yes or No on screen.
+
+# Wardrobe
+Open Wardrobe in her menu, or right-click a Wardrobe block or Standing Mirror. Every piece is already hers.
+Pick Everyday, Sleep, Cold or Swim, then a tab and a shelf. Click a piece to put it on and click colors and patterns to change it.
+The Sewing Table lets you design your own pieces. They show up under My Designs.
+Outfits: name what she's wearing and save it as Morning, Afternoon, Date or Anytime (up to 80).
+She changes into a Morning outfit each morning and an Afternoon one after lunch, and wears a Date outfit on dates.
+
+# Lights
+Light Panels (4 from planks, glass panes and glowstone dust) are flat lights for ceilings and walls.
+A Light Switch on the wall turns every panel in that room on or off. No redstone needed. Right-click a panel to flip just that one.
+
+# The Phone
+Text her, call her, and see her photos. She texts you now and then when you're apart.
+
+# Jobs
+Pick a Job in her menu and mark her area: cook, farm, tidy, sort, animals, paths, tree farm, or lounge.
+
+# She looks out for you
+She warns you about creepers and lava, gives you food when you're hurt, and keeps watch while you sleep.
+Ask "where's my iron?" and she checks the chests.
+Say "go mining" (with a pickaxe in her pockets) and she brings back ores.
+
+# Taking care of her
+Give her soup when she's sick. Give her flowers, food and jewelry. Music discs go on your playlist.
+If she seems quiet, ask if she's okay.
+
+# Home
+Place a Love Sign to name your home. She decorates, plants flowers, moves her things in and turns on the lights at night.
+
+# Building
+Building Chalk: click two corners, sneak-click the air to pick floor or wall, then right-click her.
+
+# Together
+Dates, sunsets, campfires, beach days and spa days. Anniversaries, milestones and Our Scrapbook keep your memories.
+The date is shown top left. Seasons change, and it snows in winter.

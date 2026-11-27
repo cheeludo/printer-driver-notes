@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "girlfriend-mod",
+	"version": "${version}",
+	"name": "Girlfriend Mod",
+	"description": "A cute, loyal companion who follows you, protects you, picks you flowers, chats with you and grows closer the more time you spend together. Now with smooth animations, custom JSON interactions, conversations, her own inventory and custom skins.",
+	"authors": [
+		"Becky Tidus",
+		"UltimateGamerMC"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/girlfriend",
+		"sources": "https://github.com/UltimateGamerMC/Girlfriend-Mod",
+		"issues": "https://github.com/UltimateGamerMC/Girlfriend-Mod/issues"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/girlfriend-mod/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.beckytidus.girlfriendmod.GirlfriendMod"
+		],
+		"client": [
+			"com.beckytidus.girlfriendmod.GirlfriendModClient"
+		]
+	},
+	"mixins": [
+		"girlfriend-mod.mixins.json",
+		"girlfriend-mod.player.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

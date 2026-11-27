@@ -1,0 +1,161 @@
+package com.beckytidus.girlfriendmod.client.screen;
+
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.network.GirlfriendActionPayload;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
+
+import java.util.Locale;
+
+/**
+ * Her hair: a style (her own, twin tails, ponytail, bob, long straight) and a colour (her natural colour, a few
+ * presets or any hex). If there's a vanity nearby she goes and does her hair there first.
+ */
+@Environment(EnvType.CLIENT)
+public class HairScreen extends Screen {
+    private static final int PINK = 0xFFF5A9F2, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A9BE;
+    public static final String[] STYLES = {"original", "twintails", "ponytail", "bob", "straight"};
+    public static final String[] STYLE_NAMES = {"Her own hair", "Long twin tails", "High ponytail", "Short bob", "Long straight + bangs"};
+    private static final String[] COLOR_NAMES = {"Natural", "Black", "Brown", "Blonde", "Platinum", "Auburn", "Pink", "Lavender"};
+    private static final int[] COLORS = {-1, 0x342C30, 0x6E4A3A, 0xE2C48C, 0xE6E0D6, 0x964834, 0xEC96B6, 0xB096D6};
+
+    private final GirlFriendEntity girlfriend;
+    private final Screen parent;
+    private int left, top, w, h;
+    private EditBox hex;
+    private String style = "original";
+    private int color = -1;
+
+    public HairScreen(GirlFriendEntity girlfriend, Screen parent) {
+        super(Component.literal("Hair"));
+        this.girlfriend = girlfriend;
+        this.parent = parent;
+        readCurrent();
+    }
+
+    /** What she has now, from her synced look ("hair=style=RRGGBB"). */
+    private void readCurrent() {
+        for (String enc : girlfriend.getClothesSignature().split(";")) {
+            if (!enc.startsWith("hair=")) continue;
+            String[] f = enc.split("=", -1);
+            style = f.length > 1 ? f[1] : "original";
+            try {
+                color = f.length > 2 && !f[2].isEmpty() ? Integer.parseInt(f[2], 16) : -1;
+            } catch (NumberFormatException e) {
+                color = -1;
+            }
+        }
+    }
+
+    private void apply() {
+        ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "hair", style + "|" + (color < 0 ? "" : String.format(Locale.ROOT, "%06X", color))));
+    }
+
+    @Override
+    protected void init() {
+        w = Math.min(width - 8, 330);
+        h = Math.min(height - 8, 214);
+        left = (width - w) / 2;
+        top = (height - h) / 2;
+        int x = left + 104, y = top + 22;
+        for (int i = 0; i < STYLES.length; i++) {
+            String id = STYLES[i];
+            Button b = Button.builder(Component.literal((id.equals(style) ? "♥ " : "") + STYLE_NAMES[i]), btn -> {
+                style = id;
+                apply();
+                rebuildWidgets();
+            }).bounds(x, y, w - 110, 18).build();
+            addRenderableWidget(b);
+            y += 20;
+        }
+        y += 14;
+        int sw = (w - 110 - 6) / 4;
+        for (int i = 0; i < COLORS.length; i++) {
+            int c = COLORS[i];
+            int bx = x + (i % 4) * (sw + 2), by = y + (i / 4) * 20;
+            addRenderableWidget(Button.builder(Component.literal((c == color ? "♥" : "") + COLOR_NAMES[i]), btn -> {
+                color = c;
+                apply();
+                rebuildWidgets();
+            }).bounds(bx, by, sw, 18).build());
+        }
+        y += 42;
+        hex = addRenderableWidget(new EditBox(font, x, y, 70, 16, Component.literal("Colour")));
+        hex.setMaxLength(7);
+        hex.setHint(Component.literal("#RRGGBB"));
+        if (color >= 0) hex.setValue(String.format(Locale.ROOT, "#%06X", color));
+        addRenderableWidget(Button.builder(Component.literal("Use colour"), btn -> {
+            String v = hex.getValue().replace("#", "").trim();
+            try {
+                if (v.length() == 6) {
+                    color = Integer.parseInt(v, 16);
+                    apply();
+                    rebuildWidgets();
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }).bounds(x + 74, y, 70, 16).build());
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + w - 46, top + 4, 40, 14).build());
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!girlfriend.isAlive()) onClose();
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractBackground(graphics, mouseX, mouseY, a);
+        graphics.fill(left - 1, top - 1, left + w + 1, top + h + 1, PINK);
+        graphics.fill(left, top, left + w, top + h, 0xF0201820);
+        graphics.fill(left + 6, top + 20, left + 98, top + h - 6, 0xFF2C2230);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.text(font, "♥ " + girlfriend.getDisplayNameForChat() + "'s Hair", left + 6, top + 7, PINK, true);
+        HerPreview.draw(graphics, left + 8, top + 22, left + 96, top + h - 8, 40, girlfriend);
+        int x = left + 104;
+        graphics.text(font, "Colour", x, top + 22 + STYLES.length * 20 + 3, MUTED, false);
+        graphics.text(font, "With a vanity nearby she does it there~", x, top + h - 14, MUTED, false);
+        if (color >= 0) graphics.fill(x + 148, top + 22 + STYLES.length * 20 + 14 + 42, x + 164, top + 22 + STYLES.length * 20 + 14 + 58, 0xFF000000 | color);
+        graphics.text(font, "", x, top, TEXT, false);
+    }
+
+    @Override
+    public void onClose() {
+        if (minecraft != null) minecraft.gui.setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        if (super.mouseClicked(event, doubleClick)) return true;
+        return HerPreview.clicked(event);
+    }
+
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+        if (HerPreview.dragged(event, dx)) return true;
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        HerPreview.released();
+        return super.mouseReleased(event);
+    }
+}

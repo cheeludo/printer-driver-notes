@@ -1,0 +1,163 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "pot": "minecraft:block/terracotta",
+  "dirt": "minecraft:block/dirt",
+  "leaf": "girlfriend-mod:block/plant_leaves",
+  "particle": "minecraft:block/terracotta"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    0,
+    4
+   ],
+   "to": [
+    12,
+    6,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pot"
+    },
+    "east": {
+     "texture": "#pot"
+    },
+    "south": {
+     "texture": "#pot"
+    },
+    "west": {
+     "texture": "#pot"
+    },
+    "up": {
+     "texture": "#pot"
+    },
+    "down": {
+     "texture": "#pot"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    5.5,
+    5
+   ],
+   "to": [
+    11,
+    6,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#dirt"
+    },
+    "east": {
+     "texture": "#dirt"
+    },
+    "south": {
+     "texture": "#dirt"
+    },
+    "west": {
+     "texture": "#dirt"
+    },
+    "up": {
+     "texture": "#dirt"
+    },
+    "down": {
+     "texture": "#dirt"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    6,
+    3
+   ],
+   "to": [
+    13,
+    14,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf"
+    },
+    "east": {
+     "texture": "#leaf"
+    },
+    "south": {
+     "texture": "#leaf"
+    },
+    "west": {
+     "texture": "#leaf"
+    },
+    "up": {
+     "texture": "#leaf"
+    },
+    "down": {
+     "texture": "#leaf"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    14,
+    5
+   ],
+   "to": [
+    11,
+    18,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      5,
+      12,
+      11,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#leaf",
+     "uv": [
+      5,
+      12,
+      11,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      5,
+      12,
+      11,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#leaf",
+     "uv": [
+      5,
+      12,
+      11,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#leaf"
+    },
+    "down": {
+     "texture": "#leaf"
+    }
+   }
+  }
+ ]
+}

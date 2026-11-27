@@ -1,0 +1,150 @@
+{
+  "_comment": "Lying on her back looking up at you, hands on your sides.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 12,
+  "blend_out": 10,
+  "bones": {
+    "root": {
+      "rotation": {
+        "0": [
+          -90,
+          0,
+          0
+        ],
+        "80": [
+          -90,
+          0,
+          0
+        ]
+      },
+      "position": {
+        "0": [
+          0,
+          2,
+          0
+        ],
+        "40": {
+          "value": [
+            0,
+            2.2,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "80": {
+          "value": [
+            0,
+            2,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -48,
+          0,
+          20
+        ],
+        "40": {
+          "value": [
+            -45,
+            0,
+            20
+          ],
+          "ease": "in_out_sine"
+        },
+        "80": {
+          "value": [
+            -48,
+            0,
+            20
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -48,
+          0,
+          -20
+        ],
+        "40": {
+          "value": [
+            -45,
+            0,
+            -20
+          ],
+          "ease": "in_out_sine"
+        },
+        "80": {
+          "value": [
+            -48,
+            0,
+            -20
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          -14,
+          0,
+          0
+        ],
+        "40": {
+          "value": [
+            -16,
+            4,
+            0
+          ],
+          "ease": "in_out_sine"
+        },
+        "80": {
+          "value": [
+            -14,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_leg": {
+      "rotation": {
+        "0": [
+          -6,
+          0,
+          6
+        ],
+        "80": [
+          -6,
+          0,
+          6
+        ]
+      }
+    },
+    "left_leg": {
+      "rotation": {
+        "0": [
+          -6,
+          0,
+          -6
+        ],
+        "80": [
+          -6,
+          0,
+          -6
+        ]
+      }
+    }
+  }
+}

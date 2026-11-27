@@ -1,0 +1,10 @@
+{
+  "name": "Wedding Dress",
+  "slot": "outfit",
+  "texture": "wedding_dress",
+  "cost": 4,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#FFFFFF"
+}

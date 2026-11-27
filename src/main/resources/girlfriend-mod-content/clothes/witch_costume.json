@@ -1,0 +1,10 @@
+{
+  "name": "Witch Costume",
+  "slot": "outfit",
+  "texture": "witch_costume",
+  "cost": 2,
+  "tags": [
+    "halloween"
+  ],
+  "default_color": "#4A2B6B"
+}

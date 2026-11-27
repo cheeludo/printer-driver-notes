@@ -1,0 +1,81 @@
+{
+  "_comment": "Claps and bounces (gifts, renaming, things you give her).",
+  "length": 8,
+  "loop": true,
+  "hold": true,
+  "blend_in": 4,
+  "blend_out": 5,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -70,
+          -15,
+          0
+        ],
+        "4": [
+          -70,
+          -38,
+          0
+        ],
+        "8": [
+          -70,
+          -15,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -70,
+          15,
+          0
+        ],
+        "4": [
+          -70,
+          38,
+          0
+        ],
+        "8": [
+          -70,
+          15,
+          0
+        ]
+      }
+    },
+    "root": {
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "4": [
+          0,
+          1,
+          0
+        ],
+        "8": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          8
+        ],
+        "8": [
+          0,
+          0,
+          8
+        ]
+      }
+    }
+  }
+}

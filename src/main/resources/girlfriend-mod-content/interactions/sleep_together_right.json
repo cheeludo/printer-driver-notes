@@ -1,0 +1,98 @@
+{
+  "_comment": "Starts by itself when you sleep in a bed with another bed beside it (she takes the other one). Not in the menu.",
+  "name": "Sleep together",
+  "show_in_menu": false,
+  "move_player": false,
+  "until_owner_wakes": true,
+  "lock_movement": false,
+  "cancel_on_sneak": false,
+  "camera": "keep",
+  "anchor": {
+    "block": "#minecraft:beds",
+    "player": {
+      "offset": [
+        0,
+        0.5625,
+        1.45
+      ]
+    },
+    "girlfriend": {
+      "offset": [
+        1.0,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    }
+  },
+  "stages": [
+    {
+      "id": "sleep",
+      "girlfriend_animation": "sleep_gf_right",
+      "duration": 24000,
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "Shh... I'll sing you to sleep~",
+            "*hums a lullaby*"
+          ]
+        },
+        {
+          "t": 30,
+          "sound": "minecraft:block.note_block.harp",
+          "pitch": 1.0,
+          "volume": 0.35
+        },
+        {
+          "t": 42,
+          "sound": "minecraft:block.note_block.harp",
+          "pitch": 1.33,
+          "volume": 0.35
+        },
+        {
+          "t": 54,
+          "sound": "minecraft:block.note_block.harp",
+          "pitch": 1.19,
+          "volume": 0.35
+        },
+        {
+          "t": 66,
+          "sound": "minecraft:block.note_block.harp",
+          "pitch": 1.0,
+          "volume": 0.35
+        },
+        {
+          "t": 84,
+          "sound": "minecraft:block.note_block.harp",
+          "pitch": 0.89,
+          "volume": 0.35
+        },
+        {
+          "t": 96,
+          "sound": "minecraft:block.note_block.harp",
+          "pitch": 1.0,
+          "volume": 0.35
+        },
+        {
+          "t": 110,
+          "say": [
+            "*snuggles closer*",
+            "Mmm... warm...",
+            "*whispers* Love you..."
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 10
+  }
+}

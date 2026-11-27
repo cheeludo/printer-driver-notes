@@ -1,0 +1,10 @@
+{
+  "name": "Academy Dress Robe",
+  "slot": "outfit",
+  "texture": "academy_robe",
+  "cost": 5,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#2B2D42"
+}

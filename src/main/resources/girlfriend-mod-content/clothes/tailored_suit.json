@@ -1,0 +1,10 @@
+{
+  "name": "Tailored Suit",
+  "slot": "outfit",
+  "texture": "tailored_suit",
+  "cost": 6,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#2E3440"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "S",
+    "S"
+  ],
+  "key": {
+    "P": "minecraft:pink_dye",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "girlfriend-mod:heart_post",
+    "count": 4
+  }
+}

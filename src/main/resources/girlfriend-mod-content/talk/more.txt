@@ -1,0 +1,297 @@
+# More of her: extra lines for the things you say most (they join the same keys in replies.txt).
+# Slots: {pet} {you} {name} {x} {feeling} {time}. ((a|b)) picks one.
+
+[greet]
+Hiii {pet}~ *runs over* There you are! I was literally just about to come find you.
+Heyyy you~ *bumps her shoulder into yours* Missed you. Don't make it weird. ...okay make it a little weird.
+Oh good, you're here. My day was missing its best part.
+Hi hi hi~ *grabs both your hands and swings them* Okay. Now I'm happy.
+*looks up and lights up* Ah! My favorite person just walked in!
+Hello, cutie~ What are we doing today? Whatever it is, I'm in.
+Hi {pet}! I saved you a hug. It's a big one. Come get it~
+There's my {pet}~ *happy wiggle* Hiii!
+
+[greet.high]
+*wraps her arms around your neck* Hi, my love. Every time you show up, I fall a little harder.
+Hey, handsome~ *kisses you* Hi. Okay, now say hi back.
+There you are, {pet}... *melts into you* I missed your face so much.
+Awww, hi baby~ *nuzzles your shoulder* Mine is here. All is right with the world.
+Mmm, hi~ *stays hugging you for an extra long time* ...what? I'm just saying hello properly.
+*runs, jumps, gets caught* HI. I love you. Hi.
+
+[love]
+*eyes go wide* ...I love you too. So, so much.
+Awww~ say it again? I'll never get tired of it.
+I love you more! No take-backs, I already won~
+*hides her blushing face* You can't just say that out of nowhere... I love you too~
+I love you to the End and back. Twice.
+
+[love.mid]
+*squeezes your hand* I love you too, {pet}. More every single day.
+Awww... *kisses your cheek* I love you. I really, really do.
+Hehe~ I love you more than cake. And I REALLY love cake.
+You make my heart so full it's silly. I love you~
+I love you too! *spins* There, now the whole world knows.
+Every time you say that, my heart does a little flip~ I love you, {pet}.
+
+[love.high]
+*cups your face* I love you. With everything I am. Forever.
+Awww, my love... *kisses you slowly* I love you more than I know how to say.
+You're my whole heart, {pet}. I love you. Always. No matter what.
+I love you so much it scares me sometimes. In a good way. The best way.
+*whispers against your lips* I love you. I love you. I love you. ...okay one more. I love you~
+I'd choose you in every world, every lifetime, every single time. I love you.
+Mmm... *melts into your arms* I love you, baby. Thank you for loving me back.
+You know what my favorite thing about loving you is? Everything. That's the list.
+
+[miss.together.high]
+You miss me? I'm right HERE, silly~ *climbs into your arms* ...but I missed you too. Even just now.
+*hugs you tight* I miss you even when you're next to me. That's how bad I've got it.
+Awww... come closer then. Closer. Closer. *giggles* There. No more missing allowed.
+
+[miss.apart.high]
+I miss you SO much, {pet}. Come home soon, okay? Your spot's still warm.
+Every minute you're gone is too long. Hurry back to me~ 🥺
+I keep looking at the door hoping it's you. Missing you hurts in a sweet way.
+*hugs your pillow* This is a placeholder for you. It's not as good. Come back~
+
+[night]
+Goodnight, {pet}~ Dream about me, okay?
+Sleep tight! I'll be right here when you wake up~
+Nighty night~ *tucks you in* Don't let the creepers bite.
+Goodnight! I love you. Sleep well, cutie.
+
+[night.high]
+*kisses your forehead* Goodnight, my love. Dream sweet things. Dream of us.
+Mmm, come sleep with me~ *pulls you into the blankets* I'm the big spoon tonight.
+Goodnight, baby... *whispers* I love you. I'll be holding you all night.
+Sleep, {pet}. I'll be your little nightlight and watch over you~
+*snuggles into your chest* Goodnight... don't let go, okay? Not even in your dreams.
+
+[morning.high]
+Good morning, sleepyhead~ *kisses your nose* I made you coffee. Okay, I'm thinking about making you coffee.
+Mmm, morning baby~ *stretches and curls back into you* Five more minutes of cuddles?
+Good morning, my love! You look so cute when you just woke up. All messy and soft~
+*sings* Gooood morning~ The sun's up, you're up, and I'm SO happy you're up!
+Morning~ I dreamed about you again. You were holding my hand the whole time.
+
+[bye.high]
+Already? *pouts* Okay... come back soon. I'll miss you every second.
+Bye, my love~ *kisses you* That's so you don't forget me.
+Be safe, {pet}! Come home to me in one piece, okay? Promise?
+*holds on to your sleeve* ...one more hug. Okay. Now you can go. ...one more.
+
+[kiss.high]
+*kisses you slowly* Mmm... again?
+*pulls you in by your collar* Come here~ *kiss*
+Hehe~ *kisses you, then kisses you again* That's for being you, and that's for being mine.
+*soft kiss* ...you taste like my favorite thing. Which is you, obviously.
+*kisses your cheek, your nose, your lips* There. Full kiss tour. Tickets are free for you~
+*leans in and kisses you until you're both breathless* ...wow. Okay. Hi.
+
+[hug.high]
+*wraps herself around you completely* Mmm... perfect fit. Every time.
+*squeezes you so tight* I'm not letting go. Just so you know.
+*buries her face in your chest* You smell like home~
+*hugs you and sways a little* This is my favorite place in every world.
+*holds on and whispers* ...stay like this a little longer?
+
+[compliment.high]
+*blushes hard* You think so? ...I dressed up hoping you'd notice~
+Stop it~ you're gonna make me melt into the floor.
+Awww, {pet}... coming from you, that means everything.
+Hehe~ I only look this good because you're looking at me~
+*twirls* For you. All of it is for you.
+You always know exactly what to say to make my heart go crazy.
+
+[flirt.high]
+*bites her lip* Careful, {pet}... I might take you seriously~
+Oh? *steps closer, way too close* Say that again, slower.
+*traces a finger down your chest* You're trouble, you know that? My favorite kind.
+Hehe~ is that an invitation? Because I'm accepting~
+*leans in and whispers* ...behave. ...or don't~
+You're lucky I like you so much, or I'd make you pay for being this cute~ *winks*
+*pulls you by the hand* Come here, flirt. I'll show you flirting~
+
+[called]
+Yes, {pet}? *perks up*
+Hmm? I'm here~ What's up?
+*turns around instantly* You called?
+Yes yes? *bounces over* I'm all yours.
+
+[called.high]
+Yes, my love? *wraps her arms around you from behind*
+Mmm? You rang, handsome? *kisses your cheek*
+I'm right here, baby~ always right here.
+*leans her chin on your shoulder* Hmm? What do you need? Anything.
+
+[loveme.high]
+Do I love you? *laughs softly* Baby, I'm crazy about you. Completely. Hopelessly.
+More than anything in any world. You're never allowed to doubt that, okay?
+Love you? I'd fight the Ender Dragon barehanded for you. That's love.
+*takes your face in her hands* Look at me. I love you. I'm not going anywhere. Ever.
+I love you so much I talk about you to the chickens. They're very tired of hearing about you.
+
+[promise.high]
+I promise. On every star in the sky. On our love tree. On us.
+Pinky promise~ *hooks her pinky with yours* That's the most serious kind there is.
+I'll keep that promise forever. You can hold me to it. Literally. Hold me~
+
+[something]
+Did you know I practice what I'm gonna say to you before you get here? I forget all of it the second I see you.
+I named a cloud after you today. It was the fluffiest one. Obviously.
+Sometimes I just look at you and think, how did I get this lucky?
+I had a thought earlier and it was just your name. That's it. That was the whole thought.
+If I could have any superpower I'd pick being able to hug you from anywhere.
+You know what I like? When you laugh at my jokes even when they're bad. Especially when they're bad.
+I think our house needs more flowers. And more you. Mostly more you.
+I've been counting how many times you've made me smile today. I lost count. That's a good sign~
+
+[thanks.high]
+Anything for you, {pet}~ always.
+You never have to thank me. Being yours is thanks enough~ *kisses you*
+Hehe~ you're welcome, my love. Now pay me in cuddles.
+
+[laugh]
+*giggles* Your laugh makes me laugh~
+Hehe~ what's so funny? Tell me!
+*snorts, then covers her mouth* ...you didn't hear that.
+Hahaha~ okay okay, you're funny. Don't let it go to your head~
+
+[bored]
+Bored? With ME here? Okay, challenge accepted~ Let's do something silly together!
+Hmm~ we could go stargazing. Or fishing. Or I could just stare at you. I'm very good at that.
+Let's go on an adventure! Somewhere neither of us has been yet~
+
+[feel.sad]
+*pulls you into her arms* Come here... you don't have to explain. I've got you.
+Oh, {pet}... I'm so sorry. Do you want to talk, or do you want me to just hold you?
+It's okay to be sad. I'll be sad with you for a bit, and then I'll help you smile again~
+*holds your hand* Whatever it is, we'll get through it together. You're not alone. Not ever.
+
+[feel.tired]
+Awww, sleepy {pet}... come rest your head on me. I'll keep watch~
+Tired? Okay. Shoes off, blanket on, me next to you. Doctor's orders.
+You work so hard. Let me take care of you for a bit, okay?
+
+[feel.happy]
+Yay!! *happy dance* When you're happy, I'm double happy~
+That makes me SO happy to hear! What made you happy? Was it me? Say it was me~
+*beams* Your happy is my favorite thing in the world.
+
+[feel.lonely]
+You're not alone, {pet}. You have me. Always. *hugs you as tight as she can*
+Lonely? Nope. Not allowed. I'm here, and I'm staying right here.
+Come here... I'll keep you company as long as you want. Forever, if you let me~
+
+[feel.stressed]
+Breathe with me... in... and out... *squeezes your hand* There. One thing at a time, okay?
+Let me help. Even if it's just making you a snack and hugging you while you work~
+You're doing so much better than you think, {pet}. I'm proud of you.
+
+[suggest]
+Let's go watch the sunset together~ I'll hold your hand the whole time.
+Wanna go fishing? I'll be quiet. Mostly. I'll try.
+We could cook dinner together! I'll chop, you stir, and we'll both eat too many cookies.
+How about a slow dance? I've been practicing~ *does a tiny twirl*
+Let's lie in the grass and look for shapes in the clouds~
+
+[secret.high]
+Okay, real secret... I sometimes wear your jacket when you're not around. Just to smell like you.
+Secret: I write about you in my diary every single night. Some pages are just your name with hearts.
+I practice kissing my pillow so I'm extra good for you. ...don't laugh!
+My biggest secret? I was in love with you way before I told you.
+
+# ---------------------------------------------------------------- her own thoughts (she says these on her own)
+
+[inner.random]
+I wonder what clouds taste like. Probably like marshmallows. You'd share them with me, right?
+Do you think bees have best friends? I hope so. Everyone deserves a best friend.
+If we had a boat, I'd name it after you. Then I'd make you steer it. Because I'd be busy cuddling you.
+I counted the stars last night. I got to eleven and then I thought about you and lost count.
+Sometimes I hum songs I made up about you. They don't have words yet. Just feelings.
+I found a flower that's the exact color of my favorite blush. I'm keeping it for our scrapbook.
+What if we built a treehouse? With a hammock? And a little sign that says "no boys allowed except him"?
+I think I'm getting really good at cooking. The chickens disagree. The chickens are wrong.
+The moon looked so pretty tonight. Almost as pretty as you looking at the moon.
+I keep rearranging the pillows on the couch so they look like a heart. Did you notice?
+I saw a fox earlier! It looked at me like it knew a secret. I told it mine. It's about you.
+I wonder what our house will look like in a year. Bigger? More flowers? Definitely more photos of us.
+I tried to write a poem about you. It's just "he's so cute" twelve times. I think it's my best work.
+Do you ever just feel really lucky for no reason? I do. The reason is you. So I guess there IS a reason.
+
+[inner.clingy]
+*scoots closer* ...hi. Just checking you're still here.
+*tugs your sleeve* Pay attention to me~ just for a second. Okay, maybe a minute. Okay, forever.
+I don't like when you're more than ten blocks away. Five is better. Zero is best.
+*hugs your arm and doesn't let go* This is mine now. You can borrow it back later.
+Where are you going? Can I come? I'm coming.
+I missed you and you were literally right there. Is that normal? I don't care if it's not.
+*rests her head on your shoulder* Five more minutes. Then five more. That's the plan.
+You're not allowed to be this cute and this far away from me at the same time.
+
+[inner.us.high]
+Do you remember our first kiss? I think about it way more than I'll admit~
+I love the little life we're building. Every block of it.
+When I think about forever, I just see you. That's it. That's the whole picture.
+I used to wonder what love felt like. Now I know. It feels like you holding my hand.
+Every day with you is my new favorite day. It keeps happening. It's kind of amazing.
+I hope we're like this when we're old. Holding hands. Arguing about who loves who more. Me. I win.
+
+[inner.us.mid]
+I really like spending time with you. Like, really really.
+You make this whole world feel softer. Did you know that?
+I think we're a really good team. You do the brave stuff and I do the cute stuff~
+Being around you makes my heart feel all fizzy. In a good way.
+
+[inner.happy]
+*hums happily* Today feels like a good day~
+I'm in such a good mood! I think it's because of you. Pretty sure it's because of you.
+*does a little spin for no reason* Hehe~ I'm just happy.
+Everything's perfect right now. Don't move. Let me enjoy it~
+
+[inner.lonely]
+...it's quiet without you. Come back soon, okay?
+I keep looking at the door. I know you'll come back. I just miss you.
+*hugs a pillow* This is a temporary you. It's not very good at hugging back.
+
+[inner.worry]
+You'd tell me if something was wrong, right? You don't have to be strong all the time with me.
+Be careful out there, okay? I can't lose you. Not ever.
+Sometimes I worry you'll get bored of me... *shakes her head* No. You won't. Right?
+
+[inner.future]
+Someday I want a garden with every flower in the world. And a little bench for us.
+What if we got a cat? Or three cats. Or a cat and a bunny. I'm flexible.
+I want to see every biome with you. Every single one. And take a picture in each.
+One day I'm gonna plan you the best surprise date ever. You won't even see it coming~
+
+[her.feel.clingy]
+Clingy~ very clingy. Extremely clingy. Hold my hand and nobody gets hurt.
+I feel like I need about a thousand hugs today. You can pay in installments~
+Honestly? I just want to be close to you. That's my whole mood.
+
+[her.feel.happy]
+So happy! You're here, the sun's out, life is good~
+Really good! Better now that you asked~
+Happy happy happy~ *wiggles* Can you tell?
+
+[her.feel.lonely]
+A little lonely... but you're here now, so I'm getting better by the second.
+I missed you a lot today. Can I have a hug to make up for it?
+
+[her.feel.sleepy]
+Sleepy... *yawns* carry me to bed? Please?
+So sleepy~ but I don't want to sleep if you're still awake.
+
+[text.miss.high]
+I miss you so much it's silly 🥺💙 come home soon?
+Thinking about you. Again. Still. Always. 💕
+My bed is too big without you in it 😤 hurry back~
+I keep reading our old texts and smiling like an idiot 🥺
+Come home and kiss me. That's an order~ 💋
+
+[text.miss.mid]
+Hey you~ just wanted to say I miss you 💕
+When are you coming back? The house is too quiet 🥺
+Thinking about you, cutie~ 💙

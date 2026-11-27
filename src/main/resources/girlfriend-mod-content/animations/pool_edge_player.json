@@ -1,0 +1,128 @@
+{
+ "_comment": "Sitting on the pool edge, arm around her.",
+ "length": 60,
+ "loop": true,
+ "hold": true,
+ "blend_in": 8,
+ "blend_out": 8,
+ "bones": {
+  "root": {
+   "position": {
+    "0": [
+     0,
+     -11.5,
+     0
+    ]
+   }
+  },
+  "body": {
+   "rotation": {
+    "0": [
+     -6,
+     0,
+     0
+    ]
+   }
+  },
+  "right_leg": {
+   "rotation": {
+    "0": [
+     -54,
+     6,
+     0
+    ],
+    "30": {
+     "value": [
+      -60,
+      6,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -54,
+      6,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_leg": {
+   "rotation": {
+    "0": [
+     -60,
+     -6,
+     0
+    ],
+    "30": {
+     "value": [
+      -54,
+      -6,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -60,
+      -6,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -30,
+     -30,
+     10
+    ],
+    "30": {
+     "value": [
+      -30,
+      -30,
+      10
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -30,
+      -30,
+      10
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     12,
+     0,
+     -20
+    ],
+    "30": {
+     "value": [
+      12,
+      0,
+      -20
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      12,
+      0,
+      -20
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

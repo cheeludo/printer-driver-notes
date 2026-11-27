@@ -1,0 +1,8 @@
+{
+  "name": "Classic Stilettos",
+  "slot": "shoes",
+  "texture": "classic_stilettos",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#1C1C21"
+}

@@ -1,0 +1,63 @@
+{
+  "_comment": "Nom nom. Loops until the eating emote ends.",
+  "length": 14,
+  "loop": true,
+  "hold": true,
+  "blend_in": 4,
+  "blend_out": 5,
+  "loop_start": 6,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "6": {
+          "value": [
+            -115,
+            -35,
+            0
+          ],
+          "ease": "out_quad"
+        },
+        "10": [
+          -105,
+          -35,
+          0
+        ],
+        "14": [
+          -115,
+          -35,
+          0
+        ]
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "6": [
+          -5,
+          0,
+          0
+        ],
+        "10": [
+          0,
+          0,
+          0
+        ],
+        "14": [
+          -5,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

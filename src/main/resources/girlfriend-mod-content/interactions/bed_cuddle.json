@@ -1,0 +1,92 @@
+{
+  "name": "Cuddle in bed",
+  "description": "Lie down together. Needs two beds side by side.",
+  "menu_order": 30,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "#minecraft:beds",
+    "double": true,
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.4,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.4,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "cuddle",
+      "girlfriend_animation": "bed_lie_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 200,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_bed_gf",
+      "love_animation_player": "love_squeeze_bed_player",
+      "choice_prompt": "She snuggles into your side...",
+      "choices": [
+        {
+          "label": "Stay a little longer",
+          "next": "cuddle"
+        },
+        {
+          "label": "Get up",
+          "next": "end",
+          "say": "Five more minutes... okay, okay~"
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "*nuzzles into your shoulder*",
+            "You're the comfiest pillow.",
+            "Mmm, warm..."
+          ]
+        },
+        {
+          "t": 100,
+          "particle": "heart",
+          "count": 4,
+          "mood": 3
+        },
+        {
+          "t": 150,
+          "say": [
+            "I could fall asleep right here.",
+            "Let's never get up.",
+            "*traces little hearts on your chest*"
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 5,
+    "relationship": 2,
+    "mood": 12
+  },
+  "finish_lines": [
+    "That was so cozy~",
+    "Best nap spot in every world."
+  ]
+}

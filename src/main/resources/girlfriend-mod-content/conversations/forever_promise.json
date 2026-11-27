@@ -1,0 +1,52 @@
+{
+  "requires": {
+    "tier": "FOREVER"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Promise me something?"
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "Anything",
+          "next": "ask",
+          "affection": 1
+        }
+      ]
+    },
+    "ask": {
+      "say": [
+        "Wherever you go, every world, every adventure... take me with you."
+      ],
+      "options": [
+        {
+          "text": "I promise",
+          "next": "promised",
+          "affection": 3,
+          "relationship": 2
+        },
+        {
+          "text": "I wouldn't go anywhere without you",
+          "next": "promised",
+          "affection": 3,
+          "relationship": 2
+        }
+      ]
+    },
+    "promised": {
+      "say": [
+        "Then I'm the happiest girl in every world. ♥"
+      ],
+      "emote": "cheer",
+      "options": [
+        {
+          "text": "♥",
+          "mood": 5
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

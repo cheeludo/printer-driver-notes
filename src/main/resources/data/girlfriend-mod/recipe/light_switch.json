@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "minecraft:lever",
+    "minecraft:white_dye"
+  ],
+  "result": {
+    "id": "girlfriend-mod:light_switch",
+    "count": 1
+  }
+}

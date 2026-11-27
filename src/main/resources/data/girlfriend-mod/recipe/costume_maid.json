@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:black_wool",
+    "minecraft:white_wool",
+    "minecraft:cod",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "girlfriend-mod:costume_maid",
+    "count": 1
+  }
+}

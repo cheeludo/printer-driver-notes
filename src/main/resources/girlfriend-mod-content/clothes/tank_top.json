@@ -1,0 +1,10 @@
+{
+  "name": "Tank Top",
+  "slot": "top",
+  "texture": "tank_top",
+  "cost": 1,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#9AD0F5"
+}

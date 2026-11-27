@@ -1,0 +1,816 @@
+package com.beckytidus.girlfriendmod.util;
+
+import com.beckytidus.girlfriendmod.GirlfriendMod;
+import com.beckytidus.girlfriendmod.content.GirlfriendContent;
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.interaction.InteractionDef;
+import com.beckytidus.girlfriendmod.registry.EntityRegistry;
+import com.beckytidus.girlfriendmod.registry.GirlfriendSkins;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A clean little stage for looking at scenes: a grass platform in the sky at noon, her own look, and each scene
+ * started on freshly placed furniture. Used by the screenshot test (a real game client in CI).
+ */
+public final class SceneStage {
+    public static final int Y = 140;
+    private static final int R = 12;
+    private static GirlFriendEntity gf;
+
+    private SceneStage() {
+    }
+
+    private static ServerPlayer player(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().get(0);
+    }
+
+    /** Builds the stage, moves you there and brings her in. Returns the ids of every scene to look at. */
+    public static List<String> prepare(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer p = player(server);
+        clear(level, false);
+        cmd(server, "time set 6000");
+        cmd(server, "weather clear");
+        tp(server, p, 0.5, Y + 1, 4.5, 180, 10);
+        gf = new GirlFriendEntity(EntityRegistry.GIRLFRIEND, level);
+        gf.snapTo(1.5, Y + 1, 4.5, 180, 0);
+        gf.setOwner(p);
+        gf.setPlayerCustomName("Sally");
+        gf.setTextureVariant(GirlfriendSkins.BASE);
+        level.addFreshEntity(gf);
+        gf.setRelationshipLevel(100);
+        gf.setMoodLevel(100);
+        List<String> ids = new ArrayList<>(GirlfriendContent.interactions().keySet());
+        for (InteractionDef d : GirlfriendContent.interactions().values()) if (d.anchor != null && d.anchor.minLength > 1) ids.add(d.id + "_2x3");
+        ids.addAll(List.of("bed_kneel_held", "morning_spoon_held", "morning_tummy_held"));
+        ids.add("photo_frame");
+        ids.add("talk_test");
+        ids.addAll(List.of("eyes_front", "eyes_left", "eyes_right", "eyes_up", "eyes_glasses_blink", "eyes_figure_default", "eyes_figure_max", "eyes_figure_tee", "eyes_figure_off"));
+        ids.add("check_bunny_sit");
+        ids.addAll(List.of("close_hand", "close_princess", "close_piggy", "surprise_date", "love_spots", "check_video_cam", "trip_camp_beach", "trip_camp_snow"));
+        ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
+        ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
+        ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
+        ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
+        for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C"}) ids.add("look_hair_" + h);
+        for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
+        for (String w : new String[]{"athletic_tank", "knit_scarf", "lace_camisole", "snow_bunny_outfit", "crystal_tiara", "reading_glasses", "thin_fishnet_tights", "thigh_high_fishnets"}) ids.add("look_wear_" + w);
+        ids.addAll(List.of("look_figure_max", "look_figure_mid", "look_figure_tee_max", "look_figure_tee_mid", "look_figure_default", "look_figure_off"));
+        ids.addAll(List.of("meal_breakfast", "meal_lunch", "meal_dinner", "meal_breakfast_2x3", "zone_highlight"));
+        java.util.Collections.sort(ids);
+        return ids;
+    }
+
+    private static boolean lookApplied;
+    private static boolean eyesFrozen;
+
+    private static void clear(ServerLevel level, boolean water) {
+        for (BlockPos q : BlockPos.betweenClosed(-R, Y - 3, -R, R, Y + 8, R)) {
+            int y = q.getY();
+            boolean pool = water && Math.abs(q.getX()) <= 4 && Math.abs(q.getZ()) <= 4 && (y == Y || y == Y - 1);
+            level.setBlock(q, pool ? Blocks.WATER.defaultBlockState()
+                : y == Y ? Blocks.GRASS_BLOCK.defaultBlockState()
+                : y < Y ? Blocks.DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    /** Starts one scene on fresh furniture. Returns what happened (null if it started). */
+    public static String start(MinecraftServer server, String id) {
+        ServerLevel level = server.overworld();
+        ServerPlayer p = player(server);
+        if (lookApplied && !id.startsWith("look_")) {
+            lookApplied = false;
+            gf.setHairDirect("");
+            gf.wearTemporarily("", 0);
+        }
+        if (eyesFrozen && !id.startsWith("eyes_")) {
+            eyesFrozen = false;
+            gf.setNoAi(false);
+        }
+        if (id.startsWith("eyes_")) {
+            // her face up close: she stands still facing south, you stand in front or off to one side
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            gf.setHairDirect("");
+            gf.wearTemporarily(id.equals("eyes_glasses_blink") ? "reading_glasses:3B4252:3B4252:solid" : "", id.equals("eyes_glasses_blink") ? 2400 : 0);
+            if (id.startsWith("eyes_figure_")) {
+                // her curvy figure, standing still: default, all the way up, off, and in a tee and skirt
+                float f = id.endsWith("max") ? 2.5f : id.endsWith("off") ? 0f : 1f;
+                gf.setBustSize(f);
+                gf.setRearSize(f);
+                gf.setHipsSize(f);
+                gf.setWaistSize(f);
+                gf.setThighSize(f);
+                if (id.endsWith("tee")) gf.wearTemporarily("tshirt:F4A6C8:FFFFFF:solid;skirt:1E1E22:FFFFFF:solid", 2400);
+                check = () -> {
+                    gf.setBustSize(1f);
+                    gf.setRearSize(1f);
+                    gf.setHipsSize(1f);
+                    gf.setWaistSize(1f);
+                    gf.setThighSize(1f);
+                };
+            }
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            gf.snapTo(0.5, Y + 1, 0.5, 0, 0);
+            gf.setYHeadRot(0);
+            gf.setYBodyRot(0);
+            gf.setNoAi(true);
+            eyesFrozen = true;
+            double side = id.equals("eyes_left") ? 1.4 : id.equals("eyes_right") ? -1.4 : id.startsWith("eyes_figure_") ? 3.5 : 0;
+            double px = 0.5 + side, pz = 2.3;
+            float yaw = (float) (Math.atan2(0.5 - pz, 0.5 - px) * 180 / Math.PI) - 90f;
+            if (id.equals("eyes_up")) {
+                // you're up on a block: she looks up into your eyes
+                level.setBlock(BlockPos.containing(px, Y + 1, pz), Blocks.STONE.defaultBlockState(), 3);
+                tp(server, p, px, Y + 2, pz, yaw, 40);
+            } else tp(server, p, px, Y + 1, pz, yaw, 12);
+            // and act out a typed line, so the log shows it doesn't crash
+            gf.setExpression(GirlFriendEntity.FACE_NONE, 0);
+            if (id.equals("eyes_glasses_blink")) gf.setExpression(GirlFriendEntity.FACE_SLEEPY, 2400);
+            else gf.sayUrgent("*giggles* Hi~ *hides her face*");
+            return null;
+        }
+        if (id.startsWith("close_")) {
+            // walking hand in hand / carrying her / piggyback
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            tp(server, p, 0.5, Y + 1, 0.5, 0, 10);
+            gf.teleportTo(1.2, Y + 1, 0.5);
+            int mode = id.equals("close_hand") ? com.beckytidus.girlfriendmod.interaction.Closeness.HAND
+                : id.equals("close_princess") ? com.beckytidus.girlfriendmod.interaction.Closeness.PRINCESS : com.beckytidus.girlfriendmod.interaction.Closeness.PIGGYBACK;
+            String cid = id;
+            server.execute(() -> {
+                String why = com.beckytidus.girlfriendmod.interaction.Closeness.start(gf, p, mode);
+                GirlfriendMod.LOGGER.info("GF CHECK {} -> {} (riding={})", cid, why == null ? "started" : why, gf.isPassenger());
+            });
+            check = () -> {
+                GirlfriendMod.LOGGER.info("GF CHECK {} closeness={} riding={} her={} you={}", cid, gf.getCloseness(), gf.isPassenger(), gf.position(), p.position());
+                com.beckytidus.girlfriendmod.interaction.Closeness.stop(gf, p, false);
+            };
+            return null;
+        }
+        if (id.startsWith("trip_camp_")) {
+            // arriving on a trip (outfit, souvenir) and the tent, campfire and camping scene
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            tp(server, p, 0.5, Y + 1, 0.5, 0, 10);
+            gf.teleportTo(1.5, Y + 1, 0.5);
+            gf.life().trips().testArriveAndCamp(level, p, id.endsWith("snow") ? com.beckytidus.girlfriendmod.interaction.Trips.Kind.SNOW : com.beckytidus.girlfriendmod.interaction.Trips.Kind.BEACH);
+            check = () -> gf.life().trips().goHome(p);
+            return null;
+        }
+        if (id.equals("check_video_cam")) {
+            // the video call camera: a little room with a couch; the frame is saved as video_cam.png next to the pictures
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            for (BlockPos q : BlockPos.betweenClosed(-4, Y + 1, -4, 4, Y + 4, 4)) {
+                boolean wall = Math.abs(q.getX()) == 4 || Math.abs(q.getZ()) == 4;
+                if (wall) level.setBlock(q, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+            }
+            level.setBlock(new BlockPos(0, Y + 3, -3), Blocks.GLOWSTONE.defaultBlockState(), 2);
+            level.setBlock(new BlockPos(2, Y + 1, -3), Blocks.BOOKSHELF.defaultBlockState(), 2);
+            net.minecraft.world.level.block.Block couch = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "couch"));
+            level.setBlockAndUpdate(new BlockPos(0, Y + 1, -2), couch.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+            level.setBlockAndUpdate(new BlockPos(-1, Y + 1, -2), couch.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            boolean wasFollowing = gf.isFollowingOwner();
+            gf.setFollowingQuiet(false);
+            com.beckytidus.girlfriendmod.phone.VideoCam.sitForCall(gf);
+            int[] px = com.beckytidus.girlfriendmod.phone.VideoCam.capture(gf);
+            gf.setFollowingQuiet(wasFollowing);
+            try {
+                java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(com.beckytidus.girlfriendmod.phone.VideoCam.W, com.beckytidus.girlfriendmod.phone.VideoCam.H,
+                    java.awt.image.BufferedImage.TYPE_INT_RGB);
+                img.setRGB(0, 0, com.beckytidus.girlfriendmod.phone.VideoCam.W, com.beckytidus.girlfriendmod.phone.VideoCam.H, px, 0, com.beckytidus.girlfriendmod.phone.VideoCam.W);
+                java.nio.file.Path out = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots").resolve("video_cam.png");
+                java.nio.file.Files.createDirectories(out.getParent());
+                javax.imageio.ImageIO.write(img, "png", out.toFile());
+                GirlfriendMod.LOGGER.info("GF CHECK video_cam saved {} (sitting={})", out, gf.isSitting());
+            } catch (Exception e) {
+                GirlfriendMod.LOGGER.warn("GF CHECK video_cam could not save", e);
+            }
+            tp(server, p, 0.5, Y + 1, 2.5, 180, 10);
+            check = () -> gf.setSittingState(false);
+            return null;
+        }
+        if (id.equals("love_spots")) {
+            // a love lock on a fence and our initials carved in a tree
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            for (int y = 1; y <= 4; y++) level.setBlock(new BlockPos(-2, Y + y, 0), Blocks.OAK_LOG.defaultBlockState(), 3);
+            for (int x = 1; x <= 3; x++) level.setBlock(new BlockPos(x, Y + 1, 0), Blocks.OAK_FENCE.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(2, Y + 1, 1), com.beckytidus.girlfriendmod.registry.ItemRegistry.LOVE_LOCK.defaultBlockState()
+                .setValue(com.beckytidus.girlfriendmod.block.LoveLockBlock.FACING, Direction.SOUTH).setValue(com.beckytidus.girlfriendmod.block.LoveLockBlock.POST, true), 3);
+            BlockPos carve = new BlockPos(-2, Y + 2, 1);
+            level.setBlock(carve, com.beckytidus.girlfriendmod.registry.ItemRegistry.CARVED_INITIALS.defaultBlockState()
+                .setValue(com.beckytidus.girlfriendmod.block.CarvedInitialsBlock.FACING, Direction.SOUTH), 3);
+            if (level.getBlockEntity(carve) instanceof com.beckytidus.girlfriendmod.block.CarvedInitialsBlockEntity be) be.setText("B + S");
+            tp(server, p, 0.5, Y + 1, 4.5, 180, 15);
+            gf.teleportTo(1.5, Y + 1, 3.0);
+            return null;
+        }
+        if (id.equals("her_corner") || id.equals("dream_together")) {
+            // a little room: her corner decorated / the two of you asleep in bed (the dream)
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            gf.stopRiding();
+            clear(level, false);
+            for (BlockPos q : BlockPos.betweenClosed(-5, Y, -5, 5, Y + 4, 5)) {
+                int x = q.getX(), y = q.getY(), z = q.getZ();
+                boolean wall = (x == -5 || x == 5 || z == -5) && y > Y;
+                if (y == Y) level.setBlock(q, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+                else if (y == Y + 4 || wall) level.setBlock(q, Blocks.BIRCH_PLANKS.defaultBlockState(), 2);
+            }
+            if (id.equals("her_corner")) {
+                int n = gf.life().cozy().testCorner(level, new BlockPos(-3, Y + 1, -3));
+                tp(server, p, 1.5, Y + 1, 3.5, 135, 15);
+                gf.teleportTo(0.5, Y + 1, 0.5);
+                GirlfriendMod.LOGGER.info("GF CHECK her_corner placed={} {}", n, n >= 8 ? "PASS" : "FAIL");
+                return null;
+            }
+            // two beds side by side, you in one: she lies down next to you and you dream together
+            var bed = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("pink_bed"));
+            for (int bx : new int[]{0, 1}) {
+                net.minecraft.world.level.block.state.BlockState b = bed.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.NORTH);
+                level.setBlock(new BlockPos(bx, Y + 1, 0), b.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 3);
+                level.setBlock(new BlockPos(bx, Y + 1, -1), b.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 3);
+            }
+            cmd(server, "time set midnight");
+            tp(server, p, 0.5, Y + 1, 1.5, 180, 10);
+            gf.teleportTo(1.5, Y + 1, 1.5);
+            p.startSleeping(new BlockPos(0, Y + 1, -1));
+            gf.onOwnerSleep(p, new BlockPos(0, Y + 1, -1));
+            check = () -> {
+                GirlfriendMod.LOGGER.info("GF CHECK dream_together sleeping={} herSession={} {}", p.isSleeping(), gf.getSession() == null ? "none" : gf.getSession().def().id,
+                    p.isSleeping() ? "PASS" : "FAIL");
+                p.stopSleeping();
+                if (gf.getSession() != null) gf.getSession().stop(p);
+                cmd(server, "time set noon");
+            };
+            return null;
+        }
+        if (id.equals("love_tree")) {
+            // our love tree, all grown up (with our initials)
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            gf.life().bigDays().growNow(level, new BlockPos(0, Y + 1, -2), 3);
+            int n = gf.life().bigDays().treeBlockCount();
+            tp(server, p, 0.5, Y + 2, 7.5, 180, 5);
+            gf.teleportTo(1.5, Y + 1, 2.5);
+            GirlfriendMod.LOGGER.info("GF CHECK love_tree blocks={} initials={} {}", n, level.getBlockState(new BlockPos(0, Y + 2, -1)).getBlock(), n > 30 ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("fireworks")) {
+            // the fireworks festival at night
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            cmd(server, "time set 18000");
+            tp(server, p, 0.5, Y + 1, 0.5, 180, -35);
+            gf.teleportTo(1.5, Y + 1, 0.5);
+            gf.life().bigDays().startFireworks(level, p, false);
+            check = () -> cmd(server, "time set noon");
+            return null;
+        }
+        if (id.equals("check_new_stuff")) {
+            // totem gift, hair without "how do I look", talking like him, one girl across worlds, figure values
+            clear(level, false);
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            tp(server, p, 0.5, Y + 1, 2.5, 180, 10);
+            StringBuilder r = new StringBuilder();
+            boolean ok = true;
+            // totem: skips the once-a-day limit
+            gf.setRelationshipLevel(50);
+            gf.addRelationship(1);
+            gf.addRelationship(1);
+            int before = gf.getRelationshipLevel();
+            gf.setLastInteractionTick(-100000);
+            ItemStack held = p.getMainHandItem().copy();
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+            com.beckytidus.girlfriendmod.interaction.EntityInteractionHandler.handleGirlFriendInteraction(p, gf);
+            int after = gf.getRelationshipLevel();
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+            boolean totem = after - before >= 10;
+            r.append(" totem=").append(before).append("->").append(after);
+            ok &= totem;
+            // hair you pick: no question
+            gf.asks().cancel(p, true);
+            gf.changeHair(p, "ponytail", "");
+            boolean noAsk = !gf.asks().busy();
+            r.append(" hairNoAsk=").append(noAsk);
+            ok &= noAsk;
+            gf.setHairDirect("");
+            // talking like him
+            var brain = com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p);
+            String a1 = brain.reply("im so snuggled in bed thinking about you~ 💙", false).joined();
+            String a2 = com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).reply("can i call you mel?", false).joined();
+            String a3 = com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).reply("my good girl~", false).joined();
+            String a4 = com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).reply("pleaaassseee text me something sweet", false).joined();
+            String a5 = com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).reply("why cant i hear your heartbeat next to my ear", false).joined();
+            boolean talk = !a1.isEmpty() && a2.contains("Mel") && !a3.isEmpty() && !a4.isEmpty() && !a5.isEmpty();
+            r.append(" talk=[").append(a1).append(" | ").append(a2).append(" | ").append(a3).append(" | ").append(a4).append(" | ").append(a5).append("]");
+            ok &= talk;
+            // one girl across worlds: save her, bring a copy in from the profile
+            HerProfile.forceForTest = true;
+            try {
+                gf.setRelationshipLevel(77);
+                HerProfile.save(gf);
+                var saved = HerProfile.peek(p.getUUID());
+                GirlFriendEntity copy = HerProfile.spawn(level, p);
+                boolean prof = saved != null && copy != null && copy.soul().equals(gf.soul()) && copy.getRelationshipLevel() == 77
+                    && copy.getPlayerCustomName().equals(gf.getPlayerCustomName());
+                r.append(" profile=").append(prof);
+                ok &= prof;
+                if (copy != null) copy.discard();
+                HerProfile.forget(p.getUUID());
+            } finally {
+                HerProfile.forceForTest = false;
+            }
+            // outfits: dress her, save it, change, wear the saved one, and it's really on her
+            String[] dressed = {"tshirt:F4A6C8:FFFFFF:solid", "skirt:1E1E22:FFFFFF:solid"};
+            gf.dress(0, com.beckytidus.girlfriendmod.item.Clothing.Piece.decode(dressed[0]));
+            gf.dress(1, com.beckytidus.girlfriendmod.item.Clothing.Piece.decode(dressed[1]));
+            int before2 = gf.outfitList().size();
+            gf.saveOutfit("Test Look", "any");
+            int savedIdx = gf.outfitList().size() - 1;
+            boolean savedOk = gf.outfitList().size() == before2 + 1 && gf.outfitList().get(savedIdx).pieces().contains("tshirt");
+            gf.dress(0, null);
+            gf.dress(1, null);
+            gf.wearOutfit(savedIdx);
+            gf.refreshClothes();
+            String sig = gf.getClothesSignature();
+            boolean wornOk = sig.contains("tshirt") && sig.contains("skirt");
+            // a Sleep outfit is what she wears in bed
+            gf.saveOutfit("Test PJs", "sleep");
+            boolean sleepOk = gf.outfitList().stream().anyMatch(o -> o.time().equals("sleep"));
+            r.append(" outfitSaved=").append(savedOk).append(" outfitWorn=").append(wornOk).append(" sig='").append(sig).append("' sleepSaved=").append(sleepOk);
+            ok &= savedOk && wornOk && sleepOk;
+            gf.editOutfit(gf.outfitList().size() - 1, "delete", "");
+            gf.editOutfit(savedIdx, "delete", "");
+            // she never chops your house: a log wall with glass, planks and placed leaves is not a tree; a real tree is
+            BlockPos wall = new BlockPos(6, Y + 1, 6), tree = new BlockPos(-6, Y + 1, -6);
+            for (int dy = 0; dy < 4; dy++) {
+                level.setBlock(wall.above(dy), Blocks.OAK_LOG.defaultBlockState(), 3);
+                level.setBlock(wall.above(dy).east(), dy == 1 ? Blocks.GLASS.defaultBlockState() : Blocks.OAK_PLANKS.defaultBlockState(), 3);
+                level.setBlock(tree.above(dy), Blocks.OAK_LOG.defaultBlockState(), 3);
+            }
+            level.setBlock(wall.above(4), Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+            for (BlockPos q : BlockPos.betweenClosed(tree.offset(-2, 3, -2), tree.offset(2, 5, 2)))
+                if (level.getBlockState(q).isAir()) level.setBlock(q, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, false), 3);
+            boolean houseSafe = !NaturalTree.isTreeBase(level, wall, level.getBlockState(wall));
+            boolean treeOk = NaturalTree.isTreeBase(level, tree, level.getBlockState(tree));
+            r.append(" houseSafe=").append(houseSafe).append(" realTree=").append(treeOk);
+            if (!treeOk) r.append(" [below=").append(level.getBlockState(tree.below())).append(" dirtTag=").append(level.getBlockState(tree.below()).is(net.minecraft.tags.BlockTags.DIRT)).append(" near=").append(NaturalTree.nearBuilding(level, tree))
+                .append(" leaf=").append(level.getBlockState(tree.above(3).east())).append(" natural=").append(NaturalTree.naturalLeaves(level.getBlockState(tree.above(3).east()))).append("]");
+            ok &= houseSafe && treeOk;
+            // every "/girlfriend try" runs without breaking
+            int failsBefore = com.beckytidus.girlfriendmod.command.GirlFriendCommand.tryFailures;
+            for (String t : com.beckytidus.girlfriendmod.command.GirlFriendCommand.TRY) {
+                if (t.equals("jealous")) continue; // its own scene
+                server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput(), "girlfriend try " + t);
+            }
+            gf.life().jealousy().reset();
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 1000");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+            boolean tries = com.beckytidus.girlfriendmod.command.GirlFriendCommand.tryFailures == failsBefore;
+            r.append(" tries=").append(tries);
+            ok &= tries;
+            GirlfriendMod.LOGGER.info("GF CHECK new_stuff{} {}", r, ok ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("jealous_melt")) {
+            // she confronts him, he brushes her off once, then really comforts her: she melts into his arms
+            clear(level, false);
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            tp(server, p, 0.5, Y + 1, 2.5, 180, 10);
+            var j = gf.life().jealousy();
+            j.testConfront(p);
+            boolean started = j.confronting();
+            j.hear(p, "whatever");
+            boolean stillThere = j.confronting();
+            j.hear(p, "baby i love you so much~ you're the only one, nobody else, i'm all yours forever");
+            boolean melted = !j.confronting();
+            GirlfriendMod.LOGGER.info("GF CHECK jealous started={} stillAfterBrushOff={} melted={} words='{}' {}", started, stillThere, melted, j.treasured(),
+                started && stillThere && melted && j.treasured().contains("only one") ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("check_big_days")) {
+            // her birthday (you remembered), the scrapbook, and the wedding party
+            clear(level, false);
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            tp(server, p, 0.5, Y + 1, 3.5, 180, 10);
+            var bd = gf.life().bigDays();
+            String early = bd.wishHappyBirthday(p);
+            bd.setHerBirthdayToday();
+            String wished = bd.wishHappyBirthday(p);
+            ItemStack book = bd.scrapbook(p);
+            var content = book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+            int pages = content == null ? 0 : content.pages().size();
+            bd.afterWedding(p);
+            GirlfriendMod.LOGGER.info("GF CHECK big_days early='{}' wished='{}' scrapbookPages={} {}", early, wished, pages,
+                !early.contains("remembered") && wished.contains("remembered") && pages >= 2 ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("check_matching")) {
+            // she sews matching outfits: your shirt, pants and ring, and hers on her
+            clear(level, false);
+            p.getInventory().clearContent();
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            tp(server, p, 0.5, Y + 1, 3.5, 180, 10);
+            String said = gf.life().cozy().sewMatching(p);
+            int shirt = 0, ring = 0;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                String n = p.getInventory().getItem(i).getHoverName().getString();
+                if (n.contains("Matching")) shirt++;
+                if (n.contains("Couple Ring")) ring++;
+            }
+            boolean hers = gf.getClothesSignature().contains("tshirt:");
+            GirlfriendMod.LOGGER.info("GF CHECK matching said='{}' pieces={} ring={} herTee={} jewelry={} {}", said, shirt, ring, hers, gf.getJewelry(),
+                shirt == 2 && ring == 1 && hers ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.startsWith("beach_house")) {
+            // his beach house, built by her from the blueprint (all at once for the picture), outside and in
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            gf.stopRiding();
+            clear(level, false);
+            for (BlockPos q : BlockPos.betweenClosed(-16, Y + 1, -16, 16, Y + 12, 16)) if (!level.getBlockState(q).isAir()) level.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+            var bp = gf.life().blueprints();
+            boolean ok = bp.start(level, "beach_house", new BlockPos(0, Y, 0), true);
+            bp.finishNow(level);
+            BlockPos in = bp.insideOf("beach_house");
+            GirlfriendMod.LOGGER.info("GF CHECK beach_house started={} built={} inside={} door={} {}", ok, bp.builtAt("beach_house"), in,
+                in == null ? "?" : level.getBlockState(bp.builtAt("beach_house").offset(1, 2, 16)).getBlock(), ok && in != null && !bp.busy() ? "PASS" : "FAIL");
+            if (id.endsWith("inside") && in != null) {
+                tp(server, p, in.getX() + 0.5, in.getY(), in.getZ() + 0.5, 0, 5);
+                gf.teleportTo(in.getX() + 2.5, in.getY(), in.getZ() + 1.5);
+            } else {
+                tp(server, p, 0.5, Y + 16, 30.5, 180, 32);
+                gf.teleportTo(0.5, Y + 1, 18.5);
+            }
+            return null;
+        }
+        if (id.equals("photoshoot")) {
+            // she's posing in her first look; you're the photographer
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            gf.stopRiding();
+            clear(level, false);
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            tp(server, p, 0.5, Y + 1, 4.5, 180, 5);
+            GirlfriendMod.LOGGER.info("GF CHECK photoshoot start: {}", gf.life().photoshoot().start(p));
+            check = () -> {
+                gf.life().photoshoot().photoTaken("test 1");
+                gf.life().photoshoot().photoTaken("test 2");
+                GirlfriendMod.LOGGER.info("GF CHECK photoshoot active={} {}", gf.life().photoshoot().active(), gf.life().photoshoot().active() ? "PASS" : "FAIL");
+            };
+            return null;
+        }
+        if (id.equals("check_cooking")) {
+            // cooking: the ingredients go, the food comes out with stars
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            BlockPos stove = new BlockPos(0, Y + 1, 0);
+            level.setBlock(stove, com.beckytidus.girlfriendmod.registry.ItemRegistry.STOVE.defaultBlockState(), 3);
+            tp(server, p, 0.5, Y + 1, 2.5, 180, 20);
+            gf.teleportTo(1.5, Y + 1, 1.5);
+            p.getInventory().clearContent();
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.WHEAT, 3));
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.EGG, 1));
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.SUGAR, 1));
+            p.snapTo(0.5, Y + 1, 2.5, 180, 20);
+            com.beckytidus.girlfriendmod.interaction.Cooking.finish(gf, p, "pancakes|3", stove);
+            int food = 0;
+            String name = "";
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(net.minecraft.world.item.Items.BREAD)) {
+                food += p.getInventory().getItem(i).getCount();
+                name = p.getInventory().getItem(i).getHoverName().getString();
+            }
+            boolean wheatGone = true;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(net.minecraft.world.item.Items.WHEAT)) wheatGone = false;
+            GirlfriendMod.LOGGER.info("GF CHECK cooking food={} name={} wheatGone={} {}", food, name, wheatGone, food == 5 && wheatGone ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("pool_break")) {
+            // a real game: rack, break, and look at the balls rolling
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            BlockPos at = piece(level, p, com.beckytidus.girlfriendmod.registry.ItemRegistry.POOL_TABLE, new BlockPos(0, Y, 0), 2);
+            if (!(level.getBlockEntity(at) instanceof com.beckytidus.girlfriendmod.block.PoolTableBlockEntity be)) return "no pool table";
+            be.use(p);
+            be.testBreak();
+            tp(server, p, 0.5, Y + 3.2, 3.0, 180, 40);
+            gf.teleportTo(2.8, Y + 1, -2.0);
+            check = () -> GirlfriendMod.LOGGER.info("GF CHECK pool state={} turn={} group={} pocketed={} cue=({},{}) {}", be.state, be.turn, be.yourGroup, be.pocketed(),
+                String.format("%.2f", be.x[0]), String.format("%.2f", be.z[0]), be.state == 1 || be.state == 2 ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.startsWith("holiday_") || id.equals("night_routine")) {
+            // a little room (open to the south) that she decorates / gets ready for bed in
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            for (BlockPos q : BlockPos.betweenClosed(-5, Y, -5, 5, Y + 4, 5)) {
+                int x = q.getX(), y = q.getY(), z = q.getZ();
+                boolean wall = (x == -5 || x == 5 || z == -5) && y > Y;
+                if (y == Y) level.setBlock(q, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+                else if (y == Y + 4 || wall) level.setBlock(q, Blocks.BIRCH_PLANKS.defaultBlockState(), 2);
+            }
+            tp(server, p, 0.5, Y + 1, 4.5, 180, 10);
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            if (id.equals("night_routine")) {
+                level.setBlock(new BlockPos(-3, Y + 1, -4), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "bathroom_sink")).defaultBlockState(), 3);
+                gf.wearTemporarily("pajamas:F4A6C8:FFFFFF:hearts", 2000);
+                gf.teleportTo(-2.5, Y + 1, -2.5);
+                gf.getLookControl().setLookAt(-2.5, Y + 2, -4.5);
+                return null;
+            }
+            String kind = id.substring(8);
+            gf.stopRiding();
+            gf.life().holidays().decorateNow(level, kind, p, new BlockPos(0, Y + 1, 0));
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            check = () -> GirlfriendMod.LOGGER.info("GF CHECK holiday {} placed={} {}", kind, gf.life().holidays().placedCount(),
+                gf.life().holidays().placedCount() >= 6 ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("surprise_date")) {
+            // her surprise date, set up a few blocks away; you look at it from the path
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            tp(server, p, 0.5, Y + 1, 6.5, 180, 15);
+            gf.life().surprise().setUpNow(level, p, new BlockPos(0, Y + 1, 0));
+            check = () -> gf.life().surprise().cancel(level);
+            return null;
+        }
+        if (id.equals("check_bunny_sit")) {
+            // a pet bunny told to sit must stay put when you walk away
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            var r = net.minecraft.world.entity.EntityTypes.RABBIT.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            if (r == null) return "no rabbit";
+            r.snapTo(3.5, Y + 1, 0.5, 0, 0);
+            level.addFreshEntity(r);
+            com.beckytidus.girlfriendmod.interaction.PetBunnies.adopt(r, p, "Mochi");
+            com.beckytidus.girlfriendmod.interaction.PetBunnies.toggleStay(r, p);
+            tp(server, p, -5.5, Y + 1, 5.5, 225, 20);
+            check = () -> {
+                GirlfriendMod.LOGGER.info("GF CHECK bunny_sit moved={} noAi={} {}", String.format("%.2f", Math.sqrt(r.distanceToSqr(3.5, Y + 1, 0.5))), r.isNoAi(),
+                    r.distanceToSqr(3.5, Y + 1, 0.5) < 2.6 * 2.6 ? "PASS" : "FAIL");
+                r.discard();
+            };
+            return null;
+        }
+        if (id.equals("talk_test")) {
+            // a little conversation with her brain, written to the log
+            GirlfriendMod.LOGGER.info("GF TALK lines loaded: {}", com.beckytidus.girlfriendmod.talk.Bank.size());
+            for (String msg : new String[]{"hi baby", "how are you?", "what's your favorite color?", "blue", "i love pizza", "i found diamonds!", "i'm tired", "what do you know about me", "good night"}) {
+                var reply = com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).reply(msg, false);
+                GirlfriendMod.LOGGER.info("GF TALK you: {} | her: {}", msg, reply.joined());
+            }
+            GirlfriendMod.LOGGER.info("GF TALK thought: {}", com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).thought(false).joined());
+            GirlfriendMod.LOGGER.info("GF TALK text: {}", com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).thought(true).joined());
+        }
+        com.beckytidus.girlfriendmod.interaction.Blackjack.leaveIfPlaying(p);
+        if (id.startsWith("blackjack_")) {
+            // the whole 3x2 table, then sit down with her in this role and deal one hand
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            Direction facing = Direction.SOUTH;
+            BlockPos o = new BlockPos(0, Y + 1, 0);
+            var table = com.beckytidus.girlfriendmod.registry.ItemRegistry.BLACKJACK_TABLE.defaultBlockState()
+                .setValue(com.beckytidus.girlfriendmod.block.BlackjackTableBlock.FACING, facing);
+            for (int part = 0; part < 6; part++)
+                level.setBlockAndUpdate(com.beckytidus.girlfriendmod.block.BlackjackTableBlock.partPos(o, facing, part),
+                    table.setValue(com.beckytidus.girlfriendmod.block.BlackjackTableBlock.PART, part));
+            tp(server, p, 0.5, Y + 1, -1.5, 0, 20);
+            gf.teleportTo(1.5, Y + 1, -1.5);
+            com.beckytidus.girlfriendmod.interaction.Blackjack.testDeal(p, o, facing, id.substring("blackjack_".length()));
+            if (id.equals("blackjack_beside")) {
+                // when a round ends, "Play again" has to show up without pressing anything else
+                String shown = com.beckytidus.girlfriendmod.interaction.Blackjack.testFinish(p);
+                GirlfriendMod.LOGGER.info("GF CHECK blackjack_round_end table='{}' {}", shown, shown.startsWith("DONE") ? "PASS" : "FAIL");
+            }
+            return null;
+        }
+        if (id.startsWith("look_")) {
+            // her hairstyles and costumes, standing in the open so the camera can circle her
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            lookApplied = true;
+            if (id.startsWith("look_hair_")) {
+                String h = id.substring("look_hair_".length());
+                gf.wearTemporarily("", 0);
+                gf.setHairDirect(h.contains("=") ? h : h + "=");
+            } else if (id.startsWith("look_figure_")) {
+                // her figure at the new max (300%) and at 150%, in her own bikini
+                gf.setHairDirect("");
+                gf.wearTemporarily(id.contains("_tee_") ? "tshirt:F4A6C8:FFFFFF:solid;skirt:1E1E22:FFFFFF:solid" : "", id.contains("_tee_") ? 2000 : 0);
+                float f = id.endsWith("max") ? 3f : id.endsWith("mid") ? 1.5f : id.endsWith("off") ? 0f : 1f;
+                gf.setBustSize(f);
+                gf.setRearSize(f);
+                gf.setHipsSize(f);
+                gf.setWaistSize(f);
+                gf.setThighSize(f);
+                check = () -> {
+                    gf.setBustSize(1f);
+                    gf.setRearSize(1f);
+                    gf.setHipsSize(1f);
+                    gf.setWaistSize(1f);
+                    gf.setThighSize(1f);
+                };
+            } else if (id.startsWith("look_wear_")) {
+                // one clothing piece on its own, in its default colour
+                gf.setHairDirect("");
+                String piece = id.substring("look_wear_".length());
+                var def = GirlfriendContent.clothing(piece);
+                if (def == null) return "no such piece";
+                String c = String.format("%06X", def.defaultColor & 0xFFFFFF);
+                gf.wearTemporarily(piece + ":" + c + ":" + c + ":solid", 6000);
+            } else {
+                gf.setHairDirect("");
+                var role = com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.get(id.substring("look_costume_".length()));
+                if (role == null) return "no such costume";
+                gf.wearTemporarily(role.outfit(), 6000);
+            }
+            gf.teleportTo(0.5, Y + 1, 0.5);
+            gf.snapTo(0.5, Y + 1, 0.5, 0, 0);
+            gf.setYHeadRot(0);
+            gf.setYBodyRot(0);
+            tp(server, p, -0.7, Y + 1, 0.5, 0, 0);
+            return null;
+        }
+        if (id.equals("zone_highlight")) return zoneRoom(server, level, p);
+        if (id.equals("photo_frame")) {
+            clear(level, false);
+            for (BlockPos q : BlockPos.betweenClosed(-3, Y + 1, -2, 3, Y + 4, -2)) level.setBlock(q, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+            BlockPos at = new BlockPos(0, Y + 2, -1);
+            level.setBlockAndUpdate(at, com.beckytidus.girlfriendmod.registry.ItemRegistry.PHOTO_FRAME.defaultBlockState()
+                .setValue(com.beckytidus.girlfriendmod.block.PhotoFrameBlock.FACING, Direction.SOUTH));
+            if (level.getBlockEntity(at) instanceof com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity f) f.setPhoto("Photos/scene-test.png");
+            tp(server, p, 0.5, Y + 1, 1.5, 180, 0);
+            gf.teleportTo(1.5, Y + 1, 0.5);
+            return null;
+        }
+        held = id.endsWith("_held");
+        if (held) id = id.substring(0, id.length() - 5);
+        boolean wide = id.endsWith("_2x3");
+        String meal = id.startsWith("meal_") ? id.substring(5).replace("_2x3", "") : null;
+        InteractionDef d = GirlfriendContent.interactions().get(meal != null ? "dinner" : wide ? id.substring(0, id.length() - 4) : id);
+        if (d == null) return "no such scene";
+        if (gf.getSession() != null) gf.getSession().stop(p);
+        boolean water = id.contains("swim") || id.contains("pool") || id.equals("hot_spring");
+        clear(level, water);
+        cmd(server, "time set " + (id.contains("sunset") ? 11800 : 6000)); // daylight so the pictures are readable
+        BlockPos center = new BlockPos(0, Y, 0);
+        if (d.anchor != null && d.anchor.edge) {
+            // the pool edge: stand on the rim beside the water
+            tp(server, p, 0.5, Y + 1, 5.5, 180, 10);
+            gf.teleportTo(1.5, Y + 1, 5.5);
+        } else if (d.anchor != null) {
+            net.minecraft.world.level.block.Block block = SmokeTest.anchorBlock(d.anchor.block);
+            if (block == null) return "no block for " + d.anchor.block;
+            BlockPos at;
+            if (block instanceof com.beckytidus.girlfriendmod.block.HotSpringStoneBlock) {
+                // a real hot spring: the stone on the bottom of the pool, water two deep above the floor
+                at = new BlockPos(0, Y - 1, 0);
+                level.setBlock(at, block.defaultBlockState(), 3);
+            } else at = piece(level, p, block, center, 0);
+            if (d.anchor.doubleBed) {
+                Direction side = level.getBlockState(at).hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                    ? level.getBlockState(at).getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise() : Direction.EAST;
+                piece(level, p, block, center.relative(side), 0);
+            }
+            if (d.anchor.minLength > 1) {
+                // a long table: a row of pieces (and a second row for the 2x3 version)
+                for (int dz = 0; dz <= (wide ? 1 : 0); dz++) for (int dx = -(d.anchor.minLength / 2); dx <= d.anchor.minLength / 2; dx++) {
+                    if (dx == 0 && dz == 0) continue;
+                    piece(level, p, block, center.offset(dx, 0, dz), 0);
+                }
+                // dining chairs on both long sides, facing the table
+                net.minecraft.world.level.block.Block chair = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "dining_chair"));
+                level.setBlockAndUpdate(center.offset(0, 1, wide ? 2 : 1), chair.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+                level.setBlockAndUpdate(center.offset(0, 1, -1), chair.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+            }
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            // every piece faces the same way (the first one can pick up your old look direction)
+            for (int dz = 0; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+                BlockPos q = at.offset(dx, 0, dz);
+                var st = level.getBlockState(q);
+                if (st.is(block) && st.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && !st.hasProperty(BlockStateProperties.BED_PART)
+                    && !(block instanceof com.beckytidus.girlfriendmod.block.HammockBlock))
+                    level.setBlockAndUpdate(q, st.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+            }
+            tp(server, p, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 10);
+            if (d.anchor.doubleBed && com.beckytidus.girlfriendmod.interaction.InteractionSession.findFurniture(p, d.anchor) == null) {
+                // the partner piece didn't line up: try the other side
+                Direction side = level.getBlockState(at).hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                    ? level.getBlockState(at).getValue(BlockStateProperties.HORIZONTAL_FACING).getCounterClockWise() : Direction.WEST;
+                piece(level, p, block, center.relative(side), 0);
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                tp(server, p, at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 10);
+                GirlfriendMod.LOGGER.info("GF SCENE SHOTS {}: second piece on the other side -> {}", id,
+                    com.beckytidus.girlfriendmod.interaction.InteractionSession.findFurniture(p, d.anchor) == null ? "still no pair" : "ok");
+            }
+            if (d.anchor.minDepth > 1) {
+                // a 2x2 square: a second row behind the pair (toward where your heads go)
+                for (int dx = -1; dx <= 1; dx++) {
+                    BlockPos q = at.offset(dx, 0, 0);
+                    var st = level.getBlockState(q);
+                    if (st.is(block)) level.setBlockAndUpdate(q.north(), st);
+                }
+                GirlfriendMod.LOGGER.info("GF SCENE SHOTS {}: 2x2 -> {}", id,
+                    com.beckytidus.girlfriendmod.interaction.InteractionSession.findFurniture(p, d.anchor) == null ? "no square" : "ok");
+            }
+            gf.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 2.5);
+        } else if (d.needsWater) {
+            tp(server, p, 0.5, Y, 0.5, 180, 10);
+            gf.teleportTo(0.5, Y, -0.5);
+        } else {
+            tp(server, p, 0.5, Y + 1, 0.5, 180, 10);
+            gf.teleportTo(0.5, Y + 1, -0.5);
+        }
+        gf.setRelationshipLevel(100);
+        gf.setMoodLevel(100);
+        if (meal != null) {
+            com.beckytidus.girlfriendmod.interaction.Meals.cookNow(gf, p, com.beckytidus.girlfriendmod.interaction.Meals.Kind.valueOf(meal.toUpperCase(java.util.Locale.ROOT)), true);
+        }
+        String why = gf.startInteraction(p, d, true);
+        if (why != null) for (BlockPos q : BlockPos.betweenClosed(-2, Y + 1, -2, 2, Y + 1, 2)) {
+            var st = level.getBlockState(q);
+            if (!st.isAir()) GirlfriendMod.LOGGER.info("GF SCENE SHOTS {}:   {} {} (you at {})", id, q.toShortString(), st, p.blockPosition().toShortString());
+        }
+        GirlfriendMod.LOGGER.info("GF SCENE SHOTS {}: {}", id, why == null ? "started" : why);
+        return why;
+    }
+
+    /** Places one piece like a player would; beds get both halves, facing south. */
+    private static BlockPos piece(ServerLevel level, ServerPlayer p, net.minecraft.world.level.block.Block block, BlockPos floor, int turn) {
+        if (block instanceof net.minecraft.world.level.block.BedBlock) {
+            BlockPos foot = floor.above();
+            var st = block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+            level.setBlock(foot, st.setValue(BlockStateProperties.BED_PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 3);
+            level.setBlock(foot.south(), st.setValue(BlockStateProperties.BED_PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 3);
+            return foot;
+        }
+        return SmokeTest.place(level, p, block, floor, turn);
+    }
+
+    /** A glass-roofed room; she gets a work area inside it and you hold the Area Brush, so the highlight shows. */
+    private static String zoneRoom(MinecraftServer server, ServerLevel level, ServerPlayer p) {
+        clear(level, false);
+        for (BlockPos q : BlockPos.betweenClosed(-6, Y + 1, -6, 6, Y + 4, 6)) {
+            boolean wall = Math.abs(q.getX()) == 6 || Math.abs(q.getZ()) == 6;
+            boolean roof = q.getY() == Y + 4;
+            boolean door = q.getZ() == 6 && q.getX() == 0 && q.getY() < Y + 3;
+            if (roof) level.setBlock(q, Blocks.GLASS.defaultBlockState(), 2);
+            else if (wall && !door) level.setBlock(q, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+        }
+        gf.loadZone(com.beckytidus.girlfriendmod.zone.ZoneTools.circle(new BlockPos(0, Y + 1, 0), 4), level.dimension().toString(), 0);
+        tp(server, p, 0.5, Y + 1, 3.5, 180, 30);
+        gf.teleportTo(1.5, Y + 1, 0.5);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.beckytidus.girlfriendmod.registry.ItemRegistry.AREA_BRUSH));
+        return null;
+    }
+
+    private static void cmd(MinecraftServer server, String c) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), c);
+    }
+
+    private static void tp(MinecraftServer server, ServerPlayer p, double x, double y, double z, float yaw, float pitch) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+            "tp " + p.getScoreboardName() + " " + x + " " + y + " " + z + " " + yaw + " " + pitch);
+    }
+
+    private static boolean held;
+
+    /** Holding Shift in love-meter scenes (for the "_held" pictures). */
+    public static void ping(MinecraftServer server) {
+        if (held && gf != null && gf.getSession() != null) gf.getSession().love(player(server), "1");
+    }
+
+    /** Runs (and logs "GF CHECK ...") when the scene ends, after its pictures. */
+    private static Runnable check;
+
+    public static void stop(MinecraftServer server) {
+        held = false;
+        if (check != null) {
+            try {
+                check.run();
+            } catch (RuntimeException e) {
+                GirlfriendMod.LOGGER.warn("GF CHECK crashed", e);
+            }
+            check = null;
+        }
+        if (gf != null && gf.getSession() != null) gf.getSession().stop(player(server));
+        player(server).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+    }
+}

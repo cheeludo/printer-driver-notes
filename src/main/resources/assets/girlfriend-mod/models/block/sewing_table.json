@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "girlfriend-mod:block/sewing_table_top",
+    "side": "girlfriend-mod:block/sewing_table_side",
+    "bottom": "girlfriend-mod:block/sewing_table_bottom"
+  }
+}

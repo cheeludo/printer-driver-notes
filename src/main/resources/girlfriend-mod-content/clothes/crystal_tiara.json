@@ -1,0 +1,9 @@
+{
+  "name": "Crystal Tiara",
+  "slot": "accessory",
+  "texture": "crystal_tiara",
+  "cost": 4,
+  "tags": [],
+  "over_hair": true,
+  "default_color": "#ECEFF4"
+}

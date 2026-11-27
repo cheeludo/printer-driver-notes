@@ -1,0 +1,10 @@
+{
+  "name": "Off-Shoulder Satin Gown",
+  "slot": "outfit",
+  "texture": "offshoulder_satin_gown",
+  "cost": 6,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#7B1E3A"
+}

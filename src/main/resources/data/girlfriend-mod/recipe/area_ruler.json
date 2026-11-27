@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  G",
+    " G ",
+    "P  "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:pink_dye"
+  },
+  "result": {
+    "id": "girlfriend-mod:area_ruler",
+    "count": 1
+  }
+}

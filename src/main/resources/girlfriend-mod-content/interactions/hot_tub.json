@@ -1,0 +1,88 @@
+{
+  "name": "Hot tub",
+  "description": "Soak in the hot tub together (two pieces side by side).",
+  "menu_order": 43,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 150,
+  "anchor": {
+    "block": "girlfriend-mod:hot_tub",
+    "double": true,
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.45,
+        0.2,
+        0.0
+      ],
+      "yaw": 90
+    },
+    "girlfriend": {
+      "offset": [
+        0.18,
+        0.2,
+        0.0
+      ],
+      "yaw": 90
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "soak",
+      "girlfriend_animation": "bath_gf",
+      "player_animation": "bath_player",
+      "duration": 300,
+      "eye": [
+        0,
+        1.08,
+        0
+      ],
+      "outfit_context": "swim",
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_back_gf",
+      "love_animation_player": "love_squeeze_back_player",
+      "choice_prompt": "The bubbles hum. She leans back against you.",
+      "choices": [
+        {
+          "label": "Stay in",
+          "next": "soak"
+        },
+        {
+          "label": "Get out",
+          "next": "end",
+          "say": "*wraps up in a towel* That was heavenly~"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "Ahh~ this is the life.",
+            "*sinks into the bubbles* Okay. I live here now.",
+            "Hot tub date! Best idea ever."
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        },
+        {
+          "t": 200,
+          "say": [
+            "*leans her head back on your shoulder*",
+            "Look at the stars from here..."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 14
+  }
+}

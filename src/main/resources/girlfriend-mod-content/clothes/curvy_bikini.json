@@ -1,0 +1,10 @@
+{
+  "name": "Curvy Two-Piece Bikini",
+  "slot": "outfit",
+  "texture": "curvy_bikini",
+  "cost": 2,
+  "tags": [
+    "swim"
+  ],
+  "default_color": "#1E1C22"
+}

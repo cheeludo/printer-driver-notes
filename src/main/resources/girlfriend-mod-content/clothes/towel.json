@@ -1,0 +1,10 @@
+{
+  "name": "Bath Towel",
+  "slot": "outfit",
+  "texture": "towel",
+  "cost": 1,
+  "tags": [
+    "bath"
+  ],
+  "default_color": "#FFFFFF"
+}

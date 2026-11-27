@@ -1,0 +1,134 @@
+{
+ "name": "Co-op gaming",
+ "description": "Two gaming chairs side by side: play together! (Sneak + right-click a chair for lap mode.)",
+ "menu_order": 41,
+ "requires": {
+  "tier": "CRUSH"
+ },
+ "cooldown": 100,
+ "anchor": {
+  "block": "girlfriend-mod:gaming_chair",
+  "double": true,
+  "range": 5,
+  "player": {
+   "offset": [
+    -0.5,
+    0.5,
+    -0.1
+   ],
+   "yaw": 0
+  },
+  "girlfriend": {
+   "offset": [
+    0.5,
+    0.5,
+    -0.1
+   ],
+   "yaw": 0
+  }
+ },
+ "camera": "third_person_front",
+ "stages": [
+  {
+   "id": "play",
+   "girlfriend_animation": "coop_gf",
+   "player_animation": "coop_player",
+   "duration": 240,
+   "eye": [
+    0,
+    1.0,
+    0.0
+   ],
+   "choice_prompt": "Round over!",
+   "choices": [
+    {
+     "label": "Rematch!",
+     "next": "play"
+    },
+    {
+     "label": "Let her win",
+     "next": "win"
+    },
+    {
+     "label": "Done",
+     "next": "end",
+     "say": "GG! Same time tomorrow, player two~"
+    }
+   ],
+   "events": [
+    {
+     "t": 1,
+     "action": "controllers"
+    },
+    {
+     "t": 10,
+     "say": [
+      "Player two, ready! You're going DOWN.",
+      "Okay okay, teach me the combo again?",
+      "I call the pink character!"
+     ]
+    },
+    {
+     "t": 90,
+     "say": [
+      "NO NO NO— *mashes buttons*",
+      "Hey! Stop camping!",
+      "Watch this! ...wait, why am I upside down?",
+      "Cover me, babe!"
+     ]
+    },
+    {
+     "t": 160,
+     "say": [
+      "*rage quits* THAT WAS LAG.",
+      "*tosses the controller on the bed* This game hates me!",
+      "I WON!!! *victory dance in the chair*",
+      "Hehe, I carried you~"
+     ]
+    },
+    {
+     "t": 165,
+     "action": "rage"
+    },
+    {
+     "t": 170,
+     "particle": "heart",
+     "count": 2,
+     "mood": 3
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "girlfriend_animation": "coop_gf",
+   "player_animation": "coop_player",
+   "duration": 120,
+   "eye": [
+    0,
+    1.0,
+    0.0
+   ],
+   "next": "play",
+   "events": [
+    {
+     "t": 40,
+     "say": [
+      "*gasps* I WON?! I'm literally the best. Kiss for the champion?",
+      "You let me win, didn't you... *squints* ...I'll take it!"
+     ],
+     "face": "blush"
+    },
+    {
+     "t": 45,
+     "action": "win",
+     "affection": 1
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "affection": 3,
+  "relationship": 2,
+  "mood": 12
+ }
+}

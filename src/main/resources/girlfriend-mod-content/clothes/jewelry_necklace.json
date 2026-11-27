@@ -1,0 +1,8 @@
+{
+  "name": "Gold Necklace",
+  "slot": "jewelry",
+  "texture": "jewelry_necklace",
+  "cost": 0,
+  "tags": [],
+  "default_color": "#FFC83C"
+}

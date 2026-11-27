@@ -1,0 +1,72 @@
+{
+  "_comment": "(Hidden: her bust is painted shading on the skin now, see ClothesTextures.paintBust.) Her bust: two big round spheres on her chest, textured from her shirt. Tied to the Bust buttons (0% hides, up to 200%). Model pixels relative to the body bone: +x = her left, +y = DOWN, +z = BACK. 'squish' lets it flatten to the sides when she presses close.",
+  "applies_to": "girlfriend",
+  "bone": "body",
+  "pivot": [
+    0,
+    0,
+    -2
+  ],
+  "rotation": [
+    0,
+    0,
+    0
+  ],
+  "spheres": [
+    {
+      "center": [
+        -1.95,
+        3.5,
+        -0.2
+      ],
+      "radius": [
+        2.3,
+        2.5,
+        2.7
+      ],
+      "uv": [
+        20,
+        21
+      ],
+      "uv_size": [
+        4,
+        5
+      ],
+      "segments": 14
+    },
+    {
+      "center": [
+        1.95,
+        3.5,
+        -0.2
+      ],
+      "radius": [
+        2.3,
+        2.5,
+        2.7
+      ],
+      "uv": [
+        24,
+        21
+      ],
+      "uv_size": [
+        4,
+        5
+      ],
+      "segments": 14
+    }
+  ],
+  "default_visible": false,
+  "size_setting": "bust",
+  "scale_at_min": [
+    0.7,
+    0.7,
+    0.0
+  ],
+  "scale_at_max": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "squish": true
+}

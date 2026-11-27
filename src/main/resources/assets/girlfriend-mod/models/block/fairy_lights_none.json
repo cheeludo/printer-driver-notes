@@ -1,0 +1,177 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "wire": "minecraft:block/black_concrete",
+  "b0": "minecraft:block/light_blue_concrete",
+  "b1": "minecraft:block/pink_concrete",
+  "b2": "minecraft:block/orange_concrete",
+  "b3": "minecraft:block/red_concrete",
+  "particle": "minecraft:block/black_concrete"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    7.7,
+    0.4
+   ],
+   "to": [
+    16,
+    8.1,
+    0.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wire"
+    },
+    "east": {
+     "texture": "#wire"
+    },
+    "south": {
+     "texture": "#wire"
+    },
+    "west": {
+     "texture": "#wire"
+    },
+    "up": {
+     "texture": "#wire"
+    },
+    "down": {
+     "texture": "#wire"
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    6.5,
+    0.4
+   ],
+   "to": [
+    2.7,
+    7.9,
+    1.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b0"
+    },
+    "east": {
+     "texture": "#b0"
+    },
+    "south": {
+     "texture": "#b0"
+    },
+    "west": {
+     "texture": "#b0"
+    },
+    "up": {
+     "texture": "#b0"
+    },
+    "down": {
+     "texture": "#b0"
+    }
+   },
+   "light_emission": 15
+  },
+  {
+   "from": [
+    5.5,
+    7.2,
+    0.4
+   ],
+   "to": [
+    6.7,
+    8.6,
+    1.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b1"
+    },
+    "east": {
+     "texture": "#b1"
+    },
+    "south": {
+     "texture": "#b1"
+    },
+    "west": {
+     "texture": "#b1"
+    },
+    "up": {
+     "texture": "#b1"
+    },
+    "down": {
+     "texture": "#b1"
+    }
+   },
+   "light_emission": 15
+  },
+  {
+   "from": [
+    9.5,
+    6.5,
+    0.4
+   ],
+   "to": [
+    10.7,
+    7.9,
+    1.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b2"
+    },
+    "east": {
+     "texture": "#b2"
+    },
+    "south": {
+     "texture": "#b2"
+    },
+    "west": {
+     "texture": "#b2"
+    },
+    "up": {
+     "texture": "#b2"
+    },
+    "down": {
+     "texture": "#b2"
+    }
+   },
+   "light_emission": 15
+  },
+  {
+   "from": [
+    13.5,
+    7.2,
+    0.4
+   ],
+   "to": [
+    14.7,
+    8.6,
+    1.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b3"
+    },
+    "east": {
+     "texture": "#b3"
+    },
+    "south": {
+     "texture": "#b3"
+    },
+    "west": {
+     "texture": "#b3"
+    },
+    "up": {
+     "texture": "#b3"
+    },
+    "down": {
+     "texture": "#b3"
+    }
+   },
+   "light_emission": 15
+  }
+ ]
+}

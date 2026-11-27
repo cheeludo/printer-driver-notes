@@ -1,0 +1,21 @@
+{
+  "_comment": "Played by the headpat button in her menu. Dialogue and rewards for it live in the mod code; this file controls the animation and placement.",
+  "name": "Headpat",
+  "description": "Pat her head.",
+  "show_in_menu": false,
+  "menu_order": 3,
+  "position": {
+    "distance": 0.65,
+    "side": 0.0
+  },
+  "camera": "keep",
+  "lock_movement": true,
+  "stages": [
+    {
+      "id": "main",
+      "girlfriend_animation": "emote_headpat",
+      "player_animation": "pair_headpat_player",
+      "duration": 40
+    }
+  ]
+}

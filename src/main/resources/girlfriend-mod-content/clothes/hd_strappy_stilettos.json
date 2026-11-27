@@ -1,0 +1,10 @@
+{
+  "name": "HD Strappy Ankle Stilettos",
+  "slot": "shoes",
+  "texture": "hd_strappy_stilettos",
+  "cost": 3,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#F5E6CC"
+}

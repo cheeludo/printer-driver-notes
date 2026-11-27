@@ -1,0 +1,10 @@
+{
+  "name": "One-Piece Swimsuit",
+  "slot": "outfit",
+  "texture": "swimsuit",
+  "cost": 2,
+  "tags": [
+    "swim"
+  ],
+  "default_color": "#1E1E22"
+}

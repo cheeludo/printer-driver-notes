@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:white_wool",
+    "minecraft:pink_wool",
+    "minecraft:glistering_melon_slice",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "girlfriend-mod:costume_nurse",
+    "count": 1
+  }
+}

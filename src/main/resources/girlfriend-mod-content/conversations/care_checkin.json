@@ -1,0 +1,116 @@
+{
+  "requires": {
+    "tier": "SOULMATE"
+  },
+  "weight": 2,
+  "nodes": {
+    "start": {
+      "say": [
+        "Come sit with me, baby. How was your day, really?"
+      ],
+      "emote": "hug",
+      "options": [
+        {
+          "text": "It was good!",
+          "next": "good",
+          "mood": 2
+        },
+        {
+          "text": "Kinda exhausting",
+          "next": "tired",
+          "affection": 1
+        },
+        {
+          "text": "Better now",
+          "next": "better",
+          "affection": 2
+        }
+      ]
+    },
+    "good": {
+      "say": [
+        "That's my sweetheart! Tell me everything. Every single thing."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "*tells her everything*",
+          "next": "proud",
+          "affection": 1,
+          "relationship": 1
+        }
+      ]
+    },
+    "proud": {
+      "say": [
+        "You're amazing, you know that? I'm so proud of you."
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "Thanks, mommy",
+          "affection": 2
+        },
+        {
+          "text": "♥",
+          "affection": 1
+        }
+      ]
+    },
+    "tired": {
+      "say": [
+        "Aww, come here. Head on my shoulder. You don't have to do anything right now."
+      ],
+      "emote": "hug",
+      "options": [
+        {
+          "text": "*rests on her shoulder*",
+          "next": "rest",
+          "affection": 2,
+          "relationship": 1
+        },
+        {
+          "text": "Can you just talk to me?",
+          "next": "talk",
+          "affection": 1
+        }
+      ]
+    },
+    "rest": {
+      "say": [
+        "*strokes your hair* There we go. Breathe. Mommy's got you."
+      ],
+      "options": [
+        {
+          "text": "...Thank you",
+          "affection": 2
+        }
+      ]
+    },
+    "talk": {
+      "say": [
+        "Of course, baby. Did I tell you about the silly chicken I saw today? It was chasing a bee..."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Hehe, really?",
+          "mood": 3
+        }
+      ]
+    },
+    "better": {
+      "say": [
+        "Hehe, because I'm here? Good answer. That's exactly right."
+      ],
+      "emote": "shy",
+      "options": [
+        {
+          "text": "Always",
+          "affection": 2
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

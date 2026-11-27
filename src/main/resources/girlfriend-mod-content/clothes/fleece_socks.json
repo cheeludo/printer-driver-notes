@@ -1,0 +1,11 @@
+{
+  "name": "Fleece Cozy Socks",
+  "slot": "socks",
+  "texture": "fleece_socks",
+  "cost": 2,
+  "tags": [
+    "sleep",
+    "warm"
+  ],
+  "default_color": "#F4ACB7"
+}

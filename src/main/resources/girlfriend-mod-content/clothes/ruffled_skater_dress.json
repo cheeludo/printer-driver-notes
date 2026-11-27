@@ -1,0 +1,10 @@
+{
+  "name": "Ruffled Skater Dress",
+  "slot": "outfit",
+  "texture": "ruffled_skater_dress",
+  "cost": 4,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#F4A6C8"
+}

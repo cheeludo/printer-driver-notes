@@ -1,0 +1,93 @@
+# Builds the mod on every push. On main, the finished .jar is published to the
+# "latest" release: github.com/Seaweed1973/Mommy-mod/releases/tag/latest
+
+name: build
+on: [pull_request, push, workflow_dispatch]
+
+permissions:
+  contents: write
+
+# one build at a time per branch: a newer push replaces the running one, so builds never fight over the release
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew build
+      - name: show what's in the jar
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v -- -sources)
+          echo "JAR=$JAR" >> "$GITHUB_ENV"
+          unzip -l "$JAR"
+          unzip -p "$JAR" fabric.mod.json
+      - name: startup test (real server, girlfriends spawned, saved and loaded back)
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\npause-when-empty-seconds=0\nspawn-protection=0\nsync-chunk-writes=true\n' > run/server.properties
+          GF_SMOKE_TEST=1 timeout 1800 ./gradlew runServer --no-daemon > smoke1.log 2>&1 || true
+          GF_SMOKE_TEST=2 timeout 600 ./gradlew runServer --no-daemon > smoke2.log 2>&1 || true
+          fail=0
+          grep -q "GF SMOKE TEST PHASE 1 PASSED" smoke1.log || { echo "::error::phase 1 (spawn, jobs, clothes, scenes, save) did not pass"; fail=1; }
+          grep -q "GF SMOKE TEST PHASE 2 PASSED" smoke2.log || { echo "::error::phase 2 (load back) did not pass"; fail=1; }
+          if grep -n -B2 -A25 -E "at com\.beckytidus|Failed to save chunk|GF SMOKE TEST FAILED|Encountered an unexpected exception" smoke1.log smoke2.log; then echo "::error::the mod logged an error"; fail=1; fi
+          if ls run/crash-reports/* >/dev/null 2>&1; then echo "::error::crash report written"; head -80 run/crash-reports/*; fail=1; fi
+          grep -h "GF SMOKE TEST" smoke1.log smoke2.log || true
+          echo "---- warnings from the mod during the test"
+          grep -h "(girlfriend-mod)" smoke1.log smoke2.log | grep -E "WARN|ERROR" | sed 's/^\[[^]]*\] //' | sort | uniq -c | sort -rn | head -40 || true
+          if [ $fail = 1 ]; then echo "---- end of phase 1 log"; tail -60 smoke1.log; echo "---- end of phase 2 log"; tail -60 smoke2.log; exit 1; fi
+      - name: keep the startup test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: startup-test-logs
+          path: |
+            smoke1.log
+            smoke2.log
+            run/crash-reports/
+            run/logs/latest.log
+          if-no-files-found: ignore
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Artifacts
+          path: build/libs/
+      - name: publish the jar to the "latest" release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # clear out the old release, any stuck drafts and the old tag
+          gh release delete latest --yes --cleanup-tag || true
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft) | .id'); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id" || true
+          done
+          git push origin :refs/tags/latest 2>/dev/null || true
+          sleep 3
+          # GitHub's API sometimes answers 500/502: try a few times before giving up
+          for try in 1 2 3 4 5 6; do
+            if gh release create latest "$JAR" --target "$GITHUB_SHA" --title "Latest build" \
+              --notes "Built from commit ${GITHUB_SHA::7}. Download the .jar below and put it in your .minecraft/mods folder (with Fabric Loader and Fabric API for 26.3)."; then break; fi
+            echo "release upload failed (try $try), retrying..."; sleep $((try * 20))
+            gh release delete latest --yes --cleanup-tag || true
+          done
+          # GitHub sometimes leaves it as a draft (which makes the download link 404): publish it
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft) | .id'); do
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f tag_name=latest || true
+          done
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/latest" --jq '"published: " + .html_url + " draft=" + (.draft|tostring)'

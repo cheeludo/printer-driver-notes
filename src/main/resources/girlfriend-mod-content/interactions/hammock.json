@@ -1,0 +1,87 @@
+{
+ "name": "Hammock",
+ "description": "Lie in the big hammock together, cuddled up, and sway.",
+ "menu_order": 40,
+ "requires": {
+  "tier": "DATING"
+ },
+ "cooldown": 150,
+ "anchor": {
+  "block": "girlfriend-mod:hammock",
+  "range": 5,
+  "player": {
+   "offset": [
+    -0.3,
+    0.6,
+    0.95
+   ],
+   "yaw": 0
+  },
+  "girlfriend": {
+   "offset": [
+    0.3,
+    0.62,
+    0.95
+   ],
+   "yaw": 0
+  }
+ },
+ "camera": "third_person_back",
+ "stages": [
+  {
+   "id": "sway",
+   "girlfriend_animation": "hammock_lie_gf",
+   "player_animation": "hammock_lie_player",
+   "duration": 300,
+   "eye": [
+    0,
+    0.4,
+    -1.5
+   ],
+   "love_meter": true,
+   "love_animation_girlfriend": "love_squeeze_bed_gf",
+   "love_animation_player": "love_squeeze_bed_player",
+   "choice_prompt": "The hammock rocks you both gently.",
+   "choices": [
+    {
+     "label": "Stay",
+     "next": "sway"
+    },
+    {
+     "label": "Get up",
+     "next": "end",
+     "say": "*stretches* Best nap ever."
+    }
+   ],
+   "events": [
+    {
+     "t": 20,
+     "say": [
+      "*wiggles closer* Don't tip us over!",
+      "This is the laziest, best afternoon~",
+      "*yawns* Five more minutes..."
+     ]
+    },
+    {
+     "t": 150,
+     "particle": "heart",
+     "count": 3,
+     "mood": 4
+    },
+    {
+     "t": 240,
+     "say": [
+      "*dozing* ...love you...",
+      "Mmm... your heartbeat is so calming."
+     ],
+     "face": "sleepy"
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "affection": 3,
+  "relationship": 2,
+  "mood": 14
+ }
+}

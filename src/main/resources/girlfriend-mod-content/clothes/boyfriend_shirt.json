@@ -1,0 +1,10 @@
+{
+  "name": "Oversized Boyfriend Shirt",
+  "slot": "outfit",
+  "texture": "boyfriend_shirt",
+  "cost": 3,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#E5E9F0"
+}

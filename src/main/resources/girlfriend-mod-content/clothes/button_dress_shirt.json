@@ -1,0 +1,8 @@
+{
+  "name": "Button-Up Dress Shirt",
+  "slot": "top",
+  "texture": "button_dress_shirt",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#ECEFF4"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Cargo Shorts",
+  "slot": "bottom",
+  "texture": "cargo_shorts",
+  "cost": 1,
+  "tags": [
+    "adventure"
+  ],
+  "default_color": "#C8B48A"
+}

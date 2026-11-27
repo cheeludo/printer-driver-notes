@@ -1,0 +1,11 @@
+{
+  "name": "Bridal Veil",
+  "slot": "accessory",
+  "texture": "veil",
+  "cost": 1,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#FFFFFF",
+  "over_hair": true
+}

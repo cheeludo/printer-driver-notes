@@ -1,0 +1,169 @@
+package com.beckytidus.girlfriendmod.client.screen;
+
+import com.beckytidus.girlfriendmod.content.GirlfriendContent;
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.interaction.InteractionDef;
+import com.beckytidus.girlfriendmod.network.GirlfriendActionPayload;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Things to do together, in tabs (Love / Fun / Furniture). The Furniture tab only shows scenes whose furniture is nearby.
+ * Fits any screen size: the list pages instead of running off the bottom.
+ */
+@Environment(EnvType.CLIENT)
+public class InteractionsScreen extends Screen {
+    private static final String[] TABS = {"love", "fun", "furniture"};
+    private static final String[] TAB_LABELS = {"♥ Love", "★ Fun", "⌂ Furniture"};
+    private static final int PINK = 0xFFFF7EB6;
+    private static final int TEXT = 0xFFEDE3F0;
+    private static final int MUTED = 0xFFA99BB0;
+    private static int tab;
+
+    private final GirlFriendEntity girlfriend;
+    private final Screen parent;
+    private final List<InteractionDef> defs = new ArrayList<>();
+    private final List<Button> buttons = new ArrayList<>();
+    private int page, perPage, panelW, panelH, left, top;
+
+    public InteractionsScreen(GirlFriendEntity girlfriend, Screen parent) {
+        super(Component.literal("Interactions"));
+        this.girlfriend = girlfriend;
+        this.parent = parent;
+    }
+
+    private boolean nearby(InteractionDef def) {
+        if (def.anchor == null || minecraft == null || minecraft.level == null || minecraft.player == null) return true;
+        BlockPos c = minecraft.player.blockPosition();
+        int r = Math.min(8, def.anchor.range + 2);
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -2, -r), c.offset(r, 2, r))) {
+            if (BuiltInRegistries.BLOCK.getKey(minecraft.level.getBlockState(p).getBlock()).toString().equals(def.anchor.block)) return true;
+        }
+        return false;
+    }
+
+    private void collect() {
+        defs.clear();
+        GirlfriendContent.interactions().values().stream()
+            .filter(d -> d.showInMenu && d.category.equals(TABS[tab]) && (!TABS[tab].equals("furniture") || nearby(d)))
+            .sorted(Comparator.<InteractionDef>comparingInt(d -> d.menuOrder).thenComparing(d -> d.name))
+            .forEach(defs::add);
+    }
+
+    @Override
+    protected void init() {
+        panelW = Math.min(320, width - 12);
+        panelH = Math.min(230, height - 12);
+        left = (width - panelW) / 2;
+        top = (height - panelH) / 2;
+        collect();
+        int rows = Math.max(1, (panelH - 46 - 58) / 22);
+        perPage = rows * 2;
+        int pages = Math.max(1, (defs.size() + perPage - 1) / perPage);
+        page = Math.min(page, pages - 1);
+        int tw = (panelW - 20) / 3;
+        for (int i = 0; i < TABS.length; i++) {
+            int idx = i;
+            Button t = addRenderableWidget(Button.builder(Component.literal(TAB_LABELS[i]), b -> { tab = idx; page = 0; rebuildWidgets(); })
+                .bounds(left + 10 + i * tw, top + 20, tw - 2, 16).build());
+            t.active = i != tab;
+        }
+        buttons.clear();
+        int start = page * perPage, bw = (panelW - 24) / 2;
+        for (int i = 0; i < perPage && start + i < defs.size(); i++) {
+            InteractionDef def = defs.get(start + i);
+            Button b = Button.builder(Component.literal(def.name), btn -> start(def))
+                .bounds(left + 10 + (i % 2) * (bw + 4), top + 42 + (i / 2) * 22, bw, 20).build();
+            b.active = lockReason(def) == null;
+            buttons.add(addRenderableWidget(b));
+        }
+        Button prev = addRenderableWidget(Button.builder(Component.literal("<"), b -> flip(-1)).bounds(left + 10, top + panelH - 24, 20, 18).build());
+        Button next = addRenderableWidget(Button.builder(Component.literal(">"), b -> flip(1)).bounds(left + 34, top + panelH - 24, 20, 18).build());
+        prev.active = page > 0;
+        next.active = page < pages - 1;
+        addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.gui.setScreen(parent)).bounds(left + panelW - 60, top + panelH - 24, 50, 18).build());
+        // walking hand in hand, carrying her, piggyback (press again to let go)
+        int cw = (panelW - 58 - 66) / 3;
+        String[] labels = {"Hands ♥", "Carry ♥", "Piggyback"};
+        for (int i = 0; i < 3; i++) {
+            int mode = i + 1;
+            boolean on = girlfriend.getCloseness() == mode;
+            addRenderableWidget(Button.builder(Component.literal(on ? "Let go" : labels[i]), b -> {
+                ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "closeness", String.valueOf(mode)));
+                minecraft.gui.setScreen(null);
+            }).bounds(left + 58 + i * (cw + 2), top + panelH - 24, cw, 18).build());
+        }
+    }
+
+    private void flip(int d) {
+        page += d;
+        rebuildWidgets();
+    }
+
+    private String lockReason(InteractionDef def) {
+        if (girlfriend.isSulking() && !def.allowWhileSulking) return "She's upset. Say sorry first~";
+        if (!girlfriend.getRelationshipTier().atLeast(def.minTier)) return "Unlocks at " + def.minTier.title;
+        if (girlfriend.getMoodLevel() < def.minMood) return "Needs mood " + def.minMood + "+";
+        if (girlfriend.getAffection() < def.minAffection) return "Needs affection " + def.minAffection + "+";
+        return null;
+    }
+
+    private void start(InteractionDef def) {
+        ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "interact", def.id));
+        minecraft.gui.setScreen(null);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!girlfriend.isAlive() || minecraft.player == null || girlfriend.distanceToSqr(minecraft.player) > 12 * 12) onClose();
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractBackground(graphics, mouseX, mouseY, a);
+        graphics.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, PINK);
+        graphics.fill(left, top, left + panelW, top + panelH, 0xF0201820);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.text(font, "♥ Things to do with " + girlfriend.getDisplayNameForChat(), left + 10, top + 7, PINK, true);
+        if (defs.isEmpty()) {
+            graphics.text(font, TABS[tab].equals("furniture") ? "No furniture nearby~ stand close to a couch, bed, tub..." : "Nothing here yet!", left + 10, top + 48, MUTED, false);
+        }
+        int start = page * perPage;
+        String info = TABS[tab].equals("furniture") ? "Only furniture near you is shown." : "Hover over something to see what it is.";
+        boolean locked = false;
+        for (int i = 0; i < buttons.size(); i++) {
+            if (!buttons.get(i).isHovered()) continue;
+            InteractionDef def = defs.get(start + i);
+            String lock = lockReason(def);
+            info = lock != null ? lock : def.description;
+            locked = lock != null;
+        }
+        int y = top + panelH - 56;
+        for (String line : ScreenText.wrap(font, info, panelW - 20)) {
+            if (y > top + panelH - 28) break;
+            graphics.text(font, line, left + 10, y, locked ? 0xFFFFB0B0 : TEXT, false);
+            y += 10;
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

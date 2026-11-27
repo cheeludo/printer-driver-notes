@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:black_concrete",
+    "minecraft:redstone",
+    "minecraft:stone_button"
+  ],
+  "result": {
+    "id": "girlfriend-mod:game_controller",
+    "count": 2
+  }
+}

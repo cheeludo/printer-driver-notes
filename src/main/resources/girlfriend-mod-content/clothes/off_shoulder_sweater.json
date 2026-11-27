@@ -1,0 +1,10 @@
+{
+  "name": "Off-Shoulder Knit Sweater",
+  "slot": "top",
+  "texture": "off_shoulder_sweater",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#F2C6DE"
+}

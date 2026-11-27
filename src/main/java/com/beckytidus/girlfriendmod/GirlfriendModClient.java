@@ -1,0 +1,144 @@
+package com.beckytidus.girlfriendmod;
+
+import com.beckytidus.girlfriendmod.client.hud.GirlfriendHud;
+import com.beckytidus.girlfriendmod.client.interaction.InteractionClient;
+import com.beckytidus.girlfriendmod.client.render.GirlFriendEntityRenderer;
+import com.beckytidus.girlfriendmod.client.screen.GirlfriendScreen;
+import com.beckytidus.girlfriendmod.content.GirlfriendContent;
+import com.beckytidus.girlfriendmod.interaction.EntityInteractionHandler;
+import com.beckytidus.girlfriendmod.network.GirlfriendContentPayload;
+import com.beckytidus.girlfriendmod.registry.EntityRegistry;
+import com.beckytidus.girlfriendmod.client.parts.BodyPartLayer;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+public class GirlfriendModClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        EntityRendererRegistry.register(EntityRegistry.GIRLFRIEND, GirlFriendEntityRenderer::new);
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.PHOTO_FRAME_BLOCK_ENTITY,
+            ctx -> new com.beckytidus.girlfriendmod.client.photo.PhotoFrameRenderer());
+        com.beckytidus.girlfriendmod.block.PhotoFrameBlock.openPicker = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.photo.PhotoPickerScreen(pos));
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.BLACKJACK_TABLE_BLOCK_ENTITY,
+            ctx -> new com.beckytidus.girlfriendmod.client.blackjack.BlackjackRenderer());
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.HAMMOCK_BLOCK_ENTITY,
+            ctx -> new com.beckytidus.girlfriendmod.client.furniture.HammockRenderer());
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.POOL_TABLE_BLOCK_ENTITY,
+            ctx -> new com.beckytidus.girlfriendmod.client.furniture.PoolTableRenderer());
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.CARVED_INITIALS_BLOCK_ENTITY,
+            ctx -> new com.beckytidus.girlfriendmod.client.furniture.CarvedInitialsRenderer());
+        com.beckytidus.girlfriendmod.block.MusicBoxBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.music.MusicScreen(pos));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.MusicPlayer::tick);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.StartupLock::tick);
+        com.beckytidus.girlfriendmod.block.BlackjackTableBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.blackjack.BlackjackScreen(pos));
+        // in a scene: no mining or placing blocks (client side too, so nothing flickers)
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, dir) ->
+            level.isClientSide() && com.beckytidus.girlfriendmod.client.interaction.InteractionClient.current(Minecraft.getInstance()) != null
+                ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) ->
+            level.isClientSide() && player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem
+                && com.beckytidus.girlfriendmod.client.interaction.InteractionClient.current(Minecraft.getInstance()) != null
+                ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
+        EntityRendererRegistry.register((net.minecraft.world.entity.EntityType) EntityRegistry.FRIEND, ctx -> new GirlFriendEntityRenderer(ctx));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "bond_card"), GirlfriendHud::extract);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "love_meter"), com.beckytidus.girlfriendmod.client.interaction.LoveMeterHud::extract);
+        EntityInteractionHandler.openMenu = gf -> Minecraft.getInstance().gui.setScreen(new GirlfriendScreen(gf));
+        ClientPlayNetworking.registerGlobalReceiver(GirlfriendContentPayload.TYPE, (payload, context) -> GirlfriendContent.acceptPart(payload.first(), payload.json()));
+        ClientTickEvents.END_CLIENT_TICK.register(InteractionClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (mc.level != null) com.beckytidus.girlfriendmod.util.Seasons.update(mc.level);
+        });
+        com.beckytidus.girlfriendmod.phone.PhoneItem.openScreen = () -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.phone.PhoneScreen());
+        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Message.TYPE, (payload, context) -> {
+            if (payload.from().equals("__calendar__")) {
+                com.beckytidus.girlfriendmod.client.phone.PhoneData.calendar = payload.clothes();
+                return;
+            }
+            if (payload.from().equals("__places__")) {
+                com.beckytidus.girlfriendmod.client.extra.PlacesScreen.data = payload.clothes();
+                return;
+            }
+            if (payload.from().equals("__homes__")) {
+                com.beckytidus.girlfriendmod.client.extra.HomesScreen.data = payload.clothes();
+                return;
+            }
+            if (payload.from().startsWith("__post__:")) {
+                com.beckytidus.girlfriendmod.client.phone.PhoneData.addPost(payload.from().substring(9), payload.text(), payload.skin(), payload.clothes());
+                return;
+            }
+            if (payload.from().equals("__frame__")) {
+                com.beckytidus.girlfriendmod.client.extra.VideoCallHud.frame(payload.text(), payload.skin().equals("sit"));
+                return;
+            }
+            if (payload.from().equals("__video__")) {
+                com.beckytidus.girlfriendmod.client.extra.VideoCallHud.update(payload.text(), payload.skin(), payload.clothes());
+                return;
+            }
+            com.beckytidus.girlfriendmod.client.phone.PhoneData.add(payload.from(), payload.text(), false, payload.skin(), payload.clothes());
+            if (Minecraft.getInstance().player != null) Minecraft.getInstance().player.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.8f);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.network.VoicePayload.TYPE,
+            (payload, context) -> com.beckytidus.girlfriendmod.client.music.VoicePlayer.play(payload.entity(), payload.moment()));
+        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Book.TYPE, (payload, context) -> {
+            java.util.List<net.minecraft.network.chat.Component> pages = new java.util.ArrayList<>();
+            for (String pg : payload.pages().split("\u0001")) pages.add(net.minecraft.network.chat.Component.literal(com.beckytidus.girlfriendmod.util.GirlfriendText.clean(pg)));
+            Minecraft.getInstance().gui.setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(
+                new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess(pages)));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Ask.TYPE, (payload, context) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (payload.question().equals("__close__")) {
+                if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen a && a.seq() == payload.seq()) mc.gui.setScreen(null);
+                return;
+            }
+            if (mc.level != null && mc.level.getEntity(payload.entity()) instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity gf) {
+                mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.AskScreen(gf, payload.seq(), payload.question()));
+                if (mc.player != null) mc.player.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.5f);
+            }
+        });
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "calendar_date"), com.beckytidus.girlfriendmod.client.extra.CalendarHud::extract);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "dream"), com.beckytidus.girlfriendmod.client.extra.DreamHud::extract);
+        com.beckytidus.girlfriendmod.item.GuideBookItem.open = () -> Minecraft.getInstance().gui.setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(
+            new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess(com.beckytidus.girlfriendmod.client.extra.GuideBook.pages())));
+        com.beckytidus.girlfriendmod.item.CameraItem.capture = com.beckytidus.girlfriendmod.client.extra.CameraClient::capture;
+        com.beckytidus.girlfriendmod.interaction.Cooking.openScreen = com.beckytidus.girlfriendmod.client.extra.CookingScreen::open;
+        com.beckytidus.girlfriendmod.block.FurnitureBlock.openCheckers = com.beckytidus.girlfriendmod.client.extra.CheckersScreen::open;
+        com.beckytidus.girlfriendmod.block.FurnitureBlock.openDance = com.beckytidus.girlfriendmod.client.extra.DanceScreen::open;
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.CameraClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.DreamHud::tick);
+        com.beckytidus.girlfriendmod.client.extra.ClipboardShot.register();
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.ClipboardShot::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.SelfieClient::tick);
+        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Selfie.TYPE, (payload, context) ->
+            com.beckytidus.girlfriendmod.client.extra.SelfieClient.request(payload.entity(), payload.from(), payload.caption(), payload.look(), payload.skin(), payload.clothes()));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "selfie"), com.beckytidus.girlfriendmod.client.extra.SelfieHud::extract);
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.VideoCallHud::tick);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "video_call"), com.beckytidus.girlfriendmod.client.extra.VideoCallHud::extract);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "fade"), com.beckytidus.girlfriendmod.client.extra.FadeHud::extract);
+        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.network.FadePayload.TYPE, (payload, context) -> com.beckytidus.girlfriendmod.client.extra.FadeHud.start(payload.out(), payload.hold(), payload.in()));
+        com.beckytidus.girlfriendmod.block.HouseBlocks.Opens.openScreen = (kind, pos) -> Minecraft.getInstance().gui.setScreen(kind.equals("calendar")
+            ? new com.beckytidus.girlfriendmod.client.extra.CalendarScreen() : new com.beckytidus.girlfriendmod.client.extra.LoveSignScreen(pos));
+        com.beckytidus.girlfriendmod.block.ClosetBlock.openScreen = gf -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(gf, null));
+        com.beckytidus.girlfriendmod.block.MirrorBlock.openScreen = gf -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(gf, null));
+        com.beckytidus.girlfriendmod.block.SewingTableBlock.openScreen = () -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.ClothesDesignerScreen(null));
+        ClientTickEvents.START_CLIENT_TICK.register(InteractionClient::startTick);
+        // body parts that apply to players (parts/*.json with "applies_to": "player" or "both")
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatar) {
+                @SuppressWarnings("unchecked")
+                RenderLayerParent<AvatarRenderState, PlayerModel> parent = (RenderLayerParent<AvatarRenderState, PlayerModel>) (Object) avatar;
+                helper.register(new BodyPartLayer(parent, false));
+            }
+        });
+    }
+}

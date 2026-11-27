@@ -1,0 +1,29 @@
+{
+  "_comment": "Holding an umbrella up over you.",
+  "length": 40,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 8,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -150,
+          -10,
+          0
+        ],
+        "20": [
+          -148,
+          -12,
+          0
+        ],
+        "40": [
+          -150,
+          -10,
+          0
+        ]
+      }
+    }
+  }
+}

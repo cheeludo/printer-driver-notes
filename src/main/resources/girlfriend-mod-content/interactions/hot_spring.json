@@ -1,0 +1,92 @@
+{
+ "name": "Hot spring",
+ "description": "Soak together in a pool with a Hot Spring Stone at the bottom.",
+ "menu_order": 37,
+ "requires": {
+  "tier": "DATING"
+ },
+ "cooldown": 200,
+ "anchor": {
+  "block": "girlfriend-mod:hot_spring_stone",
+  "range": 6,
+  "player": {
+   "offset": [
+    -0.8,
+    0.0,
+    0.0
+   ],
+   "yaw": 0
+  },
+  "girlfriend": {
+   "offset": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "yaw": 0
+  }
+ },
+ "camera": "third_person_front",
+ "stages": [
+  {
+   "id": "soak",
+   "girlfriend_animation": "spring_sit_gf",
+   "player_animation": "spring_sit_player",
+   "duration": 300,
+   "eye": [
+    0,
+    0.92,
+    0
+   ],
+   "outfit_context": "swim",
+   "love_meter": true,
+   "love_animation_girlfriend": "love_squeeze_side_gf",
+   "love_animation_player": "love_squeeze_side_player",
+   "choice_prompt": "Warm water, steam everywhere, and her head on your shoulder...",
+   "choices": [
+    {
+     "label": "Stay in",
+     "next": "soak"
+    },
+    {
+     "label": "Get out",
+     "next": "end",
+     "say": "Five more minutes... *pouts* fine~"
+    }
+   ],
+   "events": [
+    {
+     "t": 10,
+     "say": [
+      "*sinks in up to her chin* Ahhh~ so warm...",
+      "A real hot spring! You're the best.",
+      "*sighs happily* I'm never leaving."
+     ]
+    },
+    {
+     "t": 120,
+     "say": [
+      "My skin's going to be so soft after this~",
+      "*rests her head on your shoulder* The steam is so cozy.",
+      "Look, you can see the stars through the steam..."
+     ]
+    },
+    {
+     "t": 200,
+     "particle": "heart",
+     "count": 4,
+     "mood": 4
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "affection": 5,
+  "relationship": 2,
+  "mood": 14
+ },
+ "finish_lines": [
+  "I feel so relaxed~",
+  "Hot spring dates every week, okay?"
+ ]
+}

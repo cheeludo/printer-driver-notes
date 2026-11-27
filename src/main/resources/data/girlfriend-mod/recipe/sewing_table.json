@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SW",
+    "PP"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "W": "#minecraft:wool",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "girlfriend-mod:sewing_table",
+    "count": 1
+  }
+}

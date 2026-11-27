@@ -1,0 +1,93 @@
+{
+  "name": "By the fire",
+  "description": "Sit on the floor in front of the fireplace under a blanket and cuddle.",
+  "menu_order": 38,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 150,
+  "anchor": {
+    "block": "girlfriend-mod:fireplace",
+    "range": 6,
+    "player": {
+      "offset": [
+        0.32,
+        0,
+        2.0
+      ],
+      "yaw": 180
+    },
+    "girlfriend": {
+      "offset": [
+        -0.32,
+        0,
+        2.0
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "warm",
+      "girlfriend_animation": "cuddle_sit_gf",
+      "player_animation": "cuddle_sit_player",
+      "duration": 240,
+      "eye": [
+        0,
+        0.92,
+        0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_side_gf",
+      "love_animation_player": "love_squeeze_side_player",
+      "choice_prompt": "The fire crackles. She snuggles closer under the blanket.",
+      "choices": [
+        {
+          "label": "Stay by the fire",
+          "next": "warm"
+        },
+        {
+          "label": "Head to bed",
+          "next": "end",
+          "say": "Mmm... carry me? *yawns*"
+        }
+      ],
+      "events": [
+        {
+          "t": 5,
+          "action": "fireplace_on"
+        },
+        {
+          "t": 15,
+          "say": [
+            "*pulls a blanket over both of you* Cozy~",
+            "Warm hands, warm heart... warm you.",
+            "I love the sound of the fire."
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 90,
+          "action": "warm",
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        },
+        {
+          "t": 180,
+          "say": [
+            "Can we stay like this forever?",
+            "*traces circles on your hand*",
+            "Tell me a story? A cozy one."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 14
+  }
+}

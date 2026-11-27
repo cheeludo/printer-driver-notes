@@ -1,0 +1,83 @@
+{
+  "_comment": "She hugs you (also used when she forgives you or heals you).",
+  "length": 40,
+  "loop": false,
+  "hold": true,
+  "blend_in": 4,
+  "blend_out": 5,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -30,
+          0,
+          10
+        ],
+        "6": {
+          "value": [
+            -85,
+            -35,
+            0
+          ],
+          "ease": "out_back"
+        },
+        "20": [
+          -80,
+          -45,
+          0
+        ],
+        "34": [
+          -85,
+          -35,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -30,
+          0,
+          -10
+        ],
+        "6": {
+          "value": [
+            -85,
+            35,
+            0
+          ],
+          "ease": "out_back"
+        },
+        "20": [
+          -80,
+          45,
+          0
+        ],
+        "34": [
+          -85,
+          35,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "6": [
+          8,
+          0,
+          12
+        ],
+        "34": [
+          8,
+          0,
+          12
+        ]
+      }
+    }
+  }
+}

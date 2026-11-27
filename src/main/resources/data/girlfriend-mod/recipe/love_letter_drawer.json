@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "minecraft:chest",
+    "minecraft:pink_dye"
+  ],
+  "result": {
+    "id": "girlfriend-mod:love_letter_drawer",
+    "count": 1
+  }
+}

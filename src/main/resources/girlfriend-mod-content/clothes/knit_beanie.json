@@ -1,0 +1,11 @@
+{
+  "name": "Knit Beanie",
+  "slot": "accessory",
+  "texture": "knit_beanie",
+  "cost": 2,
+  "tags": [
+    "warm"
+  ],
+  "over_hair": true,
+  "default_color": "#BF616A"
+}

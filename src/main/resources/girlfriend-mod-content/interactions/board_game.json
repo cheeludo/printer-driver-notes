@@ -1,0 +1,122 @@
+{
+  "name": "Board game",
+  "description": "Play checkers at the game table (put chairs on both sides).",
+  "menu_order": 46,
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "cooldown": 100,
+  "anchor": {
+    "block": "girlfriend-mod:game_table",
+    "range": 4,
+    "player": {
+      "offset": [
+        0,
+        0.56,
+        -0.85
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0,
+        0.56,
+        0.85
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "play",
+      "girlfriend_animation": "board_play_gf",
+      "player_animation": "board_play_player",
+      "duration": 220,
+      "eye": [
+        0,
+        1.0,
+        0
+      ],
+      "choice_prompt": "Game over! Who won?",
+      "choices": [
+        {
+          "label": "Rematch!",
+          "next": "play"
+        },
+        {
+          "label": "Let her win",
+          "next": "win"
+        },
+        {
+          "label": "Done",
+          "next": "end",
+          "say": "Good game~ loser does the dishes!"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "Your move~ take your time. ...okay, too much time.",
+            "I'm red. Red always wins.",
+            "No cheating! I'm watching you~"
+          ]
+        },
+        {
+          "t": 100,
+          "say": [
+            "King me! KING ME!",
+            "*double jump* Hehe, sorry~ not sorry.",
+            "Wait— no! Undo! UNDO!",
+            "You're actually good at this... suspicious."
+          ]
+        },
+        {
+          "t": 190,
+          "say": [
+            "*flips the board* I WIN! ...the board slipped.",
+            "Okay you won. Fair and square. *grumbles*",
+            "Victory! Bow to your queen!"
+          ]
+        },
+        {
+          "t": 195,
+          "action": "rage"
+        }
+      ]
+    },
+    {
+      "id": "win",
+      "girlfriend_animation": "board_play_gf",
+      "player_animation": "board_play_player",
+      "duration": 100,
+      "eye": [
+        0,
+        1.0,
+        0
+      ],
+      "next": "play",
+      "events": [
+        {
+          "t": 30,
+          "say": [
+            "I WON?! I'm a genius. Kiss for the champion?",
+            "You let me win... *squints* ...I'll take it!"
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 35,
+          "action": "win",
+          "affection": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 10
+  }
+}

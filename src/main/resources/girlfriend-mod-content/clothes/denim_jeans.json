@@ -1,0 +1,10 @@
+{
+  "name": "High-Waist Jeans",
+  "slot": "bottom",
+  "texture": "denim_jeans",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#5E81AC"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Belted Trench Coat",
+  "slot": "top",
+  "texture": "trench_coat",
+  "cost": 5,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#D4A373"
+}

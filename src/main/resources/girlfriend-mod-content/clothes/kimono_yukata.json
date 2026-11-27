@@ -1,0 +1,8 @@
+{
+  "name": "Kimono Yukata",
+  "slot": "outfit",
+  "texture": "kimono_yukata",
+  "cost": 5,
+  "tags": [],
+  "default_color": "#E63946"
+}

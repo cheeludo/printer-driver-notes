@@ -1,0 +1,10 @@
+{
+  "name": "Cat Ears & Frilly Headband",
+  "slot": "accessory",
+  "cost": 1,
+  "over_hair": true,
+  "texture": "costume_maid_ears",
+  "tags": [
+    "costume"
+  ]
+}

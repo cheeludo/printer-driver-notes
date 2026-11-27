@@ -1,0 +1,11 @@
+{
+  "name": "Cozy Fleece Onesie",
+  "slot": "outfit",
+  "texture": "fleece_onesie",
+  "cost": 4,
+  "tags": [
+    "sleep",
+    "warm"
+  ],
+  "default_color": "#CDB4DB"
+}

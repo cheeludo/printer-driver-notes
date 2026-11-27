@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:spruce_sapling",
+    "minecraft:glowstone_dust",
+    "minecraft:gold_nugget",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "girlfriend-mod:christmas_tree",
+    "count": 1
+  }
+}

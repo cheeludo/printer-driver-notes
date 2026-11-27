@@ -1,0 +1,10 @@
+{
+  "name": "Silk Robe & Slip",
+  "slot": "outfit",
+  "texture": "silk_robe",
+  "cost": 4,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#F7CAD0"
+}

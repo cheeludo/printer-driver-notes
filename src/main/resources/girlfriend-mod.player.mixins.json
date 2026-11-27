@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "package": "com.beckytidus.girlfriendmod.mixin.player",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8",
+  "mixins": [],
+  "client": [
+    "AvatarRenderStateMixin",
+    "AvatarRendererMixin",
+    "PlayerModelMixin",
+    "LivingEntityRendererMixin",
+    "CameraMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

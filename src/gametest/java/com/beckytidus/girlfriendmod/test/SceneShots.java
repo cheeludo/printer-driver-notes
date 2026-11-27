@@ -1,0 +1,211 @@
+package com.beckytidus.girlfriendmod.test;
+
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.util.SceneStage;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Starts every scene on a clean stage and takes pictures from a camera that circles the two of them, so scenes
+ * can be checked for clipping, sinking and facing without anyone testing by hand. GF_SCENES=id1,id2 shoots only some.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public class SceneShots implements FabricClientGameTest {
+
+    @Override
+    public void runTest(ClientGameTestContext ctx) {
+        // every look painted right away, so each picture shows the right clothes (in play they're painted on a helper thread)
+        ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.syncPaint = true);
+        try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
+            runAll(ctx, sp);
+            // the helper-thread painting: a new look shows up within a few frames, the old one stays until then
+            ctx.runOnClient(mc -> {
+                com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.syncPaint = false;
+                net.minecraft.resources.Identifier skin = net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "textures/entity/girlfriend_base.png");
+                com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.clothed(skin, "tshirt:FFFFFF:FFFFFF:solid", 0);
+                firstAsync[0] = com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.clothed(skin, "tshirt:FF0000:FFFFFF:solid", 0);
+            });
+            ctx.waitTicks(10);
+            ctx.runOnClient(mc -> {
+                net.minecraft.resources.Identifier skin = net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "textures/entity/girlfriend_base.png");
+                var later = com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.clothed(skin, "tshirt:FF0000:FFFFFF:solid", 0);
+                boolean ok = later != null && !later.equals(firstAsync[0]) && later.getPath().startsWith("dynamic/");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK async_paint first={} later={} {}", firstAsync[0], later, ok ? "PASS" : "FAIL");
+                com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.syncPaint = true;
+            });
+            ctx.runOnClient(mc -> {
+                long b = Math.max(1, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.perfBuilds);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF PERF textures painted={} avg={}ms max={}ms", com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.perfBuilds,
+                    String.format(java.util.Locale.ROOT, "%.2f", com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.perfNanos / b / 1e6),
+                    String.format(java.util.Locale.ROOT, "%.2f", com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.perfMaxNanos / 1e6));
+                long t = Math.max(1, GirlFriendEntity.perfTicks);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF PERF her ticks={} avg={}us max={}ms", GirlFriendEntity.perfTicks, GirlFriendEntity.perfNanos / t / 1000,
+                    String.format(java.util.Locale.ROOT, "%.2f", GirlFriendEntity.perfMaxNanos / 1e6));
+            });
+        }
+    }
+
+    private static final net.minecraft.resources.Identifier[] firstAsync = new net.minecraft.resources.Identifier[1];
+
+    private void runAll(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        {
+            ctx.waitTicks(100);
+            List<String> ids = sp.getServer().computeOnServer(SceneStage::prepare);
+            String only = System.getenv("GF_SCENES");
+            if (only != null && !only.isBlank()) {
+                List<String> keep = new ArrayList<>(Arrays.stream(only.split(",")).map(String::trim).toList());
+                ids = ids.stream().filter(keep::contains).toList();
+            }
+            ctx.waitTicks(60);
+            // a real picture for the Photo Frame check
+            java.nio.file.Path shot = ctx.takeScreenshot("000_photo_for_frame");
+            try {
+                java.nio.file.Path dir = com.beckytidus.girlfriendmod.client.extra.PhotoFolders.photos();
+                java.nio.file.Files.createDirectories(dir);
+                java.nio.file.Files.copy(shot, dir.resolve("scene-test.png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (Exception e) {
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("GF SCENE SHOTS could not make the frame photo", e);
+            }
+            for (String id : ids) {
+                if (id.equals("index")) continue;
+                String why = sp.getServer().computeOnServer(server -> SceneStage.start(server, id));
+                for (int w = 0; w < 5; w++) {
+                    sp.getServer().runOnServer(SceneStage::ping); // "_held" scenes: keep holding Shift
+                    ctx.waitTicks(10);
+                }
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.screen() != null) mc.gui.setScreen(null);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.takeScreenshot(id + "_0_as_you_see_it" + (why == null ? "" : "_NOT_STARTED"));
+                String[] names = {"1_south", "2_west", "3_north", "4_east"};
+                for (int i = 0; i < 4; i++) {
+                    float yaw = i * 90;
+                    ctx.runOnClient(mc -> orbit(mc, yaw, 18, 3.6));
+                    sp.getServer().runOnServer(SceneStage::ping);
+                    ctx.waitTicks(2);
+                    ctx.runOnClient(mc -> orbit(mc, yaw, 18, 3.6));
+                    ctx.takeScreenshot(id + "_" + names[i]);
+                }
+                ctx.runOnClient(mc -> orbit(mc, 45, 55, 4.2));
+                ctx.waitTicks(2);
+                ctx.runOnClient(mc -> orbit(mc, 45, 55, 4.2));
+                ctx.takeScreenshot(id + "_5_above");
+                if (id.startsWith("eyes_") || id.startsWith("look_wear_") || id.startsWith("look_figure_") || id.equals("hold") || id.equals("couch_tummy")) {
+                    // right up to her face, so the eyes can be checked
+                    for (int k = 0; k < 2; k++) {
+                        ctx.runOnClient(mc -> face(mc, id.startsWith("look_") ? 1.25 : 1.52, id.startsWith("look_") ? 1.7 : 0.9));
+                        ctx.waitTicks(2);
+                    }
+                    ctx.runOnClient(mc -> face(mc, id.startsWith("look_") ? 1.25 : 1.52, id.startsWith("look_") ? 1.7 : 0.9));
+                    ctx.takeScreenshot(id + "_6_face");
+                }
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
+            // her menus: the 3D preview (turned by dragging) in the figure sliders, the wardrobe, hair and the main menu
+            if (only == null || only.isBlank() || only.contains("ui_menus")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_front"));
+                ctx.waitTicks(20);
+                String[] menus = {"figure", "wardrobe", "hair", "main"};
+                float[] spins = {0, 140, 260};
+                for (String menu : menus) {
+                    for (float spin : spins) {
+                        ctx.runOnClient(mc -> {
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                            GirlFriendEntity g = null;
+                            for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                            if (g == null) return;
+                            com.beckytidus.girlfriendmod.client.screen.HerPreview.setSpin(spin);
+                            mc.gui.setScreen(switch (menu) {
+                                case "figure" -> new com.beckytidus.girlfriendmod.client.screen.FigureScreen(g, null);
+                                case "wardrobe" -> new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(g, null);
+                                case "hair" -> new com.beckytidus.girlfriendmod.client.screen.HairScreen(g, null);
+                                default -> new com.beckytidus.girlfriendmod.client.screen.GirlfriendScreen(g);
+                            });
+                        });
+                        ctx.waitTicks(5);
+                        ctx.takeScreenshot("ui_menus_" + menu + "_" + (int) spin);
+                    }
+                }
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    com.beckytidus.girlfriendmod.client.screen.HerPreview.setSpin(0);
+                });
+                sp.getServer().runOnServer(SceneStage::stop);
+                // the blackjack panel: small, in the corner, the two of you and the chat still visible
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "blackjack_lap"));
+                ctx.waitTicks(30);
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.blackjack.BlackjackScreen(new net.minecraft.core.BlockPos(0, SceneStage.Y + 1, 0)));
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("ui_menus_blackjack");
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                sp.getServer().runOnServer(SceneStage::stop);
+            }
+        }
+    }
+
+    /** The point between you and her, about waist high. */
+    private static Vec3 target(Minecraft mc) {
+        Vec3 me = mc.player.position();
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e instanceof GirlFriendEntity g) return me.add(g.position()).scale(0.5).add(0, 0.8, 0);
+        }
+        return me.add(0, 0.8, 0);
+    }
+
+    /** Puts the camera {@code dist} blocks from the pair, looking at them from compass direction {@code yaw}. */
+    private static void orbit(Minecraft mc, float yaw, float pitch, double dist) {
+        Vec3 t = target(mc);
+        double ry = Math.toRadians(yaw), rp = Math.toRadians(pitch);
+        Vec3 look = new Vec3(-Math.sin(ry) * Math.cos(rp), -Math.sin(rp), Math.cos(ry) * Math.cos(rp));
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = t.subtract(look.scale(dist));
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = yaw;
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = pitch;
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+        mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); // detached, so you're drawn too
+        if (mc.gui.screen() != null) mc.gui.setScreen(null); // choice popups would cover the picture
+        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+    }
+
+    /** A close-up straight onto her face, and her current gaze in the log. */
+    private static void face(Minecraft mc, double height, double dist) {
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e instanceof GirlFriendEntity g) {
+                float yaw = g.getYHeadRot() + 180;
+                double ry = Math.toRadians(yaw);
+                Vec3 look = new Vec3(-Math.sin(ry), 0, Math.cos(ry));
+                Vec3 eye = g.position().add(0, height, 0);
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = eye.subtract(look.scale(dist));
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = yaw;
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 0;
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF EYES headYaw={} gaze={}", g.getYHeadRot(),
+                        com.beckytidus.girlfriendmod.client.render.GirlFriendEntityRenderer.gaze(g));
+                return;
+            }
+        }
+    }
+
+    private static void restore(Minecraft mc) {
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Cozy Knit Scarf",
+  "slot": "accessory",
+  "texture": "knit_scarf",
+  "cost": 2,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#BF616A",
+  "over_hair": true
+}

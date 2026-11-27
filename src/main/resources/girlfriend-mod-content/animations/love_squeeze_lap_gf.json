@@ -1,0 +1,183 @@
+{
+  "_comment": "Love meter: on your lap, she hugs your neck tighter.",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 10,
+  "loop_start": 12,
+  "root_pivot": [
+    0,
+    12,
+    0
+  ],
+  "bones": {
+    "root": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            3,
+            0,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            2.7,
+            0.0,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            3,
+            0,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      },
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            0,
+            0.2,
+            0.6
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            0.0,
+            0.18000000000000002,
+            0.54
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            0,
+            0.2,
+            0.6
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -4,
+            0,
+            8
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -3.6,
+            0.0,
+            7.2
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -4,
+            0,
+            8
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "right_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -6,
+            -6,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -5.4,
+            -5.4,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -6,
+            -6,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    },
+    "left_arm": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": {
+          "value": [
+            -6,
+            6,
+            0
+          ],
+          "ease": "in_out_quad"
+        },
+        "36": {
+          "value": [
+            -5.4,
+            5.4,
+            0.0
+          ],
+          "ease": "in_out_sine"
+        },
+        "60": {
+          "value": [
+            -6,
+            6,
+            0
+          ],
+          "ease": "in_out_sine"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Star Tiara",
+  "slot": "accessory",
+  "cost": 1,
+  "over_hair": true,
+  "texture": "costume_magic_tiara",
+  "tags": [
+    "costume"
+  ]
+}

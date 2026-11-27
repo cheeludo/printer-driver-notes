@@ -1,0 +1,211 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "metal": "minecraft:block/black_concrete",
+  "mic": "minecraft:block/iron_block",
+  "c": "minecraft:block/orange_concrete",
+  "particle": "minecraft:block/black_concrete"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    0,
+    5
+   ],
+   "to": [
+    11,
+    1,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    1,
+    7.5
+   ],
+   "to": [
+    8.5,
+    22,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal",
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#metal",
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#metal",
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#metal",
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    22,
+    6
+   ],
+   "to": [
+    9,
+    25,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#mic",
+     "uv": [
+      7,
+      7,
+      9,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#mic",
+     "uv": [
+      7,
+      7,
+      10,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#mic",
+     "uv": [
+      7,
+      7,
+      9,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#mic",
+     "uv": [
+      6,
+      7,
+      9,
+      10
+     ]
+    },
+    "up": {
+     "texture": "#mic"
+    },
+    "down": {
+     "texture": "#mic"
+    }
+   }
+  },
+  {
+   "from": [
+    7.2,
+    20,
+    7.2
+   ],
+   "to": [
+    8.8,
+    22,
+    8.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#c",
+     "uv": [
+      7.2,
+      10,
+      8.8,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#c",
+     "uv": [
+      7.2,
+      10,
+      8.8,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#c",
+     "uv": [
+      7.2,
+      10,
+      8.8,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#c",
+     "uv": [
+      7.2,
+      10,
+      8.8,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#c"
+    },
+    "down": {
+     "texture": "#c"
+    }
+   }
+  }
+ ]
+}

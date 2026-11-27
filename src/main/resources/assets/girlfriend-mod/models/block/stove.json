@@ -1,0 +1,99 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "body": "minecraft:block/white_concrete",
+  "top": "girlfriend-mod:block/stove_top",
+  "front": "girlfriend-mod:block/stove_front",
+  "particle": "minecraft:block/white_concrete"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    15,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#body"
+    },
+    "east": {
+     "texture": "#body"
+    },
+    "south": {
+     "texture": "#front"
+    },
+    "west": {
+     "texture": "#body"
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "down": {
+     "texture": "#body"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    15,
+    0
+   ],
+   "to": [
+    16,
+    18,
+    2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#body",
+     "uv": [
+      0,
+      13,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#body",
+     "uv": [
+      14,
+      13,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#body",
+     "uv": [
+      0,
+      13,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#body",
+     "uv": [
+      0,
+      13,
+      2,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#body"
+    },
+    "down": {
+     "texture": "#body"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+  "_comment": "Hands on her waist, leaning down.",
+  "length": 50,
+  "loop": false,
+  "hold": true,
+  "blend_in": 4,
+  "blend_out": 5,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "7": {
+          "value": [
+            -70,
+            -18,
+            0
+          ],
+          "ease": "out_back"
+        },
+        "46": [
+          -70,
+          -18,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "7": {
+          "value": [
+            -70,
+            18,
+            0
+          ],
+          "ease": "out_back"
+        },
+        "46": [
+          -70,
+          18,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "7": [
+          24,
+          0,
+          -12
+        ],
+        "46": [
+          24,
+          0,
+          -12
+        ]
+      }
+    }
+  }
+}

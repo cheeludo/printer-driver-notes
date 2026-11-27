@@ -1,0 +1,8 @@
+{
+  "name": "Sailor Collar Blouse",
+  "slot": "top",
+  "texture": "sailor_top",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#FFFFFF"
+}

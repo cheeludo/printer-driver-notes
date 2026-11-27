@@ -1,0 +1,10 @@
+{
+  "name": "Cozy Pajama Shorts",
+  "slot": "bottom",
+  "texture": "pajama_shorts",
+  "cost": 2,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#F2C6DE"
+}

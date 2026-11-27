@@ -1,0 +1,8 @@
+{
+  "name": "Garter Stockings",
+  "slot": "socks",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#6E5E5C",
+  "texture": "garter_stockings"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Fuzzy Bunny Slippers",
+  "slot": "shoes",
+  "texture": "bunny_slippers",
+  "cost": 2,
+  "tags": [
+    "sleep",
+    "warm"
+  ],
+  "default_color": "#FFFFFF"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Oversized Silk Hair Bow",
+  "slot": "accessory",
+  "texture": "silk_hair_bow",
+  "cost": 2,
+  "tags": [],
+  "over_hair": true,
+  "default_color": "#E63946"
+}

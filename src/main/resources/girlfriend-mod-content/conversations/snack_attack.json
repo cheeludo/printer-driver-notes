@@ -1,0 +1,68 @@
+{
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "weight": 2,
+  "nodes": {
+    "start": {
+      "say": [
+        "*pokes your pocket* Do you have any snacks in there?"
+      ],
+      "emote": "beg",
+      "options": [
+        {
+          "text": "For you? Always",
+          "next": "yay",
+          "affection": 1
+        },
+        {
+          "text": "Nope, all gone",
+          "next": "sad"
+        },
+        {
+          "text": "Only if you say please",
+          "next": "please",
+          "mood": 2
+        }
+      ]
+    },
+    "yay": {
+      "say": [
+        "You're the best! Okay, I'll share half. ...A third. A small third."
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Hehe, deal",
+          "mood": 2
+        }
+      ]
+    },
+    "sad": {
+      "say": [
+        "Then we're going on a snack adventure. Right now. Grab your sword."
+      ],
+      "emote": "cheer",
+      "options": [
+        {
+          "text": "Let's go!",
+          "mood": 3
+        }
+      ]
+    },
+    "please": {
+      "say": [
+        "Pleeeeeease? *biggest eyes possible*"
+      ],
+      "emote": "beg",
+      "options": [
+        {
+          "text": "Okay okay, here",
+          "affection": 1,
+          "mood": 3
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

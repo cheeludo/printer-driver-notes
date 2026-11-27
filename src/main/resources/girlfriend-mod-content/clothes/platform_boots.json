@@ -1,0 +1,10 @@
+{
+  "name": "Platform Boots",
+  "slot": "shoes",
+  "texture": "platform_boots",
+  "cost": 3,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#2E3440"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Cheerleader Uniform",
+  "slot": "outfit",
+  "cost": 4,
+  "texture": "costume_cheer_outfit",
+  "tags": [
+    "costume"
+  ]
+}

@@ -1,0 +1,255 @@
+package com.beckytidus.girlfriendmod.command;
+
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.item.GirlFriendSummonerItem;
+import com.beckytidus.girlfriendmod.registry.ItemRegistry;
+import com.beckytidus.girlfriendmod.util.GirlfriendText;
+import com.beckytidus.girlfriendmod.util.SkinService;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Comparator;
+import java.util.List;
+
+public class GirlFriendCommand {
+    private static final double FIND_RANGE = 128.0;
+    private static final SimpleCommandExceptionType NONE_NEARBY = new SimpleCommandExceptionType(Component.literal("You don't have a girlfriend nearby. Use /girlfriend summon or a Girlfriend Summoner!"));
+
+    public static void register() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> registerGirlFriendCommand(dispatcher));
+    }
+
+    private static List<GirlFriendEntity> owned(ServerPlayer player) {
+        return player.level().getEntitiesOfClass(GirlFriendEntity.class, player.getBoundingBox().inflate(FIND_RANGE), g -> g.isOwnedBy(player));
+    }
+
+    private static GirlFriendEntity closest(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        return owned(player).stream().min(Comparator.comparingDouble(g -> g.distanceToSqr(player))).orElseThrow(NONE_NEARBY::create);
+    }
+
+    /** Wipes her memories: the old her leaves quietly (no death, no drops) and a brand-new her appears. Keeps her look unless "random". */
+    private static int fresh(CommandContext<CommandSourceStack> context, boolean random) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        List<GirlFriendEntity> mine = player.level().getEntitiesOfClass(GirlFriendEntity.class, player.getBoundingBox().inflate(4096), g -> g.isOwnedBy(player));
+        GirlFriendEntity old = mine.stream().min(Comparator.comparingDouble(g -> g.distanceToSqr(player))).orElse(null);
+        String name = old != null ? old.getPlayerCustomName() : null;
+        String look = old != null ? old.getTextureVariant() : null;
+        String skinName = old != null ? old.getSkinOwnerName() : "";
+        var skin = old != null ? old.getSkinProfile() : null;
+        for (GirlFriendEntity g : mine) g.discard();
+        com.beckytidus.girlfriendmod.phone.PhoneServer.forget(player);
+        com.beckytidus.girlfriendmod.util.HerProfile.forget(player.getUUID());
+        GirlFriendEntity gf = GirlFriendSummonerItem.summonNew(context.getSource().getLevel(), player);
+        if (!random && old != null) {
+            if (name != null && !name.isBlank()) gf.setPlayerCustomName(name);
+            gf.setTextureVariant(look);
+            if (skinName != null && !skinName.isBlank() && skin != null) gf.setSkinProfile(skinName, skin);
+        }
+        com.beckytidus.girlfriendmod.util.HerProfile.save(gf);
+        reply(context, "A fresh start~ She doesn't remember anything yet. Be sweet to her.");
+        return 1;
+    }
+
+    /** Things you can try right away, for testing: /girlfriend try <thing>. */
+    public static final List<String> TRY = List.of("jealous", "her_birthday", "christmas", "valentine", "your_birthday", "fireworks", "love_tree",
+        "wedding_party", "photoshoot", "matching", "scrapbook", "our_map", "selfie", "spicy_pic", "dream", "totem", "max_love", "night", "rain", "cue");
+
+    private static int tryIt(CommandContext<CommandSourceStack> context, String thing) throws CommandSyntaxException {
+        ServerPlayer p = context.getSource().getPlayerOrException();
+        GirlFriendEntity gf = closest(context);
+        var level = context.getSource().getLevel();
+        var life = gf.life();
+        try {
+            if (!runTry(context, p, gf, level, life, thing)) return 0;
+        } catch (RuntimeException e) {
+            tryFailures++;
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.error("GF TRY {} failed", thing, e);
+            reply(context, "That one broke: " + e);
+            return 0;
+        }
+        reply(context, "Trying: " + thing);
+        return 1;
+    }
+
+    public static int tryFailures;
+
+    private static boolean runTry(CommandContext<CommandSourceStack> context, ServerPlayer p, GirlFriendEntity gf, net.minecraft.server.level.ServerLevel level,
+                                  com.beckytidus.girlfriendmod.interaction.LifeEvents life, String thing) {
+        switch (thing) {
+            case "jealous" -> life.jealousy().testConfront(p);
+            case "her_birthday" -> {
+                life.bigDays().setHerBirthdayToday();
+                reply(context, "It's her birthday today~ say \"happy birthday\" in chat.");
+            }
+            case "christmas", "valentine" -> life.holidays().decorateNow(level, thing, p, gf.blockPosition());
+            case "your_birthday" -> life.holidays().decorateNow(level, "birthday", p, gf.blockPosition());
+            case "fireworks" -> life.bigDays().startFireworks(level, p, false);
+            case "love_tree" -> gf.sayUrgent(life.bigDays().plantTree(p));
+            case "wedding_party" -> life.bigDays().afterWedding(p);
+            case "photoshoot" -> gf.sayUrgent(life.photoshoot().start(p));
+            case "matching" -> gf.sayUrgent(life.cozy().sewMatching(p));
+            case "scrapbook" -> gf.giveToOwner(life.bigDays().scrapbook(p));
+            case "our_map" -> gf.giveToOwner(life.bigDays().ourMap(p));
+            case "selfie" -> com.beckytidus.girlfriendmod.phone.PhoneServer.selfie(level.getServer(), p.getUUID(), gf, "For you~ 💕", "");
+            case "spicy_pic" -> com.beckytidus.girlfriendmod.phone.PhoneServer.selfie(level.getServer(), p.getUUID(), gf, "Just for you... 😳💕",
+                com.beckytidus.girlfriendmod.phone.PhoneServer.needyLook(gf.getRandom()));
+            case "dream" -> life.dreamt();
+            case "totem" -> p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+            case "max_love" -> {
+                gf.setRelationshipLevel(100);
+                gf.setAffection(100);
+                gf.setMoodLevel(100);
+            }
+            case "night" -> level.getServer().getCommands().performPrefixedCommand(context.getSource().withSuppressedOutput(), "time set 13000");
+            case "rain" -> level.getServer().getCommands().performPrefixedCommand(context.getSource().withSuppressedOutput(), "weather rain");
+            case "cue" -> p.getInventory().add(new ItemStack(ItemRegistry.POOL_CUE));
+            default -> {
+                reply(context, "Try one of: " + String.join(", ", TRY));
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void reply(CommandContext<CommandSourceStack> context, String message) {
+        context.getSource().sendSuccess(() -> GirlfriendText.info(message), false);
+    }
+
+    private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("girlfriend")
+            .executes(context -> {
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | texture <1-20> | interact <name> | friendlyfire <true|false>");
+                reply(context, "Sneak + right-click her for the menu. Feed her, give her flowers, talk to her in chat!");
+                return 1;
+            })
+            .then(Commands.literal("summon").executes(context -> {
+                GirlFriendSummonerItem.summon(context.getSource().getLevel(), context.getSource().getPlayerOrException());
+                return 1;
+            }))
+            .then(Commands.literal("give").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+                ServerPlayer target = context.getSource().getPlayerOrException();
+                ItemStack stack = new ItemStack(ItemRegistry.GIRLFRIEND_SUMMONER);
+                if (!target.getInventory().add(stack)) target.drop(stack, false, Prediction.SERVER_ONLY);
+                reply(context, "Gave a Girlfriend Summoner to " + target.getName().getString());
+                return 1;
+            }))
+            .then(Commands.literal("fresh")
+                .executes(context -> fresh(context, false))
+                .then(Commands.literal("random").executes(context -> fresh(context, true))))
+            .then(Commands.literal("testworld").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                BlockPos o = p.blockPosition().offset(4, 0, 4);
+                BlockPos stand = com.beckytidus.girlfriendmod.util.TestWorld.build(context.getSource().getLevel(), p, o);
+                p.teleportTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+                reply(context, "Test playground built~ Every piece of furniture inside, the hot spring, pool and farm out the south door, and chests by the door.");
+                return 1;
+            }))
+            .then(Commands.literal("try").then(Commands.argument("thing", StringArgumentType.word())
+                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(TRY, b))
+                .executes(context -> tryIt(context, StringArgumentType.getString(context, "thing")))))
+            .then(Commands.literal("stats").executes(context -> {
+                context.getSource().sendSystemMessage(closest(context).getStatsDisplayText());
+                return 1;
+            }))
+            .then(Commands.literal("list").executes(context -> {
+                List<GirlFriendEntity> list = owned(context.getSource().getPlayerOrException());
+                reply(context, "Girlfriends nearby: " + list.size());
+                list.forEach(gf -> context.getSource().sendSystemMessage(gf.getStatsDisplayText()));
+                return list.size();
+            }))
+            .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString()).executes(context -> {
+                GirlFriendEntity gf = closest(context);
+                gf.setPlayerCustomName(StringArgumentType.getString(context, "name"));
+                gf.say("\"" + gf.getDisplayNameForChat() + "\"... I love it!");
+                return 1;
+            })))
+            .then(Commands.literal("texture").then(Commands.argument("variant", IntegerArgumentType.integer(1, 20)).executes(context -> {
+                GirlFriendEntity gf = closest(context);
+                gf.clearSkinProfile();
+                gf.setTextureVariant(String.valueOf(IntegerArgumentType.getInteger(context, "variant")));
+                return 1;
+            })))
+            .then(Commands.literal("skin")
+                .then(Commands.literal("reset").executes(context -> {
+                    closest(context).clearSkinProfile();
+                    reply(context, "Back to her own look.");
+                    return 1;
+                }))
+                .then(Commands.argument("username", StringArgumentType.word()).executes(context -> {
+                    SkinService.applyPlayerSkin(context.getSource().getPlayerOrException(), closest(context), StringArgumentType.getString(context, "username"));
+                    return 1;
+                })))
+            .then(Commands.literal("friendlyfire").then(Commands.argument("enabled", BoolArgumentType.bool()).executes(context -> {
+                GirlFriendEntity gf = closest(context);
+                gf.setFriendlyFire(BoolArgumentType.getBool(context, "enabled"));
+                reply(context, gf.isFriendlyFire() ? "Your hits can now hurt " + gf.getDisplayNameForChat() + " (she'll sulk, never fight back)." : gf.getDisplayNameForChat() + " is now immune to your hits.");
+                return 1;
+            })))
+            .then(Commands.literal("gifts").then(Commands.argument("enabled", BoolArgumentType.bool()).executes(context -> {
+                GirlFriendEntity gf = closest(context);
+                gf.setGiftsEnabled(BoolArgumentType.getBool(context, "enabled"));
+                reply(context, gf.isGiftsEnabled() ? gf.getDisplayNameForChat() + " may give you gifts." : gf.getDisplayNameForChat() + " won't give you gifts or pick flowers.");
+                return 1;
+            })))
+            .then(Commands.literal("interact").then(Commands.argument("interaction", StringArgumentType.word())
+                .suggests((ctx, builder) -> {
+                    com.beckytidus.girlfriendmod.content.GirlfriendContent.interactions().keySet().forEach(builder::suggest);
+                    return builder.buildFuture();
+                })
+                .executes(context -> {
+                    GirlFriendEntity gf = closest(context);
+                    var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction(StringArgumentType.getString(context, "interaction"));
+                    if (def == null) {
+                        reply(context, "No interaction with that name. Try /girlfriend reload after adding files.");
+                        return 0;
+                    }
+                    String problem = gf.startInteraction(context.getSource().getPlayerOrException(), def, false);
+                    if (problem != null) reply(context, problem);
+                    return problem == null ? 1 : 0;
+                })))
+            .then(Commands.literal("house").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                net.minecraft.core.BlockPos at = com.beckytidus.girlfriendmod.util.StarterHouse.build(context.getSource().getLevel(), p.blockPosition());
+                if (at == null) reply(context, "The house template is missing from the mod.");
+                else com.beckytidus.girlfriendmod.util.StarterHouse.moveIn(context.getSource().getServer(), context.getSource().getLevel(), p, at);
+                return at == null ? 0 : 1;
+            }))
+            .then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+                com.beckytidus.girlfriendmod.config.GirlfriendConfig.load();
+                com.beckytidus.girlfriendmod.content.GirlfriendContent.load();
+                com.beckytidus.girlfriendmod.network.GirlfriendActions.syncToAll(context.getSource().getServer());
+                reply(context, "Reloaded config/girlfriend-mod.json and " + com.beckytidus.girlfriendmod.content.GirlfriendContent.summary());
+                for (String err : com.beckytidus.girlfriendmod.content.GirlfriendContent.lastErrors().stream().limit(5).toList()) {
+                    reply(context, "⚠ " + err);
+                }
+                return 1;
+            }))
+            .then(Commands.literal("relationship").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.argument("level", IntegerArgumentType.integer(0, 100)).executes(context -> {
+                    closest(context).setRelationshipLevel(IntegerArgumentType.getInteger(context, "level"));
+                    reply(context, "Relationship set to " + IntegerArgumentType.getInteger(context, "level"));
+                    return 1;
+                })))
+            .then(Commands.literal("mood").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.argument("level", IntegerArgumentType.integer(0, 100)).executes(context -> {
+                    closest(context).setMoodLevel(IntegerArgumentType.getInteger(context, "level"));
+                    reply(context, "Mood set to " + IntegerArgumentType.getInteger(context, "level"));
+                    return 1;
+                })))
+        );
+    }
+}

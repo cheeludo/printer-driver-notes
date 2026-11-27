@@ -1,0 +1,122 @@
+{
+  "_comment": "'Yay, let's go!' when she starts following you.",
+  "length": 26,
+  "loop": false,
+  "hold": true,
+  "blend_in": 4,
+  "blend_out": 5,
+  "bones": {
+    "root": {
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "5": {
+          "value": [
+            0,
+            3,
+            0
+          ],
+          "ease": "out_quad"
+        },
+        "10": {
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "ease": "in_quad"
+        },
+        "14": {
+          "value": [
+            0,
+            2,
+            0
+          ],
+          "ease": "out_quad"
+        },
+        "18": {
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "ease": "in_quad"
+        }
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "4": {
+          "value": [
+            -165,
+            0,
+            20
+          ],
+          "ease": "out_back"
+        },
+        "16": [
+          -165,
+          0,
+          20
+        ],
+        "24": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "4": [
+          -30,
+          0,
+          -10
+        ],
+        "16": [
+          -30,
+          0,
+          -10
+        ],
+        "24": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "head": {
+      "additive": true,
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "4": [
+          -10,
+          0,
+          0
+        ],
+        "20": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

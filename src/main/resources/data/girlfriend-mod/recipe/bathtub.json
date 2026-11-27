@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "Q Q",
+    "QWQ",
+    "QQQ"
+  ],
+  "key": {
+    "Q": "minecraft:quartz_block",
+    "W": "minecraft:water_bucket"
+  },
+  "result": {
+    "id": "girlfriend-mod:bathtub",
+    "count": 2
+  }
+}

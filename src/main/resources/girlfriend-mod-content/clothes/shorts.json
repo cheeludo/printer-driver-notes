@@ -1,0 +1,10 @@
+{
+  "name": "Shorts",
+  "slot": "bottom",
+  "texture": "shorts",
+  "cost": 2,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#6E8FC9"
+}

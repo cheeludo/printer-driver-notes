@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "minecraft:glass_pane",
+    "minecraft:gold_nugget",
+    "minecraft:pink_dye"
+  ],
+  "result": {
+    "id": "girlfriend-mod:vanity",
+    "count": 1
+  }
+}

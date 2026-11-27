@@ -1,0 +1,91 @@
+{
+  "name": "Spooning",
+  "description": "Hold her from behind in bed. Hold Shift to squeeze her close. Needs two beds side by side.",
+  "menu_order": 32,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "#minecraft:beds",
+    "double": true,
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.2,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.22,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "spoon",
+      "girlfriend_animation": "spoon_gf",
+      "player_animation": "spoon_player",
+      "duration": 240,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "spoon_squeeze_gf",
+      "love_animation_player": "spoon_squeeze_player",
+      "love_lines": [
+        "*wiggles back into your arms*",
+        "Mmm~ tighter.",
+        "*holds your arm against her* Don't let go...",
+        "*happy sigh* Best way to wake up."
+      ],
+      "love_full_lines": [
+        "*turns her head and kisses you* I love waking up like this~",
+        "*squeezes your hand* You're mine. All mine."
+      ],
+      "choice_prompt": "She's curled up in your arms...",
+      "choices": [
+        {
+          "label": "Five more minutes",
+          "next": "spoon",
+          "say": "Yay~ *snuggles back in*"
+        },
+        {
+          "label": "Get up",
+          "next": "end",
+          "say": "Nooo... okay. Carry me?"
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "*snuggles back against you* Morning~",
+            "Mm... you're warm.",
+            "*finds your hand and holds it*"
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 4,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 10
+  }
+}

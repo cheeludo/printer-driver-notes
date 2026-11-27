@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "girlfriend-mod-test",
+  "version": "1.0.0",
+  "name": "Girlfriend Mod scene screenshots",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.beckytidus.girlfriendmod.test.SceneShots"]
+  },
+  "depends": {
+    "girlfriend-mod": "*"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Combat Boots",
+  "slot": "shoes",
+  "texture": "combat_boots",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#1E1E24"
+}

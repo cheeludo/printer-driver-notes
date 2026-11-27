@@ -1,0 +1,15 @@
+{
+  "_comment": "Fuller upper thigh (left leg), continuing the hips down the leg. Tied to the Rear buttons.",
+  "applies_to": "girlfriend",
+  "bone": "left_leg",
+  "pivot": [0, 2, 0],
+  "rotation": [0, 0, 0],
+  "cubes": [
+    {"origin": [-2, -2, -2], "size": [4, 4, 4], "uv": [16, 48]},
+    {"origin": [-2, -2, -2], "size": [4, 4, 4], "uv": [0, 48], "inflate": 0.25}
+  ],
+  "default_visible": false,
+  "size_setting": "rear",
+  "scale_at_min": [1.03, 1.0, 1.03],
+  "scale_at_max": [1.12, 1.0, 1.1]
+}

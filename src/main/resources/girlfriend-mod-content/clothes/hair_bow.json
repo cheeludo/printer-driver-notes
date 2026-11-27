@@ -1,0 +1,9 @@
+{
+  "name": "Hair Bow",
+  "slot": "accessory",
+  "texture": "hair_bow",
+  "cost": 1,
+  "tags": [],
+  "default_color": "#E8506A",
+  "over_hair": true
+}

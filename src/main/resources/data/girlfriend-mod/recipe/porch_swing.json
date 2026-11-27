@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "#minecraft:wool",
+    "minecraft:iron_chain"
+  ],
+  "result": {
+    "id": "girlfriend-mod:porch_swing",
+    "count": 1
+  }
+}

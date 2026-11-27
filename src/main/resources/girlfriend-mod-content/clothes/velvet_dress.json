@@ -1,0 +1,10 @@
+{
+  "name": "Long-Sleeve Velvet Dress",
+  "slot": "outfit",
+  "texture": "velvet_dress",
+  "cost": 5,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#4C3B6E"
+}

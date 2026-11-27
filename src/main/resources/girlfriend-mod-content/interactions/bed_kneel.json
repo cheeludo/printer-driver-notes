@@ -1,0 +1,93 @@
+{
+  "name": "Lean over her",
+  "description": "She lies back on the bed and pulls you close. Hold Shift to lean in.",
+  "menu_order": 31,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "#minecraft:beds",
+    "range": 6,
+    "player": {
+      "offset": [
+        0,
+        0.5625,
+        0.75
+      ],
+      "yaw": 180
+    },
+    "girlfriend": {
+      "offset": [
+        0,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "lean",
+      "girlfriend_animation": "bed_lie_up_gf",
+      "player_animation": "bed_kneel_player",
+      "duration": 240,
+      "love_meter": true,
+      "love_animation_girlfriend": "bed_lie_up_reach_gf",
+      "love_animation_player": "bed_kneel_lean_player",
+      "love_lines": [
+        "*blushes* ...You're so close~",
+        "*holds your sides* Don't go anywhere.",
+        "*looks up at you, cheeks pink*",
+        "Hi~ ...hi.",
+        "*giggles nervously* Your eyes are really pretty up close.",
+        "Closer... *tugs you down a little*"
+      ],
+      "love_full_lines": [
+        "*pulls you down into a hug* I love you so much...",
+        "*bright red* ...Okay that was a lot of butterflies. Again?",
+        "*kisses your nose* Good boy~"
+      ],
+      "choice_prompt": "She smiles up at you, her hands on your sides...",
+      "choices": [
+        {
+          "label": "Stay like this",
+          "next": "lean"
+        },
+        {
+          "label": "Kiss her forehead",
+          "next": "end",
+          "say": "*melts* ...Okay. Best boyfriend ever."
+        },
+        {
+          "label": "Lie down with her",
+          "next": "end",
+          "say": "Mm~ come here then."
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "*blushes and looks up at you* Hi~",
+            "*rests her hands on your sides* Comfy?",
+            "...Hi handsome."
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 4,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 12
+  }
+}

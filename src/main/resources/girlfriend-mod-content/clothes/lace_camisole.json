@@ -1,0 +1,10 @@
+{
+  "name": "Lace-Trim Camisole",
+  "slot": "top",
+  "texture": "lace_camisole",
+  "cost": 2,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#F4ACB7"
+}

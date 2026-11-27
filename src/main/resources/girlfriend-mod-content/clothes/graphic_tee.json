@@ -1,0 +1,8 @@
+{
+  "name": "Oversized Graphic Tee",
+  "slot": "top",
+  "texture": "graphic_tee",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#2E3440"
+}

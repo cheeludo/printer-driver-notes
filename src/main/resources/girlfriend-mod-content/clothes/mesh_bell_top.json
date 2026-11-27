@@ -1,0 +1,8 @@
+{
+  "name": "Mesh Bell-Sleeve Top",
+  "slot": "top",
+  "texture": "mesh_bell_top",
+  "cost": 4,
+  "tags": [],
+  "default_color": "#8E44AD"
+}

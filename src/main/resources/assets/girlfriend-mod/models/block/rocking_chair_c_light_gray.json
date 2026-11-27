@@ -1,0 +1,97 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "cushion": "minecraft:block/light_gray_wool",
+  "particle": "minecraft:block/oak_planks"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    7,
+    3
+   ],
+   "to": [
+    14,
+    8,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cushion"
+    },
+    "east": {
+     "texture": "#cushion"
+    },
+    "south": {
+     "texture": "#cushion"
+    },
+    "west": {
+     "texture": "#cushion"
+    },
+    "up": {
+     "texture": "#cushion"
+    },
+    "down": {
+     "texture": "#cushion"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    10,
+    3
+   ],
+   "to": [
+    13,
+    18,
+    4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cushion",
+     "uv": [
+      3,
+      8,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cushion",
+     "uv": [
+      12,
+      8,
+      13,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cushion",
+     "uv": [
+      3,
+      8,
+      13,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cushion",
+     "uv": [
+      3,
+      8,
+      4,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#cushion"
+    },
+    "down": {
+     "texture": "#cushion"
+    }
+   }
+  }
+ ]
+}

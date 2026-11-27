@@ -1,0 +1,87 @@
+{
+  "requires": {
+    "tier": "SOULMATE"
+  },
+  "nodes": {
+    "start": {
+      "say": [
+        "Sweetheart. Look at me. What did you eat today?"
+      ],
+      "emote": "nod",
+      "options": [
+        {
+          "text": "A full meal!",
+          "next": "good",
+          "mood": 2
+        },
+        {
+          "text": "...a cookie?",
+          "next": "cookie",
+          "mood": 1
+        },
+        {
+          "text": "Food is optional",
+          "next": "no",
+          "mood": 1
+        }
+      ]
+    },
+    "good": {
+      "say": [
+        "Good! That's my good baby. I'm so proud of you~"
+      ],
+      "emote": "happy",
+      "options": [
+        {
+          "text": "Hehe",
+          "affection": 1
+        }
+      ]
+    },
+    "cookie": {
+      "say": [
+        "A cookie is not a meal, honey. I'm making you something real. Sit."
+      ],
+      "emote": "pout",
+      "options": [
+        {
+          "text": "Yes mommy",
+          "next": "fed",
+          "affection": 2
+        },
+        {
+          "text": "Two cookies?",
+          "next": "fed",
+          "mood": 2
+        }
+      ]
+    },
+    "no": {
+      "say": [
+        "Excuse me?! Nope. Sit down right now, you're getting fed whether you like it or not."
+      ],
+      "emote": "pout",
+      "options": [
+        {
+          "text": "Okay okay!",
+          "next": "fed",
+          "affection": 1
+        }
+      ]
+    },
+    "fed": {
+      "say": [
+        "*sets down a warm plate* Eat every bite, and then you get a hug. That's the deal."
+      ],
+      "emote": "offer",
+      "options": [
+        {
+          "text": "Best deal ever",
+          "affection": 2,
+          "relationship": 1
+        }
+      ]
+    }
+  },
+  "start": "start"
+}

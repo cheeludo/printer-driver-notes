@@ -1,0 +1,8 @@
+{
+  "name": "Sheer Tights",
+  "slot": "socks",
+  "texture": "sheer_tights",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#2B2D36"
+}

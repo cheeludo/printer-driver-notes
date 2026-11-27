@@ -1,0 +1,87 @@
+{
+  "name": "Rocking chair",
+  "description": "Rock gently together, her on your lap.",
+  "menu_order": 34,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 150,
+  "anchor": {
+    "block": "girlfriend-mod:rocking_chair",
+    "range": 6,
+    "player": {
+      "offset": [
+        0,
+        0.5,
+        0.0
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0,
+        0.5,
+        0.64
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "rock",
+      "girlfriend_animation": "rock_lap_gf",
+      "player_animation": "rock_lap_player",
+      "duration": 240,
+      "eye": [
+        0,
+        1.0,
+        0.0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_lap_gf",
+      "love_animation_player": "love_squeeze_lap_player",
+      "bust_squish": 0.2,
+      "choice_prompt": "Back and forth... back and forth...",
+      "choices": [
+        {
+          "label": "Keep rocking",
+          "next": "rock"
+        },
+        {
+          "label": "Stop",
+          "next": "end",
+          "say": "Mmm... that was so peaceful."
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "*hums along with the creaking chair*",
+            "This is like being an old married couple~",
+            "I could fall asleep like this..."
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        },
+        {
+          "t": 200,
+          "say": [
+            "Let's grow old together, okay?",
+            "*sleepy* ...don't stop rocking."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 12
+  }
+}

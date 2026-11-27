@@ -1,0 +1,70 @@
+{
+ "name": "Splash fight",
+ "description": "In the pool: a splash fight!",
+ "category": "fun",
+ "menu_order": 61,
+ "needs_water": true,
+ "cooldown": 60,
+ "position": {
+  "distance": 1.3,
+  "face_each_other": true
+ },
+ "camera": "third_person_back",
+ "stages": [
+  {
+   "id": "splash",
+   "girlfriend_animation": "pool_splash_gf",
+   "player_animation": "pool_splash_player",
+   "duration": 160,
+   "events": [
+    {
+     "t": 4,
+     "action": "splash",
+     "say": [
+      "*splash!* Gotcha~!",
+      "Take THAT! 💦"
+     ]
+    },
+    {
+     "t": 40,
+     "action": "splash"
+    },
+    {
+     "t": 80,
+     "action": "splash",
+     "say": [
+      "*giggles and covers her face* No fair!!",
+      "Hehehe you look like a wet puppy~"
+     ]
+    },
+    {
+     "t": 120,
+     "action": "splash"
+    }
+   ],
+   "choice_prompt": "Splash fight!",
+   "choices": [
+    {
+     "label": "Splash harder!",
+     "next": "splash"
+    },
+    {
+     "label": "Hug her (truce)",
+     "next": "end",
+     "say": "*wraps her wet arms around you* Truce~ ♥"
+    }
+   ],
+   "choice_timeout": 200,
+   "timeout_next": "end"
+  }
+ ],
+ "rewards": {
+  "affection": 3,
+  "relationship": 1,
+  "mood": 14
+ },
+ "finish_lines": [
+  "I won. Obviously~",
+  "*shakes her hair at you* Hehe~"
+ ]
+}

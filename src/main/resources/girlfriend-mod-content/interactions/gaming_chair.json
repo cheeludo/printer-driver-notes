@@ -1,0 +1,152 @@
+{
+ "name": "Gaming together",
+ "description": "Recline in the gaming chair while she curls up in your lap.",
+ "menu_order": 36,
+ "requires": {
+  "tier": "DATING"
+ },
+ "cooldown": 150,
+ "anchor": {
+  "block": "girlfriend-mod:gaming_chair",
+  "range": 6,
+  "player": {
+   "offset": [
+    0,
+    0.5,
+    -0.1
+   ],
+   "yaw": 0
+  },
+  "girlfriend": {
+   "offset": [
+    0,
+    0.56,
+    0.4
+   ],
+   "yaw": -90
+  }
+ },
+ "camera": "third_person_front",
+ "stages": [
+  {
+   "id": "game",
+   "girlfriend_animation": "gaming_chair_gf",
+   "player_animation": "gaming_chair_player",
+   "duration": 240,
+   "eye": [
+    0,
+    1.0,
+    0.0
+   ],
+   "love_meter": true,
+   "love_animation_girlfriend": "love_squeeze_lap_gf",
+   "love_animation_player": "love_squeeze_lap_player",
+   "bust_squish": 0.2,
+   "choice_prompt": "She steals glances at you instead of the screen.",
+   "choices": [
+    {
+     "label": "Keep playing",
+     "next": "game"
+    },
+    {
+     "label": "Turn on the massage",
+     "next": "massage"
+    },
+    {
+     "label": "Done",
+     "next": "end",
+     "say": "GG, baby. *kiss*"
+    }
+   ],
+   "events": [
+    {
+     "t": 1,
+     "action": "controller"
+    },
+    {
+     "t": 15,
+     "say": [
+      "*curls up in your lap* Don't mind me~ just keep playing.",
+      "I'm your good luck charm. Win for me!",
+      "Ooh, who are we fighting? I'll cheer.",
+      "*arm around your neck* This is my favorite seat in the house."
+     ]
+    },
+    {
+     "t": 110,
+     "particle": "heart",
+     "count": 3,
+     "mood": 3
+    },
+    {
+     "t": 180,
+     "say": [
+      "You're so good at this~",
+      "Pause it for a kiss? ...Just one.",
+      "*whispers* You're cute when you concentrate.",
+      "Okay that was a good play. I'm impressed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "massage",
+   "girlfriend_animation": "gaming_massage_gf",
+   "player_animation": "gaming_massage_player",
+   "duration": 200,
+   "eye": [
+    0,
+    1.0,
+    0.0
+   ],
+   "love_meter": true,
+   "love_animation_girlfriend": "love_squeeze_lap_gf",
+   "love_animation_player": "love_squeeze_lap_player",
+   "bust_squish": 0.2,
+   "choice_prompt": "The chair hums under you both.",
+   "choices": [
+    {
+     "label": "Keep it on",
+     "next": "massage"
+    },
+    {
+     "label": "Turn it off",
+     "next": "game"
+    },
+    {
+     "label": "Done",
+     "next": "end",
+     "say": "Mmm... I'm all melty now."
+    }
+   ],
+   "events": [
+    {
+     "t": 10,
+     "say": [
+      "Ooh! *giggles* It tickles~",
+      "Mmmh... okay this chair is amazing.",
+      "*melts into you* Best. Chair. Ever."
+     ]
+    },
+    {
+     "t": 100,
+     "particle": "heart",
+     "count": 4,
+     "mood": 4
+    },
+    {
+     "t": 160,
+     "say": [
+      "I'm never getting up.",
+      "*sleepy* ...you're comfier than the chair though."
+     ]
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "affection": 4,
+  "relationship": 2,
+  "mood": 12
+ }
+}

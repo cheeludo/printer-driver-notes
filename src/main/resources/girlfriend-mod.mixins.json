@@ -1,0 +1,1 @@
+{"required": true, "package": "com.beckytidus.girlfriendmod.mixin", "compatibilityLevel": "JAVA_25", "mixins": ["BiomeSeasonMixin", "SnowLayerMeltMixin"], "client": ["EntityRenderDispatcherGirlfriendMixin"], "injectors": {"defaultRequire": 1}, "overwrites": {"requireAnnotations": true}}

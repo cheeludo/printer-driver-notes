@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:glass_pane",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "girlfriend-mod:camera",
+    "count": 1
+  }
+}

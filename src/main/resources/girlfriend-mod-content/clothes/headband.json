@@ -1,0 +1,9 @@
+{
+  "name": "Headband",
+  "slot": "accessory",
+  "texture": "headband",
+  "cost": 1,
+  "tags": [],
+  "default_color": "#FFFFFF",
+  "over_hair": true
+}

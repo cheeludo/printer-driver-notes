@@ -1,0 +1,8 @@
+{
+  "name": "Lace-Top Stockings",
+  "slot": "socks",
+  "texture": "lace_stockings",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#1E1E24"
+}

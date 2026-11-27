@@ -1,0 +1,10 @@
+{
+  "name": "Sweetheart Corset Dress",
+  "slot": "outfit",
+  "texture": "sweetheart_corset_dress",
+  "cost": 5,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#1E1E24"
+}

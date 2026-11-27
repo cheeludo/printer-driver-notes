@@ -1,0 +1,8 @@
+{
+  "name": "T-Shirt",
+  "slot": "top",
+  "texture": "tshirt",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#FFFFFF"
+}

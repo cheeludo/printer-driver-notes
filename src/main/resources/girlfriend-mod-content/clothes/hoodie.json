@@ -1,0 +1,10 @@
+{
+  "name": "Hoodie",
+  "slot": "top",
+  "texture": "hoodie",
+  "cost": 4,
+  "tags": [
+    "warm"
+  ],
+  "default_color": "#8A8F9A"
+}

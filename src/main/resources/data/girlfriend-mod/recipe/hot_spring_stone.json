@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SMS",
+    "SSS"
+  ],
+  "key": {
+    "S": "#minecraft:stone_crafting_materials",
+    "M": "minecraft:magma_block"
+  },
+  "result": {
+    "id": "girlfriend-mod:hot_spring_stone",
+    "count": 2
+  }
+}

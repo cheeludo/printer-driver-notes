@@ -1,0 +1,40 @@
+{
+  "_comment": "Throwing a snowball.",
+  "length": 12,
+  "loop": false,
+  "hold": true,
+  "blend_in": 2,
+  "blend_out": 4,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -30,
+          0,
+          0
+        ],
+        "4": {
+          "value": [
+            -170,
+            0,
+            0
+          ],
+          "ease": "out_cubic"
+        },
+        "8": {
+          "value": [
+            -40,
+            0,
+            0
+          ],
+          "ease": "in_cubic"
+        },
+        "12": [
+          -30,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "_comment": "Played by the dance button in her menu. Dialogue and rewards for it live in the mod code; this file controls the animation and placement.",
+  "name": "Dance",
+  "description": "A goofy little dance together.",
+  "show_in_menu": false,
+  "menu_order": 5,
+  "position": {
+    "distance": 0.9,
+    "side": 0.0
+  },
+  "camera": "keep",
+  "lock_movement": true,
+  "stages": [
+    {
+      "id": "main",
+      "girlfriend_animation": "pair_dance_gf",
+      "player_animation": "pair_dance_player",
+      "duration": 80
+    }
+  ],
+  "category": "fun"
+}
