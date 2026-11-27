@@ -137,7 +137,7 @@ public final class HifiBlocks {
                 Channel next = Channel.values()[(state.getValue(CHANNEL).ordinal() + 1) % Channel.values().length];
                 level.setBlock(pos, state.setValue(CHANNEL, next), 3);
                 level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.5f, 1.5f);
-                player.sendSystemMessage(GirlfriendText.info("🔊 Speaker channel: " + next.label()), true);
+                if (player instanceof ServerPlayer sp) sp.sendSystemMessage(GirlfriendText.info("🔊 Speaker channel: " + next.label()), true);
             }
             return InteractionResult.SUCCESS;
         }
@@ -167,7 +167,7 @@ public final class HifiBlocks {
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-            if (!level.isClientSide()) player.sendSystemMessage(GirlfriendText.info("🔈 Subwoofer: plays the bass. Wire it to an amp with the speaker cable."), true);
+            if (player instanceof ServerPlayer sp) sp.sendSystemMessage(GirlfriendText.info("🔈 Subwoofer: plays the bass. Wire it to an amp with the speaker cable."), true);
             return InteractionResult.SUCCESS;
         }
 
