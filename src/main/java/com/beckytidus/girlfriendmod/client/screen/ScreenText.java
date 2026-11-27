@@ -13,6 +13,11 @@ final class ScreenText {
     private ScreenText() {
     }
 
+    /** The chat box (so you can talk to her from inside a scene). */
+    static net.minecraft.client.gui.screens.Screen chat(String initial) {
+        return new net.minecraft.client.gui.screens.ChatScreen(initial, false);
+    }
+
     static List<String> wrap(Font font, String text, int width) {
         List<String> lines = new ArrayList<>();
         for (String paragraph : text.split("\n")) {

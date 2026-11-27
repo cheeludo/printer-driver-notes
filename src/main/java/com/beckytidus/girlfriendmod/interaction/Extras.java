@@ -655,6 +655,7 @@ public class Extras {
             gf.say(gf.pick("*gasps* We're MATCHING! ♥ Everyone's gonna know you're mine~", "*changes her top to match yours* Couple outfits!! Don't you dare change~",
                 "Matchy matchy! 💕 *takes a mental picture*"));
             gf.spawnHeartParticles();
+            if (gf.getOwner() instanceof ServerPlayer bo) life.sweet().check(bo, "matching");
         }
         matchColor = rgb;
         lastMatchSig = sig;

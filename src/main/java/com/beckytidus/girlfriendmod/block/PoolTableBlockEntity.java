@@ -356,6 +356,7 @@ public class PoolTableBlockEntity extends BlockEntity {
             gf.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.CHEER, 40);
             gf.say(gf.pick("I WON!! *does a little victory dance* Pay up~ kiss, now ♥", "Hehe~ beaten by your girlfriend. Rematch? Right-click the table~"));
         }
+        if (p != null) gf.life().sweet().check(p, "pool");
         gf.life().diary(winner == 0 ? "We played pool. He won... I'll get him next time." : "We played pool and I WON. He owes me a kiss~");
     }
 

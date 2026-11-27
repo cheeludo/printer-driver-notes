@@ -44,6 +44,7 @@ public final class InteractionClient {
     private static int holdPing;
 
     /** Is the sneak key physically held down right now (even while we keep it from crouching)? */
+    @SuppressWarnings("unused")
     private static boolean shiftHeld(Minecraft mc) {
         try {
             com.mojang.blaze3d.platform.InputConstants.Key key = com.mojang.blaze3d.platform.InputConstants.getKey(mc.options.keyShift.saveString());
@@ -53,40 +54,49 @@ public final class InteractionClient {
         }
     }
 
-    /** Start of every client tick: in a love-meter stage, holding Shift holds her close (instead of crouching); Space lets go. */
+    /** The "Hold close" button: on while you're holding her (love-meter stages). */
+    public static boolean holdClose;
+
+    /**
+     * Start of every client tick. In any interaction, Shift and Space do nothing (no crouching, no jumping out of a
+     * scene by accident): stopping and holding her close are buttons on the little panel at the top.
+     */
     public static void startTick(Minecraft mc) {
         GirlFriendEntity gf = current(mc);
+        if (gf == null) {
+            loveSeq = Integer.MIN_VALUE;
+            lastHeld = false;
+            holdClose = false;
+            return;
+        }
+        while (mc.options.keyShift.consumeClick()) {
+        }
+        while (mc.options.keyJump.consumeClick()) {
+        }
+        mc.options.keyShift.setDown(false);
+        mc.options.keyJump.setDown(false);
         InteractionDef.Stage stage = loveStage(gf);
         if (stage == null) {
             loveSeq = Integer.MIN_VALUE;
             lastHeld = false;
+            holdClose = false;
             return;
         }
-        boolean fresh = loveSeq != gf.getInteractionSeq();
-        loveSeq = gf.getInteractionSeq();
-        boolean letGo = false;
-        while (mc.options.keyShift.consumeClick()) {
-            // presses are handled through the held state below
-        }
-        while (mc.options.keyJump.consumeClick()) letGo = true;
-        mc.options.keyShift.setDown(false);
-        mc.options.keyJump.setDown(false);
-        boolean screenOk = mc.gui.screen() == null || mc.gui.screen() instanceof InteractionChoiceScreen;
-        boolean held = screenOk && shiftHeld(mc);
-        if (fresh) {
+        if (loveSeq != gf.getInteractionSeq()) {
+            loveSeq = gf.getInteractionSeq();
             lastHeld = false;
-            if (!held) return;
+            holdClose = false;
         }
-        if (letGo && mc.gui.screen() == null) {
-            ClientPlayNetworking.send(new GirlfriendActionPayload(gf.getId(), "interaction_stop", ""));
-            return;
-        }
+        boolean held = holdClose;
         if (held != lastHeld || (held && ++holdPing % 10 == 0)) {
             ClientPlayNetworking.send(new GirlfriendActionPayload(gf.getId(), "love", held ? "1" : "0"));
             if (held && !lastHeld) LoveMeterHud.bump();
         }
         lastHeld = held;
     }
+
+    /** Asked to stop this interaction (don't pop the panel back up while the server catches up). */
+    public static int stoppedSeq = Integer.MIN_VALUE;
 
     private static int stareTicks;
     private static int stareCooldown;
@@ -139,7 +149,8 @@ public final class InteractionClient {
             }
         }
         InteractionDef.Stage stage = def.stage(gf.getInteractionStage());
-        if (stage != null && !stage.choices.isEmpty() && lastChoiceSeq != gf.getInteractionSeq() && mc.gui.screen() == null) {
+        // the little panel (her choices, Hold close, Stop) is always up during a scene; it comes back after you close chat
+        if (stage != null && mc.gui.screen() == null && stoppedSeq != gf.getInteractionSeq()) {
             lastChoiceSeq = gf.getInteractionSeq();
             mc.gui.setScreen(new InteractionChoiceScreen(gf, def, stage));
         }
@@ -147,6 +158,8 @@ public final class InteractionClient {
 
     private static void end(Minecraft mc) {
         activeGirlfriend = -1;
+        holdClose = false;
+        stoppedSeq = Integer.MIN_VALUE;
         if (savedCamera != null) mc.options.setCameraType(savedCamera);
         savedCamera = null;
         if (mc.gui.screen() instanceof InteractionChoiceScreen) mc.gui.setScreen(null);

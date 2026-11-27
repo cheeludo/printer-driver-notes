@@ -158,6 +158,7 @@ public final class BigDays {
         treeBlocks.add(at);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 15, 0.3, 0.3, 0.3, 0);
         life.diary("We planted our very own love tree today. I'll watch it grow with us.");
+        if (gf.getOwner() instanceof ServerPlayer bo) life.sweet().check(bo, "love_tree");
         gf.triggerEmote(Emotes.HAPPY, 40);
         return gf.pick("*pats the dirt down* There~ our love tree 🌱 It'll grow a little bigger every month, just like us.",
             "*waters it with her hands* Grow big and strong, little tree~ like our love 🌸");
@@ -266,6 +267,7 @@ public final class BigDays {
             if (level.getBlockState(p).isAir() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) level.setBlock(p, Blocks.LANTERN.defaultBlockState(), 3);
         }
         gf.say(gf.pick("*hugs your arm and looks up* Here they come~ 🎆", "*leans into you* Make a wish on every one, okay?"));
+        life.sweet().check(owner, "fireworks");
         life.diary(nye ? "We watched the New Year's fireworks together. Midnight kiss included ♥" : "We went to the fireworks festival. Sparkles in the sky and his arm around me.");
     }
 

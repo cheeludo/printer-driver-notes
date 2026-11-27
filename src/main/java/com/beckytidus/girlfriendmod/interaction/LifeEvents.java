@@ -98,6 +98,7 @@ public final class LifeEvents {
         sb.append(cozy().save());
         sb.append(bigDays().save());
         sb.append(jealousy().save());
+        sb.append(sweet().save());
         return sb.toString();
     }
 
@@ -131,7 +132,7 @@ public final class LifeEvents {
                 case "date" -> date = DatePlan.decode(v);
                 default -> {
                     if (k.startsWith("first.")) firsts.put(k.substring(6), v);
-                    else if (!extras().load(k, v) && !romance().load(k, v) && !chores().load(k, v) && !surprise().load(k, v) && !trips().load(k, v) && !loveSpots().load(k, v) && !evenings().load(k, v) && !holidays().load(k, v) && !blueprints().load(k, v) && !cozy().load(k, v) && !bigDays().load(k, v) && !jealousy().load(k, v) && !k.startsWith("h.") && !helper().load(k, v)) home.load(k, v);
+                    else if (!extras().load(k, v) && !romance().load(k, v) && !chores().load(k, v) && !surprise().load(k, v) && !trips().load(k, v) && !loveSpots().load(k, v) && !evenings().load(k, v) && !holidays().load(k, v) && !blueprints().load(k, v) && !cozy().load(k, v) && !bigDays().load(k, v) && !jealousy().load(k, v) && !sweet().load(k, v) && !k.startsWith("h.") && !helper().load(k, v)) home.load(k, v);
                 }
             }
         }
@@ -172,6 +173,7 @@ public final class LifeEvents {
             });
         }
         if (def.id.contains("hug") || def.id.contains("kiss") || def.id.contains("cuddle") || def.id.equals("hold")) jealousy().touched(def.id);
+        if (gf.getOwner() instanceof ServerPlayer bo) sweet().checkInteraction(bo, def.id);
         if (def.id.contains("hug") || def.id.contains("kiss") || def.id.contains("cuddle")) makeUp("hug");
         if (def.id.contains("kiss") || def.id.contains("hug") || def.id.equals("hold") || def.id.contains("cuddle")) romance().love("touch");
         home.count(def.id.contains("kiss") ? "kiss" : def.id.contains("hug") || def.id.equals("hold") ? "hug" : def.id.startsWith("date_") ? "date" : "cuddle");
@@ -266,6 +268,13 @@ public final class LifeEvents {
     public Jealousy jealousy() {
         if (jealousy == null) jealousy = new Jealousy(gf, this);
         return jealousy;
+    }
+
+    private Sweet sweet;
+
+    public Sweet sweet() {
+        if (sweet == null) sweet = new Sweet(gf, this);
+        return sweet;
     }
 
     private Cozy cozy;
@@ -375,6 +384,7 @@ public final class LifeEvents {
         cozy().tick(level, owner, dist);
         bigDays().tick(level, owner, dist);
         if (sameWorld) jealousy().tick(level, owner, dist);
+        if (sameWorld) sweet().tick(level, owner, dist);
         if (gf.tickCount % 100 == 0 && owner.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CAMERA)) photoshoot().noticeCamera(owner);
         chores().tick(level, owner, dist);
         if (gf.isInInteraction() || gf.isSulking()) return;

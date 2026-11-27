@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/** Small popup at the bottom of the screen when an interaction stage asks what to do next. Esc stops. */
+/** The little panel at the top during a scene: her choices, Hold close (love scenes) and Stop. Esc stops too; T opens chat. */
 @Environment(EnvType.CLIENT)
 public class InteractionChoiceScreen extends Screen {
     private static final int PINK = 0xFFFF7EB6;
@@ -39,24 +39,48 @@ public class InteractionChoiceScreen extends Screen {
         this.seq = girlfriend.getInteractionSeq();
     }
 
+    private int panelH;
+
     @Override
     protected void init() {
-        int count = Math.max(1, stage.choices.size());
+        int count = stage.choices.size();
         int bw = 96;
-        panelW = Math.min(width - 20, count * (bw + 4) + 12);
-        bw = Math.min(bw, (panelW - 12) / count - 4);
+        int controls = stage.loveMeter ? 2 : 1;
+        panelW = Math.min(width - 20, Math.max(Math.max(count, 1) * (bw + 4) + 12, 190));
+        if (count > 0) bw = Math.min(bw, (panelW - 12) / count - 4);
         panelLeft = (width - panelW) / 2;
-        String text = stage.choicePrompt.isBlank() ? def.name : stage.choicePrompt;
+        String text = !stage.choicePrompt.isBlank() ? stage.choicePrompt : def.name;
         prompt = ScreenText.wrap(font, text, panelW - 16);
-        int panelH = 34 + prompt.size() * 10;
         panelTop = 6;
-        int x = panelLeft + 8;
-        int y = panelTop + 10 + prompt.size() * 10;
-        for (int i = 0; i < stage.choices.size(); i++) {
-            int index = i;
-            addRenderableWidget(Button.builder(Component.literal(stage.choices.get(i).label), b -> choose(index)).bounds(x, y, bw, 20).build());
-            x += bw + 4;
+        int y = panelTop + 8 + prompt.size() * 10;
+        if (count > 0) {
+            int x = panelLeft + 8;
+            for (int i = 0; i < count; i++) {
+                int index = i;
+                addRenderableWidget(Button.builder(Component.literal(stage.choices.get(i).label), b -> choose(index)).bounds(x, y, bw, 20).build());
+                x += bw + 4;
+            }
+            y += 24;
         }
+        // the controls: hold her close (love scenes) and stop (instead of Shift / Space)
+        int cw = 84, cx = panelLeft + (panelW - (controls * cw + (controls - 1) * 4)) / 2;
+        if (stage.loveMeter) {
+            addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.interaction.InteractionClient.holdClose ? "\u2665 Let go" : "\u2665 Hold close"), b -> {
+                com.beckytidus.girlfriendmod.client.interaction.InteractionClient.holdClose = !com.beckytidus.girlfriendmod.client.interaction.InteractionClient.holdClose;
+                if (com.beckytidus.girlfriendmod.client.interaction.InteractionClient.holdClose) LoveMeterHud.bump();
+                rebuildWidgets();
+            }).bounds(cx, y, cw, 18).build());
+            cx += cw + 4;
+        }
+        addRenderableWidget(Button.builder(Component.literal("\u23f9 Stop"), b -> stopNow()).bounds(cx, y, cw, 18).build());
+        panelH = y + 22 - panelTop;
+    }
+
+    private void stopNow() {
+        answered = true;
+        com.beckytidus.girlfriendmod.client.interaction.InteractionClient.stoppedSeq = seq;
+        ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "interaction_stop", ""));
+        minecraft.gui.setScreen(null);
     }
 
     /** Hold right-click and drag to look around while the popup is open. */
@@ -88,8 +112,8 @@ public class InteractionChoiceScreen extends Screen {
     @Override
     public void onClose() {
         if (!answered) {
-            answered = true;
-            ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "interaction_stop", ""));
+            stopNow();
+            return;
         }
         super.onClose();
     }
@@ -97,7 +121,6 @@ public class InteractionChoiceScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // no dimming: you should still see the two of you
-        int panelH = 34 + prompt.size() * 10;
         graphics.fill(panelLeft - 1, panelTop - 1, panelLeft + panelW + 1, panelTop + panelH + 1, PINK);
         graphics.fill(panelLeft, panelTop, panelLeft + panelW, panelTop + panelH, 0xE0201820);
     }
@@ -110,14 +133,21 @@ public class InteractionChoiceScreen extends Screen {
             graphics.text(font, line, panelLeft + 8, y, TEXT, true);
             y += 10;
         }
-        String hint = stage.loveMeter ? "Hold Shift: hold her close · Drag to look · Esc to stop" : "Drag to look around · Esc to stop";
-        graphics.text(font, hint, (width - font.width(hint)) / 2, panelTop + 34 + prompt.size() * 10 + 4, 0xFFA99BB0, true);
+        String hint = "Right-drag to look \u00b7 T to chat \u00b7 F5 view";
+        graphics.text(font, hint, (width - font.width(hint)) / 2, panelTop + panelH + 3, 0xFFA99BB0, true);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        // holding Shift is picked up every tick by InteractionClient (works with this popup open too)
-        if (stage.loveMeter && minecraft != null && minecraft.options.keyShift.matches(event)) return true;
+        // Shift and Space do nothing here (stopping is the Stop button)
+        if (minecraft != null && (minecraft.options.keyShift.matches(event) || minecraft.options.keyJump.matches(event))) return true;
+        // T (or /) opens chat; this panel comes back when you close it
+        if (minecraft != null && (minecraft.options.keyChat.matches(event) || minecraft.options.keyCommand.matches(event))) {
+            answered = true;
+            boolean cmd = minecraft.options.keyCommand.matches(event);
+            minecraft.gui.setScreen(com.beckytidus.girlfriendmod.client.screen.ScreenText.chat(cmd ? "/" : ""));
+            return true;
+        }
         // F5 still switches the view (first person / behind / in front) with the popup open
         if (minecraft != null && minecraft.options.keyTogglePerspective.matches(event)) {
             minecraft.options.setCameraType(minecraft.options.getCameraType().cycle());

@@ -371,9 +371,9 @@ public final class InteractionSession {
         enterStage(stage);
         boolean love = def.stages.stream().anyMatch(st -> st.loveMeter);
         if (love) {
-            player.sendSystemMessage(GirlfriendText.info("♥ " + def.name + " — hold Shift to hold her close · Space to let go"), true);
+            player.sendSystemMessage(GirlfriendText.info("♥ " + def.name + " — tap \"Hold close\" to fill her love meter"), true);
         } else if (def.cancelOnSneak && def.movePlayer) {
-            player.sendSystemMessage(GirlfriendText.info("♥ " + def.name + " — sneak to stop"), true);
+            player.sendSystemMessage(GirlfriendText.info("♥ " + def.name + " — press Stop when you're done"), true);
         }
     }
 
@@ -509,7 +509,7 @@ public final class InteractionSession {
         if (!gf.isAlive() || player.isRemoved() || !player.isAlive() || player.hasDisconnected()) return false;
         if (player.level() != gf.level() || player.isSpectator()) return false;
         if (def.movePlayer && player.distanceToSqr(anchorX, anchorY, anchorZ) > MAX_DRIFT * MAX_DRIFT) return false;
-        return !(def.cancelOnSneak && !stage.loveMeter && player.isShiftKeyDown() && stageTick > 5);
+        return true; // stopping is a button now (no more sneaking or jumping out by accident)
     }
 
     private void placeGirlfriend(boolean force) {

@@ -52,7 +52,7 @@ public final class LoveMeterHud {
             graphics.fill(x0, y, x0 + fill, y + 2, 0xFFFFA6D3);
         }
         if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen) return; // the popup shows its own hint
-        String hint = "Hold Shift to hold her close \u00b7 Space to let go";
+        String hint = "Tap \u2665 Hold close to hold her";
         graphics.text(mc.font, hint, (w - mc.font.width(hint)) / 2, y + 8, 0xFFC9B6CF, true);
     }
 }

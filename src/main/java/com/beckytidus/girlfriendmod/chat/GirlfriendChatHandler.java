@@ -25,6 +25,9 @@ public final class GirlfriendChatHandler {
     private static final Map<UUID, Integer> LAST_REPLY = new WeakHashMap<>();
     private static final Pattern YES = Pattern.compile("^(yes+|yeah+|yea|yep|yup|sure|ok(ay)?|of course|ofc|let'?s (do it|go)|come here|y)\\b");
     private static final Pattern OTHER_GIRL = Pattern.compile("\\b(other girls?|another girl|this girl|that girl|some girl|a girl at|my ex|she'?s (so )?(cute|pretty|hot)|i met a girl|her friend is cute)\\b");
+    /** He's sad: she comes to hold him (and checks on him later). */
+    static final Pattern SAD = Pattern.compile("\\b(i'?m (so |really |kinda |pretty )?(sad|down|depressed|stressed|upset|lonely|not ok(ay)?|crying|hurting)|i feel (so |really )?(sad|down|bad|awful|terrible|lonely|empty|like crying)|(bad|rough|hard|terrible|awful|shit(ty)?) day|i want to cry|not doing (so )?(well|good|great)|i'?m having a hard time|everything sucks)\\b");
+    private static final Pattern BUCKET = Pattern.compile("\\b(bucket ?list)\\b");
     private static final Pattern NO = Pattern.compile("^(no+|nope|nah|not now|later|maybe later|n)\\b");
 
     private GirlfriendChatHandler() {
@@ -48,6 +51,19 @@ public final class GirlfriendChatHandler {
         if (OTHER_GIRL.matcher(content).find()) {
             for (GirlFriendEntity g : sender.level().getEntitiesOfClass(GirlFriendEntity.class, sender.getBoundingBox().inflate(RESPONSE_RANGE), g -> g.isOwnedBy(sender)))
                 sender.level().getServer().execute(() -> g.life().jealousy().bump(30, "other_girl"));
+        }
+        if (SAD.matcher(content).find()) {
+            for (GirlFriendEntity g : sender.level().getEntitiesOfClass(GirlFriendEntity.class, sender.getBoundingBox().inflate(RESPONSE_RANGE * 2), g -> g.isOwnedBy(sender)))
+                sender.level().getServer().execute(() -> g.life().sweet().comfort(sender));
+        }
+        if (BUCKET.matcher(content).find()) {
+            for (GirlFriendEntity g : sender.level().getEntitiesOfClass(GirlFriendEntity.class, sender.getBoundingBox().inflate(RESPONSE_RANGE), g -> g.isOwnedBy(sender))) {
+                sender.level().getServer().execute(() -> {
+                    g.giveToOwner(g.life().sweet().bucketBook());
+                    g.say(g.pick("*hands you our little book* Here's our bucket list~ " + g.life().sweet().doneCount() + " done so far! 💕", "Our bucket list! *flips it open* Let's do the next one soon~"));
+                });
+                return;
+            }
         }
         if (content.contains("sorry") || content.contains("forgive me") || content.contains("apologi")) {
             for (GirlFriendEntity upset : sender.level().getEntitiesOfClass(GirlFriendEntity.class, sender.getBoundingBox().inflate(RESPONSE_RANGE),

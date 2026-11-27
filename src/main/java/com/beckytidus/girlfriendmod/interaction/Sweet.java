@@ -1,0 +1,394 @@
+package com.beckytidus.girlfriendmod.interaction;
+
+import com.beckytidus.girlfriendmod.anim.Emotes;
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.phone.PhoneServer;
+import com.beckytidus.girlfriendmod.util.RelationshipTier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.Filterable;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Sweet everyday things: a real good-morning text when you log in, comfort when you're sad, a bedtime story, popcorn
+ * for movie night, a picnic basket, a blanket fort on rainy days, sticky notes around the house, ice skating in winter,
+ * and your couple's bucket list (a book she keeps, ticking off dates as you do them).
+ */
+public final class Sweet {
+    private final GirlFriendEntity gf;
+    private final LifeEvents life;
+
+    Sweet(GirlFriendEntity gf, LifeEvents life) {
+        this.gf = gf;
+        this.life = life;
+    }
+
+    // ================================================================ save / load ("sw.")
+
+    private String lastRealDay = "";
+    private long picnicDay = -10, fortDay = -10, noteDay = -10, skateDay = -10, storyDay = -10;
+    private long comfortUntil = -1, comfortAskAt = -1;
+    private final java.util.Set<String> done = new java.util.LinkedHashSet<>();
+
+    public String save() {
+        return "sw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
+            + "\nsw.done=" + String.join(",", done) + "\n";
+    }
+
+    public boolean load(String k, String v) {
+        if (!k.startsWith("sw.")) return false;
+        try {
+            switch (k) {
+                case "sw.real" -> lastRealDay = v;
+                case "sw.days" -> {
+                    String[] p = v.split(",");
+                    picnicDay = Long.parseLong(p[0]);
+                    fortDay = Long.parseLong(p[1]);
+                    noteDay = Long.parseLong(p[2]);
+                    skateDay = Long.parseLong(p[3]);
+                    storyDay = Long.parseLong(p[4]);
+                }
+                case "sw.done" -> {
+                    done.clear();
+                    for (String s : v.split(",")) if (!s.isBlank()) done.add(s);
+                }
+                default -> {
+                }
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return true;
+    }
+
+    private long today() {
+        return com.beckytidus.girlfriendmod.util.GameCalendar.day(gf.level());
+    }
+
+    private String pet() {
+        return life.petName();
+    }
+
+    private void ask(ServerPlayer owner, String q, Runnable yes, Runnable no) {
+        gf.asks().ask(owner, q, yes, no);
+    }
+
+    private boolean free(ServerPlayer owner, double dist) {
+        return dist < 10 * 10 && !gf.isInInteraction() && !life.isUpset() && !gf.isSleeping() && !owner.isSleeping() && !gf.asks().busy();
+    }
+
+    // ================================================================ every second
+
+    private boolean helloChecked;
+
+    void tick(ServerLevel level, ServerPlayer owner, double dist) {
+        if (!helloChecked) {
+            helloChecked = true;
+            realHello(owner);
+        }
+        if (!gf.getRelationshipTier().atLeast(RelationshipTier.CRUSH)) return;
+        long t = level.getOverworldClockTime() % 24000, d = today();
+        // she checks on you after you said you were sad
+        if (comfortAskAt > 0 && level.getGameTime() >= comfortAskAt) {
+            comfortAskAt = -1;
+            if (dist < 16 * 16) ask(owner, gf.pick("Hey... *takes your hand* are you feeling any better now, " + pet() + "? 🥺", "*peeks at you* How's your heart doing? Better?"),
+                () -> gf.say(gf.pick("Good~ *squeezes you* I'm so glad. I'm always here, okay?", "Yay... *kisses your cheek* That's all I wanted.")),
+                () -> {
+                    gf.say(gf.pick("Okay... then I'm not letting go yet. *holds you tight* We'll get through it together.", "That's okay. *wraps you up* Take all the time you need. I'm right here."));
+                    life.affectionAuto(owner, "hug");
+                });
+        }
+        if (level.getGameTime() < comfortUntil && dist > 3 * 3 && dist < 20 * 20 && gf.tickCount % 40 == 0) gf.getNavigation().moveTo(owner, 1.1);
+        if (gf.getRandom().nextInt(6) != 0) return;
+        boolean outside = level.canSeeSky(owner.blockPosition());
+        // picnic at midday in nice weather
+        if (t > 5000 && t < 8000 && outside && !level.isRaining() && d - picnicDay >= 4 && free(owner, dist) && gf.getRandom().nextInt(20) == 0) {
+            picnicDay = d;
+            ask(owner, gf.pick("I packed us a picnic basket~ 🧺 Picnic with me? Pleeease?", "*holds up a basket* Sandwiches, cookies, and me. Picnic? 🥪💕"),
+                () -> picnic(owner), () -> gf.say(gf.pick("Aww... okay, I'll save it for later~", "*pouts and hugs the basket* Fine. More cookies for me.")));
+            return;
+        }
+        // a blanket fort when it rains and you're home
+        if (level.isRaining() && !outside && d - fortDay >= 3 && free(owner, dist) && gf.getRandom().nextInt(12) == 0) {
+            fortDay = d;
+            ask(owner, gf.pick("It's raining~ ☔ Let's build a blanket fort! Pleeeease?", "*drags every blanket in the house over* Blanket fort. Now. Don't argue~"),
+                () -> blanketFort(level, owner), () -> gf.say("Okay... I'll build a tiny one just for me then. Hmph~"));
+            return;
+        }
+        // ice skating when it's cold and there's ice nearby
+        if (d - skateDay >= 3 && free(owner, dist) && gf.getRandom().nextInt(10) == 0 && nearIce(level, owner.blockPosition()) != null) {
+            skateDay = d;
+            ask(owner, gf.pick("Ooh, the ice is frozen! ⛸️ Skate with me? Hold my hand so I don't fall~", "Ice skating date?! *bounces* I'll probably fall. You'll catch me, right?"),
+                () -> life.affection(owner, "ice_skating"), () -> gf.say("Aww... okay. I'll just slide around in my socks then~"));
+            return;
+        }
+        // sticky notes around the house, now and then
+        if (d - noteDay >= 2 && !outside && dist < 24 * 24 && gf.getRandom().nextInt(30) == 0) {
+            if (stickyNote(level)) noteDay = d;
+        }
+    }
+
+    // ================================================================ a real good morning (your real clock)
+
+    /** You joined the game: once per real day she texts you hello for the real time of day. */
+    public void realHello(ServerPlayer owner) {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        String day = now.toLocalDate().toString();
+        if (day.equals(lastRealDay)) return;
+        lastRealDay = day;
+        int h = now.getHour();
+        String pet = pet();
+        String text = h >= 5 && h < 12 ? gf.pick("Good morning, " + pet + "~ ☀️ Did you sleep okay? I missed you all night 🥺💕", "Morning, sleepyhead~ 💙 First thought of my day: you. As always.",
+            "Rise and shine, my love~ ☀️ I made you a virtual coffee ☕ and a real kiss 💋")
+            : h < 17 ? gf.pick("Hiii " + pet + "~ 💕 Good afternoon! I've been thinking about you all day.", "There you are~ 🥺 How's your day going so far?")
+            : h < 22 ? gf.pick("Good evening, " + pet + "~ 🌙 Come relax with me after your long day 💙", "You're here~ *happy wiggle* Evenings are better with you 💕")
+            : gf.pick("It's so late, " + pet + "... 🌙 Come cuddle, then sleep, okay? 🥺💙", "Night owl~ 🦉 I'll stay up with you. But not too long, you need sleep!");
+        com.beckytidus.girlfriendmod.util.Later.run(60, () -> PhoneServer.textFromHer(owner, gf, text));
+    }
+
+    // ================================================================ comfort
+
+    /** You told her you're sad, had a bad day, or feel down: she comes to you, holds you, and checks on you later. */
+    public void comfort(ServerPlayer owner) {
+        if (!(gf.level() instanceof ServerLevel level)) return;
+        comfortUntil = level.getGameTime() + 3600;
+        comfortAskAt = level.getGameTime() + 2400;
+        gf.getNavigation().moveTo(owner, 1.25);
+        life.affectionAuto(owner, "hug");
+        owner.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
+        level.sendParticles(ParticleTypes.HEART, owner.getX(), owner.getY() + 1.6, owner.getZ(), 5, 0.4, 0.3, 0.4, 0.0);
+        life.diary("He was sad today. I held him for a long time. I hope he knows how loved he is.");
+    }
+
+    // ================================================================ bedtime story
+
+    private static final String[][] STORIES = {
+        {"*snuggles in* Once upon a time, a boy built a little house in a big, blocky world...", "...and every night, a girl waited by the window for him to come home.",
+            "When he finally did, she ran into his arms, and the whole world felt warm.", "*whispers* ...that's us, you know. The end~ Goodnight, my love 💙"},
+        {"*yawns* Okay, story time~ There was a little bunny who wanted to see the stars...", "...so she hopped and hopped all the way up the tallest mountain.",
+            "She got so tired. But a sweet boy carried her the rest of the way.", "And they counted stars until they fell asleep. *kisses your cheek* Sleep, cutie~"},
+        {"*traces circles on your back* Once there was a girl who painted the sky every night...", "...pink and gold and purple, just so one boy would look up and smile.",
+            "Every star was a kiss she couldn't give him yet.", "*softly* But now she can. *kisses you* Goodnight~"},
+        {"Close your eyes~ There's a cozy cabin in the snow, with a fire crackling...", "...two mugs of hot cocoa, and one very big blanket.",
+            "Someone's holding your hand. That's me.", "*hums softly until your breathing slows* ...sweet dreams, " + "baby 💤"}};
+
+    /** You went to bed with her near: she tells you a little story while you fall asleep. */
+    public void bedtimeStory(ServerPlayer owner) {
+        long d = today();
+        if (d == storyDay || gf.distanceToSqr(owner) > 12 * 12) return;
+        storyDay = d;
+        String[] s = STORIES[gf.getRandom().nextInt(STORIES.length)];
+        for (int i = 0; i < s.length; i++) {
+            String line = s[i];
+            com.beckytidus.girlfriendmod.util.Later.run(30 + i * 70, () -> {
+                if (gf.isAlive() && owner.isSleeping()) gf.say(line);
+            });
+        }
+    }
+
+    // ================================================================ movie night popcorn
+
+    public void popcorn(ServerPlayer owner) {
+        ItemStack bowl = new ItemStack(Items.MUSHROOM_STEW);
+        bowl.set(DataComponents.CUSTOM_NAME, Component.literal("Bowl of Popcorn 🍿"));
+        bowl.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Buttery. She'll steal some, obviously.").withColor(0xFFC2DE))));
+        gf.giveToOwner(bowl);
+        gf.say(gf.pick("*hands you a bowl* Popcorn~ 🍿 ...*immediately steals a handful*", "I made popcorn! Extra butter, because you deserve it 🍿💕"));
+        com.beckytidus.girlfriendmod.util.Later.run(400, () -> {
+            if (gf.isAlive() && gf.isInInteraction()) gf.say(gf.pick("*sneaks her hand into your popcorn* ...what? I'm not doing anything~", "*feeds you a piece of popcorn* Say aaah~"));
+        });
+    }
+
+    // ================================================================ picnic
+
+    private void picnic(ServerPlayer owner) {
+        List<ItemStack> basket = new ArrayList<>(List.of(named(Items.BREAD, 3, "Little Sandwiches ♥"), named(Items.COOKIE, 8, "Heart Cookies ♥"),
+            named(Items.APPLE, 4, "Shiny Apples"), named(Items.PUMPKIN_PIE, 1, "Homemade Pie ♥")));
+        String fav = com.beckytidus.girlfriendmod.talk.Mind.of(gf.getUUID()).facts.getOrDefault("fav_food", "");
+        if (!fav.isEmpty()) basket.add(named(Items.BAKED_POTATO, 2, "Your Favorite: " + fav + " ♥"));
+        for (ItemStack s : basket) gf.giveToOwner(s);
+        gf.say(gf.pick("*spreads out a blanket* Sit sit sit~ I packed everything, even your favorite! 🧺", "Picnic time! *hands you the basket* I made it all myself~ 💕"));
+        life.affection(owner, "date_picnic");
+        check(owner, "picnic");
+    }
+
+    private static ItemStack named(net.minecraft.world.item.Item item, int n, String name) {
+        ItemStack s = new ItemStack(item, n);
+        s.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        return s;
+    }
+
+    // ================================================================ blanket fort (temporary: it comes down by itself)
+
+    private final List<BlockPos> fort = new ArrayList<>();
+
+    private void blanketFort(ServerLevel level, ServerPlayer owner) {
+        BlockPos c = gf.blockPosition();
+        int placed = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                BlockPos floor = c.offset(dx, 0, dz), roof = c.offset(dx, 2, dz);
+                if (level.getBlockState(floor).isAir() && level.getBlockState(floor.below()).isFaceSturdy(level, floor.below(), Direction.UP)) {
+                    level.setBlock(floor, (dx + dz) % 2 == 0 ? Blocks.PINK_CARPET.defaultBlockState() : Blocks.WHITE_CARPET.defaultBlockState(), 3);
+                    fort.add(floor);
+                    placed++;
+                }
+                if (level.getBlockState(roof).isAir()) {
+                    level.setBlock(roof, (dx == 0 && dz == 0) ? Blocks.PINK_WOOL.defaultBlockState() : Blocks.WHITE_WOOL.defaultBlockState(), 3);
+                    fort.add(roof);
+                    placed++;
+                }
+            }
+        }
+        gf.say(gf.pick("*drapes blankets everywhere* Ta-da~ Our fort! Password is \"I love you\" 💕", "Get in, get in! *pulls you under the blankets* Best fort ever built~ ☔"));
+        life.diary("We built a blanket fort while it rained. I never want to leave it.");
+        check(owner, "blanket_fort");
+        com.beckytidus.girlfriendmod.util.Later.run(10, () -> life.affection(owner, "storm_blanket"));
+        // the fort comes down after a while (only blocks she put up, only if they're still hers)
+        com.beckytidus.girlfriendmod.util.Later.run(6000, () -> takeDownFort(level));
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[girlfriend] blanket fort: {} blocks", placed);
+    }
+
+    /** Takes the fort down (also used by tests). Returns how many blocks it removed. */
+    public int takeDownFort(ServerLevel level) {
+        int n = 0;
+        for (BlockPos p : fort) {
+            var st = level.getBlockState(p);
+            if (st.is(Blocks.PINK_CARPET) || st.is(Blocks.WHITE_CARPET) || st.is(Blocks.PINK_WOOL) || st.is(Blocks.WHITE_WOOL)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+                n++;
+            }
+        }
+        fort.clear();
+        return n;
+    }
+
+    /** Test hook: build the fort right here. Returns how many blocks went up. */
+    public int testFort(ServerLevel level, ServerPlayer owner) {
+        int before = fort.size();
+        blanketFort(level, owner);
+        return fort.size() - before;
+    }
+
+    // ================================================================ sticky notes (an item frame holding a little note; nothing is broken)
+
+    private static final String[] NOTES = {"You're my favorite person ♥", "Don't forget to eat~ I love you!", "I was here. I missed you. ♥", "Smile! You're loved 💕",
+        "Come find me for a kiss~", "You + me = forever", "I'm so proud of you ♥", "Hug coupon: redeem anytime"};
+
+    /** Puts a sticky note on a wall near her. Returns false if there was no good spot. */
+    public boolean stickyNote(ServerLevel level) {
+        BlockPos c = gf.blockPosition();
+        for (int i = 0; i < 24; i++) {
+            BlockPos p = c.offset(gf.getRandom().nextInt(9) - 4, 1, gf.getRandom().nextInt(9) - 4);
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos wall = p.relative(d.getOpposite());
+                if (!level.getBlockState(p).isAir() || !level.getBlockState(wall).isFaceSturdy(level, wall, d)) continue;
+                if (!level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new net.minecraft.world.phys.AABB(p).inflate(0.5)).isEmpty()) continue;
+                net.minecraft.world.entity.decoration.ItemFrame frame = new net.minecraft.world.entity.decoration.ItemFrame(level, p, d);
+                if (!frame.survives()) continue;
+                ItemStack note = new ItemStack(Items.PAPER);
+                String text = NOTES[gf.getRandom().nextInt(NOTES.length)];
+                note.set(DataComponents.CUSTOM_NAME, Component.literal("💌 " + text));
+                note.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("— " + gf.getDisplayNameForChat()).withColor(0xFFC2DE))));
+                frame.setItem(note);
+                level.addFreshEntity(frame);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static BlockPos nearIce(ServerLevel level, BlockPos at) {
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-8, -2, -8), at.offset(8, 1, 8)))
+            if (level.getBlockState(p).is(Blocks.ICE) || level.getBlockState(p).is(Blocks.PACKED_ICE)) return p.immutable();
+        return null;
+    }
+
+    // ================================================================ the couple's bucket list
+
+    /** id -> what it says in the book. */
+    public static final Map<String, String> BUCKET = new LinkedHashMap<>();
+
+    static {
+        BUCKET.put("slow_dance", "Slow dance together");
+        BUCKET.put("stargazing", "Watch the stars");
+        BUCKET.put("sunset", "Watch a whole sunset");
+        BUCKET.put("picnic", "Have a picnic");
+        BUCKET.put("movie_night", "Movie night with popcorn");
+        BUCKET.put("blanket_fort", "Build a blanket fort");
+        BUCKET.put("ice_skating", "Go ice skating");
+        BUCKET.put("hot_spring", "Soak in a hot spring");
+        BUCKET.put("spa_day", "Have a spa day");
+        BUCKET.put("cook_together", "Cook dinner together");
+        BUCKET.put("baking", "Bake cookies together");
+        BUCKET.put("beach_day", "Spend a day at the beach");
+        BUCKET.put("camping", "Go camping");
+        BUCKET.put("fireworks", "Watch fireworks");
+        BUCKET.put("love_tree", "Plant our love tree");
+        BUCKET.put("pool", "Play pool");
+        BUCKET.put("blackjack", "Play blackjack");
+        BUCKET.put("matching", "Wear matching outfits");
+        BUCKET.put("wedding", "Get married 💍");
+    }
+
+    /** Something on the list happened. She celebrates the first time. */
+    public void check(ServerPlayer owner, String id) {
+        if (!BUCKET.containsKey(id) || !done.add(id)) return;
+        String what = BUCKET.get(id);
+        gf.triggerEmote(Emotes.CHEER, 40);
+        gf.say(gf.pick("*pulls out her little book* ✔️ \"" + what + "\"! Checked off~ " + done.size() + " down! 💕",
+            "Bucket list: \"" + what + "\" ✔️ *does a happy dance* We're doing it, " + pet() + "!"));
+        if (gf.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, gf.getX(), gf.getY() + 2, gf.getZ(), 10, 0.4, 0.3, 0.4, 0.0);
+        if (done.size() == BUCKET.size()) gf.say("*tears up* ...we did EVERYTHING on our list. Okay. Time to write a new one. A longer one. 💕");
+    }
+
+    /** From an interaction id (or a few aliases), tick the list. */
+    public void checkInteraction(ServerPlayer owner, String interactionId) {
+        String id = switch (interactionId) {
+            case "date_stargaze" -> "stargazing";
+            case "date_picnic" -> "picnic";
+            case "storm_blanket" -> null;
+            default -> interactionId;
+        };
+        if (id != null) check(owner, id);
+    }
+
+    public int doneCount() {
+        return done.size();
+    }
+
+    /** Her little book with the list (✔ for the ones you've done). */
+    public ItemStack bucketBook() {
+        List<String> pages = new ArrayList<>();
+        StringBuilder cur = new StringBuilder("💕 Our Bucket List 💕\n\n" + done.size() + " / " + BUCKET.size() + " done\n\n");
+        for (var e : BUCKET.entrySet()) {
+            String line = (done.contains(e.getKey()) ? "✔ " : "☐ ") + e.getValue() + "\n";
+            if (cur.length() + line.length() > 230) {
+                pages.add(cur.toString());
+                cur = new StringBuilder();
+            }
+            cur.append(line);
+        }
+        pages.add(cur.toString());
+        List<Filterable<Component>> fp = new ArrayList<>();
+        for (String s : pages) fp.add(Filterable.passThrough(Component.literal(s)));
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Our Bucket List ♥"), gf.getDisplayNameForChat(), 0, fp, true));
+        return book;
+    }
+}

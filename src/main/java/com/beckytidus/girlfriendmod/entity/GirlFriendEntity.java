@@ -1352,6 +1352,7 @@ public class GirlFriendEntity extends PathfinderMob {
             }
             say(isCaretaker() ? CaretakerLines.bedtime(this)
                 : pick("*crawls into the bed next to you* Goodnight~", "Scoot over~ Hehe. Sweet dreams.", "*snuggles closer* Night night, my love."));
+            life.sweet().bedtimeStory(owner);
             return;
         }
         long day = level().getOverworldClockTime() / 24000L;
@@ -1359,6 +1360,7 @@ public class GirlFriendEntity extends PathfinderMob {
         lastGoodnightDay = day;
         say(isCaretaker() ? CaretakerLines.bedtime(this)
             : pick("Goodnight~ Sweet dreams. I'll be right here.", "Sleep well. Dream of me, okay?", "*yawns* Night night~"));
+        if (distanceToSqr(owner) < 8 * 8) life.sweet().bedtimeStory(owner);
         addRelationship(2);
         setMoodLevel(getMoodLevel() + 10);
         if (isFollowingOwner() && !isSitting()) toggleSit();
@@ -2015,6 +2017,7 @@ public class GirlFriendEntity extends PathfinderMob {
             session.relocate(player.position(), 90f); // no spot yet: just turn to face the sun (it sets in the west)
         }
         session.begin();
+        if (def.id.equals("movie_night") && player instanceof ServerPlayer sp) life.sweet().popcorn(sp);
         return null;
     }
 

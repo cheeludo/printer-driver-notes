@@ -403,6 +403,7 @@ public final class Blackjack {
                 else react(g, result);
             }
         } else react(g, result);
+        if (g.gf != null && player != null) g.gf.life().sweet().check(player, "blackjack");
         sync(g); // so "Play again" shows up right away (it used to wait for the next button press)
     }
 
