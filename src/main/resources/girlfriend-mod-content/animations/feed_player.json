@@ -1,0 +1,68 @@
+{
+  "_comment": "Taking the strawberry from her fingers, then holding one up for her.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": [
+          8,
+          0,
+          0
+        ],
+        "30": [
+          8,
+          0,
+          0
+        ],
+        "40": [
+          0,
+          0,
+          0
+        ],
+        "80": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -30,
+          0,
+          0
+        ],
+        "40": [
+          -30,
+          0,
+          0
+        ],
+        "50": [
+          -82,
+          16,
+          0
+        ],
+        "70": [
+          -82,
+          16,
+          0
+        ],
+        "80": [
+          -30,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

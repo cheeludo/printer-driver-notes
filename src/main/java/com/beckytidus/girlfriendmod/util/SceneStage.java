@@ -340,6 +340,10 @@ public final class SceneStage {
             sw.radio(p, "Test Song");
             var strip = sw.photoStrip();
             boolean ok = b1[0] == b0[0] + 7 && sw.has("arcade") && sw.has("hot_tub_music") && strip.getHoverName().getString().contains("Photo Strip");
+            // our song
+            sw.ourSong(p, "First Song");
+            boolean song = sw.ourSong(p, sw.ourSongTitle()) && sw.has("our_song");
+            GirlfriendMod.LOGGER.info("GF CHECK our_song title='{}' reacted={} {}", sw.ourSongTitle(), song, song ? "PASS" : "FAIL");
             // after the bar: she's carried to bed
             com.beckytidus.girlfriendmod.interaction.SceneActions.run("carry_to_bed", gf, p, level);
             com.beckytidus.girlfriendmod.util.Later.run(40, () -> GirlfriendMod.LOGGER.info("GF CHECK bar_carry closeness={} {}", gf.getCloseness(),

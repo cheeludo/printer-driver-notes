@@ -2066,6 +2066,7 @@ public class GirlFriendEntity extends PathfinderMob {
         boolean first = musicTitle.isEmpty();
         musicTitle = title;
         musicTicks = 0;
+        if (distanceToSqr(you) < 20 * 20 && life.sweet().ourSong(you, title)) return;
         if (distanceToSqr(you) < 20 * 20 && (first || getRandom().nextInt(3) == 0))
             say(pick("Ooh, \"" + title + "\"! I love this one~ *starts swaying*", "Dance with me!! 💃", "*hums along to " + title + "*", "Our song~ ♥"));
     }

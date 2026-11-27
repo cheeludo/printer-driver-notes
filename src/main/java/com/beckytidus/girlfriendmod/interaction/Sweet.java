@@ -47,7 +47,7 @@ public final class Sweet {
     private final java.util.Set<String> done = new java.util.LinkedHashSet<>();
 
     public String save() {
-        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.rom=" + breakfastDay + "," + letterDay + "," + rainDanceDay + "," + (gaveJar ? 1 : 0) + "," + lanternDay + "," + (gaveRing ? 1 : 0) + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
+        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.rom=" + breakfastDay + "," + letterDay + "," + rainDanceDay + "," + (gaveJar ? 1 : 0) + "," + lanternDay + "," + (gaveRing ? 1 : 0) + "\nsw.song=" + ourSong.replace("\n", " ") + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
             + "\nsw.done=" + String.join(",", done) + "\n";
     }
 
@@ -56,6 +56,7 @@ public final class Sweet {
         try {
             switch (k) {
                 case "sw.real" -> lastRealDay = v;
+                case "sw.song" -> ourSong = v;
                 case "sw.rom" -> {
                     String[] p = v.split(",");
                     breakfastDay = Long.parseLong(p[0]);
@@ -312,6 +313,40 @@ public final class Sweet {
         String why = gf.startInteraction(owner, def, true);
         if (why == null) check(owner, "rain_dance");
         return why;
+    }
+
+    // ================================================================ our song
+
+    private String ourSong = "";
+
+    public String ourSongTitle() {
+        return ourSong;
+    }
+
+    /** The first song you two hear together becomes "our song"; when it plays again she lights up. Returns true if she reacted. */
+    public boolean ourSong(ServerPlayer owner, String title) {
+        if (title.isBlank()) return false;
+        if (ourSong.isEmpty()) {
+            ourSong = title;
+            com.beckytidus.girlfriendmod.util.Later.run(200, () -> gf.say(gf.pick("You know what? \"" + title + "\" is our song now. I decided. 💕",
+                "*hums* ...this is the first song we ever listened to together. It's ours now~")));
+            com.beckytidus.girlfriendmod.util.Later.run(600, () -> {
+                if (!gf.isAlive()) return;
+                ItemStack tape = new ItemStack(Items.MUSIC_DISC_CAT);
+                tape.set(DataComponents.CUSTOM_NAME, Component.literal("Our Mixtape ♥"));
+                tape.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Track 1: " + title).withColor(0xFFC2DE),
+                    Component.literal("Track 2-12: songs that remind me of you").withColor(0xB9A9C0))));
+                gf.giveToOwner(tape);
+                gf.say("I made you a mixtape~ 💿 Track one is OUR song. The rest is just... you.");
+            });
+            return false;
+        }
+        if (!ourSong.equals(title)) return false;
+        gf.setExpression(GirlFriendEntity.FACE_BLUSH, 160);
+        gf.say(gf.pick("*gasps* IT'S OUR SONG!! 💕 Dance with me!", "Our song~ *grabs your hands and sways*", "*eyes go soft* ...you put on our song."));
+        if (gf.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HEART, gf.getX(), gf.getY() + 2, gf.getZ(), 6, 0.4, 0.3, 0.4, 0);
+        check(owner, "our_song");
+        return true;
     }
 
     // ================================================================ hide and seek, sky lanterns, a promise ring
@@ -741,6 +776,7 @@ public final class Sweet {
         BUCKET.put("road_trip", "Go on a drive in our car");
         BUCKET.put("poolside", "Lounge by the pool");
         BUCKET.put("dance_party", "Dance to the hi-fi");
+        BUCKET.put("our_song", "Hear our song again");
         BUCKET.put("hide_seek", "Play hide and seek");
         BUCKET.put("lanterns", "Let sky lanterns go");
         BUCKET.put("promise", "Make a promise ♥");

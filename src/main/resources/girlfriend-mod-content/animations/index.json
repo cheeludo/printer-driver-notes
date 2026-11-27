@@ -187,6 +187,10 @@
     "heartbeat_gf",
     "heartbeat_player",
     "jump_hug_gf",
-    "catch_player"
+    "catch_player",
+    "feed_gf",
+    "feed_player",
+    "pinky_gf",
+    "pinky_player"
   ]
 }

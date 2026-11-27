@@ -1,0 +1,72 @@
+{
+  "name": "Feed each other",
+  "description": "Feed each other strawberries, one at a time.",
+  "menu_order": 18,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.55,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "feed",
+      "girlfriend_animation": "feed_gf",
+      "player_animation": "feed_player",
+      "duration": 160,
+      "choice_prompt": "She's already holding up another strawberry.",
+      "choices": [
+        {
+          "label": "One more",
+          "next": "feed"
+        },
+        {
+          "label": "Done",
+          "next": "end",
+          "say": "*licks her finger* Sweet~ ...the strawberries too."
+        }
+      ],
+      "events": [
+        {
+          "t": 8,
+          "say": [
+            "Say aaah~ \ud83c\udf53",
+            "*holds a strawberry to your lips* Open up~",
+            "This one's the biggest. For you."
+          ]
+        },
+        {
+          "t": 30,
+          "sound": "minecraft:entity.generic.eat",
+          "volume": 0.5,
+          "pitch": 1.3
+        },
+        {
+          "t": 50,
+          "say": [
+            "My turn! *closes her eyes and leans in*",
+            "Feed me feed me~",
+            "*opens her mouth like a baby bird*"
+          ]
+        },
+        {
+          "t": 70,
+          "sound": "minecraft:entity.generic.eat",
+          "volume": 0.5,
+          "pitch": 1.5,
+          "particle": "heart",
+          "count": 2,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 8
+  }
+}

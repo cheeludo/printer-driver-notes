@@ -1,0 +1,50 @@
+{
+  "name": "Pinky promise",
+  "description": "Hook pinkies and make a promise.",
+  "menu_order": 19,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.62,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "promise",
+      "girlfriend_animation": "pinky_gf",
+      "player_animation": "pinky_player",
+      "duration": 60,
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "Pinky promise you'll never leave? *holds out her pinky*",
+            "Promise we'll always be like this?",
+            "Pinky promise... forever and ever?"
+          ]
+        },
+        {
+          "t": 32,
+          "face": "blush",
+          "say": [
+            "*hooks your pinky* Promised! No take-backs~ \ud83d\udc95",
+            "There. Now it's official. Pinky promises are unbreakable."
+          ]
+        },
+        {
+          "t": 40,
+          "particle": "heart",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 2,
+    "mood": 8
+  }
+}
