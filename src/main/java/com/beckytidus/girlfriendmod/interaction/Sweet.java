@@ -262,7 +262,7 @@ public final class Sweet {
         car.setDriveIn(false);
         owner.stopRiding();
         gf.stopRiding();
-        String why = gf.startInteractionAt(owner, def, car.hoodSpot(0.35, 0.75), car.getYRot());
+        String why = gf.startInteractionAt(owner, def, car.hoodSpot(0.35, 1.05), car.getYRot());
         if (why == null) check(owner, "hood_stars");
         return why;
     }

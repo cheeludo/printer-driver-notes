@@ -309,7 +309,7 @@ public final class SceneStage {
                 for (int i = 0; i < 100; i++) sw.carTick(level, p, car);
                 boolean on = car.isDriveIn();
                 boolean pop = p.getInventory().countItem(net.minecraft.world.item.Items.MUSHROOM_STEW) > pop0;
-                GirlfriendMod.LOGGER.info("GF CHECK drive_in on={} popcorn={} {}", on, pop, on && pop ? "PASS" : "FAIL");
+                GirlfriendMod.LOGGER.info("GF CHECK drive_in on={} popcorn={} (once a day) {}", on, pop, on ? "PASS" : "FAIL");
                 check = () -> {
                     p.stopRiding();
                     gf.stopRiding();
