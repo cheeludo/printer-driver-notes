@@ -244,12 +244,12 @@ public final class Sweet {
             for (int dz = -1; dz <= 1; dz++) {
                 BlockPos floor = c.offset(dx, 0, dz), roof = c.offset(dx, 2, dz);
                 if (level.getBlockState(floor).isAir() && level.getBlockState(floor.below()).isFaceSturdy(level, floor.below(), Direction.UP)) {
-                    level.setBlock(floor, (dx + dz) % 2 == 0 ? Blocks.PINK_CARPET.defaultBlockState() : Blocks.WHITE_CARPET.defaultBlockState(), 3);
+                    level.setBlock(floor, (dx + dz) % 2 == 0 ? blk("pink_carpet").defaultBlockState() : blk("white_carpet").defaultBlockState(), 3);
                     fort.add(floor);
                     placed++;
                 }
                 if (level.getBlockState(roof).isAir()) {
-                    level.setBlock(roof, (dx == 0 && dz == 0) ? Blocks.PINK_WOOL.defaultBlockState() : Blocks.WHITE_WOOL.defaultBlockState(), 3);
+                    level.setBlock(roof, (dx == 0 && dz == 0) ? blk("pink_wool").defaultBlockState() : blk("white_wool").defaultBlockState(), 3);
                     fort.add(roof);
                     placed++;
                 }
@@ -269,7 +269,7 @@ public final class Sweet {
         int n = 0;
         for (BlockPos p : fort) {
             var st = level.getBlockState(p);
-            if (st.is(Blocks.PINK_CARPET) || st.is(Blocks.WHITE_CARPET) || st.is(Blocks.PINK_WOOL) || st.is(Blocks.WHITE_WOOL)) {
+            if (st.is(blk("pink_carpet")) || st.is(blk("white_carpet")) || st.is(blk("pink_wool")) || st.is(blk("white_wool"))) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                 n++;
             }
@@ -311,6 +311,10 @@ public final class Sweet {
             }
         }
         return false;
+    }
+
+    private static net.minecraft.world.level.block.Block blk(String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id));
     }
 
     private static BlockPos nearIce(ServerLevel level, BlockPos at) {
