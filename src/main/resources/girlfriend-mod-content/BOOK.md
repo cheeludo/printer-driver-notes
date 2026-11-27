@@ -76,5 +76,5 @@ Arcade Cabinet: Heart Catcher (she tries to beat your score). Photo Booth: four 
 Sports Car Keys and Van Keys park the other two. The van has a cargo hold: sneak-right-click it to open, and Van Storage Upgrades add rows (up to 6). Pack the van into its keys and the cargo comes along. Any car left too deep in water floods after a few seconds and is gone.
 
 # Little romantic things
-New in her menu: Twirl her, Kiss her hand, Nose nuzzle, Foreheads together, Listen to your heartbeat, Jump hug, Feed each other, Pinky promise, Stretch together.
+New in her menu: Cheek kiss, Whisper a secret, Tuck her hair, Hold my face, Swaying hug, Warm your hands, Twirl her, Kiss her hand, Nose nuzzle, Foreheads together, Listen to your heartbeat, Jump hug, Feed each other, Pinky promise, Stretch together.
 She also: dances with you in the rain, brings breakfast in bed, writes love letters, gives you a Jar of Reasons (one reason a day), plays hide and seek, lights sky lanterns with you, keeps a kiss streak, gives you a promise ring, and makes your first song together "our song".
