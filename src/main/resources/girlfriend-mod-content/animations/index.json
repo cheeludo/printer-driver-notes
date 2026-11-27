@@ -197,6 +197,14 @@
     "cheek_kiss_gf",
     "cheek_kiss_player",
     "warm_hands_gf",
-    "warm_hands_player"
+    "warm_hands_player",
+    "whisper_gf",
+    "whisper_player",
+    "hair_tuck_player",
+    "hair_tuck_gf",
+    "hold_face_gf",
+    "hold_face_player",
+    "sway_hug_gf",
+    "sway_hug_player"
   ]
 }

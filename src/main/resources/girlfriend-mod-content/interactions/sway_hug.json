@@ -1,0 +1,55 @@
+{
+  "name": "Swaying hug",
+  "description": "A long hug, swaying to music only you two can hear.",
+  "menu_order": 27,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 40,
+  "position": {
+    "distance": 0.44,
+    "face_each_other": true
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "sway",
+      "girlfriend_animation": "sway_hug_gf",
+      "player_animation": "sway_hug_player",
+      "duration": 160,
+      "choice_prompt": "She hums something soft against your chest.",
+      "choices": [
+        {
+          "label": "Keep swaying",
+          "next": "sway"
+        },
+        {
+          "label": "Let go",
+          "next": "end",
+          "say": "*doesn't let go right away* ...okay. One more second."
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*hums* mm-mmm~ \u266a",
+            "This is my favorite song. ...there's no song. It's just you.",
+            "*sways* don't let go yet."
+          ]
+        },
+        {
+          "t": 100,
+          "particle": "heart",
+          "count": 2,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 8
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "Tuck her hair",
+  "description": "Tuck a strand of her hair behind her ear.",
+  "menu_order": 25,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 40,
+  "position": {
+    "distance": 0.5,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "tuck",
+      "girlfriend_animation": "hair_tuck_gf",
+      "player_animation": "hair_tuck_player",
+      "duration": 60,
+      "events": [
+        {
+          "t": 30,
+          "face": "blush",
+          "say": [
+            "*holds her breath* ...oh.",
+            "*looks up at you through her lashes* ...hi.",
+            "*touches where your fingers were* ...do that again."
+          ]
+        },
+        {
+          "t": 40,
+          "particle": "heart",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "relationship": 1,
+    "mood": 6
+  }
+}

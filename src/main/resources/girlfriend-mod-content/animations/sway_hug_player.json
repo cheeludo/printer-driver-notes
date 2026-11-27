@@ -1,0 +1,71 @@
+{
+  "_comment": "A long hug, swaying side to side like there's music only you two can hear.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "root": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          4
+        ],
+        "40": [
+          0,
+          0,
+          -4
+        ],
+        "80": [
+          0,
+          0,
+          4
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -72,
+          -24,
+          0
+        ],
+        "80": [
+          -72,
+          -24,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -72,
+          24,
+          0
+        ],
+        "80": [
+          -72,
+          24,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          18,
+          0,
+          -16
+        ],
+        "80": [
+          18,
+          0,
+          -16
+        ]
+      }
+    }
+  }
+}

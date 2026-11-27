@@ -1,0 +1,70 @@
+{
+  "name": "Hold my face",
+  "description": "She cups your face in her hands and just looks at you.",
+  "menu_order": 26,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 40,
+  "position": {
+    "distance": 0.4,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "hold",
+      "girlfriend_animation": "hold_face_gf",
+      "player_animation": "hold_face_player",
+      "duration": 120,
+      "choice_prompt": "She's just looking at you. Smiling.",
+      "choices": [
+        {
+          "label": "Kiss her",
+          "next": "kiss"
+        },
+        {
+          "label": "Smile back",
+          "next": "end",
+          "say": "*squishes your cheeks* Cutest face in the world. Mine."
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*cups your face* ...I just wanted to look at you.",
+            "*squishes your cheeks a little* Hehe. Hi, handsome.",
+            "How are you this cute? Explain."
+          ]
+        },
+        {
+          "t": 70,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "pair_kiss_gf",
+      "player_animation": "pair_kiss_player",
+      "duration": 50,
+      "events": [
+        {
+          "t": 6,
+          "face": "blush",
+          "say": [
+            "*kisses you back, still holding your face* \ud83d\udc95"
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 2,
+    "mood": 8
+  }
+}

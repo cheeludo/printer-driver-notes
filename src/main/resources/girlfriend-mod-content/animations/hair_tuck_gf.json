@@ -1,0 +1,58 @@
+{
+  "_comment": "She holds still and looks up at you while you tuck her hair, then melts.",
+  "length": 60,
+  "loop": false,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": [
+          -10,
+          0,
+          10
+        ],
+        "40": [
+          -12,
+          0,
+          14
+        ],
+        "60": [
+          -6,
+          0,
+          6
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "40": [
+          0,
+          0,
+          0
+        ],
+        "50": [
+          -48,
+          30,
+          -16
+        ],
+        "60": [
+          -48,
+          30,
+          -16
+        ]
+      }
+    }
+  }
+}

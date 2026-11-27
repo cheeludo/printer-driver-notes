@@ -1,0 +1,67 @@
+{
+  "_comment": "Your face in her hands; you lean down a little.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "12": [
+          16,
+          0,
+          0
+        ],
+        "80": [
+          16,
+          0,
+          0
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -10,
+          0,
+          0
+        ],
+        "20": [
+          -40,
+          0,
+          20
+        ],
+        "80": [
+          -40,
+          0,
+          20
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -10,
+          0,
+          0
+        ],
+        "20": [
+          -40,
+          0,
+          -20
+        ],
+        "80": [
+          -40,
+          0,
+          -20
+        ]
+      }
+    }
+  }
+}

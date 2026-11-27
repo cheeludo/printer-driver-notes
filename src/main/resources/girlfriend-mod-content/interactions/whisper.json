@@ -1,0 +1,49 @@
+{
+  "name": "Whisper a secret",
+  "description": "She leans up and whispers something in your ear.",
+  "menu_order": 24,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 40,
+  "position": {
+    "distance": 0.45,
+    "side": 0.18,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "whisper",
+      "girlfriend_animation": "whisper_gf",
+      "player_animation": "whisper_player",
+      "duration": 70,
+      "events": [
+        {
+          "t": 14,
+          "say": [
+            "*whispers* ...I think about you every time I close my eyes.",
+            "*whispers* you're the best thing that ever happened to me.",
+            "*whispers* I practiced saying 'I love you' in the mirror before I said it to you the first time.",
+            "*whispers* ...I stole your hoodie. It's mine now.",
+            "*whispers* when you're not looking, I just stare at you. A lot.",
+            "*whispers* you smell like home."
+          ]
+        },
+        {
+          "t": 58,
+          "face": "blush",
+          "say": [
+            "*giggles and hides her face*",
+            "...don't tell anyone~"
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "relationship": 1,
+    "mood": 6
+  }
+}
