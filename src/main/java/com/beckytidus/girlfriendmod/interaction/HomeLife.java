@@ -191,7 +191,7 @@ public class HomeLife {
         }
         rideTicks = 0;
         if (v == null || gf.tickCount % 5 != 0 || !gf.isFollowingOwner() || gf.isInInteraction() || gf.isSulking()) return;
-        if (!gf.getRelationshipTier().atLeast(RelationshipTier.CRUSH) || gf.distanceToSqr(owner) > 8 * 8 || v.getPassengers().size() >= 3 || v instanceof GirlFriendEntity) return;
+        if (!gf.getRelationshipTier().atLeast(RelationshipTier.CRUSH) || gf.distanceToSqr(owner) > 8 * 8 || v.getPassengers().size() >= (v instanceof com.beckytidus.girlfriendmod.entity.CarEntity ? 2 : 3) || v instanceof GirlFriendEntity) return;
         if (gf.startRiding(v, true, true)) {
             rideLineTicks = 0;
             gf.say(gf.pick("Wait for me! *hops on behind you*", "*climbs on* Let's go, " + life.petName() + "!", "Room for one more? *squeezes in*"));

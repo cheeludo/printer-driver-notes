@@ -382,6 +382,7 @@ public final class SceneStage {
                 && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(6, 17, 17) == 36 && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(3, 0, 0) == 0
                 && com.beckytidus.girlfriendmod.interaction.Casino.WHEEL_ORDER.length == 37;
             p.getInventory().clearContent();
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.STICK)); // (the scene clears your hand when it ends)
             com.beckytidus.girlfriendmod.interaction.Blackjack.give(p, 40);
             com.beckytidus.girlfriendmod.interaction.Casino.spinSlots(p, slot, 10);
             int afterSlot = com.beckytidus.girlfriendmod.interaction.Blackjack.chips(p);
@@ -420,9 +421,10 @@ public final class SceneStage {
             car.positionRider(gf);
             double gap = p.position().distanceTo(gf.position());
             check = () -> {
-                boolean third = new com.beckytidus.girlfriendmod.entity.FriendEntity(EntityRegistry.FRIEND, level).startRiding(car, true, true);
+                boolean third = new com.beckytidus.girlfriendmod.entity.FriendEntity(EntityRegistry.FRIEND, level).startRiding(car, false, false);
                 p.stopRiding();
                 gf.stopRiding();
+                car.ejectPassengers();
                 // punch it: it turns back into keys
                 p.getInventory().clearContent();
                 car.hurtServer(level, level.damageSources().playerAttack(p), 1f);

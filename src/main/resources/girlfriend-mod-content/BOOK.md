@@ -47,3 +47,21 @@ Building Chalk: click two corners, sneak-click the air to pick floor or wall, th
 # Together
 Dates, sunsets, campfires, beach days and spa days. Anniversaries, milestones and Our Scrapbook keep your memories.
 The date is shown top left. Seasons change, and it snows in winter.
+
+# Scenes
+During a scene a small panel sits at the top: her choices, Hold close (fills her love meter) and Stop. Shift and Space do nothing, so you can't fall out of a cuddle by accident. T opens chat.
+
+# Hi-Fi
+Put songs (MP3, OGG, WAV) in config/girlfriend-mod/music. Place an Amplifier and some Tower Speakers, Subwoofers and a Wall TV. Wire them with the Speaker Cable (click the amp, then each speaker) or press Link nearby on the amp. Right-click a speaker to make it Left, Right or Both. Subwoofers play only the bass; the TV shows a visualizer. Volume and Bass are on the amp.
+
+# Casino
+Slot Machine and Roulette Table use casino chips (10 for an emerald), like blackjack.
+
+# Pool lounger
+Put two side by side and right-click one to lounge in the sun together.
+
+# Car
+Right-click the ground with Car Keys to park it. Right-click to get in: you drive (W/S go and brake, A/D steer, Shift gets out) and she hops in beside you. Dye repaints it, sneak-click honks, punching it puts it back in your pocket.
+
+# Bucket list
+Say "bucket list" and she hands you your little book of dates. She ticks things off as you do them.

@@ -27,8 +27,9 @@ public class MusicScreen extends Screen {
 
     @Override
     protected void init() {
-        left = (width - W) / 2;
-        top = (height - H) / 2;
+        // top-right corner, no blur: the room and the chat stay in view
+        left = width - W - 6;
+        top = 6;
         songs = MusicPlayer.songs();
         int rows = 8, perPage = rows;
         int pages = Math.max(1, (songs.size() + perPage - 1) / perPage);
@@ -66,6 +67,12 @@ public class MusicScreen extends Screen {
             copied = true;
         }).bounds(left + 200, y, 46, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + 248, y, 42, 18).build());
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        g.fill(left - 1, top - 1, left + W + 1, top + H + 1, 0xFFB07CC0);
+        g.fill(left, top, left + W, top + H, 0xE8181420);
     }
 
     @Override

@@ -36,7 +36,7 @@ public final class LoveMeterHud {
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
         int x0 = (w - W) / 2;
-        int y = h - 72;
+        int y = h - 86; // above the action bar text
         boolean pop = System.currentTimeMillis() - bumpTime < 150;
 
         String label = (pop ? "\u2665\u2665 " : "\u2665 ") + "Love";

@@ -245,6 +245,18 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.takeScreenshot("ui_casino_wheel_spinning");
                 ctx.waitTicks(80);
                 ctx.takeScreenshot("ui_casino_wheel_landed");
+                // the slot machine's front, reels rolling
+                sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.interaction.Casino.spinSlots(server.getPlayerList().getPlayers().get(0),
+                    new net.minecraft.core.BlockPos(-2, SceneStage.Y + 1, -1), 1));
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(-1.5, SceneStage.Y + 1.75, 0.6);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 12;
+                });
+                ctx.waitTicks(12);
+                ctx.takeScreenshot("ui_casino_slots_rolling");
+                ctx.waitTicks(60);
+                ctx.takeScreenshot("ui_casino_slots_stopped");
                 ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 sp.getServer().runOnServer(SceneStage::stop);
             }

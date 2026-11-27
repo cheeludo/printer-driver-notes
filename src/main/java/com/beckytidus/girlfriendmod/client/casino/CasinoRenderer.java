@@ -90,7 +90,7 @@ public class CasinoRenderer implements BlockEntityRenderer<CasinoBlockEntity, Ca
     /** The wheel, on the right of the table top (centre x 10.5, z 8 px, y 14 px; the model faces north, you stand at the south). */
     private static void wheel(State s, PoseStack pose, SubmitNodeCollector c) {
         int light = s.lightCoords;
-        float cx = 10.5f / 16, cy = 14.05f / 16, cz = 8f / 16, r = 4.6f / 16, rin = 2.4f / 16;
+        float cx = 10.5f / 16, cy = 14.3f / 16, cz = 8f / 16, r = 4.6f / 16, rin = 2.4f / 16;
         int pockets = Casino.WHEEL_ORDER.length;
         float t = Math.min(1, s.t / Casino.WHEEL_TICKS);
         float ease = 1 - (1 - t) * (1 - t) * (1 - t);

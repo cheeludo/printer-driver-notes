@@ -84,19 +84,25 @@ public class HifiRenderer implements BlockEntityRenderer<HifiOutputBlockEntity, 
             case "sub" -> {
                 // one big cone on the front (south side of the north-facing model)
                 float push = state.level * 0.09f;
-                collector.submitCustomGeometry(pose, RenderTypes.entityCutout(CONE), (p, vc) ->
-                    Quads.box(p, vc, 3 / 16f, 2 / 16f, 15.0f / 16 - 0.01f, 13 / 16f, 12 / 16f, 15.2f / 16 + push, -1, light));
+                collector.submitCustomGeometry(pose, RenderTypes.entityCutout(CONE), (p, vc) -> cone(p, vc, 2.5f, 1.5f, 13.5f, 12.5f, 15.05f, push, light));
             }
             default -> {
                 // tweeter and woofer
                 float push = state.level * 0.05f;
                 collector.submitCustomGeometry(pose, RenderTypes.entityCutout(CONE), (p, vc) -> {
-                    Quads.box(p, vc, 5 / 16f, 2 / 16f, 13.0f / 16 - 0.01f, 11 / 16f, 8 / 16f, 13.2f / 16 + push, -1, light);
-                    Quads.box(p, vc, 6.5f / 16, 10 / 16f, 13.0f / 16 - 0.01f, 9.5f / 16, 13 / 16f, 13.15f / 16 + push * 0.4f, -1, light);
+                    cone(p, vc, 4f, 2f, 12f, 10f, 13.05f, push, light);          // woofer
+                    cone(p, vc, 6.2f, 11.2f, 9.8f, 14.8f, 13.05f, push * 0.4f, light); // tweeter
                 });
             }
         }
         pose.popPose();
+    }
+
+    /** A round speaker cone on the front (south) face, in pixels; it pushes out by {@code push} blocks with the beat. */
+    private static void cone(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer vc, float x0, float y0, float x1, float y1, float z, float push, int light) {
+        float a = x0 / 16, b = y0 / 16, c = x1 / 16, d = y1 / 16, zz = z / 16 + push;
+        // the face, the whole cone texture on it (left = low x as seen from the front)
+        Quads.quad(p, vc, new float[]{c, d, zz}, new float[]{c, b, zz}, new float[]{a, b, zz}, new float[]{a, d, zz}, 0, 0, 1, 1, -1, light);
     }
 
     /** Bars over the screen (the screen faces north in the model, at z = 13.8 px, from x -13..29 px and y -2..21 px). */
