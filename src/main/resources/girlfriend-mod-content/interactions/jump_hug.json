@@ -1,0 +1,44 @@
+{
+  "name": "Jump hug",
+  "description": "She runs and jumps into your arms.",
+  "menu_order": 17,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.42,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "jump",
+      "girlfriend_animation": "jump_hug_gf",
+      "player_animation": "catch_player",
+      "duration": 70,
+      "events": [
+        {
+          "t": 6,
+          "face": "blush",
+          "say": [
+            "*runs and LEAPS into your arms* Gotcha~!! \ud83d\udc95",
+            "*wraps her legs around you* I missed you I missed you I missed you!",
+            "Catch me!! ...hehe, you always do."
+          ]
+        },
+        {
+          "t": 30,
+          "particle": "heart",
+          "count": 5,
+          "mood": 4
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 10
+  }
+}

@@ -46,7 +46,7 @@ public class CarEntity extends Mob {
     private int rows = 3;
     /** Ticks spent too deep in water (it's lost at {@link #SINK_TICKS}). */
     private int soaked;
-    public static final int SINK_TICKS = 80;
+    public static final int SINK_TICKS = 60;
     /** Current speed along the way it faces (blocks / tick); negative = reversing. */
     private double speed;
     /** Client: how far the wheels have rolled, and the steering angle, for the renderer. */

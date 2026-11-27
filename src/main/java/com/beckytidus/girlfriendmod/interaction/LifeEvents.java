@@ -186,6 +186,10 @@ public final class LifeEvents {
     }
 
     /** Sweet names that grow with how close you are. */
+    public long daysTogether() {
+        return metDay < 0 ? 0 : GameCalendar.day(gf.level()) - metDay;
+    }
+
     public String petName() {
         String mine = gf.getProfile("pets");
         if (!mine.isBlank() && gf.getRandom().nextInt(4) != 0) {
@@ -448,7 +452,8 @@ public final class LifeEvents {
             ? gf.pick("YOU'RE HOME!! *runs and tackles you into a hug* I missed you SO much, " + name + "!", "*squeals* You're back! Don't you EVER leave me that long again, " + name + "~")
             : gf.pick("Welcome home, " + name + "~ ♥", "You're back! How was it out there?", "*waves excitedly* Hiii! I missed you~"));
         if (longTime && gf.getRelationshipTier().atLeast(RelationshipTier.CRUSH)) {
-            InteractionDef hug = GirlfriendContent.interaction("hug");
+            InteractionDef hug = GirlfriendContent.interaction("jump_hug");
+            if (hug == null) hug = GirlfriendContent.interaction("hug");
             if (hug != null) {
                 if (com.beckytidus.girlfriendmod.util.ModSettings.autoScenes) gf.startInteraction(owner, hug, true);
                 else affectionAuto(owner, "hug");

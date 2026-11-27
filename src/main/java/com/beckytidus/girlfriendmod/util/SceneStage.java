@@ -389,11 +389,11 @@ public final class SceneStage {
             sinker.snapTo(0.5, Y - 1, 0.5, 0, 0);
             level.addFreshEntity(sinker);
             GirlfriendMod.LOGGER.info("GF CHECK vehicles{} {}", r, ok ? "PASS" : "FAIL");
-            com.beckytidus.girlfriendmod.util.Later.run(com.beckytidus.girlfriendmod.entity.CarEntity.SINK_TICKS + 30, () ->
-                GirlfriendMod.LOGGER.info("GF CHECK car_sinks soaked={} gone={} {}", sinker.soakedTicks(), sinker.isRemoved(), sinker.isRemoved() ? "PASS" : "FAIL"));
+
             gf.teleportTo(-3.5, Y + 1, 4.5);
             tp(server, p, 0.5, Y + 2, 8.5, 180, 15);
             check = () -> {
+                GirlfriendMod.LOGGER.info("GF CHECK car_sinks soaked={} gone={} {}", sinker.soakedTicks(), sinker.isRemoved(), sinker.isRemoved() ? "PASS" : "FAIL");
                 sports.discard();
                 van.discard();
             };
@@ -421,7 +421,18 @@ public final class SceneStage {
                 for (int i = 0; i < p.getInventory().getContainerSize(); i++) got |= p.getInventory().getItem(i).getHoverName().getString().contains("Pancakes");
                 GirlfriendMod.LOGGER.info("GF CHECK breakfast_served {} {}", got, got ? "PASS" : "FAIL");
             });
+            // sky lanterns and a promise ring
+            sw.skyLanterns(p);
+            sw.promiseRing(p);
+            GirlfriendMod.LOGGER.info("GF CHECK lanterns_ring lanterns={} promise={} {}", sw.has("lanterns"), sw.has("promise"), sw.has("lanterns") && sw.has("promise") ? "PASS" : "FAIL");
             check = () -> cmd(server, "weather clear");
+            // hide and seek: she hides out of sight, you walk up to her, she's found
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            String hs = sw.testHideAndFind(level, p);
+            GirlfriendMod.LOGGER.info("GF CHECK hide_seek {} {}", hs, hs.endsWith("|true") && sw.has("hide_seek") ? "PASS" : "FAIL");
+            gf.teleportTo(0.5, Y + 1, -0.5);
+            tp(server, p, 0.5, Y + 1, 0.5, 180, 0);
+            sw.rainDance(p);
             return null;
         }
         if (id.equals("toy_sweet")) {

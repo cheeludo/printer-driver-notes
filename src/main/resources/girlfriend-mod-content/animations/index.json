@@ -185,6 +185,8 @@
     "forehead_touch_gf",
     "forehead_touch_player",
     "heartbeat_gf",
-    "heartbeat_player"
+    "heartbeat_player",
+    "jump_hug_gf",
+    "catch_player"
   ]
 }

@@ -47,7 +47,7 @@ public final class Sweet {
     private final java.util.Set<String> done = new java.util.LinkedHashSet<>();
 
     public String save() {
-        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.rom=" + breakfastDay + "," + letterDay + "," + rainDanceDay + "," + (gaveJar ? 1 : 0) + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
+        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.rom=" + breakfastDay + "," + letterDay + "," + rainDanceDay + "," + (gaveJar ? 1 : 0) + "," + lanternDay + "," + (gaveRing ? 1 : 0) + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
             + "\nsw.done=" + String.join(",", done) + "\n";
     }
 
@@ -62,6 +62,10 @@ public final class Sweet {
                     letterDay = Long.parseLong(p[1]);
                     rainDanceDay = Long.parseLong(p[2]);
                     gaveJar = p[3].equals("1");
+                    if (p.length > 5) {
+                        lanternDay = Long.parseLong(p[4]);
+                        gaveRing = p[5].equals("1");
+                    }
                 }
                 case "sw.arc" -> {
                     String[] p = v.split(",");
@@ -109,6 +113,7 @@ public final class Sweet {
     private boolean helloChecked;
 
     void tick(ServerLevel level, ServerPlayer owner, double dist) {
+        hideTick(level, owner);
         if (!helloChecked) {
             helloChecked = true;
             realHello(owner);
@@ -128,6 +133,7 @@ public final class Sweet {
         if (level.getGameTime() < comfortUntil && dist > 3 * 3 && dist < 20 * 20 && gf.tickCount % 40 == 0) gf.getNavigation().moveTo(owner, 1.1);
         if (gf.getRandom().nextInt(6) != 0) return;
         romanticTick(level, owner, dist);
+        surpriseTick(level, owner, dist);
         boolean outside = level.canSeeSky(owner.blockPosition());
         // picnic at midday in nice weather
         if (t > 5000 && t < 8000 && outside && !level.isRaining() && d - picnicDay >= 4 && free(owner, dist) && gf.getRandom().nextInt(20) == 0) {
@@ -308,6 +314,159 @@ public final class Sweet {
         return why;
     }
 
+    // ================================================================ hide and seek, sky lanterns, a promise ring
+
+    private long hideUntil = -1, lanternDay = -10;
+    private BlockPos hideSpot;
+    private boolean gaveRing;
+
+    public boolean hiding() {
+        return hideSpot != null;
+    }
+
+    public BlockPos hideSpot() {
+        return hideSpot;
+    }
+
+    /** "You count, I hide!" She finds a spot 8-18 blocks away, out of your sight if she can, and giggles now and then. */
+    public void hideAndSeek(ServerPlayer owner) {
+        gf.say(gf.pick("Close your eyes and count to ten! No peeking~ 🙈", "Okay okay, you're it! Count to ten! ...slowly!"));
+        com.beckytidus.girlfriendmod.util.Later.run(100, () -> {
+            if (!gf.isAlive() || !(gf.level() instanceof ServerLevel level)) return;
+            BlockPos spot = findHideSpot(level, owner);
+            if (spot == null) {
+                gf.say("Hmm... there's nowhere to hide here! Let's play somewhere with more stuff~");
+                return;
+            }
+            hideSpot = spot;
+            hideUntil = level.getGameTime() + 20 * 180;
+            gf.setFollowingQuiet(false);
+            gf.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+            gf.getNavigation().stop();
+            owner.sendSystemMessage(Component.literal("🙈 Ready or not... find her! (She's within 18 blocks)").withColor(0xFF9FD0));
+        });
+    }
+
+    /** Test: hide right now, have him walk up, and see if she's found. Returns "spot|found". */
+    public String testHideAndFind(ServerLevel level, ServerPlayer owner) {
+        BlockPos spot = findHideSpot(level, owner);
+        if (spot == null) return "none|false";
+        hideSpot = spot;
+        hideUntil = level.getGameTime() + 2000;
+        gf.setFollowingQuiet(false);
+        gf.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        hideTick(level, owner);
+        boolean stillHidden = hiding();
+        owner.teleportTo(spot.getX() + 1.5, spot.getY(), spot.getZ() + 0.5);
+        hideTick(level, owner);
+        return spot.toShortString() + "|" + (stillHidden && !hiding());
+    }
+
+    private BlockPos findHideSpot(ServerLevel level, ServerPlayer owner) {
+        BlockPos best = null;
+        var r = gf.getRandom();
+        for (int i = 0; i < 60; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = 8 + r.nextDouble() * 10;
+            BlockPos col = owner.blockPosition().offset((int) (Math.cos(a) * d), 0, (int) (Math.sin(a) * d));
+            for (int dy = 4; dy >= -4; dy--) {
+                BlockPos p = col.above(dy);
+                if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir() || !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) continue;
+                boolean hidden = level.clip(new net.minecraft.world.level.ClipContext(owner.getEyePosition(), net.minecraft.world.phys.Vec3.atCenterOf(p.above()),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, owner)).getType() != net.minecraft.world.phys.HitResult.Type.MISS;
+                if (hidden) return p;
+                if (best == null) best = p;
+                break;
+            }
+        }
+        return best;
+    }
+
+    private void hideTick(ServerLevel level, ServerPlayer owner) {
+        if (hideSpot == null) return;
+        gf.getNavigation().stop();
+        if (gf.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(hideSpot)) > 4) gf.teleportTo(hideSpot.getX() + 0.5, hideSpot.getY(), hideSpot.getZ() + 0.5);
+        if (gf.getEmoteTicks() <= 0) gf.triggerEmote(Emotes.CROUCH, 60);
+        if (gf.distanceToSqr(owner) < 2.5 * 2.5) {
+            hideSpot = null;
+            gf.setFollowingQuiet(true);
+            gf.say(gf.pick("EEK! You found me!! 💕 *jumps into your arms*", "Nooo, how did you find me so fast?! ...kiss for the winner~", "*giggles* Found! Okay, your turn to hide! ...just kidding, hold me."));
+            check(owner, "hide_seek");
+            InteractionDef hug = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("jump_hug");
+            if (hug != null && com.beckytidus.girlfriendmod.util.ModSettings.autoScenes) gf.startInteraction(owner, hug, true);
+            else life.affectionAuto(owner, "hug");
+            return;
+        }
+        if (level.getGameTime() > hideUntil) {
+            hideSpot = null;
+            gf.setFollowingQuiet(true);
+            gf.say("*pops out* I'm over heeere~! You'll never be a detective, " + pet() + ". Hehe 💕");
+            return;
+        }
+        if (gf.getRandom().nextInt(6) == 0) {
+            level.playSound(null, gf.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.NEUTRAL, 0.35f, 1.8f);
+            if (gf.getRandom().nextInt(3) == 0) gf.say(gf.pick("*muffled giggle*", "*hic*... shh!", "*tiny giggle from somewhere*"));
+        }
+    }
+
+    /** Sky lanterns at night: you light them together, make wishes, and watch them float away. */
+    public void skyLanterns(ServerPlayer owner) {
+        if (!(gf.level() instanceof ServerLevel level)) return;
+        lanternDay = today();
+        gf.say(gf.pick("*lights a little paper lantern and hands you one* Make a wish... then let go~ 🏮", "Ready? One, two, three... let go! ✨"));
+        for (int k = 0; k < 12; k++) {
+            int kk = k;
+            com.beckytidus.girlfriendmod.util.Later.run(10 + k * 15, () -> {
+                double x = (gf.getX() + owner.getX()) / 2 + (kk % 3 - 1) * 0.6, z = (gf.getZ() + owner.getZ()) / 2 + (kk % 2) * 0.5;
+                for (int h = 0; h < 18; h++) {
+                    level.sendParticles(ParticleTypes.FLAME, x, owner.getY() + 1.8 + h * 0.9, z, 1, 0.05, 0.05, 0.05, 0.0);
+                    level.sendParticles(ParticleTypes.END_ROD, x + 0.1, owner.getY() + 1.9 + h * 0.9, z, 1, 0.08, 0.08, 0.08, 0.0);
+                }
+            });
+        }
+        com.beckytidus.girlfriendmod.util.Later.run(120, () -> gf.say(gf.pick("What did you wish for? ...don't tell me! I'll tell you mine though: you. Forever. 💕",
+            "Look at them float... like little stars we made ourselves.", "*leans on your shoulder* I wished we'd do this every year.")));
+        life.diary("We let sky lanterns go tonight. I wished for him. I always do.");
+        check(owner, "lanterns");
+    }
+
+    /** After a week together she gives you a promise ring. */
+    public void promiseRing(ServerPlayer owner) {
+        gaveRing = true;
+        ItemStack ring = ItemRegistry_ring();
+        ring.set(DataComponents.CUSTOM_NAME, Component.literal("Promise Ring ♥"));
+        ring.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("\"I promise to always choose you.\"").withColor(0xFFC2DE),
+            Component.literal("— " + gf.getDisplayNameForChat()).withColor(0xB9A9C0))));
+        gf.giveToOwner(ring);
+        gf.setExpression(GirlFriendEntity.FACE_BLUSH, 200);
+        gf.say(gf.pick("*takes your hand, nervous* I... got you something. A promise ring. It means I choose you. Every day. 💍💕",
+            "*slides a little ring onto your finger* It's a promise. That I'm yours, and I'm staying. ...okay I'm gonna cry now."));
+        life.diary("I gave him a promise ring today. My hands were shaking.");
+        check(owner, "promise");
+    }
+
+    private static ItemStack ItemRegistry_ring() {
+        for (var it : com.beckytidus.girlfriendmod.registry.ItemRegistry.JEWELRY)
+            if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getPath().equals("gold_ring")) return new ItemStack(it);
+        return new ItemStack(Items.GOLD_NUGGET);
+    }
+
+    private void surpriseTick(ServerLevel level, ServerPlayer owner, double dist) {
+        long t = level.getOverworldClockTime() % 24000, d = today();
+        if (!gaveRing && gf.getRelationshipTier().atLeast(RelationshipTier.DATING) && life.daysTogether() >= 7 && dist < 5 * 5 && free(owner, dist) && gf.getRandom().nextInt(40) == 0) {
+            promiseRing(owner);
+            return;
+        }
+        if (t > 13500 && t < 18000 && d - lanternDay >= 5 && level.canSeeSky(owner.blockPosition()) && !level.isRaining() && dist < 8 * 8 && free(owner, dist) && gf.getRandom().nextInt(30) == 0) {
+            lanternDay = d;
+            ask(owner, gf.pick("*pulls two paper lanterns out of her bag* Sky lanterns? Let's make wishes~ 🏮", "It's such a clear night... wanna light lanterns with me?"),
+                () -> skyLanterns(owner), () -> gf.say("Okay~ I'll save them for another night."));
+            return;
+        }
+        if (t > 1000 && t < 11000 && !hiding() && dist < 10 * 10 && free(owner, dist) && gf.getRandom().nextInt(400) == 0)
+            ask(owner, gf.pick("Hide and seek? I'll hide, you seek~ 🙈", "Let's play hide and seek! Bet you can't find me~"), () -> hideAndSeek(owner),
+                () -> gf.say("Boo, no fun~ *pokes you*"));
+    }
+
     // ================================================================ car dates: the drive-in, and stargazing on the hood
 
     private int parked;
@@ -413,12 +572,17 @@ public final class Sweet {
         {"Close your eyes~ There's a cozy cabin in the snow, with a fire crackling...", "...two mugs of hot cocoa, and one very big blanket.",
             "Someone's holding your hand. That's me.", "*hums softly until your breathing slows* ...sweet dreams, " + "baby 💤"}};
 
-    /** You went to bed with her near: she tells you a little story while you fall asleep. */
+    private static final String[] PILLOW = {"*whispers in the dark* ...are you still awake? I just wanted to say I'm really happy.",
+        "*traces circles on your arm* Can I tell you a secret? You're my favorite part of every day.",
+        "*sleepy voice* if we had a little house by the sea... would you make me pancakes every sunday?", "*finds your hand under the blanket* ...goodnight. I love you. *already asleep*"};
+
+    /** You went to bed with her near: she tells you a little story (or whispers pillow talk) while you fall asleep. */
     public void bedtimeStory(ServerPlayer owner) {
         long d = today();
         if (d == storyDay || gf.distanceToSqr(owner) > 12 * 12) return;
         storyDay = d;
-        String[] s = STORIES[gf.getRandom().nextInt(STORIES.length)];
+        String[] s = gf.getRandom().nextBoolean() ? STORIES[gf.getRandom().nextInt(STORIES.length)]
+            : new String[]{PILLOW[gf.getRandom().nextInt(PILLOW.length)], PILLOW[3]};
         for (int i = 0; i < s.length; i++) {
             String line = s[i];
             com.beckytidus.girlfriendmod.util.Later.run(30 + i * 70, () -> {
@@ -577,6 +741,9 @@ public final class Sweet {
         BUCKET.put("road_trip", "Go on a drive in our car");
         BUCKET.put("poolside", "Lounge by the pool");
         BUCKET.put("dance_party", "Dance to the hi-fi");
+        BUCKET.put("hide_seek", "Play hide and seek");
+        BUCKET.put("lanterns", "Let sky lanterns go");
+        BUCKET.put("promise", "Make a promise ♥");
         BUCKET.put("breakfast", "Breakfast in bed");
         BUCKET.put("love_letter", "Get a love letter");
         BUCKET.put("rain_dance", "Dance in the rain");
