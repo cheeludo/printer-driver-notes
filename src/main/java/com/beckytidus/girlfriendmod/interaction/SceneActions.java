@@ -141,6 +141,24 @@ public final class SceneActions {
                 player.getFoodData().eat(1, 0.2f);
                 level.sendParticles(ParticleTypes.CLOUD, (gf.getX() + player.getX()) / 2, player.getY() + 1.1, (gf.getZ() + player.getZ()) / 2, 4, 0.2, 0.05, 0.2, 0.0);
             }
+            case "cheers" -> { // clink! two pink cocktails
+                level.playSound(null, gf.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.NEUTRAL, 1f, 1.6f);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, (gf.getX() + player.getX()) / 2, player.getY() + 1.6, (gf.getZ() + player.getZ()) / 2, 4, 0.15, 0.1, 0.15, 0.0);
+            }
+            case "tipsy" -> { // giggly, rosy cheeks, the room spins a little (for her)
+                gf.setExpression(GirlFriendEntity.FACE_BLUSH, 200);
+                level.sendParticles(ParticleTypes.NOTE, gf.getX(), gf.getY() + 2.1, gf.getZ(), 2, 0.3, 0.1, 0.3, 0.5);
+            }
+            case "hic" -> level.playSound(null, gf.blockPosition(), net.minecraft.sounds.SoundEvents.CHICKEN_EGG, net.minecraft.sounds.SoundSource.NEUTRAL, 0.5f, 1.9f);
+            case "carry_to_bed" -> { // she can barely keep her eyes open: up into your arms when the scene ends
+                gf.setExpression(GirlFriendEntity.FACE_SLEEPY, 400);
+                com.beckytidus.girlfriendmod.util.Later.run(30, () -> {
+                    if (!gf.isAlive() || gf.isInInteraction()) return;
+                    Closeness.start(gf, player, Closeness.PRINCESS);
+                    gf.say(gf.pick("*nuzzles into your neck* mmh... bed... you're so warm~ 💤", "*mumbles* don't drop me... *yawns* love you...", "*already half asleep in your arms* zzz... *hic*"));
+                    gf.life().sweet().check(player, "bar_night");
+                });
+            }
             case "rage" -> level.sendParticles(ParticleTypes.ANGRY_VILLAGER, gf.getX(), gf.getY() + 2.0, gf.getZ(), 2, 0.2, 0.1, 0.2, 0.0);
             case "win" -> level.sendParticles(ParticleTypes.HAPPY_VILLAGER, gf.getX(), gf.getY() + 2.0, gf.getZ(), 8, 0.4, 0.3, 0.4, 0.0);
             case "gift" -> gf.giveHandmadeGift(player);

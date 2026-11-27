@@ -93,7 +93,7 @@ public final class CarRadio {
         out = new Out(song.tap("mix", 0.85f, 0.55f), car);
         mc.getSoundManager().play(out);
         quiet = 0;
-        if (mc.player != null) mc.player.sendSystemMessage(Component.literal("📻 " + title), true);
+        if (mc.player != null) mc.player.sendSystemMessage(Component.literal("📻 " + title).withColor(0xFF9FD0));
         tellHer(mc, title);
         return true;
     }
@@ -101,7 +101,7 @@ public final class CarRadio {
     private static void stop(Minecraft mc, boolean say) {
         stopSound(mc);
         title = "";
-        if (say && mc.player != null) mc.player.sendSystemMessage(Component.literal("📻 Radio off"), true);
+        if (say && mc.player != null) mc.player.sendSystemMessage(Component.literal("📻 Radio off").withColor(0xB9A9C0));
     }
 
     private static void stopSound(Minecraft mc) {
@@ -126,7 +126,7 @@ public final class CarRadio {
         private final CarEntity car;
 
         Out(HifiAudio.Tap tap, CarEntity car) {
-            super(EVENT, SoundSource.RECORDS, RandomSource.create());
+            super(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(EVENT), SoundSource.RECORDS, RandomSource.create());
             this.tap = tap;
             this.car = car;
             this.volume = 1.2f;

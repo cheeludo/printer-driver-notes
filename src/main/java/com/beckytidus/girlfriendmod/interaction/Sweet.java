@@ -475,6 +475,7 @@ public final class Sweet {
         BUCKET.put("road_trip", "Go on a drive in our car");
         BUCKET.put("poolside", "Lounge by the pool");
         BUCKET.put("dance_party", "Dance to the hi-fi");
+        BUCKET.put("bar_night", "Carry her home from a bar night");
         BUCKET.put("drive_in", "Drive-in movie in our car");
         BUCKET.put("hood_stars", "Stargaze on the car's hood");
         BUCKET.put("arcade", "Play the arcade together");

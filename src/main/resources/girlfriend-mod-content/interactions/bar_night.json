@@ -1,0 +1,176 @@
+{
+  "name": "Bar night",
+  "description": "Drinks on two bar stools side by side. She gets giggly... then sleepy... then begs you to carry her to bed.",
+  "menu_order": 50,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 200,
+  "anchor": {
+    "block": "girlfriend-mod:bar_stool",
+    "double": true,
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.5,
+        0.875,
+        0.0
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.5,
+        0.875,
+        0.0
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "drinks",
+      "girlfriend_animation": "bar_sip_gf",
+      "player_animation": "bar_sip_player",
+      "duration": 200,
+      "choice_prompt": "She clinks her pink cocktail against yours.",
+      "choices": [
+        {
+          "label": "Another round",
+          "next": "tipsy"
+        },
+        {
+          "label": "Call it a night",
+          "next": "end",
+          "say": "Aww, okay~ that was fun! *kisses your cheek*"
+        }
+      ],
+      "events": [
+        {
+          "t": 8,
+          "action": "cheers",
+          "say": [
+            "Cheers, baby~ \ud83c\udf79 To us!",
+            "*clink* To the cutest bartender's customer ever~",
+            "Ooh, it's pink! Everything should be pink."
+          ]
+        },
+        {
+          "t": 110,
+          "say": [
+            "*sips* Mmm, sweet... like you~",
+            "Tell me something you've never told anyone~",
+            "This is our bar now. We're regulars."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tipsy",
+      "girlfriend_animation": "bar_tipsy_gf",
+      "player_animation": "bar_sip_player",
+      "duration": 200,
+      "choice_prompt": "She's giggling at nothing and swaying on her stool.",
+      "choices": [
+        {
+          "label": "One more!",
+          "next": "tipsy"
+        },
+        {
+          "label": "Cut her off~",
+          "next": "sleepy",
+          "say": "Nooo~ *pouts* ...okay, you're right. *hic*"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "action": "tipsy",
+          "say": [
+            "*giggles* Is the room spinning or is it just you being cute? *hic*",
+            "Hehe~ I'm not drunk, YOU'RE drunk. *hic*",
+            "*leans way too close* You have... really nice eyes. Like, REALLY nice."
+          ]
+        },
+        {
+          "t": 70,
+          "action": "hic"
+        },
+        {
+          "t": 120,
+          "say": [
+            "I love this song!! ...there's no song. Shh. *hic*",
+            "*boops your nose* Boop. I don't know why I did that.",
+            "You're my favorite person in the whole wide world. Did I say that already? *hic*"
+          ]
+        },
+        {
+          "t": 170,
+          "action": "hic"
+        }
+      ]
+    },
+    {
+      "id": "sleepy",
+      "girlfriend_animation": "couch_relax_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 200,
+      "choice_prompt": "*yawns* She flops against your shoulder. \"Carry me to bed...? Pleeease~\"",
+      "choices": [
+        {
+          "label": "Carry her to bed",
+          "next": "carry"
+        },
+        {
+          "label": "Let her doze a bit",
+          "next": "sleepy"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "face": "sleepy",
+          "say": [
+            "*yawns* mmh... I'm so sleepy...",
+            "*rests her head on your shoulder* ...five minutes...",
+            "*eyes fluttering* carry me? I can't feel my legs... hehe"
+          ]
+        },
+        {
+          "t": 120,
+          "say": [
+            "Pleeease carry me to bed~ I'll be good... *hic*",
+            "*tugs your sleeve* bed. you. me. sleep.",
+            "*mumbles* your arms are the comfiest place..."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "girlfriend_animation": "couch_relax_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 20,
+      "events": [
+        {
+          "t": 2,
+          "action": "carry_to_bed",
+          "say": [
+            "*holds her arms up like a sleepy kid* Up~",
+            "Yay... *wraps her arms around your neck*"
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 12
+  },
+  "finish_lines": [
+    "*snuggles* best night...",
+    "*sleepy smile*"
+  ]
+}

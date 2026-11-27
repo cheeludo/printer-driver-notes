@@ -46,7 +46,7 @@ public final class PhotoBooth {
         if (gf.getInteractionSeq() != seq) {
             seq = gf.getInteractionSeq();
             stageTicks = 0;
-            if (gf.getInteractionStage() == 0) clear();
+            if ("smile".equals(gf.getInteractionStage())) clear();
         }
         stageTicks++;
         if (stageTicks == SNAP_AT - 3 && shots < 4) {

@@ -172,6 +172,9 @@
     "car_steer_left_player",
     "car_steer_right_player",
     "car_ride_player",
-    "car_ride_gf"
+    "car_ride_gf",
+    "bar_sip_player",
+    "bar_sip_gf",
+    "bar_tipsy_gf"
   ]
 }

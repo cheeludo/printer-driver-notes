@@ -94,7 +94,7 @@ public class ItemRegistry {
         home("coffee_maker", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.CoffeeMaker(p, new double[]{4, 0, 4, 12, 11, 13}), 1.0f, SoundType.METAL, st -> 0);
         deco("microwave", false, true, null, 1.0f, SoundType.METAL, 0, new double[]{2, 0, 3, 14, 7, 13});
         deco("toaster", false, true, null, 1.0f, SoundType.METAL, 0, new double[]{4, 0, 5, 12, 7, 11});
-        deco("bar_stool", false, true, null, 1.0f, H, 0, new double[]{4, 0, 4, 12, 14, 12});
+        deco("bar_stool", false, true, "bar_night", 1.0f, H, 0, new double[]{4, 0, 4, 12, 14, 12});
         // bedroom
         storage("nightstand", 1, 1.5f, new double[]{1, 0, 1, 15, 12, 15});
         storage("dresser", 3, 1.5f, new double[]{0, 0, 2, 16, 15, 16});
