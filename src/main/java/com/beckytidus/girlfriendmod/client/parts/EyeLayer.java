@@ -36,7 +36,7 @@ public class EyeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         int mask = g.eyeMask;
         poseStack.pushPose();
         m.head.translateAndRotate(poseStack);
-        collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(g.eyeTexture), (pose, vc) -> {
+        if (!g.heartEyes) collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(g.eyeTexture), (pose, vc) -> {
             Vector3f n = new Vector3f();
             if ((mask & 1) != 0) {
                 cell(pose, vc, n, light, overlay, ClothesTextures.EYE_GRID_L + irisL, irisY, ClothesTextures.IRIS_L_DARK);
@@ -48,13 +48,13 @@ public class EyeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             }
         });
         if (g.heartEyes) {
-            // pink hearts over both eyes (cartoon heart eyes), a little bigger on each heartbeat
-            float grow = 1f + 0.18f * g.heartPulse;
+            // little pink hearts in place of her pupils (they follow her gaze), a touch bigger on each heartbeat
+            float grow = 1f + 0.14f * g.heartPulse;
             collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HEART), (pose, vc) -> {
                 Vector3f n = new Vector3f();
-                float cy = ClothesTextures.EYE_GRID_ROW / 2f - 16 + 0.25f;
-                if ((mask & 1) != 0) heart(pose, vc, n, light, overlay, (ClothesTextures.EYE_GRID_L + 2) / 2f - 12, cy, grow);
-                if ((mask & 2) != 0) heart(pose, vc, n, light, overlay, (ClothesTextures.EYE_GRID_R + 2) / 2f - 12, cy, grow);
+                float cy = (ClothesTextures.EYE_GRID_ROW + irisY) / 2f - 16 + 0.25f;
+                if ((mask & 1) != 0) heart(pose, vc, n, light, overlay, (ClothesTextures.EYE_GRID_L + irisL + 1) / 2f - 12, cy, grow);
+                if ((mask & 2) != 0) heart(pose, vc, n, light, overlay, (ClothesTextures.EYE_GRID_R + irisR + 1) / 2f - 12, cy, grow);
             });
         }
         poseStack.popPose();
@@ -64,7 +64,7 @@ public class EyeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     /** One heart (the heart particle's picture), centred on an eye, in skin pixels. */
     private static void heart(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float cx, float cy, float grow) {
-        float hw = 1.15f * grow, hh = 1.05f * grow, z = -4.05f;
+        float hw = 0.6f * grow, hh = 0.55f * grow, z = -4.05f; // about the size of her pupil
         pose.transformNormal(0, 0, -1, n);
         n.normalize();
         int pink = 0xFFFFFFFF; // the picture is already pink
