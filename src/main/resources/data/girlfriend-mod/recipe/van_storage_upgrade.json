@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:chest",
+    "minecraft:chest",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "girlfriend-mod:van_storage_upgrade",
+    "count": 1
+  }
+}

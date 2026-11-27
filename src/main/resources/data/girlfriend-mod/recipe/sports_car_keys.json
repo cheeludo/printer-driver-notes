@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_block",
+    "minecraft:iron_block",
+    "minecraft:redstone_block",
+    "minecraft:minecart",
+    "minecraft:gold_ingot",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "girlfriend-mod:sports_car_keys",
+    "count": 1
+  }
+}

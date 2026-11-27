@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_block",
+    "minecraft:iron_block",
+    "minecraft:iron_block",
+    "minecraft:redstone_block",
+    "minecraft:minecart",
+    "minecraft:chest"
+  ],
+  "result": {
+    "id": "girlfriend-mod:van_keys",
+    "count": 1
+  }
+}

@@ -26,7 +26,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Your car: a little two-seat convertible. Right-click to get in (you drive, she hops into the passenger seat),
+ * Your cars: the little pink convertible, a low fast sports car, and a van with a big cargo hold (more rows with
+ * Van Storage Upgrades; sneak-right-click the van to open it). Every one takes dye, and every one is lost if it
+ * sinks too deep in water (it sputters for a few seconds first, so you can drive out).
+ *
+ * The convertible: a little two-seat convertible. Right-click to get in (you drive, she hops into the passenger seat),
  * W/S to go and brake, A/D to steer, Shift to get out. Right-click it with a dye to repaint it; punch it to put
  * it back in your pocket as car keys. It climbs one-block steps.
  */
@@ -34,7 +38,15 @@ public class CarEntity extends Mob {
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Parked in front of a TV that's on: a drive-in movie (she snuggles over to your seat). */
     private static final EntityDataAccessor<Boolean> DRIVE_IN = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
-    public static final double MAX_SPEED = 0.55, REVERSE = 0.18;
+    /** 0 = convertible, 1 = sports car, 2 = van (from the entity type). */
+    public final int kind;
+    private final double maxSpeed, reverse, accel;
+    /** The van's cargo (up to 6 rows; how many are usable is {@link #rows}). */
+    public final net.minecraft.world.SimpleContainer cargo = new net.minecraft.world.SimpleContainer(54);
+    private int rows = 3;
+    /** Ticks spent too deep in water (it's lost at {@link #SINK_TICKS}). */
+    private int soaked;
+    public static final int SINK_TICKS = 80;
     /** Current speed along the way it faces (blocks / tick); negative = reversing. */
     private double speed;
     /** Client: how far the wheels have rolled, and the steering angle, for the renderer. */
@@ -43,6 +55,18 @@ public class CarEntity extends Mob {
     public CarEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+        kind = type == com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN ? 2 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR ? 1 : 0;
+        maxSpeed = kind == 1 ? 0.85 : kind == 2 ? 0.42 : 0.55;
+        reverse = kind == 2 ? 0.14 : 0.18;
+        accel = kind == 1 ? 0.04 : kind == 2 ? 0.018 : 0.025;
+    }
+
+    public String kindName() {
+        return kind == 1 ? "sports car" : kind == 2 ? "van" : "car";
+    }
+
+    public int cargoRows() {
+        return rows;
     }
 
     public static AttributeSupplier.Builder createCarAttributes() {
@@ -67,7 +91,8 @@ public class CarEntity extends Mob {
 
     /** A spot on the hood, in world space: side = + to the car's left (driver side), forward = blocks toward the nose. */
     public Vec3 hoodSpot(double side, double forward) {
-        return position().add(new Vec3(side, 0.7, forward).yRot(-getYRot() * ((float) Math.PI / 180F)));
+        if (kind == 2) return position().add(new Vec3(side, 2.05, forward - 1.2).yRot(-getYRot() * ((float) Math.PI / 180F))); // up on the van's roof
+        return position().add(new Vec3(side, kind == 1 ? 0.55 : 0.7, forward).yRot(-getYRot() * ((float) Math.PI / 180F)));
     }
 
     public DyeColor getColor() {
@@ -82,12 +107,55 @@ public class CarEntity extends Mob {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("CarColor", entityData.get(COLOR));
+        if (kind == 2) {
+            output.putInt("CargoRows", rows);
+            net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);
+            for (int i = 0; i < 54; i++) items.set(i, cargo.getItem(i));
+            net.minecraft.world.ContainerHelper.saveAllItems(output, items);
+        }
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         entityData.set(COLOR, input.getIntOr("CarColor", DyeColor.PINK.getId()));
+        if (kind == 2) {
+            rows = Math.clamp(input.getIntOr("CargoRows", 3), 3, 6);
+            net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);
+            net.minecraft.world.ContainerHelper.loadAllItems(input, items);
+            for (int i = 0; i < 54; i++) cargo.setItem(i, items.get(i));
+        }
+    }
+
+    // ---------------------------------------------------------------- the van's cargo
+
+    /** Opens the cargo hold (as many rows as it has upgrades for). */
+    public void openCargo(net.minecraft.server.level.ServerPlayer player) {
+        net.minecraft.world.inventory.MenuType<?> type = switch (rows) {
+            case 4 -> net.minecraft.world.inventory.MenuType.GENERIC_9x4;
+            case 5 -> net.minecraft.world.inventory.MenuType.GENERIC_9x5;
+            case 6 -> net.minecraft.world.inventory.MenuType.GENERIC_9x6;
+            default -> net.minecraft.world.inventory.MenuType.GENERIC_9x3;
+        };
+        int r = rows;
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, p) -> new net.minecraft.world.inventory.ChestMenu(type, id, inv, cargo, r),
+            net.minecraft.network.chat.Component.literal(getCustomName() != null ? getCustomName().getString() + "'s cargo" : "Van cargo (" + r * 9 + " slots)")));
+        playSound(SoundEvents.BARREL_OPEN, 0.8f, 1.1f);
+    }
+
+    /** A Van Storage Upgrade: one more row (up to 6). Returns false when it's already full size. */
+    public boolean upgradeCargo() {
+        if (kind != 2 || rows >= 6) return false;
+        rows++;
+        return true;
+    }
+
+    /** Drops everything in the cargo hold on the ground. */
+    private void dropCargo(ServerLevel level) {
+        for (int i = 0; i < cargo.getContainerSize(); i++) {
+            ItemStack st = cargo.removeItemNoUpdate(i);
+            if (!st.isEmpty()) spawnAtLocation(level, st);
+        }
     }
 
     // ---------------------------------------------------------------- getting in
@@ -106,6 +174,20 @@ public class CarEntity extends Mob {
                 }
                 return InteractionResult.SUCCESS;
             }
+        }
+        if (kind == 2 && stack.is(ItemRegistry.VAN_UPGRADE)) {
+            if (!level().isClientSide()) {
+                if (upgradeCargo()) {
+                    if (!player.getAbilities().instabuild) stack.shrink(1);
+                    playSound(SoundEvents.SMITHING_TABLE_USE, 1f, 1.2f);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal("🚐 Cargo hold: " + rows + " rows (" + rows * 9 + " slots)").withColor(0xFF9FD0));
+                } else player.sendSystemMessage(net.minecraft.network.chat.Component.literal("🚐 The cargo hold is already as big as it gets (6 rows).").withColor(0xB9A9C0));
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (kind == 2 && player.isSecondaryUseActive()) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) openCargo(sp);
+            return InteractionResult.SUCCESS;
         }
         if (player.isSecondaryUseActive()) {
             // honk!
@@ -132,8 +214,9 @@ public class CarEntity extends Mob {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         int i = getPassengers().indexOf(passenger);
-        double side = i <= 0 ? 0.36 : -0.36; // +x is the car's left when it faces +z
-        return new Vec3(side, 0.42, -0.05).yRot(-getYRot() * ((float) Math.PI / 180F));
+        double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 1 ? 0.34 : 0.36); // +x is the car's left when it faces +z
+        double up = kind == 2 ? 0.62 : kind == 1 ? 0.3 : 0.42, fwd = kind == 2 ? 0.45 : kind == 1 ? -0.15 : -0.05;
+        return new Vec3(side, up, fwd).yRot(-getYRot() * ((float) Math.PI / 180F));
     }
 
     /** Everyone sits facing the way the car points (you can still look around, like in a boat). */
@@ -168,15 +251,15 @@ public class CarEntity extends Mob {
     @Override
     protected void tickRidden(Player driver, Vec3 input) {
         super.tickRidden(driver, input);
-        double target = driver.zza > 0 ? MAX_SPEED : driver.zza < 0 ? -REVERSE : 0;
-        double rate = driver.zza == 0 ? 0.04 : (Math.signum(target) != Math.signum(speed) && speed != 0 ? 0.09 : 0.025); // braking is quicker than speeding up
+        double target = driver.zza > 0 ? maxSpeed : driver.zza < 0 ? -reverse : 0;
+        double rate = driver.zza == 0 ? 0.04 : (Math.signum(target) != Math.signum(speed) && speed != 0 ? 0.09 : accel); // braking is quicker than speeding up
         speed += Math.clamp(target - speed, -rate, rate);
         if (Math.abs(speed) < 0.004 && driver.zza == 0) speed = 0;
         if (!onGround()) speed *= 0.98;
         if (horizontalCollision) speed *= 0.5;
         // steer: only while rolling, the other way when reversing
         float grip = (float) Math.min(1, Math.abs(speed) / 0.12);
-        float turn = driver.xxa * 4.2f * grip * (speed >= 0 ? 1 : -1);
+        float turn = driver.xxa * (kind == 2 ? 3.4f : kind == 1 ? 4.6f : 4.2f) * grip * (speed >= 0 ? 1 : -1);
         setYRot(getYRot() - turn);
         yRotO = getYRot() + turn;
         setXRot(0);
@@ -205,12 +288,44 @@ public class CarEntity extends Mob {
         double along = dx * look.x + dz * look.z;
         wheelSpin += (float) (along / 0.22); // radians: distance / wheel radius
         if (getPassengers().isEmpty() && isDriveIn() && !level().isClientSide()) setDriveIn(false);
+        if (level() instanceof ServerLevel sl) sinkTick(sl);
         if (getControllingPassenger() == null) {
             speed *= 0.8;
             steer *= 0.7f;
         }
         if (!level().isClientSide() && moved > 0.08 && tickCount % 12 == 0)
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL, 0.08f, 0.6f + (float) moved);
+    }
+
+    /** Too deep in water (over the doors) for a few seconds and the engine floods: the car is gone. */
+    private void sinkTick(ServerLevel level) {
+        double deep = getFluidHeight(net.minecraft.tags.FluidTags.WATER);
+        if (deep < (kind == 2 ? 1.3 : 0.8)) {
+            soaked = Math.max(0, soaked - 2);
+            return;
+        }
+        soaked++;
+        if (soaked % 10 == 0) level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE, getX(), getY() + 0.8, getZ(), 12, 0.6, 0.3, 0.6, 0.05);
+        if (soaked == 20 && getFirstPassenger() instanceof Player p)
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("🌊 Your " + kindName() + " is flooding! Get it out of the water!").withColor(0xFF7070));
+        if (soaked == 40) playSound(SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 1f, 0.6f);
+        if (soaked >= SINK_TICKS) sink(level);
+    }
+
+    /** Lost to the water: everyone climbs out, the cargo floats up, and the car is gone. */
+    public void sink(ServerLevel level) {
+        Player owner = getFirstPassenger() instanceof Player p ? p : null;
+        ejectPassengers();
+        if (kind == 2) dropCargo(level);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_COLUMN_UP, getX(), getY() + 0.5, getZ(), 40, 0.8, 0.6, 0.8, 0.1);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.NEUTRAL, 1f, 0.5f);
+        for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(24)))
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("🌊 The " + kindName() + " sank. It's gone...").withColor(0xB9A9C0));
+        discard();
+    }
+
+    public int soakedTicks() {
+        return soaked;
     }
 
     /** No AI: it only goes where you drive it. */
@@ -221,6 +336,39 @@ public class CarEntity extends Mob {
     @Override
     public boolean isPushable() {
         return false;
+    }
+
+    /** The cargo, to carry in the van's keys when you pack it away (so nothing is lost). */
+    private net.minecraft.nbt.CompoundTag cargoTag() {
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        t.putInt("CargoRows", rows);
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        var ops = registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        for (int i = 0; i < cargo.getContainerSize(); i++) {
+            ItemStack st = cargo.getItem(i);
+            if (st.isEmpty()) continue;
+            var enc = ItemStack.CODEC.encodeStart(ops, st).result();
+            if (enc.isEmpty()) continue;
+            net.minecraft.nbt.CompoundTag e = new net.minecraft.nbt.CompoundTag();
+            e.putInt("Slot", i);
+            e.put("Item", enc.get());
+            list.add(e);
+        }
+        t.put("Cargo", list);
+        return t;
+    }
+
+    /** Unpacks the cargo from keys (see {@link #cargoTag}). */
+    public void loadCargoTag(net.minecraft.nbt.CompoundTag t) {
+        rows = Math.clamp(t.getIntOr("CargoRows", 3), 3, 6);
+        var ops = registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        for (net.minecraft.nbt.Tag el : t.getListOrEmpty("Cargo")) {
+            if (!(el instanceof net.minecraft.nbt.CompoundTag e)) continue;
+            int slot = e.getIntOr("Slot", -1);
+            var item = e.get("Item");
+            if (slot < 0 || slot >= 54 || item == null) continue;
+            ItemStack.CODEC.parse(ops, item).result().ifPresent(st -> cargo.setItem(slot, st));
+        }
     }
 
     @Override
@@ -237,7 +385,10 @@ public class CarEntity extends Mob {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.getEntity() instanceof Player p && getPassengers().isEmpty()) {
-            ItemStack keys = new ItemStack(ItemRegistry.CAR_KEYS);
+            ItemStack keys = new ItemStack(kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS : ItemRegistry.CAR_KEYS);
+            if (kind == 2) {
+                keys.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(cargoTag()));
+            }
             keys.set(net.minecraft.core.component.DataComponents.BASE_COLOR, getColor());
             if (!p.getInventory().add(keys)) spawnAtLocation(level, keys);
             playSound(SoundEvents.IRON_TRAPDOOR_CLOSE, 1f, 1.2f);

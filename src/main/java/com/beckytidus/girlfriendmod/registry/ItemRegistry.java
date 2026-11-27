@@ -42,7 +42,7 @@ public class ItemRegistry {
     public static Item CASINO_CHIP, GAME_CONTROLLER, POOL_CUE, BEACH_HOUSE_BLUEPRINT;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiBlockEntity> HIFI_BLOCK_ENTITY;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiOutputBlockEntity> HIFI_OUTPUT_BLOCK_ENTITY;
-    public static Item SPEAKER_CABLE, CAR_KEYS;
+    public static Item SPEAKER_CABLE, CAR_KEYS, SPORTS_CAR_KEYS, VAN_KEYS, VAN_UPGRADE;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CasinoBlockEntity> CASINO_BLOCK_ENTITY;
     public static Block SLOT_MACHINE, ROULETTE_TABLE, POOL_LOUNGER, PHOTO_BOOTH;
     public static Block AMPLIFIER, SPEAKER, SUBWOOFER, WALL_TV;
@@ -146,7 +146,15 @@ public class ItemRegistry {
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.HifiOutputBlockEntity::new, java.util.Set.of(SPEAKER, SUBWOOFER, WALL_TV)));
         Identifier keysId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "car_keys");
         CAR_KEYS = Registry.register(BuiltInRegistries.ITEM, keysId, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
-            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), keysId))));
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), keysId)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR));
+        Identifier sportsKeys = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "sports_car_keys");
+        SPORTS_CAR_KEYS = Registry.register(BuiltInRegistries.ITEM, sportsKeys, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), sportsKeys)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR));
+        Identifier vanKeys = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "van_keys");
+        VAN_KEYS = Registry.register(BuiltInRegistries.ITEM, vanKeys, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), vanKeys)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN));
+        Identifier upId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "van_storage_upgrade");
+        VAN_UPGRADE = Registry.register(BuiltInRegistries.ITEM, upId, new Item(new Item.Properties().stacksTo(16).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), upId))));
         Identifier cableId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "speaker_cable");
         SPEAKER_CABLE = Registry.register(BuiltInRegistries.ITEM, cableId, new com.beckytidus.girlfriendmod.block.HifiBlocks.Cable(new Item.Properties().stacksTo(1)
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), cableId))));

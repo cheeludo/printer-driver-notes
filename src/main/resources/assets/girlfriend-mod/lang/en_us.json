@@ -205,5 +205,10 @@
  "key.girlfriend-mod.car_radio": "Car radio (on / next song, double-tap: off)",
  "key.category.girlfriend-mod.car": "Girlfriend Mod: Car",
  "block.girlfriend-mod.photo_booth": "Photo Booth",
- "item.girlfriend-mod.photo_booth": "Photo Booth"
+ "item.girlfriend-mod.photo_booth": "Photo Booth",
+ "item.girlfriend-mod.sports_car_keys": "Sports Car Keys",
+ "item.girlfriend-mod.van_keys": "Van Keys",
+ "item.girlfriend-mod.van_storage_upgrade": "Van Storage Upgrade",
+ "entity.girlfriend-mod.sports_car": "Sports Car",
+ "entity.girlfriend-mod.van": "Van"
 }

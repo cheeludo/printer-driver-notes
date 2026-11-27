@@ -62,7 +62,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
-        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -345,6 +345,58 @@ public final class SceneStage {
             com.beckytidus.girlfriendmod.util.Later.run(40, () -> GirlfriendMod.LOGGER.info("GF CHECK bar_carry closeness={} {}", gf.getCloseness(),
                 gf.getCloseness() == com.beckytidus.girlfriendmod.interaction.Closeness.PRINCESS ? "PASS" : "FAIL"));
             GirlfriendMod.LOGGER.info("GF CHECK more arcadeBest={}->{} hotTub={} strip='{}' {}", b0[0], b1[0], sw.has("hot_tub_music"), strip.getHoverName().getString(), ok ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("toy_vehicles")) {
+            // the sports car and the van side by side; the van's cargo and upgrades; a car driven into deep water sinks
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, true);
+            p.stopRiding();
+            com.beckytidus.girlfriendmod.entity.CarEntity sports = new com.beckytidus.girlfriendmod.entity.CarEntity(EntityRegistry.SPORTS_CAR, level);
+            sports.snapTo(-6.5, Y + 1, 0.5, 30, 0);
+            sports.setColor(net.minecraft.world.item.DyeColor.RED);
+            level.addFreshEntity(sports);
+            com.beckytidus.girlfriendmod.entity.CarEntity van = new com.beckytidus.girlfriendmod.entity.CarEntity(EntityRegistry.VAN, level);
+            van.snapTo(6.5, Y + 1, 0.5, -30, 0);
+            van.setColor(net.minecraft.world.item.DyeColor.LIGHT_BLUE);
+            level.addFreshEntity(van);
+            StringBuilder r = new StringBuilder();
+            boolean ok = sports.kind == 1 && van.kind == 2;
+            // cargo: 3 rows, upgrades to 6, then no more
+            van.cargo.setItem(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
+            van.cargo.setItem(40, new ItemStack(net.minecraft.world.item.Items.COOKIE, 12));
+            int ups = 0;
+            while (van.upgradeCargo()) ups++;
+            r.append(" rows=").append(van.cargoRows()).append(" upgrades=").append(ups);
+            ok &= van.cargoRows() == 6 && ups == 3;
+            // pack the van into its keys and back: the cargo comes along
+            p.getInventory().clearContent();
+            com.beckytidus.girlfriendmod.entity.CarEntity van2 = new com.beckytidus.girlfriendmod.entity.CarEntity(EntityRegistry.VAN, level);
+            van2.snapTo(6.5, Y + 1, 5.5, 0, 0);
+            level.addFreshEntity(van2);
+            van2.cargo.setItem(3, new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 7));
+            van2.hurtServer(level, level.damageSources().playerAttack(p), 1f);
+            ItemStack vk = ItemStack.EMPTY;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.VAN_KEYS)) vk = p.getInventory().getItem(i);
+            var data = vk.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            com.beckytidus.girlfriendmod.entity.CarEntity van3 = new com.beckytidus.girlfriendmod.entity.CarEntity(EntityRegistry.VAN, level);
+            if (data != null) van3.loadCargoTag(data.copyTag());
+            boolean carried = van3.cargo.getItem(3).is(net.minecraft.world.item.Items.GOLD_INGOT) && van3.cargo.getItem(3).getCount() == 7;
+            r.append(" keys=").append(!vk.isEmpty()).append(" cargoInKeys=").append(carried);
+            ok &= !vk.isEmpty() && carried;
+            // into the deep end: it floods and is gone
+            com.beckytidus.girlfriendmod.entity.CarEntity sinker = new com.beckytidus.girlfriendmod.entity.CarEntity(EntityRegistry.CAR, level);
+            sinker.snapTo(0.5, Y - 1, 0.5, 0, 0);
+            level.addFreshEntity(sinker);
+            GirlfriendMod.LOGGER.info("GF CHECK vehicles{} {}", r, ok ? "PASS" : "FAIL");
+            com.beckytidus.girlfriendmod.util.Later.run(com.beckytidus.girlfriendmod.entity.CarEntity.SINK_TICKS + 30, () ->
+                GirlfriendMod.LOGGER.info("GF CHECK car_sinks soaked={} gone={} {}", sinker.soakedTicks(), sinker.isRemoved(), sinker.isRemoved() ? "PASS" : "FAIL"));
+            gf.teleportTo(-3.5, Y + 1, 4.5);
+            tp(server, p, 0.5, Y + 2, 8.5, 180, 15);
+            check = () -> {
+                sports.discard();
+                van.discard();
+            };
             return null;
         }
         if (id.equals("toy_sweet")) {

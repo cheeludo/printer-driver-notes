@@ -12,7 +12,7 @@ import net.minecraft.world.entity.MobCategory;
 public class EntityRegistry {
     public static EntityType<GirlFriendEntity> GIRLFRIEND;
     public static EntityType<com.beckytidus.girlfriendmod.entity.FriendEntity> FRIEND;
-    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR;
+    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN;
 
     public static void register() {
         Identifier id = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "girlfriend");
@@ -33,5 +33,13 @@ public class EntityRegistry {
         CAR = Registry.register(BuiltInRegistries.ENTITY_TYPE, cid,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(1.9f, 1.1f).clientTrackingRange(10)
                 .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), cid)));
+        Identifier sid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "sports_car");
+        SPORTS_CAR = Registry.register(BuiltInRegistries.ENTITY_TYPE, sid,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(1.9f, 0.95f).clientTrackingRange(10)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), sid)));
+        Identifier vid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "van");
+        VAN = Registry.register(BuiltInRegistries.ENTITY_TYPE, vid,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(2.0f, 2.2f).clientTrackingRange(10)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), vid)));
     }
 }
