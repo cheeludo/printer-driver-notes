@@ -1108,6 +1108,7 @@ public class GirlFriendEntity extends PathfinderMob {
                 life.affectionAuto(morningOwner, "kiss");
                 say(pick("Good morning, sleepyhead~ *kisses your cheek*", "*stretches and snuggles into you* Mmm... morning~", "Morning, baby~ did you sleep okay?"));
             } else if (morning != null && startInteraction(morningOwner, morning, true) != null) say(pick("Good morning, sleepyhead~", "*stretches* Morning!"));
+            life.sweet().breakfastInBed(morningOwner);
         }
         if (getPlayerCustomName().isEmpty()) {
             setPlayerCustomName(FemaleNames.pickRandom(getRandom()));

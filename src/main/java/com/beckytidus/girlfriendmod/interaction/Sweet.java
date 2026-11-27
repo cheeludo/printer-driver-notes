@@ -47,7 +47,7 @@ public final class Sweet {
     private final java.util.Set<String> done = new java.util.LinkedHashSet<>();
 
     public String save() {
-        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
+        return "sw.arc=" + arcadeYou + "," + arcadeHer + "\nsw.rom=" + breakfastDay + "," + letterDay + "," + rainDanceDay + "," + (gaveJar ? 1 : 0) + "\nsw.real=" + lastRealDay + "\nsw.days=" + picnicDay + "," + fortDay + "," + noteDay + "," + skateDay + "," + storyDay
             + "\nsw.done=" + String.join(",", done) + "\n";
     }
 
@@ -56,6 +56,13 @@ public final class Sweet {
         try {
             switch (k) {
                 case "sw.real" -> lastRealDay = v;
+                case "sw.rom" -> {
+                    String[] p = v.split(",");
+                    breakfastDay = Long.parseLong(p[0]);
+                    letterDay = Long.parseLong(p[1]);
+                    rainDanceDay = Long.parseLong(p[2]);
+                    gaveJar = p[3].equals("1");
+                }
                 case "sw.arc" -> {
                     String[] p = v.split(",");
                     arcadeYou = Integer.parseInt(p[0]);
@@ -120,6 +127,7 @@ public final class Sweet {
         }
         if (level.getGameTime() < comfortUntil && dist > 3 * 3 && dist < 20 * 20 && gf.tickCount % 40 == 0) gf.getNavigation().moveTo(owner, 1.1);
         if (gf.getRandom().nextInt(6) != 0) return;
+        romanticTick(level, owner, dist);
         boolean outside = level.canSeeSky(owner.blockPosition());
         // picnic at midday in nice weather
         if (t > 5000 && t < 8000 && outside && !level.isRaining() && d - picnicDay >= 4 && free(owner, dist) && gf.getRandom().nextInt(20) == 0) {
@@ -204,6 +212,100 @@ public final class Sweet {
 
     public int[] arcadeBests() {
         return new int[]{arcadeYou, arcadeHer};
+    }
+
+    // ================================================================ breakfast in bed, the jar of reasons, love letters, dancing in the rain
+
+    private long breakfastDay = -10, letterDay = -10, rainDanceDay = -10;
+    private boolean gaveJar;
+
+    /** Some mornings (every few days) she brings you breakfast in bed. */
+    public boolean breakfastInBed(ServerPlayer owner) {
+        long d = today();
+        if (d - breakfastDay < 3 || gf.distanceToSqr(owner) > 12 * 12) return false;
+        breakfastDay = d;
+        com.beckytidus.girlfriendmod.util.Later.run(120, () -> {
+            if (!gf.isAlive()) return;
+            gf.giveToOwner(named(Items.COOKIE, 4, "Heart Pancakes ♥"));
+            gf.giveToOwner(named(Items.SWEET_BERRIES, 6, "Strawberries"));
+            gf.giveToOwner(named(Items.HONEY_BOTTLE, 1, "Orange Juice"));
+            gf.say(gf.pick("*tiptoes in with a tray* Breakfast in bed~ ☀️ Heart pancakes for my heart!", "Surprise!! *sets a tray on your lap* I made everything. Even the juice. Kind of.",
+                "*sits on the edge of the bed* Open wide~ *feeds you a strawberry* 🍓"));
+            life.diary("I made him breakfast in bed. He looked so cute and sleepy.");
+            check(owner, "breakfast");
+        });
+        return true;
+    }
+
+    private static final String[] REASONS = {"the way you say my name", "how you always come back to me", "your laugh. I'd do anything to hear it", "how safe I feel when you hold me",
+        "you build me the prettiest things", "you notice the little things", "you never let me walk home alone", "your sleepy voice in the morning",
+        "how you look at me when you think I'm not looking", "you make every day feel like an adventure", "you're kind, even when nobody's watching",
+        "you hold my hand like you're scared to lose it", "you let me steal your hoodie", "you're my favorite place to be", "you dance with me even when you're tired",
+        "the way you say goodnight", "you make me braver", "you're silly with me", "you protect me from creepers (my hero)", "you listen. Really listen.",
+        "every star I've wished on led to you", "you're patient with me", "you make me feel beautiful", "your hugs fix everything", "you share your cookies",
+        "you remember my favorite things", "your heartbeat", "you're you. That's the whole reason, really."};
+
+    /** The Jar of Reasons: one reason she loves you per day. */
+    public String reasonOfTheDay() {
+        long d = today();
+        return REASONS[(int) Math.floorMod(d * 7 + gf.getUUID().hashCode(), REASONS.length)];
+    }
+
+    public ItemStack reasonsJar() {
+        ItemStack jar = new ItemStack(com.beckytidus.girlfriendmod.registry.ItemRegistry.REASONS_JAR);
+        jar.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Reasons " + gf.getDisplayNameForChat() + " loves you.").withColor(0xFFC2DE),
+            Component.literal("Right-click: today's reason").withColor(0xB9A9C0))));
+        return jar;
+    }
+
+    /** A love letter she wrote you (a little different every time). */
+    public ItemStack loveLetter() {
+        String pet = pet();
+        String[] opens = {"My dearest " + pet + ",", "Hi " + pet + "~", "To my favorite person,", "Dear " + pet + " (yes, you),"};
+        String[] middles = {"I was thinking about you again. Okay, I'm always thinking about you. Today it was " + reasonOfTheDay() + ".",
+            "Do you remember our first kiss? I do. I replay it when I can't sleep.", "Some days I can't believe you're mine. Then you smile at me and I believe it.",
+            "If I could keep one moment forever, it would be any moment with you in it.", "I hope you know how loved you are. Like, SO loved. Too much loved. Infinity loved."};
+        String[] closes = {"Forever yours,", "All my love (all of it),", "Kisses,", "Your girl,"};
+        var r = gf.getRandom();
+        String page1 = opens[r.nextInt(opens.length)] + "\n\n" + middles[r.nextInt(middles.length)];
+        String page2 = middles[r.nextInt(middles.length)] + "\n\n" + closes[r.nextInt(closes.length)] + "\n" + gf.getDisplayNameForChat() + " ♥";
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("A Love Letter ♥"), gf.getDisplayNameForChat(), 0,
+            List.of(Filterable.passThrough(Component.literal(page1)), Filterable.passThrough(Component.literal(page2))), true));
+        return book;
+    }
+
+    /** Evening surprises: a love letter every few days, the jar of reasons once, dancing in the rain. */
+    private void romanticTick(ServerLevel level, ServerPlayer owner, double dist) {
+        long t = level.getOverworldClockTime() % 24000, d = today();
+        if (!gaveJar && gf.getRelationshipTier().atLeast(RelationshipTier.DATING) && dist < 6 * 6 && free(owner, dist) && gf.getRandom().nextInt(40) == 0) {
+            gaveJar = true;
+            gf.giveToOwner(reasonsJar());
+            gf.say(gf.pick("*hands you a little jar full of folded notes* Every one is a reason I love you. One a day, okay? No cheating~ 💕",
+                "I made you something... *shy* a jar of reasons. Open one every day."));
+            return;
+        }
+        if (t > 12000 && t < 14000 && d - letterDay >= 4 && dist < 8 * 8 && free(owner, dist) && gf.getRandom().nextInt(30) == 0) {
+            letterDay = d;
+            gf.giveToOwner(loveLetter());
+            gf.say(gf.pick("*slips an envelope into your pocket* Don't read it in front of me!! ...okay, read it. 💌", "I wrote you something~ *hides her face*"));
+            check(owner, "love_letter");
+            return;
+        }
+        if (level.isRaining() && !level.isThundering() && level.canSeeSky(owner.blockPosition()) && level.canSeeSky(gf.blockPosition()) && d != rainDanceDay && dist < 8 * 8
+            && free(owner, dist) && gf.getRandom().nextInt(25) == 0) {
+            rainDanceDay = d;
+            ask(owner, gf.pick("*holds her hand out in the rain* ...dance with me? Right here? 🌧️💕", "It's raining~ Let's dance in it! Like in the movies!"),
+                () -> rainDance(owner), () -> gf.say("Aww... okay, let's get inside. *holds your hand and runs*"));
+        }
+    }
+
+    public String rainDance(ServerPlayer owner) {
+        InteractionDef def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("rain_dance");
+        if (def == null) return "no rain_dance";
+        String why = gf.startInteraction(owner, def, true);
+        if (why == null) check(owner, "rain_dance");
+        return why;
     }
 
     // ================================================================ car dates: the drive-in, and stargazing on the hood
@@ -475,6 +577,9 @@ public final class Sweet {
         BUCKET.put("road_trip", "Go on a drive in our car");
         BUCKET.put("poolside", "Lounge by the pool");
         BUCKET.put("dance_party", "Dance to the hi-fi");
+        BUCKET.put("breakfast", "Breakfast in bed");
+        BUCKET.put("love_letter", "Get a love letter");
+        BUCKET.put("rain_dance", "Dance in the rain");
         BUCKET.put("bar_night", "Carry her home from a bar night");
         BUCKET.put("drive_in", "Drive-in movie in our car");
         BUCKET.put("hood_stars", "Stargaze on the car's hood");

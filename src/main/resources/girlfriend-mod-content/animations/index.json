@@ -175,6 +175,16 @@
     "car_ride_gf",
     "bar_sip_player",
     "bar_sip_gf",
-    "bar_tipsy_gf"
+    "bar_tipsy_gf",
+    "twirl_gf",
+    "twirl_player",
+    "hand_kiss_player",
+    "hand_kiss_gf",
+    "nose_nuzzle_gf",
+    "nose_nuzzle_player",
+    "forehead_touch_gf",
+    "forehead_touch_player",
+    "heartbeat_gf",
+    "heartbeat_player"
   ]
 }

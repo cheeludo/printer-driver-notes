@@ -1,0 +1,49 @@
+{
+  "name": "Kiss her hand",
+  "description": "A gentleman's bow and a kiss on the back of her hand.",
+  "menu_order": 12,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.7,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "kiss",
+      "girlfriend_animation": "hand_kiss_gf",
+      "player_animation": "hand_kiss_player",
+      "duration": 60,
+      "events": [
+        {
+          "t": 22,
+          "face": "blush",
+          "sound": "minecraft:entity.experience_orb.pickup",
+          "pitch": 1.6,
+          "volume": 0.4
+        },
+        {
+          "t": 26,
+          "say": [
+            "*blushes all the way to her ears* W-what a gentleman~",
+            "*giggles behind her other hand* My prince... \ud83d\udc95",
+            "Oh my... *fans herself* do that again."
+          ]
+        },
+        {
+          "t": 40,
+          "particle": "heart",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 8
+  }
+}

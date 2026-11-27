@@ -1,0 +1,62 @@
+{
+  "_comment": "Holding her against your chest, chin resting on top of her head.",
+  "length": 60,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "head": {
+      "rotation": {
+        "0": [
+          22,
+          0,
+          0
+        ],
+        "60": [
+          22,
+          0,
+          0
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -62,
+          -30,
+          0
+        ],
+        "30": [
+          -64,
+          -32,
+          0
+        ],
+        "60": [
+          -62,
+          -30,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -62,
+          30,
+          0
+        ],
+        "30": [
+          -64,
+          32,
+          0
+        ],
+        "60": [
+          -62,
+          30,
+          0
+        ]
+      }
+    }
+  }
+}

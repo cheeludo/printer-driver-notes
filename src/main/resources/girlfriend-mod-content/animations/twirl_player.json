@@ -1,0 +1,53 @@
+{
+  "_comment": "Holding her hand up high while she twirls under it.",
+  "length": 40,
+  "loop": false,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -40,
+          0,
+          0
+        ],
+        "6": [
+          -165,
+          0,
+          -6
+        ],
+        "30": [
+          -165,
+          0,
+          -6
+        ],
+        "40": [
+          -60,
+          0,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          -4,
+          0,
+          0
+        ],
+        "20": [
+          -12,
+          0,
+          0
+        ],
+        "40": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

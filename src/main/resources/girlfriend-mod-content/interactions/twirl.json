@@ -1,0 +1,62 @@
+{
+  "name": "Twirl her",
+  "description": "Hold her hand up and spin her, then catch her in your arms.",
+  "menu_order": 11,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.62,
+    "face_each_other": true
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "twirl",
+      "girlfriend_animation": "twirl_gf",
+      "player_animation": "twirl_player",
+      "duration": 40,
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Wheee~! \ud83d\udc83",
+            "*spins and giggles*",
+            "Again again again!"
+          ]
+        },
+        {
+          "t": 30,
+          "particle": "heart",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "girlfriend_animation": "pair_hug_gf",
+      "player_animation": "pair_hug_player",
+      "duration": 50,
+      "events": [
+        {
+          "t": 4,
+          "face": "blush",
+          "say": [
+            "*falls into your arms* Caught me~ \ud83d\udc95",
+            "*breathless* You always catch me.",
+            "*dizzy giggle* Hold me, the room's spinning~"
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 8
+  },
+  "finish_lines": [
+    "*still giggling* Best spin ever~"
+  ]
+}

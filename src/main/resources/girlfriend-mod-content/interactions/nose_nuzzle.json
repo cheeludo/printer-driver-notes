@@ -1,0 +1,74 @@
+{
+  "name": "Nose nuzzle",
+  "description": "An eskimo kiss: noses together, nuzzling side to side.",
+  "menu_order": 13,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.4,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "nuzzle",
+      "girlfriend_animation": "nose_nuzzle_gf",
+      "player_animation": "nose_nuzzle_player",
+      "duration": 90,
+      "choice_prompt": "Your noses bump and she giggles.",
+      "choices": [
+        {
+          "label": "Keep nuzzling",
+          "next": "nuzzle"
+        },
+        {
+          "label": "Sneak a kiss",
+          "next": "kiss"
+        },
+        {
+          "label": "Done",
+          "next": "end",
+          "say": "*boops your nose one more time* Hehe~"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "*bumps her nose against yours* Eskimo kiss~",
+            "*nuzzles* Your nose is cold! Hehe.",
+            "Nose kisses are the cutest kisses."
+          ]
+        },
+        {
+          "t": 50,
+          "particle": "heart",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "pair_kiss_gf",
+      "player_animation": "pair_kiss_player",
+      "duration": 50,
+      "events": [
+        {
+          "t": 8,
+          "face": "blush",
+          "say": [
+            "*squeaks* Sneaky~ \ud83d\udc95",
+            "Mmh... that one counts double."
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 8
+  }
+}

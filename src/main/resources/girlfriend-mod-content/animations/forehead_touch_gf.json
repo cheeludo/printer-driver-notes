@@ -1,0 +1,71 @@
+{
+  "_comment": "Foreheads resting together, hands holding the other's, swaying gently.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "head": {
+      "rotation": {
+        "0": [
+          18,
+          0,
+          0
+        ],
+        "80": [
+          18,
+          0,
+          0
+        ]
+      }
+    },
+    "body": {
+      "rotation": {
+        "0": [
+          6,
+          0,
+          -2
+        ],
+        "40": [
+          6,
+          0,
+          2
+        ],
+        "80": [
+          6,
+          0,
+          -2
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -38,
+          0,
+          22
+        ],
+        "80": [
+          -38,
+          0,
+          22
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -38,
+          0,
+          -22
+        ],
+        "80": [
+          -38,
+          0,
+          -22
+        ]
+      }
+    }
+  }
+}

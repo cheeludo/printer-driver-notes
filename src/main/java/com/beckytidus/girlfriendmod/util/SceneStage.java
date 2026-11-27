@@ -62,7 +62,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
-        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -397,6 +397,31 @@ public final class SceneStage {
                 sports.discard();
                 van.discard();
             };
+            return null;
+        }
+        if (id.equals("toy_romance")) {
+            // breakfast in bed, a love letter, the jar of reasons, and dancing in the rain
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            cmd(server, "weather rain");
+            gf.teleportTo(0.5, Y + 1, -0.5);
+            tp(server, p, 0.5, Y + 1, 0.5, 180, 0);
+            var sw = gf.life().sweet();
+            p.getInventory().clearContent();
+            boolean bfast = sw.breakfastInBed(p);
+            var letter = sw.loveLetter().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+            int pages = letter == null ? 0 : letter.pages().size();
+            boolean jar = sw.reasonsJar().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.REASONS_JAR) && !sw.reasonOfTheDay().isEmpty();
+            String why = sw.rainDance(p);
+            boolean dancing = why == null && gf.getSession() != null && gf.getSession().def().id.equals("rain_dance");
+            GirlfriendMod.LOGGER.info("GF CHECK romance breakfastQueued={} letterPages={} jar={} reason='{}' rainDance={} {}", bfast, pages, jar, sw.reasonOfTheDay(), dancing,
+                bfast && pages == 2 && jar && dancing ? "PASS" : "FAIL");
+            com.beckytidus.girlfriendmod.util.Later.run(150, () -> {
+                boolean got = false;
+                for (int i = 0; i < p.getInventory().getContainerSize(); i++) got |= p.getInventory().getItem(i).getHoverName().getString().contains("Pancakes");
+                GirlfriendMod.LOGGER.info("GF CHECK breakfast_served {} {}", got, got ? "PASS" : "FAIL");
+            });
+            check = () -> cmd(server, "weather clear");
             return null;
         }
         if (id.equals("toy_sweet")) {

@@ -1,0 +1,86 @@
+{
+  "name": "Dance in the rain",
+  "description": "Slow dancing in the rain, soaked and laughing.",
+  "show_in_menu": false,
+  "menu_order": 16,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 200,
+  "position": {
+    "distance": 0.48,
+    "side": 0,
+    "face_each_other": true
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "sway",
+      "girlfriend_animation": "slowdance_sway_gf",
+      "player_animation": "slowdance_sway_player",
+      "duration": 160,
+      "choice_prompt": "Rain drips off her nose. She's laughing.",
+      "choices": [
+        {
+          "label": "Spin her",
+          "next": "spin"
+        },
+        {
+          "label": "Dip her",
+          "next": "dip"
+        },
+        {
+          "label": "Run inside",
+          "next": "end",
+          "say": "*squeals and runs with you* We're SOAKED! Best night ever!"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "*laughs, soaked* We're gonna catch a cold! ...worth it.",
+            "*twirls in a puddle* Like in the movies!!",
+            "Kiss me in the rain? It's the rules."
+          ]
+        },
+        {
+          "t": 80,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        }
+      ]
+    },
+    {
+      "id": "spin",
+      "girlfriend_animation": "slowdance_spin_gf",
+      "player_animation": "slowdance_spin_player",
+      "next": "sway"
+    },
+    {
+      "id": "dip",
+      "girlfriend_animation": "slowdance_dip_gf",
+      "player_animation": "slowdance_dip_player",
+      "next": "sway",
+      "events": [
+        {
+          "t": 12,
+          "face": "blush",
+          "say": [
+            "*breathless, upside-down, rain on her face* ...kiss me.",
+            "Don't drop me! ...okay maybe a little kiss first~"
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 5,
+    "relationship": 3,
+    "mood": 15
+  },
+  "finish_lines": [
+    "*wrings out her hair* I love you, you know that?"
+  ]
+}
