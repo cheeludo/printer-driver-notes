@@ -120,6 +120,27 @@ public class CarEntity extends Mob {
         return new Vec3(side, 0.42, -0.05).yRot(-getYRot() * ((float) Math.PI / 180F));
     }
 
+    /** Everyone sits facing the way the car points (you can still look around, like in a boat). */
+    @Override
+    protected void positionRider(Entity passenger, Entity.MoveFunction move) {
+        super.positionRider(passenger, move);
+        if (passenger instanceof LivingEntity le) le.setYBodyRot(getYRot());
+        if (!(passenger instanceof Player)) clamp(passenger, 70);
+    }
+
+    @Override
+    public void onPassengerTurned(Entity passenger) {
+        clamp(passenger, 110);
+    }
+
+    private void clamp(Entity e, float max) {
+        float f = net.minecraft.util.Mth.wrapDegrees(e.getYRot() - getYRot());
+        float g = net.minecraft.util.Mth.clamp(f, -max, max);
+        e.yRotO += g - f;
+        e.setYRot(e.getYRot() + g - f);
+        e.setYHeadRot(e.getYRot());
+    }
+
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         Vec3 side = new Vec3(getPassengers().indexOf(passenger) <= 0 ? 1.6 : -1.6, 0, 0).yRot(-getYRot() * ((float) Math.PI / 180F));

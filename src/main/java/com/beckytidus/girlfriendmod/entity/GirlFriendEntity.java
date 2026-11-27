@@ -2067,7 +2067,10 @@ public class GirlFriendEntity extends PathfinderMob {
             if (tickCount % 20 == 0) getNavigation().moveTo(musicAt.getX() + 0.5, musicAt.getY(), musicAt.getZ() + 2.5, 0.8);
             return;
         }
-        if (getEmoteTicks() <= 0 && !isSitting()) triggerEmote(getRandom().nextInt(4) == 0 ? Emotes.SPIN : Emotes.DANCE, 80);
+        if (getEmoteTicks() <= 0 && !isSitting()) {
+            triggerEmote(getRandom().nextInt(4) == 0 ? Emotes.SPIN : Emotes.DANCE, 80);
+            if (getOwner() instanceof ServerPlayer o && level().getBlockState(musicAt).getBlock() instanceof com.beckytidus.girlfriendmod.block.HifiBlocks.Amp) life.sweet().check(o, "dance_party");
+        }
         if (tickCount % 30 == 0 && level() instanceof ServerLevel sl)
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE, getX(), getY() + 2.2, getZ(), 1, 0.3, 0.1, 0.3, getRandom().nextDouble());
     }
