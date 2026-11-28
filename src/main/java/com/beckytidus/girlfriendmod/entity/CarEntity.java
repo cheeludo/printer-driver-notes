@@ -303,7 +303,7 @@ public class CarEntity extends Mob {
 
     @Override
     public void travel(Vec3 input) {
-        if (kind != 3 || getControllingPassenger() == null || !isControlledByLocalInstance()) {
+        if (kind != 3 || getControllingPassenger() == null || !isLocalInstanceAuthoritative()) {
             super.travel(input);
             return;
         }

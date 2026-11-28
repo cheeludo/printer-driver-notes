@@ -101,7 +101,7 @@ public class JetEntity extends Mob {
                         "Top gun! Take my breath away~", "If I scream, it's a happy scream."));
                     break;
                 }
-            player.sendSystemMessage(Component.literal("W/S throttle · Space afterburner · aim with the mouse · A/D rudder · left click cannon · right click heat-seeker · Shift to get out")
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) sp.sendSystemMessage(Component.literal("W/S throttle · Space afterburner · aim with the mouse · A/D rudder · left click cannon · right click heat-seeker · Shift to get out")
                 .withColor(0xFF9FD0), true);
         }
         return InteractionResult.SUCCESS;
@@ -193,7 +193,7 @@ public class JetEntity extends Mob {
             if (onGround()) setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
             return;
         }
-        if (!isControlledByLocalInstance()) return;
+        if (!isLocalInstanceAuthoritative()) return;
         if (airborne) {
             setNoGravity(true);
             Vec3 v = Vec3.directionFromRotation(getXRot(), getYRot()).scale(speed);
@@ -250,12 +250,6 @@ public class JetEntity extends Mob {
     @Override
     public boolean canBeCollidedWith(Entity other) {
         return true;
-    }
-
-    /** The model is much bigger than the box you bump into. */
-    @Override
-    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(6);
     }
 
     @Override
