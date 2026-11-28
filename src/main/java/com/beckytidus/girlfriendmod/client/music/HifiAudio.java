@@ -201,6 +201,8 @@ public final class HifiAudio {
 
         public synchronized Tap tap(String kind, float volume, float bass) {
             Tap t = new Tap(this, kind, volume, bass);
+            // a speaker plugged in mid-song joins in where the others are, not back at the start
+            for (Tap o : taps) if (!o.closed) t.pos = Math.max(t.pos, o.pos);
             taps.add(t);
             return t;
         }

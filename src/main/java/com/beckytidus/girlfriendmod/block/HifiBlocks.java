@@ -3,6 +3,7 @@ package com.beckytidus.girlfriendmod.block;
 import com.beckytidus.girlfriendmod.registry.ItemRegistry;
 import com.beckytidus.girlfriendmod.util.GirlfriendText;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -46,6 +47,38 @@ public final class HifiBlocks {
     }
 
     /** Anything the amp can play through. */
+    /** A speaker, sub or TV was put down: it wires itself to the nearest amp with room (within 16 blocks). */
+    public static void autoWire(Level level, BlockPos pos, LivingEntity placer) {
+        if (level.isClientSide()) return;
+        HifiBlockEntity best = null;
+        double bestD = 16 * 16;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-16, -6, -16), pos.offset(16, 6, 16))) {
+            if (!(level.getBlockEntity(p) instanceof HifiBlockEntity amp) || amp.links.size() >= HifiBlockEntity.MAX) continue;
+            double d = p.distSqr(pos);
+            if (d < bestD) {
+                bestD = d;
+                best = amp;
+            }
+        }
+        if (best == null) return;
+        if (!best.links.contains(pos)) best.toggle(pos);
+        if (placer instanceof ServerPlayer sp)
+            sp.sendSystemMessage(GirlfriendText.info("🔊 Wired to the amp (" + best.links.size() + " connected)"), true);
+    }
+
+    /** A speaker, sub or TV was broken: every amp nearby forgets it (the music carries on without it). */
+    public static void unwire(Level level, BlockPos pos, Player player) {
+        if (level.isClientSide()) return;
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-16, -6, -16), pos.offset(16, 6, 16))) {
+            if (level.getBlockEntity(p) instanceof HifiBlockEntity amp && amp.links.contains(pos)) {
+                amp.toggle(pos);
+                n++;
+            }
+        }
+        if (n > 0 && player instanceof ServerPlayer sp) sp.sendSystemMessage(GirlfriendText.info("🔇 Unplugged from the amp"), true);
+    }
+
     public interface Output {
         /** "mix", "left", "right", "sub" or "tv". */
         String kind(BlockState state);
@@ -108,6 +141,18 @@ public final class HifiBlocks {
 
     public static class Speaker extends FurnitureBlock implements EntityBlock, Output {
         @Override
+        public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+            super.setPlacedBy(level, pos, state, placer, stack);
+            autoWire(level, pos, placer);
+        }
+
+        @Override
+        public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+            unwire(level, pos, player);
+            return super.playerWillDestroy(level, pos, state, player);
+        }
+
+        @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (isCable(stack)) return InteractionResult.PASS; // the cable's own click wires it
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -150,6 +195,18 @@ public final class HifiBlocks {
 
     public static class Subwoofer extends FurnitureBlock implements EntityBlock, Output {
         @Override
+        public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+            super.setPlacedBy(level, pos, state, placer, stack);
+            autoWire(level, pos, placer);
+        }
+
+        @Override
+        public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+            unwire(level, pos, player);
+            return super.playerWillDestroy(level, pos, state, player);
+        }
+
+        @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (isCable(stack)) return InteractionResult.PASS; // the cable's own click wires it
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -180,6 +237,18 @@ public final class HifiBlocks {
     // ---------------------------------------------------------------- the wall TV (hangs on a wall, 3 x 2 blocks of screen)
 
     public static class WallTv extends Block implements EntityBlock, Output {
+        @Override
+        public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+            super.setPlacedBy(level, pos, state, placer, stack);
+            autoWire(level, pos, placer);
+        }
+
+        @Override
+        public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+            unwire(level, pos, player);
+            return super.playerWillDestroy(level, pos, state, player);
+        }
+
         @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (isCable(stack)) return InteractionResult.PASS; // the cable's own click wires it

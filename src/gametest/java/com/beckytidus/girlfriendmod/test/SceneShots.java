@@ -646,6 +646,29 @@ public class SceneShots implements FabricClientGameTest {
                         com.beckytidus.girlfriendmod.client.music.HifiPlayer.taps().size(),
                         com.beckytidus.girlfriendmod.client.music.HifiPlayer.isPlaying() && com.beckytidus.girlfriendmod.client.music.HifiPlayer.taps().size() == 4 ? "PASS" : "FAIL");
                 });
+                // put a new speaker down while the song plays: it wires itself in and joins right away; break it and it drops out
+                int rw0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.music.HifiPlayer.liveRewires);
+                sp.getServer().runOnServer(server -> {
+                    var lvl = server.overworld();
+                    var spk = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "speaker"));
+                    var at = new net.minecraft.core.BlockPos(3, SceneStage.Y + 1, -3);
+                    lvl.setBlockAndUpdate(at, spk.defaultBlockState());
+                    com.beckytidus.girlfriendmod.block.HifiBlocks.autoWire(lvl, at, server.getPlayerList().getPlayers().get(0));
+                });
+                ctx.waitTicks(12);
+                int tapsAdded = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.music.HifiPlayer.taps().size());
+                sp.getServer().runOnServer(server -> {
+                    var lvl = server.overworld();
+                    var at = new net.minecraft.core.BlockPos(3, SceneStage.Y + 1, -3);
+                    com.beckytidus.girlfriendmod.block.HifiBlocks.unwire(lvl, at, server.getPlayerList().getPlayers().get(0));
+                    lvl.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                });
+                ctx.waitTicks(12);
+                int tapsAfter = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.music.HifiPlayer.taps().size());
+                int rw1 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.music.HifiPlayer.liveRewires);
+                boolean stillPlaying = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.music.HifiPlayer.isPlaying());
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hifi_live added={} removed={} rewires={} playing={} {}", tapsAdded, tapsAfter, rw1 - rw0, stillPlaying,
+                    tapsAdded == 5 && tapsAfter == 4 && rw1 - rw0 >= 2 && stillPlaying ? "PASS" : "FAIL");
                 for (int k = 0; k < 10; k++) {
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.music.HifiSelfTest.pump());
                     ctx.waitTicks(1);

@@ -118,6 +118,7 @@ public final class MusicPlayer {
     /** Every client tick: when a song ends, the next one starts. */
     public static void tick(Minecraft mc) {
         if (current == null) return;
+        mc.getMusicManager().stopPlaying(); // no game music over your songs
         if (mc.level == null || mc.player == null) {
             current = null;
             playingAt = null;

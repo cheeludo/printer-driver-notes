@@ -39,6 +39,10 @@ public final class HifiPlayer {
     private static String title = "";
     /** Per output spot: the tap playing there (for the renderers: cone pulse, visualizer). */
     private static final Map<BlockPos, HifiAudio.Tap> TAPS = new HashMap<>();
+    private static final Map<BlockPos, Out> OUTS = new HashMap<>();
+    private static int syncTimer;
+    /** Tests: how many times the speakers were re-wired live. */
+    public static int liveRewires;
 
     private HifiPlayer() {
     }
@@ -101,29 +105,51 @@ public final class HifiPlayer {
             song = null;
             return;
         }
-        List<BlockPos> spots = new ArrayList<>(be.links);
-        float vol = be.volume / 100f, bass = be.bass / 100f;
-        for (BlockPos p : spots) {
-            BlockState st = mc.level.getBlockState(p);
-            if (!(st.getBlock() instanceof HifiBlocks.Output o)) continue;
-            String kind = o.kind(st);
-            HifiAudio.Tap tap = song.tap(kind, vol, bass);
-            TAPS.put(p, tap);
-            Out out = new Out(tap, p, kind.equals("sub") ? 1.6f : 2.0f);
-            outs.add(out);
-            mc.getSoundManager().play(out);
-        }
-        if (outs.isEmpty()) {
-            // nothing wired yet: the amp plays by itself (so you hear something)
-            HifiAudio.Tap tap = song.tap("mix", vol, bass);
-            TAPS.put(amp, tap);
-            Out out = new Out(tap, amp, 1.5f);
-            outs.add(out);
-            mc.getSoundManager().play(out);
-        }
+        wire(mc, be);
         quietTicks = 0;
         MusicPlayer.tellHer(title, amp);
         GirlfriendMod.LOGGER.info("[girlfriend hifi] playing {} through {} outputs", title, outs.size());
+    }
+
+    /**
+     * Makes the playing outputs match the amp's wiring: speakers added or unplugged, broken, or switched to another
+     * channel join or leave right away, mid-song. With nothing wired the amp plays by itself.
+     */
+    private static void wire(Minecraft mc, HifiBlockEntity be) {
+        if (song == null) return;
+        float vol = be.volume / 100f, bass = be.bass / 100f;
+        Map<BlockPos, String> want = new java.util.LinkedHashMap<>();
+        for (BlockPos p : be.links) {
+            BlockState st = mc.level.getBlockState(p);
+            if (st.getBlock() instanceof HifiBlocks.Output o) want.put(p, o.kind(st));
+        }
+        if (want.isEmpty()) want.put(amp, "amp");
+        boolean changed = false;
+        for (BlockPos p : new ArrayList<>(TAPS.keySet())) {
+            HifiAudio.Tap t = TAPS.get(p);
+            String k = want.get(p);
+            if (k != null && (k.equals("amp") ? t.kind.equals("mix") && p.equals(amp) : k.equals(t.kind))) continue;
+            Out o = OUTS.remove(p);
+            if (o != null) {
+                mc.getSoundManager().stop(o);
+                outs.remove(o);
+            }
+            t.closed = true;
+            TAPS.remove(p);
+            changed = true;
+        }
+        for (Map.Entry<BlockPos, String> e : want.entrySet()) {
+            if (TAPS.containsKey(e.getKey())) continue;
+            boolean alone = e.getValue().equals("amp");
+            HifiAudio.Tap tap = song.tap(alone ? "mix" : e.getValue(), vol, bass);
+            TAPS.put(e.getKey(), tap);
+            Out out = new Out(tap, e.getKey(), alone ? 1.5f : e.getValue().equals("sub") ? 1.6f : 2.0f);
+            outs.add(out);
+            OUTS.put(e.getKey(), out);
+            mc.getSoundManager().play(out);
+            changed = true;
+        }
+        if (changed) liveRewires++;
     }
 
     public static void next() {
@@ -157,6 +183,7 @@ public final class HifiPlayer {
         Minecraft mc = Minecraft.getInstance();
         for (Out o : outs) mc.getSoundManager().stop(o);
         outs.clear();
+        OUTS.clear();
         TAPS.clear();
         if (song != null) song.close();
         song = null;
@@ -174,6 +201,18 @@ public final class HifiPlayer {
             || mc.level.isLoaded(amp) && !(mc.level.getBlockState(amp).getBlock() instanceof HifiBlocks.Amp)) {
             stop();
             return;
+        }
+        // the game's own background music steps aside while the hi-fi plays
+        mc.getMusicManager().stopPlaying();
+        // speakers plugged in, unplugged, broken or switched channel: follow it live
+        if (++syncTimer >= 5) {
+            syncTimer = 0;
+            HifiBlockEntity be = HifiBlockEntity.at(mc.level, amp);
+            if (be != null) {
+                int before = liveRewires;
+                wire(mc, be);
+                if (liveRewires != before) quietTicks = -20; // new sounds take a moment to start
+            }
         }
         boolean any = false;
         for (Out o : outs) any |= mc.getSoundManager().isActive(o);
