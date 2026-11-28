@@ -1,0 +1,258 @@
+{
+  "name": "Waiting in bed",
+  "description": "She's tucked in waiting for you. Lie down with her and pick how to cuddle. Needs two beds side by side.",
+  "menu_order": 29,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 100,
+  "anchor": {
+    "block": "#minecraft:beds",
+    "double": true,
+    "range": 6,
+    "player": {
+      "offset": [
+        -0.4,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0.4,
+        0.5625,
+        1.45
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "waiting",
+      "girlfriend_animation": "bed_wait_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 120,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "choice_prompt": "She pats the bed next to her and smiles.",
+      "choices": [
+        {
+          "label": "Cuddle up",
+          "next": "cuddle"
+        },
+        {
+          "label": "Head on her shoulder",
+          "next": "pillow"
+        },
+        {
+          "label": "Tell her about your day",
+          "next": "talk"
+        },
+        {
+          "label": "Goodnight kiss",
+          "next": "goodnight"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "face": "blush",
+          "say": [
+            "There you are~ I warmed up your side.",
+            "*pats the bed* Took you long enough. Get in here~",
+            "I've been waiting for you. Come here."
+          ]
+        },
+        {
+          "t": 70,
+          "say": [
+            "*props her head on her hand and just looks at you*",
+            "The blanket is extra soft tonight. Trust me."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cuddle",
+      "girlfriend_animation": "bed_lie_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 200,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_bed_gf",
+      "love_animation_player": "love_squeeze_bed_player",
+      "choice_prompt": "She snuggles into your side.",
+      "choices": [
+        {
+          "label": "Stay like this",
+          "next": "cuddle"
+        },
+        {
+          "label": "Switch: your head on her",
+          "next": "pillow"
+        },
+        {
+          "label": "Goodnight kiss",
+          "next": "goodnight"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*curls into you* Mmm. Perfect.",
+            "This is my favorite place in the whole world."
+          ]
+        },
+        {
+          "t": 100,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        },
+        {
+          "t": 150,
+          "say": [
+            "*draws little circles on your chest*",
+            "Your heartbeat is so calm..."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pillow",
+      "girlfriend_animation": "bed_on_back_gf",
+      "player_animation": "bed_side_player",
+      "duration": 200,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "bed_on_back_gf",
+      "love_animation_player": "bed_side_player",
+      "choice_prompt": "She plays with your hair.",
+      "choices": [
+        {
+          "label": "Stay like this",
+          "next": "pillow"
+        },
+        {
+          "label": "Switch: she cuddles you",
+          "next": "cuddle"
+        },
+        {
+          "label": "Goodnight kiss",
+          "next": "goodnight"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*runs her fingers through your hair* Rest, I've got you.",
+            "Your turn to be the little spoon~"
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        },
+        {
+          "t": 160,
+          "say": [
+            "*hums softly*",
+            "You're so cute when you're sleepy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "girlfriend_animation": "bed_wait_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 140,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "choice_prompt": "She listens to every word.",
+      "choices": [
+        {
+          "label": "Cuddle up",
+          "next": "cuddle"
+        },
+        {
+          "label": "Goodnight kiss",
+          "next": "goodnight"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "Tell me everything. The good parts and the boring parts.",
+            "Mhm... and then what happened?"
+          ]
+        },
+        {
+          "t": 70,
+          "say": [
+            "I'm proud of you, you know that?",
+            "Sounds like a long day. You're here now though."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goodnight",
+      "girlfriend_animation": "bed_lie_gf",
+      "player_animation": "bed_lie_player",
+      "duration": 60,
+      "eye": [
+        0,
+        0.4,
+        -1.5
+      ],
+      "events": [
+        {
+          "t": 8,
+          "face": "blush",
+          "say": [
+            "*kisses you softly* Goodnight. Sweet dreams.",
+            "*kisses your forehead* Sleep tight. I'll be right here."
+          ]
+        },
+        {
+          "t": 20,
+          "particle": "heart",
+          "count": 4,
+          "mood": 4
+        }
+      ],
+      "next": "end"
+    }
+  ],
+  "rewards": {
+    "affection": 5,
+    "relationship": 2,
+    "mood": 12
+  },
+  "finish_lines": [
+    "That was the coziest~",
+    "Same time tomorrow night?"
+  ]
+}

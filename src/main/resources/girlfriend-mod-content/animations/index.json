@@ -233,6 +233,9 @@
     "show_collection_gf",
     "show_collection_player",
     "desk_type_gf",
-    "desk_lean_player"
+    "desk_lean_player",
+    "bed_wait_gf",
+    "bed_on_back_gf",
+    "bed_side_player"
   ]
 }
