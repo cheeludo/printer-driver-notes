@@ -229,6 +229,16 @@ public final class Blackjack {
     }
 
     /** 10 chips per emerald, both ways. */
+    /** Makes sure you have {@code n} chips, changing your emeralds for you if you're short (no extra clicks). */
+    public static boolean ensureChips(ServerPlayer player, int n) {
+        int have = chips(player);
+        if (have >= n) return true;
+        int need = (n - have + 9) / 10;
+        if (count(player, Items.EMERALD.getDefaultInstance()) < need) return false;
+        bank(player, "buy", need);
+        return chips(player) >= n;
+    }
+
     public static void bank(ServerPlayer player, String action, int amount) {
         int n = Math.max(1, Math.min(64, amount));
         if (action.equals("buy")) {
@@ -259,7 +269,7 @@ public final class Blackjack {
         boolean ok = false;
         for (int b : BETS) ok |= b == amount;
         if (!ok) return;
-        if (chips(player) < amount) {
+        if (!ensureChips(player, amount)) {
             player.sendSystemMessage(Component.literal(DEALER + "You'll need more chips for that. Ten for an emerald."));
             return;
         }

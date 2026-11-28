@@ -47,7 +47,7 @@ public class RouletteBoardScreen extends Screen {
     private int selected = 1; // which chip a plain click puts down
     private int dragging = -1; // the denomination being dragged (-1 none)
     private boolean wasSpinning, sentOpen, clearAfterSpin;
-    private int boardX, boardY, cell, rowH, outH, trayY;
+    private int boardX, boardY, cell, rowH, outH, trayY, panelBottom;
     private final List<Spot> spots = new ArrayList<>();
     private CameraType camWas;
 
@@ -103,8 +103,8 @@ public class RouletteBoardScreen extends Screen {
         int boardW = (int) (cell * 14.5f);
         int boardH = 3 * rowH + 2 * outH;
         boardX = (width - boardW) / 2;
-        int bottomUi = 26 + 22; // chip tray + buttons
-        boardY = height - bottomUi - boardH - 10;
+        // the felt along the top of the screen: the chat and your hotbar stay in view at the bottom, the table in between
+        boardY = 28;
         trayY = boardY + boardH + 6;
         spots.clear();
         // 0 and 00 on the left
@@ -137,13 +137,14 @@ public class RouletteBoardScreen extends Screen {
             spots.add(new Spot(ids[i], x, y, x + 2 * cell, y + outH, cols[i], names[i]));
         }
         // buttons along the very bottom
-        int by = height - 22, bx = boardX, gap = 4, n = 6, w = (boardW - gap * (n - 1)) / n;
+        int by = trayY + 24, bx = boardX, gap = 4, n = 6, w = (boardW - gap * (n - 1)) / n;
+        panelBottom = by + 22;
         boolean busy = spinning();
         Button clear = Button.builder(Component.literal("Clear"), b -> java.util.Arrays.fill(bets, 0)).bounds(bx, by, w, 18).build();
         Button rebet = Button.builder(Component.literal("Rebet"), b -> {
             int need = 0;
             for (int v : lastBets) need += v;
-            if (need <= count(ItemRegistry.CASINO_CHIP)) System.arraycopy(lastBets, 0, bets, 0, bets.length);
+            if (need <= count(ItemRegistry.CASINO_CHIP) + 10 * count(Items.EMERALD)) System.arraycopy(lastBets, 0, bets, 0, bets.length);
         }).bounds(bx + (w + gap), by, w, 18).build();
         Button spin = Button.builder(Component.literal("Spin!"), b -> spin()).bounds(bx + 2 * (w + gap), by, w, 18).build();
         clear.active = rebet.active = !busy;
@@ -166,17 +167,17 @@ public class RouletteBoardScreen extends Screen {
         Vec3 toMe = new Vec3(me.x - c.x, 0, me.z - c.z);
         if (toMe.lengthSqr() < 1e-4) toMe = new Vec3(0, 0, 1);
         toMe = toMe.normalize();
-        // high over your side of the table, aimed a little short of it, so the table sits in the top half of the
-        // screen, above the felt panel
-        Vec3 cam = c.add(toMe.scale(1.9)).add(0, 2.6, 0);
-        Vec3 aim = c.add(toMe.scale(0.75));
+        // high over your side of the table, aimed a little past it, so the table sits in the lower half of the
+        // screen, under the felt panel (and the chat stays readable over the floor)
+        Vec3 cam = c.add(toMe.scale(1.6)).add(0, 2.6, 0);
+        Vec3 aim = c.add(toMe.scale(-0.9));
         Vec3 d = aim.subtract(cam);
         ShotCamera.pos = cam;
         ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         ShotCamera.pitch = (float) Math.toDegrees(-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
         ShotCamera.active = true;
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        if (!minecraft.gui.hud.isHidden()) minecraft.gui.hud.toggle();
+        if (minecraft.gui.hud.isHidden()) minecraft.gui.hud.toggle(); // chat and hotbar stay on
     }
 
     private void spin() {
@@ -240,8 +241,8 @@ public class RouletteBoardScreen extends Screen {
 
     private boolean place(Spot s, int amount) {
         if (s == null || spinning()) return false;
-        if (onTable() + amount > count(ItemRegistry.CASINO_CHIP)) {
-            if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal("Not enough chips: tap +10 chips (1 emerald)"));
+        if (onTable() + amount > count(ItemRegistry.CASINO_CHIP) + 10 * count(Items.EMERALD)) {
+            if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal("Not enough chips or emeralds for that"));
             return false;
         }
         bets[s.id()] += amount;
@@ -291,7 +292,7 @@ public class RouletteBoardScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        int x0 = boardX - 6, y0 = boardY - 24, x1 = boardX + (int) (cell * 14.5f) + 6, y1 = height - 2;
+        int x0 = boardX - 6, y0 = boardY - 24, x1 = boardX + (int) (cell * 14.5f) + 6, y1 = panelBottom + 4;
         g.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, EDGE);
         g.fill(x0, y0, x1, y1, FELT);
     }

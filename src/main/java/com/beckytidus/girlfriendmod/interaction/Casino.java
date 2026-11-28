@@ -59,8 +59,8 @@ public final class Casino {
         if (!(player.level() instanceof ServerLevel level) || !(level.getBlockEntity(pos) instanceof CasinoBlockEntity be)) return;
         if (be.busyUntil > level.getGameTime()) return;
         bet = Math.max(1, Math.min(25, bet));
-        if (Blackjack.chips(player) < bet) {
-            player.sendSystemMessage(Component.literal(SLOT + "Not enough chips: tap \"+10 chips\" (1 emerald)."));
+        if (!Blackjack.ensureChips(player, bet)) {
+            player.sendSystemMessage(Component.literal(SLOT + "Not enough chips or emeralds."));
             return;
         }
         Blackjack.take(player, bet);
@@ -219,8 +219,8 @@ public final class Casino {
             player.sendSystemMessage(Component.literal(WHEEL + "Table limit is 1000 chips a spin."));
             return;
         }
-        if (Blackjack.chips(player) < total) {
-            player.sendSystemMessage(Component.literal(WHEEL + "Not enough chips for that: tap \"+10 chips\" (1 emerald)."));
+        if (!Blackjack.ensureChips(player, total)) { // short on chips: your emeralds are changed for you
+            player.sendSystemMessage(Component.literal(WHEEL + "Not enough chips or emeralds for that."));
             return;
         }
         Blackjack.take(player, total);
@@ -321,8 +321,8 @@ public final class Casino {
         kind = Math.clamp(kind, 0, 6);
         pick = Math.clamp(pick, 0, 37);
         bet = Math.max(1, Math.min(50, bet));
-        if (Blackjack.chips(player) < bet) {
-            player.sendSystemMessage(Component.literal(WHEEL + "Not enough chips: tap \"+10 chips\" (1 emerald)."));
+        if (!Blackjack.ensureChips(player, bet)) {
+            player.sendSystemMessage(Component.literal(WHEEL + "Not enough chips or emeralds."));
             return;
         }
         Blackjack.take(player, bet);
