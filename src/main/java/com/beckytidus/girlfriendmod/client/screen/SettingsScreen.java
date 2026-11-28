@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 /** The mod's settings, in one small panel: how much she talks, gifts, and whether scenes change your camera view. */
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen {
-    private static final int W = 260, H = 232, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
+    private static final int W = 290, H = 232, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
     private static final String[] CHATTER = {"Quiet", "Less", "Normal", "Chatty"};
     /** Remembered on this computer (config/girlfriend-mod-client.json). */
     public static boolean keepMyCamera;
@@ -43,7 +43,7 @@ public class SettingsScreen extends Screen {
                 ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "chatter", String.valueOf(lvl)));
                 saveLocal();
                 rebuildWidgets();
-            }).bounds(left + 8 + i * 57, y, 55, 18).build());
+            }).bounds(left + 8 + i * ((W - 16) / 4), y, (W - 16) / 4 - 2, 18).build());
         }
         y += 34;
         addRenderableWidget(Button.builder(Component.literal(keepMyCamera ? "Scenes keep my view ✓" : "Scenes pick the best view ✓"), b -> {
@@ -53,7 +53,7 @@ public class SettingsScreen extends Screen {
         }).tooltip(Tooltip.create(Component.literal("When a scene starts, switch to the angle it was made for, or keep whatever view (F5) you're in")))
             .bounds(left + 8, y, W - 16, 18).build());
         y += 22;
-        addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled ? "✓ Hints under the crosshair" : "✗ Hints under the crosshair"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled ? "✓ Crosshair hints" : "✗ Crosshair hints"), b -> {
             com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled = !com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled;
             saveLocal();
             rebuildWidgets();
@@ -64,12 +64,12 @@ public class SettingsScreen extends Screen {
         y += 32;
         // the world settings (config/girlfriend-mod/settings.json), two per row
         String[][] opts = {
-            {"auto_scenes", "She starts scenes herself", "She can start hugs, kisses and cuddles on her own (off: only when you pick them)"},
+            {"auto_scenes", "Her own scenes", "She can start hugs, kisses and cuddles on her own (off: only when you pick them)"},
             {"show_date_hud", "Date in the corner", "The calendar date in the top-left corner"},
             {"winter_snow", "Snowy Decembers", "Snow in December where it would normally rain"},
             {"summer_heat", "Summer heat", "A little hungrier outdoors at midday in summer"},
             {"live_video_call", "Live video calls", "Video calls show the real room she's in"},
-            {"starter_house", "House in new worlds", "Build the house with her inside when you start a new world"}};
+            {"starter_house", "New-world house", "Build the house with her inside when you start a new world"}};
         int cw = (W - 20) / 2;
         for (int i = 0; i < opts.length; i++) {
             String key = opts[i][0];
