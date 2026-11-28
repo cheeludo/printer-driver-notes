@@ -225,6 +225,12 @@ public class PhotoAlbumScreen extends Screen {
         minecraft.gui.setScreen(parent);
     }
 
+    /** Esc on a big photo goes back to the grid; Esc on the grid closes the album. */
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return open < 0;
+    }
+
     @Override
     public boolean isPauseScreen() {
         return false;
