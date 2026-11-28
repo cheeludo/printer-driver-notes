@@ -159,6 +159,37 @@ public class GirlFriendCommand {
                 reply(context, "Test playground built~ Every piece of furniture inside, the hot spring, pool and farm out the south door, and chests by the door.");
                 return 1;
             }))
+            .then(Commands.literal("where").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                GirlFriendEntity g = findMine(p);
+                if (g == null) {
+                    reply(context, "I can't find her right now (she may be in a part of the world that isn't loaded). Her Heart Compass always points to her.");
+                    return 0;
+                }
+                String dim = g.level() == p.level() ? "" : " in " + g.level().dimension().toString().replaceAll(".*:|]", "").replace('_', ' ');
+                double dx = g.getX() - p.getX(), dz = g.getZ() - p.getZ();
+                String dir = g.level() != p.level() ? "" : " " + compass(dx, dz);
+                reply(context, g.getDisplayNameForChat() + " is " + (g.level() == p.level() ? (int) Math.sqrt(dx * dx + dz * dz) + " blocks" + dir : "away" + dim)
+                    + " (" + g.blockPosition().getX() + ", " + g.blockPosition().getY() + ", " + g.blockPosition().getZ() + "). Press H or /girlfriend call to bring her.");
+                return 1;
+            }))
+            .then(Commands.literal("call").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                GirlFriendEntity g = findMine(p);
+                if (g == null) {
+                    reply(context, "I can't find her right now (she may be in a part of the world that isn't loaded).");
+                    return 0;
+                }
+                if (g.level() != p.level()) {
+                    String key = p.level().dimension().toString();
+                    String dim = key.substring(key.lastIndexOf(" / ") + 3).replace("]", "").trim();
+                    context.getSource().getServer().getCommands().performPrefixedCommand(context.getSource().getServer().createCommandSourceStack().withSuppressedOutput(),
+                        String.format(java.util.Locale.ROOT, "execute in %s run tp %s %.2f %.2f %.2f", dim, g.getUUID(), p.getX(), p.getY(), p.getZ()));
+                    return 1;
+                }
+                com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                return 1;
+            }))
             .then(Commands.literal("dreamhouse").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 com.beckytidus.girlfriendmod.util.DreamHouse.buildAndMoveIn(context.getSource().getLevel(), p);
@@ -259,5 +290,28 @@ public class GirlFriendCommand {
                     return 1;
                 })))
         );
+    }
+
+    /** Your girlfriend anywhere the game has loaded (closest first, this world before others). */
+    private static GirlFriendEntity findMine(ServerPlayer p) {
+        GirlFriendEntity best = null;
+        double bestD = Double.MAX_VALUE;
+        for (net.minecraft.server.level.ServerLevel l : p.level().getServer().getAllLevels()) {
+            for (GirlFriendEntity g : l.getEntities(com.beckytidus.girlfriendmod.registry.EntityRegistry.GIRLFRIEND, e -> e.isAlive() && e.isOwnedBy(p))) {
+                double d = l == p.level() ? g.distanceToSqr(p) : 1e12;
+                if (d < bestD) {
+                    bestD = d;
+                    best = g;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static String compass(double dx, double dz) {
+        String[] names = {"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
+        double a = Math.toDegrees(Math.atan2(-dx, dz));
+        int i = (int) Math.round(((a % 360) + 360) % 360 / 45.0) % 8;
+        return names[i];
     }
 }

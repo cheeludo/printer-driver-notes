@@ -45,7 +45,10 @@ public final class QuickKeys {
         if (MENU == null || mc.player == null) return;
         while (MENU.consumeClick()) {
             GirlFriendEntity g = mine(mc);
-            if (g == null) mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("She isn't close by. Press H to call her~").withColor(0xFFB6D9));
+            if (g == null) {
+                mc.player.connection.sendCommand("girlfriend call");
+                pendingMenu = 60;
+            }
             else if (g.distanceToSqr(mc.player) > 10 * 10) {
                 // the menu's buttons need her within reach: call her over first, then open it
                 ClientPlayNetworking.send(new GirlfriendActionPayload(g.getId(), "call", ""));
@@ -54,7 +57,7 @@ public final class QuickKeys {
         }
         while (CALL.consumeClick()) {
             GirlFriendEntity g = mine(mc);
-            if (g == null) mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("She's too far away to hear you (use her Heart Compass to find her).").withColor(0xFFB6D9));
+            if (g == null) mc.player.connection.sendCommand("girlfriend call"); // too far for this screen to see her: the server finds her
             else ClientPlayNetworking.send(new GirlfriendActionPayload(g.getId(), "call", ""));
         }
         while (FOLLOW.consumeClick()) {

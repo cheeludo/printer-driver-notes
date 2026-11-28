@@ -279,6 +279,18 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chest_sort {} carried(stone/carrot)={} {}", sorted, stacked,
                     sorted.equals("applex7,stonex42,-,-") && stacked.equals("0/3") ? "PASS" : "FAIL");
+                // /girlfriend call (what H does when she's too far to see): she comes from 200 blocks away
+                double callFar = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g == null) return -1.0;
+                    g.setFollowingQuiet(false);
+                    g.teleportTo(pl.getX() + 200, pl.getY(), pl.getZ());
+                    double before = g.distanceTo(pl);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend call");
+                    return before * 1000 + SceneStage.girl().distanceTo(pl);
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK call_command {} {}", callFar, callFar > 190000 && callFar % 1000 < 5 ? "PASS" : "FAIL");
                 // R in your own inventory sorts the 27 slots above the hotbar
                 sp.getServer().runOnServer(server -> {
                     var inv = server.getPlayerList().getPlayers().get(0).getInventory();
