@@ -133,7 +133,9 @@ public class GirlfriendModClient implements ClientModInitializer {
             if (!(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen || screen instanceof net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen)) return;
             net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.afterKeyPress(screen).register((s, event) -> {
                 if (event.key() != com.mojang.blaze3d.platform.InputConstants.KEY_R || mc.player == null) return;
-                boolean shift = (event.modifiers() & 1) != 0; // Shift + R: also put in what this chest already has
+                // Shift + R: also put in what this chest already has
+                boolean shift = event.hasShiftDown() || com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT)
+                    || com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT);
                 net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.beckytidus.girlfriendmod.network.SortPayload(mc.player.containerMenu.containerId, shift));
                 mc.player.playSound(net.minecraft.sounds.SoundEvents.BUNDLE_INSERT, 0.6f, 1.2f);
             });
