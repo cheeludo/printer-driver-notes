@@ -683,7 +683,7 @@ public class GirlFriendEntity extends PathfinderMob {
     public void say(String message) {
         long now = level().getGameTime();
         if (now - lastSpoke < com.beckytidus.girlfriendmod.util.ModSettings.talkGapSeconds * 20L) return;
-        if (getOwner() instanceof Player o && ownerBusy(o)) {
+        if (getOwner() instanceof Player o && tooBusyToChat(o)) {
             // he's building, fighting or in a chest: keep the newest line and say it once he's free
             heldLine = message;
             heldAt = now;
@@ -697,7 +697,7 @@ public class GirlFriendEntity extends PathfinderMob {
     private long heldAt;
 
     /** Building fast, in a fight, or using a chest / furnace: not the time for chit-chat. */
-    public static boolean ownerBusy(Player o) {
+    public static boolean tooBusyToChat(Player o) {
         if (com.beckytidus.girlfriendmod.util.BuildPeace.building(o)) return true;
         if (o.containerMenu != o.inventoryMenu) return true;
         if (o.getLastHurtByMob() != null && o.tickCount - o.getLastHurtByMobTimestamp() < 100) return true;
@@ -711,7 +711,7 @@ public class GirlFriendEntity extends PathfinderMob {
             heldLine = "";
             return;
         }
-        if (getOwner() instanceof Player o && ownerBusy(o)) return;
+        if (getOwner() instanceof Player o && tooBusyToChat(o)) return;
         if (now - heldAt < 60) return; // a moment after he's free, not the same second
         String line = heldLine;
         heldLine = "";

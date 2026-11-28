@@ -120,7 +120,7 @@ public class RoomKitItem extends Item {
         for (BlockPos pos : u.blocks()) level.updateNeighborsAt(pos, Blocks.AIR);
         if (u.refund()) {
             net.minecraft.world.item.ItemStack back = new net.minecraft.world.item.ItemStack(u.kit());
-            if (!player.getInventory().add(back)) player.drop(back, false);
+            if (!player.getInventory().add(back)) level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), back));
         }
         level.playSound(null, player.blockPosition(), SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1f, 1f);
         player.sendSystemMessage(GirlfriendText.info("Picked the " + u.kit().room + " back up (" + removed + " pieces)" + (u.refund() ? ". The kit is back in your inventory." : ".")));
