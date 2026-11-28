@@ -121,9 +121,10 @@ public final class FigureModel {
     public static com.beckytidus.girlfriendmod.content.BodyPart.Sphere[] rearLobes(Shape s) {
         if (s.rear <= 0.02f) return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[0];
         float halfW = width(10.2f, s) / 2;
-        float rx = halfW * 0.56f, cxp = halfW * 0.47f;
-        float ry = 2.4f + 0.3f * s.rear, cy = 12.9f - ry;
-        float out = 1.25f * s.rear, rz = 1.6f + 0.9f * s.rear, cz = 2f + out - rz;
+        // fuller and lower: as wide as her hips, coming down over the tops of her thighs, round from every side
+        float rx = halfW * 0.62f, cxp = halfW * 0.45f;
+        float ry = 3.0f + 0.4f * s.rear, cy = 14.2f - ry;
+        float out = 1.4f * s.rear, rz = 1.8f + 1.0f * s.rear, cz = 2f + out - rz;
         float v = 20f + Math.max(0f, cy - ry), vh = Math.min(2 * ry, 32f - v);
         return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[]{
             new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{cxp, cy, cz}, new float[]{rx, ry, rz}, 32f, v, 4f, vh, true, 16),
