@@ -560,6 +560,27 @@ public final class Sweet {
         return new ItemStack(Items.GOLD_NUGGET);
     }
 
+    private long dinnerDay = -10;
+
+    /** You come home late after being out a while: she made dinner (every few days). Returns true if she did. */
+    public boolean welcomeDinner(ServerPlayer owner, long awayTicks) {
+        long t = gf.level().getOverworldClockTime() % 24000, d = today();
+        if (awayTicks < 20 * 60 * 3 || t < 11500 || t > 18000 || d - dinnerDay < 3) return false;
+        dinnerDay = d;
+        com.beckytidus.girlfriendmod.util.Later.run(40, () -> {
+            if (!gf.isAlive()) return;
+            gf.giveToOwner(named(Items.COOKED_BEEF, 2, "Her Homemade Steak ♥"));
+            gf.giveToOwner(named(Items.BAKED_POTATO, 2, "Garlic Potatoes"));
+            gf.giveToOwner(named(Items.PUMPKIN_PIE, 1, "Dessert (I made it heart-shaped)"));
+            gf.say(gf.pick("You're home!! I made dinner~ 🍽️ Sit, sit! I lit candles and everything.", "*takes your coat* Welcome home~ Dinner's ready. I made your favorite. 💕",
+                "Finally! The food was getting cold... *kisses you* ...okay, I was getting cold. Eat with me?"));
+            if (gf.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HEART, gf.getX(), gf.getY() + 2, gf.getZ(), 4, 0.4, 0.2, 0.4, 0);
+            life.diary("I made him dinner for when he got home. He ate everything.");
+            check(owner, "home_dinner");
+        });
+        return true;
+    }
+
     private long windowDay = -10, warmDay = -10, angelDay = -10, flowerDay = -10, snowmanDay = -10, sunsetDay = -10;
 
     private boolean askScene(ServerPlayer owner, String id, String question, String no) {
@@ -965,6 +986,8 @@ public final class Sweet {
         BUCKET.put("dance_party", "Dance to the hi-fi");
         BUCKET.put("kiss_streak", "Kiss every day for 3 days");
         BUCKET.put("our_song", "Hear our song again");
+        BUCKET.put("home_dinner", "Come home to dinner");
+        BUCKET.put("pillow_fight", "Have a pillow fight");
         BUCKET.put("snowman", "Build a snowman");
         BUCKET.put("snow_angels", "Make snow angels");
         BUCKET.put("flower_field", "Lie in a flower field");

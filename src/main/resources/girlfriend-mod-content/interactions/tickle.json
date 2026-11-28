@@ -1,0 +1,63 @@
+{
+  "name": "Tickle her",
+  "description": "Tickle attack! (She'll get you back.)",
+  "menu_order": 33,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "category": "fun",
+  "position": {
+    "distance": 0.5,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "tickle",
+      "girlfriend_animation": "tickle_gf",
+      "player_animation": "tickle_player",
+      "duration": 100,
+      "choice_prompt": "She's laughing so hard she can barely breathe.",
+      "choices": [
+        {
+          "label": "Show no mercy",
+          "next": "tickle"
+        },
+        {
+          "label": "Stop",
+          "next": "end",
+          "say": "*catches her breath* ...revenge will be SWEET. Sleep with one eye open~"
+        }
+      ],
+      "events": [
+        {
+          "t": 2,
+          "say": [
+            "NO NO NO\u2014 *shrieks* HAHAHA STOP\u2014",
+            "*squirms* not the sides!! NOT THE SIDES!",
+            "I'm gonna\u2014 hahaha\u2014 PEE\u2014 stop!!"
+          ]
+        },
+        {
+          "t": 50,
+          "say": [
+            "*wheezes* I can't\u2014 breathe\u2014 hahaha",
+            "*kicks her feet* MERCY! MERCYYY!"
+          ]
+        },
+        {
+          "t": 80,
+          "particle": "heart",
+          "count": 2,
+          "mood": 5
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 12
+  }
+}

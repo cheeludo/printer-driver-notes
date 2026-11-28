@@ -1,82 +1,83 @@
 {
- "name": "Pillow fight",
- "description": "PILLOW FIGHT!",
- "category": "fun",
- "menu_order": 48,
- "requires": {
-  "tier": "JUST_MET"
- },
- "cooldown": 100,
- "position": {
-  "distance": 1.3,
-  "face_each_other": true
- },
- "camera": "third_person_front",
- "stages": [
-  {
-   "id": "fight",
-   "girlfriend_animation": "pillow_swing_gf",
-   "player_animation": "pillow_swing_player",
-   "duration": 160,
-   "eye": [
-    0,
-    1.62,
-    0
-   ],
-   "choice_prompt": "Feathers everywhere!",
-   "choices": [
+  "name": "Pillow fight",
+  "description": "Grab a pillow. She already has one.",
+  "menu_order": 32,
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "cooldown": 60,
+  "category": "fun",
+  "position": {
+    "distance": 1.1,
+    "face_each_other": true
+  },
+  "camera": "third_person_back",
+  "stages": [
     {
-     "label": "Fight back!",
-     "next": "fight"
-    },
-    {
-     "label": "Surrender",
-     "next": "end",
-     "say": "I WIN! *tackles you and tickles you* Surrender accepted~"
+      "id": "fight",
+      "girlfriend_animation": "pillow_fight_gf",
+      "player_animation": "pillow_fight_player",
+      "duration": 160,
+      "choice_prompt": "Feathers everywhere. She's winning. Probably.",
+      "choices": [
+        {
+          "label": "Round two!",
+          "next": "fight"
+        },
+        {
+          "label": "Surrender",
+          "next": "end",
+          "say": "*bonks you one last time* I WIN! Victory kiss, please~"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*THWUMP* Pillow fight!!",
+            "En garde! *swings*",
+            "You'll never take me alive~!"
+          ]
+        },
+        {
+          "t": 10,
+          "particle": "cloud",
+          "count": 6,
+          "sound": "minecraft:block.wool.hit",
+          "volume": 0.8
+        },
+        {
+          "t": 50,
+          "particle": "cloud",
+          "count": 8,
+          "sound": "minecraft:block.wool.hit",
+          "volume": 0.8
+        },
+        {
+          "t": 90,
+          "particle": "cloud",
+          "count": 8,
+          "sound": "minecraft:block.wool.hit",
+          "volume": 0.8,
+          "say": [
+            "*giggling so hard she can't swing* Truce! TRUCE!",
+            "Feathers in my mouth! Pfft\u2014"
+          ]
+        },
+        {
+          "t": 130,
+          "particle": "cloud",
+          "count": 10,
+          "sound": "minecraft:block.wool.hit",
+          "volume": 0.8,
+          "mood": 4
+        }
+      ]
     }
-   ],
-   "events": [
-    {
-     "t": 1,
-     "action": "pillows"
-    },
-    {
-     "t": 5,
-     "say": [
-      "En garde! *WHAP*",
-      "Take THIS! Hehe~",
-      "*swings* You'll never defeat me!"
-     ]
-    },
-    {
-     "t": 20,
-     "action": "feathers"
-    },
-    {
-     "t": 60,
-     "action": "feathers"
-    },
-    {
-     "t": 90,
-     "say": [
-      "*gets hit in the face* ...okay that was a good one.",
-      "No fair! You're taller!",
-      "*giggling too hard to swing*"
-     ]
-    },
-    {
-     "t": 110,
-     "action": "feathers",
-     "particle": "heart",
-     "count": 2,
-     "mood": 4
-    }
-   ]
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 12
   }
- ],
- "rewards": {
-  "affection": 3,
-  "relationship": 1,
-  "mood": 15
- }
 }

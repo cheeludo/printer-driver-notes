@@ -465,6 +465,10 @@ public final class SceneStage {
             gf.startRiding(van, true, true);
             String why = sw.vanSunset(p, van);
             boolean sunset = why == null && gf.getSession() != null && gf.getSession().def().id.equals("van_sunset") && !p.isPassenger();
+            cmd(server, "time set 13000");
+            boolean dinnerEvening = sw.welcomeDinner(p, 20 * 60 * 10);
+            cmd(server, "time set noon");
+            GirlfriendMod.LOGGER.info("GF CHECK home_dinner evening={} {}", dinnerEvening, dinnerEvening ? "PASS" : "FAIL");
             GirlfriendMod.LOGGER.info("GF CHECK winter snowman={} at={} frames={} vanSunset={} why={} {}", built, man, frames, sunset, why, built && frames >= 2 && sunset ? "PASS" : "FAIL");
             check = van::discard;
             return null;

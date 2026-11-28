@@ -433,6 +433,7 @@ public final class LifeEvents {
     }
 
     private void greet(ServerPlayer owner) {
+        sweet().welcomeDinner(owner, awayTicks);
         int missed = PhoneServer.takeIgnored(owner.getUUID());
         ignoredTexts += missed;
         if (missed > 0) jealousy().bump(missed * 8, "texts");
