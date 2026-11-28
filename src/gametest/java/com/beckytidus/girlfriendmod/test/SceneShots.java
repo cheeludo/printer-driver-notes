@@ -287,6 +287,36 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK photo_album grid={} open={} back={} {}", gridState, openState, backState,
                     gridState.matches("[3-9]\\d*/-1/0|\\d{2,}/-1/0") && openState.matches("\\d+/1/0") && backState.matches("\\d+/-1/0") ? "PASS" : "FAIL");
+                // the memories timeline: a few diary days, the big ones starred, and the "Big moments only" filter
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g == null) return;
+                    g.life().diary("Our first real date! He took me to the flower field and we watched the sunset.");
+                    g.life().diary("We baked pancakes together and he burned the first one.");
+                    g.life().diary("Our first kiss. I can't stop smiling.");
+                    g.life().diary("It rained all day so we stayed in and listened to music.");
+                });
+                ctx.waitTicks(2);
+                ctx.runOnClient(mc -> {
+                    GirlFriendEntity g = com.beckytidus.girlfriendmod.client.extra.QuickKeys.mine(mc);
+                    if (g != null) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                        new com.beckytidus.girlfriendmod.network.GirlfriendActionPayload(g.getId(), "timeline", ""));
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("ui_qol_timeline");
+                String tl = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.TimelineScreen t ? t.testState() : "closed");
+                ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.TimelineScreen t) t.testBigOnly(true); });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("ui_qol_timeline_big");
+                String tlBig = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.TimelineScreen t ? t.testState() : "closed");
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                boolean tlOk = false;
+                try {
+                    String[] a1 = tl.split("/"), a2 = tlBig.split("/");
+                    tlOk = Integer.parseInt(a1[0]) >= 4 && Integer.parseInt(a1[1]) >= 2 && Integer.parseInt(a2[2]) < Integer.parseInt(a1[2]);
+                } catch (Exception ignored) {
+                }
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK timeline all={} big={} {}", tl, tlBig, tlOk ? "PASS" : "FAIL");
                 // R in an open chest sorts it (stacks merged, grouped by item)
                 sp.getServer().runOnServer(server -> {
                     var lvl = server.overworld();

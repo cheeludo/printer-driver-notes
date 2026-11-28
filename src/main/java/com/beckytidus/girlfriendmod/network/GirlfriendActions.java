@@ -219,6 +219,8 @@ public final class GirlfriendActions {
             case "wardrobe" -> com.beckytidus.girlfriendmod.interaction.Wardrobe.open(gf, player);
             case "profile" -> gf.setProfileFrom(payload.argument(), player);
             case "zone_job" -> gf.cycleZoneJob();
+            case "timeline" -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,
+                new com.beckytidus.girlfriendmod.phone.PhonePayloads.Book("Timeline:" + gf.getDisplayNameForChat(), gf.life().timelineText()));
             case "diary" -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,
                 new com.beckytidus.girlfriendmod.phone.PhonePayloads.Book("Diary", diaryText(gf)));
             case "date" -> {

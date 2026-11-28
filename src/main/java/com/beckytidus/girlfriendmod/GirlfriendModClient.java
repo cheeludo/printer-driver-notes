@@ -98,6 +98,11 @@ public class GirlfriendModClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.network.VoicePayload.TYPE,
             (payload, context) -> com.beckytidus.girlfriendmod.client.music.VoicePlayer.play(payload.entity(), payload.moment()));
         ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Book.TYPE, (payload, context) -> {
+            if (payload.title().startsWith("Timeline:")) {
+                Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.TimelineScreen(payload.title().substring(9),
+                    com.beckytidus.girlfriendmod.client.screen.TimelineScreen.parse(payload.pages())));
+                return;
+            }
             java.util.List<net.minecraft.network.chat.Component> pages = new java.util.ArrayList<>();
             for (String pg : payload.pages().split("\u0001")) pages.add(net.minecraft.network.chat.Component.literal(com.beckytidus.girlfriendmod.util.GirlfriendText.clean(pg)));
             Minecraft.getInstance().gui.setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(

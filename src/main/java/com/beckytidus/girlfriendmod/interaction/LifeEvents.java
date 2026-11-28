@@ -773,7 +773,7 @@ public final class LifeEvents {
     private static final int MAX_MEMORIES = 30;
 
     /** Which big moment a diary line is, or null if it's an everyday one. Keys starting with "!" are never dropped. */
-    static String memoryKey(String t) {
+    public static String memoryKey(String t) {
         String l = t.toLowerCase(java.util.Locale.ROOT);
         if (l.contains("smoke test")) return null;
         if (l.contains("proposed")) return "!proposal";
@@ -868,6 +868,22 @@ public final class LifeEvents {
 
     public List<String> diaryEntries() {
         return diary;
+    }
+
+    /** The diary for the memories timeline: "1|" (a big moment) or "0|" before each line, oldest first, trimmed to fit one packet. */
+    public String timelineText() {
+        List<String> parts = new ArrayList<>();
+        int len = 0;
+        for (int i = diary.size() - 1; i >= 0; i--) {
+            String e = diary.get(i);
+            int c = e.indexOf(": ");
+            String words = c > 0 ? e.substring(c + 2) : e;
+            String line = (memoryKey(words) != null ? "1|" : "0|") + e;
+            if (len + line.length() + 1 > 28000) break;
+            parts.add(0, line);
+            len += line.length() + 1;
+        }
+        return String.join("\u0001", parts);
     }
 
     /** Pages for the diary book: a cover page, then the entries, newest last. */

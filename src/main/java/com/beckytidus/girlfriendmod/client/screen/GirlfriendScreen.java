@@ -134,6 +134,8 @@ public class GirlfriendScreen extends Screen {
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Settings"))).bounds(left + PANEL_W - 24, top + 4, 20, 18).build());
         addRenderableWidget(Button.builder(Component.literal("▣"), b -> minecraft.gui.setScreen(new com.beckytidus.girlfriendmod.client.photo.PhotoAlbumScreen(this, girlfriend.getId())))
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Photo album"))).bounds(left + PANEL_W - 46, top + 4, 20, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("✦"), b -> send("timeline"))
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Our memories (timeline)"))).bounds(left + PANEL_W - 68, top + 4, 20, 18).build());
         int by = top + panelH - 28;
         int lg = compact ? 22 : 24; // left column spacing
         previewBottom = by - 6 * lg - 4; // her preview sits above the left buttons, never over them
