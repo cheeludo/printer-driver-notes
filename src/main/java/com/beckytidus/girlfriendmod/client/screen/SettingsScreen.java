@@ -53,8 +53,14 @@ public class SettingsScreen extends Screen {
         }).tooltip(Tooltip.create(Component.literal("When a scene starts, switch to the angle it was made for, or keep whatever view (F5) you're in")))
             .bounds(left + 8, y, W - 16, 18).build());
         y += 22;
-        addRenderableWidget(Button.builder(Component.literal("Gifts & flowers on / off"), b -> ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "gifts", "")))
-            .bounds(left + 8, y, W - 16, 18).build());
+        addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled ? "✓ Hints under the crosshair" : "✗ Hints under the crosshair"), b -> {
+            com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled = !com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled;
+            saveLocal();
+            rebuildWidgets();
+        }).tooltip(Tooltip.create(Component.literal("\"Right-click: ...\" under the crosshair when you look at furniture you can use with her")))
+            .bounds(left + 8, y, (W - 20) / 2, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Gifts on / off"), b -> ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "gifts", "")))
+            .bounds(left + 12 + (W - 20) / 2, y, (W - 20) / 2, 18).build());
         y += 32;
         // the world settings (config/girlfriend-mod/settings.json), two per row
         String[][] opts = {
@@ -127,6 +133,7 @@ public class SettingsScreen extends Screen {
             if (o.has("keepMyCamera")) keepMyCamera = o.get("keepMyCamera").getAsBoolean();
             if (o.has("chatter")) chatter = o.get("chatter").getAsInt();
             if (o.has("tipsVersion")) tipsVersion = o.get("tipsVersion").getAsInt();
+            if (o.has("hints")) com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled = o.get("hints").getAsBoolean();
         } catch (Exception ignored) {
         }
     }
@@ -147,6 +154,7 @@ public class SettingsScreen extends Screen {
             o.addProperty("keepMyCamera", keepMyCamera);
             o.addProperty("chatter", chatter);
             o.addProperty("tipsVersion", tipsVersion);
+            o.addProperty("hints", com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled);
             java.nio.file.Files.writeString(file(), o.toString());
         } catch (Exception ignored) {
         }

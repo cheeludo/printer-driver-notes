@@ -38,6 +38,8 @@ public final class GirlfriendActions {
         ServerPlayNetworking.registerGlobalReceiver(BlackjackPayload.TYPE, (payload, context) -> BlackjackPayload.handle(context.player(), payload));
         PayloadTypeRegistry.serverboundPlay().register(HifiPayload.TYPE, HifiPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(HifiPayload.TYPE, (payload, context) -> HifiPayload.handle(context.player(), payload));
+        PayloadTypeRegistry.serverboundPlay().register(SortPayload.TYPE, SortPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SortPayload.TYPE, (payload, context) -> SortPayload.handle(context.player(), payload));
         PayloadTypeRegistry.serverboundPlay().register(CasinoPayload.TYPE, CasinoPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(CasinoPayload.TYPE, (payload, context) -> CasinoPayload.handle(context.player(), payload));
         PayloadTypeRegistry.serverboundPlay().register(SewPayload.TYPE, SewPayload.STREAM_CODEC);

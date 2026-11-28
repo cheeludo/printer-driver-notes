@@ -233,11 +233,62 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK settings_toggle {}", flips ? "PASS" : "FAIL");
+                // R in an open chest sorts it (stacks merged, grouped by item)
+                sp.getServer().runOnServer(server -> {
+                    var lvl = server.overworld();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var at = new net.minecraft.core.BlockPos(-3, SceneStage.Y + 1, 3);
+                    lvl.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+                    if (lvl.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity ch) {
+                        ch.setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 10));
+                        ch.setItem(9, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.APPLE, 5));
+                        ch.setItem(20, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 20));
+                        ch.setItem(26, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.APPLE, 2));
+                        pl.openMenu(ch);
+                    }
+                });
+                ctx.waitTicks(5);
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("ui_qol_sorted_chest");
+                String sorted = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    var at = new net.minecraft.core.BlockPos(-3, SceneStage.Y + 1, 3);
+                    StringBuilder b = new StringBuilder();
+                    if (lvl.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity ch)
+                        for (int i = 0; i < 4; i++) b.append(i == 0 ? "" : ",").append(ch.getItem(i).isEmpty() ? "-" : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ch.getItem(i).getItem()).getPath() + "x" + ch.getItem(i).getCount());
+                    server.getPlayerList().getPlayers().get(0).closeContainer();
+                    lvl.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    return b.toString();
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chest_sort {} {}", sorted, sorted.equals("applex7,stonex30,-,-") ? "PASS" : "FAIL");
+                // looking at a couch with empty hands: a small hint says what right-clicking does
+                sp.getServer().runOnServer(server -> {
+                    var lvl = server.overworld();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var couch = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "couch"));
+                    lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(0, SceneStage.Y + 1, 2), couch.defaultBlockState());
+                    pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "tp " + pl.getScoreboardName() + " 0.5 " + (SceneStage.Y + 1) + " 4.5 180 40");
+                    var g = SceneStage.girl();
+                    if (g != null) g.teleportTo(2.5, SceneStage.Y + 1, 4.5);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+                ctx.waitTicks(15);
+                String hint = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FurnitureHint.text(mc));
+                ctx.takeScreenshot("ui_qol_furniture_hint");
+                sp.getServer().runOnServer(server -> server.overworld().setBlockAndUpdate(new net.minecraft.core.BlockPos(0, SceneStage.Y + 1, 2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK furniture_hint '{}' {}", hint, hint.startsWith("Right-click: ") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(SceneStage::stop);
-                sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
-                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
-                ctx.waitTicks(60);
-                int choices = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen cs ? cs.testChoices() : -1);
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; });
+                String whyNot = sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
+                int choices = -1;
+                for (int w = 0; w < 6 && choices < 0; w++) {
+                    ctx.waitTicks(20);
+                    choices = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen cs ? cs.testChoices() : -1);
+                }
+                if (choices < 0) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF number_keys: no panel (start said {}, screen {})", whyNot,
+                    ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
                 ctx.takeScreenshot("ui_qol_numbered_answers");
                 int seq0 = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getInteractionSeq());
                 if (choices > 0) ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);

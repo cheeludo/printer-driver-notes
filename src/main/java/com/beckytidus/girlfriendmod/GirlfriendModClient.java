@@ -115,6 +115,7 @@ public class GirlfriendModClient implements ClientModInitializer {
             }
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "calendar_date"), com.beckytidus.girlfriendmod.client.extra.CalendarHud::extract);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "furniture_hint"), com.beckytidus.girlfriendmod.client.extra.FurnitureHint::extract);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "dream"), com.beckytidus.girlfriendmod.client.extra.DreamHud::extract);
         com.beckytidus.girlfriendmod.item.GuideBookItem.open = () -> Minecraft.getInstance().gui.setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(
             new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess(com.beckytidus.girlfriendmod.client.extra.GuideBook.pages())));
@@ -127,6 +128,15 @@ public class GirlfriendModClient implements ClientModInitializer {
         com.beckytidus.girlfriendmod.client.extra.ClipboardShot.register();
         com.beckytidus.girlfriendmod.client.extra.QuickKeys.register();
         com.beckytidus.girlfriendmod.client.screen.SettingsScreen.loadLocal();
+        // R in a chest / barrel / shulker box / storage furniture: sort it
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+            if (!(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen || screen instanceof net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen)) return;
+            net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.afterKeyPress(screen).register((s, event) -> {
+                if (event.key() != com.mojang.blaze3d.platform.InputConstants.KEY_R || mc.player == null) return;
+                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.beckytidus.girlfriendmod.network.SortPayload(mc.player.containerMenu.containerId));
+                mc.player.playSound(net.minecraft.sounds.SoundEvents.BUNDLE_INSERT, 0.6f, 1.2f);
+            });
+        });
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) ->
             mc.execute(() -> com.beckytidus.girlfriendmod.client.screen.SettingsScreen.maybeShowTips(mc)));
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.QuickKeys::tick);
