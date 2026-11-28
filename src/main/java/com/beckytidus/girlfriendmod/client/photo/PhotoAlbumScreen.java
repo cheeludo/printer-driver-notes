@@ -115,7 +115,7 @@ public class PhotoAlbumScreen extends Screen {
 
     private static String kind(String name) {
         String f = name.substring(name.indexOf('/') + 1);
-        if (f.startsWith("photostrip_")) return "Photo booth";
+        if (f.startsWith("photostrip_")) return "Booth";
         if (f.startsWith("selfie_")) return "Selfie";
         return "Photo";
     }
@@ -181,7 +181,7 @@ public class PhotoAlbumScreen extends Screen {
             String name = photos.get(open);
             graphics.centeredText(font, kind(name) + "  ·  " + date(name) + "  ·  " + (open + 1) + " of " + photos.size(), width / 2, 10, PINK);
             PhotoTextures.Loaded t = PhotoTextures.get(name);
-            int maxW = width - 40, maxH = height - 64;
+            int maxW = width - 40, maxH = height - 78;
             if (t != null) {
                 double s = Math.min(maxW / (double) t.width(), maxH / (double) t.height());
                 int w = (int) (t.width() * s), h = (int) (t.height() * s);
@@ -189,7 +189,7 @@ public class PhotoAlbumScreen extends Screen {
                 graphics.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFFF3E8F5);
                 graphics.blit(t.id(), x, y, x + w, y + h, 0f, 1f, 0f, 1f);
             } else graphics.centeredText(font, "Loading...", width / 2, height / 2, MUTED);
-            graphics.centeredText(font, "← → to flip  ·  Esc for all photos", width / 2, height - 40, MUTED);
+            graphics.centeredText(font, "← → to flip  ·  Esc for all photos", width / 2, height - 42, MUTED);
             return;
         }
         int pages = Math.max(1, (photos.size() + COLS * ROWS - 1) / (COLS * ROWS));

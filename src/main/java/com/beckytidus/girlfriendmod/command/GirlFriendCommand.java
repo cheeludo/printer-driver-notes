@@ -190,6 +190,10 @@ public class GirlFriendCommand {
                 com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
                 return 1;
             }))
+            .then(Commands.literal("undo").executes(context -> {
+                int n = com.beckytidus.girlfriendmod.item.RoomKitItem.undo(context.getSource().getPlayerOrException());
+                return Math.max(0, n);
+            }))
             .then(Commands.literal("dreamhouse").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 com.beckytidus.girlfriendmod.util.DreamHouse.buildAndMoveIn(context.getSource().getLevel(), p);

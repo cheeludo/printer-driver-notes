@@ -374,6 +374,68 @@ public class SceneShots implements FabricClientGameTest {
                     return before * 1000 + SceneStage.girl().distanceTo(pl);
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK call_command {} {}", callFar, callFar > 85000 && callFar % 1000 < 5 ? "PASS" : "FAIL");
+                // room kit [Undo]: set a kit down on a clear floor, then /girlfriend undo picks every piece back up and returns the kit
+                String undoRes = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var base = new net.minecraft.core.BlockPos(pl.getBlockX() + 40, SceneStage.Y, pl.getBlockZ() + 40);
+                    for (int x = -6; x <= 12; x++) for (int z = -6; z <= 12; z++) {
+                        lvl.setBlockAndUpdate(base.offset(x, 0, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                        for (int y = 1; y < 5; y++) lvl.setBlockAndUpdate(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                    var kit = com.beckytidus.girlfriendmod.registry.ItemRegistry.ROOM_KITS.get(0);
+                    var oldPos = pl.position();
+                    pl.teleportTo(base.getX() + 0.5, base.getY() + 1, base.getZ() - 2.5);
+                    pl.setYRot(0); // facing south (+z)
+                    boolean creative = pl.getAbilities().instabuild;
+                    pl.getAbilities().instabuild = false;
+                    pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(kit));
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(base), net.minecraft.core.Direction.UP, base, false);
+                    pl.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(pl, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+                    int before = 0;
+                    for (int x = -6; x <= 12; x++) for (int z = -6; z <= 12; z++) for (int y = 1; y < 4; y++) if (!lvl.getBlockState(base.offset(x, y, z)).isAir()) before++;
+                    int removed = com.beckytidus.girlfriendmod.item.RoomKitItem.undo(pl);
+                    int after = 0;
+                    for (int x = -6; x <= 12; x++) for (int z = -6; z <= 12; z++) for (int y = 1; y < 4; y++) if (!lvl.getBlockState(base.offset(x, y, z)).isAir()) after++;
+                    int kits = pl.getInventory().countItem(kit);
+                    int again = com.beckytidus.girlfriendmod.item.RoomKitItem.undo(pl);
+                    pl.getAbilities().instabuild = creative;
+                    for (int i = 0; i < pl.getInventory().getContainerSize(); i++) if (pl.getInventory().getItem(i).is(kit)) pl.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+                    pl.teleportTo(oldPos.x, oldPos.y, oldPos.z);
+                    return before + "/" + removed + "/" + after + "/" + kits + "/" + again;
+                });
+                String[] ur = undoRes.split("/");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK kit_undo placed/removed/left/kitBack/again={} {}", undoRes,
+                    Integer.parseInt(ur[0]) > 3 && Integer.parseInt(ur[1]) > 3 && ur[2].equals("0") && ur[3].equals("1") && ur[4].equals("-1") ? "PASS" : "FAIL");
+                // copy a style: middle-click a blue spruce couch, and the next couch you place comes out blue and spruce
+                String styleRes = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var base = new net.minecraft.core.BlockPos(pl.getBlockX() + 40, SceneStage.Y, pl.getBlockZ() + 40);
+                    var couch = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "couch"));
+                    var src = base.offset(0, 1, 0);
+                    lvl.setBlockAndUpdate(src, couch.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.COLOR, net.minecraft.world.item.DyeColor.BLUE)
+                        .setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.WOOD, com.beckytidus.girlfriendmod.block.FurnitureBlock.Wood.SPRUCE));
+                    var oldPos = pl.position();
+                    pl.teleportTo(base.getX() + 0.5, base.getY() + 1, base.getZ() - 2.5);
+                    com.beckytidus.girlfriendmod.util.StyleCopy.picked(pl, src);
+                    String copied = com.beckytidus.girlfriendmod.util.StyleCopy.testStyle(pl);
+                    pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(couch.asItem()));
+                    var floor = base.offset(3, 0, 0);
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor), net.minecraft.core.Direction.UP, floor, false);
+                    pl.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(pl, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+                    var placed = lvl.getBlockState(floor.above());
+                    String got = placed.hasProperty(com.beckytidus.girlfriendmod.block.FurnitureBlock.COLOR)
+                        ? placed.getValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.COLOR).getSerializedName() + "/" + placed.getValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.WOOD).getSerializedName() : "nothing";
+                    com.beckytidus.girlfriendmod.util.StyleCopy.picked(pl, base); // middle-click the floor: stop
+                    String off = com.beckytidus.girlfriendmod.util.StyleCopy.testStyle(pl);
+                    lvl.setBlockAndUpdate(src, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    lvl.setBlockAndUpdate(floor.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    pl.teleportTo(oldPos.x, oldPos.y, oldPos.z);
+                    return copied + " " + got + " " + off;
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK style_copy {} {}", styleRes, styleRes.equals("blue/spruce blue/spruce none") ? "PASS" : "FAIL");
                 // Dress for the weather: with nothing in her Swimwear slot she still puts on a one-piece in water, and changes back after
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
@@ -381,7 +443,8 @@ public class SceneShots implements FabricClientGameTest {
                     if (g == null) return;
                     g.getWardrobe().setItem(7, net.minecraft.world.item.ItemStack.EMPTY);
                     g.getWardrobe().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
-                    var at = pl.blockPosition().offset(2, 0, 0);
+                    // a 1 x 1 hole two deep in the floor, so the water can't spread
+                    var at = new net.minecraft.core.BlockPos(pl.getBlockX() + 2, SceneStage.Y - 1, pl.getBlockZ());
                     server.overworld().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
                     server.overworld().setBlockAndUpdate(at.above(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
                     g.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
@@ -392,9 +455,9 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    var at = pl.blockPosition().offset(2, 0, 0);
-                    server.overworld().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                    server.overworld().setBlockAndUpdate(at.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    var at = new net.minecraft.core.BlockPos(pl.getBlockX() + 2, SceneStage.Y - 1, pl.getBlockZ());
+                    server.overworld().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+                    server.overworld().setBlockAndUpdate(at.above(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
                     if (g != null) g.teleportTo(pl.getX() + 1.5, pl.getY(), pl.getZ());
                 });
                 ctx.waitTicks(60);

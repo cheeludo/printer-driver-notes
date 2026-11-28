@@ -74,8 +74,12 @@ public class RoomKitItem extends Item {
             return InteractionResult.FAIL;
         }
         level.playSound(null, origin, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1f, 0.9f);
+        LAST.put(player.getUUID(), new Undo(level.dimension(), List.copyOf(lastPlaced), level.getGameTime(), this, !player.getAbilities().instabuild));
         player.sendSystemMessage(GirlfriendText.info("Your " + room + " is set up: " + placed + " of " + pieces.size() + " pieces"
-            + (placed < pieces.size() ? " (some spots were taken or had no floor)." : ". Right-click pieces with dye or planks to restyle them.")));
+            + (placed < pieces.size() ? " (some spots were taken or had no floor)." : ". Right-click pieces with dye or planks to restyle them."))
+            .append(net.minecraft.network.chat.Component.literal("  [Undo]").withStyle(st -> st.withColor(0xFF7EB6).withUnderlined(true)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/girlfriend undo"))
+                .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(net.minecraft.network.chat.Component.literal("Pick the whole room back up (2 minutes)"))))));
         if (!player.getAbilities().instabuild) context.getItemInHand().shrink(1);
         return InteractionResult.SUCCESS;
     }
@@ -86,10 +90,48 @@ public class RoomKitItem extends Item {
         return d;
     }
 
+    /** The last room each player set down, so "[Undo]" can pick it back up. */
+    private record Undo(net.minecraft.resources.ResourceKey<Level> dim, List<BlockPos> blocks, long at, RoomKitItem kit, boolean refund) {
+    }
+
+    private static final java.util.Map<java.util.UUID, Undo> LAST = new java.util.HashMap<>();
+    /** Every block the last place() put down (bed heads too). */
+    private static final List<BlockPos> lastPlaced = new ArrayList<>();
+
+    /** /girlfriend undo: takes the last room kit you set down back up (within 2 minutes) and gives the kit back. Returns pieces removed, or -1. */
+    public static int undo(net.minecraft.server.level.ServerPlayer player) {
+        Undo u = LAST.get(player.getUUID());
+        ServerLevel level = player.level() instanceof ServerLevel sl ? sl : null;
+        if (u == null || level == null || !level.dimension().equals(u.dim()) || level.getGameTime() - u.at() > 2400) {
+            player.sendSystemMessage(GirlfriendText.info("Nothing to undo (only the last room kit, within 2 minutes)."));
+            return -1;
+        }
+        LAST.remove(player.getUUID());
+        int removed = 0;
+        for (BlockPos pos : u.blocks()) {
+            BlockState st = level.getBlockState(pos);
+            if (st.isAir()) continue;
+            Identifier id = BuiltInRegistries.BLOCK.getKey(st.getBlock());
+            if (!id.getNamespace().equals(com.beckytidus.girlfriendmod.GirlfriendMod.MOD_ID) && !(st.getBlock() instanceof BedBlock)
+                && u.kit().pieces.stream().noneMatch(p -> p.id().equals(id.toString()))) continue; // something you put there since
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
+            removed++;
+        }
+        for (BlockPos pos : u.blocks()) level.updateNeighborsAt(pos, Blocks.AIR);
+        if (u.refund()) {
+            net.minecraft.world.item.ItemStack back = new net.minecraft.world.item.ItemStack(u.kit());
+            if (!player.getInventory().add(back)) player.drop(back, false);
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1f, 1f);
+        player.sendSystemMessage(GirlfriendText.info("Picked the " + u.kit().room + " back up (" + removed + " pieces)" + (u.refund() ? ". The kit is back in your inventory." : ".")));
+        return removed;
+    }
+
     /** Places every piece that fits; returns how many went down. */
     public int place(ServerLevel level, BlockPos origin, Direction forward) {
         Direction right = forward.getClockWise();
         List<BlockPos> done = new ArrayList<>();
+        lastPlaced.clear();
         // floor pieces first so things that stand on them have something under them
         List<Piece> order = new ArrayList<>(pieces);
         order.sort((a, b) -> Integer.compare(a.up(), b.up()));
@@ -106,6 +148,8 @@ public class RoomKitItem extends Item {
                 level.setBlock(pos, foot, 3);
                 level.setBlock(head, foot.setValue(BedBlock.PART, BedPart.HEAD), 3);
                 done.add(pos);
+                lastPlaced.add(pos);
+                lastPlaced.add(head);
                 continue;
             }
             BlockState state = block.defaultBlockState();
@@ -113,6 +157,7 @@ public class RoomKitItem extends Item {
             if (p.color() != null) state = withColor(state, p.color());
             level.setBlock(pos, state, 3);
             done.add(pos);
+            lastPlaced.add(pos);
         }
         // couches, counters and rugs join up with their neighbours
         for (BlockPos pos : done) {
