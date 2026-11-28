@@ -957,35 +957,42 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(60);
                 ctx.takeScreenshot("city_road_planner");
-                // downtown: from above the middle of the park, looking at the towers around it, by day and by night
+                // downtown: fly up over the middle of the park (as a spectator, your own eyes) and look at the towers around it, by day and by night
                 {
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                     var mid = com.beckytidus.girlfriendmod.city.CityBuilder.lastPark != null ? com.beckytidus.girlfriendmod.city.CityBuilder.lastPark : o;
                     double cx = mid.getX() + 0.5, cz = mid.getZ() + 0.5;
-                    movePlayer(sp, cx, cz);
-                    ctx.waitTicks(80);
-                    double[][] views = {{180, -8, 22}, {90, -8, 22}, {225, 8, 45}};
-                    String[] names = {"city_downtown_day", "city_downtown_west", "city_downtown_high"};
+                    ctx.runOnClient(mc -> {
+                        mc.gui.setScreen(null);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                        mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    });
+                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode spectator @a"));
+                    double[][] views = {{180, -6, 24, 0}, {90, -6, 24, 0}, {0, -6, 24, 0}, {225, 14, 60, 20}};
+                    String[] names = {"city_downtown_north", "city_downtown_west", "city_downtown_south", "city_downtown_high"};
                     for (int v = 0; v < views.length; v++) {
                         double[] vw = views[v];
-                        ctx.runOnClient(mc -> {
-                            mc.gui.setScreen(null);
-                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx, o.getY() + vw[2], cz);
-                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) vw[0];
-                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) vw[1];
+                        sp.getServer().runOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            pl.teleportTo(server.overworld(), cx + vw[3], o.getY() + vw[2], cz + vw[3], java.util.Set.of(), (float) vw[0], (float) vw[1], true);
                         });
-                        ctx.waitTicks(30);
+                        ctx.waitTicks(v == 0 ? 100 : 40);
+                        ctx.runOnClient(mc -> mc.gui.setScreen(null));
                         ctx.takeScreenshot(names[v]);
                     }
-                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
-                    ctx.runOnClient(mc -> {
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx, o.getY() + 22, cz);
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = -8;
+                    sp.getServer().runOnServer(server -> {
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000");
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        pl.teleportTo(server.overworld(), cx, o.getY() + 24, cz, java.util.Set.of(), 180f, -6f, true);
                     });
                     ctx.waitTicks(60);
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
                     ctx.takeScreenshot("city_downtown_night");
-                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
+                    sp.getServer().runOnServer(server -> {
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000");
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode creative @a");
+                    });
+                    ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
                     // the park from its south gate
                     var park = com.beckytidus.girlfriendmod.city.CityBuilder.lastPark;
                     if (park != null) {
