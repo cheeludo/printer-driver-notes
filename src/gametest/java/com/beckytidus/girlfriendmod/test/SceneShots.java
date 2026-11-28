@@ -422,9 +422,18 @@ public class SceneShots implements FabricClientGameTest {
                         ctx.takeScreenshot("ui_menus_" + menu + "_" + (int) spin);
                     }
                 }
-                // dragging her with the real mouse turns her, in every menu
+                // dragging her with the real mouse turns her, in every menu: in the test window, then full HD with
+                // automatic GUI scale like a real fullscreen game
                 StringBuilder dragLog = new StringBuilder();
                 boolean dragOk = true;
+                int[] winWas = ctx.computeOnClient(mc -> new int[]{mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.guiScale().get()});
+                for (int pass = 0; pass < 2; pass++) {
+                if (pass == 1) {
+                    ctx.getInput().resizeWindow(1920, 1080);
+                    ctx.runOnClient(mc -> { mc.options.guiScale().set(0); mc.resizeDisplay(); });
+                    ctx.waitTicks(5);
+                    dragLog.append(" | 1920x1080 auto:");
+                }
                 for (String menu : menus) {
                     ctx.runOnClient(mc -> {
                         GirlFriendEntity g = null;
@@ -462,9 +471,37 @@ public class SceneShots implements FabricClientGameTest {
                     float turned = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.screen.HerPreview.spin());
                     dragOk &= Math.abs(turned) > 20;
                     dragLog.append(" [").append(r).append("]");
-                    ctx.takeScreenshot("ui_menus_" + menu + "_dragged");
+                    ctx.takeScreenshot("ui_menus_" + menu + "_dragged" + (pass == 1 ? "_hd" : ""));
+                }
                 }
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK drag_turn{} {}", dragLog, dragOk ? "PASS" : "FAIL");
+                // right-drag to look around while a scene's panel is open (it says so on the panel)
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                sp.getServer().runOnServer(SceneStage::stop);
+                String why = sp.getServer().computeOnServer(server -> SceneStage.start(server, "kiss"));
+                ctx.waitTicks(40);
+                String panel = ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()));
+                float yaw0 = ctx.computeOnClient(mc -> mc.player.getYRot());
+                ctx.getInput().setCursorPos(300, 700);
+                ctx.waitTicks(1);
+                ctx.getInput().holdMouse(1);
+                ctx.waitTicks(1);
+                for (int k = 0; k < 6; k++) {
+                    ctx.getInput().moveCursor(30, 0);
+                    ctx.waitTicks(1);
+                }
+                ctx.getInput().releaseMouse(1);
+                ctx.waitTicks(1);
+                float yaw1 = ctx.computeOnClient(mc -> mc.player.getYRot());
+                ctx.waitTicks(20);
+                float yaw2 = ctx.computeOnClient(mc -> mc.player.getYRot());
+                ctx.takeScreenshot("ui_scene_right_drag_look");
+                boolean looked = Math.abs(yaw1 - yaw0) > 10 && Math.abs(yaw2 - yaw1) < 5;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_right_drag start={} panel={} yaw {} -> {} -> {} (a second later) {}", why, panel,
+                    String.format(java.util.Locale.ROOT, "%.1f", yaw0), String.format(java.util.Locale.ROOT, "%.1f", yaw1), String.format(java.util.Locale.ROOT, "%.1f", yaw2), looked ? "PASS" : "FAIL");
+                ctx.getInput().resizeWindow(winWas[0], winWas[1]);
+                ctx.runOnClient(mc -> { mc.options.guiScale().set(winWas[2]); mc.resizeDisplay(); });
+                ctx.waitTicks(5);
                 ctx.runOnClient(mc -> {
                     mc.gui.setScreen(null);
                     com.beckytidus.girlfriendmod.client.screen.HerPreview.setSpin(0);

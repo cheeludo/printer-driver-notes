@@ -27,10 +27,11 @@ public record FramePhotoPayload(BlockPos pos, String photo) implements CustomPac
 
     public static void handle(ServerPlayer player, FramePhotoPayload p) {
         if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(p.pos())) > 10 * 10) return;
-        if (player.level().getBlockEntity(p.pos()) instanceof PhotoFrameBlockEntity frame) {
+        if (player.level().getBlockEntity(p.pos()) instanceof PhotoFrameBlockEntity) {
             String name = p.photo().replace("\\", "/");
             if (name.contains("..") || name.startsWith("/")) return;
-            frame.setPhoto(name);
+            // a wall of frames shows the photo across all of them, in pieces
+            PhotoFrameBlockEntity.spread(player.level(), p.pos(), name);
         }
     }
 }

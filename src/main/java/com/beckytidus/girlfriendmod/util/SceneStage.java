@@ -60,6 +60,7 @@ public final class SceneStage {
         for (InteractionDef d : GirlfriendContent.interactions().values()) if (d.anchor != null && d.anchor.minLength > 1) ids.add(d.id + "_2x3");
         ids.addAll(List.of("bed_kneel_held", "morning_spoon_held", "morning_tummy_held"));
         ids.add("photo_frame");
+        ids.add("photo_wall");
         ids.add("talk_test");
         ids.addAll(List.of("eyes_front", "eyes_left", "eyes_right", "eyes_up", "eyes_glasses_blink", "eyes_figure_default", "eyes_figure_max", "eyes_figure_tee", "eyes_figure_off"));
         ids.add("check_bunny_sit");
@@ -1083,6 +1084,27 @@ public final class SceneStage {
             return null;
         }
         if (id.equals("zone_highlight")) return zoneRoom(server, level, p);
+        if (id.equals("photo_wall")) {
+            // a photo spread over a 4 x 3 wall of frames, one piece in each (like map art)
+            clear(level, false);
+            for (BlockPos q : BlockPos.betweenClosed(-4, Y + 1, -2, 4, Y + 5, -2)) level.setBlock(q, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+            for (int x = -2; x <= 1; x++) for (int y = 1; y <= 3; y++)
+                level.setBlockAndUpdate(new BlockPos(x, Y + y, -1), com.beckytidus.girlfriendmod.registry.ItemRegistry.PHOTO_FRAME.defaultBlockState()
+                    .setValue(com.beckytidus.girlfriendmod.block.PhotoFrameBlock.FACING, Direction.SOUTH));
+            int n = com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity.spread(level, new BlockPos(0, Y + 2, -1), "Photos/scene-test.png");
+            // looking at the wall (it faces south, you look north, your right is east): the top-left piece is at x=-2, top row
+            boolean ok = n == 12;
+            if (level.getBlockEntity(new BlockPos(-2, Y + 3, -1)) instanceof com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity tl)
+                ok &= tl.tileW == 4 && tl.tileH == 3 && tl.tileX == 0 && tl.tileY == 0;
+            else ok = false;
+            if (level.getBlockEntity(new BlockPos(1, Y + 1, -1)) instanceof com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity br)
+                ok &= br.tileX == 3 && br.tileY == 2;
+            else ok = false;
+            GirlfriendMod.LOGGER.info("GF CHECK photo_wall frames={} {}", n, ok ? "PASS" : "FAIL");
+            tp(server, p, -0.5, Y + 1, 4.5, 180, -8);
+            gf.teleportTo(3.5, Y + 1, 2.5);
+            return null;
+        }
         if (id.equals("photo_frame")) {
             clear(level, false);
             for (BlockPos q : BlockPos.betweenClosed(-3, Y + 1, -2, 3, Y + 4, -2)) level.setBlock(q, Blocks.OAK_PLANKS.defaultBlockState(), 2);

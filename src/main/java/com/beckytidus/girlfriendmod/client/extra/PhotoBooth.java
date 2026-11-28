@@ -51,12 +51,19 @@ public final class PhotoBooth {
         stageTicks++;
         if (stageTicks == SNAP_AT - 3 && shots < 4) {
             // look back at you two from the booth's camera
+            // from the booth's own camera (the booth block in front of you two), looking at your faces; not from
+            // where you happen to be looking, which put the camera behind you when you'd turned around
             Vec3 mid = mc.player.position().add(gf.position()).scale(0.5);
-            float yaw = mc.player.getYRot();
-            Vec3 look = Vec3.directionFromRotation(0, yaw);
-            ShotCamera.pos = mid.add(look.scale(1.55)).add(0, 1.45, 0);
-            ShotCamera.yaw = yaw + 180;
-            ShotCamera.pitch = 8;
+            Vec3 cam = boothCamera(mc, mid);
+            if (cam == null) {
+                Vec3 look = Vec3.directionFromRotation(0, gf.yBodyRot);
+                cam = mid.add(look.scale(1.55)).add(0, 1.45, 0);
+            }
+            Vec3 faces = mid.add(0, 1.35, 0);
+            Vec3 d = faces.subtract(cam);
+            ShotCamera.pos = cam;
+            ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            ShotCamera.pitch = (float) Math.toDegrees(-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
             ShotCamera.active = true;
             snapping = true;
             typeWas = mc.options.getCameraType();
@@ -79,6 +86,27 @@ public final class PhotoBooth {
             if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             if (shots >= 4) finish(mc, gf);
         }
+    }
+
+    /** The lens of the nearest photo booth: its front face, at head height. Null if there's no booth close by. */
+    static Vec3 boothCamera(Minecraft mc, Vec3 mid) {
+        net.minecraft.core.BlockPos c = net.minecraft.core.BlockPos.containing(mid);
+        net.minecraft.world.level.block.Block booth = com.beckytidus.girlfriendmod.registry.ItemRegistry.PHOTO_BOOTH;
+        net.minecraft.core.BlockPos best = null;
+        double bestD = 9;
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(c.offset(-3, -1, -3), c.offset(3, 1, 3))) {
+            if (!mc.level.getBlockState(p).is(booth)) continue;
+            double dd = Vec3.atBottomCenterOf(p).distanceToSqr(mid.x, p.getY(), mid.z);
+            if (dd < bestD) {
+                bestD = dd;
+                best = p.immutable();
+            }
+        }
+        if (best == null) return null;
+        Vec3 centre = Vec3.atBottomCenterOf(best).add(0, 1.45, 0);
+        Vec3 toYou = new Vec3(mid.x - centre.x, 0, mid.z - centre.z);
+        if (toYou.lengthSqr() < 1e-4) return centre;
+        return centre.add(toYou.normalize().scale(0.55));
     }
 
     private static void clear() {
