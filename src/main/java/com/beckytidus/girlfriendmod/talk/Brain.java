@@ -116,6 +116,15 @@ public final class Brain {
     public Reply reply(String message, boolean texting) {
         Parsed p = Understand.read(message);
         lastParsed = p;
+        lastTopic = "";
+        // if he's hurting, that comes before anything else (even an answer to her last question)
+        String urgent = Topics.match(p.text);
+        if (urgent.equals("self_harm") || urgent.equals("insecure")) {
+            Reply care = new Reply();
+            lastTopic = urgent;
+            m.clearPending();
+            if (say(care, "topic." + urgent)) return finish(care, texting);
+        }
         Reply out = new Reply();
         String pending = m.pending(w.time() + w.day() * 24000L);
         m.heard(p.text);
@@ -144,7 +153,7 @@ public final class Brain {
         boolean softMain = main != null && SOFT.contains(main) && !p.aboutHer && p.words >= 4;
         if (!topic.isEmpty() && (main == null || GENERIC.contains(main) || softMain || topic.equals("self_harm") || topic.equals("insecure"))) {
             if (say(out, "topic." + topic + "." + tierKey(), "topic." + topic)) {
-                if (!out.asked && !endsWithQuestion(out) && out.lines.size() < 3 && !greeted) maybeTail(out, p, main);
+                if (!HEAVY.contains(topic) && !out.asked && !endsWithQuestion(out) && out.lines.size() < 3 && !greeted) maybeTail(out, p, main);
                 return finish(out, texting);
             }
         }
@@ -169,6 +178,9 @@ public final class Brain {
         Act.OPINION, Act.WHY, Act.YES, Act.NO, Act.MAYBE, Act.LAUGH, Act.WHAT_DO);
     /** Acts set off by a loose word ("this morning", "so cute") that a clear topic beats when he isn't talking about her. */
     private static final java.util.EnumSet<Act> SOFT = java.util.EnumSet.of(Act.COMPLIMENT, Act.GOODMORNING, Act.GREETING, Act.FLIRT, Act.TELL_ABOUT_YOU);
+    /** Hard topics: she just answers, no cheerful question tacked on after. */
+    private static final java.util.Set<String> HEAVY = java.util.Set.of("self_harm", "insecure", "sad", "loss", "lonely", "anxious", "hurt", "overwhelmed",
+        "scared", "nightmare", "stress", "angry", "job_hunt", "car_trouble", "sick", "tired", "argument");
     /** The topic the last message matched (for tests). */
     public String lastTopic = "";
 

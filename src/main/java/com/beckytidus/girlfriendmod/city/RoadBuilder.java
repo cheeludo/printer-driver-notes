@@ -80,6 +80,8 @@ public final class RoadBuilder {
         List<int[]> line = centreLine(a, b);
         if (line.size() > MAX_LENGTH) return "That's too far for one road (" + line.size() + " blocks). Keep it under " + MAX_LENGTH + ".";
         int n = line.size(), half = kind.width / 2;
+        // loaded, so the junction and terrain checks see the real blocks
+        for (int[] c : line) for (int ox = -8; ox <= 8; ox += 16) for (int oz = -8; oz <= 8; oz += 16) level.getChunk((c[0] + ox) >> 4, (c[1] + oz) >> 4);
         // height along the road in half blocks, start to end
         int[] h2 = new int[n];
         for (int t = 0; t < n; t++) h2[t] = 2 * a.getY() + Math.round(2f * (b.getY() - a.getY()) * t / Math.max(1, n - 1));

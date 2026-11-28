@@ -272,7 +272,7 @@ Popcorn is the perfect snack. Movie or no movie.
 I always have snacks. It's my superpower.
 
 [topic.restaurant]
-@ restaurant|eat out|eating out|reservation|waiter|order food|fancy dinner|cafe|café|diner|bakery
+@ restaurant|eat out|eating out|reservation|waiter|order food|fancy dinner|cafe|café|diner
 Restaurant date! I'll dress up.
 Let's try somewhere new. Adventure food.
 I'll order something and then want yours.

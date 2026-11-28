@@ -9,7 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -18,13 +17,13 @@ import java.util.regex.Pattern;
  * Variants: "[topic.<id>.low]" / ".high" (how close you are) win when present.
  */
 public final class Topics {
-    public static final String[] FILES = {"topics_life", "topics_world", "topics_us", "topics_fun", "topics_feelings", "topics_more"};
-    private static Map<String, Pattern> words;
+    public static final String[] FILES = {"topics_life", "topics_world", "topics_us", "topics_fun", "topics_feelings", "topics_more", "topics_extra2"};
+    private static Map<String, List<Word>> words;
 
     private Topics() {
     }
 
-    private static synchronized Map<String, Pattern> words() {
+    private static synchronized Map<String, List<Word>> words() {
         if (words == null) {
             Map<String, List<String>> raw = new LinkedHashMap<>();
             for (String f : FILES) {
@@ -70,29 +69,36 @@ public final class Topics {
         }
     }
 
-    private static Map<String, Pattern> compile(Map<String, List<String>> raw) {
-        Map<String, Pattern> out = new LinkedHashMap<>();
+    /** One word or phrase of a topic: how it's matched, and how strongly (longer exact phrases beat shorter or wildcard ones). */
+    private record Word(Pattern pattern, int score) {
+    }
+
+    private static Map<String, List<Word>> compile(Map<String, List<String>> raw) {
+        Map<String, List<Word>> out = new LinkedHashMap<>();
         for (Map.Entry<String, List<String>> e : raw.entrySet()) {
-            StringBuilder re = new StringBuilder();
+            List<Word> ws = new ArrayList<>();
             for (String k : e.getValue()) {
-                if (!re.isEmpty()) re.append('|');
-                // "bake*" matches baking, baked...
-                re.append(k.endsWith("*") ? Pattern.quote(k.substring(0, k.length() - 1)) + "[a-z]*" : Pattern.quote(k));
+                boolean wild = k.endsWith("*");
+                String lit = wild ? k.substring(0, k.length() - 1) : k;
+                // the same clean-up your message gets ("i'm" -> "i am", "dont" -> "do not"...), so they line up
+                String norm = Understand.normalise(lit).replaceAll("[!.?~,]+$", "").trim();
+                if (norm.isEmpty()) continue;
+                String re = Pattern.quote(norm) + (wild ? "[a-z]*" : "");
+                ws.add(new Word(Pattern.compile("(?<![a-z0-9])" + re + "(?![a-z0-9])"), norm.length() * 2 + (wild ? 0 : 1)));
             }
-            out.put(e.getKey(), Pattern.compile("(?<![a-z0-9])(?:" + re + ")(?![a-z0-9])"));
+            out.put(e.getKey(), ws);
         }
         return out;
     }
 
-    /** The topic id whose longest word appears in this (cleaned, lower-case) text, or "". */
+    /** The topic id whose strongest word or phrase appears in this (cleaned, lower-case) text, or "". */
     public static String match(String text) {
         String best = "";
-        int bestLen = 0;
-        for (Map.Entry<String, Pattern> e : words().entrySet()) {
-            Matcher m = e.getValue().matcher(text);
-            while (m.find()) {
-                if (m.group().length() > bestLen) {
-                    bestLen = m.group().length();
+        int bestScore = 0;
+        for (Map.Entry<String, List<Word>> e : words().entrySet()) {
+            for (Word w : e.getValue()) {
+                if (w.score() > bestScore && w.pattern().matcher(text).find()) {
+                    bestScore = w.score();
                     best = e.getKey();
                 }
             }

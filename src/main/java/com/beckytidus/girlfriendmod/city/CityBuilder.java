@@ -79,8 +79,11 @@ public final class CityBuilder {
         materials();
         n = Math.max(2, Math.min(8, n));
         int span = n * P + ROAD;
-        int g = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ()) - 1;
         int x0 = center.getX() - span / 2, z0 = center.getZ() - span / 2;
+        // load every chunk the city touches first, so the ground height and what's standing there are real
+        for (int cx = (x0 - RAMP - 8) >> 4; cx <= (x0 + span + RAMP + 8) >> 4; cx++)
+            for (int cz = (z0 - 8) >> 4; cz <= (z0 + span + 8) >> 4; cz++) level.getChunk(cx, cz);
+        int g = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ()) - 1;
         lastOrigin = new BlockPos(x0, g, z0);
         lastGround = g;
         lastSpan = span;

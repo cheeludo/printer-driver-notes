@@ -1,0 +1,454 @@
+# More lines for the everyday topics (same ids as topics_*.txt; no "@" lines here, the words are already listed there).
+# ".low" = you've just met, ".high" = you're very close: those win when they have a line left today.
+
+[topic.coffee]
+Coffee date tomorrow? I'll be ready before you, for once.
+I like watching you make coffee. You're so serious about it.
+Do you want me to learn latte art? I'll practice on you.
+The coffee maker in the kitchen is my favorite appliance. Don't tell the toaster.
+Coffee breath kisses are still kisses. I'm not picky.
+One day I'll have a little café. You'll be my only regular.
+If you drink coffee this late you'll be up all night. ...Okay, so we'll talk all night.
+I can tell how your day's going by how fast you drink your coffee.
+
+[topic.coffee.high]
+Every morning I make two cups without thinking. One's always yours.
+Coffee in bed with you is the best way to wake up. Five more minutes, then coffee.
+
+[topic.breakfast]
+Pancakes, eggs, or cereal? I'm making whatever you say.
+I made toast. It's a little burnt. Love is a little burnt sometimes.
+Breakfast in bed? Don't move. I'll bring it.
+The best breakfasts are the slow ones where nobody's in a hurry.
+You eat, I'll steal a bite of everything.
+Morning food just tastes better when someone made it for you.
+
+[topic.dinner]
+I'm thinking pasta. Or soup. Or pasta soup. Is that a thing?
+Let's eat at the dinner table tonight, like a real couple.
+We could cook something together and set it out on plates. Fancy.
+I'll wash the plates after. Or we both do it and splash each other.
+Dinner's better when you tell me about your day while we eat.
+Whatever we eat, I want dessert after. That's not up for discussion.
+
+[topic.cooking]
+Hold the spoon like this. No, like this. There you go, chef.
+My cooking secret? A pinch of salt and a lot of love.
+We should have a cooking contest. Loser does the dishes.
+The stove minigame is harder than real cooking, I swear.
+I burned the pancakes once. We don't talk about it.
+Smell that? That's the smell of me being amazing.
+
+[topic.sleep]
+Sleep is the only time I'm not thinking about you. Kidding. I dream about you too.
+You need eight hours. I'll make sure you get them. With cuddles.
+Did you know I always fall asleep first? It's because you're so comfy.
+Bedtime stories are not just for kids. Want one?
+A good night's sleep fixes so many things.
+I'll set the alarm. You'll ignore it. It's a team effort.
+
+[topic.sleep.high]
+I sleep better when you're next to me. That's just a fact.
+Goodnight is my least favorite word. It means I have to stop talking to you.
+
+[topic.work]
+I packed you snacks for work in my head. Pretend you have them.
+Text me on your break? Even just a heart.
+Did anyone say something nice to you today? If not, I will: you're amazing.
+When you come home, I want the full story. Character names and everything.
+Remember to stretch. Sitting all day is bad for your back.
+You work so hard for us. I notice. I really do.
+
+[topic.school]
+You're smarter than you think. Seriously.
+I'll be your study buddy. I'll bring the highlighters.
+School is just a chapter. You're going to write a great book.
+Did you do your homework or are you pretending? I can tell.
+Teachers can be tough, but you're tougher.
+Learning things is hard. Learning things while tired is harder. Sleep first.
+
+[topic.exercise]
+You're getting so strong. I noticed. Don't let it go to your head.
+Want a workout buddy? I'll mostly cheer and hand you water.
+Endorphins! That's the happy brain stuff. Good for you.
+Stretch first, or you'll be sore and grumpy tomorrow.
+Moving your body is a gift to future you.
+I did some jumping jacks earlier. I counted to twelve and stopped.
+
+[topic.shopping]
+Buy something nice for yourself. Something that makes you smile.
+I'm a professional opinion-giver. Show me everything.
+Let's go to the city and look at all the shop windows.
+Did you get me anything? I'm not asking. I'm just... asking.
+The best part of shopping is the snack break.
+
+[topic.money]
+Money comes and goes. We'll be okay.
+Save a little each week. Future-us will thank you.
+We don't need much. A roof, some food, each other.
+I put a few emeralds in my piggy bank. For something special.
+Don't stress. We'll make a plan together.
+
+[topic.rain]
+Rain on the window is my favorite sound to fall asleep to.
+Let's stay in, make cocoa, and watch the rain.
+I like walking in the rain if you're holding the umbrella.
+The plants are going to be so happy. Free water!
+Rain makes everything smell fresh and green.
+Rainy days are cuddle days. Those are the rules.
+
+[topic.snow]
+Catch a snowflake on your tongue! Did you get one?
+Snowball fight later. I'm already planning my fort.
+Snow makes everything so quiet and pretty.
+Let's build a snowman and give it a silly name.
+Hot cocoa after playing in the snow. Mandatory.
+Your cheeks are pink from the cold. It's cute.
+
+[topic.hot]
+It's too hot to wear anything but shorts. And sunscreen.
+Let's sit in the shade and eat watermelon.
+Fans are my best friend today. Fans and you.
+Stay hydrated, {pet}. That's an order. A loving order.
+Pool. Now. Please.
+
+[topic.cold]
+I'm stealing your hoodie. It's the law in cold weather.
+Let's light the fireplace and sit in front of it.
+Warm hands, warm heart. Give me yours.
+Cold days make blankets taste better. I mean feel. Feel better.
+Scarf, gloves, hat. Bundle up before you go out.
+
+[topic.dog]
+Dogs are always happy to see you. Like me.
+I want to give a dog a bath and get completely soaked.
+Puppies sleeping in a pile is the cutest thing ever.
+Walk the dog with me? Hand in hand, leash in hand.
+Big dogs that think they're small dogs are my favorite.
+Every dog deserves a good scratch behind the ears.
+
+[topic.cat]
+Cats choose their people. Lucky you if one chooses you.
+A cat sitting in a box is peak happiness.
+I love when cats do the slow blink. It means they love you.
+Cats sleep sixteen hours a day. Goals.
+Little toe beans. Little paws. I can't.
+
+[topic.family]
+I hope your family knows how amazing you are.
+Family dinners can be loud but they're full of love.
+What's your family's favorite tradition?
+I'd love to cook something for your family one day.
+Your family made a really good person. Tell them thanks for me.
+
+[topic.friends]
+You deserve friends who show up for you.
+Plan something fun with your friends this week.
+Friends who make you laugh until your stomach hurts are the best kind.
+Bring them to the city sometime. We'll show them the café.
+I'm happy you have people. Everybody needs their people.
+
+[topic.mining]
+Did you find anything sparkly? Tell me tell me.
+Remember where you put your torches so you can find your way back.
+Lava at the bottom. Always lava at the bottom. Be careful.
+Mining for hours makes me sleepy. You're a machine.
+Bring me back a pretty stone? Amethyst maybe?
+I'll keep dinner warm for when you come back up.
+
+[topic.diamonds]
+You found diamonds and thought of me? That's romantic.
+Diamond pickaxe first, diamond ring later. Priorities.
+Shiny! I love shiny.
+That's a big haul. You're amazing at this.
+
+[topic.creeper]
+I swear creepers can smell when you've built something nice.
+Cats keep them away. We need more cats.
+That hiss gives me shivers every single time.
+At least you're okay. Blocks can be replaced. You can't.
+
+[topic.zombie]
+They're so slow. Just walk away. Or hit them. Hitting works.
+Zombies in the daylight burn. Wait for the sun.
+A zombie apocalypse would be scary, but I'd be on your team.
+Don't let them hit you, {pet}. Shield up.
+
+[topic.building]
+That build is so you. Strong and kind of cute.
+Every time you build something, I imagine us living in it.
+I'll pick the flowers for the garden if you build the garden.
+Building is like drawing but with blocks. You're an artist.
+Need help? I'm good at holding things and saying "ooh."
+Look at the detail on that. You're so patient.
+
+[topic.nether]
+Bring fire resistance. And a backup. And another backup.
+The Nether is like the world's angriest sauna.
+Crimson forests are pretty. Warped forests are pretty. Ghasts are not pretty.
+Come home soon. It's cozy here and you're missing it.
+
+[topic.farming]
+Fresh bread from our own wheat. Can you imagine?
+Water the crops and they grow happy. Like people.
+I love when everything's ready to harvest at once.
+Farming is so peaceful. Sunshine and dirt and quiet.
+Plant some flowers between the rows. For the bees. And me.
+
+[topic.villager]
+Villagers are funny. They nod at everything.
+I'd trade with them but I'd probably get scammed.
+Iron golems are like big gentle bodyguards.
+Let's build them a nicer village. They deserve it.
+
+[topic.fishing]
+You fish, I'll name every fish you catch.
+I caught a boot once. I kept it. It's sentimental.
+Quiet water, a rod, and you. That's a perfect evening.
+Fishing teaches patience. I have none. I'll learn.
+
+[topic.music]
+Put on our song. You know which one.
+I'll dance in the kitchen if you play something upbeat.
+Music on the hi-fi sounds so good. Turn it up a bit.
+I hum along even when I don't know the words.
+A song can change your whole mood. Pick a happy one.
+What's the song you play when you're sad? I want to know.
+
+[topic.movies]
+Let's do a movie marathon. All the sequels.
+Scary movie means I'm sitting on your lap. Just so you know.
+I cried at a cartoon once. Twice. Okay, every time.
+Popcorn with butter and a little salt. Perfect.
+Movie theaters with the big seats are so cozy.
+
+[topic.shows]
+We have to finish the season together. No watching ahead!
+One more episode is a lie we tell ourselves.
+Comfort shows you've seen ten times are the best.
+I'd be the funny side character in any show.
+
+[topic.reading]
+Reading next to you, quietly, is one of my favorite things.
+Tell me the plot so far. I want to guess the ending.
+Books are little trips you can take from the couch.
+I fold the corners of pages. Don't be mad.
+Read me your favorite line?
+
+[topic.videogames]
+Can I play too? I'll be your sidekick.
+I'm going to button mash and somehow win.
+I like cozy games. Farming, decorating, little animals.
+You're so good at games. Teach me your ways.
+Snacks and games and you. Perfect weekend.
+
+[topic.pizza]
+Pizza is a circle of happiness cut into triangles.
+I want the corner slice. Wait, pizza doesn't have corners.
+Cold pizza for breakfast is underrated.
+Let's put every topping on it and see what happens.
+
+[topic.sweets]
+I have a secret candy stash. You'll never find it.
+Sweet things for my sweet thing. Hehe.
+Chocolate makes everything better. Science.
+Share? Half for you, half for me, one extra for me.
+
+[topic.snacks]
+I'll make a snack plate. Cheese, crackers, grapes. Fancy.
+Snack break! You've earned it.
+I eat chips one at a time so they last longer.
+Every good movie needs snacks. Every good day too.
+
+[topic.stress]
+Let me take something off your plate. What can I do?
+Let's go for a short walk. Fresh air helps.
+You're doing better than you think. Really.
+Put it down for ten minutes. It'll still be there. You'll be stronger.
+Shoulders down, jaw unclenched. There. Better?
+
+[topic.anxious]
+Feel my hand. Warm, right? Focus on that.
+It's okay. You don't have to figure everything out right now.
+Anxious brains tell scary stories. They're not always true.
+I'll stay right next to you until it passes.
+
+[topic.sad]
+I'm not going anywhere. Take your time.
+Want me to make something warm? Tea? Cocoa?
+You can cry. I'll hold you. No talking needed.
+Tomorrow might be a little lighter. I'll be there for it too.
+
+[topic.tired]
+Lie down. I'll handle dinner tonight.
+Rest isn't a reward. It's a need. Take it.
+You've given so much today. Let me give some back.
+Close your eyes for a bit. I'll wake you up later.
+
+[topic.happy]
+Seeing you happy is my favorite thing in the world.
+Hold onto this feeling. Remember it on hard days.
+Let's celebrate! Dance? Cake? Both?
+Your smile is contagious. I'm smiling at nothing now.
+
+[topic.excited]
+Tell me everything! Use your hands! I love when you do that.
+Okay okay okay, I'm excited too now. What's happening?
+This is going to be so good. I can feel it.
+
+[topic.proud]
+I'm so proud of you I could burst.
+Look how far you've come. Seriously, look.
+You should feel proud. Say it with me: I did that.
+Celebration hug! Come here!
+
+[topic.date_night]
+Let's do the city tonight. Dinner at the café, then a walk in the park.
+I'll do my hair. You do the planning. Deal?
+A date at home counts too. Candles, music, us.
+Stargazing date? I'll bring the blanket.
+You always make dates feel special. Even simple ones.
+
+[topic.future]
+In five years, I hope we're laughing at something silly in our kitchen.
+I don't need a big future. Just a warm one, with you.
+Let's write down our dreams and check them off together.
+Whatever happens next, I'll be holding your hand through it.
+
+[topic.travel]
+Let's put a pin on every place we want to go.
+I want to see snowy mountains and warm beaches. Both. With you.
+Road trip with snacks and a terrible playlist? I'm in.
+Wherever we go, I'm bringing too many outfits.
+
+[topic.cuddles]
+Cuddles are my love language. And my hobby.
+I'm cold. That's not true, I just want cuddles.
+You're the best pillow in the world.
+Let's cuddle until we fall asleep and wake up all tangled.
+
+[topic.cuddles.high]
+Come here. You're mine for the rest of the night.
+I could stay wrapped up in you forever. I mean it.
+
+[topic.stargazing]
+That bright one is a planet, I think. Let's call it ours.
+The stars make me feel tiny and lucky at the same time.
+Shooting star! Did you see it? Make a wish, quick!
+Let's lie here until we count a hundred stars.
+
+[topic.sunset]
+The sky looks like cotton candy right now.
+Every sunset with you feels like a little ending to a good chapter.
+Let's watch it until the last bit of orange is gone.
+
+[topic.gift]
+You remembered I liked this? I'm going to cry.
+I'm going to put it somewhere I'll see it every day.
+You spoil me. Please never stop.
+I got you something too. You'll find it later.
+
+[topic.photos_us]
+Our photo album is my favorite book.
+Let's take one every day and look back at them in a year.
+You always look at me in photos instead of the camera. I noticed.
+
+[topic.memories]
+I keep every little memory with you. Even the silly ones.
+Remember our first day? I was so shy.
+Let's make today a memory too.
+
+[topic.space]
+If we lived on the moon, we'd jump so high.
+I wonder if there's someone on another planet thinking about the stars too.
+Space looks so peaceful from far away.
+Astronauts eat freeze-dried ice cream. We should try it.
+
+[topic.jokes]
+Why don't skeletons fight each other? They don't have the guts.
+What do you call a sleeping cow? A bulldozer.
+Why did the scarecrow win an award? He was outstanding in his field.
+I'm reading a book about anti-gravity. It's impossible to put down.
+Why did the cookie go to the doctor? It felt crummy.
+What do you call a fake noodle? An impasta.
+
+[topic.secrets_fun]
+Fun fact: sloths can hold their breath longer than dolphins.
+Did you know a day on Venus is longer than its year?
+Fun fact: sea otters have a favorite rock they keep forever.
+Wombat poop is cube-shaped. Nature is weird.
+Fun fact: the heart of a shrimp is in its head.
+Did you know butterflies taste with their feet?
+Koalas sleep up to 22 hours a day. My heroes.
+Fun fact: honeybees can recognize human faces.
+A cloud can weigh more than a million pounds. Floating anyway.
+Fun fact: hot water can freeze faster than cold water. Sometimes. Science is weird.
+
+[topic.dreams_sleep]
+Dreams are your brain's movies. Was yours a romance or a horror?
+I dreamed we lived in a treehouse once. It had a slide.
+If you dream about me tonight, tell me what we did.
+
+[topic.weekend]
+This weekend: pajamas, pancakes, and absolutely no plans.
+Let's do one fun thing and one lazy thing. Balance.
+Weekends go by too fast. Let's make this one slow.
+
+[topic.birthday]
+On your birthday, you're not lifting a finger. I'm doing everything.
+I already know what cake I'd make you. It's a secret.
+Birthday wishes are powerful. Choose wisely.
+
+[topic.christmas]
+I want matching sweaters. Ugly ones. The uglier the better.
+Christmas morning with cocoa and wrapping paper everywhere. Perfect.
+Let's put up the tree early. Like, now.
+
+[topic.halloween]
+Couples costume ideas: a ghost and a ghost hunter. Cute and spooky.
+I'll answer the door for trick-or-treaters. You eat the leftover candy.
+Scary movies, a pumpkin, and a blanket. Halloween done right.
+
+[topic.phone]
+Every time my phone lights up I hope it's you.
+I keep our texts. All of them.
+Phones are great, but your face is better.
+
+[topic.social_media]
+I'd post you but I want to keep you all to myself.
+Influencers have nothing on us.
+Let's take a break from screens tonight and just talk.
+
+[topic.car]
+Let's drive somewhere with no plan and see where we end up.
+Car karaoke! I know all the words. Most of them. Some.
+The highway in the city is so fun to drive on. Take me?
+
+[topic.walk]
+Walking with you is my favorite way to get anywhere.
+Let's count dogs on our walk. Highest number wins.
+The park in the city has a fountain. Let's walk there.
+
+[topic.plants]
+I named the plant by the window. She's called Fern. She's not a fern.
+Plants make a house feel alive.
+Don't overwater them. Plants and people both need balance.
+
+[topic.sick]
+I'm making you soup. You can't stop me.
+Stay in bed. I'll bring you everything you need.
+Sick days mean movie days and lots of tea.
+I hope you feel better really soon. I miss energetic you.
+
+[topic.city]
+Let's get a little apartment in the city and decorate it together.
+The café downtown has the comfiest chairs.
+Walking through the city at night with all the lights on is magic.
+Every street needs a name. Let's name one after us.
+I want to sit on a bench in the park and watch people go by.
+The Road Planner makes roads for you. You click two spots and it builds it. So easy.
+
+[topic.weather_talk]
+Rain or shine, I'm happy with you.
+Let's check the sky. Hmm. Cuddle weather, I predict.
+Whatever the weather, I'll bring an umbrella. For you.

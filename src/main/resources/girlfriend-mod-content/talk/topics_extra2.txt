@@ -1,0 +1,378 @@
+# Even more everyday topics, and extra lines for some from the other files. Same format as topics_life.txt.
+
+[topic.bugs]
+@ bug|bugs|insect*|mosquito*|ant|ants|beetle*|ladybug*|moth|moths|cockroach*
+Is it a ladybug? Those are lucky. Is it a cockroach? Those are not.
+Mosquitoes love me. I'm too sweet, apparently.
+Ants are tiny and strong. Respect, but stay off my picnic.
+Moths love lamps. And I love you. We're the same, really.
+Catch it and put it outside! Gently!
+If it's a big one, you're handling it. I'll supervise from the bed.
+
+[topic.birds]
+@ bird|birds|birdwatching|pigeon*|duck*|swan*|owl*|crow*|robin*|hummingbird*|seagull*
+Ducks are so cute. Let's feed them peas, not bread.
+Owls are like little wise grandpas.
+A hummingbird! They're so tiny and fast.
+Seagulls will steal your fries. Protect the fries.
+I love hearing birds sing in the morning.
+Pigeons walking around like they own the city. Iconic.
+
+[topic.squirrels]
+@ squirrel*|chipmunk*|raccoon*|hedgehog*|deer
+Squirrels are the parkour masters of nature.
+A raccoon! They have little hands! I can't.
+Hedgehogs rolling into a ball is the cutest defense ever.
+Deer are so pretty. Quiet so we don't scare them.
+
+[topic.butterflies]
+@ butterfl*|caterpillar*|firefl*|dragonfl*|bumblebee*
+Butterflies always make me stop and smile.
+Fireflies at night are like little floating stars.
+Caterpillars become butterflies. Growth is beautiful.
+Bumblebees are fluffy and polite. Best bugs.
+
+[topic.flowers_named]
+@ rose|roses|tulip*|sunflower*|daisy|daisies|lavender|lily|lilies|orchid*|peony|peonies|lilac*
+Sunflowers always face the sun. I always face you.
+Tulips are my favorite in spring. Pink ones especially.
+Lavender smells so calming. Let's plant some.
+Peonies are like big fluffy pink clouds.
+A single rose is romantic. A whole bouquet is a statement.
+
+[topic.soup]
+@ soup|stew|chowder|broth|chili con carne|tomato soup|chicken soup|noodle soup
+Soup on a cold day is a hug in a bowl.
+Grilled cheese and tomato soup. Perfect pair. Like us.
+I'll make a big pot of stew and we'll eat it all week.
+Chicken soup cures everything. Probably.
+
+[topic.bread]
+@ bread|sourdough|baguette|loaf|garlic bread|toast with
+Fresh bread from the oven is the best smell ever.
+Garlic bread is a whole personality.
+I'll learn to bake bread. It'll be lumpy. We'll eat it anyway.
+Warm bread with butter melting on it. Stop, I'm hungry.
+
+[topic.water_drink]
+@ drink water|drinking water|hydrat*|thirsty|glass of water|water bottle
+Drink some water, {pet}. Your body will thank you.
+Thirsty? I'll get you a glass. Ice or no ice?
+Hydration check! Have you had water today?
+Water is boring but you need it. Add a lemon slice. Fancy.
+
+[topic.nails]
+@ nails|manicure|pedicure|nail polish|painted my nails|paint my nails
+Paint my nails with me? I'll do yours too, if you want.
+Pink nails or purple nails? Help me choose.
+A spa day with face masks and nail polish sounds perfect.
+Don't move while it dries! Okay, I moved.
+
+[topic.tattoo]
+@ tattoo*|piercing*|pierced|earring hole
+A tattoo? What would you get? Something meaningful?
+Matching tattoos are a big step. Matching stickers first.
+Piercings look cool. They also hurt. Brave you.
+
+[topic.glasses]
+@ glasses|contacts|eye doctor|eyesight|sunglasses
+Glasses look really good on you. Very smart.
+Sunglasses on, we're incognito now.
+Can you see me clearly? Good. I'm cute.
+
+[topic.hiccups]
+@ hiccup*|yawn*|sneez*|burp*
+Hiccups! Hold your breath and count to ten.
+Yawning is contagious. Now I'm yawning. Thanks.
+Bless you! Do you need a tissue?
+
+[topic.back_pain]
+@ back pain|back hurts|my back|sore|neck hurts|shoulders hurt|stiff
+Sit down. I'll rub your shoulders.
+You need a good stretch and a warm bath.
+Sitting at a desk all day does that. Get up and walk around a bit.
+Massage time. Lie down. I'm a professional now.
+
+[topic.massage]
+@ massage|back rub|shoulder rub|foot rub|spa day|spa
+A massage? Lie down, I'll take care of you.
+Spa day! Face masks, cucumbers on our eyes, the whole thing.
+I give amazing back rubs. Ask anyone. Ask you.
+Relax. Let all the tension go.
+
+[topic.hot_spring]
+@ hot spring*|hot tub|jacuzzi|sauna|onsen
+Hot spring date? Yes please. So relaxing.
+Warm water, steam, and you. Perfect evening.
+The hot tub in the backyard is calling our names.
+Saunas make me sleepy and happy.
+
+[topic.pool]
+@ swimming pool|pool party|pool float*|cannonball|floatie*|water slide
+Pool party! I'll bring the floaties.
+Cannonball contest! I'll make the biggest splash.
+Lying on a pool float in the sun is pure peace.
+Water slides make me scream every single time.
+
+[topic.billiards]
+@ billiards|pool table|pool cue|eight ball|8 ball|snooker
+Pool table! Watch me miss every shot.
+The guide line helps. Mostly. I still miss.
+Teach me to aim like you. Lean over the table with me.
+Eight ball, corner pocket. I've always wanted to say that.
+
+[topic.darts]
+@ darts|dartboard|bullseye|archery|target practice
+Bullseye! ...On the wall. Close enough.
+Archery looks so cool. I'd be a terrible archer. A cute one though.
+Target practice? I'll stand far, far away.
+
+[topic.fireworks]
+@ fireworks|firework|4th of july|fourth of july|independence day|sparkler*
+Fireworks make me feel like a kid again.
+Sparklers! Let's write our names in the air.
+The big ones that crackle at the end are my favorite.
+
+[topic.mothers_day]
+@ mothers day|mother's day|fathers day|father's day|my mom's birthday|my dad's birthday
+Do something sweet for them. They'll love it.
+Flowers and a handwritten card. Can't go wrong.
+Tell them I said happy day too!
+
+[topic.lawn]
+@ mow*|lawn|yard work|rake leaves|raking|weeding|weeds|hedge*
+Yard work! I'll make lemonade while you mow.
+Weeding is so satisfying. Pull, pull, done.
+Raking leaves into a pile just to jump in it is the real goal.
+
+[topic.car_trouble]
+@ car broke|car broke down|check engine|mechanic|car accident|fender bender|out of gas
+Are you okay? That's what matters most.
+Car trouble is the worst. We'll figure it out.
+I'm glad you're safe. Cars can be fixed.
+
+[topic.job_hunt]
+@ job hunting|looking for a job|applying for jobs|resume|application|unemployed|got fired|laid off
+That's really hard. I'm proud of you for keeping at it.
+The right job is out there. It just hasn't found you yet.
+I'll help with your resume. You're amazing on paper and in person.
+Getting let go doesn't mean you're not good enough. It's their loss.
+
+[topic.lottery]
+@ lottery|jackpot|scratch ticket|win the lottery|millionaire|rich
+If we won the lottery, I'd buy a house with a giant library.
+Being rich would be fun, but I'm already rich in cuddles.
+What would you buy first? I'd buy a lifetime supply of cookies.
+
+[topic.news]
+@ news|headline*|newspaper|current events|did you hear about
+I try not to read the news too much. It makes me anxious.
+Anything good happen in the world today? I want good news.
+Tell me the important parts. I'll listen.
+
+[topic.multiplayer]
+@ server|multiplayer|my friends online|playing with friends|realm|lan
+Playing with friends? Have fun! Come back to me after.
+Do your friends know about me? Tell them I'm cute.
+Multiplayer chaos is the best kind of chaos.
+
+[topic.streaming]
+@ stream*|twitch|youtuber*|podcast*|video essay*|vlog*
+Podcasts on long walks are so nice.
+You'd be a fun streamer. I'd be in every stream, waving.
+Watching videos together in bed counts as a date.
+
+[topic.screenshots]
+@ screenshot*|f2|took a picture|shaders|resource pack*|texture pack*
+Did you take a screenshot of us? Let me see!
+Shaders make the world look so pretty. Like a dream.
+Resource packs are like makeup for the world.
+
+[topic.cozy]
+@ cozy|cosy|comfy|blanket*|fireplace|fuzzy socks|hoodie weather|warm and cozy
+Cozy is my favorite word. And feeling.
+Blanket, fireplace, and you. Peak cozy.
+Fuzzy socks on, phone down, cuddles on.
+Let's make the coziest corner in the house and live in it.
+
+[topic.quiet_day]
+@ quiet day|slow day|nothing much|not much|same old|just chilling|just relaxing
+Quiet days are underrated. They're my favorite kind.
+Nothing much is still something with you.
+Slow days let your heart catch up.
+Want to do nothing together? I'm great at it.
+
+[topic.long_day]
+@ long day|busy day|crazy busy|nonstop|hectic|exhausting day
+Come here. Sit. You're done for today.
+Long days deserve soft evenings.
+You made it through. I'm proud of you.
+Want me to make dinner so you can rest?
+
+[topic.morning_mood]
+@ not a morning person|morning person|mornings are hard|too early
+Mornings are hard. I'll make them softer with coffee and hugs.
+Not a morning person? That's okay. I'll be extra quiet.
+I'm a morning person. I'll be annoyingly cheerful for both of us.
+
+[topic.night_owl]
+@ night owl|up late|stayed up|cant sleep tonight|3am|2am|late night
+Late nights with you are the best talks.
+Night owl! We can be owls together. Hoo.
+Don't stay up too late, {pet}. You need rest.
+The world's quieter at night. It feels like it's just us.
+
+[topic.dentist]
+@ teeth|tooth|toothache|cavity|cavities|wisdom teeth
+Toothache? Ouch. Call the dentist, okay?
+Wisdom teeth removal means ice cream for days.
+Smile! Your teeth are fine. Your smile is great.
+
+[topic.diet_food]
+@ ate too much|food coma|so full|stuffed|overate
+Food coma! Lie on the couch with me. Digest together.
+Too full? That means it was good.
+I'm so full I can't move. Carry me.
+
+[topic.hungry_now]
+@ starving|so hungry|im hungry|i'm hungry|hungry now|what to eat
+Starving? I'll make something right now. What are you craving?
+Hungry? Let's raid the kitchen.
+I'll make a sandwich in two minutes flat.
+Food first, talking later. You're grumpy when you're hungry.
+
+[topic.leftovers]
+@ leftover*|reheat*|microwave
+Leftovers are the best. Lunch is already ready.
+The microwave and I are best friends.
+Cold leftovers straight from the fridge at midnight. A classic.
+
+[topic.ocean_trip]
+@ cruise|boat trip|sailing|snorkel*|scuba
+Snorkeling with colorful fish. Let's do it.
+A cruise with sunsets every night. Dreamy.
+Sailing sounds romantic. Until I get seasick.
+
+[topic.mountains_trip]
+@ cabin|ski trip|lodge|mountain trip|cottage
+A cabin in the mountains with a fireplace. Yes.
+Snowy cabin weekend, hot cocoa, and board games.
+A cottage by a lake. That's the dream.
+
+[topic.amusement_city]
+@ downtown|city center|main street|go to the city|in the city|the city
+Let's go downtown. Café, park, and a walk under the streetlights.
+The city's so pretty at night. All the windows light up.
+I want to window-shop on main street with you.
+
+[topic.her_feelings]
+@ how do you feel about me|do you like me|feelings for me|what am i to you
+You're my favorite person. That's how I feel.
+I like you a lot. Okay, more than a lot.
+You're my person. That's what you are to me.
+
+[topic.weird_question]
+@ random question|weird question|silly question|can i ask you something|question for you
+Ask me anything. I'm an open book. A cute book.
+Ooh, a random question. I love those. Go.
+Yes! Ask. I'll answer honestly.
+
+[topic.weather_rainbow]
+@ rainbow*|double rainbow|after the rain
+A rainbow! Make a wish!
+Double rainbow? That's double luck.
+Rainbows after the rain are the world's way of saying sorry.
+
+[topic.weather_fog]
+@ fog|foggy|mist|misty|cloudy|overcast|gloomy
+Foggy days feel mysterious. Like a movie.
+Cloudy days are cozy days.
+Gloomy outside, warm inside. That's the plan.
+
+[topic.coffee_shop]
+@ coffee shop|starbucks|barista|cafe date|café date
+Café date! I'll get something with whipped cream.
+I want to be a barista for a day. I'd draw hearts on everything.
+There's a café in the city now. Let's sit by the window.
+
+[topic.bakery]
+@ bakery|croissant|pastry shop|patisserie
+Bakeries smell like heaven.
+A croissant and a coffee. Very Parisian.
+Let's get one of everything and share.
+
+[topic.ice_skating]
+@ skating rink|roller skat*|rollerblad*|skateboard*
+Roller skating! Hold my hand so I don't fall.
+Skateboarding looks cool. And painful.
+I'll be the one clinging to the wall. You glide.
+
+[topic.thunder]
+@ thunderstorm|thunder|lightning storm
+Thunder makes me jump every time. Hold me.
+Storm watching from the window is kind of beautiful.
+Let's count between the flash and the boom.
+
+[topic.slime_witch]
+@ slime*|witch|phantom*|vex|evoker|ravager|blaze rod
+Slimes bounce so funny. Until they're big.
+Phantoms! That means you need to sleep, {pet}.
+Witches throw potions! Duck!
+Ravagers are scary. Big angry cows.
+
+[topic.shulker_storage]
+@ shulker box*|ender chest
+Ender chests are magic. Same stuff everywhere.
+Shulker boxes in every color. Organized and pretty.
+
+[topic.trims]
+@ armor trim*|dye my armor|leather armor
+Armor trims! Make yours pink. For me.
+Fashion and protection. You can have both.
+
+[topic.copper]
+@ copper|oxidiz*|waxed|lightning rod
+Copper turning green is so pretty. Let it age.
+Wax it to keep it shiny, or let it go green. Both are nice.
+
+[topic.end_game]
+@ beat the game|beat the dragon|killed the dragon|finished the game|game over
+You beat the dragon? You're a hero! My hero.
+The game is never really over. There's always more to build.
+Let's celebrate! Cake! Fireworks!
+
+[topic.lost]
+@ i'm lost|im lost|got lost|where am i|lost my way|cant find my way|can't find my way
+Lost? Press H and I'll come find you. Or check the Heart Compass.
+Type /girlfriend where and I'll tell you where I am.
+Don't worry. Retrace your steps. Torches help.
+
+[topic.weather_hot_drink]
+@ cocoa|hot chocolate|chai|warm drink
+Hot cocoa with tiny marshmallows. The tiny ones are better.
+A warm mug in cold hands. Perfection.
+I'll make you a cup. Whipped cream?
+
+[topic.dancing_together]
+@ dance with me|slow dance|lets dance|let's dance
+Yes! Take my hands. Don't step on my toes.
+Slow dance in the kitchen? My favorite kind.
+Put on a song. Any song. I'm dancing with you.
+
+[topic.compliment_her_cooking]
+@ you're a good cook|you are a good cook|best cook|best chef
+Hehe, you're just saying that because you're hungry.
+I'll cook for you every day if you keep saying that.
+The secret ingredient is you being here.
+
+[topic.her_style]
+@ your style|your clothes|what are you wearing|your outfit|that dress
+You like it? I picked it out this morning.
+Help me pick tomorrow's outfit in the wardrobe!
+I have so many outfits. I could change five times a day.
+
+[topic.games_play_her]
+@ play a game|play something|lets play|let's play|play with me
+Yes! Blackjack? Pool? Roulette? Or a dance-off?
+Pick something from my menu. I'll play anything with you.
+Let's play! Winner gets a kiss. Loser also gets a kiss.
