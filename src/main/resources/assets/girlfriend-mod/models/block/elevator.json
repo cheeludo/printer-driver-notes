@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "girlfriend-mod:block/elevator_top", "bottom": "girlfriend-mod:block/elevator_side", "side": "girlfriend-mod:block/elevator_side"}}

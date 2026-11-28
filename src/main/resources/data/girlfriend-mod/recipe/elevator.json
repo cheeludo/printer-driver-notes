@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["III", "IPI", "IRI"],
+  "key": {"I": "minecraft:iron_ingot", "P": "minecraft:ender_pearl", "R": "minecraft:redstone"},
+  "result": {"id": "girlfriend-mod:elevator", "count": 2}
+}

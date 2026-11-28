@@ -876,6 +876,39 @@ public class SceneShots implements FabricClientGameTest {
                         + " " + lane + "/" + centre + "/" + walk + "/" + deck + "/" + pillar + "/" + ramp + "/coffee=" + coffee + "/lots=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastLots
                         + "/blocks=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastBlocks;
                 });
+                // the elevator pads and the penthouse
+                String liftRes = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var pads = com.beckytidus.girlfriendmod.city.CityBuilder.lastElevators;
+                    if (pads.isEmpty()) return "no pads";
+                    var lobby = pads.get(0);
+                    boolean up = com.beckytidus.girlfriendmod.block.ElevatorBlock.ride(lvl, pl, lobby, true);
+                    double rose = pl.getY() - lobby.getY();
+                    var ph = com.beckytidus.girlfriendmod.city.CityBuilder.lastPenthouse;
+                    String couch = ph == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ph.offset(6, 0, 1)).getBlock()).getPath();
+                    String bed = ph == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ph.offset(11, 0, 1)).getBlock()).getPath();
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend penthouse");
+                    double phDist = ph == null ? -1 : Math.sqrt(pl.distanceToSqr(ph.getX() + 3.5, ph.getY(), ph.getZ() + 6.5));
+                    return "pads=" + pads.size() + " up=" + up + " rose=" + (int) rose + " couch=" + couch + " bed=" + bed + " phDist=" + (int) phDist;
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_elevator {} {}", liftRes,
+                    liftRes.contains("up=true") && !liftRes.contains("rose=0") && liftRes.contains("couch=couch") && liftRes.contains("bed=double_bed") && liftRes.contains("phDist=0") ? "PASS" : "FAIL");
+                // a picture inside the penthouse
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var ph = com.beckytidus.girlfriendmod.city.CityBuilder.lastPenthouse;
+                    if (ph != null) pl.teleportTo(server.overworld(), ph.getX() + 12.5, ph.getY() + 1.2, ph.getZ() + 12.5, java.util.Set.of(), 135f, 15f, true);
+                });
+                ctx.waitTicks(60);
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                ctx.takeScreenshot("city_penthouse");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_build {} {}", cityRes,
                     cityRes.contains(" black_concrete/") && !cityRes.startsWith("sky=0 ") && com.beckytidus.girlfriendmod.city.CityBuilder.lastTallest >= 80 && cityRes.contains("/smooth_stone/polished_blackstone/stone_bricks/stone_bricks/coffee=true") && cityRes.contains("park")
                         && cityRes.contains("cafe") ? "PASS" : "FAIL");

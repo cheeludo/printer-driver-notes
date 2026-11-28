@@ -35,6 +35,7 @@ public class ItemRegistry {
     public static Block PLATE, DINNER_TABLE, PHOTO_FRAME;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity> PHOTO_FRAME_BLOCK_ENTITY;
     public static Block BIG_SCREEN;
+    public static Block ELEVATOR;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.BigScreenBlockEntity> BIG_SCREEN_BLOCK_ENTITY;
     public static Block BLACKJACK_TABLE, HAMMOCK, POOL_TABLE, LOVE_LOCK, CARVED_INITIALS;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CarvedInitialsBlockEntity> CARVED_INITIALS_BLOCK_ENTITY;
@@ -246,6 +247,7 @@ public class ItemRegistry {
         PHOTO_FRAME = home("photo_frame", com.beckytidus.girlfriendmod.block.PhotoFrameBlock::new, 0.5f, SoundType.WOOD, st -> 0);
         PHOTO_FRAME_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "photo_frame"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity::new, java.util.Set.of(PHOTO_FRAME)));
+        ELEVATOR = home("elevator", com.beckytidus.girlfriendmod.block.ElevatorBlock::new, 2.0f, SoundType.METAL, st -> 7);
         BIG_SCREEN = home("big_screen", com.beckytidus.girlfriendmod.block.BigScreenBlock::new, 0.8f, SoundType.GLASS, st -> 0);
         BIG_SCREEN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "big_screen"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.BigScreenBlockEntity::new, java.util.Set.of(BIG_SCREEN)));

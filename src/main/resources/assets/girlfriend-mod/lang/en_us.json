@@ -288,5 +288,6 @@
   "key.girlfriend-mod.call": "Call her to you",
   "key.category.girlfriend-mod.her": "Girlfriend",
   "key.girlfriend-mod.follow": "Follow me / wait here",
-  "item.girlfriend-mod.road_planner": "Road Planner"
+  "item.girlfriend-mod.road_planner": "Road Planner",
+  "block.girlfriend-mod.elevator": "Elevator Pad"
 }

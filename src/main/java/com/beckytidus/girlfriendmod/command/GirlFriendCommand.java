@@ -138,7 +138,12 @@ public class GirlFriendCommand {
         var job = com.beckytidus.girlfriendmod.city.CityBuilder.build(context.getSource().getLevel(), p.blockPosition(), size,
             pct -> p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Building the city... " + pct + "%").withColor(0xFF9FD0), true),
             msg -> {
+                int furnished = com.beckytidus.girlfriendmod.city.CityBuilder.furnishPenthouse(context.getSource().getLevel(), p);
+                com.beckytidus.girlfriendmod.city.CityBuilder.savePenthouse(context.getSource().getLevel());
                 p.sendSystemMessage(GirlfriendText.info(msg + " The café is just south of the park. A Road Planner is in your inventory for more roads."));
+                if (furnished > 0) p.sendSystemMessage(GirlfriendText.info("There's a furnished penthouse near the top of the tallest tower. Ride the elevator pad in any tower lobby, or click ")
+                    .append(net.minecraft.network.chat.Component.literal("[Go to the penthouse]").withStyle(st -> st.withColor(0xFF7EB6).withUnderlined(true)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/girlfriend penthouse")))));
                 if (!p.getInventory().contains(new ItemStack(ItemRegistry.ROAD_PLANNER))) p.getInventory().add(new ItemStack(ItemRegistry.ROAD_PLANNER));
                 GirlFriendEntity g = findMine(p);
                 if (g != null && g.level() == p.level() && g.distanceToSqr(p) < 96 * 96)
@@ -222,6 +227,19 @@ public class GirlFriendCommand {
             }))
             .then(Commands.literal("city").executes(context -> city(context, 8))
                 .then(Commands.argument("size", IntegerArgumentType.integer(2, com.beckytidus.girlfriendmod.city.CityBuilder.MAX_SIZE)).executes(context -> city(context, IntegerArgumentType.getInteger(context, "size")))))
+            .then(Commands.literal("penthouse").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                BlockPos ph = com.beckytidus.girlfriendmod.city.CityBuilder.loadPenthouse(context.getSource().getServer());
+                if (ph == null) {
+                    reply(context, "No penthouse yet. Build a city with /girlfriend city first.");
+                    return 0;
+                }
+                GirlFriendEntity g = findMine(p);
+                p.teleportTo(p.level().getServer().overworld(), ph.getX() + 0.5, ph.getY(), ph.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
+                if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                reply(context, "Welcome home. The view's best at sunset.");
+                return 1;
+            }))
             .then(Commands.literal("undoroad").executes(context -> {
                 reply(context, com.beckytidus.girlfriendmod.city.RoadBuilder.undo(context.getSource().getPlayerOrException()));
                 return 1;

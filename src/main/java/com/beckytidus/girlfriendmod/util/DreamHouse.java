@@ -152,6 +152,25 @@ public final class DreamHouse {
         return state;
     }
 
+    /**
+     * Places pieces of furniture the way a player would (so beds, couches and wall pieces come out whole and facing
+     * right), then puts the player back where they were. Each entry: {x, y, z, facing ordinal (2-5), on (0 floor, 1 top, 2 wall)} and an id.
+     */
+    public static int placeLikePlayer(ServerLevel level, ServerPlayer player, List<int[]> spots, List<String> ids) {
+        double px = player.getX(), py = player.getY(), pz = player.getZ();
+        float pyaw = player.getYRot();
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND).copy();
+        Ctx c = new Ctx(level, player, BlockPos.ZERO);
+        for (int i = 0; i < spots.size(); i++) {
+            int[] sp = spots.get(i);
+            On on = sp[4] == 1 ? On.TOP : sp[4] == 2 ? On.WALL : On.FLOOR;
+            c.place(new BlockPos(sp[0], sp[1], sp[2]), ids.get(i), Direction.from3DDataValue(sp[3]), on);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        player.snapTo(px, py, pz, pyaw, 0);
+        return c.used.size();
+    }
+
     /** Builds the house with its north-west corner at {@code o} (o = floor level). Returns where to stand (inside the front door). */
     public static BlockPos build(ServerLevel level, ServerPlayer player, BlockPos o) {
         double px = player.getX(), py = player.getY(), pz = player.getZ();

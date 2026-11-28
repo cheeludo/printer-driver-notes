@@ -39,6 +39,11 @@ public final class CityBuilder {
     public static final List<BlockPos> lastSquares = new ArrayList<>();
     /** The middle of the central park. */
     public static BlockPos lastPark;
+    /** The penthouse at the top of the tallest square tower: its floor's north-west inside corner, and how wide it is inside. */
+    public static BlockPos lastPenthouse;
+    public static int penthouseSize;
+    /** Every elevator pad put down (lobby and top floors). */
+    public static final List<BlockPos> lastElevators = new ArrayList<>();
 
     private CityBuilder() {
     }
@@ -102,6 +107,8 @@ public final class CityBuilder {
         lastCafe = null;
         lastSquares.clear();
         lastPark = null;
+        lastPenthouse = null;
+        lastElevators.clear();
         lastTallest = 0;
         lastSkyscrapers = 0;
         Random r = new Random(center.asLong() ^ 0x5EEDC17EL);
@@ -702,8 +709,10 @@ public final class CityBuilder {
         int f1 = Math.max(6, (int) (floors * 0.6) - 3), f2 = Math.max(3, (int) (floors * 0.25)), f3 = Math.max(2, floors - 3 - f1 - f2);
         int[] insets = {3, 5, 7};
         int[] counts = {f1, f2, f3};
+        int[] starts = new int[3];
         int base = 3;
         for (int k = 0; k < 3; k++) {
+            starts[k] = y;
             int in = insets[k];
             Shape s = round ? circle(cx, cz, CELL / 2.0 - in) : rect(x0 + in, z0 + in, x0 + CELL - in, z0 + CELL - in);
             y = section(b, s, x0 + in - 1, z0 + in - 1, x0 + CELL - in + 1, z0 + CELL - in + 1, y, counts[k], base, facade, trim, floorB, light);
@@ -711,6 +720,24 @@ public final class CityBuilder {
             // lit corners on each setback
             if (k < 2 && !round) for (int[] c : new int[][]{{x0 + in, z0 + in}, {x0 + CELL - in - 1, z0 + in}, {x0 + in, z0 + CELL - in - 1}, {x0 + CELL - in - 1, z0 + CELL - in - 1}})
                 b.set(c[0], y, c[1], mc("pearlescent_froglight"));
+        }
+        // elevator pads in the same spot on the lobby floor and on the top floor of each section
+        BlockState pad = mod("elevator");
+        if (pad != null) {
+            int ex = x0 + 9, ez = z0 + 9;
+            b.set(ex, g, ez, pad);
+            lastElevators.add(new BlockPos(ex, g, ez));
+            for (int k = 0; k < 3; k++) {
+                int top = starts[k] + (counts[k] - 1) * 4 - 1;
+                b.set(ex, top, ez, pad);
+                lastElevators.add(new BlockPos(ex, top, ez));
+            }
+        }
+        // the tallest square tower's setback top floor is the penthouse (furnished once the city's done)
+        int penthouseFloor = starts[1] + (counts[1] - 1) * 4;
+        if (!round && (lastPenthouse == null || penthouseFloor > lastPenthouse.getY())) {
+            lastPenthouse = new BlockPos(x0 + 6, penthouseFloor, z0 + 6);
+            penthouseSize = CELL - 12;
         }
         // the crown: a lit ring and a spire, or a helipad
         int mx = x0 + CELL / 2, mz = z0 + CELL / 2;
@@ -751,6 +778,61 @@ public final class CityBuilder {
         b.set(x0 + 7, y, z0 + 6, mc("iron_block"));
         trees(b, x0, z0, g, r, 4);
         lastTallest = Math.max(lastTallest, y - g);
+    }
+
+    /** Remembers the penthouse in the world folder, so /girlfriend penthouse works after a restart. */
+    public static void savePenthouse(ServerLevel level) {
+        if (lastPenthouse == null) return;
+        try {
+            java.nio.file.Files.writeString(level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_penthouse.txt"),
+                level.dimension().toString() + "\n" + lastPenthouse.getX() + " " + lastPenthouse.getY() + " " + lastPenthouse.getZ());
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** The saved penthouse spot to stand on (inside, by the couch), or null. */
+    public static BlockPos loadPenthouse(net.minecraft.server.MinecraftServer server) {
+        try {
+            String[] lines = java.nio.file.Files.readString(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_penthouse.txt")).split("\n");
+            String[] p = lines[1].trim().split(" ");
+            return new BlockPos(Integer.parseInt(p[0]) + 3, Integer.parseInt(p[1]), Integer.parseInt(p[2]) + 6);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Furnishes the penthouse (like a player placing each piece) and returns how many kinds went in. */
+    public static int furnishPenthouse(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        BlockPos o = lastPenthouse;
+        if (o == null) return 0;
+        List<int[]> spots = new ArrayList<>();
+        List<String> ids = new ArrayList<>();
+        java.util.function.BiConsumer<int[], String> add = (a, id) -> {
+            spots.add(new int[]{o.getX() + a[0], o.getY() + (a.length > 4 ? a[4] : 0), o.getZ() + a[1], a[2], a[3]});
+            ids.add(id);
+        };
+        int S = Direction.SOUTH.get3DDataValue(), N = Direction.NORTH.get3DDataValue(), E = Direction.EAST.get3DDataValue(), W = Direction.WEST.get3DDataValue();
+        // living area by the north windows
+        add.accept(new int[]{5, 1, S, 0}, "couch");
+        add.accept(new int[]{6, 1, S, 0}, "couch");
+        add.accept(new int[]{7, 1, S, 0}, "couch");
+        add.accept(new int[]{6, 3, S, 0}, "coffee_table");
+        add.accept(new int[]{4, 1, S, 0}, "floor_lamp");
+        add.accept(new int[]{8, 1, S, 0}, "potted_plant");
+        add.accept(new int[]{6, 5, S, 0}, "rug");
+        // the bedroom corner
+        add.accept(new int[]{11, 1, S, 0}, "double_bed");
+        add.accept(new int[]{13, 1, S, 0}, "nightstand");
+        add.accept(new int[]{13, 5, W, 0}, "vanity");
+        // kitchen along the south windows, and a dining table
+        for (int k = 1; k <= 4; k++) add.accept(new int[]{k, 13, N, 0}, "kitchen_counter");
+        add.accept(new int[]{2, 13, N, 1, 1}, "coffee_maker");
+        add.accept(new int[]{7, 10, S, 0}, "dinner_table");
+        add.accept(new int[]{6, 10, E, 0}, "dining_chair");
+        add.accept(new int[]{8, 10, W, 0}, "dining_chair");
+        add.accept(new int[]{0, 13, S, 0}, "potted_plant");
+        add.accept(new int[]{13, 13, S, 0}, "potted_plant");
+        return com.beckytidus.girlfriendmod.util.DreamHouse.placeLikePlayer(level, player, spots, ids);
     }
 
     // ---------------------------------------------------------------- parks
