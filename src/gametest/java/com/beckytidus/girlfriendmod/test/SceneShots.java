@@ -241,11 +241,6 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> face(mc, 1.05, 2.0));
                 ctx.takeScreenshot("ui_figure_round_front");
                 // all the way around her, close up (you step out of the picture)
-                sp.getServer().runOnServer(server -> {
-                    var pl = SceneStage.player(server);
-                    pl.teleportTo(pl.getX() + 12, pl.getY(), pl.getZ() + 12);
-                });
-                ctx.waitTicks(5);
                 String[] sides = {"left", "right", "back", "three_quarter"};
                 float[] offs = {90, -90, 180, 40};
                 for (int i = 0; i < sides.length; i++) {
@@ -255,11 +250,6 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.runOnClient(mc -> around(mc, off, 2.3));
                     ctx.takeScreenshot("ui_figure_round_" + sides[i]);
                 }
-                sp.getServer().runOnServer(server -> {
-                    var pl = SceneStage.player(server);
-                    pl.teleportTo(pl.getX() - 12, pl.getY(), pl.getZ() - 12);
-                });
-                ctx.waitTicks(5);
                 ctx.runOnClient(mc -> {
                     restore(mc);
                     GirlFriendEntity g = null;

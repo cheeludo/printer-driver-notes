@@ -89,6 +89,11 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                     sy = ry;
                     sz = rz;
                 }
+                // never deeper than her body: if the back of the shape would come out of her back, move it forward
+                float back = 0;
+                for (BodyPart.Sphere sph : part.spheres) back = Math.max(back, sph.center()[2] + sph.radius()[2]);
+                float over = part.pivot[2] + sz * back - 1.6f;
+                if (!part.spheres.isEmpty() && over > 0) poseStack.translate(0, 0, -over / 16f);
                 poseStack.scale(sx, sy, sz);
             }
             if (!part.cubes.isEmpty()) renderColoredCutoutModel(model(part), texture, poseStack, collector, light, state, -1, 1);
