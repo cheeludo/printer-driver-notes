@@ -58,7 +58,9 @@ public final class WhereHud {
         if (t.isEmpty()) return;
         int w = mc.getWindow().getGuiScaledWidth();
         int tw = mc.font.width(t);
-        g.fill(w / 2 - tw / 2 - 4, 3, w / 2 + tw / 2 + 4, 15, 0x80000000);
-        g.text(mc.font, t, w / 2 - tw / 2, 5, 0xFFFFB6D9, false);
+        // under the date line, so they never overlap on a narrow window
+        int y = 19;
+        g.fill(w / 2 - tw / 2 - 4, y - 2, w / 2 + tw / 2 + 4, y + 10, 0x80000000);
+        g.text(mc.font, t, w / 2 - tw / 2, y, 0xFFFFB6D9, false);
     }
 }

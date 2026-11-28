@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 /** The mod's settings, in one small panel: how much she talks, gifts, and whether scenes change your camera view. */
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen {
-    private static final int W = 290, H = 253, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
+    private static final int W = 290, H = 238, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
     private static final String[] CHATTER = {"Quiet", "Less", "Normal", "Chatty"};
     /** Remembered on this computer (config/girlfriend-mod-client.json). */
     public static boolean keepMyCamera;
@@ -34,7 +34,7 @@ public class SettingsScreen extends Screen {
     @Override
     protected void init() {
         left = (width - W) / 2;
-        top = (height - H) / 2;
+        top = Math.max(1, (height - H) / 2);
         int y = top + 30;
         for (int i = 0; i < 4; i++) {
             int lvl = i;
@@ -119,7 +119,7 @@ public class SettingsScreen extends Screen {
         super.extractRenderState(g, mouseX, mouseY, a);
         g.text(font, "⚙ Settings", left + 8, top + 7, EDGE, true);
         g.text(font, "How much she talks on her own", left + 8, top + 19, TEXT, false);
-        g.text(font, "Camera in scenes", left + 8, top + 53, TEXT, false);
+        g.text(font, "Display", left + 8, top + 53, TEXT, false);
         g.text(font, "World", left + 8, top + 108, TEXT, false);
         g.text(font, "Keys: G menu · H call · J follow/wait · 1-9 answer", left + 8, top + H - 36, MUTED, false);
     }
