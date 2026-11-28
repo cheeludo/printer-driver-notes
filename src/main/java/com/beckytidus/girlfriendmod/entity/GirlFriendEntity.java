@@ -683,8 +683,44 @@ public class GirlFriendEntity extends PathfinderMob {
     public void say(String message) {
         long now = level().getGameTime();
         if (now - lastSpoke < com.beckytidus.girlfriendmod.util.ModSettings.talkGapSeconds * 20L) return;
-        if (getOwner() instanceof Player o && com.beckytidus.girlfriendmod.util.BuildPeace.building(o)) return; // let him build in peace
+        if (getOwner() instanceof Player o && ownerBusy(o)) {
+            // he's building, fighting or in a chest: keep the newest line and say it once he's free
+            heldLine = message;
+            heldAt = now;
+            return;
+        }
         sayUrgent(message);
+    }
+
+    /** Her latest chit-chat line while he was busy, said when he's free (dropped if it's over 30 seconds old). */
+    private String heldLine = "";
+    private long heldAt;
+
+    /** Building fast, in a fight, or using a chest / furnace: not the time for chit-chat. */
+    public static boolean ownerBusy(Player o) {
+        if (com.beckytidus.girlfriendmod.util.BuildPeace.building(o)) return true;
+        if (o.containerMenu != o.inventoryMenu) return true;
+        if (o.getLastHurtByMob() != null && o.tickCount - o.getLastHurtByMobTimestamp() < 100) return true;
+        return o.getLastHurtMob() != null && o.tickCount - o.getLastHurtMobTimestamp() < 100;
+    }
+
+    private void sayHeldLine() {
+        if (heldLine.isEmpty()) return;
+        long now = level().getGameTime();
+        if (now - heldAt > 600) {
+            heldLine = "";
+            return;
+        }
+        if (getOwner() instanceof Player o && ownerBusy(o)) return;
+        if (now - heldAt < 60) return; // a moment after he's free, not the same second
+        String line = heldLine;
+        heldLine = "";
+        say(line);
+    }
+
+    /** Test hook: the line she's holding back, or "". */
+    public String testHeldLine() {
+        return heldLine;
     }
 
     private static final java.util.regex.Pattern ACTION = java.util.regex.Pattern.compile("\\*([^*]{1,80})\\*");
@@ -1070,6 +1106,7 @@ public class GirlFriendEntity extends PathfinderMob {
         }
         tickPendingAffection();
         if (tickCount % 20 == 7) refreshClothes();
+        if (tickCount % 20 == 11) sayHeldLine();
         if (tickCount % 200 == 11 && !(this instanceof FriendEntity)) morningOutfit();
         if (tickCount % 20 == 11 && session == null && isInWall()) unstick();
         if (tickCount % 400 == 13) checkBirthday();

@@ -436,6 +436,31 @@ public class SceneShots implements FabricClientGameTest {
                     return copied + " " + got + " " + off;
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK style_copy {} {}", styleRes, styleRes.equals("blue/spruce blue/spruce none") ? "PASS" : "FAIL");
+                // fewer interruptions: while you're in a chest she holds her chit-chat, and says it a moment after you close it
+                String held = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g == null) return "no girl";
+                    com.beckytidus.girlfriendmod.util.ModSettings.talkGapSeconds = 0;
+                    var at = pl.blockPosition().offset(0, 0, -2);
+                    server.overworld().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+                    if (server.overworld().getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity ch) pl.openMenu(ch);
+                    g.say("Test line while you're busy.");
+                    return g.testHeldLine();
+                });
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.closeContainer();
+                    server.overworld().setBlockAndUpdate(pl.blockPosition().offset(0, 0, -2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                });
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                ctx.waitTicks(110);
+                String after = sp.getServer().computeOnServer(server -> {
+                    com.beckytidus.girlfriendmod.util.ModSettings.talkGapSeconds = 8;
+                    return SceneStage.girl() == null ? "no girl" : SceneStage.girl().testHeldLine();
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hold_chatter held='{}' after='{}' {}", held, after,
+                    held.startsWith("Test line") && after.isEmpty() ? "PASS" : "FAIL");
                 // Dress for the weather: with nothing in her Swimwear slot she still puts on a one-piece in water, and changes back after
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
