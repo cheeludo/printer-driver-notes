@@ -159,6 +159,62 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // the roulette felt: top-down camera, drag a chip onto RED and click one onto 17 with the real mouse, spin,
+            // Vivian runs the wheel, she bets too, and you get paid what the board says
+            if (only == null || only.isBlank() || only.contains("ui_roulette")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_casino"));
+                ctx.waitTicks(120); // the scene's own spins finish
+                sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.interaction.Blackjack.give(server.getPlayerList().getPlayers().get(0), 100));
+                final net.minecraft.core.BlockPos wheel = new net.minecraft.core.BlockPos(1, SceneStage.Y + 1, -1);
+                ctx.runOnClient(mc -> mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.casino.RouletteBoardScreen(wheel)));
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("ui_roulette_board");
+                double[] drag = ctx.computeOnClient(mc -> {
+                    var rs = (com.beckytidus.girlfriendmod.client.casino.RouletteBoardScreen) mc.gui.screen();
+                    int[] a = rs.testTrayChip(25), b = rs.testSpotCentre(38), c = rs.testSpotCentre(17), d = rs.testTrayChip(5);
+                    double sc = mc.getWindow().getGuiScale();
+                    return new double[]{a[0] * sc, a[1] * sc, b[0] * sc, b[1] * sc, c[0] * sc, c[1] * sc, d[0] * sc, d[1] * sc};
+                });
+                ctx.getInput().setCursorPos(drag[0], drag[1]);
+                ctx.waitTicks(1);
+                ctx.getInput().holdMouse(0);
+                ctx.waitTicks(1);
+                for (int k = 1; k <= 8; k++) {
+                    ctx.getInput().setCursorPos(drag[0] + (drag[2] - drag[0]) * k / 8, drag[1] + (drag[3] - drag[1]) * k / 8);
+                    ctx.waitTicks(1);
+                }
+                ctx.getInput().releaseMouse(0);
+                ctx.waitTicks(1);
+                // pick the 5 chip, then click 17
+                ctx.getInput().setCursorPos(drag[6], drag[7]);
+                ctx.getInput().pressMouse(0);
+                ctx.waitTicks(1);
+                ctx.getInput().setCursorPos(drag[4], drag[5]);
+                ctx.getInput().pressMouse(0);
+                ctx.waitTicks(2);
+                int placed = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.casino.RouletteBoardScreen rs ? rs.testOnTable() : -1);
+                ctx.takeScreenshot("ui_roulette_chips");
+                boolean camTop = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active && com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch > 50);
+                boolean vivian = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.interaction.Casino.croupierAt(wheel));
+                int before = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.interaction.Blackjack.chips(server.getPlayerList().getPlayers().get(0)));
+                ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.casino.RouletteBoardScreen rs) rs.testSpin(); });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("ui_roulette_spinning");
+                ctx.waitTicks(80);
+                ctx.takeScreenshot("ui_roulette_result");
+                String res = sp.getServer().computeOnServer(server -> server.overworld().getBlockEntity(wheel) instanceof com.beckytidus.girlfriendmod.block.CasinoBlockEntity b ? b.result : "");
+                int after = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.interaction.Blackjack.chips(server.getPlayerList().getPlayers().get(0)));
+                String[] rf = res.split("\\|");
+                int expect = rf.length >= 6 ? before - 30 + com.beckytidus.girlfriendmod.interaction.Casino.boardTotal(com.beckytidus.girlfriendmod.interaction.Casino.parseBets(rf[5]), Integer.parseInt(rf[1])) : -999;
+                boolean rOk = placed == 30 && camTop && vivian && rf.length >= 9 && rf[2].equals("board") && after == expect;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK roulette_board placed={} topDown={} vivian={} result='{}' chips {} -> {} (expected {}) {}", placed, camTop, vivian, res, before, after, expect, rOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> { if (mc.gui.screen() != null) mc.gui.screen().onClose(); });
+                ctx.waitTicks(10);
+                boolean gone = sp.getServer().computeOnServer(server -> !com.beckytidus.girlfriendmod.interaction.Casino.croupierAt(wheel));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK roulette_leave vivianGone={} {}", gone, gone ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(5);
+            }
             // cooking together with the real keyboard: Space chops, the arrow keys stir, holding Space heats
             if (only == null || only.isBlank() || only.contains("ui_cooking")) {
                 ctx.runOnClient(mc -> {

@@ -20,7 +20,7 @@ public final class CasinoClient {
     }
 
     public static void register() {
-        CasinoBlocks.openScreen = (game, pos) -> Minecraft.getInstance().gui.setScreen(game.equals("slots") ? new SlotScreen(pos) : new RouletteScreen(pos));
+        CasinoBlocks.openScreen = (game, pos) -> Minecraft.getInstance().gui.setScreen(game.equals("slots") ? new SlotScreen(pos) : new RouletteBoardScreen(pos));
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(ItemRegistry.CASINO_BLOCK_ENTITY, ctx -> new CasinoRenderer());
     }
 

@@ -14,7 +14,7 @@ public record CasinoPayload(BlockPos pos, String action, int amount, int pick) i
     public static final CustomPacketPayload.Type<CasinoPayload> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "casino"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CasinoPayload> STREAM_CODEC = StreamCodec.composite(
         BlockPos.STREAM_CODEC, CasinoPayload::pos,
-        ByteBufCodecs.stringUtf8(16), CasinoPayload::action,
+        ByteBufCodecs.stringUtf8(600), CasinoPayload::action,
         ByteBufCodecs.VAR_INT, CasinoPayload::amount,
         ByteBufCodecs.VAR_INT, CasinoPayload::pick,
         CasinoPayload::new

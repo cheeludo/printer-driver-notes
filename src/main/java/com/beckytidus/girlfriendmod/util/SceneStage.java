@@ -687,7 +687,10 @@ public final class SceneStage {
                 && com.beckytidus.girlfriendmod.interaction.Casino.slotPays(3, 3, 1) == 2 && com.beckytidus.girlfriendmod.interaction.Casino.slotPays(1, 2, 3) == 0
                 && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(0, 0, 1) == 2 && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(0, 0, 2) == 0
                 && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(6, 17, 17) == 36 && com.beckytidus.girlfriendmod.interaction.Casino.wheelPays(3, 0, 0) == 0
-                && com.beckytidus.girlfriendmod.interaction.Casino.WHEEL_ORDER.length == 37;
+                && com.beckytidus.girlfriendmod.interaction.Casino.WHEEL_ORDER.length == 38 && java.util.Arrays.stream(com.beckytidus.girlfriendmod.interaction.Casino.WHEEL_ORDER).distinct().count() == 38
+                && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(17, 17) == 36 && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(37, 37) == 36 && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(38, 37) == 0 && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(38, 0) == 0
+                && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(44, 5) == 3 && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(45, 5) == 0 && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(47, 1) == 3 && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(49, 36) == 3 && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(47, 36) == 0
+                && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(41, 36) == 2 && com.beckytidus.girlfriendmod.interaction.Casino.boardPays(43, 19) == 2 && com.beckytidus.girlfriendmod.interaction.Casino.boardTotal(com.beckytidus.girlfriendmod.interaction.Casino.parseBets("38:10,17:2,44:5"), 17) == 10 * 0 + 2 * 36 + 5 * 3;
             p.getInventory().clearContent();
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.STICK)); // (the scene clears your hand when it ends)
             com.beckytidus.girlfriendmod.interaction.Blackjack.give(p, 40);

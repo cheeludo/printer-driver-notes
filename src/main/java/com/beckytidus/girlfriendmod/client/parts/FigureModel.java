@@ -126,10 +126,10 @@ public final class FigureModel {
         float ry = 3.0f + 0.4f * s.rear, cy = 14.2f - ry;
         float out = 1.4f * s.rear;
         float rz = Math.min(1.8f + 1.0f * s.rear, (2f + out + 1.4f) / 2f), cz = 2f + out - rz;   // and never comes through her front
-        float v = 20f + Math.max(0f, cy - ry), vh = Math.min(2 * ry, 32f - v);
+        // dressed like her hips: the top of the back of each leg (her pants / shorts / skirt), not the shirt above
         return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[]{
-            new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{cxp, cy, cz}, new float[]{rx, ry, rz}, 32f, v, 4f, vh, true, 16),
-            new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{-cxp, cy, cz}, new float[]{rx, ry, rz}, 36f, v, 4f, vh, true, 16)};
+            new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{cxp, cy, cz}, new float[]{rx, ry, rz}, 28f, 52f, 4f, 5f, true, 16),
+            new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{-cxp, cy, cz}, new float[]{rx, ry, rz}, 12f, 20f, 4f, 5f, true, 16)};
     }
 
     // ================================================================ hair down her back

@@ -107,7 +107,7 @@ public class CasinoRenderer implements BlockEntityRenderer<CasinoBlockEntity, Ca
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(WHITE), (p, vc) -> {
             for (int i = 0; i < pockets; i++) {
                 int num = Casino.WHEEL_ORDER[i];
-                int col = num == 0 ? 0xFF1E8A3C : Casino.RED.contains(num) ? 0xFFC0303A : 0xFF1C1C1E;
+                int col = num == 0 || num == Casino.DOUBLE_ZERO ? 0xFF1E8A3C : Casino.RED.contains(num) ? 0xFFC0303A : 0xFF1C1C1E;
                 double a0 = i * slot, a1 = a0 + slot;
                 float[] o0 = {(float) Math.cos(a0) * r, 0, (float) Math.sin(a0) * r}, o1 = {(float) Math.cos(a1) * r, 0, (float) Math.sin(a1) * r};
                 float[] i0 = {(float) Math.cos(a0) * rin, 0, (float) Math.sin(a0) * rin}, i1 = {(float) Math.cos(a1) * rin, 0, (float) Math.sin(a1) * rin};
