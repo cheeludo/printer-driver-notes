@@ -23,11 +23,17 @@ import java.util.Locale;
 
 /**
  * Dinner plates on the table. She sets them at mealtime with breakfast, lunch or dinner on them. One block over a
- * 1-wide table holds both plates ({@link #DOUBLE}); on a 2-wide table each side gets its own.
+ * 1-wide table holds both plates ({@link #DOUBLE}); on a 2-wide table each side gets its own. After eating they're
+ * left DIRTY: right-click to pick them up (as Dirty Plates) and wash them at a kitchen sink for her. Empty plates
+ * pick up clean.
  */
 public class PlateBlock extends Block {
     public enum Meal implements StringRepresentable {
-        EMPTY, BREAKFAST, LUNCH, DINNER;
+        EMPTY, BREAKFAST, LUNCH, DINNER, DIRTY;
+
+        public boolean hasFood() {
+            return this == BREAKFAST || this == LUNCH || this == DINNER;
+        }
 
         @Override
         public String getSerializedName() {
@@ -64,7 +70,25 @@ public class PlateBlock extends Block {
     /** Right-click a plate with food on it: sit down and eat together (or by yourself if she isn't around). */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (state.getValue(MEAL) == Meal.EMPTY) return InteractionResult.PASS;
+        Meal meal = state.getValue(MEAL);
+        if (!meal.hasFood()) {
+            // clear the table: dirty plates go in your hands to wash, clean ones just come back
+            if (!level.isClientSide()) {
+                int n = state.getValue(DOUBLE) ? 2 : 1;
+                net.minecraft.world.item.ItemStack got = new net.minecraft.world.item.ItemStack(meal == Meal.DIRTY
+                    ? com.beckytidus.girlfriendmod.registry.ItemRegistry.DIRTY_PLATES : asItem(), n);
+                level.removeBlock(pos, false);
+                if (!player.getInventory().add(got)) player.drop(got, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.DECORATED_POT_HIT, net.minecraft.sounds.SoundSource.BLOCKS, 0.7f, 1.3f);
+                if (meal == Meal.DIRTY && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    sp.sendSystemMessage(net.minecraft.network.chat.Component.literal("Dirty plates: wash them at a kitchen sink").withColor(0x9FD8FF), true);
+                    com.beckytidus.girlfriendmod.entity.GirlFriendEntity gf = FurnitureBlock.nearestGirlfriend(level, player, 10);
+                    if (gf != null && gf.getRandom().nextInt(2) == 0)
+                        gf.say(gf.pick("You're clearing the table? ...Marry me~", "*watches you stack the plates* Look at you, so helpful ♥", "Leave them, I can- ...okay, thank you ♥"));
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!level.isClientSide()) Meals.usePlate(level, pos, player);
         return InteractionResult.SUCCESS;
     }

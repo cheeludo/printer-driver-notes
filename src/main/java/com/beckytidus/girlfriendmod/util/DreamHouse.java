@@ -206,12 +206,13 @@ public final class DreamHouse {
                 boolean inner = x % (ROOM + 1) == 0 || z % (ROOM + 1) == 0;
                 if (outer || inner) {
                     for (int y = 0; y < H; y++) {
-                        boolean window = outer && y >= 1 && y <= 2 && (x + z) % 3 != 0 && x % (ROOM + 1) != 0 && z % (ROOM + 1) != 0;
+                        boolean along = (z == 0 || z == SIZE) ? x % (ROOM + 1) != 0 : z % (ROOM + 1) != 0; // not where an inside wall meets it
+                        boolean window = outer && y >= 1 && y <= 2 && along && (x + z) % 3 != 0;
                         c.set(o.offset(x, y, z), window ? Blocks.GLASS.defaultBlockState() : mc("white_terracotta").defaultBlockState());
                     }
                 }
-                // glass roof with a light in every 4th spot
-                c.set(o.offset(x, H, z), (x % 4 == 2 && z % 4 == 2) ? Blocks.GLOWSTONE.defaultBlockState()
+                // glass roof with four lights over each room
+                c.set(o.offset(x, H, z), ((x % (ROOM + 1) == 3 || x % (ROOM + 1) == 9) && (z % (ROOM + 1) == 3 || z % (ROOM + 1) == 9)) ? Blocks.GLOWSTONE.defaultBlockState()
                     : (outer || inner) ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.GLASS.defaultBlockState());
             }
         }

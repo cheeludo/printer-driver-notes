@@ -73,7 +73,7 @@ public final class SceneStage {
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
         for (String w : new String[]{"athletic_tank", "knit_scarf", "lace_camisole", "snow_bunny_outfit", "crystal_tiara", "reading_glasses", "thin_fishnet_tights", "thigh_high_fishnets", "sequin_slit_set", "gold_sequin_dress", "lace_crop_jeans", "gothic_print_tank", "black_sports_set", "crop_tank_white_shorts"}) ids.add("look_wear_" + w);
         ids.addAll(List.of("look_figure_max", "look_figure_mid", "look_figure_tee_max", "look_figure_tee_mid", "look_figure_default", "look_figure_off"));
-        ids.addAll(List.of("meal_breakfast", "meal_lunch", "meal_dinner", "meal_breakfast_2x3", "zone_highlight"));
+        ids.addAll(List.of("meal_breakfast", "meal_lunch", "meal_dinner", "meal_breakfast_2x3", "zone_highlight", "plates_wash"));
         java.util.Collections.sort(ids);
         return ids;
     }
@@ -450,6 +450,43 @@ public final class SceneStage {
             gf.teleportTo(0.5, Y + 1, -0.5);
             tp(server, p, 0.5, Y + 1, 0.5, 180, 0);
             sw.rainDance(p);
+            return null;
+        }
+        if (id.equals("plates_wash")) {
+            // after a meal the plates are dirty: pick them up, wash them at the sink, they come back clean
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            p.stopRiding();
+            BlockPos table = piece(level, p, com.beckytidus.girlfriendmod.registry.ItemRegistry.DINNER_TABLE, new BlockPos(0, Y, 0), 2);
+            BlockPos plate = table.above();
+            level.setBlockAndUpdate(plate, com.beckytidus.girlfriendmod.registry.ItemRegistry.PLATE.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.PlateBlock.MEAL, com.beckytidus.girlfriendmod.block.PlateBlock.Meal.DIRTY)
+                .setValue(com.beckytidus.girlfriendmod.block.PlateBlock.DOUBLE, true));
+            BlockPos sink = piece(level, p, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "kitchen_sink")), new BlockPos(3, Y, 0), 2);
+            BlockPos plate2 = new BlockPos(-2, Y + 1, 0);
+            level.setBlockAndUpdate(plate2.below(), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(plate2, com.beckytidus.girlfriendmod.registry.ItemRegistry.PLATE.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.PlateBlock.MEAL, com.beckytidus.girlfriendmod.block.PlateBlock.Meal.DIRTY));
+            tp(server, p, 0.5, Y + 1, 2.5, 180, 30);
+            gf.teleportTo(2.5, Y + 1, 2.0);
+            check = () -> {
+                p.getInventory().clearContent();
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(plate), Direction.UP, plate, false);
+                level.getBlockState(plate).useWithoutItem(level, p, hit);
+                boolean gone = !level.getBlockState(plate).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.PLATE);
+                int dirty = p.getInventory().countItem(com.beckytidus.girlfriendmod.registry.ItemRegistry.DIRTY_PLATES);
+                var stack = p.getMainHandItem();
+                if (!stack.is(com.beckytidus.girlfriendmod.registry.ItemRegistry.DIRTY_PLATES)) {
+                    for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.DIRTY_PLATES)) stack = p.getInventory().getItem(i).copy();
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+                }
+                int before = com.beckytidus.girlfriendmod.block.HouseBlocks.Sink.plateWashes;
+                var sinkHit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(sink), Direction.UP, sink, false);
+                level.getBlockState(sink).useItemOn(p.getMainHandItem(), level, p, net.minecraft.world.InteractionHand.MAIN_HAND, sinkHit);
+                var clean = p.getMainHandItem();
+                boolean ok = gone && dirty == 2 && clean.is(com.beckytidus.girlfriendmod.registry.ItemRegistry.PLATE.asItem()) && clean.getCount() == 2 && com.beckytidus.girlfriendmod.block.HouseBlocks.Sink.plateWashes == before + 1;
+                GirlfriendMod.LOGGER.info("GF CHECK plates_wash picked={} dirty={} washed={} clean={}x{} {}", gone, dirty, com.beckytidus.girlfriendmod.block.HouseBlocks.Sink.plateWashes - before,
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(clean.getItem()), clean.getCount(), ok ? "PASS" : "FAIL");
+            };
             return null;
         }
         if (id.equals("toy_dreamhouse")) {

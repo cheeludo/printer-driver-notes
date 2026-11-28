@@ -100,6 +100,7 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.SPORTS_CAR_KEYS);
 			output.accept(ItemRegistry.VAN_KEYS);
 			output.accept(ItemRegistry.VAN_UPGRADE);
+			output.accept(ItemRegistry.DIRTY_PLATES);
 			output.accept(ItemRegistry.BEACH_HOUSE_BLUEPRINT);
 			output.accept(ItemRegistry.HEART_COMPASS);
 			output.accept(ItemRegistry.AREA_BRUSH);

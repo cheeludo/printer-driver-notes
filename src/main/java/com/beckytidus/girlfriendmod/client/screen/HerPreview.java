@@ -54,17 +54,30 @@ public final class HerPreview {
         spin = degrees;
     }
 
+    /** For tests: the turn, the preview box (gui coords) and how many clicks / drags reached it. */
+    public static float spin() {
+        return spin;
+    }
+
+    public static int[] box() {
+        return new int[]{bx0, by0, bx1, by1};
+    }
+
+    public static int testClicks, testDrags;
+
     public static void reset() {
         spin = 0;
     }
 
     public static boolean clicked(MouseButtonEvent e) {
+        testClicks++;
         if (e.button() != 0 || e.x() < bx0 || e.x() > bx1 || e.y() < by0 || e.y() > by1) return false;
         dragging = true;
         return true;
     }
 
     public static boolean dragged(MouseButtonEvent e, double dx) {
+        testDrags++;
         if (!dragging) return false;
         spin += (float) dx * 2.2f;
         return true;

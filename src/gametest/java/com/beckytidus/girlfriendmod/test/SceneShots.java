@@ -422,6 +422,49 @@ public class SceneShots implements FabricClientGameTest {
                         ctx.takeScreenshot("ui_menus_" + menu + "_" + (int) spin);
                     }
                 }
+                // dragging her with the real mouse turns her, in every menu
+                StringBuilder dragLog = new StringBuilder();
+                boolean dragOk = true;
+                for (String menu : menus) {
+                    ctx.runOnClient(mc -> {
+                        GirlFriendEntity g = null;
+                        for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                        if (g == null) return;
+                        com.beckytidus.girlfriendmod.client.screen.HerPreview.setSpin(0);
+                        com.beckytidus.girlfriendmod.client.screen.HerPreview.testClicks = 0;
+                        com.beckytidus.girlfriendmod.client.screen.HerPreview.testDrags = 0;
+                        mc.gui.setScreen(switch (menu) {
+                            case "figure" -> new com.beckytidus.girlfriendmod.client.screen.FigureScreen(g, null);
+                            case "wardrobe" -> new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(g, null);
+                            case "hair" -> new com.beckytidus.girlfriendmod.client.screen.HairScreen(g, null);
+                            default -> new com.beckytidus.girlfriendmod.client.screen.GirlfriendScreen(g);
+                        });
+                    });
+                    ctx.waitTicks(5);
+                    double[] at = ctx.computeOnClient(mc -> {
+                        int[] b = com.beckytidus.girlfriendmod.client.screen.HerPreview.box();
+                        double sc = mc.getWindow().getGuiScale();
+                        return new double[]{(b[0] + b[2]) / 2.0 * sc, (b[1] + b[3]) / 2.0 * sc};
+                    });
+                    ctx.getInput().setCursorPos(at[0], at[1]);
+                    ctx.waitTicks(1);
+                    ctx.getInput().holdMouse(0);
+                    ctx.waitTicks(1);
+                    for (int k = 0; k < 6; k++) {
+                        ctx.getInput().moveCursor(25, 0);
+                        ctx.waitTicks(1);
+                    }
+                    ctx.getInput().releaseMouse(0);
+                    ctx.waitTicks(2);
+                    String r = ctx.computeOnClient(mc -> String.format(java.util.Locale.ROOT, "%s spin=%.0f clicks=%d drags=%d",
+                        menu, com.beckytidus.girlfriendmod.client.screen.HerPreview.spin(), com.beckytidus.girlfriendmod.client.screen.HerPreview.testClicks,
+                        com.beckytidus.girlfriendmod.client.screen.HerPreview.testDrags));
+                    float turned = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.screen.HerPreview.spin());
+                    dragOk &= Math.abs(turned) > 20;
+                    dragLog.append(" [").append(r).append("]");
+                    ctx.takeScreenshot("ui_menus_" + menu + "_dragged");
+                }
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK drag_turn{} {}", dragLog, dragOk ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> {
                     mc.gui.setScreen(null);
                     com.beckytidus.girlfriendmod.client.screen.HerPreview.setSpin(0);

@@ -43,6 +43,10 @@ public final class HouseBlocks {
                 }
                 return InteractionResult.SUCCESS;
             }
+            if (stack.is(com.beckytidus.girlfriendmod.registry.ItemRegistry.DIRTY_PLATES)) {
+                if (!level.isClientSide()) washPlates(stack, (ServerLevel) level, pos, player, hand);
+                return InteractionResult.SUCCESS;
+            }
             if (stack.is(Items.GLASS_BOTTLE)) {
                 if (!level.isClientSide()) {
                     stack.shrink(1);
@@ -54,6 +58,29 @@ public final class HouseBlocks {
             }
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
+
+        /** Wash the dirty plates you're holding: they come out clean, and she's grateful (a little closer each time). */
+        public static void washPlates(ItemStack stack, ServerLevel level, BlockPos pos, Player player, InteractionHand hand) {
+            int n = stack.getCount();
+            player.setItemInHand(hand, new ItemStack(com.beckytidus.girlfriendmod.registry.ItemRegistry.PLATE.asItem(), n));
+            level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6f, 1.2f);
+            level.playSound(null, pos, SoundEvents.DECORATED_POT_HIT, SoundSource.BLOCKS, 0.5f, 1.6f);
+            level.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 24, 0.2, 0.05, 0.2, 0.08);
+            level.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 12, 0.18, 0.04, 0.18, 0.02);
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp)
+                sp.sendSystemMessage(net.minecraft.network.chat.Component.literal("*washes " + (n == 1 ? "the plate" : n + " plates") + "* Sparkling clean").withColor(0x9FD8FF), true);
+            GirlFriendEntity gf = nearestGirlfriend(level, player, 12);
+            if (gf != null) {
+                gf.addRelationship(1);
+                gf.setMoodLevel(gf.getMoodLevel() + 4);
+                gf.say(gf.pick("You did the dishes? *hugs you from behind* My hero~", "*grabs a towel and dries them next to you* Team work ♥",
+                    "A man who washes the plates... I'm keeping you.", "*kisses your cheek* Thank you, baby. Really.", "Ooh, look at you being all domestic~"));
+            }
+            plateWashes++;
+        }
+
+        /** For tests: how many times plates were washed. */
+        public static int plateWashes;
 
         /** Empty hand: wash your hands (and she might wash hers with you). */
         @Override

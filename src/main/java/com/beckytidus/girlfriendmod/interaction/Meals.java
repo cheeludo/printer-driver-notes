@@ -184,7 +184,7 @@ public final class Meals {
         // served: wait by your seats; sit down when you come to your seat
         if (gf.isInInteraction()) return;
         boolean food = false;
-        for (BlockPos p : st.plates) if (level.getBlockState(p).is(ItemRegistry.PLATE) && level.getBlockState(p).getValue(PlateBlock.MEAL) != PlateBlock.Meal.EMPTY) food = true;
+        for (BlockPos p : st.plates) if (level.getBlockState(p).is(ItemRegistry.PLATE) && level.getBlockState(p).getValue(PlateBlock.MEAL).hasFood()) food = true;
         if (!food) {
             ACTIVE.remove(gf.getUUID());
             return;
@@ -257,7 +257,7 @@ public final class Meals {
         boolean any = false;
         for (BlockPos p : BlockPos.betweenClosed(around.offset(-r, -1, -r), around.offset(r, 2, r))) {
             BlockState s = level.getBlockState(p);
-            if (!s.is(ItemRegistry.PLATE) || s.getValue(PlateBlock.MEAL) == PlateBlock.Meal.EMPTY) continue;
+            if (!s.is(ItemRegistry.PLATE) || !s.getValue(PlateBlock.MEAL).hasFood()) continue;
             Kind k = switch (s.getValue(PlateBlock.MEAL)) {
                 case BREAKFAST -> Kind.BREAKFAST;
                 case LUNCH -> Kind.LUNCH;
@@ -274,10 +274,10 @@ public final class Meals {
             }
             any = true;
             BlockPos plate = p.immutable();
-            level.setBlockAndUpdate(plate, s.setValue(PlateBlock.MEAL, PlateBlock.Meal.EMPTY));
-            // she clears the table a little later
-            com.beckytidus.girlfriendmod.util.Later.run(200, () -> {
-                if (level.getBlockState(plate).is(ItemRegistry.PLATE) && level.getBlockState(plate).getValue(PlateBlock.MEAL) == PlateBlock.Meal.EMPTY)
+            level.setBlockAndUpdate(plate, s.setValue(PlateBlock.MEAL, PlateBlock.Meal.DIRTY));
+            // dirty plates wait for you to clear them and wash them; if nobody does, she clears them herself after a while
+            com.beckytidus.girlfriendmod.util.Later.run(6000, () -> {
+                if (level.getBlockState(plate).is(ItemRegistry.PLATE) && level.getBlockState(plate).getValue(PlateBlock.MEAL) == PlateBlock.Meal.DIRTY)
                     level.removeBlock(plate, false);
             });
         }
