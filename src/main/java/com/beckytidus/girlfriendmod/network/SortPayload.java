@@ -29,9 +29,38 @@ public record SortPayload(int menuId, boolean stack) implements CustomPacketPayl
 
     public static void handle(ServerPlayer player, SortPayload p) {
         AbstractContainerMenu menu = player.containerMenu;
-        if (menu == null || menu.containerId != p.menuId() || !(menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu)) return;
+        if (menu == null || menu.containerId != p.menuId()) return;
+        if (menu instanceof net.minecraft.world.inventory.InventoryMenu) {
+            sortBackpack(player.getInventory());
+            menu.broadcastChanges();
+            return;
+        }
+        if (!(menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu)) return;
         if (p.stack()) quickStack(menu, player.getInventory());
         sort(menu, player.getInventory());
+    }
+
+    /** R in your own inventory: the 27 slots above the hotbar merged and sorted (hotbar and armour stay put). */
+    public static void sortBackpack(net.minecraft.world.entity.player.Inventory inv) {
+        List<ItemStack> merged = new ArrayList<>();
+        for (int i = 9; i < 36; i++) {
+            ItemStack st = inv.getItem(i).copy();
+            if (st.isEmpty()) continue;
+            for (ItemStack m : merged) {
+                if (st.isEmpty()) break;
+                if (ItemStack.isSameItemSameComponents(m, st) && m.getCount() < m.getMaxStackSize()) {
+                    int move = Math.min(st.getCount(), m.getMaxStackSize() - m.getCount());
+                    m.grow(move);
+                    st.shrink(move);
+                }
+            }
+            if (!st.isEmpty()) merged.add(st);
+        }
+        merged.sort((a, b) -> {
+            int c = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(a.getItem()).toString().compareTo(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(b.getItem()).toString());
+            return c != 0 ? c : Integer.compare(b.getCount(), a.getCount());
+        });
+        for (int i = 9; i < 36; i++) inv.setItem(i, i - 9 < merged.size() ? merged.get(i - 9) : ItemStack.EMPTY);
     }
 
     /**

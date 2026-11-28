@@ -279,6 +279,27 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chest_sort {} carried(stone/carrot)={} {}", sorted, stacked,
                     sorted.equals("applex7,stonex42,-,-") && stacked.equals("0/3") ? "PASS" : "FAIL");
+                // R in your own inventory sorts the 27 slots above the hotbar
+                sp.getServer().runOnServer(server -> {
+                    var inv = server.getPlayerList().getPlayers().get(0).getInventory();
+                    for (int i = 9; i < 36; i++) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+                    inv.setItem(30, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 5));
+                    inv.setItem(12, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.APPLE, 3));
+                    inv.setItem(20, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 7));
+                });
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+                ctx.waitTicks(3);
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
+                ctx.waitTicks(5);
+                String inv9 = sp.getServer().computeOnServer(server -> {
+                    var inv = server.getPlayerList().getPlayers().get(0).getInventory();
+                    StringBuilder b = new StringBuilder();
+                    for (int i = 9; i < 12; i++) b.append(i == 9 ? "" : ",").append(inv.getItem(i).isEmpty() ? "-" : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(inv.getItem(i).getItem()).getPath() + "x" + inv.getItem(i).getCount());
+                    return b.toString();
+                });
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK inventory_sort {} {}", inv9, inv9.equals("applex3,stonex12,-") ? "PASS" : "FAIL");
                 // looking at a couch with empty hands: a small hint says what right-clicking does
                 sp.getServer().runOnServer(server -> {
                     var lvl = server.overworld();

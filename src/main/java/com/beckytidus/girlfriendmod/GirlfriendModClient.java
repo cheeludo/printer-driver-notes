@@ -130,7 +130,8 @@ public class GirlfriendModClient implements ClientModInitializer {
         com.beckytidus.girlfriendmod.client.screen.SettingsScreen.loadLocal();
         // R in a chest / barrel / shulker box / storage furniture: sort it (Shift + R: put in what it already has, then sort)
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
-            if (!(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen || screen instanceof net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen)) return;
+            if (!(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen || screen instanceof net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen
+                || screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)) return;
             net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.afterKeyPress(screen).register((s, event) -> {
                 if (event.key() != com.mojang.blaze3d.platform.InputConstants.KEY_R || mc.player == null) return;
                 // Shift + R: also put in what this chest already has
