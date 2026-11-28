@@ -1,0 +1,87 @@
+{
+  "name": "Her collection",
+  "description": "She shows you her figurines and crystals, one favorite at a time.",
+  "menu_order": 74,
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "cooldown": 40,
+  "anchor": {
+    "block": "girlfriend-mod:figurine_shelf",
+    "range": 5,
+    "player": {
+      "offset": [
+        -0.35,
+        0,
+        0.88
+      ],
+      "yaw": 180
+    },
+    "girlfriend": {
+      "offset": [
+        0.35,
+        0,
+        0.88
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "show",
+      "girlfriend_animation": "show_collection_gf",
+      "player_animation": "show_collection_player",
+      "duration": 80,
+      "eye": [
+        0,
+        1.4,
+        0
+      ],
+      "choice_prompt": "She holds it up proudly.",
+      "choices": [
+        {
+          "label": "Show me another",
+          "next": "show"
+        },
+        {
+          "label": "Which is your favorite?",
+          "next": "end",
+          "say": "The little pink one. I got her the day we met. ...don't make it weird. *it's a little weird*"
+        },
+        {
+          "label": "I'll find you a new one",
+          "next": "end",
+          "say": "Really?! A rare one? *hugs you* You're the best collector boyfriend ever."
+        }
+      ],
+      "events": [
+        {
+          "t": 30,
+          "say": [
+            "This one's a limited edition. Only 500 exist! ...in the world!",
+            "I've had her since I was little. She's been through a lot.",
+            "Look at the tiny details. The TINY details!",
+            "This crystal glows a little at night. I talk to it sometimes. Is that weird?",
+            "I traded three duplicates for this one. Worth it.",
+            "Careful, careful... okay you can hold it. Gently!"
+          ]
+        },
+        {
+          "t": 32,
+          "face": "blush"
+        },
+        {
+          "t": 60,
+          "particle": "heart",
+          "count": 2,
+          "mood": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "mood": 6
+  }
+}

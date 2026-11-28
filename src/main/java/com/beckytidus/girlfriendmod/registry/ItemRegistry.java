@@ -163,6 +163,73 @@ public class ItemRegistry {
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), cableId))));
         home("sunroof", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Growth(p, FULL), 0.5f, SoundType.GLASS, st -> 0);
         home("grow_light", p -> new com.beckytidus.girlfriendmod.block.HouseBlocks.Growth(p, new double[]{1, 13, 1, 15, 16, 15}), 0.5f, SoundType.GLASS, st -> 15);
+        registerRooms();
+    }
+
+    public static final java.util.List<Item> ROOM_KITS = new java.util.ArrayList<>();
+
+    private static void lamp(String name, boolean dyeable, float strength, SoundType sound, int light, double[]... boxes) {
+        home(name, p -> new com.beckytidus.girlfriendmod.block.LampBlock(p, dyeable, boxes), strength, sound,
+            st -> st.getValue(com.beckytidus.girlfriendmod.block.LampBlock.LIT) ? light : 0);
+    }
+
+    private static void kit(String name, String room, java.util.List<com.beckytidus.girlfriendmod.item.RoomKitItem.Piece> pieces) {
+        Identifier id = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, name);
+        Item item = Registry.register(BuiltInRegistries.ITEM, id, new com.beckytidus.girlfriendmod.item.RoomKitItem(new Item.Properties().stacksTo(16)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), id)), room, pieces));
+        ROOM_KITS.add(item);
+        FURNITURE_ITEMS.add(item);
+    }
+
+    /** Modern kitchen, garage, a fuller living room and bedroom, her toys and collectibles, and kits that set up a whole room. */
+    private static void registerRooms() {
+        var H = SoundType.WOOD;
+        var M = SoundType.METAL;
+        var S = SoundType.STONE;
+        double[] FULL = {0, 0, 0, 16, 16, 16};
+        // modern kitchen
+        deco("modern_counter", true, true, null, 2.0f, S, 0, FULL);
+        deco("kitchen_island", true, true, null, 2.0f, S, 0, FULL);
+        lamp("wall_oven", true, 2.5f, M, 9, FULL);
+        deco("range_hood", false, false, null, 1.5f, M, 0, new double[]{1, 2, 1, 15, 16, 15});
+        deco("dishwasher", false, true, null, 2.0f, M, 0, FULL);
+        deco("stand_mixer", false, true, null, 1.0f, M, 0, new double[]{4, 0, 5, 13, 12, 11});
+        deco("fruit_bowl", false, false, null, 0.3f, SoundType.DECORATED_POT, 0, new double[]{3, 0, 3, 13, 5, 13});
+        deco("knife_block", false, false, null, 0.5f, H, 0, new double[]{5, 0, 6, 11, 9, 10});
+        deco("pot_rack", false, false, null, 1.0f, M, 0, new double[]{1, 7, 5, 15, 16, 11});
+        // garage
+        storage("tool_chest", 3, 2.5f, new double[]{1, 0, 2, 15, 16, 15});
+        storage("toolbox", 1, 1.0f, new double[]{3, 0, 5, 13, 8, 11});
+        deco("pegboard", false, false, null, 1.0f, H, 0, new double[]{0, 0, 0, 16, 16, 3});
+        deco("workbench", true, false, null, 2.0f, H, 0, new double[]{0, 0, 0, 16, 15, 16});
+        deco("tire_stack", false, false, null, 1.0f, SoundType.WOOL, 0, new double[]{2, 0, 2, 14, 12, 14});
+        deco("oil_drum", false, true, null, 2.0f, M, 0, new double[]{2, 0, 2, 14, 15, 14});
+        storage("garage_shelf", 2, 2.0f, new double[]{0, 0, 0, 16, 16, 10});
+        // living room
+        deco("armchair", false, true, null, 1.5f, SoundType.WOOL, 0, new double[]{0, 0, 1, 16, 9, 15}, new double[]{1, 9, 1, 15, 18, 4});
+        deco("tv_console", true, false, null, 1.5f, H, 0, new double[]{0, 0, 2, 16, 8, 14});
+        deco("side_table", false, false, null, 1.0f, H, 0, new double[]{2, 0, 2, 14, 11.5, 14});
+        deco("wall_art", false, true, null, 0.5f, H, 0, new double[]{1, 2, 0, 15, 14, 1});
+        deco("big_plant", false, true, null, 0.5f, SoundType.GRASS, 0, new double[]{3, 0, 3, 13, 16, 13});
+        deco("wall_shelf", false, false, null, 0.8f, H, 0, new double[]{0, 6, 0, 16, 7, 7});
+        // bedroom
+        deco("desk", true, true, null, 1.5f, H, 0, new double[]{0, 12, 0, 16, 13.5, 13}, new double[]{0, 0, 0, 2, 12, 13}, new double[]{10, 0, 1, 16, 12, 13});
+        deco("desk_chair", false, true, null, 1.0f, M, 0, new double[]{3, 0, 3, 13, 9, 13}, new double[]{3, 9, 2, 13, 18, 4});
+        lamp("lava_lamp", true, 0.5f, SoundType.GLASS, 10, new double[]{5.5, 0, 5.5, 10.5, 13, 10.5});
+        storage("jewelry_box", 1, 0.5f, new double[]{4, 0, 5, 12, 5, 11});
+        storage("laundry_hamper", 1, 0.8f, new double[]{3, 0, 3, 13, 13, 13});
+        deco("pillow_pile", false, true, null, 0.3f, SoundType.WOOL, 0, new double[]{1, 0, 1, 15, 6, 15});
+        // her toys and collectibles
+        deco("bunny_plush", false, true, null, 0.3f, SoundType.WOOL, 0, new double[]{5, 0, 6, 11, 15, 11});
+        deco("figurine_shelf", false, false, null, 1.5f, H, 0, new double[]{0, 0, 0, 16, 16, 10});
+        deco("snow_globe", false, false, null, 0.3f, SoundType.GLASS, 0, new double[]{5, 0, 5, 11, 8, 11});
+        deco("dollhouse", false, true, null, 1.0f, H, 0, new double[]{1, 0, 2, 15, 14, 14});
+        lamp("crystal_display", false, 0.8f, SoundType.AMETHYST, 5, new double[]{3, 0, 3, 13, 10, 13});
+        // kits: a whole room in one click
+        kit("living_room_kit", "living room", com.beckytidus.girlfriendmod.item.RoomKitItem.livingRoom());
+        kit("bedroom_kit", "bedroom", com.beckytidus.girlfriendmod.item.RoomKitItem.bedroom());
+        kit("kitchen_kit", "kitchen", com.beckytidus.girlfriendmod.item.RoomKitItem.kitchen());
+        kit("garage_kit", "garage", com.beckytidus.girlfriendmod.item.RoomKitItem.garage());
     }
 
     private static void registerHome() {

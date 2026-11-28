@@ -1,0 +1,118 @@
+{
+  "name": "Sit her on the counter",
+  "description": "Lift her up onto the kitchen counter and stand with her.",
+  "menu_order": 70,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 60,
+  "anchor": {
+    "block": "girlfriend-mod:modern_counter",
+    "range": 5,
+    "player": {
+      "offset": [
+        0,
+        0,
+        1.08
+      ],
+      "yaw": 180
+    },
+    "girlfriend": {
+      "offset": [
+        0,
+        1.0,
+        0.42
+      ],
+      "yaw": 0
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "sit",
+      "girlfriend_animation": "counter_sit_gf",
+      "player_animation": "counter_sit_player",
+      "duration": 160,
+      "eye": [
+        0,
+        1.5,
+        0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "counter_sit_gf",
+      "love_animation_player": "counter_sit_player",
+      "choice_prompt": "She swings her legs and smiles down at you.",
+      "choices": [
+        {
+          "label": "Kiss her",
+          "next": "kiss"
+        },
+        {
+          "label": "Steal a bite of her snack",
+          "next": "end",
+          "say": "Hey! That was MY strawberry. ...fine, you can have one."
+        },
+        {
+          "label": "Help her down",
+          "next": "end",
+          "say": "*hops down into your arms* Hehe. Again later?"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Whoa! *giggles* Warn a girl first!",
+            "*sits on the counter* Look, I'm taller than you now~",
+            "Hi down there~"
+          ]
+        },
+        {
+          "t": 8,
+          "face": "blush"
+        },
+        {
+          "t": 70,
+          "say": [
+            "*rests her arms on your shoulders* I like this view.",
+            "*swings her legs* We should cook something... later.",
+            "This is my favorite spot in the whole kitchen now."
+          ]
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "counter_kiss_gf",
+      "player_animation": "counter_kiss_player",
+      "duration": 50,
+      "events": [
+        {
+          "t": 10,
+          "face": "blush",
+          "say": [
+            "*leans down and kisses you* Mm~",
+            "*cups your face and kisses you* There."
+          ]
+        },
+        {
+          "t": 20,
+          "particle": "heart",
+          "count": 4,
+          "mood": 4
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 2,
+    "mood": 8
+  }
+}

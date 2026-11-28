@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "textures": {"wood": "minecraft:block/cherry_planks", "particle": "minecraft:block/cherry_planks"}, "elements": [{"from": [1, 2, 0], "to": [15, 14, 0.6], "faces": {"north": {"texture": "#wood"}, "east": {"texture": "#wood"}, "south": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"}}}]}

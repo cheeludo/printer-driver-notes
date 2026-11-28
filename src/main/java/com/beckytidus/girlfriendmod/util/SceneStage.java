@@ -67,7 +67,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
-        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter", "toy_rooms_living_room", "toy_rooms_bedroom", "toy_rooms_kitchen", "toy_rooms_garage"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -450,6 +450,23 @@ public final class SceneStage {
             gf.teleportTo(0.5, Y + 1, -0.5);
             tp(server, p, 0.5, Y + 1, 0.5, 180, 0);
             sw.rainDance(p);
+            return null;
+        }
+        if (id.startsWith("toy_rooms_")) {
+            // a whole room from its kit: everything placed, facing the right way, couches and counters joined up
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            p.stopRiding();
+            String room = id.substring("toy_rooms_".length());
+            var kit = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, room + "_kit"));
+            int placed = -1, total = 0;
+            if (kit instanceof com.beckytidus.girlfriendmod.item.RoomKitItem rk) {
+                total = rk.pieces().size();
+                placed = rk.place(level, new BlockPos(0, Y + 1, 3), Direction.NORTH);
+            }
+            gf.teleportTo(0.5, Y + 1, 1.5);
+            tp(server, p, 0.5, Y + 1, 4.5, 180, 25);
+            GirlfriendMod.LOGGER.info("GF CHECK room_kit_{} placed={}/{} {}", room, placed, total, placed == total && total > 0 ? "PASS" : "FAIL");
             return null;
         }
         if (id.equals("toy_winter")) {

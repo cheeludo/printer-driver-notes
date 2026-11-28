@@ -1,0 +1,79 @@
+{
+  "name": "Armchair snuggle",
+  "description": "Sit in the armchair and she climbs into your lap.",
+  "menu_order": 76,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 150,
+  "anchor": {
+    "block": "girlfriend-mod:armchair",
+    "range": 6,
+    "player": {
+      "offset": [
+        0,
+        0.53,
+        -0.08
+      ],
+      "yaw": 0
+    },
+    "girlfriend": {
+      "offset": [
+        0,
+        0.53,
+        0.6
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "lap",
+      "girlfriend_animation": "lap_sit_gf",
+      "player_animation": "lap_sit_player",
+      "duration": 160,
+      "eye": [
+        0,
+        1.0,
+        0.0
+      ],
+      "love_meter": true,
+      "love_animation_girlfriend": "love_squeeze_lap_gf",
+      "love_animation_player": "love_squeeze_lap_player",
+      "bust_squish": 0.2,
+      "choice_prompt": "She wraps her arms around your neck.",
+      "choices": [
+        {
+          "label": "Stay like this",
+          "next": "lap"
+        },
+        {
+          "label": "Let her up",
+          "next": "end"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "*climbs into your lap* Hi~",
+            "Comfy couch, comfier you.",
+            "*settles in* Mine now."
+          ]
+        },
+        {
+          "t": 80,
+          "particle": "heart",
+          "count": 4,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 10
+  }
+}

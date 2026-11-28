@@ -1,0 +1,67 @@
+{
+  "_comment": "You stand between her knees, hands on her waist, looking up at her.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -62,
+          -36,
+          0
+        ],
+        "40": [
+          -60,
+          -34,
+          0
+        ],
+        "80": [
+          -62,
+          -36,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -62,
+          36,
+          0
+        ],
+        "40": [
+          -60,
+          34,
+          0
+        ],
+        "80": [
+          -62,
+          36,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          -16,
+          0,
+          0
+        ],
+        "40": [
+          -18,
+          4,
+          0
+        ],
+        "80": [
+          -16,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

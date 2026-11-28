@@ -83,3 +83,8 @@ She'll also build a snowman with you in the snow, watch the sunset with you from
 
 # Make your own scenes
 Her menu > Interact ♥ > ✎ Mine > Open Studio opens the Cuddle Animation Studio in your browser. Drag a hand, head or foot to pose it (R / G rotate and move, X Y Z lock an axis), changes are keyed for you, Space plays. Press Export to game there, then Import ⇩ here: she plays it right away, and it stays under Mine. Remove deletes one.
+
+# New rooms
+Room Kits set up a whole room in one click: right-click the floor and the Living Room, Bedroom, Kitchen or Garage appears in front of you (only empty spots on a flat floor are used). Or build your own from the pieces: a modern kitchen (counters, island, wall oven, range hood, dishwasher, stand mixer, fruit bowl, knife block, pot rack), a garage (tool chest, toolbox, tool pegboard, workbench, tires, oil drums, shelves), armchairs, a TV console, side tables, wall art, big plants, wall shelves, a desk and desk chair, lava lamps, a jewelry box, a laundry hamper, pillow piles, and her own things: a bunny plushie, a collectibles shelf, a snow globe, a dollhouse and a crystal collection. Dye and planks restyle them; lamps switch on and off with a click.
+
+Scenes for them (Interact > Furniture, near the piece): Sit her on the counter, Bake together, Coffee at the island, Garage hangout (workbench), Her collection, Study together (desk), Armchair snuggle.

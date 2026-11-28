@@ -219,6 +219,20 @@
     "cheek_caress_gf",
     "cheek_caress_player",
     "frosting_dab_gf",
-    "frosting_dab_player"
+    "frosting_dab_player",
+    "counter_sit_gf",
+    "counter_sit_player",
+    "counter_kiss_gf",
+    "counter_kiss_player",
+    "island_lean_gf",
+    "island_lean_player",
+    "bake_whisk_gf",
+    "bake_bowl_player",
+    "workbench_sit_gf",
+    "workbench_fix_player",
+    "show_collection_gf",
+    "show_collection_player",
+    "desk_type_gf",
+    "desk_lean_player"
   ]
 }

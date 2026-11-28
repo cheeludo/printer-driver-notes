@@ -1,0 +1,152 @@
+{
+  "name": "Bake together",
+  "description": "Bake cupcakes at the counter. Flour will be involved.",
+  "menu_order": 72,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 100,
+  "anchor": {
+    "block": "girlfriend-mod:modern_counter",
+    "range": 5,
+    "player": {
+      "offset": [
+        -0.35,
+        0,
+        1.0
+      ],
+      "yaw": 180
+    },
+    "girlfriend": {
+      "offset": [
+        0.35,
+        0,
+        1.0
+      ],
+      "yaw": 180
+    }
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "mix",
+      "girlfriend_animation": "bake_whisk_gf",
+      "player_animation": "bake_bowl_player",
+      "duration": 160,
+      "eye": [
+        0,
+        1.2,
+        0
+      ],
+      "choice_prompt": "The batter is ready. There is flour on her nose.",
+      "choices": [
+        {
+          "label": "Tell her about the flour",
+          "next": "end",
+          "say": "*wipes her nose... and makes it worse* Did I get it? ...why are you laughing?"
+        },
+        {
+          "label": "Taste the batter",
+          "next": "end",
+          "say": "Hey! Not before they're baked! ...okay one spoon. For quality control."
+        },
+        {
+          "label": "Frosting time",
+          "next": "boop"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Okay chef, hold the bowl. I'm the whisking expert.",
+            "Cupcakes! Pink frosting, obviously.",
+            "Recipe says two eggs... I put three. It's fine."
+          ]
+        },
+        {
+          "t": 40,
+          "particle": "cloud",
+          "count": 6
+        },
+        {
+          "t": 44,
+          "say": [
+            "*poof* ...oops. Flour everywhere.",
+            "*sneezes* The flour attacked me."
+          ]
+        },
+        {
+          "t": 110,
+          "say": [
+            "Smells so good already~",
+            "You're a really good assistant. I'm keeping you."
+          ]
+        },
+        {
+          "t": 140,
+          "particle": "heart",
+          "count": 2,
+          "mood": 3
+        }
+      ]
+    },
+    {
+      "id": "boop",
+      "girlfriend_animation": "frosting_dab_gf",
+      "player_animation": "frosting_dab_player",
+      "duration": 55,
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Frosting test... *boop* Perfect."
+          ]
+        },
+        {
+          "t": 30,
+          "say": [
+            "*giggles* It suits you."
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "label": "Get her back",
+          "next": "end",
+          "say": "*squeals* No! Not the hair! ...okay we're even."
+        },
+        {
+          "label": "Wipe it off",
+          "next": "kiss"
+        }
+      ],
+      "choice_prompt": "There's frosting on your nose."
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "pair_kiss_gf",
+      "player_animation": "pair_kiss_player",
+      "duration": 45,
+      "events": [
+        {
+          "t": 4,
+          "face": "blush",
+          "say": [
+            "Let me~ *kisses the frosting off your nose* Sweet."
+          ]
+        },
+        {
+          "t": 18,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "mood": 10
+  }
+}
