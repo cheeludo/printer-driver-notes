@@ -34,6 +34,8 @@ public class ItemRegistry {
     public static Block LIGHT_PANEL;
     public static Block PLATE, DINNER_TABLE, PHOTO_FRAME;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity> PHOTO_FRAME_BLOCK_ENTITY;
+    public static Block BIG_SCREEN;
+    public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.BigScreenBlockEntity> BIG_SCREEN_BLOCK_ENTITY;
     public static Block BLACKJACK_TABLE, HAMMOCK, POOL_TABLE, LOVE_LOCK, CARVED_INITIALS;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CarvedInitialsBlockEntity> CARVED_INITIALS_BLOCK_ENTITY;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.PoolTableBlockEntity> POOL_TABLE_BLOCK_ENTITY;
@@ -244,6 +246,9 @@ public class ItemRegistry {
         PHOTO_FRAME = home("photo_frame", com.beckytidus.girlfriendmod.block.PhotoFrameBlock::new, 0.5f, SoundType.WOOD, st -> 0);
         PHOTO_FRAME_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "photo_frame"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity::new, java.util.Set.of(PHOTO_FRAME)));
+        BIG_SCREEN = home("big_screen", com.beckytidus.girlfriendmod.block.BigScreenBlock::new, 0.8f, SoundType.GLASS, st -> 0);
+        BIG_SCREEN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "big_screen"),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.BigScreenBlockEntity::new, java.util.Set.of(BIG_SCREEN)));
         BLACKJACK_TABLE = home("blackjack_table", com.beckytidus.girlfriendmod.block.BlackjackTableBlock::new, 1.5f, SoundType.WOOD, st -> 0);
         BLACKJACK_TABLE_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "blackjack_table"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.BlackjackTableBlockEntity::new, java.util.Set.of(BLACKJACK_TABLE)));

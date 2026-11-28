@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GRG",
+    "BBB"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "R": "minecraft:redstone",
+    "B": "minecraft:black_concrete"
+  },
+  "result": {
+    "id": "girlfriend-mod:big_screen",
+    "count": 4
+  }
+}

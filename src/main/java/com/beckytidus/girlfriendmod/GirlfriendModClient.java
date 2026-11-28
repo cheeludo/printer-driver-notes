@@ -28,6 +28,8 @@ public class GirlfriendModClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntityRegistry.GIRLFRIEND, GirlFriendEntityRenderer::new);
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.PHOTO_FRAME_BLOCK_ENTITY,
             ctx -> new com.beckytidus.girlfriendmod.client.photo.PhotoFrameRenderer());
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.BIG_SCREEN_BLOCK_ENTITY,
+            ctx -> new com.beckytidus.girlfriendmod.client.pc.BigScreenRenderer());
         com.beckytidus.girlfriendmod.block.PhotoFrameBlock.openPicker = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.photo.PhotoPickerScreen(pos));
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.beckytidus.girlfriendmod.registry.ItemRegistry.BLACKJACK_TABLE_BLOCK_ENTITY,
             ctx -> new com.beckytidus.girlfriendmod.client.blackjack.BlackjackRenderer());

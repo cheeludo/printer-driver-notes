@@ -80,6 +80,7 @@ public class HifiRenderer implements BlockEntityRenderer<HifiOutputBlockEntity, 
         switch (state.kind) {
             case "tv" -> {
                 if (state.lit && state.playing) visualizer(state, pose, collector);
+                else if (state.lit) pcScreen(pose, collector); // on, no music: it shows your PC's monitor
             }
             case "sub" -> {
                 // one big cone on the front (south side of the north-facing model), a little in front of the coloured ring
@@ -104,6 +105,26 @@ public class HifiRenderer implements BlockEntityRenderer<HifiOutputBlockEntity, 
         float a = x0 / 16, b = y0 / 16, c = x1 / 16, d = y1 / 16, zz = z / 16 + push;
         // the face, the whole cone texture on it (left = low x as seen from the front)
         Quads.quad(p, vc, new float[]{c, d, zz}, new float[]{c, b, zz}, new float[]{a, b, zz}, new float[]{a, d, zz}, 0, 0, 1, 1, -1, light);
+    }
+
+    /** Your PC's monitor on the TV (fitted into the screen, black bars if the shapes differ). */
+    private static void pcScreen(PoseStack pose, SubmitNodeCollector collector) {
+        com.beckytidus.girlfriendmod.client.pc.PcFeed.Info feed = com.beckytidus.girlfriendmod.client.pc.PcFeed.use(0);
+        if (feed == null) return;
+        float x0 = -13 / 16f, x1 = 29 / 16f, y0 = -2 / 16f, y1 = 21 / 16f, z = 13.68f / 16;
+        float sw = x1 - x0, sh = y1 - y0, aspect = feed.width() / (float) Math.max(1, feed.height());
+        float w = sw, h = sw / aspect;
+        if (h > sh) {
+            h = sh;
+            w = sh * aspect;
+        }
+        float cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        float a = cx - w / 2, b = cx + w / 2, c = cy - h / 2, d = cy + h / 2;
+        collector.submitCustomGeometry(pose, RenderTypes.entityCutout(WHITE), (p, vc) ->
+            Quads.quad(p, vc, new float[]{x0, y1, z + 0.001f}, new float[]{x0, y0, z + 0.001f}, new float[]{x1, y0, z + 0.001f}, new float[]{x1, y1, z + 0.001f}, 0, 0, 1, 1, 0xFF050507, FULL_BRIGHT));
+        // the screen faces north here (you look at it going south): your left is +x, so u runs from b to a
+        collector.submitCustomGeometry(pose, RenderTypes.entityCutout(feed.id()), (p, vc) ->
+            Quads.quad(p, vc, new float[]{b, d, z}, new float[]{b, c, z}, new float[]{a, c, z}, new float[]{a, d, z}, 0, 0, 1, 1, -1, FULL_BRIGHT));
     }
 
     /** Bars over the screen (the screen faces north in the model, at z = 13.8 px, from x -13..29 px and y -2..21 px). */

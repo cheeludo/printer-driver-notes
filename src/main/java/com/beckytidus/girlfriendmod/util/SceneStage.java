@@ -68,7 +68,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
-        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter", "toy_rooms_living_room", "toy_rooms_bedroom", "toy_rooms_kitchen", "toy_rooms_garage", "toy_dreamhouse", "toy_subs"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter", "toy_rooms_living_room", "toy_rooms_bedroom", "toy_rooms_kitchen", "toy_rooms_garage", "toy_dreamhouse", "toy_subs", "toy_bigscreen"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C", "layered=342C30", "waves=1A1618", "long_layers=B01830"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -599,6 +599,23 @@ public final class SceneStage {
             r.append(" sad=").append(sadHeard);
             ok &= sadHeard;
             GirlfriendMod.LOGGER.info("GF CHECK sweet{} {}", r, ok ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("toy_bigscreen")) {
+            // a 4 x 3 big screen on a wall showing the PC (the test picture here), and a wall TV that's on
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            for (BlockPos q : BlockPos.betweenClosed(-4, Y + 1, -3, 4, Y + 5, -3)) level.setBlock(q, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+            var scr = com.beckytidus.girlfriendmod.registry.ItemRegistry.BIG_SCREEN;
+            for (int x = -2; x <= 1; x++) for (int y = 2; y <= 4; y++)
+                level.setBlockAndUpdate(new BlockPos(x, Y + y, -2), scr.defaultBlockState().setValue(com.beckytidus.girlfriendmod.block.BigScreenBlock.FACING, Direction.SOUTH));
+            int n = com.beckytidus.girlfriendmod.block.BigScreenBlockEntity.layout(level, new BlockPos(0, Y + 3, -2), true, 0);
+            boolean ok = n == 12;
+            if (level.getBlockEntity(new BlockPos(-2, Y + 4, -2)) instanceof com.beckytidus.girlfriendmod.block.BigScreenBlockEntity tl) ok &= tl.on && tl.tileW == 4 && tl.tileH == 3 && tl.tileX == 0 && tl.tileY == 0;
+            else ok = false;
+            GirlfriendMod.LOGGER.info("GF CHECK big_screen panels={} {}", n, ok ? "PASS" : "FAIL");
+            tp(server, p, -0.5, Y + 1, 5.5, 180, -6);
+            gf.teleportTo(3.5, Y + 1, 3.5);
             return null;
         }
         if (id.equals("toy_subs")) {

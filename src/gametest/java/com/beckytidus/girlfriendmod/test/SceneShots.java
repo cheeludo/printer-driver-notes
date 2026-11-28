@@ -99,6 +99,14 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(2);
                 ctx.runOnClient(mc -> orbit(mc, 45, 55, 4.2));
                 ctx.takeScreenshot(id + "_5_above");
+                if (id.equals("toy_bigscreen")) {
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                    ctx.waitTicks(30);
+                    ctx.takeScreenshot(id + "_6_screen_live");
+                    int fr = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.pc.PcFeed.frames);
+                    String src = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.pc.PcFeed.source);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK big_screen_feed frames={} source={} {}", fr, src, fr > 3 ? "PASS" : "FAIL");
+                }
                 if (id.equals("toy_dreamhouse")) {
                     net.minecraft.core.BlockPos o = com.beckytidus.girlfriendmod.util.DreamHouse.lastOrigin;
                     if (o != null) {
