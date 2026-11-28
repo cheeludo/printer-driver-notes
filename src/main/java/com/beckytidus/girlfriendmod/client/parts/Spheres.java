@@ -26,7 +26,13 @@ final class Spheres {
      *              middle crease, lighter on top); grows with her figure size
      */
     static void draw(PoseStack.Pose pose, VertexConsumer vc, BodyPart.Sphere s, int light, int overlay, float squish, float bodyZ, float shade) {
+        draw(pose, vc, s, light, overlay, squish, bodyZ, shade, 1f);
+    }
+
+    /** @param pullX 0..1: moves the centre toward the middle (1 = where the part file puts it) */
+    static void draw(PoseStack.Pose pose, VertexConsumer vc, BodyPart.Sphere s, int light, int overlay, float squish, float bodyZ, float shade, float pullX) {
         float[] c = s.center().clone();
+        c[0] *= pullX;
         float[] r = s.radius().clone();
         if (squish > 0.001f) {
             float q = Math.min(1f, squish);
