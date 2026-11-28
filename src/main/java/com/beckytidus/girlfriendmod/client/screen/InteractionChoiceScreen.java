@@ -57,7 +57,8 @@ public class InteractionChoiceScreen extends Screen {
             int x = panelLeft + 8;
             for (int i = 0; i < count; i++) {
                 int index = i;
-                addRenderableWidget(Button.builder(Component.literal(stage.choices.get(i).label), b -> choose(index)).bounds(x, y, bw, 20).build());
+                addRenderableWidget(Button.builder(Component.literal((index + 1) + "  " + stage.choices.get(i).label), b -> choose(index)).bounds(x, y, bw, 20)
+                    .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Press " + (index + 1)))).build());
                 x += bw + 4;
             }
             y += 24;
@@ -147,6 +148,15 @@ public class InteractionChoiceScreen extends Screen {
             boolean cmd = minecraft.options.keyCommand.matches(event);
             minecraft.gui.setScreen(com.beckytidus.girlfriendmod.client.screen.ScreenText.chat(cmd ? "/" : ""));
             return true;
+        }
+        // 1, 2, 3, 4: pick that answer without the mouse
+        int k = event.key();
+        if (stage != null && k >= com.mojang.blaze3d.platform.InputConstants.KEY_1 && k <= com.mojang.blaze3d.platform.InputConstants.KEY_9) {
+            int i = k - com.mojang.blaze3d.platform.InputConstants.KEY_1;
+            if (i < stage.choices.size()) {
+                choose(i);
+                return true;
+            }
         }
         // F5 still switches the view (first person / behind / in front) with the popup open
         if (minecraft != null && minecraft.options.keyTogglePerspective.matches(event)) {

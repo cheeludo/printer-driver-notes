@@ -98,6 +98,26 @@ public final class GirlfriendActions {
         return text;
     }
 
+    /** Calls her over: she stops waiting and follows you; if she's far (or can't path), she pops up right behind you. */
+    public static void call(GirlFriendEntity gf, ServerPlayer player) {
+        if (gf.getSession() != null || gf.isPassenger()) {
+            player.sendSystemMessage(GirlfriendText.info(gf.getDisplayNameForChat() + " is busy right now~"), true);
+            return;
+        }
+        if (gf.isSitting()) gf.toggleSit();
+        gf.setFollowingQuiet(true);
+        double d = gf.distanceTo(player);
+        if (d > 14 || gf.level() != player.level()) {
+            net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+            net.minecraft.core.BlockPos spot = net.minecraft.core.BlockPos.containing(player.getX() - look.x * 1.6, player.getY(), player.getZ() - look.z * 1.6);
+            if (!player.level().getBlockState(spot).isAir() || !player.level().getBlockState(spot.above()).isAir()) spot = player.blockPosition();
+            gf.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+            ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, spot.getX() + 0.5, spot.getY() + 1.6, spot.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.02);
+        } else gf.getNavigation().moveTo(player, 1.2);
+        gf.say(gf.pick("Coming~!", "*hurries over* You called?", "I'm here, I'm here~", "Right behind you, baby."));
+        gf.lookAt(player, 30, 30);
+    }
+
     private static void handle(ServerPlayer player, GirlfriendActionPayload payload) {
         if (!(player.level().getEntity(payload.entityId()) instanceof GirlFriendEntity gf)) return;
         if (payload.action().equals("dress")) { // dress-up screen (menu, mirror or closet): "slot|piece", empty piece = take it off
@@ -110,6 +130,10 @@ public final class GirlfriendActions {
             com.beckytidus.girlfriendmod.item.Clothing.Piece piece = enc.isEmpty() ? null : com.beckytidus.girlfriendmod.item.Clothing.Piece.decode(enc);
             if (!enc.isEmpty() && piece == null) return;
             gf.dress(slot, piece);
+            return;
+        }
+        if (payload.action().equals("call")) { // the call key: she comes to you from anywhere close by
+            if (gf.isOwnedBy(player) && gf.distanceToSqr(player) < 160 * 160) call(gf, player);
             return;
         }
         double reach = payload.action().startsWith("outfit_") ? 48 : MAX_DISTANCE; // outfits can be managed from the Wardrobe block

@@ -283,5 +283,8 @@
   "item.girlfriend-mod.kitchen_kit": "Kitchen Kit",
   "item.girlfriend-mod.garage_kit": "Garage Kit",
   "item.girlfriend-mod.dirty_plates": "Dirty Plates",
-  "block.girlfriend-mod.big_screen": "Big Screen"
+  "block.girlfriend-mod.big_screen": "Big Screen",
+  "key.girlfriend-mod.menu": "Open her menu (from anywhere nearby)",
+  "key.girlfriend-mod.call": "Call her to you",
+  "key.category.girlfriend-mod.her": "Girlfriend"
 }

@@ -125,6 +125,16 @@ public class GirlfriendModClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.CameraClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.DreamHud::tick);
         com.beckytidus.girlfriendmod.client.extra.ClipboardShot.register();
+        com.beckytidus.girlfriendmod.client.extra.QuickKeys.register();
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.QuickKeys::tick);
+        // furniture tooltips: what it does with her, and how to restyle / turn it
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            if (!(stack.getItem() instanceof net.minecraft.world.item.BlockItem bi) || !(bi.getBlock() instanceof com.beckytidus.girlfriendmod.block.FurnitureBlock fb)) return;
+            int c = 0xFFB0A8B8;
+            if (fb.sitId() != null) lines.add(net.minecraft.network.chat.Component.literal("Right-click: do it together with her").withColor(c));
+            if (fb.isDyeable()) lines.add(net.minecraft.network.chat.Component.literal("Dye or planks: restyle it").withColor(c));
+            lines.add(net.minecraft.network.chat.Component.literal("Sneak + right-click: turn it").withColor(c));
+        });
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.ClipboardShot::tick);
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.SelfieClient::tick);
         ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Selfie.TYPE, (payload, context) ->

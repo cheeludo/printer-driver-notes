@@ -77,6 +77,15 @@ public class FurnitureBlock extends Block {
     protected final boolean dyeable;
     /** Interaction started when you right-click it (sit down together), or null. */
     private final String sitInteraction;
+
+    /** For tooltips: what right-clicking does, and whether dye / planks restyle it. */
+    public String sitId() {
+        return sitInteraction;
+    }
+
+    public boolean isDyeable() {
+        return dyeable;
+    }
     private final VoxelShape[] shapes = new VoxelShape[4];
 
     /** @param boxes collision boxes in pixels for the north-facing piece: {x0, y0, z0, x1, y1, z1}, back towards north */
@@ -186,6 +195,20 @@ public class FurnitureBlock extends Block {
                 if (level.isClientSide()) openCheckers.accept(gf);
                 return InteractionResult.SUCCESS;
             }
+        }
+        if (player.isShiftKeyDown() && !"gaming_chair".equals(sitInteraction)) {
+            // sneak + right-click: turn it a quarter turn (no breaking and placing again)
+            if (!level.isClientSide()) {
+                BlockState turned = state.setValue(FACING, state.getValue(FACING).getClockWise());
+                level.setBlock(pos, Block.updateFromNeighbourShapes(turned, level, pos), 3);
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    BlockPos n = pos.relative(d);
+                    BlockState ns = level.getBlockState(n);
+                    if (ns.getBlock() instanceof FurnitureBlock) level.setBlock(n, Block.updateFromNeighbourShapes(ns, level, n), 3);
+                }
+                level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6f, 1.3f);
+            }
+            return InteractionResult.SUCCESS;
         }
         String sitId = sitInteraction(state, level, pos, player);
         if (sitId == null) return InteractionResult.PASS;
