@@ -475,30 +475,6 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 }
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK drag_turn{} {}", dragLog, dragOk ? "PASS" : "FAIL");
-                // right-drag to look around while a scene's panel is open (it says so on the panel)
-                ctx.runOnClient(mc -> mc.gui.setScreen(null));
-                sp.getServer().runOnServer(SceneStage::stop);
-                String why = sp.getServer().computeOnServer(server -> SceneStage.start(server, "kiss"));
-                ctx.waitTicks(40);
-                String panel = ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()));
-                float yaw0 = ctx.computeOnClient(mc -> mc.player.getYRot());
-                ctx.getInput().setCursorPos(300, 700);
-                ctx.waitTicks(1);
-                ctx.getInput().holdMouse(1);
-                ctx.waitTicks(1);
-                for (int k = 0; k < 6; k++) {
-                    ctx.getInput().moveCursor(30, 0);
-                    ctx.waitTicks(1);
-                }
-                ctx.getInput().releaseMouse(1);
-                ctx.waitTicks(1);
-                float yaw1 = ctx.computeOnClient(mc -> mc.player.getYRot());
-                ctx.waitTicks(20);
-                float yaw2 = ctx.computeOnClient(mc -> mc.player.getYRot());
-                ctx.takeScreenshot("ui_scene_right_drag_look");
-                boolean looked = Math.abs(yaw1 - yaw0) > 10 && Math.abs(yaw2 - yaw1) < 5;
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_right_drag start={} panel={} yaw {} -> {} -> {} (a second later) {}", why, panel,
-                    String.format(java.util.Locale.ROOT, "%.1f", yaw0), String.format(java.util.Locale.ROOT, "%.1f", yaw1), String.format(java.util.Locale.ROOT, "%.1f", yaw2), looked ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.options.guiScale().set(winWas[2]));
                 ctx.getInput().resizeWindow(winWas[0], winWas[1]);
                 ctx.waitTicks(5);
@@ -589,6 +565,28 @@ public class SceneShots implements FabricClientGameTest {
                     mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName(),
                     mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen ? "PASS" : "FAIL"));
                 ctx.takeScreenshot("ui_menus_scene_panel");
+                // right-drag to look around while the panel is open (it says so on the panel)
+                String panel = ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()));
+                float yaw0 = ctx.computeOnClient(mc -> mc.player.getYRot());
+                double[] spot = ctx.computeOnClient(mc -> new double[]{mc.getWindow().getWidth() * 0.2, mc.getWindow().getHeight() * 0.7});
+                ctx.getInput().setCursorPos(spot[0], spot[1]);
+                ctx.waitTicks(1);
+                ctx.getInput().holdMouse(1);
+                ctx.waitTicks(1);
+                for (int k = 0; k < 6; k++) {
+                    ctx.getInput().moveCursor(30, 0);
+                    ctx.waitTicks(1);
+                }
+                ctx.getInput().releaseMouse(1);
+                ctx.waitTicks(1);
+                float yaw1 = ctx.computeOnClient(mc -> mc.player.getYRot());
+                ctx.waitTicks(20);
+                float yaw2 = ctx.computeOnClient(mc -> mc.player.getYRot());
+                String panelAfter = ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()));
+                ctx.takeScreenshot("ui_scene_right_drag_look");
+                boolean looked = panel.equals("InteractionChoiceScreen") && Math.abs(yaw1 - yaw0) > 10 && Math.abs(yaw2 - yaw1) < 5;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_right_drag panel={} after={} yaw {} -> {} -> {} (a second later) {}", panel, panelAfter,
+                    String.format(java.util.Locale.ROOT, "%.1f", yaw0), String.format(java.util.Locale.ROOT, "%.1f", yaw1), String.format(java.util.Locale.ROOT, "%.1f", yaw2), looked ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
