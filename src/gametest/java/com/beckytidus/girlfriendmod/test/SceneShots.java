@@ -849,11 +849,12 @@ public class SceneShots implements FabricClientGameTest {
                     boolean coffee = false;
                     if (cafe != null) for (int dx = -12; dx <= 12; dx++) for (int dz = -16; dz <= 2; dz++)
                         if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(cafe.offset(dx, 1, dz)).getBlock()).getPath().equals("coffee_maker")) coffee = true;
-                    return lane + "/" + centre + "/" + walk + "/" + deck + "/" + pillar + "/" + ramp + "/coffee=" + coffee + "/lots=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastLots
+                    int folk = lvl.getEntities(net.minecraft.world.entity.EntityType.VILLAGER, new net.minecraft.world.phys.AABB(o).inflate(200), e -> true).size();
+                    return "folk=" + folk + " " + lane + "/" + centre + "/" + walk + "/" + deck + "/" + pillar + "/" + ramp + "/coffee=" + coffee + "/lots=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastLots
                         + "/blocks=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastBlocks;
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_build {} {}", cityRes,
-                    cityRes.startsWith("black_concrete/") && cityRes.contains("/smooth_stone/polished_blackstone/stone_bricks/stone_bricks/coffee=true") && cityRes.contains("park")
+                    cityRes.contains(" black_concrete/") && !cityRes.startsWith("folk=0 ") && cityRes.contains("/smooth_stone/polished_blackstone/stone_bricks/stone_bricks/coffee=true") && cityRes.contains("park")
                         && cityRes.contains("cafe") ? "PASS" : "FAIL");
                 ctx.waitTicks(20);
                 // pictures: from high above, from the street, and from the highway (you stand under each camera so those chunks are drawn)
@@ -868,9 +869,9 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> {
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                     int span = com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan;
-                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + span / 2.0, o.getY() + 70, o.getZ() + span + 40);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + span / 2.0, o.getY() + 30, o.getZ() + span + 14);
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
-                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 38;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 30;
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();

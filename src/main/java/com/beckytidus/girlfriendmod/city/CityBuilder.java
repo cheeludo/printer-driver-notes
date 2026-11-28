@@ -31,6 +31,8 @@ public final class CityBuilder {
     public static final List<String> lastLots = new ArrayList<>();
     /** Where the café's door is (she suggests going there). */
     public static BlockPos lastCafe;
+    /** The middle of the park and the plaza: where the townsfolk hang out. */
+    public static final List<BlockPos> lastSquares = new ArrayList<>();
 
     private CityBuilder() {
     }
@@ -89,6 +91,7 @@ public final class CityBuilder {
         lastSpan = span;
         lastLots.clear();
         lastCafe = null;
+        lastSquares.clear();
         BuildQueue.Builder b = new BuildQueue.Builder(level);
         Random r = new Random(center.asLong() ^ 0x5EEDC17EL);
 
@@ -222,7 +225,7 @@ public final class CityBuilder {
                         for (int y = 2; y <= 3; y++) b.set(x, top + y, z, POST);
                         b.set(x, top + 4, z, LAMP);
                     }
-                } else if (!half && (lz == 2 || lz == ROAD - 3) && Math.floorMod(lx, 4) < 2) {
+                } else if (!ramp && (lz == 2 || lz == ROAD - 3) && Math.floorMod(lx, 4) < 2) {
                     b.set(x, top, z, LINE_W); // lane dashes
                 }
             }
@@ -372,6 +375,7 @@ public final class CityBuilder {
             }
         }
         fountain(b, mx, mz, g);
+        lastSquares.add(new BlockPos(mx, g + 1, mz));
         // trees and flowers in the four corners
         int[][] spots = {{4, 4}, {9, 5}, {5, 10}, {CELL - 5, 4}, {CELL - 10, 6}, {4, CELL - 5}, {10, CELL - 4}, {CELL - 5, CELL - 5}, {CELL - 9, CELL - 9}};
         for (int[] s : spots) tree(b, x0 + s[0], z0 + s[1], g, r.nextInt(3) == 0 ? "birch" : r.nextInt(4) == 0 ? "cherry" : "oak", 4 + r.nextInt(2));
@@ -414,6 +418,7 @@ public final class CityBuilder {
             for (int z = z0; z < z0 + CELL; z++) b.set(x, g, z, ((x - x0) / 3 + (z - z0) / 3) % 2 == 0 ? mc("smooth_stone") : mc("polished_andesite"));
         int mx = x0 + CELL / 2, mz = z0 + CELL / 2;
         fountain(b, mx, mz, g);
+        lastSquares.add(new BlockPos(mx, g + 1, mz));
         BlockState plant = mod("potted_plant");
         for (int[] c : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
             b.set(mx + c[0], g + 1, mz + c[1], plant != null ? plant : mc("potted_azalea_bush"));

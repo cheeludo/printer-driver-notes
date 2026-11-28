@@ -1,0 +1,131 @@
+# Little things she says on her own, now and then, by time of day (Brain.thoughtKeys). Slots: {pet} {you} {name}.
+
+[musing.morning]
+The morning light is so soft today. It makes everything look new.
+I woke up thinking about what we should do today. I have ideas. Many ideas.
+Mornings are better when the first thing I see is you.
+I wonder what kind of day it'll be. A good one, I think.
+The birds are so loud this morning. Happy loud.
+Let's have a slow morning. No rushing anywhere.
+I made a little plan for today. Step one: hug you.
+Fresh day, fresh start. I like that.
+My hair is a disaster this morning. Don't look. Okay, you can look.
+Is it weird that I like the smell of morning air?
+I'm going to be productive today. After one more stretch.
+Coffee, sunshine, and you. Good start.
+I had the nicest dream. I'll tell you about it later.
+Everything's quiet. I like being the first ones up.
+Good things are going to happen today. I can feel it.
+I'm going to water the plants and then bother you. In that order.
+Should we have pancakes? I think we should have pancakes.
+The dew on the grass looks like tiny diamonds.
+I always forget what I was going to do in the morning until noon.
+You look cute when you just woke up. Don't argue.
+
+[musing.afternoon]
+Afternoons are made for naps and snacks. And you.
+The sun's so warm right now. I want to lie in it like a cat.
+What are we doing after this? I'm up for anything.
+I feel like the day is going by too fast.
+Halfway through the day already. We're doing great.
+Let's take a little break. Five minutes. Ten, maybe.
+I keep thinking about dinner and it's not even dinner time.
+It's that sleepy part of the afternoon. You know the one.
+I'm so glad I get to spend today with you.
+Let's go somewhere we haven't been yet.
+I could go for some lemonade right now.
+The clouds look like animals today. That one's a bunny.
+Afternoon light makes everything look golden and soft.
+I wonder what the villagers do all afternoon.
+I'm in a good mood. I don't even know why. Probably you.
+I should read a little later. And you should rest a little.
+Is it snack time? It feels like snack time.
+I love afternoons with nowhere to be.
+
+[musing.evening]
+The sky's turning orange. Evenings are my favorite.
+Dinner soon? I'm getting hungry.
+I love this time of day. Everything slows down.
+Let's watch the sun go down together.
+The day went by so fast with you around.
+Evenings feel cozy, like the world is putting on a blanket.
+We should light the lamps soon.
+I'm going to get comfy after dinner. Pajamas, probably.
+What was your favorite part of today? Mine was easy.
+The first star is out. Make a wish.
+I like the quiet after a busy day.
+Let's take a short walk before it gets dark.
+The air smells different in the evening. Softer.
+Today was a good one. I'm keeping it.
+
+[musing.night]
+The stars are so pretty tonight.
+It's getting late. Don't stay up too long, okay?
+I love how quiet everything is at night.
+I'm getting sleepy. Five more minutes with you, though.
+Night time is cuddle time. That's the rule.
+The moon's following us again.
+I like talking to you late at night. Everything feels more honest.
+Lock the door, light the torches, and get cozy.
+Do you hear the crickets? They're singing for us.
+I'll stay up with you a little longer. Just a little.
+Tomorrow's going to be good. I'm sure of it.
+Let's count the stars until we fall asleep.
+Night is when I think about how lucky I am.
+Promise you'll get some sleep tonight.
+The mobs are out. Stay close to me.
+Everything feels softer in the dark.
+
+[musing.any]
+Do you ever just stop and think how weird it is that we found each other?
+I wonder what you were like as a kid. Probably adorable.
+Sometimes I hum without noticing. Did I just hum?
+I want to learn something new this week. Maybe painting. Or baking bread.
+You know what we haven't done in a while? Danced.
+I've been thinking we should build a little garden.
+Random thought: what's your favorite smell?
+If I could be any animal, I'd be a cat. Naps and snacks all day.
+I found a pretty flower earlier. I thought of you.
+I like it when we don't have to talk to feel close.
+Do you think fish get thirsty? I've been wondering.
+Let's make a list of places we want to visit.
+You're my favorite part of every day. Just saying.
+I should reorganize my wardrobe. Again.
+Have you seen the city at night? We should go.
+I want to try the café in the city. Their chairs looked comfy.
+What if we had a movie night tonight? Popcorn and blankets.
+I keep finding little reasons to smile today.
+Is it just me, or are the clouds extra fluffy today?
+I wonder how many blocks we've walked together. Thousands, probably.
+I like the sound of your footsteps. I know when it's you.
+I'm going to make something nice for you later. It's a surprise.
+I had a funny thought and then forgot it. That happens a lot.
+We should take more photos. I want to remember everything.
+You know what sounds nice? A picnic. With sandwiches cut into triangles.
+Being here with you feels like home.
+I think I'm getting better at cooking. Don't laugh.
+What do you think our house will look like in a year?
+I've been practicing a new dance. You'll see it eventually.
+Sometimes I just look at you and smile. Like right now.
+Do you think the villagers have names? I bet they do.
+I want a little dog that follows us everywhere.
+It's nice, isn't it? Just being here.
+If you ever need anything, you know I'm right here.
+I'm proud of us. We make a good team.
+Let's go fishing sometime soon. I'll name every fish.
+I think everything's better when you share it.
+I wish I could bottle up today and keep it.
+What should we name our future boat? I vote "Snuggles."
+I've decided today is a good day. No arguments.
+I wonder what the bunnies are up to.
+Do you want to hear a secret? I like you a lot.
+Have you had water today? Just checking.
+We should invite friends over sometime. I'll bake.
+You're doing great, by the way. Just in case nobody told you today.
+I want to try ice skating. You'll hold me up, right?
+Let's build a treehouse one day. With a rope ladder.
+I saw a cloud shaped like a heart earlier. A sign.
+I'm going to write about today in my journal tonight.
+Every time you laugh, I want to make you laugh again.
+I like our little routines. Coffee, chores, cuddles.
+I've been daydreaming again. About us, obviously.

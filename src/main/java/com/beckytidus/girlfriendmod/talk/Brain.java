@@ -850,6 +850,12 @@ public final class Brain {
         if (!m.herDay.isEmpty() && m.herDayOf == w.day()) weighted.add(new String[]{"inner.herday", "6"});
         weighted.add(new String[]{"inner.want", "5"});
         weighted.add(new String[]{"inner.random", "8"});
+        if (!texting) {
+            long t = w.time() % 24000L;
+            String part = t < 6000 ? "morning" : t < 11000 ? "afternoon" : t < 14000 ? "evening" : "night";
+            weighted.add(new String[]{"musing." + part, "7"});
+            weighted.add(new String[]{"musing.any", "7"});
+        }
         weighted.add(new String[]{"inner.us." + tierKey(), "8"});
         if (w.tier() >= 3) weighted.add(new String[]{"inner.future", "4"});
         weighted.add(new String[]{"inner.worry", "3"});

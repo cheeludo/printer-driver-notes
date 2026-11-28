@@ -137,6 +137,19 @@ public class GirlFriendCommand {
         var job = com.beckytidus.girlfriendmod.city.CityBuilder.build(context.getSource().getLevel(), p.blockPosition(), size, msg -> {
             p.sendSystemMessage(GirlfriendText.info(msg + " The café is in the middle by the park. A Road Planner is in your inventory for more roads."));
             if (!p.getInventory().contains(new ItemStack(ItemRegistry.ROAD_PLANNER))) p.getInventory().add(new ItemStack(ItemRegistry.ROAD_PLANNER));
+            // a few townsfolk and cats around the park and the plaza
+            var src = context.getSource().getServer().createCommandSourceStack().withSuppressedOutput().withLevel(context.getSource().getLevel());
+            String[] jobs = {"librarian", "farmer", "cleric", "cartographer", "fletcher", "shepherd"};
+            int k = 0;
+            for (BlockPos sq : com.beckytidus.girlfriendmod.city.CityBuilder.lastSquares) {
+                for (int i = 0; i < 3; i++, k++) {
+                    String cmd = String.format(java.util.Locale.ROOT, "summon minecraft:villager %d %d %d {VillagerData:{profession:\"minecraft:%s\",level:2,type:\"minecraft:plains\"},PersistenceRequired:1b}",
+                        sq.getX() + 4 + i, sq.getY(), sq.getZ() + 4, jobs[k % jobs.length]);
+                    context.getSource().getServer().getCommands().performPrefixedCommand(src, cmd);
+                }
+                context.getSource().getServer().getCommands().performPrefixedCommand(src,
+                    String.format(java.util.Locale.ROOT, "summon minecraft:cat %d %d %d {PersistenceRequired:1b}", sq.getX() - 4, sq.getY(), sq.getZ() - 4));
+            }
             GirlFriendEntity g = findMine(p);
             if (g != null && g.level() == p.level() && g.distanceToSqr(p) < 64 * 64)
                 g.say(g.pick("A whole city! Can we get an apartment downtown? With a big window?", "Look at the highway! Let's go for a drive later.",

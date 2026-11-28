@@ -1,0 +1,244 @@
+# More things she notices (obs.*) and texts (text.*). These add to the same keys in observe.txt / texting.txt.
+
+[obs.building]
+Ooh, what's this going to be? Tell me tell me.
+You place blocks so fast. I can't keep up.
+I'll stay out of your way. Mostly. I'll hand you things.
+That's coming along so nicely.
+Add a window here? So I can wave at you from inside.
+I love watching something go from nothing to a whole house.
+Can I pick a color for one wall? Just one?
+
+[obs.mining]
+Be careful down there. I mean it.
+I hear the pickaxe going. Find anything shiny?
+Torches every few blocks, okay? I want you to find your way back.
+I'll keep watch up here. Shout if you need me.
+Watch out for lava. It sneaks up on you.
+
+[obs.fighting]
+Behind you! ...Okay, you got it.
+Go go go! You've got this!
+Careful! Shield up!
+I'll heal you after. Don't get hurt too much.
+That was so brave. And a little scary.
+
+[obs.fishing]
+Anything biting? Be patient. I believe in you.
+I love watching the bobber. It's so peaceful.
+If you catch a fish, can I name it?
+Fishing with you is my favorite kind of quiet.
+
+[obs.farming]
+Look at you, little farmer. So cute.
+The crops look so happy. You're good at this.
+I'll help harvest when it's ready.
+Fresh food from our own garden. I love it.
+
+[obs.chopping]
+Timber! Plant a sapling back for the birds?
+Look at that pile of logs. Very lumberjack of you.
+I like the sound of the axe. Thunk, thunk.
+
+[obs.exploring]
+Where are we going? I'm following you anyway.
+Ooh, I've never seen this place before.
+Let's go see what's over that hill.
+Adventure! I'll bring the snacks.
+Don't go too fast. I want to look at everything.
+
+[obs.swimming]
+Wait for me! I'm a slow swimmer.
+The water's so nice today.
+Don't swim too far out, {pet}.
+Splash fight? You started it. Okay, I started it.
+
+[obs.flying]
+Look at you, flying! Take me with you next time.
+You're so high up. Be careful landing.
+I'm waving from down here! Hi!
+
+[obs.resting]
+Resting? Good. You deserve it.
+Want me to sit with you?
+Take your time. I'm right here.
+
+[obs.riding]
+Can I ride with you? I'll hold on tight.
+Not too fast! Okay, a little fast.
+I love when we ride together. The wind in my hair.
+
+[obs.night]
+It's getting dark. Stay close to me.
+The stars are coming out. Look!
+Night is spooky outside. Let's head home soon.
+I'll light some torches for us.
+
+[obs.dawn]
+The sun's coming up! We made it through the night.
+Look at that sky. Pink and gold.
+Good morning, world. And good morning, you.
+
+[obs.sunset]
+Look at the sunset. It's so pretty.
+Let's stop and watch it for a minute.
+The sky's on fire. Pretty fire.
+
+[obs.underground]
+It's so dark down here. Hold my hand?
+I can hear water somewhere. And maybe something else.
+Caves are pretty when they have glow berries.
+
+[obs.nether]
+It's so hot here. Let's hurry.
+Everything's red and loud. I don't like it.
+Don't fall in the lava. I'm serious.
+
+[obs.end]
+It's so quiet and strange here.
+The void's right there. Please be careful.
+I can see the end cities from here. Spooky but pretty.
+
+[obs.weather.rain]
+It's raining! Let's find somewhere cozy.
+I love the sound of rain. Can we just listen for a bit?
+My hair's going to frizz. Worth it if we're together.
+
+[obs.weather.snow]
+It's snowing! Look, it's so pretty!
+Snowflakes in your hair. Cute.
+I'm cold. Can I hold your arm?
+
+[obs.weather.thunder]
+Thunder! Stay close to me.
+Lightning makes me jump every time.
+Storms are cozy when we're inside together.
+
+[obs.biome.plains]
+Plains are so open and peaceful. You can see forever.
+Perfect place for a picnic. Or a house.
+Horses love it here. Look, there's some.
+
+[obs.biome.forest]
+The forest smells so fresh.
+Let's pick flowers on the way.
+I like how the light comes through the leaves.
+
+[obs.biome.birch forest]
+Birch trees are so pretty. White and bright.
+This forest feels like a painting.
+
+[obs.biome.taiga]
+Spruce trees and cool air. So cozy.
+Foxes live here! Let's look for one.
+
+[obs.biome.savanna]
+It's so warm here. And the trees are funny shaped.
+Is that a llama? I want to pet it.
+
+[obs.biome.river]
+Let's walk along the river. It's so calming.
+I love the sound of running water.
+
+[obs.biome.mangrove swamp]
+It's so muddy here. My shoes!
+Frogs! Listen to them croak.
+
+[obs.biome.lush caves]
+It's so green and glowy down here. Like a fairy cave.
+Glow berries! They're so pretty.
+Axolotls live in the water here. Look!
+
+[obs.biome.dripstone caves]
+Those pointy rocks are scary. Don't walk under them.
+It drips everywhere. Like the cave is crying.
+
+[obs.biome.deep dark]
+We shouldn't be here. Really, really quietly, let's go.
+Shh. Sneak. Please.
+
+[obs.biome.ice spikes]
+Everything's made of ice. It's like a crystal palace.
+So pretty. And so cold.
+
+[obs.biome.sunflower plains]
+Sunflowers! They all face the same way. Like they're waving.
+Let's pick one for the house.
+
+[obs.biome.stony peaks]
+We're so high up. The view is amazing.
+Careful on the rocks. I don't want you slipping.
+
+[obs.biome.snowy slopes]
+Snow everywhere! Let's build a snowman up here.
+Goats live up here. Watch out, they ram you.
+
+[obs.biome.windswept hills]
+It's so windy up here! My hair!
+The view's worth the climb.
+
+[text.obs.building]
+Still building? Send me a picture when it's done!
+I bet it looks amazing already.
+Don't forget to eat while you build, okay?
+
+[text.obs.mining]
+Find anything good down there? Be careful!
+Text me when you're back up. I worry.
+Bring me something sparkly?
+
+[text.obs.fighting]
+Are you okay?? Text me back!
+Be careful out there. I need you in one piece.
+
+[text.obs.exploring]
+Where are you? Somewhere pretty? Send a pic!
+Don't get lost. Press H if you need me.
+
+[text.obs.fishing]
+Catch anything yet? Name one after me.
+Fishing sounds so relaxing. Wish I was there.
+
+[text.obs.farming]
+How are the crops? Growing big?
+Farmer you is cute you.
+
+[text.obs.resting]
+Resting? Good. You've earned it.
+Nap time? Sweet dreams.
+
+[text.her.home]
+Just hanging out at home. It's quiet without you.
+I'm on the couch with a blanket. Come home soon?
+Watered the plants. Made tea. Missed you.
+Home's cozy but it's missing you.
+I'm reorganizing the wardrobe. Again. Don't judge.
+
+[text.her.cook]
+I'm making dinner! It smells so good.
+Guess what I'm cooking? Hint: it's your favorite.
+Dinner will be ready when you get home.
+
+[text.her.sleepy]
+I'm getting sleepy. Are you coming to bed soon?
+Yawn. Can't sleep without you, though.
+Goodnight texts are nice but goodnight hugs are better.
+
+[text.her.tidy]
+I'm cleaning up a bit. The house will sparkle.
+Found your sock under the bed. Just one. Mystery.
+
+[text.miss.low]
+Hey! Just thinking about you. Hope your day's good.
+Hi! What are you up to?
+
+[text.miss.mid]
+I miss you a little. Okay, a lot.
+Come back soon? It's boring without you.
+Thinking about you. That's all. Hi.
+
+[text.miss.high]
+I miss you so much. Come home and hold me.
+Every minute without you is too long.
+I keep looking at the door hoping you'll walk in.
+You're my favorite person and you're not here. Unfair.
