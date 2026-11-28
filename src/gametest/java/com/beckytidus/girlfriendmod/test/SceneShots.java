@@ -112,6 +112,97 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // the Cuddle Animation Studio: an export on the clipboard is imported (in two packets), shows under Mine, plays right away, and can be removed
+            if (only == null || only.isBlank() || only.contains("ui_studio")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_sweet"));
+                ctx.waitTicks(20);
+                String text;
+                try (java.io.InputStream in = SceneShots.class.getResourceAsStream("/studio_test_bundle.json")) {
+                    text = in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                } catch (java.io.IOException e) {
+                    text = "";
+                }
+                final String bundle = text;
+                String[] status = new String[2];
+                int[] parts = new int[1];
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    GirlFriendEntity g = null;
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                    mc.keyboardHandler.setClipboard("just some text");
+                    status[0] = g == null ? "no girl" : com.beckytidus.girlfriendmod.client.screen.StudioClient.importClipboard(g);
+                    mc.keyboardHandler.setClipboard(bundle);
+                    parts[0] = com.beckytidus.girlfriendmod.client.screen.StudioClient.chunks(bundle.trim()).size();
+                    status[1] = g == null ? "no girl" : com.beckytidus.girlfriendmod.client.screen.StudioClient.importClipboard(g);
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK studio_bad_clipboard says=\"{}\" {}", status[0], status[0] != null && !status[0].equals("no girl") ? "PASS" : "FAIL");
+                ctx.waitTicks(30);
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    String playing = g != null && g.getSession() != null ? g.getSession().def().id : "none";
+                    var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("studio_test");
+                    boolean files = java.nio.file.Files.exists(com.beckytidus.girlfriendmod.content.StudioImport.root().resolve("interactions/studio/studio_test.json"))
+                        && java.nio.file.Files.exists(com.beckytidus.girlfriendmod.content.StudioImport.root().resolve("animations/studio/studio_test_her.json"));
+                    boolean anims = com.beckytidus.girlfriendmod.content.GirlfriendContent.animation("studio_test_her") != null && com.beckytidus.girlfriendmod.content.GirlfriendContent.animation("studio_test_you") != null;
+                    boolean ok = status[1] == null && parts[0] >= 2 && "studio_test".equals(playing) && def != null && "mine".equals(def.category) && files && anims;
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK studio_import chars={} packets={} sent={} playing={} category={} files={} anims={} {}",
+                        bundle.length(), parts[0], status[1] == null ? "yes" : status[1], playing, def == null ? "-" : def.category, files, anims, ok ? "PASS" : "FAIL");
+                });
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK studio_client_has_it {}",
+                    com.beckytidus.girlfriendmod.content.GirlfriendContent.animation("studio_test_her") != null ? "PASS" : "FAIL"));
+                ctx.takeScreenshot("ui_studio_playing");
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g != null && g.getSession() != null) g.getSession().stop(SceneStage.player(server));
+                });
+                ctx.waitTicks(10);
+                List<String> mine = new ArrayList<>();
+                ctx.runOnClient(mc -> {
+                    GirlFriendEntity g = null;
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                    if (g == null) return;
+                    var screen = new com.beckytidus.girlfriendmod.client.screen.InteractionsScreen(g, null);
+                    mc.gui.setScreen(screen);
+                    mine.addAll(screen.testMine());
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK studio_mine_tab listed={} {}", mine, mine.contains("Studio test") ? "PASS" : "FAIL");
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("ui_studio_mine_tab");
+                ctx.runOnClient(mc -> {
+                    GirlFriendEntity g = null;
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                    if (g != null) com.beckytidus.girlfriendmod.client.screen.StudioClient.remove(g, "studio_test");
+                });
+                ctx.waitTicks(20);
+                List<String> after = new ArrayList<>();
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionsScreen s2) after.addAll(s2.testMine());
+                });
+                sp.getServer().runOnServer(server -> {
+                    boolean gone = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("studio_test") == null
+                        && !java.nio.file.Files.exists(com.beckytidus.girlfriendmod.content.StudioImport.root().resolve("interactions/studio/studio_test.json"))
+                        && !java.nio.file.Files.exists(com.beckytidus.girlfriendmod.content.StudioImport.root().resolve("animations/studio/studio_test_her.json"));
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK studio_remove gone={} listedAfter={} {}", gone, after, gone && !after.contains("Studio test") ? "PASS" : "FAIL");
+                });
+                ctx.takeScreenshot("ui_studio_mine_after_remove");
+                ctx.runOnClient(mc -> {
+                    int size = 0;
+                    boolean title = false;
+                    try (java.io.InputStream in = com.beckytidus.girlfriendmod.client.screen.StudioClient.class.getResourceAsStream("/girlfriend-studio.html")) {
+                        if (in != null) {
+                            String page = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                            size = page.length();
+                            title = page.contains("Cuddle Animation Studio") && page.contains("back_hug");
+                        }
+                    } catch (java.io.IOException ignored) {
+                    }
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK studio_page_in_jar kb={} {}", size / 1024, size > 100_000 && title ? "PASS" : "FAIL");
+                    mc.gui.setScreen(null);
+                });
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
             // her menus: the 3D preview (turned by dragging) in the figure sliders, the wardrobe, hair and the main menu
             if (only == null || only.isBlank() || only.contains("ui_menus")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_front"));

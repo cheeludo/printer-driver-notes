@@ -19,13 +19,14 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Things to do together, in tabs (Love / Fun / Furniture). The Furniture tab only shows scenes whose furniture is nearby.
+ * Things to do together, in tabs (Love / Fun / Furniture / Mine). Mine holds scenes made in the Cuddle Animation Studio. The Furniture tab only shows scenes whose furniture is nearby.
  * Fits any screen size: the list pages instead of running off the bottom.
  */
 @Environment(EnvType.CLIENT)
 public class InteractionsScreen extends Screen {
-    private static final String[] TABS = {"love", "fun", "furniture"};
-    private static final String[] TAB_LABELS = {"♥ Love", "★ Fun", "⌂ Furniture"};
+    private static final String[] TABS = {"love", "fun", "furniture", "mine"};
+    private static final String[] TAB_LABELS = {"♥ Love", "★ Fun", "⌂ Furniture", "✎ Mine"};
+    private static final int MINE = 3;
     private static final int PINK = 0xFFFF7EB6;
     private static final int TEXT = 0xFFEDE3F0;
     private static final int MUTED = 0xFFA99BB0;
@@ -36,6 +37,9 @@ public class InteractionsScreen extends Screen {
     private final List<InteractionDef> defs = new ArrayList<>();
     private final List<Button> buttons = new ArrayList<>();
     private int page, perPage, panelW, panelH, left, top;
+    private int seenVersion;
+    private boolean removing;
+    private String status;
 
     public InteractionsScreen(GirlFriendEntity girlfriend, Screen parent) {
         super(Component.literal("Interactions"));
@@ -67,12 +71,14 @@ public class InteractionsScreen extends Screen {
         panelH = Math.min(230, height - 12);
         left = (width - panelW) / 2;
         top = (height - panelH) / 2;
+        seenVersion = GirlfriendContent.version();
+        if (tab != MINE) removing = false;
         collect();
         int rows = Math.max(1, (panelH - 46 - 58) / 22);
         perPage = rows * 2;
         int pages = Math.max(1, (defs.size() + perPage - 1) / perPage);
         page = Math.min(page, pages - 1);
-        int tw = (panelW - 20) / 3;
+        int tw = (panelW - 20) / TABS.length;
         for (int i = 0; i < TABS.length; i++) {
             int idx = i;
             Button t = addRenderableWidget(Button.builder(Component.literal(TAB_LABELS[i]), b -> { tab = idx; page = 0; rebuildWidgets(); })
@@ -83,9 +89,9 @@ public class InteractionsScreen extends Screen {
         int start = page * perPage, bw = (panelW - 24) / 2;
         for (int i = 0; i < perPage && start + i < defs.size(); i++) {
             InteractionDef def = defs.get(start + i);
-            Button b = Button.builder(Component.literal(def.name), btn -> start(def))
+            Button b = Button.builder(Component.literal(removing ? "✕ " + def.name : def.name), btn -> start(def))
                 .bounds(left + 10 + (i % 2) * (bw + 4), top + 42 + (i / 2) * 22, bw, 20).build();
-            b.active = lockReason(def) == null;
+            b.active = removing || lockReason(def) == null;
             buttons.add(addRenderableWidget(b));
         }
         Button prev = addRenderableWidget(Button.builder(Component.literal("<"), b -> flip(-1)).bounds(left + 10, top + panelH - 24, 20, 18).build());
@@ -93,6 +99,24 @@ public class InteractionsScreen extends Screen {
         prev.active = page > 0;
         next.active = page < pages - 1;
         addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.gui.setScreen(parent)).bounds(left + panelW - 60, top + panelH - 24, 50, 18).build());
+        if (tab == MINE) {
+            int cw = (panelW - 58 - 66) / 3;
+            addRenderableWidget(Button.builder(Component.literal("Import ⇩"), b -> {
+                status = StudioClient.importClipboard(girlfriend);
+                if (status == null) minecraft.gui.setScreen(null);
+            }).bounds(left + 58, top + panelH - 24, cw, 18).build());
+            addRenderableWidget(Button.builder(Component.literal("Open Studio"), b -> {
+                String problem = StudioClient.openStudio();
+                status = problem != null ? problem : "The studio opened in your browser. Make a scene, press \"Export to game\", then come back and press Import.";
+            }).bounds(left + 58 + cw + 2, top + panelH - 24, cw, 18).build());
+            Button rm = addRenderableWidget(Button.builder(Component.literal(removing ? "Done" : "Remove"), b -> {
+                removing = !removing;
+                status = removing ? "Click a scene to delete it." : null;
+                rebuildWidgets();
+            }).bounds(left + 58 + 2 * (cw + 2), top + panelH - 24, cw, 18).build());
+            rm.active = removing || !defs.isEmpty();
+            return;
+        }
         // walking hand in hand, carrying her, piggyback (press again to let go)
         int cw = (panelW - 58 - 66) / 3;
         String[] labels = {"Hands ♥", "Carry ♥", "Piggyback"};
@@ -120,6 +144,11 @@ public class InteractionsScreen extends Screen {
     }
 
     private void start(InteractionDef def) {
+        if (removing) {
+            StudioClient.remove(girlfriend, def.id);
+            status = "Removing \"" + def.name + "\"...";
+            return;
+        }
         ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "interact", def.id));
         minecraft.gui.setScreen(null);
     }
@@ -128,6 +157,10 @@ public class InteractionsScreen extends Screen {
     public void tick() {
         super.tick();
         if (!girlfriend.isAlive() || minecraft.player == null || girlfriend.distanceToSqr(minecraft.player) > 12 * 12) onClose();
+        else if (GirlfriendContent.version() != seenVersion) {
+            if (removing && status != null && status.startsWith("Removing")) status = "Removed. Click another scene, or press Done.";
+            rebuildWidgets();
+        }
     }
 
     @Override
@@ -142,15 +175,22 @@ public class InteractionsScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, a);
         graphics.text(font, "♥ Things to do with " + girlfriend.getDisplayNameForChat(), left + 10, top + 7, PINK, true);
         if (defs.isEmpty()) {
-            graphics.text(font, TABS[tab].equals("furniture") ? "No furniture nearby~ stand close to a couch, bed, tub..." : "Nothing here yet!", left + 10, top + 48, MUTED, false);
+            graphics.text(font, TABS[tab].equals("furniture") ? "No furniture nearby~ stand close to a couch, bed, tub..." : tab == MINE ? "No scenes of your own yet." : "Nothing here yet!", left + 10, top + 48, MUTED, false);
         }
         int start = page * perPage;
-        String info = TABS[tab].equals("furniture") ? "Only furniture near you is shown." : "Hover over something to see what it is.";
+        String info = TABS[tab].equals("furniture") ? "Only furniture near you is shown."
+            : tab == MINE ? (status != null ? status : "Make your own scenes in the studio (Open Studio). Press \"Export to game\" there, then Import here.")
+            : "Hover over something to see what it is.";
         boolean locked = false;
         for (int i = 0; i < buttons.size(); i++) {
             if (!buttons.get(i).isHovered()) continue;
             InteractionDef def = defs.get(start + i);
             String lock = lockReason(def);
+            if (removing) {
+                info = "Delete \"" + def.name + "\"?";
+                locked = true;
+                continue;
+            }
             info = lock != null ? lock : def.description;
             locked = lock != null;
         }
@@ -160,6 +200,19 @@ public class InteractionsScreen extends Screen {
             graphics.text(font, line, left + 10, y, locked ? 0xFFFFB0B0 : TEXT, false);
             y += 10;
         }
+    }
+
+    /** Test hook: the Mine tab's scene names as shown. */
+    public List<String> testMine() {
+        tab = MINE;
+        rebuildWidgets();
+        List<String> out = new ArrayList<>();
+        for (InteractionDef d : defs) out.add(d.name);
+        return out;
+    }
+
+    public String testStatus() {
+        return status;
     }
 
     @Override

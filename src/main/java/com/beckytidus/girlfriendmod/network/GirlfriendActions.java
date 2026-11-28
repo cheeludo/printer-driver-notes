@@ -44,6 +44,8 @@ public final class GirlfriendActions {
         ServerPlayNetworking.registerGlobalReceiver(SewPayload.TYPE, (payload, context) -> SewPayload.handle(context.player(), payload));
         PayloadTypeRegistry.serverboundPlay().register(ReloadClothesPayload.TYPE, ReloadClothesPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ReloadClothesPayload.TYPE, (payload, context) -> ReloadClothesPayload.handle(context.player(), payload));
+        PayloadTypeRegistry.serverboundPlay().register(StudioImportPayload.TYPE, StudioImportPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(StudioImportPayload.TYPE, (payload, context) -> StudioImportPayload.handle(context.player(), payload));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             List<String> parts = GirlfriendContent.syncParts();
             for (int i = 0; i < parts.size(); i++) sender.sendPacket(new GirlfriendContentPayload(i == 0, parts.get(i)));

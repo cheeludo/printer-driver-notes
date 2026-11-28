@@ -80,3 +80,6 @@ New in her menu: Cheek kiss, Whisper a secret, Tuck her hair, Hold my face, Sway
 She also: dances with you in the rain, brings breakfast in bed, writes love letters, gives you a Jar of Reasons (one reason a day), plays hide and seek, lights sky lanterns with you, keeps a kiss streak, gives you a promise ring, and makes your first song together "our song".
 
 She'll also build a snowman with you in the snow, watch the sunset with you from the back of the van, and have dinner waiting when you come home late.
+
+# Make your own scenes
+Her menu > Interact ♥ > ✎ Mine > Open Studio opens the Cuddle Animation Studio in your browser. Drag a hand, head or foot to pose it (R / G rotate and move, X Y Z lock an axis), changes are keyed for you, Space plays. Press Export to game there, then Import ⇩ here: she plays it right away, and it stays under Mine. Remove deletes one.

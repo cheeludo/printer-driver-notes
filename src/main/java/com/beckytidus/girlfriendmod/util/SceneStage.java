@@ -36,7 +36,7 @@ public final class SceneStage {
     private SceneStage() {
     }
 
-    private static ServerPlayer player(MinecraftServer server) {
+    public static ServerPlayer player(MinecraftServer server) {
         return server.getPlayerList().getPlayers().get(0);
     }
 
