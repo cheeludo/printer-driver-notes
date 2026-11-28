@@ -1,0 +1,10 @@
+{
+  "name": "Gold Sequin Dress",
+  "slot": "outfit",
+  "cost": 6,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#D9B24E",
+  "texture": "gold_sequin_dress"
+}

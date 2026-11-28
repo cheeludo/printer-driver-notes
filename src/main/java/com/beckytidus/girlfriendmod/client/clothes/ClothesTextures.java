@@ -554,7 +554,7 @@ public final class ClothesTextures {
     }
 
     /** Hairstyle templates are 64x64, grey = hair (grey 200 = the hair colour itself), coloured pixels (ties) kept. */
-    public static final java.util.List<String> HAIR_STYLES = java.util.List.of("original", "twintails", "ponytail", "bob", "straight");
+    public static final java.util.List<String> HAIR_STYLES = java.util.List.of("original", "twintails", "ponytail", "bob", "straight", "layered");
 
     /**
      * Lays a hairstyle over the skin: her hat layer and the body's outer layer are cleared, then the template is

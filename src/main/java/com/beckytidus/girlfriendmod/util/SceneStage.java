@@ -69,9 +69,9 @@ public final class SceneStage {
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
         ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter", "toy_rooms_living_room", "toy_rooms_bedroom", "toy_rooms_kitchen", "toy_rooms_garage"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
-        for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C"}) ids.add("look_hair_" + h);
+        for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C", "layered=342C30"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
-        for (String w : new String[]{"athletic_tank", "knit_scarf", "lace_camisole", "snow_bunny_outfit", "crystal_tiara", "reading_glasses", "thin_fishnet_tights", "thigh_high_fishnets"}) ids.add("look_wear_" + w);
+        for (String w : new String[]{"athletic_tank", "knit_scarf", "lace_camisole", "snow_bunny_outfit", "crystal_tiara", "reading_glasses", "thin_fishnet_tights", "thigh_high_fishnets", "sequin_slit_set", "gold_sequin_dress"}) ids.add("look_wear_" + w);
         ids.addAll(List.of("look_figure_max", "look_figure_mid", "look_figure_tee_max", "look_figure_tee_mid", "look_figure_default", "look_figure_off"));
         ids.addAll(List.of("meal_breakfast", "meal_lunch", "meal_dinner", "meal_breakfast_2x3", "zone_highlight"));
         java.util.Collections.sort(ids);

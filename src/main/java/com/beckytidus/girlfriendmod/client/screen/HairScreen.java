@@ -21,8 +21,8 @@ import java.util.Locale;
 @Environment(EnvType.CLIENT)
 public class HairScreen extends Screen {
     private static final int PINK = 0xFFF5A9F2, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A9BE;
-    public static final String[] STYLES = {"original", "twintails", "ponytail", "bob", "straight"};
-    public static final String[] STYLE_NAMES = {"Her own hair", "Long twin tails", "High ponytail", "Short bob", "Long straight + bangs"};
+    public static final String[] STYLES = {"original", "twintails", "ponytail", "bob", "straight", "layered"};
+    public static final String[] STYLE_NAMES = {"Her own hair", "Twin tails", "Ponytail", "Short bob", "Straight + bangs", "Two-tone layers"};
     private static final String[] COLOR_NAMES = {"Natural", "Black", "Brown", "Blonde", "Platinum", "Auburn", "Pink", "Lavender"};
     private static final int[] COLORS = {-1, 0x342C30, 0x6E4A3A, 0xE2C48C, 0xE6E0D6, 0x964834, 0xEC96B6, 0xB096D6};
 
@@ -71,9 +71,9 @@ public class HairScreen extends Screen {
                 style = id;
                 apply();
                 rebuildWidgets();
-            }).bounds(x, y, w - 110, 18).build();
+            }).bounds(x + (i % 2) * ((w - 110) / 2 + 1), y, (w - 110) / 2 - 1, 18).build();
             addRenderableWidget(b);
-            y += 20;
+            if (i % 2 == 1 || i == STYLES.length - 1) y += 20;
         }
         y += 14;
         int sw = (w - 110 - 6) / 4;

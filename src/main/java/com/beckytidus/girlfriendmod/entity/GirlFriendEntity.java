@@ -3014,7 +3014,7 @@ public class GirlFriendEntity extends PathfinderMob {
 
     /** "style=RRGGBB" (style: original, twintails, ponytail, bob, straight; colour empty = natural), or "" for her own hair. */
     private String hair = "";
-    private static final java.util.List<String> HAIR_STYLES = java.util.List.of("original", "twintails", "ponytail", "bob", "straight");
+    private static final java.util.List<String> HAIR_STYLES = java.util.List.of("original", "twintails", "ponytail", "bob", "straight", "layered");
 
     public String getHair() {
         return hair;
@@ -3080,6 +3080,7 @@ public class GirlFriendEntity extends PathfinderMob {
             case "twintails" -> pick("Twin tails~! *bounces so they swing* You wanted these, huh? Hehe~", "*flicks a twin tail at you* Hehe. Pull one and I'll bite~");
             case "ponytail" -> pick("High ponytail! *swishes it* Now I can see you better~", "*tightens her scrunchie* Sporty and cute~ good choice");
             case "bob" -> pick("*shakes her short hair* A bob! It feels so light~ thank you, baby", "Short hair~ It feels so light! Touch it, touch it~");
+            case "layered" -> pick("*shakes out the layers* Two-tone! Dark on top, blonde at the ends~ it's so me now", "Curtain bangs and blonde ends~ *peeks at you through them* Cute, right?");
             case "straight" -> pick("*runs her fingers through it* All silky and straight~ I feel so pretty", "Long and sleek~ *tucks it behind her ear and smiles*");
             default -> pick("*fluffs her hair* There we go~ you picked it, so I already love it 💕", "*twirls a lock around her finger* Mm, I like this~ thank you, baby");
         });
