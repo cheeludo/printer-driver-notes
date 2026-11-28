@@ -303,7 +303,7 @@ public final class AirportBuilder {
                 boolean rim = Math.abs(dx) == 5 || Math.abs(dz) == 5;
                 b.set(cx + dx, top, cz + dz, dark);
                 for (int y = top + 1; y <= top + 4; y++) b.set(cx + dx, y, cz + dz, rim ? glass : CityBuilder.AIR);
-                b.set(cx + dx, top + 5, cz + dz, rim ? white : dark);
+                b.set(cx + dx, top + 5, cz + dz, rim ? white : (Math.abs(dx) == 3 && Math.abs(dz) == 3) ? mc("sea_lantern") : dark);
                 b.set(cx + dx, top + 6, cz + dz, Math.abs(dx) <= 3 && Math.abs(dz) <= 3 ? white : CityBuilder.AIR);
             }
         }
@@ -325,7 +325,7 @@ public final class AirportBuilder {
 
     /** A rounded hangar (open at the north end), big doors pushed back to the sides, lights inside. */
     private static void hangar(BuildQueue.Builder b, int hx, int hz, int g) {
-        BlockState shell = mc("light_gray_terracotta"), pink = mc("pink_concrete"), floor = mc("smooth_stone"), yellow = mc("yellow_concrete");
+        BlockState shell = mc("light_gray_concrete"), pink = mc("pink_concrete"), floor = mc("smooth_stone"), yellow = mc("yellow_concrete");
         int w = 31, d = 40;
         double cx = hx + (w - 1) / 2.0, r = (w - 1) / 2.0 + 0.5;
         int[] top = new int[w];

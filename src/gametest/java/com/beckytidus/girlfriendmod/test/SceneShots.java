@@ -1226,7 +1226,7 @@ public class SceneShots implements FabricClientGameTest {
                     String oldMode = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).gameMode.getGameModeForPlayer().getName());
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode spectator @a"));
                     // {x, y, z, yaw, pitch} from the corner
-                    double[][] views = {{252, 48, 150, 180, 34}, {262, 8, 62, 90, 6}, {252, 3, 99, 160, 2}, {40, 9, 30, 210, 10}, {110, 5, 58, 0, 6}, {300, 30, 160, 135, 18}, {60, 40, 120, 225, 25}};
+                    double[][] views = {{252, 40, 12, 0, 28}, {262, 8, 62, 90, 6}, {252, 3, 99, 160, 2}, {40, 9, 30, 210, 10}, {110, 5, 58, 0, 6}, {300, 30, 160, 135, 18}, {60, 40, 120, 225, 25}};
                     String[] names = {"airport_aerial", "airport_jumbo_side", "airport_jumbo_gate", "airport_taxiway", "airport_hangar", "airport_terminal", "airport_hangars_high"};
                     for (int v = 0; v < views.length; v++) {
                         double[] vw = views[v];
@@ -1252,7 +1252,7 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_airport {} {}", res,
                     res.contains("runway=gray_concrete") && res.contains("glass=glass") && !res.contains("sign=lights0") && res.contains("hangars=3")
-                        && res.contains("shell=light_gray_terracotta") && res.contains("planes=5") && res.contains("tower=true@4") && res.contains("saved=true")
+                        && res.contains("shell=light_gray_concrete") && res.contains("planes=5") && res.contains("tower=true@4") && res.contains("saved=true")
                         && !res.contains("jets=0") && Integer.parseInt(res.replaceAll(".*jumbo=(\\d+).*", "$1")) > 1500 ? "PASS" : "FAIL");
                 ctx.waitTicks(20);
             }
@@ -1268,7 +1268,7 @@ public class SceneShots implements FabricClientGameTest {
                     // a long clear strip to the north, a target and a wall behind it
                     for (int x = 3990; x <= 4010; x++) for (int z = 3700; z <= 4010; z++) for (int yy = y; yy < y + 12; yy++)
                         if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                    for (int x = 3990; x <= 4010; x++) for (int z = 3700; z <= 4010; z++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.GRAY_CONCRETE.defaultBlockState());
+                    for (int x = 3990; x <= 4010; x++) for (int z = 3700; z <= 4010; z++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
                     for (int x = 3996; x <= 4004; x++) for (int yy = y; yy < y + 4; yy++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, 3955), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
                     var jet = new com.beckytidus.girlfriendmod.entity.JetEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.JET, lvl);
                     jet.snapTo(4000.5, y, 3995.5, 180, 0);
@@ -1371,7 +1371,7 @@ public class SceneShots implements FabricClientGameTest {
                     for (int x = 4960; x <= 5040; x++) for (int z = 4920; z <= 5010; z++) for (int yy = y; yy < y + 4; yy++)
                         if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     for (int x = 4960; x <= 5040; x++) for (int z = 4920; z <= 5010; z++)
-                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), ((x + z) % 9 == 0 ? net.minecraft.world.level.block.Blocks.WHITE_CONCRETE : net.minecraft.world.level.block.Blocks.BLACK_CONCRETE).defaultBlockState());
+                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), ((x + z) % 9 == 0 ? net.minecraft.world.level.block.Blocks.SMOOTH_STONE : net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE).defaultBlockState());
                     pl.setHealth(pl.getMaxHealth());
                     var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR, lvl);
                     car.snapTo(5000.5, y, 5000.5, 180, 0);
