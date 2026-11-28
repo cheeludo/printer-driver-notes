@@ -349,8 +349,16 @@ public class CarEntity extends Mob {
         return (float) Math.abs(speed);
     }
 
+    /** Cars shrug off drops (off a ramp, a hill): nobody inside gets hurt by the landing. */
+    @Override
+    public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
+        for (Entity e : getPassengers()) e.resetFallDistance();
+        return false;
+    }
+
     @Override
     public void tick() {
+        for (Entity e : getPassengers()) e.resetFallDistance();
         super.tick();
         wheelSpinO = wheelSpin;
         steerO = steer;

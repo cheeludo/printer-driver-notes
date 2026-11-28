@@ -239,6 +239,7 @@ public class JetEntity extends Mob {
 
     @Override
     public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
+        for (Entity e : getPassengers()) e.resetFallDistance();
         return false;
     }
 

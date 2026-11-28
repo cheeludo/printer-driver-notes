@@ -229,6 +229,8 @@ public final class CityLife {
         FriendEntity girl = level.getEntity(f.girl) instanceof FriendEntity g ? g : null;
         GirlFriendEntity gf = level.getEntity(f.gf) instanceof GirlFriendEntity g ? g : null;
         if (girl == null || gf == null || girl.distanceToSqr(pl) > 40 * 40) {
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("Flirt called off at stage {}: girl={} gf={}", f.stage, girl != null, gf != null);
+            if (!lastFlirt.equals("done")) lastFlirt = "called off";
             end(level, pl);
             return;
         }

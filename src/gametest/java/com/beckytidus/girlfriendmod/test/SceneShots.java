@@ -914,7 +914,7 @@ public class SceneShots implements FabricClientGameTest {
                     var her = SceneStage.girl();
                     if (her != null) {
                         her.setFollowingQuiet(false);
-                        her.teleportTo(lvl, 0.5, SceneStage.Y + 1, 2.5, java.util.Set.of(), 0, 0, true);
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
                     }
                     return "pads=" + pads.size() + " up=" + up + " rose=" + (int) rose + " couch=" + couch + " bed=" + bed + " phDist=" + (int) phDist;
                 });
@@ -1151,6 +1151,7 @@ public class SceneShots implements FabricClientGameTest {
                     var g = SceneStage.girl();
                     com.beckytidus.girlfriendmod.entity.FriendEntity girl = null;
                     for (var f : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.FriendEntity.class, pl.getBoundingBox().inflate(30), f -> f.role() == com.beckytidus.girlfriendmod.entity.FriendEntity.PATRON)) girl = f;
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF FLIRT test girl={} her={}", girl != null, g != null);
                     if (girl != null && g != null) com.beckytidus.girlfriendmod.city.CityLife.start(pl, girl, g);
                 });
                 String flirt = "";
@@ -1175,7 +1176,7 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var her = SceneStage.girl();
-                    if (her != null) her.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 2.5, java.util.Set.of(), 0, 0, true);
+                    if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     SceneStage.stop(server);
                 });
@@ -1267,6 +1268,7 @@ public class SceneShots implements FabricClientGameTest {
                     // a long clear strip to the north, a target and a wall behind it
                     for (int x = 3990; x <= 4010; x++) for (int z = 3700; z <= 4010; z++) for (int yy = y; yy < y + 12; yy++)
                         if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    for (int x = 3990; x <= 4010; x++) for (int z = 3700; z <= 4010; z++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.GRAY_CONCRETE.defaultBlockState());
                     for (int x = 3996; x <= 4004; x++) for (int yy = y; yy < y + 4; yy++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, 3955), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
                     var jet = new com.beckytidus.girlfriendmod.entity.JetEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.JET, lvl);
                     jet.snapTo(4000.5, y, 3995.5, 180, 0);
@@ -1278,7 +1280,7 @@ public class SceneShots implements FabricClientGameTest {
                         g.stopRiding();
                         if (g.isSitting()) g.toggleSit();
                         g.setFollowingQuiet(false);
-                        g.teleportTo(lvl, 4002.5, y, 3997.5, java.util.Set.of(), 0, 0, true);
+                        g.teleportTo(4002.5, y, 3997.5);
                         why = "sit=" + g.isSitting() + " int=" + g.getInteractionId() + " owner=" + pl.getUUID().equals(g.getOwnerUUID()) + " d=" + (int) g.distanceTo(jet);
                     }
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF JET her: {}", why);
@@ -1351,7 +1353,7 @@ public class SceneShots implements FabricClientGameTest {
                     var her = SceneStage.girl();
                     if (her != null) {
                         her.stopRiding();
-                        her.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 2.5, java.util.Set.of(), 0, 0, true);
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
                     }
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     SceneStage.stop(server);
@@ -1368,6 +1370,9 @@ public class SceneShots implements FabricClientGameTest {
                     pl.teleportTo(lvl, 5000.5, y, 5000.5, java.util.Set.of(), 180, 0, true);
                     for (int x = 4960; x <= 5040; x++) for (int z = 4920; z <= 5010; z++) for (int yy = y; yy < y + 4; yy++)
                         if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    for (int x = 4960; x <= 5040; x++) for (int z = 4920; z <= 5010; z++)
+                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), ((x + z) % 9 == 0 ? net.minecraft.world.level.block.Blocks.WHITE_CONCRETE : net.minecraft.world.level.block.Blocks.BLACK_CONCRETE).defaultBlockState());
+                    pl.setHealth(pl.getMaxHealth());
                     var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR, lvl);
                     car.snapTo(5000.5, y, 5000.5, 180, 0);
                     lvl.addFreshEntity(car);
