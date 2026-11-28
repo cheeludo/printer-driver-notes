@@ -95,7 +95,9 @@ public class PhotoAlbumScreen extends Screen {
         try {
             java.nio.file.Path dir = PhotoFolders.root();
             Files.createDirectories(dir);
-            net.minecraft.util.Util.getPlatform().openPath(dir);
+            String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+            String cmd = os.contains("win") ? "explorer" : os.contains("mac") ? "open" : "xdg-open";
+            new ProcessBuilder(cmd, dir.toAbsolutePath().toString()).start();
         } catch (Exception ignored) {
         }
     }
