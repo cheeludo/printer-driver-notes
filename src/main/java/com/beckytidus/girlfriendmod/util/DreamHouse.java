@@ -137,6 +137,12 @@ public final class DreamHouse {
         }
     }
 
+    /** A vanilla block by name (some coloured blocks have no field of their own in 26.3). */
+    private static Block mc(String name) {
+        Block b = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name));
+        return b == Blocks.AIR ? Blocks.STONE_BRICKS : b;
+    }
+
     @SuppressWarnings("unchecked")
     private static BlockState withFacing(BlockState state, Direction d) {
         Property<?> prop = state.getBlock().getStateDefinition().getProperty("facing");
@@ -190,8 +196,8 @@ public final class DreamHouse {
             int y = p.getY() - o.getY();
             c.set(p, y < -1 ? Blocks.DIRT.defaultBlockState() : y == -1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState());
         }
-        Block[] floors = {Blocks.SMOOTH_QUARTZ, Blocks.OAK_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.BIRCH_PLANKS, Blocks.GREEN_WOOL,
-            Blocks.WHITE_CONCRETE, Blocks.SMOOTH_STONE, Blocks.PINK_WOOL, Blocks.SPRUCE_PLANKS};
+        Block[] floors = {Blocks.SMOOTH_QUARTZ, Blocks.OAK_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.BIRCH_PLANKS, mc("green_wool"),
+            mc("white_concrete"), Blocks.SMOOTH_STONE, mc("pink_wool"), Blocks.SPRUCE_PLANKS};
         for (int x = 0; x <= SIZE; x++) {
             for (int z = 0; z <= SIZE; z++) {
                 int r = Math.min(x / (ROOM + 1), 2) + 3 * Math.min(z / (ROOM + 1), 2);
@@ -201,7 +207,7 @@ public final class DreamHouse {
                 if (outer || inner) {
                     for (int y = 0; y < H; y++) {
                         boolean window = outer && y >= 1 && y <= 2 && (x + z) % 3 != 0 && x % (ROOM + 1) != 0 && z % (ROOM + 1) != 0;
-                        c.set(o.offset(x, y, z), window ? Blocks.GLASS.defaultBlockState() : Blocks.WHITE_TERRACOTTA.defaultBlockState());
+                        c.set(o.offset(x, y, z), window ? Blocks.GLASS.defaultBlockState() : mc("white_terracotta").defaultBlockState());
                     }
                 }
                 // glass roof with a light in every 4th spot
@@ -349,7 +355,7 @@ public final class DreamHouse {
         c.place(door, "sliding_glass_door", S, On.FLOOR);
         for (int dx = -1; dx <= 2; dx++) for (int y = 0; y < 3; y++) {
             BlockPos p = door.offset(dx, y, 0);
-            if (c.level.getBlockState(p).isAir() && !(dx == 0 || dx == 1) ) c.set(p, Blocks.WHITE_TERRACOTTA.defaultBlockState());
+            if (c.level.getBlockState(p).isAir() && !(dx == 0 || dx == 1) ) c.set(p, mc("white_terracotta").defaultBlockState());
         }
         int yz = SIZE + 1; // first row of the yard
         // a patio right outside the door
