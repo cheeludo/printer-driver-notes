@@ -129,33 +129,24 @@ public class GirlFriendCommand {
     private static int city(CommandContext<CommandSourceStack> context, int size) throws CommandSyntaxException {
         ServerPlayer p = context.getSource().getPlayerOrException();
         if (com.beckytidus.girlfriendmod.city.BuildQueue.busy()) {
-            reply(context, "Still building the last one. Give it a few seconds.");
+            reply(context, "Still building the last one. Give it a little longer.");
             return 0;
         }
         int span = size * com.beckytidus.girlfriendmod.city.CityBuilder.P + com.beckytidus.girlfriendmod.city.CityBuilder.ROAD;
-        reply(context, "Building a city " + span + " blocks across around you (" + size + " x " + size + " blocks, a highway along the north side)... watch it go up.");
-        var job = com.beckytidus.girlfriendmod.city.CityBuilder.build(context.getSource().getLevel(), p.blockPosition(), size, msg -> {
-            p.sendSystemMessage(GirlfriendText.info(msg + " The café is in the middle by the park. A Road Planner is in your inventory for more roads."));
-            if (!p.getInventory().contains(new ItemStack(ItemRegistry.ROAD_PLANNER))) p.getInventory().add(new ItemStack(ItemRegistry.ROAD_PLANNER));
-            // a few townsfolk and cats around the park and the plaza
-            var src = context.getSource().getServer().createCommandSourceStack().withSuppressedOutput().withLevel(context.getSource().getLevel());
-            String[] jobs = {"librarian", "farmer", "cleric", "cartographer", "fletcher", "shepherd"};
-            int k = 0;
-            for (BlockPos sq : com.beckytidus.girlfriendmod.city.CityBuilder.lastSquares) {
-                for (int i = 0; i < 3; i++, k++) {
-                    String cmd = String.format(java.util.Locale.ROOT, "summon minecraft:villager %d %d %d {VillagerData:{profession:\"minecraft:%s\",level:2,type:\"minecraft:plains\"},PersistenceRequired:1b}",
-                        sq.getX() + 4 + i, sq.getY(), sq.getZ() + 4, jobs[k % jobs.length]);
-                    context.getSource().getServer().getCommands().performPrefixedCommand(src, cmd);
-                }
-                context.getSource().getServer().getCommands().performPrefixedCommand(src,
-                    String.format(java.util.Locale.ROOT, "summon minecraft:cat %d %d %d {PersistenceRequired:1b}", sq.getX() - 4, sq.getY(), sq.getZ() - 4));
-            }
-            GirlFriendEntity g = findMine(p);
-            if (g != null && g.level() == p.level() && g.distanceToSqr(p) < 64 * 64)
-                g.say(g.pick("A whole city! Can we get an apartment downtown? With a big window?", "Look at the highway! Let's go for a drive later.",
-                    "There's a café! Take me there? Please?", "Our own little city. I love it. Let's walk through the park first."));
-        });
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[city] {} blocks queued", job.size());
+        reply(context, "Building a city " + span + " blocks across around you (" + size + " x " + size + " blocks). Downtown goes up in the middle. "
+            + "It builds a block at a time, so you can watch (the progress shows above your hotbar).");
+        var job = com.beckytidus.girlfriendmod.city.CityBuilder.build(context.getSource().getLevel(), p.blockPosition(), size,
+            pct -> p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Building the city... " + pct + "%").withColor(0xFF9FD0), true),
+            msg -> {
+                p.sendSystemMessage(GirlfriendText.info(msg + " The café is just south of the park. A Road Planner is in your inventory for more roads."));
+                if (!p.getInventory().contains(new ItemStack(ItemRegistry.ROAD_PLANNER))) p.getInventory().add(new ItemStack(ItemRegistry.ROAD_PLANNER));
+                GirlFriendEntity g = findMine(p);
+                if (g != null && g.level() == p.level() && g.distanceToSqr(p) < 96 * 96)
+                    g.say(g.pick("Look at the skyscrapers! Can we go up to the top of the tallest one?", "It's so quiet. Like the whole city is just ours.",
+                        "The park has a lake and a gazebo! Take me there tonight?", "Wait until it gets dark. All the windows light up.",
+                        "There's a café by the park. Coffee date?"));
+            });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[city] {} x {} queued", size, size);
         return 1;
     }
 
@@ -229,8 +220,8 @@ public class GirlFriendCommand {
                 int n = com.beckytidus.girlfriendmod.item.RoomKitItem.undo(context.getSource().getPlayerOrException());
                 return Math.max(0, n);
             }))
-            .then(Commands.literal("city").executes(context -> city(context, 4))
-                .then(Commands.argument("size", IntegerArgumentType.integer(2, 8)).executes(context -> city(context, IntegerArgumentType.getInteger(context, "size")))))
+            .then(Commands.literal("city").executes(context -> city(context, 8))
+                .then(Commands.argument("size", IntegerArgumentType.integer(2, com.beckytidus.girlfriendmod.city.CityBuilder.MAX_SIZE)).executes(context -> city(context, IntegerArgumentType.getInteger(context, "size")))))
             .then(Commands.literal("undoroad").executes(context -> {
                 reply(context, com.beckytidus.girlfriendmod.city.RoadBuilder.undo(context.getSource().getPlayerOrException()));
                 return 1;

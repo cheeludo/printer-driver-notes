@@ -14,24 +14,28 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
 
 /**
- * /girlfriend city: a whole town on flat ground. A grid of streets (sidewalks, lane lines, crosswalks, streetlights),
- * an elevated highway over the north avenue with ramps down at both ends, and lots filled with apartments, office
- * towers, shops with awnings, a café with tables, houses with gardens, a park with a fountain, a plaza and a parking
- * lot. Built a slice at a time (BuildQueue) so the game keeps running.
+ * /girlfriend city: a whole city on flat ground, empty and quiet. A downtown of skyscrapers (glass curtain walls,
+ * art deco piers, dark glass, banded and garden towers, some round, with setbacks, lit crowns and spires), a ring of
+ * office towers and apartments around it, and shops, houses, little gardens and parking at the edges. A big central
+ * park with a lake, a bridge, a gazebo, cherry trees and flower beds. Tree-lined streets with crosswalks and
+ * streetlights, and elevated highways along the north and south sides with ramps down at both ends. Every floor is
+ * lit, so it glows at night. Built one city block at a time (BuildQueue), so the game keeps running.
  */
 public final class CityBuilder {
     public static final int CELL = 26, ROAD = 11, P = CELL + ROAD;
     public static final int HIGHWAY_HEIGHT = 9, RAMP = 40;
+    public static final int MAX_SIZE = 14;
 
     // results of the last build, for the tests and the chat message
     public static BlockPos lastOrigin;
-    public static int lastGround, lastSpan, lastBlocks;
+    public static int lastGround, lastSpan, lastBlocks, lastTallest, lastSkyscrapers;
     public static final List<String> lastLots = new ArrayList<>();
-    /** Where the café's door is (she suggests going there). */
+    /** Where the café's door is. */
     public static BlockPos lastCafe;
-    /** The middle of the park and the plaza: where the townsfolk hang out. */
+    /** The middle of the park and the plazas. */
     public static final List<BlockPos> lastSquares = new ArrayList<>();
 
     private CityBuilder() {
@@ -76,90 +80,154 @@ public final class CityBuilder {
         BARRIER = mc("stone_brick_wall");
     }
 
-    /** Builds a city of n x n blocks centred on {@code center}; {@code done} gets a summary when it's all placed. */
-    public static BuildQueue.Job build(ServerLevel level, BlockPos center, int n, java.util.function.Consumer<String> done) {
+    public static BuildQueue.Job build(ServerLevel level, BlockPos center, int n, Consumer<String> done) {
+        return build(level, center, n, null, done);
+    }
+
+    /** Builds a city of n x n blocks centred on {@code center}; {@code progress} hears the percentage, {@code done} gets a summary. */
+    public static BuildQueue.Job build(ServerLevel level, BlockPos center, int n, Consumer<Integer> progress, Consumer<String> done) {
         materials();
-        n = Math.max(2, Math.min(8, n));
-        int span = n * P + ROAD;
+        final int size = Math.max(2, Math.min(MAX_SIZE, n));
+        int span = size * P + ROAD;
         int x0 = center.getX() - span / 2, z0 = center.getZ() - span / 2;
-        // load every chunk the city touches first, so the ground height and what's standing there are real
-        for (int cx = (x0 - RAMP - 8) >> 4; cx <= (x0 + span + RAMP + 8) >> 4; cx++)
-            for (int cz = (z0 - 8) >> 4; cz <= (z0 + span + 8) >> 4; cz++) level.getChunk(cx, cz);
+        level.getChunk(center.getX() >> 4, center.getZ() >> 4);
         int g = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ()) - 1;
+        int sky = level.getMaxY() - 24 - g; // room for the tallest tower and its spire
         lastOrigin = new BlockPos(x0, g, z0);
         lastGround = g;
         lastSpan = span;
         lastLots.clear();
         lastCafe = null;
         lastSquares.clear();
-        BuildQueue.Builder b = new BuildQueue.Builder(level);
+        lastTallest = 0;
+        lastSkyscrapers = 0;
         Random r = new Random(center.asLong() ^ 0x5EEDC17EL);
 
-        // 1. clear the space above the ground (city, plus the highway ramps out past the edges)
-        for (int x = x0 - RAMP - 6; x < x0 + span + RAMP + 6; x++) {
-            for (int z = z0 - 3; z < z0 + span + 3; z++) {
-                boolean inCity = x >= x0 - 1 && x <= x0 + span && z >= z0 - 3;
-                boolean inRamp = z >= z0 - 3 && z < z0 + ROAD + 3;
-                if (!inCity && !inRamp) continue;
-                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-                for (int y = g + 1; y < Math.min(top, g + 64); y++) if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) b.set(x, y, z, AIR);
+        // the central park: 2 x 2 blocks (with the streets between them) on a big city, one block on a small one
+        int c = size / 2;
+        int pa0 = size >= 6 ? c - 1 : c, pa1 = c;
+        int[] park = {pa0 * P + ROAD, pa0 * P + ROAD, pa1 * P + ROAD + CELL, pa1 * P + ROAD + CELL}; // local x0, z0, x1, z1 (exclusive)
+        String[] kinds = plan(size, pa0, pa1, r);
+        long seed = r.nextLong();
+
+        List<Consumer<BuildQueue.Builder>> steps = new ArrayList<>();
+        for (int tx = 0; tx <= size; tx++) {
+            for (int tz = 0; tz <= size; tz++) {
+                final int ftx = tx, ftz = tz;
+                steps.add(b -> {
+                    Random tr = new Random(seed ^ (ftx * 341873128712L + ftz * 132897987541L));
+                    tile(b, level, x0, z0, g, span, ftx, ftz, park);
+                    if (ftx < size && ftz < size) {
+                        String kind = kinds[ftx * size + ftz];
+                        if (!kind.equals("park")) lot(b, kind, x0 + ftx * P + ROAD, z0 + ftz * P + ROAD, g, tr, sky, distance(size, ftx, ftz));
+                    }
+                });
             }
         }
+        steps.add(b -> bigPark(b, x0 + park[0], z0 + park[1], park[2] - park[0], park[3] - park[1], g, new Random(seed)));
+        // the highways, a stretch at a time: over the north avenue and over the south one
+        for (int from = -RAMP; from < span + RAMP; from += 48) {
+            final int f = from;
+            steps.add(b -> {
+                highway(b, x0, z0, g, span, f, f + 48);
+                highway(b, x0, z0 + size * P, g, span, f, f + 48);
+            });
+        }
+        for (String k : kinds) lastLots.add(k);
+        final int cells = size * size;
+        BuildQueue.Job job = BuildQueue.submit(level, steps, progress, null);
+        job.done = () -> {
+            lastBlocks = (int) Math.min(Integer.MAX_VALUE, job.placed());
+            if (done != null) done.accept("Your city is ready: " + cells + " blocks, " + lastSkyscrapers + " skyscrapers (the tallest " + lastTallest
+                + " blocks high), a central park with a lake, tree-lined streets and highways on both sides. It's empty and quiet, just for the two of you.");
+        };
+        return job;
+    }
 
-        // 2. streets: every column of the grid
-        for (int lx = 0; lx < span; lx++) {
-            for (int lz = 0; lz < span; lz++) {
+    /** How far a block is from the middle of the city: 0 in the centre, 1 at the edge. */
+    static double distance(int n, int a, int c) {
+        double m = n / 2.0;
+        return Math.max(Math.abs(a + 0.5 - m), Math.abs(c + 0.5 - m)) / m;
+    }
+
+    /** What goes on each block: skyscrapers in the middle, towers around them, low buildings and gardens at the edge. */
+    static String[] plan(int n, int pa0, int pa1, Random r) {
+        String[] kinds = new String[n * n];
+        for (int a = pa0; a <= pa1; a++) for (int c = pa0; c <= pa1; c++) kinds[a * n + c] = "park";
+        int cafeA = pa0, cafeC = pa1 + 1 < n ? pa1 + 1 : pa0 - 1;
+        if (cafeC >= 0) kinds[cafeA * n + cafeC] = "cafe";
+        boolean plaza = false, parking = false;
+        for (int a = 0; a < n; a++) {
+            for (int c = 0; c < n; c++) {
+                int i = a * n + c;
+                if (kinds[i] != null) continue;
+                double d = distance(n, a, c);
+                int roll = r.nextInt(10);
+                if (d <= 0.45) kinds[i] = roll < 9 ? "sky" : "plaza";
+                else if (d <= 0.7) kinds[i] = roll < 4 ? "office" : roll < 7 ? "apartments" : roll < 8 ? "sky" : roll < 9 ? "plaza" : "shops";
+                else kinds[i] = roll < 3 ? "shops" : roll < 5 ? "apartments" : roll < 8 ? "houses" : roll < 9 ? "garden" : "parking";
+                plaza |= kinds[i].equals("plaza");
+                parking |= kinds[i].equals("parking");
+            }
+        }
+        // at least one plaza and one parking lot somewhere
+        for (int i = n * n - 1; i >= 0 && (!plaza || !parking); i--) {
+            if (kinds[i].equals("houses") || kinds[i].equals("shops")) {
+                if (!parking) {
+                    kinds[i] = "parking";
+                    parking = true;
+                } else {
+                    kinds[i] = "plaza";
+                    plaza = true;
+                }
+            }
+        }
+        return kinds;
+    }
+
+    // ---------------------------------------------------------------- one P x P tile: its streets, lights and trees
+
+    private static void tile(BuildQueue.Builder b, ServerLevel level, int x0, int z0, int g, int span, int tx, int tz, int[] park) {
+        int lx0 = tx * P, lz0 = tz * P, lx1 = Math.min(lx0 + P, span), lz1 = Math.min(lz0 + P, span);
+        for (int cx = (x0 + lx0) >> 4; cx <= (x0 + lx1) >> 4; cx++) for (int cz = (z0 + lz0) >> 4; cz <= (z0 + lz1) >> 4; cz++) level.getChunk(cx, cz);
+        // clear anything standing here (on a flat world there's nothing)
+        for (int lx = lx0 - (tx == 0 ? 2 : 0); lx < lx1 + (lx1 == span ? 2 : 0); lx++) {
+            for (int lz = lz0 - (tz == 0 ? 2 : 0); lz < lz1 + (lz1 == span ? 2 : 0); lz++) {
+                int x = x0 + lx, z = z0 + lz;
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                for (int y = g + 1; y < Math.min(top, g + 120); y++) if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) b.set(x, y, z, AIR);
+            }
+        }
+        for (int lx = lx0; lx < lx1; lx++) {
+            for (int lz = lz0; lz < lz1; lz++) {
+                if (lx >= park[0] && lx < park[2] && lz >= park[1] && lz < park[3]) continue; // the park covers its inner streets
                 int ix = lx % P, iz = lz % P;
                 boolean rx = ix < ROAD, rz = iz < ROAD;
                 if (!rx && !rz) continue;
                 b.set(x0 + lx, g, z0 + lz, street(ix, iz, rx, rz, lx, lz));
                 streetLight(b, x0 + lx, g, z0 + lz, ix, iz, rx, rz);
+                streetTree(b, x0 + lx, g, z0 + lz, ix, iz, rx, rz);
             }
         }
-
-        // 3. the highway over the north avenue (local z 0..10), deck at +9, ramps down past both ends
-        highway(b, x0, z0, g, span);
-
-        // 4. the lots
-        List<String> kinds = plan(n, r);
-        for (int a = 0; a < n; a++) {
-            for (int c = 0; c < n; c++) {
-                String kind = kinds.get(a * n + c);
-                int lx0 = x0 + a * P + ROAD, lz0 = z0 + c * P + ROAD;
-                lastLots.add(kind);
-                lot(b, kind, lx0, lz0, g, r);
-            }
-        }
-        lastBlocks = b.size();
-        final int lots = n * n;
-        return b.submit(() -> {
-            if (done != null) done.accept("Your city is ready: " + lots + " blocks of streets, a highway with ramps, apartments, offices, shops, a café, a park, a plaza and parking.");
-        });
     }
 
-    /** Which building goes on each lot: a park in the middle, the café next to it, a plaza, parking, then a mix. */
-    static List<String> plan(int n, Random r) {
-        String[] kinds = new String[n * n];
-        int mid = (n / 2) * n + n / 2;
-        kinds[mid] = "park";
-        int cafe = mid - n >= 0 ? mid - n : mid + n;
-        kinds[cafe] = "cafe";
-        List<Integer> free = new ArrayList<>();
-        for (int i = 0; i < kinds.length; i++) if (kinds[i] == null) free.add(i);
-        java.util.Collections.shuffle(free, r);
-        String[] specials = {"plaza", "parking", "shops", "apartments", "office", "houses"};
-        int s = 0;
-        for (int i : free) {
-            if (s < specials.length) kinds[i] = specials[s++];
-            else {
-                int roll = r.nextInt(10);
-                kinds[i] = roll < 3 ? "apartments" : roll < 5 ? "office" : roll < 8 ? "shops" : "houses";
-            }
-        }
-        return java.util.Arrays.asList(kinds);
+    /** Little trees along the sidewalks, between the streetlights. */
+    private static void streetTree(BuildQueue.Builder b, int x, int g, int z, int ix, int iz, boolean rx, boolean rz) {
+        if (rx && rz) return;
+        int i = rx ? ix : iz, along = rx ? iz : ix;
+        if ((i != 0 && i != ROAD - 1) || (along != ROAD + 3 && along != ROAD + 13 && along != ROAD + 25)) return;
+        boolean cherry = ((x * 31 + z * 17) & 3) == 0;
+        b.set(x, g, z, mc("grass_block"));
+        BlockState log = mc(cherry ? "cherry_log" : "oak_log"), leaf = leaves(cherry ? "cherry_leaves" : "flowering_azalea_leaves");
+        for (int y = 1; y <= 3; y++) b.set(x, g + y, z, log);
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dy = 3; dy <= 5; dy++) {
+                    if (dx == 0 && dz == 0 && dy == 3) continue;
+                    if (Math.abs(dx) + Math.abs(dz) == 2 && dy != 4) continue;
+                    if (free(b, x + dx, g + dy, z + dz)) b.set(x + dx, g + dy, z + dz, leaf);
+                }
     }
-
-    // ---------------------------------------------------------------- streets
 
     private static boolean walkBand(int i) {
         return i <= 1 || i >= ROAD - 2;
@@ -189,8 +257,9 @@ public final class CityBuilder {
         b.set(x, g + 4, z, LAMP);
     }
 
-    private static void highway(BuildQueue.Builder b, int x0, int z0, int g, int span) {
-        for (int lx = -RAMP; lx < span + RAMP; lx++) {
+
+    private static void highway(BuildQueue.Builder b, int x0, int z0, int g, int span, int from, int to) {
+        for (int lx = Math.max(-RAMP, from); lx < Math.min(span + RAMP, to); lx++) {
             int h2; // deck height in half blocks
             if (lx < 0) h2 = Math.round((lx + RAMP) * (HIGHWAY_HEIGHT * 2f) / RAMP);
             else if (lx >= span) h2 = Math.round((span + RAMP - 1 - lx) * (HIGHWAY_HEIGHT * 2f) / RAMP);
@@ -232,41 +301,6 @@ public final class CityBuilder {
         }
     }
 
-    // ---------------------------------------------------------------- lots
-
-    private static void lot(BuildQueue.Builder b, String kind, int x0, int z0, int g, Random r) {
-        switch (kind) {
-            case "park" -> park(b, x0, z0, g, r);
-            case "cafe" -> cafe(b, x0, z0, g);
-            case "plaza" -> plaza(b, x0, z0, g, r);
-            case "parking" -> parking(b, x0, z0, g);
-            case "office" -> {
-                pave(b, x0, z0, g, WALK);
-                tower(b, x0 + 3, z0 + 3, CELL - 6, CELL - 6, g, 9 + r.nextInt(7), mc("gray_concrete"), mc("light_blue_stained_glass"), mc("gray_concrete"), mc("smooth_stone"), true);
-                lounge(b, x0 + 3, z0 + 3, g);
-                trees(b, x0, z0, g, r, 2);
-            }
-            case "apartments" -> {
-                pave(b, x0, z0, g, WALK);
-                String[] walls = {"white_concrete", "light_gray_concrete", "bricks", "terracotta", "pink_terracotta"};
-                BlockState wall = mc(walls[r.nextInt(walls.length)]);
-                tower(b, x0 + 2, z0 + 2, 10, CELL - 4, g, 5 + r.nextInt(4), wall, mc("glass"), mc("light_gray_concrete"), mc("smooth_stone"), false);
-                lounge(b, x0 + 2, z0 + 2, g);
-                tower(b, x0 + 14, z0 + 2, 10, CELL - 4, g, 4 + r.nextInt(4), wall, mc("glass"), mc("light_gray_concrete"), mc("smooth_stone"), false);
-            }
-            case "shops" -> {
-                pave(b, x0, z0, g, WALK);
-                String[] awnings = {"red_wool", "blue_wool", "green_wool", "pink_wool", "orange_wool", "purple_wool"};
-                for (int k = 0; k < 3; k++)
-                    shop(b, x0 + 1 + k * 8, z0 + 8, 7, CELL - 9, g, 1 + r.nextInt(2), mc(awnings[r.nextInt(awnings.length)]), r);
-            }
-            default -> houses(b, x0, z0, g, r);
-        }
-    }
-
-    private static void pave(BuildQueue.Builder b, int x0, int z0, int g, BlockState st) {
-        for (int x = x0; x < x0 + CELL; x++) for (int z = z0; z < z0 + CELL; z++) b.set(x, g, z, st);
-    }
 
     /** A box building, 4 blocks a floor: corner trim, a window grid, ceiling lights, a door in the middle of the south wall. */
     static void tower(BuildQueue.Builder b, int x0, int z0, int w, int d, int g, int floors, BlockState wall, BlockState glass, BlockState trim,
@@ -319,6 +353,7 @@ public final class CityBuilder {
         for (int f = 1; f < floors + 1; f++) b.set(x0 + 1, g + f * 4, z0 + 1, ladder);
     }
 
+
     /** A little lobby lounge just inside a building: a two-seat couch, a coffee table, a plant and a lamp (her couch scenes work here). */
     static void lounge(BuildQueue.Builder b, int x0, int z0, int g) {
         BlockState couch = mod("couch"), table = mod("coffee_table"), plant = mod("potted_plant"), lamp = mod("floor_lamp");
@@ -337,6 +372,7 @@ public final class CityBuilder {
         if (lamp != null) b.set(x0 + 2, g + 1, z0 + 2, lamp);
     }
 
+
     static void shop(BuildQueue.Builder b, int x0, int z0, int w, int d, int g, int floors, BlockState awning, Random r) {
         tower(b, x0, z0, w, d, g, floors, mc("white_concrete"), mc("glass"), mc("light_gray_concrete"), mc("smooth_stone"), false);
         // a big shop window across the front, and a striped awning over it
@@ -352,6 +388,7 @@ public final class CityBuilder {
         BlockState shelf = mod("wall_shelf");
         for (int x = x0 + 2; x < x0 + w - 2; x += 2) b.set(x, g + 1, z0 + 2, shelf != null ? facing(shelf, Direction.SOUTH) : mc("barrel"));
     }
+
 
     private static void cafe(BuildQueue.Builder b, int x0, int z0, int g) {
         pave(b, x0, z0, g, mc("polished_granite"));
@@ -385,39 +422,6 @@ public final class CityBuilder {
         lastCafe = new BlockPos(bx + w / 2, g + 1, bz + d);
     }
 
-    private static void park(BuildQueue.Builder b, int x0, int z0, int g, Random r) {
-        pave(b, x0, z0, g, mc("grass_block"));
-        int mx = x0 + CELL / 2, mz = z0 + CELL / 2;
-        for (int k = 0; k < CELL; k++) {
-            for (int t = -1; t <= 0; t++) {
-                b.set(x0 + k, g, mz + t, mc("dirt_path"));
-                b.set(mx + t, g, z0 + k, mc("dirt_path"));
-            }
-        }
-        fountain(b, mx, mz, g);
-        lastSquares.add(new BlockPos(mx, g + 1, mz));
-        // trees and flowers in the four corners
-        int[][] spots = {{4, 4}, {9, 5}, {5, 10}, {CELL - 5, 4}, {CELL - 10, 6}, {4, CELL - 5}, {10, CELL - 4}, {CELL - 5, CELL - 5}, {CELL - 9, CELL - 9}};
-        for (int[] s : spots) tree(b, x0 + s[0], z0 + s[1], g, r.nextInt(3) == 0 ? "birch" : r.nextInt(4) == 0 ? "cherry" : "oak", 4 + r.nextInt(2));
-        String[] flowers = {"poppy", "dandelion", "oxeye_daisy", "cornflower", "allium", "azure_bluet", "pink_tulip", "lily_of_the_valley"};
-        for (int i = 0; i < 40; i++) {
-            int x = x0 + 1 + r.nextInt(CELL - 2), z = z0 + 1 + r.nextInt(CELL - 2);
-            if (Math.abs(x - mx) <= 3 || Math.abs(z - mz) <= 3) continue;
-            if (free(b, x, g + 1, z)) b.set(x, g + 1, z, mc(flowers[r.nextInt(flowers.length)]));
-        }
-        // benches facing the paths, and lamps
-        BlockState bench = mc("oak_stairs");
-        for (int k : new int[]{4, CELL - 5}) {
-            b.set(x0 + k, g + 1, mz - 2, facing(bench, Direction.SOUTH));
-            b.set(x0 + k, g + 1, mz + 1, facing(bench, Direction.NORTH));
-            b.set(mx - 2, g + 1, z0 + k, facing(bench, Direction.EAST));
-            b.set(mx + 1, g + 1, z0 + k, facing(bench, Direction.WEST));
-        }
-        for (int[] c : new int[][]{{-3, -3}, {2, -3}, {-3, 2}, {2, 2}}) {
-            for (int y = 1; y <= 3; y++) b.set(mx + c[0], g + y, mz + c[1], POST);
-            b.set(mx + c[0], g + 4, mz + c[1], LAMP);
-        }
-    }
 
     private static void fountain(BuildQueue.Builder b, int mx, int mz, int g) {
         for (int x = -2; x <= 2; x++) {
@@ -432,6 +436,7 @@ public final class CityBuilder {
         b.set(mx, g + 1, mz, mc("chiseled_stone_bricks"));
         b.set(mx, g + 2, mz, mc("sea_lantern"));
     }
+
 
     private static void plaza(BuildQueue.Builder b, int x0, int z0, int g, Random r) {
         for (int x = x0; x < x0 + CELL; x++)
@@ -453,6 +458,7 @@ public final class CityBuilder {
         trees(b, x0, z0, g, r, 4);
     }
 
+
     private static void parking(BuildQueue.Builder b, int x0, int z0, int g) {
         for (int x = x0; x < x0 + CELL; x++) {
             for (int z = z0; z < z0 + CELL; z++) {
@@ -467,6 +473,7 @@ public final class CityBuilder {
         for (int y = 1; y <= 3; y++) b.set(x0 + CELL - 2, g + y, z0 + CELL / 2, POST);
         b.set(x0 + CELL - 2, g + 4, z0 + CELL / 2, LAMP);
     }
+
 
     private static void houses(BuildQueue.Builder b, int x0, int z0, int g, Random r) {
         pave(b, x0, z0, g, mc("grass_block"));
@@ -486,6 +493,7 @@ public final class CityBuilder {
         }
         trees(b, x0, z0, g, r, 2);
     }
+
 
     private static void trees(BuildQueue.Builder b, int x0, int z0, int g, Random r, int count) {
         int[][] corners = {{1, 1}, {CELL - 2, 1}, {1, CELL - 2}, {CELL - 2, CELL - 2}};
@@ -510,4 +518,358 @@ public final class CityBuilder {
                 }
         b.set(x, g + h + 2, z, leaf);
     }
+    // ---------------------------------------------------------------- lots
+
+    private static void lot(BuildQueue.Builder b, String kind, int x0, int z0, int g, Random r, int sky, double d) {
+        switch (kind) {
+            case "cafe" -> cafe(b, x0, z0, g);
+            case "plaza" -> plaza(b, x0, z0, g, r);
+            case "parking" -> parking(b, x0, z0, g);
+            case "garden" -> garden(b, x0, z0, g, r);
+            case "sky" -> {
+                paveCore(b, x0, z0, g);
+                // taller toward the middle
+                int floors = 20 + (int) ((1 - d) * 26) + r.nextInt(10);
+                floors = Math.min(floors, (sky - 20) / 4);
+                skyscraper(b, x0, z0, g, floors, r);
+            }
+            case "office" -> {
+                paveCore(b, x0, z0, g);
+                int floors = Math.min(10 + r.nextInt(14), (sky - 10) / 4);
+                midTower(b, x0, z0, g, floors, r);
+            }
+            case "apartments" -> {
+                pave(b, x0, z0, g, WALK);
+                String[] walls = {"white_concrete", "light_gray_concrete", "bricks", "terracotta", "pink_terracotta", "smooth_sandstone", "mud_bricks"};
+                BlockState wall = mc(walls[r.nextInt(walls.length)]);
+                tower(b, x0 + 2, z0 + 2, 10, CELL - 4, g, 5 + r.nextInt(5), wall, mc("glass"), mc("light_gray_concrete"), mc("smooth_stone"), false);
+                lounge(b, x0 + 2, z0 + 2, g);
+                tower(b, x0 + 14, z0 + 2, 10, CELL - 4, g, 4 + r.nextInt(5), wall, mc("glass"), mc("light_gray_concrete"), mc("smooth_stone"), false);
+                balconies(b, x0 + 2, z0 + 2 + CELL - 4, 10, g, 5, r);
+            }
+            case "shops" -> {
+                pave(b, x0, z0, g, WALK);
+                String[] awnings = {"red_wool", "blue_wool", "green_wool", "pink_wool", "orange_wool", "purple_wool", "cyan_wool", "yellow_wool"};
+                for (int k = 0; k < 3; k++)
+                    shop(b, x0 + 1 + k * 8, z0 + 8, 7, CELL - 9, g, 1 + r.nextInt(2), mc(awnings[r.nextInt(awnings.length)]), r);
+                for (int k = 0; k < 3; k++) planter(b, x0 + 4 + k * 8, z0 + CELL - 1, g, r);
+            }
+            default -> houses(b, x0, z0, g, r);
+        }
+    }
+
+    private static void pave(BuildQueue.Builder b, int x0, int z0, int g, BlockState st) {
+        for (int x = x0; x < x0 + CELL; x++) for (int z = z0; z < z0 + CELL; z++) b.set(x, g, z, st);
+    }
+
+    /** Downtown paving: a soft checker of light stone. */
+    private static void paveCore(BuildQueue.Builder b, int x0, int z0, int g) {
+        for (int x = x0; x < x0 + CELL; x++)
+            for (int z = z0; z < z0 + CELL; z++) b.set(x, g, z, ((x - x0) / 2 + (z - z0) / 2) % 2 == 0 ? mc("smooth_stone") : mc("polished_diorite"));
+    }
+
+    /** A planter box with flowers. */
+    private static void planter(BuildQueue.Builder b, int x, int z, int g, Random r) {
+        String[] flowers = {"poppy", "dandelion", "oxeye_daisy", "cornflower", "allium", "azure_bluet", "pink_tulip", "lily_of_the_valley", "white_tulip"};
+        b.set(x, g + 1, z, mc("grass_block"));
+        b.set(x + 1, g + 1, z, mc("grass_block"));
+        b.set(x, g + 2, z, mc(flowers[r.nextInt(flowers.length)]));
+        b.set(x + 1, g + 2, z, mc(flowers[r.nextInt(flowers.length)]));
+    }
+
+    /** Little balconies with railings down the front of an apartment block. */
+    private static void balconies(BuildQueue.Builder b, int x0, int zFront, int w, int g, int floors, Random r) {
+        for (int f = 1; f < floors; f++) {
+            int y = g + 1 + f * 4;
+            for (int k = 1; k < w - 1; k += 4) {
+                for (int dx = 0; dx < 2; dx++) {
+                    b.set(x0 + k + dx, y - 1, zFront + 1, mc("smooth_stone_slab"));
+                    b.set(x0 + k + dx, y, zFront + 2, mc("iron_bars"));
+                }
+                if (r.nextInt(3) == 0) b.set(x0 + k, y, zFront + 1, mc("potted_azalea_bush"));
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- skyscrapers
+
+    /** Which blocks a section covers: a rectangle or a circle. */
+    private interface Shape {
+        boolean in(int x, int z);
+    }
+
+    /** What the outside wall is made of at each spot. */
+    private interface Facade {
+        BlockState at(int x, int z, int dy, int floor, boolean corner);
+    }
+
+    private static Shape rect(int x0, int z0, int x1, int z1) {
+        return (x, z) -> x >= x0 && x < x1 && z >= z0 && z < z1;
+    }
+
+    private static Shape circle(double cx, double cz, double rad) {
+        return (x, z) -> (x + 0.5 - cx) * (x + 0.5 - cx) + (z + 0.5 - cz) * (z + 0.5 - cz) <= rad * rad;
+    }
+
+    /** Builds {@code floors} floors of a shape from {@code y0} up; returns the y just above its roof. */
+    private static int section(BuildQueue.Builder b, Shape s, int bx0, int bz0, int bx1, int bz1, int y0, int floors, int floorBase, Facade facade,
+                               BlockState trim, BlockState floor, BlockState light) {
+        for (int x = bx0; x < bx1; x++) {
+            for (int z = bz0; z < bz1; z++) {
+                if (!s.in(x, z)) continue;
+                boolean nx = !s.in(x - 1, z) || !s.in(x + 1, z), nz = !s.in(x, z - 1) || !s.in(x, z + 1);
+                boolean edge = nx || nz, corner = nx && nz;
+                for (int f = 0; f < floors; f++) {
+                    int fy = y0 + f * 4;
+                    if (edge) {
+                        for (int dy = 0; dy < 3; dy++) b.set(x, fy + dy, z, facade.at(x, z, dy, floorBase + f, corner));
+                        b.set(x, fy + 3, z, trim);
+                    } else {
+                        boolean lit = Math.floorMod(x, 5) == 2 && Math.floorMod(z, 5) == 2;
+                        b.set(x, fy + 3, z, lit ? light : floor);
+                    }
+                }
+                if (edge) b.set(x, y0 + floors * 4, z, trim); // the parapet
+            }
+        }
+        return y0 + floors * 4;
+    }
+
+    /** A downtown tower: a podium, a tall shaft, a setback, a crown and a spire, in one of six looks. */
+    static void skyscraper(BuildQueue.Builder b, int x0, int z0, int g, int floors, Random r) {
+        int style = r.nextInt(6);
+        boolean round = r.nextInt(4) == 0;
+        String[] glassColors = {"light_blue_stained_glass", "cyan_stained_glass", "gray_stained_glass", "glass", "white_stained_glass", "blue_stained_glass"};
+        BlockState glass = mc(glassColors[r.nextInt(glassColors.length)]);
+        BlockState trim, pier;
+        Facade facade;
+        switch (style) {
+            case 0 -> { // glass curtain wall with thin mullions
+                trim = mc("light_gray_concrete");
+                pier = trim;
+                facade = (x, z, dy, f, corner) -> corner || Math.floorMod(x + z, 4) == 0 ? pier : glass;
+            }
+            case 1 -> { // art deco: stone piers, dark windows, spandrel bands
+                trim = mc("smooth_quartz");
+                pier = mc("quartz_pillar");
+                BlockState dark = mc("gray_stained_glass"), band = mc("chiseled_quartz_block");
+                facade = (x, z, dy, f, corner) -> corner || Math.floorMod(x + z, 3) == 0 ? pier : dy == 0 ? (f % 5 == 0 ? band : trim) : dark;
+            }
+            case 2 -> { // dark glass, black frame
+                trim = mc("black_concrete");
+                pier = mc("gray_concrete");
+                BlockState black = mc("black_stained_glass");
+                facade = (x, z, dy, f, corner) -> corner ? trim : Math.floorMod(x + z, 5) == 0 ? pier : black;
+            }
+            case 3 -> { // white bands and ribbon windows
+                trim = mc("white_concrete");
+                pier = trim;
+                facade = (x, z, dy, f, corner) -> corner || dy == 0 ? trim : glass;
+            }
+            case 4 -> { // garden tower: green spandrels every other floor
+                trim = mc("smooth_stone");
+                pier = mc("stripped_birch_log");
+                BlockState green = leaves("flowering_azalea_leaves");
+                facade = (x, z, dy, f, corner) -> corner ? pier : dy == 0 && f % 2 == 0 ? green : dy == 0 ? trim : glass;
+            }
+            default -> { // warm sandstone and copper
+                trim = mc("smooth_sandstone");
+                pier = mc("cut_copper");
+                BlockState amber = mc("orange_stained_glass");
+                facade = (x, z, dy, f, corner) -> corner || Math.floorMod(x + z, 4) == 0 ? pier : (f % 6 == 0 && dy == 0 ? trim : (style == 5 ? amber : glass));
+            }
+        }
+        BlockState floorB = mc("smooth_stone"), light = mc("sea_lantern");
+        // the podium: three floors, nearly the whole lot, a tall glass lobby
+        int y = g + 1;
+        Facade lobby = (x, z, dy, f, corner) -> corner ? pier : f == 0 ? mc("glass") : facade.at(x, z, dy, f, false);
+        int px0 = x0 + 1, pz0 = z0 + 1, px1 = x0 + CELL - 1, pz1 = z0 + CELL - 1;
+        y = section(b, rect(px0, pz0, px1, pz1), px0, pz0, px1, pz1, y, 3, 0, lobby, trim, floorB, light);
+        // doors in the middle of the north and south sides
+        for (int dx = -1; dx <= 0; dx++) for (int dy = 0; dy < 2; dy++) {
+            b.set(x0 + CELL / 2 + dx, g + 1 + dy, pz1 - 1, AIR);
+            b.set(x0 + CELL / 2 + dx, g + 1 + dy, pz0, AIR);
+        }
+        lounge(b, px0 + 2, pz0 + 2, g);
+        // a little roof garden on the podium
+        for (int[] c : new int[][]{{px0 + 1, pz0 + 1}, {px1 - 3, pz0 + 1}, {px0 + 1, pz1 - 2}, {px1 - 3, pz1 - 2}}) planter(b, c[0], c[1], y - 2, r);
+        double cx = x0 + CELL / 2.0, cz = z0 + CELL / 2.0;
+        int f1 = Math.max(6, (int) (floors * 0.6) - 3), f2 = Math.max(3, (int) (floors * 0.25)), f3 = Math.max(2, floors - 3 - f1 - f2);
+        int[] insets = {3, 5, 7};
+        int[] counts = {f1, f2, f3};
+        int base = 3;
+        for (int k = 0; k < 3; k++) {
+            int in = insets[k];
+            Shape s = round ? circle(cx, cz, CELL / 2.0 - in) : rect(x0 + in, z0 + in, x0 + CELL - in, z0 + CELL - in);
+            y = section(b, s, x0 + in - 1, z0 + in - 1, x0 + CELL - in + 1, z0 + CELL - in + 1, y, counts[k], base, facade, trim, floorB, light);
+            base += counts[k];
+            // lit corners on each setback
+            if (k < 2 && !round) for (int[] c : new int[][]{{x0 + in, z0 + in}, {x0 + CELL - in - 1, z0 + in}, {x0 + in, z0 + CELL - in - 1}, {x0 + CELL - in - 1, z0 + CELL - in - 1}})
+                b.set(c[0], y, c[1], mc("pearlescent_froglight"));
+        }
+        // the crown: a lit ring and a spire, or a helipad
+        int mx = x0 + CELL / 2, mz = z0 + CELL / 2;
+        if (r.nextInt(3) == 0) {
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) b.set(mx + dx, y - 1, mz + dz, mc("gray_concrete"));
+            for (int k = -2; k <= 2; k++) {
+                b.set(mx - 2, y - 1, mz + k, LINE_W);
+                b.set(mx + 2, y - 1, mz + k, LINE_W);
+                b.set(mx + k, y - 1, mz, LINE_W);
+            }
+            for (int[] c : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) b.set(mx + c[0], y, mz + c[1], mc("ochre_froglight"));
+        } else {
+            int spire = 6 + r.nextInt(12);
+            for (int dy = 0; dy < 3; dy++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) b.set(mx + dx, y + dy, mz + dz, trim);
+            for (int dy = 3; dy < spire; dy++) b.set(mx, y + dy, mz, mc(dy < spire / 2 ? "chiseled_quartz_block" : "iron_bars"));
+            b.set(mx, y + spire, mz, mc("end_rod"));
+            y += spire;
+        }
+        lastSkyscrapers++;
+        lastTallest = Math.max(lastTallest, y - g);
+    }
+
+    /** A mid-rise office tower with one setback. */
+    static void midTower(BuildQueue.Builder b, int x0, int z0, int g, int floors, Random r) {
+        String[][] looks = {{"gray_concrete", "light_blue_stained_glass"}, {"white_concrete", "glass"}, {"bricks", "glass"}, {"light_gray_concrete", "cyan_stained_glass"},
+            {"polished_andesite", "gray_stained_glass"}};
+        String[] look = looks[r.nextInt(looks.length)];
+        BlockState trim = mc(look[0]), glass = mc(look[1]);
+        Facade f = (x, z, dy, fl, corner) -> corner || Math.floorMod(x + z, 3) == 0 ? trim : glass;
+        int lower = Math.max(3, floors * 2 / 3);
+        int y = section(b, rect(x0 + 3, z0 + 3, x0 + CELL - 3, z0 + CELL - 3), x0 + 2, z0 + 2, x0 + CELL - 2, z0 + CELL - 2, g + 1, lower, 0, f, trim,
+            mc("smooth_stone"), mc("sea_lantern"));
+        y = section(b, rect(x0 + 5, z0 + 5, x0 + CELL - 5, z0 + CELL - 5), x0 + 4, z0 + 4, x0 + CELL - 4, z0 + CELL - 4, y, floors - lower, lower, f, trim,
+            mc("smooth_stone"), mc("sea_lantern"));
+        for (int dx = -1; dx <= 0; dx++) for (int dy = 0; dy < 2; dy++) b.set(x0 + CELL / 2 + dx, g + 1 + dy, z0 + CELL - 4, AIR);
+        lounge(b, x0 + 3, z0 + 3, g);
+        b.set(x0 + 6, y, z0 + 6, mc("iron_block"));
+        b.set(x0 + 7, y, z0 + 6, mc("iron_block"));
+        trees(b, x0, z0, g, r, 4);
+        lastTallest = Math.max(lastTallest, y - g);
+    }
+
+    // ---------------------------------------------------------------- parks
+
+    /** The central park: hedges, a lake with a bridge, a gazebo, cherry trees, flower beds, lamps and benches. */
+    private static void bigPark(BuildQueue.Builder b, int x0, int z0, int w, int d, int g, Random r) {
+        for (int x = x0; x < x0 + w; x++) for (int z = z0; z < z0 + d; z++) b.set(x, g, z, mc("grass_block"));
+        int mx = x0 + w / 2, mz = z0 + d / 2;
+        BlockState hedge = leaves("oak_leaves");
+        // a hedge around the edge with an opening in the middle of each side
+        for (int k = 0; k < Math.max(w, d); k++) {
+            boolean gapX = Math.abs(x0 + k - mx) <= 2, gapZ = Math.abs(z0 + k - mz) <= 2;
+            if (k < w && !gapX) {
+                b.set(x0 + k, g + 1, z0, hedge);
+                b.set(x0 + k, g + 1, z0 + d - 1, hedge);
+            }
+            if (k < d && !gapZ) {
+                b.set(x0, g + 1, z0 + k, hedge);
+                b.set(x0 + w - 1, g + 1, z0 + k, hedge);
+            }
+        }
+        boolean big = w > CELL + 4;
+        if (!big) {
+            // a small city: the old park with its fountain
+            fountain(b, mx, mz, g);
+            for (int k = 0; k < w; k++) for (int t = -1; t <= 0; t++) {
+                b.set(x0 + k, g, mz + t, mc("dirt_path"));
+                b.set(mx + t, g, z0 + k, mc("dirt_path"));
+            }
+            fountain(b, mx, mz, g);
+            for (int i = 0; i < 8; i++) tree(b, x0 + 3 + r.nextInt(w - 6), z0 + 3 + r.nextInt(d - 6), g, r.nextBoolean() ? "cherry" : "oak", 4 + r.nextInt(2));
+            lastSquares.add(new BlockPos(mx, g + 1, mz));
+            return;
+        }
+        // the lake: an oval in the north half
+        int lx = mx, lz = z0 + d / 3;
+        double ra = w * 0.28, rb = d * 0.14;
+        for (int x = x0 + 2; x < x0 + w - 2; x++) {
+            for (int z = z0 + 2; z < z0 + d - 2; z++) {
+                double e = (x - lx) * (x - lx) / (ra * ra) + (z - lz) * (z - lz) / (rb * rb);
+                if (e <= 1) {
+                    b.set(x, g, z, mc("water"));
+                    b.set(x, g - 1, z, e < 0.6 ? mc("water") : mc("sand"));
+                    b.set(x, g - 2, z, mc("sand"));
+                } else if (e <= 1.25) b.set(x, g, z, mc("sand"));
+                else if (e <= 1.55) b.set(x, g, z, mc("dirt_path"));
+            }
+        }
+        // a wooden bridge across the lake, north to south
+        for (int z = (int) (lz - rb - 2); z <= lz + rb + 2; z++) {
+            for (int dx = -1; dx <= 1; dx++) b.set(lx + dx, g, z, mc("spruce_planks"));
+            b.set(lx - 2, g + 1, z, mc("spruce_fence"));
+            b.set(lx + 2, g + 1, z, mc("spruce_fence"));
+        }
+        b.set(lx - 2, g + 2, (int) lz, mc("lantern"));
+        b.set(lx + 2, g + 2, (int) lz, mc("lantern"));
+        // paths: from each gate to the middle
+        for (int k = 0; k < w; k++) for (int t = -1; t <= 1; t++) if (b.get(x0 + k, g, mz + t) == null || !b.get(x0 + k, g, mz + t).is(Blocks.WATER))
+            b.set(x0 + k, g, mz + t, mc("dirt_path"));
+        for (int z = (int) (lz + rb + 2); z < z0 + d; z++) for (int t = -1; t <= 1; t++) b.set(mx + t, g, z, mc("dirt_path"));
+        for (int z = z0; z < lz - rb - 1; z++) for (int t = -1; t <= 1; t++) b.set(mx + t, g, z, mc("dirt_path"));
+        // the gazebo in the south half, on a little round plaza
+        int gx = mx, gz = z0 + d * 3 / 4;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) if (dx * dx + dz * dz <= 18) b.set(gx + dx, g, gz + dz, mc("polished_andesite"));
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) b.set(gx + dx, g + 1, gz + dz, mc("oak_planks"));
+        for (int[] c : new int[][]{{-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) for (int dy = 2; dy <= 4; dy++) b.set(gx + c[0], g + dy, gz + c[1], mc("stripped_oak_log"));
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) b.set(gx + dx, g + 5, gz + dz, mc("dark_oak_slab"));
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (Math.abs(dx) + Math.abs(dz) <= 2) b.set(gx + dx, g + 6, gz + dz, mc("dark_oak_slab"));
+        b.set(gx, g + 7, gz, mc("dark_oak_planks"));
+        b.set(gx, g + 4, gz, mc("lantern").hasProperty(BlockStateProperties.HANGING) ? mc("lantern").setValue(BlockStateProperties.HANGING, true) : mc("lantern"));
+        BlockState bench = mc("spruce_stairs");
+        b.set(gx - 1, g + 2, gz - 1, facing(bench, Direction.SOUTH));
+        b.set(gx + 1, g + 2, gz - 1, facing(bench, Direction.SOUTH));
+        // a fountain where the paths cross
+        fountain(b, mx, mz, g);
+        lastSquares.add(new BlockPos(mx, g + 1, mz));
+        // cherry and oak trees, flower beds, lamps and benches
+        String[] flowers = {"poppy", "dandelion", "oxeye_daisy", "cornflower", "allium", "azure_bluet", "pink_tulip", "lily_of_the_valley", "white_tulip", "orange_tulip"};
+        for (int i = 0; i < w * d / 60; i++) {
+            int x = x0 + 3 + r.nextInt(w - 6), z = z0 + 3 + r.nextInt(d - 6);
+            BlockState here = b.get(x, g, z);
+            if (here == null || !here.is(Blocks.GRASS_BLOCK) || Math.abs(x - mx) <= 3 || Math.abs(z - mz) <= 3) continue;
+            if (Math.abs(x - gx) <= 6 && Math.abs(z - gz) <= 6) continue;
+            tree(b, x, z, g, r.nextInt(3) == 0 ? "oak" : r.nextInt(3) == 0 ? "birch" : "cherry", 4 + r.nextInt(3));
+        }
+        for (int bed = 0; bed < 10; bed++) {
+            int x = x0 + 4 + r.nextInt(w - 10), z = z0 + 4 + r.nextInt(d - 10);
+            BlockState flower = mc(flowers[r.nextInt(flowers.length)]);
+            for (int dx = 0; dx < 4; dx++) for (int dz = 0; dz < 2; dz++) {
+                BlockState here = b.get(x + dx, g, z + dz);
+                if (here != null && here.is(Blocks.GRASS_BLOCK) && free(b, x + dx, g + 1, z + dz)) b.set(x + dx, g + 1, z + dz, flower);
+            }
+        }
+        for (int k = 6; k < w - 6; k += 10) {
+            for (int[] spot : new int[][]{{x0 + k, mz - 3}, {x0 + k, mz + 3}}) {
+                if (Math.abs(spot[0] - mx) <= 4) continue;
+                for (int dy = 1; dy <= 3; dy++) b.set(spot[0], g + dy, spot[1], POST);
+                b.set(spot[0], g + 4, spot[1], LAMP);
+            }
+            if (Math.abs(x0 + k + 4 - mx) > 4) {
+                b.set(x0 + k + 4, g + 1, mz - 2, facing(bench, Direction.SOUTH));
+                b.set(x0 + k + 4, g + 1, mz + 2, facing(bench, Direction.NORTH));
+            }
+        }
+    }
+
+    /** A small garden lot: grass, a path, trees, flowers and benches. */
+    private static void garden(BuildQueue.Builder b, int x0, int z0, int g, Random r) {
+        pave(b, x0, z0, g, mc("grass_block"));
+        int mx = x0 + CELL / 2, mz = z0 + CELL / 2;
+        for (int k = 0; k < CELL; k++) for (int t = -1; t <= 0; t++) b.set(x0 + k, g, mz + t, mc("gravel"));
+        for (int i = 0; i < 6; i++) {
+            int x = x0 + 2 + r.nextInt(CELL - 4), z = z0 + 2 + r.nextInt(CELL - 4);
+            if (Math.abs(z - mz) <= 2) continue;
+            tree(b, x, z, g, r.nextBoolean() ? "cherry" : "birch", 4 + r.nextInt(2));
+        }
+        for (int i = 0; i < 25; i++) {
+            int x = x0 + 1 + r.nextInt(CELL - 2), z = z0 + 1 + r.nextInt(CELL - 2);
+            if (Math.abs(z - mz) <= 2) continue;
+            if (free(b, x, g + 1, z)) b.set(x, g + 1, z, mc(r.nextBoolean() ? "pink_tulip" : "oxeye_daisy"));
+        }
+        for (int k = 4; k < CELL - 4; k += 6) b.set(x0 + k, g + 1, mz - 2, facing(mc("birch_stairs"), Direction.SOUTH));
+        for (int dy = 1; dy <= 3; dy++) b.set(mx, g + dy, mz + 2, POST);
+        b.set(mx, g + 4, mz + 2, LAMP);
+    }
+
 }

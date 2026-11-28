@@ -6,46 +6,80 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
- * Big builds (the city, roads) placed a slice at a time so the game never freezes: up to {@link #PER_TICK} blocks per
- * server tick, then a callback when a job is done.
+ * Big builds (the city, roads) placed a slice at a time so the game never freezes. A job is a list of steps; each
+ * step fills a small batch of blocks (one city block, a stretch of highway...) only when the one before it is down,
+ * so even a huge city never sits in memory all at once. Up to {@link #PER_TICK} blocks go down per server tick.
  */
 public final class BuildQueue {
-    public static final int PER_TICK = 24_000;
+    public static final int PER_TICK = 20_000;
 
-    /** One build: its blocks in order and what to do when they're all down. */
+    /** One build: its steps, the batch being placed now, and what to do when it's all down. */
     public static final class Job {
         final ServerLevel level;
-        final long[] pos;
-        final BlockState[] states;
+        final Iterator<Consumer<Builder>> steps;
+        final int stepCount;
+        int stepsDone;
+        long[] pos = new long[0];
+        BlockState[] states = new BlockState[0];
         int size, next;
+        long placedTotal;
         Runnable done;
+        Consumer<Integer> progress;
+        int lastPercent = -1;
 
-        Job(ServerLevel level, int capacity) {
+        Job(ServerLevel level, List<Consumer<Builder>> steps) {
             this.level = level;
-            this.pos = new long[capacity];
-            this.states = new BlockState[capacity];
+            this.steps = steps.iterator();
+            this.stepCount = steps.size();
         }
 
-        public int size() {
-            return size;
+        /** Blocks placed so far. */
+        public long placed() {
+            return placedTotal;
         }
 
-        public int placed() {
-            return next;
+        public int percent() {
+            return stepCount == 0 ? 100 : stepsDone * 100 / stepCount;
+        }
+
+        /** Moves the next step's blocks in; false when there are no steps left. */
+        boolean refill() {
+            while (steps.hasNext()) {
+                Builder b = new Builder(level);
+                steps.next().accept(b);
+                stepsDone++;
+                if (b.size() == 0) continue;
+                pos = new long[b.size()];
+                states = new BlockState[b.size()];
+                size = 0;
+                next = 0;
+                for (var e : b.blocks.entrySet()) {
+                    pos[size] = e.getKey();
+                    states[size] = e.getValue();
+                    size++;
+                }
+                return true;
+            }
+            return false;
         }
     }
 
-    /** Collects blocks for one job; the last write to a spot wins. */
+    /** Collects blocks for one batch; the last write to a spot wins. */
     public static final class Builder {
         private final ServerLevel level;
         private final java.util.LinkedHashMap<Long, BlockState> blocks = new java.util.LinkedHashMap<>();
 
         public Builder(ServerLevel level) {
             this.level = level;
+        }
+
+        public ServerLevel level() {
+            return level;
         }
 
         public void set(int x, int y, int z, BlockState st) {
@@ -67,13 +101,10 @@ public final class BuildQueue {
             return blocks.size();
         }
 
+        /** Queues these blocks as a one-step job. */
         public Job submit(Runnable done) {
-            Job j = new Job(level, blocks.size());
-            for (var e : blocks.entrySet()) {
-                j.pos[j.size] = e.getKey();
-                j.states[j.size] = e.getValue();
-                j.size++;
-            }
+            Builder self = this;
+            Job j = new Job(level, List.of(b -> b.blocks.putAll(self.blocks)));
             j.done = done;
             JOBS.add(j);
             return j;
@@ -85,24 +116,28 @@ public final class BuildQueue {
     private BuildQueue() {
     }
 
+    /** Queues a job made of steps; {@code progress} hears the percentage now and then. */
+    public static Job submit(ServerLevel level, List<Consumer<Builder>> steps, Consumer<Integer> progress, Runnable done) {
+        Job j = new Job(level, steps);
+        j.progress = progress;
+        j.done = done;
+        JOBS.add(j);
+        return j;
+    }
+
     public static boolean busy() {
         return !JOBS.isEmpty();
     }
 
     public static void tick(MinecraftServer server) {
         int budget = PER_TICK;
+        long start = System.nanoTime();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        while (budget > 0 && !JOBS.isEmpty()) {
+        while (budget > 0 && !JOBS.isEmpty() && System.nanoTime() - start < 40_000_000L) {
             Job j = JOBS.peek();
-            while (budget > 0 && j.next < j.size) {
-                m.set(j.pos[j.next]);
-                // send to players, no neighbour reactions: posts stay posts, water stays put while we build
-                j.level.setBlock(m, j.states[j.next], 2 | 16);
-                j.next++;
-                budget--;
-            }
-            if (j.next >= j.size) {
+            if (j.next >= j.size && !j.refill()) {
                 JOBS.poll();
+                if (j.progress != null) j.progress.accept(100);
                 if (j.done != null) {
                     try {
                         j.done.run();
@@ -110,6 +145,20 @@ public final class BuildQueue {
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("[city] after-build step failed", e);
                     }
                 }
+                continue;
+            }
+            while (budget > 0 && j.next < j.size) {
+                m.set(j.pos[j.next]);
+                // send to players, no neighbour reactions: posts stay posts, water stays put while we build
+                j.level.setBlock(m, j.states[j.next], 2 | 16);
+                j.next++;
+                j.placedTotal++;
+                budget--;
+            }
+            int pct = j.percent();
+            if (j.progress != null && pct / 5 != j.lastPercent / 5 && pct < 100) {
+                j.lastPercent = pct;
+                j.progress.accept(pct);
             }
         }
     }
@@ -117,9 +166,5 @@ public final class BuildQueue {
     /** Test hook: finishes every job right now. */
     public static void finishAll(MinecraftServer server) {
         while (!JOBS.isEmpty()) tick(server);
-    }
-
-    public static List<Job> jobs() {
-        return new ArrayList<>(JOBS);
     }
 }
