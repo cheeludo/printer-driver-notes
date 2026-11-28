@@ -170,6 +170,7 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
         entity.clientSquish += ((held ? 1f : 0f) - entity.clientSquish) * Math.min(1f, dt * 0.12f);
         float sq = state.stage == null ? 0f : state.stage.bustSquish;
         state.squish = Math.min(1f, sq + 0.65f * entity.clientSquish);
+        HairPhysics.update(entity, state, now, partialTick);
     }
 
     /**
@@ -298,6 +299,11 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
     protected void scale(AvatarRenderState state, PoseStack poseStack) {
         if (state instanceof GirlfriendRenderState g && g.previewSpin != 0) poseStack.rotateDegrees(com.mojang.math.Axis.YP, -g.previewSpin);
         poseStack.scale(0.9375F, 0.9375F, 0.9375F);
+        if (state instanceof GirlfriendRenderState g && Math.abs(g.landSquash) > 0.002f) {
+            // squash on landing, stretch on a jump (around her feet, so she stays on the ground)
+            float s = g.landSquash;
+            poseStack.scale(1 + s * 0.5f, 1 - s, 1 + s * 0.5f);
+        }
         if (state instanceof GirlfriendRenderState g) PoseApplier.applyRoot(poseStack, g.baseLayer, g.actionLayer, g.pulseLayer);
     }
 

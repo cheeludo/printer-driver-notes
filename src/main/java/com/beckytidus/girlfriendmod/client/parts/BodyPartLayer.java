@@ -123,7 +123,10 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             poseStack.pushPose();
             m.body.translateAndRotate(poseStack);
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, false, light, overlay));
-            collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, true, light, overlay));
+            // her outer layer without its back: the hair down her back is drawn as its own swinging panel instead
+            float sx = g.hairSwingX, sz = g.hairSwingZ;
+            collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, true, true, light, overlay));
+            collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.hairPanel(pose, vc, shape, sx, sz, light, overlay));
             poseStack.popPose();
         }
         ModelPart[] legs = {m.rightLeg, m.leftLeg};

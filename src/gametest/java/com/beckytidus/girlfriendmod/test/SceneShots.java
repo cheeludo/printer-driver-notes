@@ -214,6 +214,39 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // her hair swings: a hard landing makes it bounce back and her squash a little, then it settles
+            if (only == null || only.isBlank() || only.contains("ui_hair_swing")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setHairDirect("straight=342C30"); });
+                ctx.waitTicks(30);
+                ctx.runOnClient(mc -> around(mc, 90, 2.4));
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> around(mc, 90, 2.4));
+                ctx.takeScreenshot("ui_hair_swing_rest");
+                float[][] st = new float[3][];
+                ctx.runOnClient(mc -> {
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g) {
+                        st[0] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g);
+                        com.beckytidus.girlfriendmod.client.render.HairPhysics.testLanding(g);
+                    }
+                });
+                ctx.waitTicks(4);
+                ctx.runOnClient(mc -> around(mc, 90, 2.4));
+                ctx.takeScreenshot("ui_hair_swing_bounce");
+                ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g) st[1] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g); });
+                ctx.waitTicks(100);
+                ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g) st[2] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g); });
+                ctx.runOnClient(mc -> around(mc, 150, 2.4));
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("ui_hair_swing_back");
+                boolean ok = st[1] != null && st[2] != null && st[1][0] > 0.05f && Math.abs(st[2][0]) < 0.05f && Math.abs(st[2][2]) < 0.01f;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hair_swing rest={} bounce={} settled={} {}", java.util.Arrays.toString(st[0]),
+                    java.util.Arrays.toString(st[1]), java.util.Arrays.toString(st[2]), ok ? "PASS" : "FAIL");
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setHairDirect(""); });
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
             // the round figure toggle: on = fuller curves and a round 3D front, off = her old sliders come back exactly
             if (only == null || only.isBlank() || only.contains("ui_figure_round")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

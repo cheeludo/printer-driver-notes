@@ -20,6 +20,8 @@ public class GirlfriendRenderState extends AvatarRenderState {
     public final AnimChannel.Layer pulseLayer = new AnimChannel.Layer();
     /** 0..1: how pressed-in her bust/rear are this frame. */
     public float squish;
+    /** Hair swing (radians, + = the ends swing back), sideways swing, and the land/jump squash (+ = squashed). */
+    public float hairSwingX, hairSwingZ, landSquash;
     /** Current interaction stage (for body parts it shows/hides), or null. */
     public InteractionDef.Stage stage;
     /** Her figure sliders, 0..2. */

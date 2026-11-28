@@ -57,6 +57,12 @@ public final class FigureModel {
 
     /** Draws her torso. outer: the jacket layer (inflated a little, outer-layer texture). */
     public static void torso(PoseStack.Pose pose, VertexConsumer vc, Shape s, boolean outer, int light, int overlay) {
+        torso(pose, vc, s, outer, false, light, overlay);
+    }
+
+    /** noBack: leave out the outer layer's back (the swinging hair panel takes its place). */
+    public static void torso(PoseStack.Pose pose, VertexConsumer vc, Shape s, boolean outer, boolean noBack, int light, int overlay) {
+        boolean back = !(outer && noBack);
         float in = outer ? 0.25f : 0f;
         int V = outer ? 32 : 16;
         float[][] zb = new float[ROWS][COLS];
@@ -83,12 +89,12 @@ public final class FigureModel {
                 float fu = 16 + 4 + i, bu = 16 + 4 + 8 + 4 + (7 - i);
                 // front and back
                 quad(pose, vc, n, light, overlay, 0, 0, -1, x0, yy0, z0, x1, yy0, z0, x1, yy1, z0, x0, yy1, z0, fu, v0, fu + 1, v0, fu + 1, v1, fu, v1);
-                quad(pose, vc, n, light, overlay, 0, 0, 1, x1, yy0, z1, x0, yy0, z1, x0, yy1, z1, x1, yy1, z1, bu, v0, bu + 1, v0, bu + 1, v1, bu, v1);
+                if (back) quad(pose, vc, n, light, overlay, 0, 0, 1, x1, yy0, z1, x0, yy0, z1, x0, yy1, z1, x1, yy1, z1, bu, v0, bu + 1, v0, bu + 1, v1, bu, v1);
                 // her sides
                 if (i == 0) quad(pose, vc, n, light, overlay, -1, 0, 0, x0, yy0, z1, x0, yy0, z0, x0, yy1, z0, x0, yy1, z1, 16, v0, 20, v0, 20, v1, 16, v1);
                 if (i == COLS - 1) quad(pose, vc, n, light, overlay, 1, 0, 0, x1, yy0, z0, x1, yy0, z1, x1, yy1, z1, x1, yy1, z0, 28, v0, 32, v0, 32, v1, 28, v1);
                 // steps between columns of different depth (the rear's curve): the back texture of the deeper one
-                if (i < COLS - 1 && Math.abs(zb[k][i] - zb[k][i + 1]) > 0.01f) {
+                if (back && i < COLS - 1 && Math.abs(zb[k][i] - zb[k][i + 1]) > 0.01f) {
                     boolean mine = zb[k][i] > zb[k][i + 1];
                     float zLo = Math.min(zb[k][i], zb[k][i + 1]) + in, zHi = Math.max(zb[k][i], zb[k][i + 1]) + in;
                     float u = mine ? bu : 16 + 4 + 8 + 4 + (6 - i);
@@ -102,6 +108,41 @@ public final class FigureModel {
                 float du = 16 + 4 + 8 + i;
                 if (k == ROWS - 1) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, du, V, du + 1, V, du + 1, V + 4, du, V + 4);
                 else if (!outer) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, fu, v1 - 0.5f, fu + 1, v1 - 0.5f, fu + 1, v1, fu, v1);
+            }
+        }
+    }
+
+    // ================================================================ hair down her back
+
+    /**
+     * The outer layer's back (her long hair) as one panel hanging from her shoulders, tipped back just enough to clear
+     * her rear, and swung by {@code swingX} (back) and {@code swingZ} (sideways). Textured from the same pixels.
+     */
+    public static void hairPanel(PoseStack.Pose pose, VertexConsumer vc, Shape s, float swingX, float swingZ, int light, int overlay) {
+        float rest = (float) Math.atan2(1.1f * s.rear + 0.45f, 9.6f);
+        float ax = Math.max(rest - 0.04f, rest + swingX), az = swingZ;
+        float cx = (float) Math.cos(ax), sxn = (float) Math.sin(ax), cz = (float) Math.cos(az), szn = (float) Math.sin(az);
+        float half = 4.25f, z0 = 2.25f;
+        float[][] p = new float[13 * 9][];
+        for (int k = 0; k <= 12; k++) {
+            for (int i = 0; i <= 8; i++) {
+                float x = -half + i * (2 * half / 8), y = k;
+                float y1 = y * cx, z1 = y * sxn;                 // swing back around her shoulders
+                float x2 = x * cz - y1 * szn, y2 = x * szn + y1 * cz;   // and sideways
+                p[k * 9 + i] = new float[]{x2, y2, z0 + z1};
+            }
+        }
+        Vector3f n = new Vector3f();
+        float nx = -szn * sxn, ny = -sxn * cz, nz = cx;          // roughly the panel's outward normal
+        for (int k = 0; k < 12; k++) {
+            float v0 = 36 + k, v1 = v0 + 1;
+            for (int i = 0; i < 8; i++) {
+                float[] a = p[k * 9 + i], b = p[k * 9 + i + 1], c = p[(k + 1) * 9 + i + 1], d = p[(k + 1) * 9 + i];
+                float u0 = 32 + (7 - i), u1 = u0 + 1;           // the back of the body's outer layer, mirrored like the torso's back
+                quad(pose, vc, n, light, overlay, nx, ny, nz, b[0], b[1], b[2], a[0], a[1], a[2], d[0], d[1], d[2], c[0], c[1], c[2],
+                    u0, v0, u1, v0, u1, v1, u0, v1);
+                quad(pose, vc, n, light, overlay, -nx, -ny, -nz, a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2],
+                    u1, v0, u0, v0, u0, v1, u1, v1);
             }
         }
     }
