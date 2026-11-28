@@ -376,3 +376,32 @@ I have so many outfits. I could change five times a day.
 Yes! Blackjack? Pool? Roulette? Or a dance-off?
 Pick something from my menu. I'll play anything with you.
 Let's play! Winner gets a kiss. Loser also gets a kiss.
+
+[topic.penthouse]
+@ penthouse|top floor|our apartment|apartment upstairs|move into the city
+The penthouse? I love it up there. The view at night is unreal.
+Let's spend tonight in the penthouse. Couch, blanket, city lights.
+Our place at the top of the tower. It still feels like a dream.
+Type /girlfriend penthouse and we're there. So easy.
+I want to cook dinner in that kitchen and eat by the window.
+
+[topic.skyscraper]
+@ skyscraper*|tall building*|tower|towers|high rise|highrise
+The towers are so tall I get dizzy looking up.
+The elevator pads are the best. Right-click and whoosh, top floor.
+Let's go up to the top and watch the sunset over the city.
+At night every window glows. It looks like a sky full of stars.
+I like the tower with the little gardens on every floor.
+
+[topic.fireworks_us]
+@ fireworks show|light show|watch fireworks
+Fireworks! Type /girlfriend fireworks and let's watch from the roof.
+I love the pink ones. And the ones that crackle.
+Hold my hand during the finale, okay?
+
+[topic.elevator]
+@ elevator*|elevator pad*|lift|go up|go upstairs|go down|downstairs
+Right-click an elevator pad to go up to the next one. Sneak and right-click to go down. I'll come with you.
+The pads are in every tower lobby and on the top floors. Whoosh!
+Elevator! Hold my hand, I always feel it in my tummy.
+You can craft your own pads too. Iron, an ender pearl and redstone. Stack them on every floor.

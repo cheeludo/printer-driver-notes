@@ -415,6 +415,7 @@ public final class LifeEvents {
         }
         hobbies(level, owner, dist);
         routine.tick(level, owner, dist);
+        newYearsEve(level, owner, dist);
         home.tick(level, owner, dist);
         helper().tick(level, owner, dist);
         if (gf.tickCount % 200 == 0) {
@@ -1387,6 +1388,20 @@ public final class LifeEvents {
 
     private boolean litFireplace;
     private BlockPos hobbyPos;
+
+    private long fireworksDay = -1;
+
+    /** New Year's Eve, just before midnight, when you're together: fireworks. */
+    private void newYearsEve(ServerLevel level, ServerPlayer owner, double dist) {
+        if (gf.tickCount % 100 != 53 || dist > 32 * 32) return;
+        long day = com.beckytidus.girlfriendmod.util.GameCalendar.day(level);
+        if (day == fireworksDay || !"New Year's Eve".equals(com.beckytidus.girlfriendmod.util.GameCalendar.holiday(day))) return;
+        long t = level.getOverworldClockTime() % 24000L;
+        if (t < 17200 || t > 18500) return;
+        fireworksDay = day;
+        gf.say(gf.pick("It's almost midnight! Look up, look up!", "Happy New Year, {pet}! Here's to another one together.").replace("{pet}", gf.petName()));
+        com.beckytidus.girlfriendmod.util.Fireworks.show(level, owner);
+    }
 
     /** At the vanity, the easel or her plushie right now. */
     public boolean busyWithHobby() {
