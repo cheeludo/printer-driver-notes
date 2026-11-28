@@ -101,7 +101,14 @@ public class PhoneScreen extends Screen {
         } else {
             addRenderableWidget(Button.builder(Component.literal("◀"), b -> photo = Math.max(0, photo - 1)).bounds(left + 8, top + H - 24, 30, 16).build());
             addRenderableWidget(Button.builder(Component.literal("▶"), b -> photo = Math.min(PhoneData.photos().size() - 1, photo + 1)).bounds(left + W - 38, top + H - 24, 30, 16).build());
-            addRenderableWidget(Button.builder(Component.literal("Print"), b -> printPhoto()).bounds(left + W / 2 - 22, top + H - 42, 44, 14).build());
+            addRenderableWidget(Button.builder(Component.literal("Print"), b -> printPhoto()).bounds(left + W / 2 - 46, top + H - 42, 44, 14).build());
+            addRenderableWidget(Button.builder(Component.literal("Album"), b -> {
+                int id = -1;
+                if (minecraft != null && minecraft.level != null && minecraft.player != null)
+                    for (var e : minecraft.level.entitiesForRendering())
+                        if (e instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity g && minecraft.player.getUUID().equals(g.getOwnerUUID())) id = g.getId();
+                minecraft.gui.setScreen(new com.beckytidus.girlfriendmod.client.photo.PhotoAlbumScreen(this, id));
+            }).bounds(left + W / 2 + 2, top + H - 42, 44, 14).build());
         }
     }
 

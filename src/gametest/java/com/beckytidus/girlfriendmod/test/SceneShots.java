@@ -234,6 +234,59 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK settings_toggle {}", flips ? "PASS" : "FAIL");
+                // the photo album: three test pictures (a photo, a selfie, a booth strip), open one big, flip with the arrow key
+                ctx.runOnClient(mc -> {
+                    try {
+                        var sdir = com.beckytidus.girlfriendmod.client.extra.PhotoFolders.selfies();
+                        var pdir = com.beckytidus.girlfriendmod.client.extra.PhotoFolders.photos();
+                        java.nio.file.Files.createDirectories(sdir);
+                        java.nio.file.Files.createDirectories(pdir);
+                        String[] names = {"Photos/photo-test.png", "Selfies/selfie_test.png", "Selfies/photostrip_test.png"};
+                        int[][] cols = {{0xFF7EC8F0, 0xFFF0E070}, {0xFFF5A9C8, 0xFFFFFFFF}, {0xFFB89AE0, 0xFFFF7EB6}};
+                        for (int n = 0; n < names.length; n++) {
+                            int w = n == 2 ? 120 : 320, h = n == 2 ? 360 : 180;
+                            try (var img = new com.mojang.blaze3d.platform.NativeImage(w, h, false)) {
+                                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) img.setPixel(x, y, ((x / 20 + y / 20) % 2 == 0) ? cols[n][0] : cols[n][1]);
+                                img.writeToFile(com.beckytidus.girlfriendmod.client.extra.PhotoFolders.root().resolve(names[n]));
+                            }
+                        }
+                    } catch (Exception e) {
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("album test pictures: {}", e.toString());
+                    }
+                    GirlFriendEntity g = com.beckytidus.girlfriendmod.client.extra.QuickKeys.mine(mc);
+                    mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.GirlfriendScreen(g));
+                });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("ui_qol_album_button");
+                ctx.runOnClient(mc -> {
+                    GirlFriendEntity g = com.beckytidus.girlfriendmod.client.extra.QuickKeys.mine(mc);
+                    mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.photo.PhotoAlbumScreen(null, g == null ? -1 : g.getId()));
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("ui_qol_album_grid");
+                String gridState = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.photo.PhotoAlbumScreen a ? a.testState() : "closed");
+                // click the first tile, then the right arrow
+                ctx.runOnClient(mc -> {
+                    if (!(mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.photo.PhotoAlbumScreen a)) return;
+                    a.testOpen(0);
+                });
+                ctx.waitTicks(3);
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT);
+                ctx.waitTicks(8);
+                ctx.takeScreenshot("ui_qol_album_open");
+                String openState = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.photo.PhotoAlbumScreen a ? a.testState() : "closed");
+                ctx.runOnClient(mc -> {
+                    GirlFriendEntity g = com.beckytidus.girlfriendmod.client.extra.QuickKeys.mine(mc);
+                    if (g != null) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                        new com.beckytidus.girlfriendmod.network.GirlfriendActionPayload(g.getId(), "show_photo", "Selfies/photostrip_test.png"));
+                });
+                ctx.waitTicks(10);
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
+                ctx.waitTicks(3);
+                String backState = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.photo.PhotoAlbumScreen a ? a.testState() : "closed");
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK photo_album grid={} open={} back={} {}", gridState, openState, backState,
+                    gridState.matches("[3-9]\\d*/-1/0|\\d{2,}/-1/0") && openState.matches("\\d+/1/0") && backState.matches("\\d+/-1/0") ? "PASS" : "FAIL");
                 // R in an open chest sorts it (stacks merged, grouped by item)
                 sp.getServer().runOnServer(server -> {
                     var lvl = server.overworld();
@@ -291,6 +344,33 @@ public class SceneShots implements FabricClientGameTest {
                     return before * 1000 + SceneStage.girl().distanceTo(pl);
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK call_command {} {}", callFar, callFar > 85000 && callFar % 1000 < 5 ? "PASS" : "FAIL");
+                // Dress for the weather: with nothing in her Swimwear slot she still puts on a one-piece in water, and changes back after
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g == null) return;
+                    g.getWardrobe().setItem(7, net.minecraft.world.item.ItemStack.EMPTY);
+                    g.getWardrobe().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
+                    var at = pl.blockPosition().offset(2, 0, 0);
+                    server.overworld().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+                    server.overworld().setBlockAndUpdate(at.above(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+                    g.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                });
+                ctx.waitTicks(60);
+                String wet = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? "none" : SceneStage.girl().testClothesContext());
+                ctx.takeScreenshot("qol_outfit_swim");
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var at = pl.blockPosition().offset(2, 0, 0);
+                    server.overworld().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    server.overworld().setBlockAndUpdate(at.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    if (g != null) g.teleportTo(pl.getX() + 1.5, pl.getY(), pl.getZ());
+                });
+                ctx.waitTicks(60);
+                String dry = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? "none" : SceneStage.girl().testClothesContext());
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK outfit_weather wet={} dry={} {}", wet, dry,
+                    wet.startsWith("swim|") && wet.contains("swimsuit:") && !dry.startsWith("swim|") && !dry.contains("swimsuit:") ? "PASS" : "FAIL");
                 // R in your own inventory sorts the 27 slots above the hotbar
                 sp.getServer().runOnServer(server -> {
                     var inv = server.getPlayerList().getPlayers().get(0).getInventory();

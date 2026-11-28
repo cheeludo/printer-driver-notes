@@ -2375,6 +2375,11 @@ public class GirlFriendEntity extends PathfinderMob {
             vis = kindOutfit;
             over = null;
         }
+        // nothing saved for the pool or the snow: a plain one-piece / a warm coat (Settings: "Dress for the weather")
+        if (kindOutfit == null && over == null && com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits) {
+            if (ctx.equals("swim")) over = com.beckytidus.girlfriendmod.item.Clothing.Piece.decode("swimsuit:3A8FD0:FFFFFF:solid");
+            if (ctx.equals("cold")) over = com.beckytidus.girlfriendmod.item.Clothing.Piece.decode("winter_puffer:ECEFF4:FFFFFF:solid");
+        }
         if (ctx.equals("none")) java.util.Arrays.fill(vis, null);
         if (over != null && over.def() != null) {
             if (ctx.equals("sleep")) { vis[0] = null; vis[1] = null; vis[3] = null; vis[5] = null; }
@@ -2390,7 +2395,7 @@ public class GirlFriendEntity extends PathfinderMob {
                     case "cold" -> pick("Brr! Let me put on something warm~", "*bundles up* It's freezing out here!");
                     default -> pick("Swimsuit on! Last one in is a rotten egg~", "*changes into her swimsuit* Splash time!");
                 });
-            } else if (clothesContext.length() > 0 && wardrobeHas(clothesContext) && tickCount > 40) {
+            } else if (clothesContext.length() > 0 && (wardrobeHas(clothesContext) || (com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits && !clothesContext.equals("sleep") && !clothesContext.equals("none"))) && tickCount > 40) {
                 say(pick("Back in my usual clothes~", "*changes back* There we go~"));
             }
             clothesContext = ctx;
@@ -2993,6 +2998,11 @@ public class GirlFriendEntity extends PathfinderMob {
 
     public boolean hasPajamas() {
         return !wardrobe.getItem(6).isEmpty();
+    }
+
+    /** Test hook: what she is dressed for right now ("swim", "cold", "sleep", "" ...) and what she shows. */
+    public String testClothesContext() {
+        return clothesContext + "|" + entityData.get(CLOTHES);
     }
 
     private String clothesContextNow() {

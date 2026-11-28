@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 /** The mod's settings, in one small panel: how much she talks, gifts, and whether scenes change your camera view. */
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen {
-    private static final int W = 290, H = 232, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
+    private static final int W = 290, H = 253, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
     private static final String[] CHATTER = {"Quiet", "Less", "Normal", "Chatty"};
     /** Remembered on this computer (config/girlfriend-mod-client.json). */
     public static boolean keepMyCamera;
@@ -69,7 +69,8 @@ public class SettingsScreen extends Screen {
             {"winter_snow", "Snowy Decembers", "Snow in December where it would normally rain"},
             {"summer_heat", "Summer heat", "A little hungrier outdoors at midday in summer"},
             {"live_video_call", "Live video calls", "Video calls show the real room she's in"},
-            {"starter_house", "New-world house", "Build the house with her inside when you start a new world"}};
+            {"starter_house", "New-world house", "Build the house with her inside when you start a new world"},
+            {"auto_outfits", "Dress for the weather", "With nothing in her Swimwear / Cold weather slots she still wears a one-piece in water and a coat in the snow"}};
         int cw = (W - 20) / 2;
         for (int i = 0; i < opts.length; i++) {
             String key = opts[i][0];
@@ -91,6 +92,7 @@ public class SettingsScreen extends Screen {
             case "winter_snow" -> com.beckytidus.girlfriendmod.util.ModSettings.winterSnow;
             case "summer_heat" -> com.beckytidus.girlfriendmod.util.ModSettings.summerHeat;
             case "live_video_call" -> com.beckytidus.girlfriendmod.util.ModSettings.liveVideoCall;
+            case "auto_outfits" -> com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits;
             default -> com.beckytidus.girlfriendmod.util.ModSettings.starterHouse;
         };
     }

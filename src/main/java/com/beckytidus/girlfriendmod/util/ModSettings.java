@@ -27,6 +27,8 @@ public final class ModSettings {
     public static boolean liveVideoCall = true;
     /** She starts hugs, kisses and other scenes on her own (off: she only talks and plays small emotes; scenes start when you pick them or say yes). */
     public static boolean autoScenes = false;
+    /** With nothing saved in her Swimwear / Cold weather slots she still changes: a plain one-piece in water, a warm coat in the snow. */
+    public static boolean autoOutfits = true;
     private static long loadedAt;
 
     private ModSettings() {
@@ -45,6 +47,7 @@ public final class ModSettings {
                 if (j.has("starter_house")) starterHouse = j.get("starter_house").getAsBoolean();
                 if (j.has("live_video_call")) liveVideoCall = j.get("live_video_call").getAsBoolean();
                 if (j.has("auto_scenes")) autoScenes = j.get("auto_scenes").getAsBoolean();
+                if (j.has("auto_outfits")) autoOutfits = j.get("auto_outfits").getAsBoolean();
             }
             writeOut(p);
         } catch (Exception ignored) {
@@ -62,6 +65,7 @@ public final class ModSettings {
         out.addProperty("starter_house", starterHouse);
         out.addProperty("live_video_call", liveVideoCall);
         out.addProperty("auto_scenes", autoScenes);
+        out.addProperty("auto_outfits", autoOutfits);
         Files.createDirectories(p.getParent());
         Files.writeString(p, GSON.toJson(out));
     }
@@ -75,6 +79,7 @@ public final class ModSettings {
             case "starter_house" -> starterHouse = !starterHouse;
             case "live_video_call" -> liveVideoCall = !liveVideoCall;
             case "auto_scenes" -> autoScenes = !autoScenes;
+            case "auto_outfits" -> autoOutfits = !autoOutfits;
             default -> false;
         };
         try {

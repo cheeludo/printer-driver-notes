@@ -355,7 +355,7 @@ public final class GirlfriendActions {
             }
             case "modset" -> {
                 String key = payload.argument();
-                if (java.util.Set.of("show_date_hud", "winter_snow", "summer_heat", "starter_house", "live_video_call", "auto_scenes").contains(key))
+                if (java.util.Set.of("show_date_hud", "winter_snow", "summer_heat", "starter_house", "live_video_call", "auto_scenes", "auto_outfits").contains(key))
                     com.beckytidus.girlfriendmod.util.ModSettings.toggle(key);
             }
             case "chatter" -> {
@@ -364,6 +364,15 @@ public final class GirlfriendActions {
                 com.beckytidus.girlfriendmod.config.GirlfriendConfig.save();
                 player.sendSystemMessage(GirlfriendText.info(gf.getDisplayNameForChat() + " will talk on her own: "
                     + new String[]{"never (only when you talk to her)", "less often", "normally", "a lot"}[cfg.chatter]), true);
+            }
+            case "show_photo" -> {
+                String what = payload.argument();
+                String line = what.contains("photostrip_") ? gf.pick("Our photo booth strip! Look at us~", "Haha, I love the silly one at the bottom.", "We look so cute in that one.")
+                    : what.contains("selfie_") ? gf.pick("Aww, I remember that one.", "Look at us! Send me that one.", "That's a good selfie of us.")
+                    : gf.pick("Ooh, let me see! That's a nice one.", "You took that? It's really pretty.", "I like that one. Frame it?");
+                gf.getLookControl().setLookAt(player);
+                gf.say(line);
+                if (gf.getRandom().nextInt(4) == 0) gf.addAffection(1);
             }
             case "follow" -> gf.toggle();
             case "sit" -> gf.toggleSit();
