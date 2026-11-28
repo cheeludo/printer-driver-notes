@@ -60,6 +60,34 @@ public final class GirlfriendActions {
         }
     }
 
+    /** Her figure sliders: "bust=1.4" sets one, "bust+" / "bust-" nudges it. */
+    private static void figure(GirlFriendEntity gf, String a) {
+        int eq = a.indexOf('=');
+        if (eq > 0) { // a slider: set it straight to the value
+            float v;
+            try {
+                v = Float.parseFloat(a.substring(eq + 1));
+            } catch (NumberFormatException e) {
+                return;
+            }
+            if (!Float.isFinite(v)) return;
+            switch (a.substring(0, eq)) {
+                case "rear" -> gf.setRearSize(v);
+                case "hips" -> gf.setHipsSize(v);
+                case "waist" -> gf.setWaistSize(v);
+                case "thighs" -> gf.setThighSize(v);
+                default -> gf.setBustSize(v);
+            }
+            return;
+        }
+        float step = a.endsWith("+") ? 0.1f : -0.1f;
+        if (a.startsWith("rear")) gf.setRearSize(gf.getRearSize() + step);
+        else if (a.startsWith("hips")) gf.setHipsSize(gf.getHipsSize() + step);
+        else if (a.startsWith("waist")) gf.setWaistSize(gf.getWaistSize() + step);
+        else if (a.startsWith("thighs")) gf.setThighSize(gf.getThighSize() + step);
+        else gf.setBustSize(gf.getBustSize() + step);
+    }
+
     private static String diaryText(GirlFriendEntity gf) {
         List<String> pages = new java.util.ArrayList<>(gf.life().diaryPages());
         String text = String.join("\u0001", pages);
@@ -94,6 +122,10 @@ public final class GirlfriendActions {
             }
             case "love" -> {
                 if (gf.getSession() != null) gf.getSession().love(player, payload.argument());
+                return;
+            }
+            case "figure" -> {
+                figure(gf, payload.argument());
                 return;
             }
             case "interaction_choice" -> {
@@ -242,33 +274,6 @@ public final class GirlfriendActions {
             case "hair" -> { // "style|RRGGBB" (empty colour = her natural colour)
                 String[] f = payload.argument().split("\\|", -1);
                 gf.changeHair(player, f[0], f.length > 1 ? f[1] : "");
-            }
-            case "figure" -> {
-                String a = payload.argument();
-                int eq = a.indexOf('=');
-                if (eq > 0) { // a slider: set it straight to the value
-                    float v;
-                    try {
-                        v = Float.parseFloat(a.substring(eq + 1));
-                    } catch (NumberFormatException e) {
-                        return;
-                    }
-                    if (!Float.isFinite(v)) return;
-                    switch (a.substring(0, eq)) {
-                        case "rear" -> gf.setRearSize(v);
-                        case "hips" -> gf.setHipsSize(v);
-                        case "waist" -> gf.setWaistSize(v);
-                        case "thighs" -> gf.setThighSize(v);
-                        default -> gf.setBustSize(v);
-                    }
-                    return;
-                }
-                float step = a.endsWith("+") ? 0.1f : -0.1f;
-                if (a.startsWith("rear")) gf.setRearSize(gf.getRearSize() + step);
-                else if (a.startsWith("hips")) gf.setHipsSize(gf.getHipsSize() + step);
-                else if (a.startsWith("waist")) gf.setWaistSize(gf.getWaistSize() + step);
-                else if (a.startsWith("thighs")) gf.setThighSize(gf.getThighSize() + step);
-                else gf.setBustSize(gf.getBustSize() + step);
             }
             case "gather" -> {
                 gf.cycleGatherMode();
