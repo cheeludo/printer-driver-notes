@@ -127,6 +127,8 @@ public class GirlfriendModClient implements ClientModInitializer {
         com.beckytidus.girlfriendmod.client.extra.ClipboardShot.register();
         com.beckytidus.girlfriendmod.client.extra.QuickKeys.register();
         com.beckytidus.girlfriendmod.client.screen.SettingsScreen.loadLocal();
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) ->
+            mc.execute(() -> com.beckytidus.girlfriendmod.client.screen.SettingsScreen.maybeShowTips(mc)));
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.QuickKeys::tick);
         // furniture tooltips: what it does with her, and how to restyle / turn it
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {

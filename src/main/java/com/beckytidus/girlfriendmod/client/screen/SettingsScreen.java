@@ -18,6 +18,8 @@ public class SettingsScreen extends Screen {
     private static final String[] CHATTER = {"Quiet", "Less", "Normal", "Chatty"};
     /** Remembered on this computer (config/girlfriend-mod-client.json). */
     public static boolean keepMyCamera;
+    /** The one-time "here are your shortcut keys" tip was shown. */
+    public static int tipsVersion;
     public static int chatter = 2;
     private final GirlFriendEntity girlfriend;
     private final Screen parent;
@@ -124,8 +126,19 @@ public class SettingsScreen extends Screen {
             var o = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(f)).getAsJsonObject();
             if (o.has("keepMyCamera")) keepMyCamera = o.get("keepMyCamera").getAsBoolean();
             if (o.has("chatter")) chatter = o.get("chatter").getAsInt();
+            if (o.has("tipsVersion")) tipsVersion = o.get("tipsVersion").getAsInt();
         } catch (Exception ignored) {
         }
+    }
+
+    /** Once (per new batch of shortcuts): a short chat tip with the keys, when you join a world. */
+    public static void maybeShowTips(net.minecraft.client.Minecraft mc) {
+        final int now = 1;
+        if (tipsVersion >= now || mc.player == null) return;
+        tipsVersion = now;
+        saveLocal();
+        mc.player.sendSystemMessage(Component.literal("♥ Girlfriend shortcuts: G her menu (from anywhere nearby) · H call her · J follow / wait · "
+            + "1-9 answer in a scene · sneak + right-click furniture to turn it · ⚙ in her menu for settings").withColor(0xFFB6D9));
     }
 
     private static void saveLocal() {
@@ -133,6 +146,7 @@ public class SettingsScreen extends Screen {
             var o = new com.google.gson.JsonObject();
             o.addProperty("keepMyCamera", keepMyCamera);
             o.addProperty("chatter", chatter);
+            o.addProperty("tipsVersion", tipsVersion);
             java.nio.file.Files.writeString(file(), o.toString());
         } catch (Exception ignored) {
         }
