@@ -40,9 +40,20 @@ public class InteractionChoiceScreen extends Screen {
     }
 
     private int panelH;
+    /** Tab tucks the panel away into a small tab at the top (to just watch, or take a picture); Tab again brings it back. */
+    public static boolean tucked;
 
     @Override
     protected void init() {
+        if (tucked) {
+            String t = "▾ Tab: show the choices";
+            panelW = font.width(t) + 16;
+            panelLeft = (width - panelW) / 2;
+            panelTop = 2;
+            panelH = 14;
+            prompt = java.util.List.of(t);
+            return;
+        }
         int count = stage.choices.size();
         int bw = 96;
         int controls = stage.loveMeter ? 2 : 1;
@@ -82,6 +93,16 @@ public class InteractionChoiceScreen extends Screen {
         com.beckytidus.girlfriendmod.client.interaction.InteractionClient.stoppedSeq = seq;
         ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "interaction_stop", ""));
         minecraft.gui.setScreen(null);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (tucked && event.button() == 0 && event.x() >= panelLeft && event.x() <= panelLeft + panelW && event.y() <= panelTop + panelH) {
+            tucked = false;
+            rebuildWidgets();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     /** Hold right-click and drag to look around while the popup is open. */
@@ -129,12 +150,13 @@ public class InteractionChoiceScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractRenderState(graphics, mouseX, mouseY, a);
-        int y = panelTop + 5;
+        int y = panelTop + (tucked ? 3 : 5);
         for (String line : prompt) {
             graphics.text(font, line, panelLeft + 8, y, TEXT, true);
             y += 10;
         }
-        String hint = "Right-drag to look \u00b7 T to chat \u00b7 F5 view";
+        if (tucked) return;
+        String hint = "Right-drag to look \u00b7 T to chat \u00b7 F5 view \u00b7 Tab hide";
         graphics.text(font, hint, (width - font.width(hint)) / 2, panelTop + panelH + 3, 0xFFA99BB0, true);
     }
 
@@ -147,6 +169,11 @@ public class InteractionChoiceScreen extends Screen {
             answered = true;
             boolean cmd = minecraft.options.keyCommand.matches(event);
             minecraft.gui.setScreen(com.beckytidus.girlfriendmod.client.screen.ScreenText.chat(cmd ? "/" : ""));
+            return true;
+        }
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_TAB) {
+            tucked = !tucked;
+            rebuildWidgets();
             return true;
         }
         // 1, 2, 3, 4: pick that answer without the mouse

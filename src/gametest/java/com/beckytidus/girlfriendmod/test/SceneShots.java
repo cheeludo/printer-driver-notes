@@ -306,6 +306,15 @@ public class SceneShots implements FabricClientGameTest {
                 if (choices < 0) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF number_keys: no panel (start said {}, screen {})", whyNot,
                     ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
                 ctx.takeScreenshot("ui_qol_numbered_answers");
+                // Tab tucks the panel away, Tab brings it back
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("ui_qol_panel_tucked");
+                boolean tuckedNow = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen.tucked);
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+                ctx.waitTicks(3);
+                boolean back = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen.tucked);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK panel_tab tucked={} back={} {}", tuckedNow, back, tuckedNow && back ? "PASS" : "FAIL");
                 int seq0 = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getInteractionSeq());
                 if (choices > 0) ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);
                 ctx.waitTicks(5);
