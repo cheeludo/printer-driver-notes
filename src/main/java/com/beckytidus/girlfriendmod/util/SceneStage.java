@@ -473,6 +473,18 @@ public final class SceneStage {
             cmd(server, "time set 13000");
             boolean dinnerEvening = sw.welcomeDinner(p, 20 * 60 * 10);
             cmd(server, "time set noon");
+            // after December the leftover snow melts (here: plains, normally too warm for snow)
+            int laid = 0;
+            for (int dx = -12; dx <= 12; dx += 2) for (int dz = 8; dz <= 20; dz += 2) {
+                BlockPos sp2 = new BlockPos(dx, Y + 1, dz);
+                if (level.getBlockState(sp2).isAir()) {
+                    level.setBlock(sp2, Blocks.SNOW.defaultBlockState(), 3);
+                    laid++;
+                }
+            }
+            int melted = 0;
+            for (int k = 0; k < 200; k++) melted += Seasons.meltAround(level);
+            GirlfriendMod.LOGGER.info("GF CHECK snow_melts laid={} melted={} winterNow={} {}", laid, melted, Seasons.winter, melted > laid / 3 ? "PASS" : "FAIL");
             GirlfriendMod.LOGGER.info("GF CHECK home_dinner evening={} {}", dinnerEvening, dinnerEvening ? "PASS" : "FAIL");
             GirlfriendMod.LOGGER.info("GF CHECK winter snowman={} at={} frames={} vanSunset={} why={} {}", built, man, frames, sunset, why, built && frames >= 2 && sunset ? "PASS" : "FAIL");
             check = van::discard;
