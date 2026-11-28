@@ -960,7 +960,7 @@ public class SceneShots implements FabricClientGameTest {
                 // downtown: from above the middle of the park, looking at the towers around it, by day and by night
                 {
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
-                    var mid = com.beckytidus.girlfriendmod.city.CityBuilder.lastSquares.isEmpty() ? o : com.beckytidus.girlfriendmod.city.CityBuilder.lastSquares.get(0);
+                    var mid = com.beckytidus.girlfriendmod.city.CityBuilder.lastPark != null ? com.beckytidus.girlfriendmod.city.CityBuilder.lastPark : o;
                     double cx = mid.getX() + 0.5, cz = mid.getZ() + 0.5;
                     movePlayer(sp, cx, cz);
                     ctx.waitTicks(80);
@@ -987,7 +987,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.takeScreenshot("city_downtown_night");
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
                     // the park from its south gate
-                    var park = com.beckytidus.girlfriendmod.city.CityBuilder.lastSquares.isEmpty() ? null : com.beckytidus.girlfriendmod.city.CityBuilder.lastSquares.get(0);
+                    var park = com.beckytidus.girlfriendmod.city.CityBuilder.lastPark;
                     if (park != null) {
                         movePlayer(sp, park.getX() + 0.5, park.getZ() + 18);
                         ctx.waitTicks(40);

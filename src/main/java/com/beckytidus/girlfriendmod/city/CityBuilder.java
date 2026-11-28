@@ -37,6 +37,8 @@ public final class CityBuilder {
     public static BlockPos lastCafe;
     /** The middle of the park and the plazas. */
     public static final List<BlockPos> lastSquares = new ArrayList<>();
+    /** The middle of the central park. */
+    public static BlockPos lastPark;
 
     private CityBuilder() {
     }
@@ -99,6 +101,7 @@ public final class CityBuilder {
         lastLots.clear();
         lastCafe = null;
         lastSquares.clear();
+        lastPark = null;
         lastTallest = 0;
         lastSkyscrapers = 0;
         Random r = new Random(center.asLong() ^ 0x5EEDC17EL);
@@ -778,6 +781,7 @@ public final class CityBuilder {
             fountain(b, mx, mz, g);
             for (int i = 0; i < 8; i++) tree(b, x0 + 3 + r.nextInt(w - 6), z0 + 3 + r.nextInt(d - 6), g, r.nextBoolean() ? "cherry" : "oak", 4 + r.nextInt(2));
             lastSquares.add(new BlockPos(mx, g + 1, mz));
+            lastPark = new BlockPos(mx, g + 1, mz);
             return;
         }
         // the lake: an oval in the north half
@@ -822,6 +826,7 @@ public final class CityBuilder {
         // a fountain where the paths cross
         fountain(b, mx, mz, g);
         lastSquares.add(new BlockPos(mx, g + 1, mz));
+        lastPark = new BlockPos(mx, g + 1, mz);
         // cherry and oak trees, flower beds, lamps and benches
         String[] flowers = {"poppy", "dandelion", "oxeye_daisy", "cornflower", "allium", "azure_bluet", "pink_tulip", "lily_of_the_valley", "white_tulip", "orange_tulip"};
         for (int i = 0; i < w * d / 60; i++) {
