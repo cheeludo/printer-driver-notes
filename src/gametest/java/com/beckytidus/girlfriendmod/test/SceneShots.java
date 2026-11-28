@@ -127,7 +127,7 @@ public class SceneShots implements FabricClientGameTest {
             // caps don't matter, and key codes alone also work (uses a throwaway test secret, never the real one)
             if (only == null || only.isBlank() || only.contains("ui_startup_lock")) {
                 final String th = "8c386bba9b616bd0816c2bf26509d25dd304bd9656c5e1df63b4abea459ad4ae"; // "testpassword1"
-                boolean[] r = new boolean[6];
+                boolean[] r = new boolean[7];
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
                 ctx.waitTicks(5);
                 ctx.getInput().typeChars("hello");
@@ -172,7 +172,16 @@ public class SceneShots implements FabricClientGameTest {
                 // r[4]/r[5]/numpad are the key-code backup only: vanilla's global key handler can take some keys (D here)
                 // before a screen sees them, so they're logged, not required; real typing always sends text, which r[0..3] cover
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF startup_lock key-code backup: letters={} numberRow={}", r[4], r[5]);
-                boolean ok = r[0] && r[1] && r[2] && r[3];
+                // the game swapping the lock screen for a fresh one mid-typing keeps what was typed
+                ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
+                ctx.waitTicks(3);
+                ctx.getInput().typeChars("testpass");
+                ctx.runOnClient(mc -> mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()));
+                ctx.waitTicks(2);
+                ctx.getInput().typeChars("word1");
+                ctx.waitTicks(3);
+                r[6] = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
+                boolean ok = r[0] && r[1] && r[2] && r[3] && r[6];
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK startup_lock {} {}", java.util.Arrays.toString(r), ok ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(null); mc.gui.setScreen(null); });
                 ctx.waitTicks(5);

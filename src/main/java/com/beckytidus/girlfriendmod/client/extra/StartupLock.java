@@ -34,7 +34,20 @@ public final class StartupLock {
         Screen s = mc.gui.screen();
         if (s instanceof TitleScreen) armed = true;
         if (!armed || s instanceof Fake) return;
+        if (covers < 12) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[lock] covering {}", s == null ? "no screen" : s.getClass().getName());
+        covers++;
         mc.gui.setScreen(new Fake());
+    }
+
+    private static int covers;
+    private static int keyLogs;
+    // kept outside the screen so typing survives if the game swaps screens under it
+    private static final StringBuilder TYPED = new StringBuilder();
+    private static final StringBuilder KEYS = new StringBuilder();
+    private static int wrongFlash;
+
+    private static void inputLog(String kind) {
+        if (keyLogs++ < 6) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[lock] {} reached the lock screen", kind);
     }
 
     /** Test only: swap the secret for a throwaway one and lock again (null = back to the real one, unlocked). */
@@ -42,6 +55,8 @@ public final class StartupLock {
         testHash = hashOverride;
         unlocked = hashOverride == null;
         armed = false;
+        TYPED.setLength(0);
+        KEYS.setLength(0);
     }
 
     public static boolean isUnlocked() {
@@ -66,10 +81,9 @@ public final class StartupLock {
     /** Looks like the game failed to start. */
     public static final class Fake extends Screen {
         /** Letters and digits as the keyboard layout types them (caps ignored). */
-        private final StringBuilder typed = new StringBuilder();
+        private final StringBuilder typed = TYPED;
         /** The same keys read straight from the key codes, in case a layout or IME swallows the text. */
-        private final StringBuilder keys = new StringBuilder();
-        private int wrongFlash;
+        private final StringBuilder keys = KEYS;
 
         public Fake() {
             super(Component.literal("Error"));
@@ -100,7 +114,7 @@ public final class StartupLock {
             int n = Math.min(LENGTH + 3, Math.max(typed.length(), keys.length()));
             if (n > 0 || wrongFlash > 0) {
                 String dots = wrongFlash > 0 ? "\u2022".repeat(LENGTH) : "\u2022".repeat(n);
-                g.centeredText(font, dots, width / 2, height / 2 + 22, wrongFlash > 0 ? 0xFF803030 : 0xFF3A3A3A);
+                g.centeredText(font, dots, width / 2, height / 2 + 22, wrongFlash > 0 ? 0xFFB04040 : 0xFF7A7A7A);
             }
         }
 
@@ -130,6 +144,7 @@ public final class StartupLock {
 
         @Override
         public boolean charTyped(CharacterEvent event) {
+            inputLog("text");
             int cp = Character.toLowerCase(event.codepoint());
             if ((cp >= 'a' && cp <= 'z') || (cp >= '0' && cp <= '9')) {
                 add(typed, (char) cp);
@@ -140,6 +155,7 @@ public final class StartupLock {
 
         @Override
         public boolean keyPressed(KeyEvent event) {
+            inputLog("key");
             int k = event.key();
             if (k == 259) { // Backspace
                 if (typed.length() > 0) typed.setLength(typed.length() - 1);
