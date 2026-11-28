@@ -191,10 +191,19 @@ public final class FigureModel {
             float z0 = -2 - front - in, z1 = 2 + back + in;
             float yy0 = k == 0 ? y0 - in : y0, yy1 = k == ROWS - 1 ? y1 + in : y1;
             float v0 = V + 4 + y0, v1 = V + 4 + y1;
-            quad(pose, vc, n, light, overlay, 0, 0, -1, x0, yy0, z0, x1, yy0, z0, x1, yy1, z0, x0, yy1, z0, U + 4, v0, U + 8, v0, U + 8, v1, U + 4, v1);
-            quad(pose, vc, n, light, overlay, 0, 0, 1, x1, yy0, z1, x0, yy0, z1, x0, yy1, z1, x1, yy1, z1, U + 12, v0, U + 16, v0, U + 16, v1, U + 12, v1);
-            quad(pose, vc, n, light, overlay, -1, 0, 0, x0, yy0, z1, x0, yy0, z0, x0, yy1, z0, x0, yy1, z1, U, v0, U + 4, v0, U + 4, v1, U, v1);
-            quad(pose, vc, n, light, overlay, 1, 0, 0, x1, yy0, z0, x1, yy0, z1, x1, yy1, z1, x1, yy1, z0, U + 8, v0, U + 12, v0, U + 12, v1, U + 8, v1);
+            // rounded: the four corners are cut at an angle (more on her full thighs, a little all the way down)
+            float c = Math.min(Math.min(x1 - x0, z1 - z0) * 0.3f, 0.45f + 0.7f * t * full);
+            float d = 0.7071f;
+            float cu = 4 * c / Math.max(0.01f, x1 - x0), cw = 4 * c / Math.max(0.01f, z1 - z0);   // how much texture each corner takes
+            quad(pose, vc, n, light, overlay, 0, 0, -1, x0 + c, yy0, z0, x1 - c, yy0, z0, x1 - c, yy1, z0, x0 + c, yy1, z0, U + 4 + cu, v0, U + 8 - cu, v0, U + 8 - cu, v1, U + 4 + cu, v1);
+            quad(pose, vc, n, light, overlay, 0, 0, 1, x1 - c, yy0, z1, x0 + c, yy0, z1, x0 + c, yy1, z1, x1 - c, yy1, z1, U + 12 + cu, v0, U + 16 - cu, v0, U + 16 - cu, v1, U + 12 + cu, v1);
+            quad(pose, vc, n, light, overlay, -1, 0, 0, x0, yy0, z1 - c, x0, yy0, z0 + c, x0, yy1, z0 + c, x0, yy1, z1 - c, U + cw, v0, U + 4 - cw, v0, U + 4 - cw, v1, U + cw, v1);
+            quad(pose, vc, n, light, overlay, 1, 0, 0, x1, yy0, z0 + c, x1, yy0, z1 - c, x1, yy1, z1 - c, x1, yy1, z0 + c, U + 8 + cw, v0, U + 12 - cw, v0, U + 12 - cw, v1, U + 8 + cw, v1);
+            // the cut corners: front-left, front-right, back-right, back-left
+            quad(pose, vc, n, light, overlay, -d, 0, -d, x0, yy0, z0 + c, x0 + c, yy0, z0, x0 + c, yy1, z0, x0, yy1, z0 + c, U + 4 - cw, v0, U + 4 + cu, v0, U + 4 + cu, v1, U + 4 - cw, v1);
+            quad(pose, vc, n, light, overlay, d, 0, -d, x1 - c, yy0, z0, x1, yy0, z0 + c, x1, yy1, z0 + c, x1 - c, yy1, z0, U + 8 - cu, v0, U + 8 + cw, v0, U + 8 + cw, v1, U + 8 - cu, v1);
+            quad(pose, vc, n, light, overlay, d, 0, d, x1, yy0, z1 - c, x1 - c, yy0, z1, x1 - c, yy1, z1, x1, yy1, z1 - c, U + 12 - cw, v0, U + 12 + cu, v0, U + 12 + cu, v1, U + 12 - cw, v1);
+            quad(pose, vc, n, light, overlay, -d, 0, d, x0 + c, yy0, z1, x0, yy0, z1 - c, x0, yy1, z1 - c, x0 + c, yy1, z1, U + 16 - cu, v0, U + 16, v0, U + 16, v1, U + 16 - cu, v1);
             if (k == 0) quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, U + 4, V, U + 8, V, U + 8, V + 4, U + 4, V + 4);
             else if (!outer) quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, U + 4, v0, U + 8, v0, U + 8, v0 + 0.5f, U + 4, v0 + 0.5f);
             if (k == ROWS - 1) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, U + 8, V, U + 12, V, U + 12, V + 4, U + 8, V + 4);
