@@ -84,7 +84,7 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 if (roundBust) {
                     // the round look: as tall and deep as it is wide, so it stays round from the side too (not a flat disc),
                     // and it stays up on her chest instead of sliding down as it grows
-                    float ry = 0.7f + 0.4f * sw, rz = 0.5f + 0.45f * sw;
+                    float ry = 0.7f + 0.4f * sw, rz = 0.55f + 0.55f * sw;
                     poseStack.translate(0, 3.5f * (sx - ry) / 16f, 0);
                     sy = ry;
                     sz = rz;
