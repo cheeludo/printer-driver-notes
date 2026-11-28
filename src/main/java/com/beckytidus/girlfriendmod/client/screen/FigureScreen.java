@@ -20,7 +20,7 @@ public class FigureScreen extends Screen {
         private final GirlFriendEntity girlfriend;
     private final Screen parent;
     private int left, top;
-    private static final int W = 300, H = 200;
+    private static final int W = 300, H = 222;
 
     public FigureScreen(GirlFriendEntity girlfriend, Screen parent) {
         super(Component.literal("Figure"));
@@ -114,7 +114,35 @@ public class FigureScreen extends Screen {
                 rebuildWidgets();
             }).bounds(x + p * (bw + 2), y + 2, bw, 16).build());
         }
+        // the round look: a test you can switch off again (her old sliders come back)
+        addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.parts.FigureLook.isRound() ? "Round figure: ON" : "Round figure: OFF"),
+            b -> toggleRound()).bounds(x, y + 22, W - 128, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + W - 70, top + H - 26, 60, 20).build());
+    }
+
+    /** Round figure on: remember her sliders and use fuller curves with a round 3D front. Off: put her sliders back. */
+    public void toggleRound() {
+        if (!com.beckytidus.girlfriendmod.client.parts.FigureLook.isRound()) {
+            float[] before = new float[KEYS.length];
+            for (int i = 0; i < KEYS.length; i++) before[i] = value(i);
+            com.beckytidus.girlfriendmod.client.parts.FigureLook.saved = before;
+            com.beckytidus.girlfriendmod.client.parts.FigureLook.round = true;
+            for (int i = 0; i < KEYS.length; i++) commit(i, com.beckytidus.girlfriendmod.client.parts.FigureLook.ROUND[i]);
+        } else {
+            com.beckytidus.girlfriendmod.client.parts.FigureLook.round = false;
+            float[] back = com.beckytidus.girlfriendmod.client.parts.FigureLook.saved;
+            if (back != null && back.length == KEYS.length) for (int i = 0; i < KEYS.length; i++) commit(i, back[i]);
+            com.beckytidus.girlfriendmod.client.parts.FigureLook.saved = null;
+        }
+        com.beckytidus.girlfriendmod.client.parts.FigureLook.save();
+        rebuildWidgets();
+    }
+
+    /** Test hook: her five sliders as she has them now. */
+    public float[] testValues() {
+        float[] v = new float[KEYS.length];
+        for (int i = 0; i < KEYS.length; i++) v[i] = value(i);
+        return v;
     }
 
     private void send(String arg) {

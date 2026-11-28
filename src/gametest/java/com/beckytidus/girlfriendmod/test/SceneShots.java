@@ -99,6 +99,17 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(2);
                 ctx.runOnClient(mc -> orbit(mc, 45, 55, 4.2));
                 ctx.takeScreenshot(id + "_5_above");
+                if (id.startsWith("toy_rooms_")) {
+                    // the whole room from above the doorway, looking in
+                    ctx.runOnClient(mc -> {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(0.5, SceneStage.Y + 6.5, 7.5);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 38;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    });
+                    ctx.waitTicks(3);
+                    ctx.takeScreenshot(id + "_7_room");
+                }
                 if (id.startsWith("eyes_") || id.startsWith("look_wear_") || id.startsWith("look_figure_") || id.equals("hold") || id.equals("couch_tummy")) {
                     // right up to her face, so the eyes can be checked
                     for (int k = 0; k < 2; k++) {
@@ -200,6 +211,59 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK studio_page_in_jar kb={} {}", size / 1024, size > 100_000 && title ? "PASS" : "FAIL");
                     mc.gui.setScreen(null);
                 });
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
+            // the round figure toggle: on = fuller curves and a round 3D front, off = her old sliders come back exactly
+            if (only == null || only.isBlank() || only.contains("ui_figure_round")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                float[][] vals = new float[3][];
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.parts.FigureLook.round = false;
+                    com.beckytidus.girlfriendmod.client.parts.FigureLook.saved = null;
+                    GirlFriendEntity g = null;
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                    if (g == null) return;
+                    var fs = new com.beckytidus.girlfriendmod.client.screen.FigureScreen(g, null);
+                    mc.gui.setScreen(fs);
+                    vals[0] = fs.testValues();
+                    fs.toggleRound();
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("ui_figure_round_menu");
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g != null) vals[1] = new float[]{g.getBustSize(), g.getHipsSize(), g.getWaistSize(), g.getRearSize(), g.getThighSize()};
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); face(mc, 1.05, 2.0); });
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> face(mc, 1.05, 2.0));
+                ctx.takeScreenshot("ui_figure_round_front");
+                ctx.runOnClient(mc -> orbit(mc, 60, 8, 2.4));
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> orbit(mc, 60, 8, 2.4));
+                ctx.takeScreenshot("ui_figure_round_side");
+                ctx.runOnClient(mc -> {
+                    restore(mc);
+                    GirlFriendEntity g = null;
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                    if (g == null) return;
+                    var fs = new com.beckytidus.girlfriendmod.client.screen.FigureScreen(g, null);
+                    mc.gui.setScreen(fs);
+                    fs.toggleRound();
+                    mc.gui.setScreen(null);
+                });
+                ctx.waitTicks(10);
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g != null) vals[2] = new float[]{g.getBustSize(), g.getHipsSize(), g.getWaistSize(), g.getRearSize(), g.getThighSize()};
+                });
+                boolean on = vals[1] != null && java.util.Arrays.equals(vals[1], com.beckytidus.girlfriendmod.client.parts.FigureLook.ROUND);
+                boolean back = vals[0] != null && vals[2] != null && java.util.Arrays.equals(vals[0], vals[2]);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK figure_round before={} on={} after={} roundNow={} {}", java.util.Arrays.toString(vals[0]),
+                    java.util.Arrays.toString(vals[1]), java.util.Arrays.toString(vals[2]), com.beckytidus.girlfriendmod.client.parts.FigureLook.round, on && back && !com.beckytidus.girlfriendmod.client.parts.FigureLook.round ? "PASS" : "FAIL");
+                ctx.takeScreenshot("ui_figure_round_off");
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }

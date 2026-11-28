@@ -464,8 +464,8 @@ public final class SceneStage {
                 total = rk.pieces().size();
                 placed = rk.place(level, new BlockPos(0, Y + 1, 3), Direction.NORTH);
             }
-            gf.teleportTo(0.5, Y + 1, 1.5);
-            tp(server, p, 0.5, Y + 1, 4.5, 180, 25);
+            gf.teleportTo(3.5, Y + 1, 5.5);
+            tp(server, p, -2.5, Y + 1, 5.5, 180, 25);
             GirlfriendMod.LOGGER.info("GF CHECK room_kit_{} placed={}/{} {}", room, placed, total, placed == total && total > 0 ? "PASS" : "FAIL");
             return null;
         }

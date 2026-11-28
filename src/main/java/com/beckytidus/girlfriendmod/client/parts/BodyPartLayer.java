@@ -62,7 +62,8 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         if (g != null) drawFigure(poseStack, collector, light, state, g, m, texture);
         for (BodyPart part : parts.values()) {
             if (girlfriend ? !part.appliesToGirlfriend() : !part.appliesToPlayer()) continue;
-            if (!visible(part, stage)) continue;
+            boolean roundBust = g != null && "bust".equals(part.id) && FigureLook.isRound() && (stage == null || !stage.hideParts.contains(part.id));
+            if (!roundBust && !visible(part, stage)) continue;
             float size = g == null || part.sizeSetting == null ? 1f
                 : "rear".equals(part.sizeSetting) ? g.rearSize : "bust".equals(part.sizeSetting) ? g.bustSize : 1f;
             float s = part.sizeSetting == null ? 1f : Math.clamp(size, 0f, com.beckytidus.girlfriendmod.entity.GirlFriendEntity.MAX_FIGURE);
