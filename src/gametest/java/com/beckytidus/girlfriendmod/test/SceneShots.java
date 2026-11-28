@@ -103,19 +103,19 @@ public class SceneShots implements FabricClientGameTest {
                     net.minecraft.core.BlockPos o = com.beckytidus.girlfriendmod.util.DreamHouse.lastOrigin;
                     if (o != null) {
                         int sz = com.beckytidus.girlfriendmod.util.DreamHouse.SIZE;
-                        List<double[]> views = new ArrayList<>();
-                        List<String> names = new ArrayList<>();
-                        views.add(new double[]{sz / 2.0 + 0.5, 38, -14, 0, 52}); names.add("6_whole_house");
-                        views.add(new double[]{sz / 2.0 + 0.5, 5, -24, 0, 8}); names.add("6_front");
-                        views.add(new double[]{sz / 2.0 + 0.5, 16, sz + 34, 180, 24}); names.add("6_back_yard");
+                        List<double[]> dviews = new ArrayList<>();
+                        List<String> dnames = new ArrayList<>();
+                        dviews.add(new double[]{sz / 2.0 + 0.5, 38, -14, 0, 52}); dnames.add("6_whole_house");
+                        dviews.add(new double[]{sz / 2.0 + 0.5, 5, -24, 0, 8}); dnames.add("6_front");
+                        dviews.add(new double[]{sz / 2.0 + 0.5, 16, sz + 34, 180, 24}); dnames.add("6_back_yard");
                         for (int r = 0; r < 9; r++) {
                             double cx = 1 + (r % 3) * 12 + 5.5, cz = 1 + (r / 3) * 12 + 5.5;
-                            views.add(new double[]{cx, 15, cz - 6.5, 0, 66});
-                            names.add("7_room_" + r + "_" + com.beckytidus.girlfriendmod.util.DreamHouse.ROOM_NAMES[r].replaceAll("[^a-z]+", "_"));
+                            dviews.add(new double[]{cx, 15, cz - 6.5, 0, 66});
+                            dnames.add("7_room_" + r + "_" + com.beckytidus.girlfriendmod.util.DreamHouse.ROOM_NAMES[r].replaceAll("[^a-z]+", "_"));
                         }
-                        views.add(new double[]{1 + 12 + 5.5, 1.6, 1.0, 0, 12}); names.add("8_inside_front_door");
-                        for (int v = 0; v < views.size(); v++) {
-                            double[] w = views.get(v);
+                        dviews.add(new double[]{1 + 12 + 5.5, 1.6, 1.0, 0, 12}); dnames.add("8_inside_front_door");
+                        for (int v = 0; v < dviews.size(); v++) {
+                            double[] w = dviews.get(v);
                             ctx.runOnClient(mc -> {
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + w[0], o.getY() + w[1], o.getZ() + w[2]);
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) w[3];
@@ -123,7 +123,7 @@ public class SceneShots implements FabricClientGameTest {
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                             });
                             ctx.waitTicks(v == 0 ? 40 : 4);
-                            ctx.takeScreenshot(id + "_" + names.get(v));
+                            ctx.takeScreenshot(id + "_" + dnames.get(v));
                         }
                     }
                 }

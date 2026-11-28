@@ -153,6 +153,40 @@ public class PoolTableBlockEntity extends BlockEntity {
         return true;
     }
 
+    /**
+     * Test hook: the cue ball hits ball 1 at a cut angle (degrees off straight) and the angle in degrees between where
+     * ball 1 really goes and where the guide line says it goes. Puts the table back to a fresh rack afterwards.
+     */
+    public float testAimError(ServerLevel level, float cutDeg, float power) {
+        java.util.Arrays.fill(in, true);
+        java.util.Arrays.fill(vx, 0);
+        java.util.Arrays.fill(vz, 0);
+        in[0] = false;
+        in[1] = false;
+        x[0] = 0;
+        z[0] = -1.4f;
+        x[1] = 0;
+        z[1] = 0.2f;
+        double c = Math.toRadians(cutDeg);
+        float nx = (float) Math.sin(c), nz = (float) Math.cos(c);
+        float gx = x[1] - nx * 2 * R, gz = z[1] - nz * 2 * R; // the "ghost ball": where the cue ball touches it
+        shoot(gx - x[0], gz - z[0], power);
+        float err = 180;
+        for (int t = 0; t < 200 && state == 2; t++) {
+            tick(level);
+            if (vx[1] != 0 || vz[1] != 0) {
+                double a = Math.atan2(vx[1], vz[1]) - Math.atan2(nx, nz);
+                err = (float) Math.abs(Math.toDegrees(Math.atan2(Math.sin(a), Math.cos(a))));
+                break;
+            }
+        }
+        rack();
+        state = 1;
+        turn = 0;
+        sync();
+        return err;
+    }
+
     /** Test hook: the break, straight down the table at full power. */
     public void testBreak() {
         shoot(0.004f, 1, 1);
@@ -185,7 +219,12 @@ public class PoolTableBlockEntity extends BlockEntity {
     private void tick(ServerLevel level) {
         if (state == 2) {
             boolean moving = false;
-            for (int step = 0; step < 6; step++) moving |= step(level, 1f / 6);
+            // small enough steps that a fast ball can't slip past a thin cut (each hit is also wound back to the
+            // moment the balls touched, see step)
+            float fastest = 0;
+            for (int i = 0; i < 16; i++) if (!in[i]) fastest = Math.max(fastest, (float) Math.sqrt(vx[i] * vx[i] + vz[i] * vz[i]));
+            int steps = Math.max(6, Math.min(80, (int) Math.ceil(fastest / (R * 0.5f))));
+            for (int step = 0; step < steps; step++) moving |= step(level, 1f / steps);
             for (int i = 0; i < 16; i++) {
                 vx[i] *= FRICTION;
                 vz[i] *= FRICTION;
@@ -247,19 +286,48 @@ public class PoolTableBlockEntity extends BlockEntity {
                 if (in[j]) continue;
                 float dx = x[j] - x[i], dz = z[j] - z[i], d2 = dx * dx + dz * dz;
                 if (d2 >= 4 * R * R || d2 < 1e-9f) continue;
-                float d = (float) Math.sqrt(d2), nx = dx / d, nz = dz / d;
-                float overlap = 2 * R - d;
-                x[i] -= nx * overlap / 2;
-                z[i] -= nz * overlap / 2;
-                x[j] += nx * overlap / 2;
-                z[j] += nz * overlap / 2;
+                // wind both balls back to the moment they touched, so the hit uses the real contact point
+                // (the guide line assumes that; resolving it from the sunk-in positions bent shots by up to 13 degrees)
+                float rvx = vx[j] - vx[i], rvz = vz[j] - vz[i];
+                float qa = rvx * rvx + rvz * rvz, qb = 2 * (dx * rvx + dz * rvz), qc = d2 - 4 * R * R;
+                float back = 0;
+                if (qa > 1e-12f) {
+                    float disc = qb * qb - 4 * qa * qc;
+                    if (disc >= 0) back = Math.max(-dt, Math.min(0, (-qb - (float) Math.sqrt(disc)) / (2 * qa)));
+                }
+                x[i] += vx[i] * back;
+                z[i] += vz[i] * back;
+                x[j] += vx[j] * back;
+                z[j] += vz[j] * back;
+                dx = x[j] - x[i];
+                dz = z[j] - z[i];
+                float d = (float) Math.sqrt(dx * dx + dz * dz);
+                if (d < 1e-6f) continue;
+                float nx = dx / d, nz = dz / d;
                 float rel = (vx[i] - vx[j]) * nx + (vz[i] - vz[j]) * nz;
+                if (rel > 0) {
+                    float imp = rel * 0.97f;
+                    vx[i] -= imp * nx;
+                    vz[i] -= imp * nz;
+                    vx[j] += imp * nx;
+                    vz[j] += imp * nz;
+                }
+                // and forward again with the new speeds for the rest of the step
+                x[i] -= vx[i] * back;
+                z[i] -= vz[i] * back;
+                x[j] -= vx[j] * back;
+                z[j] -= vz[j] * back;
+                dx = x[j] - x[i];
+                dz = z[j] - z[i];
+                d = (float) Math.sqrt(dx * dx + dz * dz);
+                if (d < 2 * R && d > 1e-6f) {
+                    float overlap = 2 * R - d;
+                    x[i] -= dx / d * overlap / 2;
+                    z[i] -= dz / d * overlap / 2;
+                    x[j] += dx / d * overlap / 2;
+                    z[j] += dz / d * overlap / 2;
+                }
                 if (rel <= 0) continue;
-                float imp = rel * 0.97f;
-                vx[i] -= imp * nx;
-                vz[i] -= imp * nz;
-                vx[j] += imp * nx;
-                vz[j] += imp * nz;
                 if (firstHit < 0 && (i == 0 || j == 0)) firstHit = i == 0 ? j : i;
                 if (rel > 0.01f) level.playSound(null, worldPosition, SoundEvents.STONE_HIT, SoundSource.BLOCKS, Math.min(1f, rel * 6), 1.9f);
                 moving = true;

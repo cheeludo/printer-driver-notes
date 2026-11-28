@@ -896,6 +896,15 @@ public final class SceneStage {
             BlockPos at = piece(level, p, com.beckytidus.girlfriendmod.registry.ItemRegistry.POOL_TABLE, new BlockPos(0, Y, 0), 2);
             if (!(level.getBlockEntity(at) instanceof com.beckytidus.girlfriendmod.block.PoolTableBlockEntity be)) return "no pool table";
             be.use(p);
+            // the guide line is right: a ball hit at a cut goes where the line says, soft or hard
+            float worst = 0;
+            StringBuilder errs = new StringBuilder();
+            for (float cut : new float[]{0, 20, 45, 70}) for (float pw : new float[]{0.3f, 1f}) {
+                float e = be.testAimError(level, cut, pw);
+                worst = Math.max(worst, e);
+                errs.append(String.format(java.util.Locale.ROOT, " %.0f°@%.1f=%.1f", cut, pw, e));
+            }
+            GirlfriendMod.LOGGER.info("GF CHECK pool_aim worst={}°{} {}", String.format(java.util.Locale.ROOT, "%.1f", worst), errs, worst < 3 ? "PASS" : "FAIL");
             be.testBreak();
             tp(server, p, 0.5, Y + 3.2, 3.0, 180, 40);
             gf.teleportTo(2.8, Y + 1, -2.0);
