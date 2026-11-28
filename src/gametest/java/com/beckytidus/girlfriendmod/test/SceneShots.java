@@ -153,7 +153,7 @@ public class SceneShots implements FabricClientGameTest {
                 // key codes only (no text events), letters then number row then numpad 1
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
                 ctx.waitTicks(3);
-                for (char c : "testpassword".toCharArray()) ctx.getInput().pressKey(65 + (c - 'a'));
+                for (char c : "testpassword".toCharArray()) { ctx.getInput().pressKey(65 + (c - 'a')); ctx.waitTicks(1); }
                 r[4] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
                 String counts = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake f ? java.util.Arrays.toString(f.testCounts()) : String.valueOf(mc.gui.screen()));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF startup_lock key path after letters: {}", counts);
