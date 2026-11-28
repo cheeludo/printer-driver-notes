@@ -67,7 +67,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
-        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter", "toy_rooms_living_room", "toy_rooms_bedroom", "toy_rooms_kitchen", "toy_rooms_garage"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter", "toy_rooms_living_room", "toy_rooms_bedroom", "toy_rooms_kitchen", "toy_rooms_garage", "toy_dreamhouse"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C", "layered=342C30", "waves=1A1618", "long_layers=B01830"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -450,6 +450,18 @@ public final class SceneStage {
             gf.teleportTo(0.5, Y + 1, -0.5);
             tp(server, p, 0.5, Y + 1, 0.5, 180, 0);
             sw.rainDance(p);
+            return null;
+        }
+        if (id.equals("toy_dreamhouse")) {
+            // the whole furnished house: every furniture block somewhere in it, her inside, you at the front door
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            p.stopRiding();
+            BlockPos o = new BlockPos(300, Y + 1, 0);
+            BlockPos stand = DreamHouse.build(level, p, o);
+            tp(server, p, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0, 10);
+            gf.teleportTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 2.5);
+            GirlfriendMod.LOGGER.info("GF CHECK dreamhouse placed={}/{} missing={} {}", DreamHouse.lastPlaced, DreamHouse.lastTotal, DreamHouse.lastMissing,
+                DreamHouse.lastMissing.isEmpty() && DreamHouse.lastTotal > 100 ? "PASS" : "FAIL");
             return null;
         }
         if (id.startsWith("toy_rooms_")) {

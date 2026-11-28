@@ -101,7 +101,14 @@ public final class TestWorld {
                 level.setBlock(p.above(), st, 2);
             }
         }
-        // chests by the door with everything to try
+        int kitSize = kitChests(level, o.offset(W / 2 - 3, 0, 2));
+        player.snapTo(px, py, pz);
+        GirlfriendMod.LOGGER.info("[test world] built: {} furniture pieces, pool + blackjack tables, hot spring, pool, farm, {} kit items", i, kitSize);
+        return o.offset(W / 2, 0, 4);
+    }
+
+    /** Up to 4 chests in a row going east from {@code chestAt}, filled with everything to try. Returns how many items. */
+    public static int kitChests(ServerLevel level, BlockPos chestAt) {
         List<ItemStack> kit = new ArrayList<>(List.of(
             new ItemStack(ItemRegistry.POOL_CUE), new ItemStack(ItemRegistry.SPEAKER_CABLE), new ItemStack(ItemRegistry.CAR_KEYS), new ItemStack(ItemRegistry.SPORTS_CAR_KEYS), new ItemStack(ItemRegistry.VAN_KEYS), new ItemStack(ItemRegistry.VAN_UPGRADE, 3), new ItemStack(ItemRegistry.CASINO_CHIP, 64), new ItemStack(Items.TOTEM_OF_UNDYING, 8), new ItemStack(Items.DIAMOND, 32), new ItemStack(Items.EMERALD, 64),
             new ItemStack(Items.POPPY, 32), new ItemStack(Items.ROSE_BUSH, 8), new ItemStack(Items.COOKIE, 32), new ItemStack(Items.CAKE, 2),
@@ -112,7 +119,6 @@ public final class TestWorld {
             new ItemStack(ItemRegistry.GIRLFRIEND_SUMMONER), new ItemStack(ItemRegistry.HEART_COMPASS), new ItemStack(Items.COMPASS),
             new ItemStack(Items.OAK_SAPLING, 8), new ItemStack(Items.FIREWORK_ROCKET, 16), new ItemStack(Items.TORCH, 32)));
         for (net.minecraft.world.item.Item jewel : ItemRegistry.JEWELRY) kit.add(new ItemStack(jewel));
-        BlockPos chestAt = o.offset(W / 2 - 3, 0, 2);
         int slot = 0;
         for (int c = 0; slot < kit.size() && c < 4; c++) {
             BlockPos cp = chestAt.offset(c, 0, 0);
@@ -121,8 +127,6 @@ public final class TestWorld {
                 for (int s = 0; s < box.getContainerSize() && slot < kit.size(); s++) box.setItem(s, kit.get(slot++));
             }
         }
-        player.snapTo(px, py, pz);
-        GirlfriendMod.LOGGER.info("[test world] built: {} furniture pieces, pool + blackjack tables, hot spring, pool, farm, {} kit items", i, kit.size());
-        return o.offset(W / 2, 0, 4);
+        return kit.size();
     }
 }

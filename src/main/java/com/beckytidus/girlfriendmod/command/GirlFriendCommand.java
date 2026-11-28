@@ -158,6 +158,13 @@ public class GirlFriendCommand {
                 reply(context, "Test playground built~ Every piece of furniture inside, the hot spring, pool and farm out the south door, and chests by the door.");
                 return 1;
             }))
+            .then(Commands.literal("dreamhouse").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                com.beckytidus.girlfriendmod.util.DreamHouse.buildAndMoveIn(context.getSource().getLevel(), p);
+                reply(context, "Dream house built~ Nine rooms with all " + com.beckytidus.girlfriendmod.util.DreamHouse.lastTotal
+                    + " furniture pieces, a glass roof, the pool and hot spring out the back door, and chests by the front door.");
+                return 1;
+            }))
             .then(Commands.literal("try").then(Commands.argument("thing", StringArgumentType.word())
                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(TRY, b))
                 .executes(context -> tryIt(context, StringArgumentType.getString(context, "thing")))))
