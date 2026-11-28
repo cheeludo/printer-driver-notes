@@ -957,32 +957,31 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(60);
                 ctx.takeScreenshot("city_road_planner");
-                // downtown: stand at the corner of the park and look up at the towers, by day and by night
+                // downtown: from above the middle of the park, looking at the towers around it, by day and by night
                 {
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
-                    int P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
-                    double cx = o.getX() + 2 * P + 5.5, cz = o.getZ() + 2 * P + 5.5; // a junction next to downtown
+                    var mid = com.beckytidus.girlfriendmod.city.CityBuilder.lastSquares.isEmpty() ? o : com.beckytidus.girlfriendmod.city.CityBuilder.lastSquares.get(0);
+                    double cx = mid.getX() + 0.5, cz = mid.getZ() + 0.5;
                     movePlayer(sp, cx, cz);
-                    ctx.waitTicks(60);
-                    ctx.runOnClient(mc -> {
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx, o.getY() + 2.5, cz);
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 135;
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = -32;
-                    });
-                    ctx.waitTicks(40);
-                    ctx.takeScreenshot("city_downtown_day");
-                    ctx.runOnClient(mc -> {
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx + 30, o.getY() + 60, cz + 30);
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 135;
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 10;
-                    });
-                    ctx.waitTicks(30);
-                    ctx.takeScreenshot("city_downtown_high");
+                    ctx.waitTicks(80);
+                    double[][] views = {{180, -8, 22}, {90, -8, 22}, {225, 8, 45}};
+                    String[] names = {"city_downtown_day", "city_downtown_west", "city_downtown_high"};
+                    for (int v = 0; v < views.length; v++) {
+                        double[] vw = views[v];
+                        ctx.runOnClient(mc -> {
+                            mc.gui.setScreen(null);
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx, o.getY() + vw[2], cz);
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) vw[0];
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) vw[1];
+                        });
+                        ctx.waitTicks(30);
+                        ctx.takeScreenshot(names[v]);
+                    }
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
                     ctx.runOnClient(mc -> {
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx, o.getY() + 2.5, cz);
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 135;
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = -32;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx, o.getY() + 22, cz);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = -8;
                     });
                     ctx.waitTicks(60);
                     ctx.takeScreenshot("city_downtown_night");

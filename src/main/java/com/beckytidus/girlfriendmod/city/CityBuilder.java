@@ -268,7 +268,7 @@ public final class CityBuilder {
             int x = x0 + lx;
             for (int lz = -1; lz <= ROAD; lz++) {
                 int z = z0 + lz;
-                boolean edge = lz == -1 || lz == ROAD, median = lz == ROAD / 2;
+                boolean edge = lz == -1 || lz == ROAD, median = lz == ROAD / 2 && !(lx < 0 || lx >= span); // no median wall on the ramps
                 if (h2 <= 0) {
                     // the ramp has landed: plain road out past the city
                     b.set(x, g, z, edge ? CURB : ASPHALT);
