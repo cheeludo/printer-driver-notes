@@ -68,7 +68,6 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 : "rear".equals(part.sizeSetting) ? g.rearSize : "bust".equals(part.sizeSetting) ? g.bustSize : 1f;
             float s = part.sizeSetting == null ? 1f : Math.clamp(size, 0f, com.beckytidus.girlfriendmod.entity.GirlFriendEntity.MAX_FIGURE);
             if (part.sizeSetting != null && s <= 0.001f) continue;
-            float scaleX = 1f;
             ModelPart bone = bones[part.bone.ordinal()];
             if (!bone.visible) continue;
             poseStack.pushPose();
@@ -85,7 +84,10 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 if (roundBust) {
                     // the round look: as tall and deep as it is wide, so it stays round from the side too (not a flat disc),
                     // and it stays up on her chest instead of sliding down as it grows
-                    float ry = 0.7f + 0.4f * sw, rz = 0.55f + 0.55f * sw;
+                    // two separate rounds, each about as wide as tall, kept within her torso's width (nothing peeks out
+                    // beside her arms from behind); they grow forward instead of sideways
+                    sx = Math.min(sx, 1.0f);
+                    float ry = 0.7f + 0.19f * sw, rz = 0.55f + 0.55f * sw;
                     poseStack.translate(0, 3.5f * (sx - ry) / 16f, 0);
                     sy = ry;
                     sz = rz;
@@ -96,7 +98,6 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 float over = part.pivot[2] + sz * back - 1.6f;
                 if (!part.spheres.isEmpty() && over > 0) poseStack.translate(0, 0, -over / 16f);
                 poseStack.scale(sx, sy, sz);
-                scaleX = sx;
             }
             if (!part.cubes.isEmpty()) renderColoredCutoutModel(model(part), texture, poseStack, collector, light, state, -1, 1);
             if (!part.spheres.isEmpty()) {
@@ -105,16 +106,7 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 float bodyZ = -part.pivot[2];
                 // fuller figure, deeper shading (none on parts without a size slider)
                 float shade = part.sizeSetting == null ? 0f : Math.min(1.3f, 0.45f + 0.28f * s);
-                // the round look: keep both sides inside her torso's width (so nothing peeks out beside her arms from behind),
-                // pulling them together into one full shape instead of shrinking them
-                float pull = 1f;
-                if (roundBust) {
-                    for (BodyPart.Sphere sph : part.spheres) {
-                        float cx = Math.abs(sph.center()[0]);
-                        if (cx > 0.01f) pull = Math.min(pull, Math.max(0.25f, (3.9f / scaleX - sph.radius()[0]) / cx));
-                    }
-                }
-                float pullX = pull;
+                float pullX = 1f;
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture),
                     (pose, vc) -> { for (BodyPart.Sphere sp : part.spheres) Spheres.draw(pose, vc, sp, light, overlay, squish, bodyZ, shade, pullX); });
             }
