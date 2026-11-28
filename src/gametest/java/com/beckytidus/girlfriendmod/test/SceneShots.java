@@ -1320,7 +1320,12 @@ public class SceneShots implements FabricClientGameTest {
                         if (server.overworld().getBlockState(new net.minecraft.core.BlockPos(x, yy, 3955)).is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)) n++;
                     return n;
                 });
-                // take off: full throttle down the strip, then pull up
+                // clear the wall out of the way, then take off: full throttle down the strip, then pull up
+                sp.getServer().runOnServer(server -> {
+                    for (int x = 3996; x <= 4004; x++) for (int yy = SceneStage.Y + 1; yy < SceneStage.Y + 5; yy++)
+                        server.overworld().setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, 3955), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                });
+
                 ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                 double startY = ctx.computeOnClient(mc -> mc.player.getVehicle() != null ? mc.player.getVehicle().getY() : 0);
                 for (int i = 0; i < 12; i++) {

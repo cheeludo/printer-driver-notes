@@ -68,11 +68,11 @@ public final class CityLife {
             span = old.span();
             ground = old.ground();
         }
-        place = new Place(level.dimension().toString(), x0, z0, span, ground, casino, bar);
+        place = new Place(level.dimension().toString().replace(' ', '_'), x0, z0, span, ground, casino, bar);
         String c = casino == null ? "- - -" : casino.getX() + " " + casino.getY() + " " + casino.getZ();
         String b = bar == null ? "- - -" : bar.getX() + " " + bar.getY() + " " + bar.getZ();
         try {
-            Files.writeString(file(level.getServer()), place.dim().replace(' ', '_') + " " + x0 + " " + z0 + " " + span + " " + ground + " " + c + " " + b);
+            Files.writeString(file(level.getServer()), place.dim() + " " + x0 + " " + z0 + " " + span + " " + ground + " " + c + " " + b);
         } catch (Exception ignored) {
         }
     }

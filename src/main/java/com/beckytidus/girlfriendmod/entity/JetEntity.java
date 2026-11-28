@@ -96,7 +96,7 @@ public class JetEntity extends Mob {
             if (getPassengers().size() == 1)
                 for (GirlFriendEntity g : level().getEntitiesOfClass(GirlFriendEntity.class, getBoundingBox().inflate(10),
                     g -> !(g instanceof FriendEntity) && player.getUUID().equals(g.getOwnerUUID()) && !g.isInInteraction() && !g.isSitting())) {
-                    g.startRiding(this);
+                    g.startRiding(this, true, true);
                     g.say(g.pick("Back seat! I'm your radar girl. Let's go~", "Okay okay okay, I'm strapped in. Don't do any loops. ...Do ONE loop.",
                         "Top gun! Take my breath away~", "If I scream, it's a happy scream."));
                     break;
