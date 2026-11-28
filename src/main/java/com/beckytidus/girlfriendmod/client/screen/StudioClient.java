@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Util;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -75,11 +74,21 @@ public final class StudioClient {
             return "Couldn't copy the studio page: " + e.getMessage();
         }
         try {
-            Util.getPlatform().openUri(file.toUri());
+            openInBrowser(file);
         } catch (Exception e) {
             Minecraft.getInstance().keyboardHandler.setClipboard(file.toAbsolutePath().toString());
             return "Couldn't open the browser. The file's path is on your clipboard.";
         }
         return null;
+    }
+
+    /** Opens a file with the system's default app (the browser for .html), like Minecraft does for links. */
+    private static void openInBrowser(Path file) throws java.io.IOException {
+        String path = file.toAbsolutePath().toString();
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String[] cmd = os.contains("win") ? new String[]{"rundll32", "url.dll,FileProtocolHandler", path}
+            : os.contains("mac") ? new String[]{"open", path}
+            : new String[]{"xdg-open", path};
+        new ProcessBuilder(cmd).start();
     }
 }
