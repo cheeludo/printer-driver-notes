@@ -186,15 +186,18 @@ public final class StartupLock {
                 }
                 return true;
             }
-            if (k == 259 && keys.length() > 0) keys.setLength(keys.length() - 1); // Backspace
+            if (k == 259) { // Backspace: one off each
+                if (keys.length() > 0) keys.setLength(keys.length() - 1);
+                if (box != null) {
+                    String v = box.getValue();
+                    if (!v.isEmpty()) box.setValue(v.substring(0, v.length() - 1));
+                } else if (typed.length() > 0) typed.setLength(typed.length() - 1);
+                return true;
+            }
             if (c != 0) {
                 add(keys, c);
                 check();
-                if (unlocked) return true;
             }
-            if (k == 256) return true; // Esc does nothing
-            super.keyPressed(event); // the text box: Backspace, arrows
-            if (k == 259 && (box == null || !box.isFocused()) && typed.length() > 0) typed.setLength(typed.length() - 1);
             return true;
         }
 
