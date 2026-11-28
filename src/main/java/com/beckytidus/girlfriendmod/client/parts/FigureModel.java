@@ -48,26 +48,9 @@ public final class FigureModel {
     private static float rear(float x, float y, float halfWidth, Shape s) {
         if (s.rear <= 0.001f) return 0;
         float xr = Math.abs(x) / Math.max(0.5f, halfWidth);
-        float a = (xr - 0.5f) / 0.55f;
-        return rearDepth(s) * lobe(y) * (float) Math.sqrt(Math.max(0, 1 - a * a));
-    }
-
-    /** How far her rear sticks out at its fullest (pixels). */
-    static float rearDepth(Shape s) {
-        return s.rear <= 0.001f ? 0 : 2.0f * (float) Math.pow(s.rear, 0.85);
-    }
-
-    static final float REAR_Y = 10.2f;
-
-    /**
-     * The rear's side profile, 0..1 at body row y (12 = her hips; the legs carry on from 12 down): a round curve that
-     * starts at the small of her back and keeps going past her hips into the tops of her thighs, so from the side it's
-     * one smooth shape instead of a bump that stops at the hip line.
-     */
-    static float lobe(float y) {
-        float r = y < REAR_Y ? 3.0f : 3.8f;
-        float b = (y - REAR_Y) / r;
-        return b * b >= 1 ? 0 : (float) Math.sqrt(1 - b * b);
+        float a = (xr - 0.5f) / 0.5f, b = (y - 9.6f) / 1.9f;
+        float v = 1 - a * a - b * b;
+        return v <= 0 ? 0 : 1.1f * s.rear * (float) Math.sqrt(v);
     }
 
     // ================================================================ torso
@@ -136,7 +119,7 @@ public final class FigureModel {
      * her rear, and swung by {@code swingX} (back) and {@code swingZ} (sideways). Textured from the same pixels.
      */
     public static void hairPanel(PoseStack.Pose pose, VertexConsumer vc, Shape s, float swingX, float swingZ, int light, int overlay) {
-        float rest = (float) Math.atan2(rearDepth(s) + 0.5f, REAR_Y);
+        float rest = (float) Math.atan2(1.1f * s.rear + 0.45f, 9.6f);
         float ax = Math.max(rest - 0.04f, rest + swingX), az = swingZ;
         float cx = (float) Math.cos(ax), sxn = (float) Math.sin(ax), cz = (float) Math.cos(az), szn = (float) Math.sin(az);
         float half = 4.25f, z0 = 2.25f;
@@ -183,8 +166,7 @@ public final class FigureModel {
             float full = yc < 10 ? (float) Math.sin(Math.PI * yc / 10) : 0;
             float out = flare * taper + 0.55f * t * full * (yc < 5 ? Math.max(taper, 0.6f) : 1);
             float inner = 0.22f * t * full;
-            // the rear's curve carries on from her hips into the top of each thigh, then the thighs are fuller front and back
-            float front = 0.55f * t * full, back = Math.max(0.5f * t * full, rearDepth(s) * lobe(12 + yc));
+            float front = 0.35f * t * full, back = 0.4f * t * full + 0.5f * s.rear * Math.max(0, 1 - yc / 3.5f);
             float x0 = side < 0 ? -2 - out : -2 - inner, x1 = side < 0 ? 2 + inner : 2 + out;
             x0 -= in;
             x1 += in;
