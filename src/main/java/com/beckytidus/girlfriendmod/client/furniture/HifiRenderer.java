@@ -82,9 +82,10 @@ public class HifiRenderer implements BlockEntityRenderer<HifiOutputBlockEntity, 
                 if (state.lit && state.playing) visualizer(state, pose, collector);
             }
             case "sub" -> {
-                // one big cone on the front (south side of the north-facing model)
+                // one big cone on the front (south side of the north-facing model), a little in front of the coloured ring
+                // (at the same depth as the ring it flickered or vanished, depending on which way the sub faced)
                 float push = state.level * 0.09f;
-                collector.submitCustomGeometry(pose, RenderTypes.entityCutout(CONE), (p, vc) -> cone(p, vc, 2.5f, 1.5f, 13.5f, 12.5f, 15.05f, push, light));
+                collector.submitCustomGeometry(pose, RenderTypes.entityCutout(CONE), (p, vc) -> cone(p, vc, 2.5f, 1.5f, 13.5f, 12.5f, 15.2f, push, light));
             }
             default -> {
                 // tweeter and woofer

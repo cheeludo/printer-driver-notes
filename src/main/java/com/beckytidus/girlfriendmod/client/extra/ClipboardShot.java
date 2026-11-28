@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter;
  */
 @Environment(EnvType.CLIENT)
 public final class ClipboardShot {
-    private static final int F6 = 295; // GLFW_KEY_F6
+    private static final int F6 = com.mojang.blaze3d.platform.InputConstants.KEY_F6;
     private static boolean wasDown;
     public static net.minecraft.client.KeyMapping KEY;
 

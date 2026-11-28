@@ -74,24 +74,22 @@ public class DanceScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int k = event.key();
-        int lane = switch (k) {
-            case 263, 65 -> 0; // left / A
-            case 264, 83 -> 1; // down / S
-            case 265, 87 -> 2; // up / W
-            case 262, 68 -> 3; // right / D
-            default -> -1;
-        };
+        // the game's own key numbers (26.3 changed them, so never hard-code them)
+        int lane = k == com.mojang.blaze3d.platform.InputConstants.KEY_LEFT || k == com.mojang.blaze3d.platform.InputConstants.KEY_A ? 0
+            : k == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN || k == com.mojang.blaze3d.platform.InputConstants.KEY_S ? 1
+            : k == com.mojang.blaze3d.platform.InputConstants.KEY_UP || k == com.mojang.blaze3d.platform.InputConstants.KEY_W ? 2
+            : k == com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT || k == com.mojang.blaze3d.platform.InputConstants.KEY_D ? 3 : -1;
         if (lane < 0 || done) return super.keyPressed(event);
         int[] best = null;
         for (int[] n : notes) if (n[0] == lane && (best == null || Math.abs(n[1] - lineY()) < Math.abs(best[1] - lineY()))) best = n;
         int off = best == null ? 999 : Math.abs(best[1] - lineY());
-        if (off <= 8) {
+        if (off <= 11) {
             perfect++;
             hits++;
             judge = "Perfect!";
             notes.remove(best);
             sound(1.6f);
-        } else if (off <= 22) {
+        } else if (off <= 30) {
             hits++;
             judge = "Good~";
             notes.remove(best);

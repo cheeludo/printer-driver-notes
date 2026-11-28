@@ -55,6 +55,8 @@ public final class Blackjack {
         String role = "solo";
         String msg = "";
         int bet, herBet, timer;
+        /** What she's won (or lost) at this table so far. */
+        int herWon;
         boolean holeShown;
         UUID dealerId;
         String dealerTag = "";
@@ -393,8 +395,12 @@ public final class Blackjack {
         }
         if (g.herBet > 0) {
             int h = value(g.her);
-            boolean herWin = h <= 21 && (dealer > 21 || h > dealer);
-            boolean herPush = h <= 21 && h == dealer;
+            boolean herBj = h == 21 && g.her.size() == 2;
+            boolean herWin = h <= 21 && !(dealerBj && !herBj) && (dealer > 21 || h > dealer || (herBj && !dealerBj));
+            boolean herPush = h <= 21 && h == dealer && herBj == dealerBj;
+            g.herWon += herWin ? g.herBet : herPush ? 0 : -g.herBet;
+            if (player != null) player.sendSystemMessage(Component.literal(DEALER + "Her hand: " + herResult(g.her, g.dealer, g.herBet)));
+            if (herWin && player != null) g.level.playSound(null, g.origin, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.5f);
             if (g.gf != null) {
                 if (herWin && result.equals("lose")) g.gf.say(pick(g.gf, new String[]{"I won and you lost~ *pinches your cheek* Kiss for the champion please.",
                     "Hehe~ I'm better at this than you. Don't pout! Okay pout, it's cute."}));
@@ -405,6 +411,18 @@ public final class Blackjack {
         } else react(g, result);
         if (g.gf != null && player != null) g.gf.life().sweet().check(player, "blackjack");
         sync(g); // so "Play again" shows up right away (it used to wait for the next button press)
+    }
+
+    /** Her hand against the dealer's: "Wins 25!", "Blackjack! Wins 37", "Push", "Bust", "Loses". */
+    public static String herResult(List<String> her, List<String> dealer, int bet) {
+        int h = value(her), d = value(dealer);
+        boolean hb = h == 21 && her.size() == 2, db = d == 21 && dealer.size() == 2;
+        if (h > 21) return "Bust";
+        if (hb && !db) return "Blackjack! Wins " + (bet * 3 / 2);
+        if (db && !hb) return "Loses";
+        if (d > 21 || h > d) return "Wins " + bet + "!";
+        if (h == d) return "Push";
+        return "Loses";
     }
 
     // ---------------------------------------------------------------- her reactions

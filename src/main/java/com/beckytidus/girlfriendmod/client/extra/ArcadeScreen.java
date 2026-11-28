@@ -125,9 +125,9 @@ public class ArcadeScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent e) {
         int k = e.key();
-        if (k == 65 || k == 263) keyL = true; // A, left arrow
-        else if (k == 68 || k == 262) keyR = true; // D, right arrow
-        else if (k == 32 && !playing) start();
+        if (k == com.mojang.blaze3d.platform.InputConstants.KEY_A || k == com.mojang.blaze3d.platform.InputConstants.KEY_LEFT) keyL = true; // A, left arrow
+        else if (k == com.mojang.blaze3d.platform.InputConstants.KEY_D || k == com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT) keyR = true; // D, right arrow
+        else if (k == com.mojang.blaze3d.platform.InputConstants.KEY_SPACE && !playing) start();
         else return super.keyPressed(e);
         return true;
     }
@@ -135,8 +135,8 @@ public class ArcadeScreen extends Screen {
     @Override
     public boolean keyReleased(KeyEvent e) {
         int k = e.key();
-        if (k == 65 || k == 263) keyL = false;
-        else if (k == 68 || k == 262) keyR = false;
+        if (k == com.mojang.blaze3d.platform.InputConstants.KEY_A || k == com.mojang.blaze3d.platform.InputConstants.KEY_LEFT) keyL = false;
+        else if (k == com.mojang.blaze3d.platform.InputConstants.KEY_D || k == com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT) keyR = false;
         return super.keyReleased(e);
     }
 

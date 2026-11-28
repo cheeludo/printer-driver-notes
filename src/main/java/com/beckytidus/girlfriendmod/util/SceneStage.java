@@ -68,7 +68,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
-        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter", "toy_rooms_living_room", "toy_rooms_bedroom", "toy_rooms_kitchen", "toy_rooms_garage", "toy_dreamhouse"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter", "toy_rooms_living_room", "toy_rooms_bedroom", "toy_rooms_kitchen", "toy_rooms_garage", "toy_dreamhouse", "toy_subs"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C", "layered=342C30", "waves=1A1618", "long_layers=B01830"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -599,6 +599,22 @@ public final class SceneStage {
             r.append(" sad=").append(sadHeard);
             ok &= sadHeard;
             GirlfriendMod.LOGGER.info("GF CHECK sweet{} {}", r, ok ? "PASS" : "FAIL");
+            return null;
+        }
+        if (id.equals("toy_subs")) {
+            // a subwoofer facing each way: every one shows its cone
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            var sub = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "subwoofer"));
+            Direction[] ds = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+            int[][] at = {{0, -2}, {2, 0}, {0, 2}, {-2, 0}};
+            for (int i = 0; i < 4; i++) {
+                var st = sub.defaultBlockState();
+                if (st.hasProperty(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING)) st = st.setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING, ds[i].getOpposite());
+                level.setBlockAndUpdate(new BlockPos(at[i][0], Y + 1, at[i][1]), st);
+            }
+            tp(server, p, 0.5, Y + 1, 0.5, 180, 60);
+            gf.teleportTo(4.5, Y + 1, 4.5);
             return null;
         }
         if (id.equals("toy_hifi")) {

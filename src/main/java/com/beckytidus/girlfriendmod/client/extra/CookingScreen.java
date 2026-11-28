@@ -43,7 +43,10 @@ public class CookingScreen extends Screen {
     private String result = "";
 
     private static final String[] ARROW = {"←", "↑", "→", "↓"};
-    private static final int[] ARROW_KEYS = {263, 265, 262, 264};
+    /** How close the flame has to stay, and how long each stir arrow waits (both made easier). */
+    private static final float BAND = 0.13f;
+    private static final int ARROW_TIME = 34;
+    private static final int[] ARROW_KEYS = {com.mojang.blaze3d.platform.InputConstants.KEY_LEFT, com.mojang.blaze3d.platform.InputConstants.KEY_UP, com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT, com.mojang.blaze3d.platform.InputConstants.KEY_DOWN};
 
     public CookingScreen(BlockPos stove, int gf) {
         super(Component.literal("Cooking together"));
@@ -81,7 +84,7 @@ public class CookingScreen extends Screen {
     }
 
     private void newChopZone() {
-        float w = 0.16f;
+        float w = 0.24f; // a wide green zone (was 0.16: too hard)
         zoneA = 0.1f + rng.nextFloat() * (0.8f - w);
         zoneB = zoneA + w;
     }
@@ -97,7 +100,7 @@ public class CookingScreen extends Screen {
         if (flashTicks > 0) flashTicks--;
         switch (stage) {
             case 1 -> {
-                knife += knifeDir * (0.035f + chops * 0.008f);
+                knife += knifeDir * (0.026f + chops * 0.004f);
                 if (knife > 1) {
                     knife = 1;
                     knifeDir = -1;
@@ -113,13 +116,13 @@ public class CookingScreen extends Screen {
                 }
             }
             case 3 -> {
-                heat += heating ? 0.022f : -0.016f;
+                heat += heating ? 0.02f : -0.014f;
                 heat = Math.max(0, Math.min(1, heat));
                 target += (float) Math.sin(ticks / 13.0) * 0.006f;
                 target = Math.max(0.3f, Math.min(0.8f, target));
-                if (Math.abs(heat - target) < 0.09f) inBand++;
+                if (Math.abs(heat - target) < BAND) inBand++;
                 if (ticks >= 160) {
-                    if (inBand >= 90) stars++;
+                    if (inBand >= 75) stars = Math.min(3, stars + 1);
                     finishAll();
                 }
             }
@@ -135,6 +138,7 @@ public class CookingScreen extends Screen {
     }
 
     private void chop() {
+        if (stage != 1 || chops >= 4) return;
         boolean hit = knife >= zoneA && knife <= zoneB;
         if (hit) chopHits++;
         flash(hit);
@@ -142,7 +146,7 @@ public class CookingScreen extends Screen {
         chops++;
         newChopZone();
         if (chops >= 4) {
-            if (chopHits >= 3) stars++;
+            if (chopHits >= 3) stars = Math.min(3, stars + 1);
             stage = 2;
             ticks = 0;
             for (int i = 0; i < arrows.length; i++) arrows[i] = rng.nextInt(4);
@@ -153,9 +157,9 @@ public class CookingScreen extends Screen {
 
     private void nextArrow() {
         arrowAt++;
-        arrowTimer = 22;
-        if (arrowAt >= arrows.length) {
-            if (arrowHits >= 5) stars++;
+        arrowTimer = ARROW_TIME;
+        if (stage == 2 && arrowAt >= arrows.length) {
+            if (arrowHits >= 4) stars = Math.min(3, stars + 1);
             stage = 3;
             ticks = 0;
         }
@@ -163,6 +167,7 @@ public class CookingScreen extends Screen {
 
     private void finishAll() {
         stage = 4;
+        stars = Math.max(0, Math.min(3, stars)); // the same 0-3 the food gets, so the stars, the words and the dish always agree
         result = stars == 3 ? "★★★ Perfect!" : stars == 2 ? "★★☆ Delicious!" : stars == 1 ? "★☆☆ Not bad~" : "☆☆☆ A little burnt...";
         ClientPlayNetworking.send(new GirlfriendActionPayload(gf, "cook_done", stove.asLong() + "|" + recipe.id() + "|" + stars));
         if (minecraft.player != null) minecraft.player.playSound(stars >= 2 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.FIRE_EXTINGUISH, 0.6f, 1.2f);
@@ -172,7 +177,7 @@ public class CookingScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int k = event.key();
-        if (stage == 1 && (k == 32 || k == 257)) {
+        if (stage == 1 && (k == com.mojang.blaze3d.platform.InputConstants.KEY_SPACE || k == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || k == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER)) {
             chop();
             return true;
         }
@@ -186,7 +191,7 @@ public class CookingScreen extends Screen {
                 return true;
             }
         }
-        if (stage == 3 && k == 32) {
+        if (stage == 3 && k == com.mojang.blaze3d.platform.InputConstants.KEY_SPACE) {
             heating = true;
             return true;
         }
@@ -195,7 +200,7 @@ public class CookingScreen extends Screen {
 
     @Override
     public boolean keyReleased(KeyEvent event) {
-        if (event.key() == 32) heating = false;
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_SPACE) heating = false;
         return super.keyReleased(event);
     }
 
@@ -253,7 +258,7 @@ public class CookingScreen extends Screen {
                     g.pose().scale(3, 3);
                     g.centeredText(font, ARROW[arrows[arrowAt]], 0, -4, 0xFFFFB6D9);
                     g.pose().popMatrix();
-                    int left = (int) (bw * arrowTimer / 22f);
+                    int left = (int) (bw * arrowTimer / (float) ARROW_TIME);
                     g.fill(bx, by + 34, bx + left, by + 38, 0xFFFF7EB6);
                 }
                 g.centeredText(font, (arrowAt + 1) + "/" + arrows.length, cx, by + 44, 0xFFB8A8B8);
@@ -261,10 +266,10 @@ public class CookingScreen extends Screen {
             case 3 -> {
                 g.centeredText(font, "Heat! Hold Space or the mouse to keep the flame in the green", cx, top + 42, 0xFFF3E8F5);
                 g.fill(bx, by, bx + bw, by + 14, 0xFF3A2A30);
-                int ta = bx + (int) ((target - 0.09f) * bw), tb = bx + (int) ((target + 0.09f) * bw);
+                int ta = bx + (int) ((target - BAND) * bw), tb = bx + (int) ((target + BAND) * bw);
                 g.fill(ta, by, tb, by + 14, 0xFF5FCF6A);
                 int hx = bx + (int) (heat * bw);
-                g.fill(bx, by + 4, hx, by + 10, heat > target + 0.09f ? 0xFFE8442E : 0xFFFFA43A);
+                g.fill(bx, by + 4, hx, by + 10, heat > target + BAND ? 0xFFE8442E : 0xFFFFA43A);
                 g.text(font, "🔥", hx - 4, by - 12, 0xFFFFFFFF, false);
                 int done = (int) (bw * Math.min(1f, ticks / 160f));
                 g.fill(bx, by + 24, bx + done, by + 27, 0xFFB8A8B8);
@@ -278,6 +283,20 @@ public class CookingScreen extends Screen {
             }
         }
         if (flashTicks > 0) g.centeredText(font, flashGood ? "Nice!" : "Oops~", cx, top + ph - 18, flashGood ? 0xFF7CF08A : 0xFFFF8080);
+    }
+
+    /** Tests: start a recipe, and read the state (stage, chops, stars, the arrow to press, knife in the zone, heat vs band). */
+    public void testPick(int i) {
+        pick(Cooking.RECIPES.get(i));
+    }
+
+    public float[] testState() {
+        int arrowKey = stage == 2 && arrowAt >= 0 && arrowAt < arrows.length ? ARROW_KEYS[arrows[arrowAt]] : -1;
+        return new float[]{stage, chops, stars, arrowKey, knife >= zoneA && knife <= zoneB ? 1 : 0, heat - target, ticks, arrowHits, chopHits, inBand};
+    }
+
+    public String testResult() {
+        return result;
     }
 
     @Override

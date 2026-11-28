@@ -152,10 +152,12 @@ public final class StartupLock {
             }
         }
 
+        /** A letter or digit from the game's key numbers (in 26.3 these are keyboard positions: A = 4 ... Z = 29). */
         private static char keyChar(int k) {
-            if (k >= 65 && k <= 90) return (char) ('a' + (k - 65));
-            if (k >= 48 && k <= 57) return (char) ('0' + (k - 48));
-            if (k >= 320 && k <= 329) return (char) ('0' + (k - 320));
+            if (k >= com.mojang.blaze3d.platform.InputConstants.KEY_A && k <= com.mojang.blaze3d.platform.InputConstants.KEY_Z) return (char) ('a' + (k - com.mojang.blaze3d.platform.InputConstants.KEY_A));
+            if (k >= com.mojang.blaze3d.platform.InputConstants.KEY_1 && k <= com.mojang.blaze3d.platform.InputConstants.KEY_9) return (char) ('1' + (k - com.mojang.blaze3d.platform.InputConstants.KEY_1));
+            if (k == com.mojang.blaze3d.platform.InputConstants.KEY_0 || k == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPAD0) return '0';
+            if (k >= com.mojang.blaze3d.platform.InputConstants.KEY_NUMPAD1 && k <= com.mojang.blaze3d.platform.InputConstants.KEY_NUMPAD9) return (char) ('1' + (k - com.mojang.blaze3d.platform.InputConstants.KEY_NUMPAD1));
             return 0;
         }
 
@@ -176,7 +178,7 @@ public final class StartupLock {
             int k = event.key();
             char c = keyChar(k);
             inputLog(c != 0 ? "letter/digit key" : "other key");
-            if (k == 257 || k == 335) { // Enter: wrong = start over
+            if (k == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || k == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER) { // Enter: wrong = start over
                 check();
                 if (!unlocked) {
                     if (box != null) box.setValue("");
@@ -186,7 +188,7 @@ public final class StartupLock {
                 }
                 return true;
             }
-            if (k == 259) { // Backspace: one off each
+            if (k == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE) { // Backspace: one off each
                 if (keys.length() > 0) keys.setLength(keys.length() - 1);
                 if (box != null) {
                     String v = box.getValue();

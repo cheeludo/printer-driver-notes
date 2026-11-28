@@ -131,7 +131,16 @@ public class BlackjackScreen extends Screen {
         int x = left + 6, y = top + 17;
         y = handRow(graphics, "Dealer", f[4], x, y, f[0].equals("DONE") || f[0].equals("DEALER"));
         y = handRow(graphics, "You" + (parse(f[1]) > 0 ? " " + f[1] : ""), f[5], x, y, true);
-        if (!f[6].isEmpty()) y = handRow(graphics, "Her" + (parse(f[2]) > 0 ? " " + f[2] : ""), f[6], x, y, true);
+        if (!f[6].isEmpty()) {
+            int herY = y;
+            y = handRow(graphics, "Her" + (parse(f[2]) > 0 ? " " + f[2] : ""), f[6], x, y, true);
+            if (f[0].equals("DONE")) {
+                // her own result, next to her hand: she plays against the dealer too
+                String r = com.beckytidus.girlfriendmod.interaction.Blackjack.herResult(List.of(f[6].split(",")), List.of(f[4].split(",")), parse(f[2]));
+                int n = f[6].split(",").length;
+                graphics.text(font, r, x + 42 + n * 13 + 24, herY + 5, r.startsWith("Wins") ? 0xFF7CF08A : r.startsWith("Push") ? TEXT : 0xFFFF8080, true);
+            }
+        }
         String status = switch (f[0]) {
             case "BET" -> "Place your bet~";
             case "PLAY" -> "Your move: hit or stand?";

@@ -151,6 +151,43 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // cooking together with the real keyboard: Space chops, the arrow keys stir, holding Space heats
+            if (only == null || only.isBlank() || only.contains("ui_cooking")) {
+                ctx.runOnClient(mc -> {
+                    var cs = new com.beckytidus.girlfriendmod.client.extra.CookingScreen(net.minecraft.core.BlockPos.ZERO, -1);
+                    mc.gui.setScreen(cs);
+                    cs.testPick(0);
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("ui_cooking_chop");
+                boolean holding = false;
+                int shotStage = 1;
+                for (int t = 0; t < 900; t++) {
+                    float[] st = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.CookingScreen cs ? cs.testState() : null);
+                    if (st == null || st[0] >= 4) break;
+                    if (st[0] != shotStage) {
+                        shotStage = (int) st[0];
+                        ctx.takeScreenshot("ui_cooking_" + (shotStage == 2 ? "stir" : "heat"));
+                    }
+                    if (st[0] == 1 && st[4] > 0) ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                    else if (st[0] == 2 && st[3] > 0 && t % 4 == 0) ctx.getInput().pressKey((int) st[3]);
+                    else if (st[0] == 3) {
+                        if (!holding && st[5] < -0.03f) { ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE); holding = true; }
+                        else if (holding && st[5] > 0.03f) { ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE); holding = false; }
+                    }
+                    ctx.waitTicks(1);
+                }
+                if (holding) ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                ctx.waitTicks(2);
+                ctx.takeScreenshot("ui_cooking_done");
+                String res = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.CookingScreen cs
+                    ? java.util.Arrays.toString(cs.testState()) + " '" + cs.testResult() + "'" : "closed");
+                float[] fin = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.CookingScreen cs ? cs.testState() : new float[]{0, 0, 0});
+                boolean cookOk = fin[0] == 4 && fin[2] == 3 && res.contains("Perfect");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK cooking_keys {} {}", res, cookOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                ctx.waitTicks(5);
+            }
             // the start-up lock, through real key/char input: dots show, a wrong Enter starts over, Backspace fixes a slip,
             // caps don't matter, and key codes alone also work (uses a throwaway test secret, never the real one)
             if (only == null || only.isBlank() || only.contains("ui_startup_lock")) {
@@ -161,12 +198,12 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.getInput().typeChars("hello");
                 ctx.waitTicks(2);
                 ctx.takeScreenshot("ui_startup_lock_dots");
-                ctx.getInput().pressKey(257);
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
                 ctx.waitTicks(2);
                 ctx.takeScreenshot("ui_startup_lock_wrong");
                 r[0] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked() && mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake);
                 ctx.getInput().typeChars("testpassworx");
-                ctx.getInput().pressKey(259);
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE);
                 r[1] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
                 ctx.getInput().typeChars("d1");
                 ctx.waitTicks(5);
@@ -181,19 +218,19 @@ public class SceneShots implements FabricClientGameTest {
                 // key codes only (no text events), letters then number row then numpad 1
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
                 ctx.waitTicks(3);
-                for (char c : "testpassword".toCharArray()) { ctx.getInput().pressKey(65 + (c - 'a')); ctx.waitTicks(1); }
+                for (char c : "testpassword".toCharArray()) { ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_A + (c - 'a')); ctx.waitTicks(1); }
                 ctx.waitTicks(2);
                 r[4] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
                 String counts = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake f ? f.testCounts() : String.valueOf(mc.gui.screen()));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF startup_lock key path after letters: {}", counts);
-                ctx.getInput().pressKey(49); // number-row 1
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1); // number-row 1
                 ctx.waitTicks(3);
                 r[5] = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
                 // numpad digits too
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
                 ctx.waitTicks(3);
-                for (char c : "testpassword".toCharArray()) { ctx.getInput().pressKey(65 + (c - 'a')); ctx.waitTicks(1); }
-                ctx.getInput().pressKey(321);
+                for (char c : "testpassword".toCharArray()) { ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_A + (c - 'a')); ctx.waitTicks(1); }
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_NUMPAD1);
                 ctx.waitTicks(3);
                 boolean numpad = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF startup_lock numpad path {}", numpad);
@@ -209,7 +246,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.getInput().typeChars("word1");
                 ctx.waitTicks(3);
                 r[6] = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
-                boolean ok = r[0] && r[1] && r[2] && r[3] && r[6];
+                boolean ok = r[0] && r[1] && r[2] && r[3] && r[4] && r[5] && numpad && r[6];
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK startup_lock {} {}", java.util.Arrays.toString(r), ok ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(null); mc.gui.setScreen(null); });
                 ctx.waitTicks(5);

@@ -143,7 +143,7 @@ public class PhoneScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (!photosTab && input != null && input.isFocused() && (event.key() == 257 || event.key() == 335)) {
+        if (!photosTab && input != null && input.isFocused() && (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER)) {
             send(input.getValue());
             return true;
         }
