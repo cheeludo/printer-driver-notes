@@ -143,12 +143,15 @@ public class SettingsScreen extends Screen {
 
     /** Once (per new batch of shortcuts): a short chat tip with the keys, when you join a world. */
     public static void maybeShowTips(net.minecraft.client.Minecraft mc) {
-        final int now = 1;
+        final int now = 2;
         if (tipsVersion >= now || mc.player == null) return;
+        boolean first = tipsVersion < 1;
         tipsVersion = now;
         saveLocal();
-        mc.player.sendSystemMessage(Component.literal("♥ Girlfriend shortcuts: G her menu (from anywhere nearby) · H call her · J follow / wait · "
+        if (first) mc.player.sendSystemMessage(Component.literal("♥ Girlfriend shortcuts: G her menu (from anywhere nearby) · H call her · J follow / wait · "
             + "1-9 answer in a scene · sneak + right-click furniture to turn it · ⚙ in her menu for settings").withColor(0xFFB6D9));
+        mc.player.sendSystemMessage(Component.literal("♥ New: /girlfriend city builds a town (best on a flat world) · the Road Planner lays roads between two clicks · "
+            + "Pics and ✦ in her menu for your album and memories · look at her to see what she's up to").withColor(0xFFB6D9));
     }
 
     public static void saveLocalPublic() {

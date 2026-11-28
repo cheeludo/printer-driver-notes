@@ -849,7 +849,8 @@ public class SceneShots implements FabricClientGameTest {
                     boolean coffee = false;
                     if (cafe != null) for (int dx = -12; dx <= 12; dx++) for (int dz = -16; dz <= 2; dz++)
                         if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(cafe.offset(dx, 1, dz)).getBlock()).getPath().equals("coffee_maker")) coffee = true;
-                    int folk = lvl.getEntities(net.minecraft.world.entity.EntityType.VILLAGER, new net.minecraft.world.phys.AABB(o).inflate(200), e -> true).size();
+                    int folk = lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(o).inflate(200),
+                        e -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("villager")).size();
                     return "folk=" + folk + " " + lane + "/" + centre + "/" + walk + "/" + deck + "/" + pillar + "/" + ramp + "/coffee=" + coffee + "/lots=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastLots
                         + "/blocks=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastBlocks;
                 });
