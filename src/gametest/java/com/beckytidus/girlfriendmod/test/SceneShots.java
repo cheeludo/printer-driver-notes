@@ -155,6 +155,8 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(3);
                 for (char c : "testpassword".toCharArray()) ctx.getInput().pressKey(65 + (c - 'a'));
                 r[4] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
+                String counts = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake f ? java.util.Arrays.toString(f.testCounts()) : String.valueOf(mc.gui.screen()));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF startup_lock key path after letters: {}", counts);
                 ctx.getInput().pressKey(321);
                 ctx.waitTicks(3);
                 r[5] = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
