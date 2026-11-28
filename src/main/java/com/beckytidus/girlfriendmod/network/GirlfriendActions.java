@@ -30,6 +30,7 @@ public final class GirlfriendActions {
         PayloadTypeRegistry.serverboundPlay().register(GirlfriendActionPayload.TYPE, GirlfriendActionPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GirlfriendContentPayload.TYPE, GirlfriendContentPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(FadePayload.TYPE, FadePayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(WherePayload.TYPE, WherePayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(VoicePayload.TYPE, VoicePayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(GirlfriendActionPayload.TYPE, (payload, context) -> handle(context.player(), payload));
         PayloadTypeRegistry.serverboundPlay().register(FramePhotoPayload.TYPE, FramePhotoPayload.STREAM_CODEC);

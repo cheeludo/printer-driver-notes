@@ -121,6 +121,8 @@ public class GirlfriendModClient implements ClientModInitializer {
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "calendar_date"), com.beckytidus.girlfriendmod.client.extra.CalendarHud::extract);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "furniture_hint"), com.beckytidus.girlfriendmod.client.extra.FurnitureHint::extract);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "where_she_is"), com.beckytidus.girlfriendmod.client.extra.WhereHud::extract);
+        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.network.WherePayload.TYPE, (payload, context) -> com.beckytidus.girlfriendmod.client.extra.WhereHud.update(payload));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "dream"), com.beckytidus.girlfriendmod.client.extra.DreamHud::extract);
         com.beckytidus.girlfriendmod.item.GuideBookItem.open = () -> Minecraft.getInstance().gui.setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(
             new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess(com.beckytidus.girlfriendmod.client.extra.GuideBook.pages())));

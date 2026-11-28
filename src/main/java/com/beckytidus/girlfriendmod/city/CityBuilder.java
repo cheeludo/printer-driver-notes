@@ -243,6 +243,7 @@ public final class CityBuilder {
             case "office" -> {
                 pave(b, x0, z0, g, WALK);
                 tower(b, x0 + 3, z0 + 3, CELL - 6, CELL - 6, g, 9 + r.nextInt(7), mc("gray_concrete"), mc("light_blue_stained_glass"), mc("gray_concrete"), mc("smooth_stone"), true);
+                lounge(b, x0 + 3, z0 + 3, g);
                 trees(b, x0, z0, g, r, 2);
             }
             case "apartments" -> {
@@ -250,6 +251,7 @@ public final class CityBuilder {
                 String[] walls = {"white_concrete", "light_gray_concrete", "bricks", "terracotta", "pink_terracotta"};
                 BlockState wall = mc(walls[r.nextInt(walls.length)]);
                 tower(b, x0 + 2, z0 + 2, 10, CELL - 4, g, 5 + r.nextInt(4), wall, mc("glass"), mc("light_gray_concrete"), mc("smooth_stone"), false);
+                lounge(b, x0 + 2, z0 + 2, g);
                 tower(b, x0 + 14, z0 + 2, 10, CELL - 4, g, 4 + r.nextInt(4), wall, mc("glass"), mc("light_gray_concrete"), mc("smooth_stone"), false);
             }
             case "shops" -> {
@@ -315,6 +317,24 @@ public final class CityBuilder {
         BlockState ladder = facing(mc("ladder"), Direction.SOUTH);
         for (int y = g + 1; y < roof; y++) b.set(x0 + 1, y, z0 + 1, ladder);
         for (int f = 1; f < floors + 1; f++) b.set(x0 + 1, g + f * 4, z0 + 1, ladder);
+    }
+
+    /** A little lobby lounge just inside a building: a two-seat couch, a coffee table, a plant and a lamp (her couch scenes work here). */
+    static void lounge(BuildQueue.Builder b, int x0, int z0, int g) {
+        BlockState couch = mod("couch"), table = mod("coffee_table"), plant = mod("potted_plant"), lamp = mod("floor_lamp");
+        if (couch != null) {
+            BlockState c = facing(couch, Direction.SOUTH);
+            if (c.hasProperty(com.beckytidus.girlfriendmod.block.FurnitureBlock.ARMS)) {
+                b.set(x0 + 3, g + 1, z0 + 2, c.setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.ARMS, com.beckytidus.girlfriendmod.block.FurnitureBlock.Arms.CW));
+                b.set(x0 + 4, g + 1, z0 + 2, c.setValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.ARMS, com.beckytidus.girlfriendmod.block.FurnitureBlock.Arms.CCW));
+            } else {
+                b.set(x0 + 3, g + 1, z0 + 2, c);
+                b.set(x0 + 4, g + 1, z0 + 2, c);
+            }
+        }
+        if (table != null) b.set(x0 + 3, g + 1, z0 + 4, facing(table, Direction.SOUTH));
+        if (plant != null) b.set(x0 + 6, g + 1, z0 + 2, plant);
+        if (lamp != null) b.set(x0 + 2, g + 1, z0 + 2, lamp);
     }
 
     static void shop(BuildQueue.Builder b, int x0, int z0, int w, int d, int g, int floors, BlockState awning, Random r) {

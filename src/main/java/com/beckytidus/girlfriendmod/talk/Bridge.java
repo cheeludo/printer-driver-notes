@@ -114,6 +114,11 @@ public final class Bridge implements World {
     }
 
     @Override
+    public String herRoutine() {
+        return gf != null ? gf.getRoutineStatus() : "";
+    }
+
+    @Override
     public String herActivity() {
         return herActivity;
     }

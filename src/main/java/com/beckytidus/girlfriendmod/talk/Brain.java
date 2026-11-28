@@ -310,7 +310,10 @@ public final class Brain {
             case HER_FAV -> herFav(out, p.category.isEmpty() ? lastCategory() : p.category);
             case OPINION, DO_YOU_LIKE -> opinion(out, p.object, p.negated && a == Act.DO_YOU_LIKE);
             case ARE_YOU -> areYou(out, p.object);
-            case WHERE_ARE_YOU -> say(out, w.together() ? "where.here" : "where." + w.herActivity(), "where.home");
+            case WHERE_ARE_YOU -> {
+                if (w.together() || w.herRoutine().isEmpty() || !say(out, vars("x", w.herRoutine()), "where.routine"))
+                    say(out, w.together() ? "where.here" : "where." + w.herActivity(), "where.home");
+            }
             case WHAT_TIME -> say(out, vars("clock", clock()), "time.answer");
             case WHAT_WANT -> {
                 ensureWant();
@@ -584,6 +587,7 @@ public final class Brain {
     }
 
     private void whatDoing(Reply out) {
+        if (!w.herRoutine().isEmpty() && say(out, vars("x", w.herRoutine()), "her.doing.routine")) return;
         if (w.together()) {
             String his = w.hisActivity();
             say(out, vars("doing", his), "her.doing.with." + his, "her.doing.with");

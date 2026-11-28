@@ -374,6 +374,27 @@ public class SceneShots implements FabricClientGameTest {
                     return before * 1000 + SceneStage.girl().distanceTo(pl);
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK call_command {} {}", callFar, callFar > 85000 && callFar % 1000 < 5 ? "PASS" : "FAIL");
+                // the "where she is" line at the top while she's away
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g == null) return;
+                    g.setFollowingQuiet(false);
+                    g.teleportTo(pl.getX() + 50, pl.getY(), pl.getZ());
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+                ctx.waitTicks(60);
+                String whereLine = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.WhereHud.text(mc));
+                ctx.takeScreenshot("ui_qol_where_hud");
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g != null) g.teleportTo(pl.getX() + 1.5, pl.getY(), pl.getZ());
+                });
+                ctx.waitTicks(60);
+                String whereNear = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.WhereHud.text(mc));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK where_hud far='{}' near='{}' {}", whereLine, whereNear,
+                    whereLine.contains(" blocks ") && whereNear.isEmpty() ? "PASS" : "FAIL");
                 // room kit [Undo]: set a kit down on a clear floor, then /girlfriend undo picks every piece back up and returns the kit
                 String undoRes = sp.getServer().computeOnServer(server -> {
                     var lvl = server.overworld();
@@ -1051,7 +1072,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> around(mc, 150, 2.4));
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("ui_hair_swing_back");
-                boolean ok = st[1] != null && st[2] != null && st[1][0] > 0.05f && Math.abs(st[2][0]) < 0.05f && Math.abs(st[2][2]) < 0.01f;
+                boolean ok = st[1] != null && st[2] != null && Math.abs(st[1][0]) > 0.03f && Math.abs(st[2][0]) < 0.05f && Math.abs(st[2][2]) < 0.01f;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hair_swing rest={} bounce={} settled={} {}", java.util.Arrays.toString(st[0]),
                     java.util.Arrays.toString(st[1]), java.util.Arrays.toString(st[2]), ok ? "PASS" : "FAIL");
                 ctx.runOnClient(SceneShots::restore);

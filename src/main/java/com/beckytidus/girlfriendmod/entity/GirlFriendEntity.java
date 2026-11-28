@@ -1096,6 +1096,7 @@ public class GirlFriendEntity extends PathfinderMob {
             return;
         }
         com.beckytidus.girlfriendmod.interaction.Closeness.tick(this);
+        if (!(this instanceof FriendEntity) && tickCount % 40 == 21) whereTick();
         if (!(this instanceof FriendEntity)) {
             com.beckytidus.girlfriendmod.util.HerProfile.tick(this);
             if (tickCount % 100 == 53 && dedupe()) return;
@@ -1281,6 +1282,20 @@ public class GirlFriendEntity extends PathfinderMob {
         if (hostiles.isEmpty() || getRandom().nextFloat() > 0.25f) return;
         lastSenseMessageTick = now;
         say(pick("Psst, I think something's lurking nearby...", "Stay close, I hear something.", "Careful, there's a monster around here."));
+    }
+
+    private boolean whereShown;
+
+    /** Tells your client where she is while she's away (the "♥ June · 120 blocks ↗" line), and when she's close again. */
+    private void whereTick() {
+        if (getOwnerUUID() == null || level().getServer() == null) return;
+        ServerPlayer owner = level().getServer().getPlayerList().getPlayer(getOwnerUUID());
+        if (owner == null) return;
+        boolean far = owner.level() != level() || owner.distanceToSqr(this) > 24 * 24;
+        if (!far && !whereShown) return;
+        whereShown = far;
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(owner, new com.beckytidus.girlfriendmod.network.WherePayload(far ? getDisplayNameForChat() : "",
+            getBlockX(), getBlockY(), getBlockZ(), level().dimension().toString(), getRoutineStatus()));
     }
 
     /** A little move while she's just standing around, picked for the moment: the time, the weather, her mood. */

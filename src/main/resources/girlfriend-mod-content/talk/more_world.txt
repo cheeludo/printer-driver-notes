@@ -242,3 +242,20 @@ I miss you so much. Come home and hold me.
 Every minute without you is too long.
 I keep looking at the door hoping you'll walk in.
 You're my favorite person and you're not here. Unfair.
+
+[obs.city]
+I love walking through the city with you. Hold my hand?
+Look at all the windows lighting up. Someone's having dinner in every one.
+The café's just around the corner. Coffee date?
+Watch for cars! Okay, there aren't any. Still, look both ways.
+Let's sit on a bench in the park for a bit.
+The highway looks so cool from down here.
+Every street needs a name. That one's "Our Street" now.
+I want to window-shop at every shop on this block.
+City lights make everything feel exciting.
+Crosswalk! We have to use it. Rules are rules.
+
+[text.obs.city]
+Are you in the city? Bring me back something from a shop!
+Walking around downtown? Send me a picture of the fountain.
+Meet me at the café later?

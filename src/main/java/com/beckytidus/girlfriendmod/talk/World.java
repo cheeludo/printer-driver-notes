@@ -65,6 +65,11 @@ public interface World {
     Random random();
 
     /** One of her older topic lines for this message (diamonds, creepers, rain...), or null. */
+    /** What she's doing at home right now ("watering the plants"), or "". */
+    default String herRoutine() {
+        return "";
+    }
+
     default String topicLine(String text) {
         return null;
     }

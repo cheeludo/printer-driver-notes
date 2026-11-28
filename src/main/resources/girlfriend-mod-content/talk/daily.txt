@@ -108,3 +108,17 @@ Stand with me for a minute? It's beautiful.
 Mm. Bed's looking really nice right now.
 I'm almost ready for bed. Are you coming soon?
 Yawny. Very yawny. Cuddles soon?
+
+[her.doing.routine]
+I'm {x}~ Want to join me?
+Right now? I'm {x}. It's nice. Come keep me company.
+Just {x}. Nothing exciting. Well, it's exciting to me.
+I'm {x}! You caught me.
+{x}, mostly. And thinking about you, obviously.
+Oh, I'm {x}. Almost done, then I'm all yours.
+
+[where.routine]
+I'm home, {x}. Come find me~
+At home! I'm {x}. Are you coming back soon?
+Home, {x}. It's cozy. It'd be cozier with you.
+I'm at the house, {x}. Press H if you want me with you.

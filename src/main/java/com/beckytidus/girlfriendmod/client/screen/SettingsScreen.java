@@ -46,12 +46,18 @@ public class SettingsScreen extends Screen {
             }).bounds(left + 8 + i * ((W - 16) / 4), y, (W - 16) / 4 - 2, 18).build());
         }
         y += 34;
-        addRenderableWidget(Button.builder(Component.literal(keepMyCamera ? "Scenes keep my view ✓" : "Scenes pick the best view ✓"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(keepMyCamera ? "Scenes: my view" : "Scenes: best view"), b -> {
             keepMyCamera = !keepMyCamera;
             saveLocal();
             rebuildWidgets();
         }).tooltip(Tooltip.create(Component.literal("When a scene starts, switch to the angle it was made for, or keep whatever view (F5) you're in")))
-            .bounds(left + 8, y, W - 16, 18).build());
+            .bounds(left + 8, y, (W - 20) / 2, 18).build());
+        addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.extra.WhereHud.enabled ? "✓ Where she is" : "✗ Where she is"), b -> {
+            com.beckytidus.girlfriendmod.client.extra.WhereHud.enabled = !com.beckytidus.girlfriendmod.client.extra.WhereHud.enabled;
+            saveLocal();
+            rebuildWidgets();
+        }).tooltip(Tooltip.create(Component.literal("A small line at the top of the screen when she's away: how far, which way, and what she's doing")))
+            .bounds(left + 12 + (W - 20) / 2, y, (W - 20) / 2, 18).build());
         y += 22;
         addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled ? "✓ Crosshair hints" : "✗ Crosshair hints"), b -> {
             com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled = !com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled;
@@ -136,6 +142,7 @@ public class SettingsScreen extends Screen {
             if (o.has("chatter")) chatter = o.get("chatter").getAsInt();
             if (o.has("tipsVersion")) tipsVersion = o.get("tipsVersion").getAsInt();
             if (o.has("hints")) com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled = o.get("hints").getAsBoolean();
+            if (o.has("where")) com.beckytidus.girlfriendmod.client.extra.WhereHud.enabled = o.get("where").getAsBoolean();
             if (o.has("favorites")) for (var e : o.getAsJsonArray("favorites")) InteractionsScreen.FAVORITES.add(e.getAsString());
         } catch (Exception ignored) {
         }
@@ -165,6 +172,7 @@ public class SettingsScreen extends Screen {
             o.addProperty("chatter", chatter);
             o.addProperty("tipsVersion", tipsVersion);
             o.addProperty("hints", com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled);
+            o.addProperty("where", com.beckytidus.girlfriendmod.client.extra.WhereHud.enabled);
             var fav = new com.google.gson.JsonArray();
             for (String f : InteractionsScreen.FAVORITES) fav.add(f);
             o.add("favorites", fav);

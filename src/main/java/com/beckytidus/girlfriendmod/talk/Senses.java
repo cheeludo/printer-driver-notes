@@ -76,6 +76,8 @@ public final class Senses {
         if (b != null && now - b.tick() < 300) return b.what();
         if (com.beckytidus.girlfriendmod.util.BuildPeace.building(p)) return "building";
         if (p.isInWater() && p.isSwimming()) return "swimming";
+        String under = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(p.level().getBlockState(p.blockPosition().below()).getBlock()).getPath();
+        if (under.equals("black_concrete") || under.equals("polished_blackstone") || under.equals("yellow_concrete") || under.equals("polished_blackstone_slab")) return "city";
         double speed = p.getDeltaMovement().horizontalDistanceSqr();
         if (speed > 0.01) return "exploring";
         return "resting";
