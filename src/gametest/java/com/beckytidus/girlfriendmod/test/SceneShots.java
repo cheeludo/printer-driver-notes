@@ -1272,7 +1272,7 @@ public class SceneShots implements FabricClientGameTest {
                         g.setFollowingQuiet(false);
                         g.teleportTo(lvl, 4002.5, y, 3997.5, java.util.Set.of(), 0, 0, true);
                     }
-                    jet.interact(pl, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    jet.interact(pl, net.minecraft.world.InteractionHand.MAIN_HAND, jet.position());
                     String target = "";
                     var husk = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("husk"))
                         .create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);

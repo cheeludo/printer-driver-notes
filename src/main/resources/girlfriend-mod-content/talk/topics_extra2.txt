@@ -405,3 +405,31 @@ Right-click an elevator pad to go up to the next one. Sneak and right-click to g
 The pads are in every tower lobby and on the top floors. Whoosh!
 Elevator! Hold my hand, I always feel it in my tummy.
 You can craft your own pads too. Iron, an ender pearl and redstone. Stack them on every floor.
+
+[topic.jet_fly]
+@ fighter jet*|jet|jets|fly the jet|flying|fly a plane|dogfight*|top gun|pilot
+Fighter jet time! Right-click one and I'll hop in the back seat.
+W and S for throttle, look where you want to go, Space for the afterburner. Pull up once you're fast.
+Left click for the cannon, right click for a heat-seeker once the box goes red. It never breaks buildings, promise.
+You're a really good pilot. Like, scary good. Keep doing barrel rolls, I love it.
+Fly us over the city at sunset? Please?
+I'll hold on tight. Don't you dare crash us.
+Wingman reporting for duty. Well, back-seat girlfriend reporting for duty.
+
+[topic.airport]
+@ airport*|runway|airliner*|jumbo|jumbo jet|hangar*|control tower|terminal|gate*
+The airport! Type /girlfriend airport and we'll go stand under the jumbo jet together.
+The fighters live in the hangars on the west side. Pick one, any one.
+The control tower has an elevator all the way to the top. Best view of the runway.
+I love the little pink hearts on the airliner tails. That was my idea. Kind of.
+At night the runway lights look like a string of pearls.
+Let's pretend we're going on a honeymoon somewhere warm. Gate two, window seat.
+
+[topic.muscle_car]
+@ muscle car|old car|drift*|drifting|burnout*|hot rod|road trip|car keys|drive me|go for a drive
+Grab the muscle car keys and let's go for a drive. Windows down.
+Hold Space while you turn to pull the handbrake and kick the back out. The smoke is so pretty.
+It's so loud! I love it. Floor it on the highway.
+Drift around the roundabout again. Again! Okay one more time.
+You drive, I'll do the music. Deal?
+Don't scratch it. Okay, scratch it a little, it looks cool.

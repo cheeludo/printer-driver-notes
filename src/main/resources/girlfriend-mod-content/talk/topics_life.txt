@@ -239,7 +239,7 @@ You don't need to spend money on me. Your time is the best gift.
 Broke but happy is still happy.
 
 [topic.car]
-@ car|driving|drive|road trip|traffic|parking|gas station|oil change|flat tire|license|drivers license|commute
+@ car|driving|drive|traffic|parking|gas station|oil change|flat tire|license|drivers license|commute
 Road trip! I'll pick the snacks and the music. You drive.
 Traffic is the worst. Put on a good song and breathe.
 Can I be in charge of the aux cord? I promise only good songs.

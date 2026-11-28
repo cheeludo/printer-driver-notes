@@ -58,7 +58,7 @@ I want a window seat where I can wait for you to come home.
 Wherever you are is home anyway.
 
 [topic.travel]
-@ travel*|vacation|holiday trip|trip|abroad|plane|flight|airport|passport|hotel|resort
+@ travel*|vacation|holiday trip|trip|abroad|plane|flight|passport|hotel|resort
 A trip? Where to? I'll pack the cutest outfits.
 Let's go somewhere warm with a beach and fruity drinks.
 Airports are exciting. Everyone's going somewhere.
