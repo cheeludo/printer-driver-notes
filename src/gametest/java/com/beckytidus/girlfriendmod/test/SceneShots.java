@@ -1187,6 +1187,7 @@ public class SceneShots implements FabricClientGameTest {
                 String res = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
+                    lvl.setChunkForced(0, 0, true); // keep the stage (and her, once she's back there) loaded while we're away
                     pl.teleportTo(lvl, -6000.5, SceneStage.Y + 1, -6000.5, java.util.Set.of(), 180, 0, true);
                     server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend airport");
                     com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
@@ -1210,6 +1211,12 @@ public class SceneShots implements FabricClientGameTest {
                         rode = ok + "@" + (int) (pl.getY() - base.getY());
                     }
                     var spot = com.beckytidus.girlfriendmod.city.AirportBuilder.load(server);
+                    // she came along (the build's call and the elevator): send her back to the stage now, while her chunk is still loaded
+                    for (var her : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.GirlFriendEntity.class, new net.minecraft.world.phys.AABB(o).inflate(450),
+                        h -> !(h instanceof com.beckytidus.girlfriendmod.entity.FriendEntity))) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
                     return "runway=" + runway + " glass=" + glass + " sign=" + sign + " hangars=" + hangars.size() + " shell=" + shell + " jumbo=" + planeBlocks
                         + " planes=" + com.beckytidus.girlfriendmod.city.AirportBuilder.lastPlanes.size() + " jets=" + jets + " tower=" + rode + " saved=" + (spot != null);
                 });
@@ -1248,6 +1255,8 @@ public class SceneShots implements FabricClientGameTest {
                         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode " + oldMode + " @a");
                         server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     });
+                    ctx.waitTicks(5);
+                    sp.getServer().runOnServer(server -> server.overworld().setChunkForced(0, 0, false));
                     ctx.runOnClient(SceneShots::restore);
                 }
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_airport {} {}", res,
