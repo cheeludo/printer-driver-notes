@@ -129,9 +129,10 @@ public class DressUpScreen extends Screen {
         });
 
         // preview controls
-        addRenderableWidget(Button.builder(Component.literal("↻"), b -> HerPreview.flip()).bounds(left + 6, top + 22 + 32 * s + 10, 18, 14).build());
+        addRenderableWidget(Button.builder(Component.literal("Flip"), b -> HerPreview.flip())
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Turn her around (or drag her)"))).bounds(left + 6, top + 22 + 32 * s + 10, 24, 14).build());
         int slot = editSlot();
-        Button off = Button.builder(Component.literal("Take off"), b -> set(slot, null)).bounds(left + 26, top + 22 + 32 * s + 10, Math.max(40, previewW - 20), 14).build();
+        Button off = Button.builder(Component.literal("Take off"), b -> set(slot, null)).bounds(left + 32, top + 22 + 32 * s + 10, Math.max(40, previewW - 26), 14).build();
         off.active = pieces[slot] != null;
         addRenderableWidget(off);
 
@@ -140,7 +141,9 @@ public class DressUpScreen extends Screen {
         int tw = (midW - 5 * 2) / 6;
         for (int i = 0; i < 6; i++) {
             int idx = i;
-            Button b = Button.builder(Component.literal(ClothingDef.GROUPS.get(i)), x -> {
+            String tabLabel = ClothingDef.GROUPS.get(i);
+            if (font.width(tabLabel) > tw - 6) tabLabel = tabLabel.equals("Accessories") ? "Extras" : font.plainSubstrByWidth(tabLabel, tw - 6);
+            Button b = Button.builder(Component.literal(tabLabel), x -> {
                 groupTab = idx;
                 shelf = "";
                 page = 0;
@@ -225,8 +228,10 @@ public class DressUpScreen extends Screen {
             int ds = d.slotIndex();
             boolean worn = ds >= 0 && pieces[ds] != null && pieces[ds].template().equals(d.id);
             int bx0 = midX + (i % cols) * (cw + 2), by0 = y + (i / cols) * 14;
-            Button piece = Button.builder(Component.literal(worn ? "✔ " + d.name : d.name), b -> pick(d)).bounds(bx0, by0, cw - 14, 13)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(worn ? "Wearing it: click to take it off" : d.group() + " · " + d.shelf()))).build();
+            String label = worn ? "✔ " + d.name : d.name;
+            if (font.width(label) > cw - 22) label = font.plainSubstrByWidth(label, cw - 22 - font.width("…")) + "…"; // fit the name instead of clipping both ends
+            Button piece = Button.builder(Component.literal(label), b -> pick(d)).bounds(bx0, by0, cw - 14, 13)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(d.name + "\n" + (worn ? "Wearing it: click to take it off" : d.group() + " · " + d.shelf())))).build();
             addRenderableWidget(piece);
             boolean fav = favorites().contains(d.id);
             addRenderableWidget(Button.builder(Component.literal(fav ? "♥" : "♡").withColor(fav ? 0xFF7AB8 : 0xAAAAAA), b -> toggleFavorite(d.id))
