@@ -128,12 +128,13 @@ public class GirlfriendModClient implements ClientModInitializer {
         com.beckytidus.girlfriendmod.client.extra.ClipboardShot.register();
         com.beckytidus.girlfriendmod.client.extra.QuickKeys.register();
         com.beckytidus.girlfriendmod.client.screen.SettingsScreen.loadLocal();
-        // R in a chest / barrel / shulker box / storage furniture: sort it
+        // R in a chest / barrel / shulker box / storage furniture: sort it (Shift + R: put in what it already has, then sort)
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (!(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen || screen instanceof net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen)) return;
             net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.afterKeyPress(screen).register((s, event) -> {
                 if (event.key() != com.mojang.blaze3d.platform.InputConstants.KEY_R || mc.player == null) return;
-                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.beckytidus.girlfriendmod.network.SortPayload(mc.player.containerMenu.containerId));
+                boolean shift = (event.modifiers() & 1) != 0; // Shift + R: also put in what this chest already has
+                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.beckytidus.girlfriendmod.network.SortPayload(mc.player.containerMenu.containerId, shift));
                 mc.player.playSound(net.minecraft.sounds.SoundEvents.BUNDLE_INSERT, 0.6f, 1.2f);
             });
         });

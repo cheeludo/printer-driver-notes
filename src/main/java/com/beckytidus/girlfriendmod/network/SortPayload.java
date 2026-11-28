@@ -18,9 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** "Sort the chest I have open": stacks merged, then grouped by item (R in any chest, barrel, shulker box or storage furniture). */
-public record SortPayload(int menuId) implements CustomPacketPayload {
+public record SortPayload(int menuId, boolean stack) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<SortPayload> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "sort"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, SortPayload> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SortPayload::menuId, SortPayload::new);
+    public static final StreamCodec<RegistryFriendlyByteBuf, SortPayload> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SortPayload::menuId, ByteBufCodecs.BOOL, SortPayload::stack, SortPayload::new);
 
     @Override
     public CustomPacketPayload.Type<SortPayload> type() {
@@ -30,7 +30,47 @@ public record SortPayload(int menuId) implements CustomPacketPayload {
     public static void handle(ServerPlayer player, SortPayload p) {
         AbstractContainerMenu menu = player.containerMenu;
         if (menu == null || menu.containerId != p.menuId() || !(menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu)) return;
+        if (p.stack()) quickStack(menu, player.getInventory());
         sort(menu, player.getInventory());
+    }
+
+    /**
+     * Shift + R: everything in your inventory (not the hotbar) that this chest already has some of goes into it.
+     * Returns how many items moved.
+     */
+    public static int quickStack(AbstractContainerMenu menu, net.minecraft.world.entity.player.Inventory inv) {
+        List<Slot> box = new ArrayList<>();
+        for (Slot s : menu.slots) if (s.container != inv) box.add(s);
+        int moved = 0;
+        for (int i = 9; i < 36; i++) { // main inventory only: your hotbar stays as it is
+            ItemStack mine = inv.getItem(i);
+            if (mine.isEmpty()) continue;
+            boolean has = false;
+            for (Slot s : box) if (ItemStack.isSameItemSameComponents(s.getItem(), mine)) has = true;
+            if (!has) continue;
+            for (Slot s : box) {
+                if (mine.isEmpty()) break;
+                ItemStack there = s.getItem();
+                if (there.isEmpty() || !ItemStack.isSameItemSameComponents(there, mine)) continue;
+                int room = Math.min(there.getMaxStackSize(), s.getMaxStackSize()) - there.getCount();
+                if (room <= 0) continue;
+                int n = Math.min(room, mine.getCount());
+                there.grow(n);
+                mine.shrink(n);
+                s.setChanged();
+                moved += n;
+            }
+            for (Slot s : box) {
+                if (mine.isEmpty()) break;
+                if (!s.getItem().isEmpty() || !s.mayPlace(mine)) continue;
+                int n = mine.getCount();
+                s.set(mine.split(n));
+                moved += n;
+            }
+            inv.setItem(i, mine.isEmpty() ? ItemStack.EMPTY : mine);
+        }
+        menu.broadcastChanges();
+        return moved;
     }
 
     /** Sorts every slot of the menu that isn't your own inventory. Returns how many stacks are left. */

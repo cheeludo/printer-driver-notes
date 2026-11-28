@@ -251,6 +251,21 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
                 ctx.waitTicks(5);
                 ctx.takeScreenshot("ui_qol_sorted_chest");
+                // Shift + R: the stone you carry goes in (the chest has stone), the carrot stays with you
+                sp.getServer().runOnServer(server -> {
+                    var inv = server.getPlayerList().getPlayers().get(0).getInventory();
+                    inv.setItem(10, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 12));
+                    inv.setItem(11, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT, 3));
+                });
+                ctx.waitTicks(3);
+                ctx.getInput().holdShift();
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
+                ctx.getInput().releaseShift();
+                ctx.waitTicks(5);
+                String stacked = sp.getServer().computeOnServer(server -> {
+                    var inv = server.getPlayerList().getPlayers().get(0).getInventory();
+                    return inv.getItem(10).getCount() + "/" + inv.getItem(11).getCount();
+                });
                 String sorted = sp.getServer().computeOnServer(server -> {
                     var lvl = server.overworld();
                     var at = new net.minecraft.core.BlockPos(-3, SceneStage.Y + 1, 3);
@@ -261,7 +276,8 @@ public class SceneShots implements FabricClientGameTest {
                     lvl.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     return b.toString();
                 });
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chest_sort {} {}", sorted, sorted.equals("applex7,stonex30,-,-") ? "PASS" : "FAIL");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chest_sort {} carried(stone/carrot)={} {}", sorted, stacked,
+                    sorted.equals("applex7,stonex42,-,-") && stacked.equals("0/3") ? "PASS" : "FAIL");
                 // looking at a couch with empty hands: a small hint says what right-clicking does
                 sp.getServer().runOnServer(server -> {
                     var lvl = server.overworld();
