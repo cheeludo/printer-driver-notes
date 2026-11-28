@@ -122,9 +122,10 @@ public final class FigureModel {
         if (s.rear <= 0.02f) return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[0];
         float halfW = width(10.2f, s) / 2;
         // fuller and lower: as wide as her hips, coming down over the tops of her thighs, round from every side
-        float rx = halfW * 0.62f, cxp = halfW * 0.45f;
+        float rx = halfW * 0.55f, cxp = halfW * 0.44f;                       // stays within her hips, so nothing shows from the front
         float ry = 3.0f + 0.4f * s.rear, cy = 14.2f - ry;
-        float out = 1.4f * s.rear, rz = 1.8f + 1.0f * s.rear, cz = 2f + out - rz;
+        float out = 1.4f * s.rear;
+        float rz = Math.min(1.8f + 1.0f * s.rear, (2f + out + 1.4f) / 2f), cz = 2f + out - rz;   // and never comes through her front
         float v = 20f + Math.max(0f, cy - ry), vh = Math.min(2 * ry, 32f - v);
         return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[]{
             new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{cxp, cy, cz}, new float[]{rx, ry, rz}, 32f, v, 4f, vh, true, 16),
