@@ -86,6 +86,12 @@ public class SceneShots implements FabricClientGameTest {
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
                 ctx.takeScreenshot(id + "_0_as_you_see_it" + (why == null ? "" : "_NOT_STARTED"));
+                if (java.util.Set.of("kiss", "couch_lap_lie", "cuddle", "slow_dance", "hug").contains(id)) {
+                    // through your own eyes: never from inside her head or body
+                    ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                    ctx.waitTicks(3);
+                    ctx.takeScreenshot(id + "_0_first_person");
+                }
                 String[] names = {"1_south", "2_west", "3_north", "4_east"};
                 for (int i = 0; i < 4; i++) {
                     float yaw = i * 90;
