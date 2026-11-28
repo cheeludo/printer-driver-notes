@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 /** The mod's settings, in one small panel: how much she talks, gifts, and whether scenes change your camera view. */
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen {
-    private static final int W = 240, H = 132, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
+    private static final int W = 260, H = 232, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
     private static final String[] CHATTER = {"Quiet", "Less", "Normal", "Chatty"};
     /** Remembered on this computer (config/girlfriend-mod-client.json). */
     public static boolean keepMyCamera;
@@ -53,7 +53,38 @@ public class SettingsScreen extends Screen {
         y += 22;
         addRenderableWidget(Button.builder(Component.literal("Gifts & flowers on / off"), b -> ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "gifts", "")))
             .bounds(left + 8, y, W - 16, 18).build());
+        y += 32;
+        // the world settings (config/girlfriend-mod/settings.json), two per row
+        String[][] opts = {
+            {"auto_scenes", "She starts scenes herself", "She can start hugs, kisses and cuddles on her own (off: only when you pick them)"},
+            {"show_date_hud", "Date in the corner", "The calendar date in the top-left corner"},
+            {"winter_snow", "Snowy Decembers", "Snow in December where it would normally rain"},
+            {"summer_heat", "Summer heat", "A little hungrier outdoors at midday in summer"},
+            {"live_video_call", "Live video calls", "Video calls show the real room she's in"},
+            {"starter_house", "House in new worlds", "Build the house with her inside when you start a new world"}};
+        int cw = (W - 20) / 2;
+        for (int i = 0; i < opts.length; i++) {
+            String key = opts[i][0];
+            boolean on = value(key);
+            addRenderableWidget(Button.builder(Component.literal((on ? "✓ " : "✗ ") + opts[i][1]), b -> {
+                ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "modset", key));
+                if (minecraft.getSingleplayerServer() == null) com.beckytidus.girlfriendmod.util.ModSettings.toggle(key); // (on a server, just show it)
+                boolean was = b.getMessage().getString().startsWith("✓");
+                b.setMessage(Component.literal((was ? "✗ " : "✓ ") + b.getMessage().getString().substring(2)));
+            }).tooltip(Tooltip.create(Component.literal(opts[i][2]))).bounds(left + 8 + (i % 2) * (cw + 4), y + (i / 2) * 21, cw, 18).build());
+        }
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + W / 2 - 40, top + H - 24, 80, 18).build());
+    }
+
+    private static boolean value(String key) {
+        return switch (key) {
+            case "auto_scenes" -> com.beckytidus.girlfriendmod.util.ModSettings.autoScenes;
+            case "show_date_hud" -> com.beckytidus.girlfriendmod.util.ModSettings.showDateHud;
+            case "winter_snow" -> com.beckytidus.girlfriendmod.util.ModSettings.winterSnow;
+            case "summer_heat" -> com.beckytidus.girlfriendmod.util.ModSettings.summerHeat;
+            case "live_video_call" -> com.beckytidus.girlfriendmod.util.ModSettings.liveVideoCall;
+            default -> com.beckytidus.girlfriendmod.util.ModSettings.starterHouse;
+        };
     }
 
     @Override
@@ -73,6 +104,7 @@ public class SettingsScreen extends Screen {
         g.text(font, "⚙ Settings", left + 8, top + 7, EDGE, true);
         g.text(font, "How much she talks on her own", left + 8, top + 19, TEXT, false);
         g.text(font, "Camera in scenes", left + 8, top + 53, TEXT, false);
+        g.text(font, "World", left + 8, top + 108, TEXT, false);
         g.text(font, "Keys: G menu · H call · J follow/wait · 1-9 answer", left + 8, top + H - 36, MUTED, false);
     }
 

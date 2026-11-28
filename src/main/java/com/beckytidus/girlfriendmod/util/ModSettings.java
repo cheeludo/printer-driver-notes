@@ -46,19 +46,43 @@ public final class ModSettings {
                 if (j.has("live_video_call")) liveVideoCall = j.get("live_video_call").getAsBoolean();
                 if (j.has("auto_scenes")) autoScenes = j.get("auto_scenes").getAsBoolean();
             }
-            JsonObject out = new JsonObject();
-            out.addProperty("sunroof_growth_multiplier", sunroofGrowthMultiplier);
-            out.addProperty("show_date_hud", showDateHud);
-            out.addProperty("talk_gap_seconds", talkGapSeconds);
-            out.addProperty("winter_snow", winterSnow);
-            out.addProperty("summer_heat", summerHeat);
-            out.addProperty("starter_house", starterHouse);
-            out.addProperty("live_video_call", liveVideoCall);
-            Files.createDirectories(p.getParent());
-            Files.writeString(p, GSON.toJson(out));
+            writeOut(p);
         } catch (Exception ignored) {
         }
         loadedAt = System.currentTimeMillis();
+    }
+
+    private static void writeOut(Path p) throws java.io.IOException {
+        JsonObject out = new JsonObject();
+        out.addProperty("sunroof_growth_multiplier", sunroofGrowthMultiplier);
+        out.addProperty("show_date_hud", showDateHud);
+        out.addProperty("talk_gap_seconds", talkGapSeconds);
+        out.addProperty("winter_snow", winterSnow);
+        out.addProperty("summer_heat", summerHeat);
+        out.addProperty("starter_house", starterHouse);
+        out.addProperty("live_video_call", liveVideoCall);
+        out.addProperty("auto_scenes", autoScenes);
+        Files.createDirectories(p.getParent());
+        Files.writeString(p, GSON.toJson(out));
+    }
+
+    /** From the in-game settings screen: one on/off setting by its file name. Returns the new value. */
+    public static boolean toggle(String key) {
+        boolean v = switch (key) {
+            case "show_date_hud" -> showDateHud = !showDateHud;
+            case "winter_snow" -> winterSnow = !winterSnow;
+            case "summer_heat" -> summerHeat = !summerHeat;
+            case "starter_house" -> starterHouse = !starterHouse;
+            case "live_video_call" -> liveVideoCall = !liveVideoCall;
+            case "auto_scenes" -> autoScenes = !autoScenes;
+            default -> false;
+        };
+        try {
+            writeOut(FabricLoader.getInstance().getConfigDir().resolve("girlfriend-mod").resolve("settings.json"));
+        } catch (Exception ignored) {
+        }
+        loadedAt = System.currentTimeMillis();
+        return v;
     }
 
     /** Re-read now and then so edits apply without restarting. */

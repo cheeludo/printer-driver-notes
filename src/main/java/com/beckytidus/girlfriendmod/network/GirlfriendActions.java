@@ -351,6 +351,11 @@ public final class GirlfriendActions {
                 if (bar > 0) com.beckytidus.girlfriendmod.interaction.Cooking.finish(gf, player, payload.argument().substring(bar + 1),
                     net.minecraft.core.BlockPos.of(parseLong(payload.argument().substring(0, bar))));
             }
+            case "modset" -> {
+                String key = payload.argument();
+                if (java.util.Set.of("show_date_hud", "winter_snow", "summer_heat", "starter_house", "live_video_call", "auto_scenes").contains(key))
+                    com.beckytidus.girlfriendmod.util.ModSettings.toggle(key);
+            }
             case "chatter" -> {
                 var cfg = com.beckytidus.girlfriendmod.config.GirlfriendConfig.get();
                 cfg.chatter = Math.max(0, Math.min(3, parseInt(payload.argument())));

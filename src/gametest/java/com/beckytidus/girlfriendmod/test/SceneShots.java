@@ -218,6 +218,21 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.takeScreenshot("ui_qol_search");
                 ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionsScreen is) is.testSearch(""); mc.gui.setScreen(null); });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_search kiss -> {} {}", found, found.toLowerCase().contains("kiss") ? "PASS" : "FAIL");
+                // the settings panel: every switch in one place, and they really switch
+                ctx.runOnClient(mc -> {
+                    GirlFriendEntity g = com.beckytidus.girlfriendmod.client.extra.QuickKeys.mine(mc);
+                    if (g != null) mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.SettingsScreen(g, null));
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("ui_qol_settings");
+                boolean flips = sp.getServer().computeOnServer(server -> {
+                    boolean a = com.beckytidus.girlfriendmod.util.ModSettings.showDateHud;
+                    boolean b = com.beckytidus.girlfriendmod.util.ModSettings.toggle("show_date_hud");
+                    boolean c = com.beckytidus.girlfriendmod.util.ModSettings.toggle("show_date_hud");
+                    return b == !a && c == a;
+                });
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK settings_toggle {}", flips ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(SceneStage::stop);
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
                 ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
