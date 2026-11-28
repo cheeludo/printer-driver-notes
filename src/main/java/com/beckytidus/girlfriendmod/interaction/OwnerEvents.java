@@ -26,7 +26,39 @@ public final class OwnerEvents {
     private OwnerEvents() {
     }
 
+    /** Where each player was a moment ago (to know who was right next to them when they went through a portal). */
+    private static final java.util.Map<java.util.UUID, net.minecraft.world.phys.Vec3> LAST_SPOT = new java.util.HashMap<>();
+
+    /**
+     * Through a portal (Nether, End, back home): if she was following you and close by, she comes with you, a step
+     * behind you, instead of being left on the other side.
+     */
+    public static int bringAlong(ServerPlayer player, ServerLevel from, ServerLevel to) {
+        net.minecraft.world.phys.Vec3 was = LAST_SPOT.getOrDefault(player.getUUID(), player.position());
+        int n = 0;
+        for (GirlFriendEntity gf : from.getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(was, was).inflate(24),
+            g -> g.isAlive() && !(g instanceof FriendEntity) && g.isOwnedBy(player) && g.isFollowingOwner() && !g.isInInteraction() && !g.isPassenger())) {
+            net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+            double x = player.getX() - look.x * 1.5, z = player.getZ() - look.z * 1.5;
+            String key = to.dimension().toString(); // "ResourceKey[minecraft:dimension / minecraft:the_nether]"
+            String dim = key.substring(key.lastIndexOf(" / ") + 3).replace("]", "").trim();
+            String cmd = String.format(java.util.Locale.ROOT, "execute in %s run tp %s %.2f %.2f %.2f", dim, gf.getUUID(), x, player.getY(), z);
+            to.getServer().getCommands().performPrefixedCommand(to.getServer().createCommandSourceStack().withSuppressedOutput(), cmd);
+            n++;
+        }
+        return n;
+    }
+
     public static void register() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 10 != 0) return;
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) LAST_SPOT.put(p.getUUID(), p.position());
+        });
+        net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
+            int n = bringAlong(player, origin, destination);
+            if (n > 0) for (GirlFriendEntity gf : destination.getEntitiesOfClass(GirlFriendEntity.class, player.getBoundingBox().inflate(8), g -> g.isOwnedBy(player)))
+                gf.say(gf.pick("Wait for me~! *hops through after you*", "Where you go, I go.", "Ooh, where are we? *holds your arm*"));
+        });
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
             if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) return;
             for (GirlFriendEntity gf : sl.getEntitiesOfClass(GirlFriendEntity.class, sp.getBoundingBox().inflate(32), g -> g.isAlive() && !(g instanceof FriendEntity) && g.isOwnedBy(sp)))

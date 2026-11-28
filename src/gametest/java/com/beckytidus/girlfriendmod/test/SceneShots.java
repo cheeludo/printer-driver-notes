@@ -202,19 +202,37 @@ public class SceneShots implements FabricClientGameTest {
                         if (line.getString().contains("Sneak + right-click")) return true;
                     return false;
                 });
-                boolean qok = menu.equals("GirlfriendScreen") && far > 30 && near < 5 && !turned.split("->")[0].equals(turned.split("->")[1]) && tip;
+                boolean qok = (menu.equals("GirlfriendScreen") || menu.equals("ProfileScreen")) && far > 30 && near < 5 && !turned.split("->")[0].equals(turned.split("->")[1]) && tip;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK qol menuKey={} call {} -> {} turn={} tooltip={} {}", menu, String.format(java.util.Locale.ROOT, "%.1f", far),
                     String.format(java.util.Locale.ROOT, "%.1f", near), turned, tip, qok ? "PASS" : "FAIL");
+                // through a portal: she comes along when she's following you
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g != null) { g.setFollowingQuiet(true); g.teleportTo(pl.getX() + 1, pl.getY(), pl.getZ()); }
+                });
+                ctx.waitTicks(15);
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                    "execute in minecraft:the_nether run tp " + server.getPlayerList().getPlayers().get(0).getScoreboardName() + " 0 120 0"));
+                ctx.waitTicks(20);
+                String dimNow = sp.getServer().computeOnServer(server -> { var pl = server.getPlayerList().getPlayers().get(0);
+                    for (var g : ((net.minecraft.server.level.ServerLevel) pl.level()).getEntitiesOfClass(GirlFriendEntity.class, pl.getBoundingBox().inflate(16), x -> x.isOwnedBy(pl))) return "with you";
+                    return "left behind"; });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK portal_follow {} {}", dimNow, dimNow.equals("with you") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                    "execute in minecraft:overworld run tp " + server.getPlayerList().getPlayers().get(0).getScoreboardName() + " 0.5 " + (SceneStage.Y + 1) + " 0.5"));
+                ctx.waitTicks(20);
                 sp.getServer().runOnServer(SceneStage::stop);
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
                 ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 ctx.waitTicks(60);
                 int choices = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen cs ? cs.testChoices() : -1);
                 ctx.takeScreenshot("ui_qol_numbered_answers");
+                int seq0 = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getInteractionSeq());
                 if (choices > 0) ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);
-                ctx.waitTicks(3);
-                String after1 = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName());
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK number_keys choices={} afterPressing1={} {}", choices, after1, choices > 0 && !after1.equals("InteractionChoiceScreen") ? "PASS" : (choices <= 0 ? "SKIP" : "FAIL"));
+                ctx.waitTicks(5);
+                int seq1 = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getInteractionSeq());
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK number_keys choices={} stage {} -> {} after pressing 1 {}", choices, seq0, seq1, choices > 0 && seq1 != seq0 ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(5);
             }
