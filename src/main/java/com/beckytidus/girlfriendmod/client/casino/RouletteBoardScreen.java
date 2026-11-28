@@ -96,10 +96,10 @@ public class RouletteBoardScreen extends Screen {
         }
         topDown();
         // the felt: as wide as fits (14.5 cells), along the bottom of the screen
-        int bw = Math.min(width - 24, 460);
-        cell = Math.max(14, (int) (bw / 14.5f));
-        rowH = Math.min(24, Math.max(16, cell));
-        outH = Math.max(14, rowH * 3 / 4);
+        int bw = Math.min(Math.min(width - 24, 400), (int) (width * 0.72f));
+        cell = Math.max(13, (int) (bw / 14.5f));
+        rowH = Math.min(18, Math.max(14, cell * 4 / 5));
+        outH = Math.max(12, rowH * 4 / 5);
         int boardW = (int) (cell * 14.5f);
         int boardH = 3 * rowH + 2 * outH;
         boardX = (width - boardW) / 2;
@@ -166,9 +166,14 @@ public class RouletteBoardScreen extends Screen {
         Vec3 toMe = new Vec3(me.x - c.x, 0, me.z - c.z);
         if (toMe.lengthSqr() < 1e-4) toMe = new Vec3(0, 0, 1);
         toMe = toMe.normalize();
-        ShotCamera.pos = c.add(toMe.scale(1.1)).add(0, 3.3, 0);
-        ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(toMe.x, -toMe.z)); // looking from your side across the table
-        ShotCamera.pitch = 66;
+        // high over your side of the table, aimed a little short of it, so the table sits in the top half of the
+        // screen, above the felt panel
+        Vec3 cam = c.add(toMe.scale(1.9)).add(0, 2.6, 0);
+        Vec3 aim = c.add(toMe.scale(0.75));
+        Vec3 d = aim.subtract(cam);
+        ShotCamera.pos = cam;
+        ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        ShotCamera.pitch = (float) Math.toDegrees(-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
         ShotCamera.active = true;
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (!minecraft.gui.hud.isHidden()) minecraft.gui.hud.toggle();
@@ -351,14 +356,14 @@ public class RouletteBoardScreen extends Screen {
             String v = String.valueOf(DENOMS[i]);
             g.text(font, v, cx - font.width(v) / 2, cy - 4, i == 0 ? 0xFF202020 : 0xFFFFFFFF, false);
         }
-        g.text(font, "drag onto the felt · right-click a spot to take chips back", boardX + 112, trayY + 6, MUTED, false);
+        g.text(font, "drag chips onto the felt · right-click removes", boardX + 112, trayY + 6, MUTED, false);
         // the last numbers
         int hx = boardX + (int) (cell * 14.5f), hy = trayY + 3;
         for (int n : HISTORY) {
             String s = Casino.label(n);
             int w = Math.max(14, font.width(s) + 4);
             hx -= w + 2;
-            if (hx < boardX + 112 + font.width("drag onto the felt · right-click a spot to take chips back") + 6) break;
+            if (hx < boardX + 112 + font.width("drag chips onto the felt · right-click removes") + 6) break;
             g.fill(hx, hy + 10, hx + w, hy + 22, n == 0 || n == Casino.DOUBLE_ZERO ? GREEN : Casino.RED.contains(n) ? RED : BLACK);
             g.text(font, s, hx + w / 2 - font.width(s) / 2, hy + 12, 0xFFFFFFFF, false);
         }

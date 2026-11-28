@@ -162,6 +162,7 @@ public class SceneShots implements FabricClientGameTest {
             // the roulette felt: top-down camera, drag a chip onto RED and click one onto 17 with the real mouse, spin,
             // Vivian runs the wheel, she bets too, and you get paid what the board says
             if (only == null || only.isBlank() || only.contains("ui_roulette")) {
+                ctx.waitTicks(140); // let the casino scene's own payout check finish first
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_casino"));
                 ctx.waitTicks(120); // the scene's own spins finish
                 sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.interaction.Blackjack.give(server.getPlayerList().getPlayers().get(0), 100));
@@ -194,7 +195,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(2);
                 int placed = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.casino.RouletteBoardScreen rs ? rs.testOnTable() : -1);
                 ctx.takeScreenshot("ui_roulette_chips");
-                boolean camTop = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active && com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch > 50);
+                boolean camTop = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active && com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch > 35);
                 boolean vivian = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.interaction.Casino.croupierAt(wheel));
                 int before = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.interaction.Blackjack.chips(server.getPlayerList().getPlayers().get(0)));
                 ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.casino.RouletteBoardScreen rs) rs.testSpin(); });

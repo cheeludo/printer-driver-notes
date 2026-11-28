@@ -119,6 +119,14 @@ public final class FigureModel {
      * her hip line onto the tops of her thighs. Textured from the back of her body (so pants and skirts show on them).
      */
     public static com.beckytidus.girlfriendmod.content.BodyPart.Sphere[] rearLobes(Shape s) {
+        return rearLobes(s, false);
+    }
+
+    /**
+     * Her rear as two round shapes. {@code fromLegs}: dressed from the top of the back of her legs (pants, shorts, a
+     * skirt) when she wears separate bottoms; otherwise from her hips' band of the body (a bikini bottom, a dress).
+     */
+    public static com.beckytidus.girlfriendmod.content.BodyPart.Sphere[] rearLobes(Shape s, boolean fromLegs) {
         if (s.rear <= 0.02f) return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[0];
         float halfW = width(10.2f, s) / 2;
         // fuller and lower: as wide as her hips, coming down over the tops of her thighs, round from every side
@@ -126,10 +134,53 @@ public final class FigureModel {
         float ry = 3.0f + 0.4f * s.rear, cy = 14.2f - ry;
         float out = 1.4f * s.rear;
         float rz = Math.min(1.8f + 1.0f * s.rear, (2f + out + 1.4f) / 2f), cz = 2f + out - rz;   // and never comes through her front
-        // dressed like her hips: the top of the back of each leg (her pants / shorts / skirt), not the shirt above
-        return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[]{
+        if (fromLegs) return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[]{
             new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{cxp, cy, cz}, new float[]{rx, ry, rz}, 28f, 52f, 4f, 5f, true, 16),
             new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{-cxp, cy, cz}, new float[]{rx, ry, rz}, 12f, 20f, 4f, 5f, true, 16)};
+        float v = 20f + Math.max(0f, cy - ry), vh = Math.min(2 * ry, 32f - v);
+        return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[]{
+            new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{cxp, cy, cz}, new float[]{rx, ry, rz}, 32f, v, 4f, vh, true, 16),
+            new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{-cxp, cy, cz}, new float[]{rx, ry, rz}, 36f, v, 4f, vh, true, 16)};
+    }
+
+    private static final java.util.Map<net.minecraft.resources.Identifier, Boolean> BOTTOMS = new java.util.HashMap<>();
+
+    /**
+     * Does this skin wear separate bottoms (the tops of her legs a different colour from her back above)? Then her rear
+     * takes the pants' colours; otherwise the hip band's (bikini, dress, bare legs). Worked out once per texture.
+     */
+    public static boolean separateBottoms(net.minecraft.resources.Identifier tex) {
+        Boolean known = BOTTOMS.get(tex);
+        if (known != null) return known;
+        boolean r = false;
+        try {
+            var t = net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(tex);
+            if (t instanceof net.minecraft.client.renderer.texture.DynamicTexture dt && dt.getPixels() != null) {
+                var img = dt.getPixels();
+                int k = Math.max(1, img.getWidth() / 64);
+                int[] back = avg(img, 33 * k, 25 * k, 39 * k, 28 * k), leg = avg(img, 12 * k, 20 * k, 16 * k, 23 * k);
+                int d = Math.abs(back[0] - leg[0]) + Math.abs(back[1] - leg[1]) + Math.abs(back[2] - leg[2]);
+                r = d > 60;
+            } else return false; // not painted yet: ask again later
+        } catch (Exception ignored) {
+        }
+        if (BOTTOMS.size() > 256) BOTTOMS.clear();
+        BOTTOMS.put(tex, r);
+        return r;
+    }
+
+    private static int[] avg(com.mojang.blaze3d.platform.NativeImage img, int x0, int y0, int x1, int y1) {
+        long r = 0, g = 0, b = 0, n = 0;
+        for (int y = y0; y < y1 && y < img.getHeight(); y++)
+            for (int x = x0; x < x1 && x < img.getWidth(); x++) {
+                int c = img.getPixel(x, y); // ARGB
+                if ((c >>> 24) < 128) continue;
+                r += c >> 16 & 0xFF;
+                g += c >> 8 & 0xFF;
+                b += c & 0xFF;
+                n++;
+            }
+        return n == 0 ? new int[]{0, 0, 0} : new int[]{(int) (r / n), (int) (g / n), (int) (b / n)};
     }
 
     // ================================================================ hair down her back

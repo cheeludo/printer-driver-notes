@@ -125,7 +125,7 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             poseStack.pushPose();
             m.body.translateAndRotate(poseStack);
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.torso(pose, vc, flatBack, false, light, overlay));
-            BodyPart.Sphere[] lobes = FigureModel.rearLobes(shape);
+            BodyPart.Sphere[] lobes = FigureModel.rearLobes(shape, FigureModel.separateBottoms(texture));
             if (lobes.length > 0) {
                 float shade = Math.min(1.1f, 0.4f + 0.25f * g.rearSize);
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture),
