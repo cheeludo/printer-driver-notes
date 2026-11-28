@@ -1215,6 +1215,7 @@ public class SceneShots implements FabricClientGameTest {
                     for (var her : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.GirlFriendEntity.class, new net.minecraft.world.phys.AABB(o).inflate(450),
                         h -> !(h instanceof com.beckytidus.girlfriendmod.entity.FriendEntity))) {
                         her.stopRiding();
+                        her.setFollowingQuiet(false); // (the build called her over, so she'd follow you around the airport)
                         her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
                     }
                     return "runway=" + runway + " glass=" + glass + " sign=" + sign + " hangars=" + hangars.size() + " shell=" + shell + " jumbo=" + planeBlocks
