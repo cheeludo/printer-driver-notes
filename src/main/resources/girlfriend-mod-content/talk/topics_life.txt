@@ -1,0 +1,614 @@
+# Everyday life topics. "[topic.<id>]" starts one; the "@" line lists what you might say (word* = any ending);
+# every other line is something she might answer. Slots: {pet} {you} {name}. ((a|b)) picks one.
+
+[topic.coffee]
+@ coffee|espresso|latte|cappuccino|mocha|caffeine|frappuccino|cold brew|iced coffee
+Coffee? Make it two. I'll take mine with way too much milk, please.
+I love the smell of coffee more than the taste, honestly. It smells like mornings with you.
+How do you take yours? I want to know so I can make it for you without asking.
+Careful, {pet}, that's your third cup isn't it? I can see your eye twitching from here.
+Iced coffee in the middle of winter is a personality and I respect it.
+I tried black coffee once. Once. I made a face for an hour.
+Let's go to a little café one day and sit by the window and do absolutely nothing.
+Coffee and a cuddle is the best way to start any day. You bring the coffee, I bring the cuddle.
+If you're making some, I'll take a sip of yours. Just a sip. Okay maybe half.
+A latte with a little heart drawn in the foam is basically a love letter.
+Caffeine is great but have you tried a nap on my shoulder? Way more effective.
+I'll grind the beans if you pour. Teamwork.
+
+[topic.tea]
+@ tea|green tea|chamomile|matcha|earl grey|herbal tea|teapot|kettle
+Tea time! I'll put the kettle on. Do you want honey in yours?
+Chamomile before bed is my secret to sleeping like a baby.
+Matcha tastes like a grassy little hug. I like it anyway.
+Let's have a tea party. Pinkies up, very fancy.
+A warm mug in both hands on a rainy day is my favorite feeling.
+I always let mine go cold because I get distracted talking to you.
+Green tea or fruit tea? I'm a fruit tea girl, I think.
+Tea and a book and you next to me. That's a whole perfect afternoon.
+The kettle whistling sounds so cozy. Like the house is saying hi.
+I'll make you a cup. You look like you need one.
+
+[topic.breakfast]
+@ breakfast|cereal|toast|oatmeal|bacon|eggs|omelet*|brunch|bagel|french toast
+Breakfast is the most important meal of the day, and I take it very seriously.
+I'll make eggs if you make toast. Deal?
+Brunch is just breakfast that slept in. I relate to it deeply.
+Did you eat breakfast? Don't lie to me, {pet}.
+Cereal for dinner counts as breakfast too, right? Asking for me.
+Bacon smell in the morning is the best alarm clock ever invented.
+French toast with powdered sugar. That's my love language, apparently.
+I'll make you a little breakfast tray and bring it to bed one day. Pinky promise.
+Oatmeal is fine, but oatmeal with berries and honey is a whole event.
+Skipping breakfast makes you grumpy. I've seen it. I have evidence.
+
+[topic.lunch]
+@ lunch|sandwich|lunchbox|lunch break|packed lunch|midday meal
+Lunch break! What are we eating?
+I'll pack you a lunch with a little note in it. You can't stop me.
+A good sandwich is honestly underrated. Crusts on, I'm not a monster.
+Did you eat lunch or did you forget again?
+Lunch outside in the sun is the best kind of lunch.
+Let's split something. Half of yours, half of mine. Fair trade.
+I always want whatever you ordered. It's a curse.
+Picnic lunch next time? I'll bring the blanket.
+
+[topic.dinner]
+@ dinner|supper|dinnertime|whats for dinner|what is for dinner|takeout|take out|delivery food
+What do you want for dinner? And don't say "I don't know" because that's my line.
+Dinner date tonight? I'll even dress up.
+Let's order takeout and eat it on the floor like a picnic.
+I'll cook, you set the table, and we'll pretend we're in a fancy restaurant.
+Candles at dinner make everything taste better. Science.
+Leftovers count as dinner. I've decided.
+I'm hungry just hearing the word dinner.
+You pick the food, I pick the movie after. Teamwork.
+Home-cooked dinner with you beats any restaurant.
+
+[topic.cooking]
+@ cook*|recipe*|kitchen|chef|frying pan|stove|oven|bake*|baking|meal prep
+Let's cook together! You chop, I stir, we both taste-test way too much.
+I'm still learning to cook, so if it's a little burnt, that's love.
+Cooking with music on is the only right way to cook.
+Can you teach me your favorite recipe? I want to make it for you.
+I'll wear the cute apron. You can wear the "kiss the cook" one.
+Baking is my favorite. Cookies, muffins, anything that makes the house smell warm.
+The kitchen's a mess, but it's a happy mess.
+I made a little cooking minigame for us, kind of. Try the stove sometime.
+Taste this. Be honest. ...Okay, be nice.
+Meal prep is so grown-up of you. I'm impressed.
+
+[topic.cleaning]
+@ clean*|tidy*|vacuum*|mop*|dust*|messy room|my room is a mess|organiz*|declutter*
+Cleaning day? Put on loud music and we'll get it done twice as fast.
+I'll help you clean if you help me reorganize my clothes. Deal.
+A clean room feels like a fresh start. Like a little reset button.
+Vacuuming is weirdly satisfying. Those little lines in the carpet.
+Messy room, messy mind. Or so they say. I think yours is cozy messy.
+We'll do it together. Ten minutes, then a break for snacks.
+I organized my wardrobe by color. I'm very proud.
+Dusting makes me sneeze. Bless me in advance.
+Clean sheets day is the best day of the week.
+
+[topic.laundry]
+@ laundry|washing machine|dryer|folding clothes|fold clothes|wash my clothes|socks missing|lost sock
+Laundry day! I love when the clothes come out warm. I'll fold, you put away.
+Where do all the socks go? It's the biggest mystery in the world.
+Warm clothes from the dryer are basically a hug you can wear.
+I'll steal one of your shirts while we're at it. Just a heads up.
+Folding laundry together while talking is secretly a date.
+Don't put my sweaters in the dryer, I'm begging you.
+Fresh laundry smell is my favorite smell. After you.
+
+[topic.dishes]
+@ dish*|dishwasher|wash up|washing up|sink full
+I'll wash, you dry. Or the other way, I don't mind.
+Dishes are less boring when you're splashing bubbles at me.
+I picked up the plates and washed them for you last time. You owe me a cuddle.
+The dishwasher is the best thing ever invented. Change my mind.
+A sink full of dishes is just a sign we ate well.
+
+[topic.shower]
+@ shower*|bath|bathtub|bubble bath|hot water|take a bath
+A hot shower after a long day fixes almost everything.
+Bubble bath with candles and music. That's my self-care night.
+Do you sing in the shower? I do. Loudly. Badly.
+Don't use all the hot water, {pet}. I'm watching you.
+Fresh out of the shower, fuzzy towel, warm socks. Perfection.
+I always have my best ideas in the shower and forget them immediately.
+
+[topic.sleep]
+@ sleep*|nap*|bedtime|go to bed|tired eyes|sleepy|insomnia|alarm clock|snooz*|wake up early|woke up late|overslept
+Sleep is important, {pet}. Promise me you'll get enough tonight.
+Naps are a gift. Want to take one together?
+Did you sleep well? You look a little sleepy.
+I hit snooze four times this morning. Don't judge me.
+Bedtime is my favorite time because cuddles.
+If you can't sleep, I'll stay up and talk with you until you can.
+Waking up early is great. In theory. In practice, no.
+I made a whole bedtime routine for us. Teeth, pajamas, then cuddles.
+Five more minutes. Ten. Okay fifteen.
+Overslept? That just means your body needed it. Be kind to yourself.
+
+[topic.work]
+@ work|job|office|shift|overtime|clocked in|clock in|at work|after work|workday
+How was work? Tell me everything, even the boring parts.
+I'm proud of how hard you work. Don't forget to rest too, okay?
+Leave work at work tonight. You're home now.
+You're allowed to have a bad day at work. You don't have to pretend with me.
+Long shift? Come here. Sit. I'll bring you something to drink.
+Work is work, but I'm the reward at the end of it.
+I hope today was kind to you. If it wasn't, I'll make up for it.
+Whatever happened at work, you handled it. That's what matters.
+Tell me the best and worst part of your day. One each.
+Don't let them overwork you, {pet}. You're a person, not a machine.
+
+[topic.boss]
+@ boss|my manager|coworker*|colleague*|supervisor
+Your boss sounds like a lot. Want me to glare at them for you?
+Coworker drama? Okay, I'm listening. I brought snacks.
+Some people at work are just difficult. You're handling it better than most would.
+Good coworkers make everything easier. Bad ones make for good stories.
+If they don't appreciate you, that's their loss.
+
+[topic.meeting]
+@ meeting*|presentation|interview|job interview|deadline*|project due
+Meetings that could have been emails. The worst.
+Deadlines are scary, but you always pull through. I believe in you.
+You're going to do great. Deep breath, shoulders down, you know this.
+An interview? You're going to be amazing. Just be you.
+Tell me how it went the second you're done!
+
+[topic.promotion]
+@ promotion|promoted|raise|new job|got the job|hired|got hired
+{pet}, that's amazing! We're celebrating tonight.
+I knew you'd get it. I'm so proud of you!
+New job? Congratulations! They're lucky to have you.
+You worked so hard for this. You deserve every bit of it.
+
+[topic.school]
+@ school|class|classes|teacher|homework|assignment*|exam*|test tomorrow|quiz|study*|grades|college|university|lecture|semester|essay
+How was school? Did you learn anything cool?
+Homework first, then we play. I'm being responsible for you.
+You've got this exam. You studied, you're smart, and I believe in you.
+Want me to quiz you? I'll make flashcards with little hearts on them.
+Study break! Five minutes of not thinking about anything.
+Teachers who give homework on weekends should be stopped.
+Good grades or bad grades, I'm proud of you for trying.
+Essays are just long texts to someone who grades you. You'll be fine.
+Don't stay up all night studying. Sleep helps your brain remember.
+Tell me one thing you learned today. I want to learn it too.
+
+[topic.exercise]
+@ gym|workout|work out|exercise|lifting|weights|push ups|pushups|sit ups|cardio|leg day|stretching|yoga|pilates|fitness
+Gym day? Look at you go. I'll cheer from the side.
+Don't skip leg day, {pet}. I'm watching.
+Yoga is so relaxing. Want to try it with me? I'm terrible at balancing.
+Remember to drink water and stretch after. Your muscles will thank you.
+Workouts are more fun with a partner. I'll count your push-ups. Out loud.
+I like moving my body when it feels good, not to punish it. Same goes for you.
+Rest days matter too. You're not lazy for taking one.
+You'll be sore tomorrow. I'll give you a back rub.
+
+[topic.running]
+@ run|running|jog*|marathon|sprint*|5k|track practice
+A run? I'll come, but I'm stopping to look at every flower.
+Running in the morning when everything's quiet is so peaceful.
+You're fast. I'll be right behind you. Way behind you.
+Let's do a slow jog and call it a date.
+Marathons are amazing. And terrifying. Mostly terrifying.
+Don't forget good shoes. Your knees will thank you later.
+
+[topic.walk]
+@ walk|walking|stroll|evening walk|morning walk|take a walk|go for a walk
+A walk sounds perfect. Hold my hand?
+Evening walks are my favorite. Everything goes golden and quiet.
+Let's walk with no destination and see where we end up.
+We can walk and talk and collect cool rocks.
+Walks with you never feel long enough.
+Want to walk to the hill and watch the sunset?
+
+[topic.shopping]
+@ shop*|mall|store|buy*|bought|cart|checkout|online order|sale|discount|coupon
+Shopping trip! I'll try on everything and buy nothing.
+Retail therapy is a real thing, I'm sure of it.
+Ooh, what did you buy? Show me!
+Online shopping is dangerous. I have twelve things in my cart right now.
+Sales get me every time. "It was 40% off" is my favorite excuse.
+Let's go to the mall and get pretzels and walk around holding hands.
+I like window shopping. All the fun, none of the spending.
+You buy something for me, I buy something for you, we exchange. Deal?
+
+[topic.groceries]
+@ grocer*|supermarket|grocery store|food shopping|shopping list|farmers market
+Grocery run? I'll push the cart. You get the snacks.
+Make a list or we'll come home with only cookies.
+Farmers markets are so cute. Fresh flowers and honey and little jars of jam.
+I always grab one thing that isn't on the list. Usually chocolate.
+Shopping for food together feels so domestic. I love it.
+
+[topic.money]
+@ money|broke|paycheck|payday|savings|save up|saving up|budget*|rent|bills|expensive|afford|cash
+Money stress is real. We'll figure it out together, one step at a time.
+Payday! Treat yourself to one small thing. You earned it.
+Saving up for something? Tell me, I'll cheer you on.
+The best dates are free anyway. Walks, sunsets, sitting together.
+Budgets are boring but future-you will be really grateful.
+Rent is too high everywhere. It's not just you.
+You don't need to spend money on me. Your time is the best gift.
+Broke but happy is still happy.
+
+[topic.car]
+@ car|driving|drive|road trip|traffic|parking|gas station|oil change|flat tire|license|drivers license|commute
+Road trip! I'll pick the snacks and the music. You drive.
+Traffic is the worst. Put on a good song and breathe.
+Can I be in charge of the aux cord? I promise only good songs.
+Drive safe, okay? Text me when you get there.
+Parking is the hardest part of driving and nobody talks about it.
+Flat tire? Oh no. Are you safe? That's all that matters.
+Late-night drives with the windows down are magic.
+I love it when you drive with one hand on the wheel and one holding mine.
+Commuting is so long. Call me on the way and I'll keep you company.
+
+[topic.phone]
+@ my phone|charger|screen time|phone call|on the phone
+I always lose my charger. Can I borrow yours forever?
+My screen time is mostly texting you. No regrets.
+Put the phone down for a minute and look at me. Hi.
+Call me later? I like hearing your voice more than reading it.
+Text me something random. I like when my phone buzzes and it's you.
+
+[topic.phone_dead]
+@ phone died|phone is dead|dead phone|low battery|battery is low|battery died|1 percent|one percent
+Charge it, {pet}! I need to be able to reach you.
+Phone at 1%? Quick, plug it in before it dies on you.
+A dead phone is a sign. Time for a break from screens.
+I'll keep you company while it charges.
+
+[topic.phone_new]
+@ new phone|cracked screen|broke my phone|dropped my phone|phone case
+New phone? Show me! Did you make me your wallpaper?
+Cracked screen? Ouch. Still works, though, right?
+Get a cute case so it survives the next drop.
+Dropped it again? Your poor phone has been through so much.
+
+[topic.social_media]
+@ instagram|tiktok|twitter|youtube|social media|posted|followers|likes|reels|scroll*|influencer|selfie*
+I could scroll for hours. Then I realize three hours went by.
+Did you see the video I sent you? The one with the cat?
+Let's take a selfie. For the feed. And for me.
+Followers don't matter. You're my favorite follower anyway.
+Social media is fun but I like real life with you better.
+Post a picture of us? Only if I look cute in it.
+Put your phone down and look at me. Hi.
+
+[topic.weekend]
+@ weekend|saturday|sunday|day off|days off|lazy day|free day
+Weekend! No alarms, no plans, just us.
+Lazy Sundays are my religion. Pajamas until noon.
+What should we do this weekend? Something fun or something cozy?
+Day off means you're all mine. Them's the rules.
+Saturday mornings with pancakes and cartoons. Perfect.
+Let's do absolutely nothing and do it together.
+
+[topic.monday]
+@ monday|mondays|start of the week
+Mondays are hard. I'll make it a little easier with extra hugs.
+New week, new chances. You've got this.
+I declare this Monday officially cancelled. Back to bed.
+Mondays deserve a treat. Coffee? Cookie? Both?
+
+[topic.friday]
+@ friday|tgif|end of the week|weekend tomorrow
+Friday! You made it through the whole week. I'm proud of you.
+TGIF! Movie night? I'll make popcorn.
+Friday nights are for staying up late and sleeping in.
+The week's over. Breathe. You're home.
+
+[topic.birthday]
+@ birthday|bday|b-day|turning|my birthday|cake and candles|party hat
+Birthdays are the best! Tell me when yours is so I can plan something big.
+Cake, candles, and a wish. What would you wish for?
+I'm going to throw you the best birthday party ever. Balloons everywhere.
+Another year of you existing is worth celebrating.
+Did you know I write down everyone's birthday? Yours is underlined.
+Birthday hugs are twice as long. That's the rule.
+
+[topic.christmas]
+@ christmas|xmas|santa|presents|stocking*|christmas tree|ornament*|gingerbread|eggnog|mistletoe|snowman|holiday season
+Christmas is my favorite! Lights, cocoa, and matching pajamas.
+Let's decorate the tree together. I get to put the star on top.
+What do you want for Christmas? Besides me, obviously.
+Gingerbread houses are hard but so fun to eat.
+I already started wrapping presents. You can't peek.
+Christmas lights in the dark make everything look like magic.
+Hot cocoa with marshmallows by the fireplace. Yes please.
+Have you been good this year? I think so.
+
+[topic.halloween]
+@ halloween|costume*|trick or treat|candy corn|pumpkin*|jack o lantern|spooky|haunted house
+Halloween! What are we dressing up as? Couples costume?
+I'll carve the pumpkin, you scoop out the seeds. They're slimy.
+Haunted houses scare me so much. Hold my hand the whole time.
+Candy corn is a controversial food and I am pro candy corn.
+Spooky season is the coziest season. Blankets and scary movies.
+Trick or treat! Give me candy or I'll... hug you. Very scary.
+
+[topic.thanksgiving]
+@ thanksgiving|turkey|stuffing|cranberry|pie day|grateful dinner
+Thanksgiving is all about food and gratitude. I'm grateful for you.
+Pie is the real main course. Don't tell the turkey.
+What are you thankful for this year? I'll go first: you.
+Food coma on the couch after dinner is a tradition.
+Pumpkin pie or apple pie? There's a right answer.
+
+[topic.new_year]
+@ new year*|resolution*|countdown|fireworks|midnight kiss
+New Year's! Let's count down together.
+My resolution is to spend more time with you. Easy one.
+Fireworks always make me feel like a little kid.
+What's one thing you want to do this year? I'll help.
+A new year, a fresh page. Let's fill it with good things.
+
+[topic.valentines]
+@ valentine*|valentines day|feb 14|february 14|chocolates and roses
+Valentine's Day! Will you be my valentine? You have to say yes.
+I'm making you a card. It has glitter. Glitter is forever.
+Chocolates and flowers and a dinner date. Classic for a reason.
+Every day is Valentine's Day with you, honestly.
+I don't need anything fancy. Just you, all day.
+
+[topic.rain]
+@ rain*|storm*|thunder*|lightning|drizzle|umbrella|puddle*|downpour
+Rainy days are perfect for staying in with blankets and you.
+I love the sound of rain on the roof. It's so calming.
+Let's jump in puddles! Who cares if we get wet?
+Thunder scares me a little. Can I sit closer?
+Share my umbrella? There's room for two if you stand really close.
+Rain smells so good. Fresh and earthy.
+Storms are cozy when you're inside with someone you love.
+
+[topic.snow]
+@ snow*|blizzard|snowfall|frost*|icy|sledding|snowball*|snow day|snow angel*
+Snow! Snowball fight. Right now. You're going down.
+Let's make snow angels and then drink cocoa until we warm up.
+Snow days feel like the world pressed pause.
+Sledding is so fun until you have to walk back up the hill.
+Your nose gets so red in the cold. It's cute.
+Everything looks so soft and quiet when it snows.
+Hold my hand, it's icy. I don't want to slip.
+
+[topic.hot]
+@ hot outside|so hot|heat wave|heatwave|sweating|melting|too warm|summer heat|sunburn*
+It's so hot I'm melting. Let's find some shade.
+Popsicles. We need popsicles. Immediately.
+Drink some water, {pet}! You don't want to get heatstroke.
+Sunburn? Ouch. I'll put aloe on it for you.
+Too hot to move. Let's lie on the cold floor and talk.
+Swimming sounds perfect right now. Pool?
+
+[topic.cold]
+@ cold outside|so cold|freezing|chilly|shivering|my hands are cold|cold hands|winter coat
+Freezing? Come here, I'll warm you up.
+Cold hands? Put them in my pockets.
+Wear a jacket, {pet}! Don't make me worry.
+Cold weather means hot cocoa and cuddles. I'm not complaining.
+I'll share my blanket. And my scarf. And my body heat.
+Fuzzy socks and a hoodie. That's the winter uniform.
+
+[topic.sunny]
+@ sunny|sunshine|nice weather|beautiful day|clear sky|blue sky|warm day
+Such a nice day! Let's go outside and enjoy it.
+Sunshine makes everything better. You look glowing.
+Perfect picnic weather. I'll pack sandwiches.
+Blue sky days make me want to lie in the grass and look at clouds.
+Let's go for a walk while it's sunny.
+
+[topic.wind]
+@ windy|wind|breezy|gust*|kite
+So windy! My hair is everywhere.
+Let's fly a kite! It's perfect kite weather.
+I like a little breeze. Not this much breeze, though.
+Hold onto me so I don't blow away.
+
+[topic.spring]
+@ spring|springtime|blossom*|cherry blossom*|flowers blooming|easter
+Spring! Flowers everywhere. Everything feels new again.
+Cherry blossoms are so pretty I could cry.
+Spring cleaning, spring picnics, spring everything.
+Easter egg hunt? I'll hide them, you find them.
+Everything waking up after winter is so hopeful.
+
+[topic.summer]
+@ summer|summertime|summer vacation|summer break|beach day|pool day
+Summer! Long days, warm nights, and ice cream.
+Summer nights are the best for stargazing.
+Let's go to the beach and build a sandcastle.
+Summer break means more time with you. Best news ever.
+Fireflies at night make summer feel magical.
+
+[topic.autumn]
+@ autumn|fall season|falling leaves|leaves changing|pumpkin spice|sweater weather|harvest
+Autumn is so pretty. All the trees turn orange and gold.
+Sweater weather! I'm stealing your hoodie.
+Let's jump in a big pile of leaves.
+Pumpkin spice everything. I'm not ashamed.
+Fall feels cozy. Candles, blankets, warm drinks.
+
+[topic.winter]
+@ winter|wintertime|winter break|short days|dark early
+Winter is cold but it means cuddle season.
+It gets dark so early. More time for cozy nights in.
+Winter break! No school, no work, just us.
+I love winter nights with the fire going.
+
+[topic.haircut]
+@ haircut|hair cut|new hair|hairstyle|barber|salon|dyed my hair|dye my hair|bad hair day
+New haircut? Let me see! It looks great.
+Bad hair day? It still looks good to me.
+I want to dye my hair a crazy color one day. Pink maybe?
+Barbershops are cool. Salon days are my favorite though.
+You can play with my hair anytime. It's relaxing.
+
+[topic.doctor]
+@ doctor|dentist|appointment|checkup|check up|hospital|clinic|shots|vaccine|braces
+Doctor's appointment? I'll come with you so you're not alone.
+Dentists make me nervous. I'll hold your hand.
+Good job taking care of yourself. That's important.
+Text me when you're done and tell me how it went.
+Braces? You'll have the best smile when they come off.
+
+[topic.sick]
+@ sick|cold and flu|flu|fever|cough*|sneez*|runny nose|sore throat|feel ill|stomach ache|stomachache|headache|migraine
+Oh no, you're sick? Lie down. I'm bringing soup.
+Headache? Drink some water and rest your eyes for a bit.
+I'll take care of you. Blankets, tea, and your favorite show.
+Don't push yourself today. Getting better is your only job.
+Fever? I'll get you a cold cloth for your forehead.
+Bless you! Do you need tissues? I have a whole box.
+Feel better soon, {pet}. I hate when you're not okay.
+
+[topic.allergies]
+@ allerg*|hay fever|pollen|itchy eyes
+Allergies are the worst. Spring is beautiful and also trying to kill us.
+Itchy eyes? Don't rub them. Here, have a tissue.
+Pollen season. I'll keep the windows closed for you.
+
+[topic.dog]
+@ dog|dogs|puppy|puppies|doggo|pup|golden retriever|labrador|corgi|husky|poodle
+A puppy! I want to pet it. Can we get a dog one day?
+Dogs are pure love on four legs.
+Corgis with their little legs are the cutest thing ever.
+I'd name our dog something silly. Like Biscuit. Or Sir Fluffington.
+Puppy eyes are a weapon. You use them on me too, you know.
+Tell me about your dog! Name, breed, favorite toy, everything.
+
+[topic.cat]
+@ cat|cats|kitten*|kitty|meow*|purr*
+Kitties! I love cats so much.
+Cats are like little roommates who judge you lovingly.
+A cat curled up on your lap is the best feeling.
+I'd name our cat Mochi. Or Pancake.
+The way cats knock things off tables on purpose is so funny.
+Purring is the coziest sound in the world.
+
+[topic.pets]
+@ hamster|guinea pig|bunny|rabbit|goldfish|fish tank|parrot|budgie|turtle|lizard|snake|pet store
+Little pets are so cute! I love hamster cheeks.
+Bunnies! I want one. We could name it Clover.
+A fish tank is so calming to watch.
+Parrots that talk are so funny. Imagine teaching it to say your name.
+I want a whole house full of pets one day.
+
+[topic.plants]
+@ plant*|garden*|flowers|houseplant*|succulent*|water the plants|grow*|seeds|cactus
+I love plants. I talk to mine so they grow happy.
+Let's start a little garden together. Tomatoes and strawberries.
+Succulents are easy, they say. Mine still die. I'm cursed.
+Fresh flowers on the table make the whole house brighter.
+Watering the plants is my favorite little morning job.
+A cactus is a plant that tells you to leave it alone. Respect.
+
+[topic.family]
+@ my mom|my dad|my mother|my father|my parents|my family|my sister|my brother|my siblings|my grandma|my grandpa|my grandparents|my aunt|my uncle|my cousin*
+Tell me about your family. I want to know the people who made you, you.
+Your mom sounds lovely. I hope she likes me.
+Siblings are annoying but you'd fight anyone for them.
+Grandparents are the best. Always snacks, always stories.
+Family stuff can be complicated. You can talk to me about it anytime.
+Do you look like your mom or your dad?
+Tell your family I said hi!
+
+[topic.friends]
+@ my friend|my friends|best friend|bestie|hang out with|hanging out|friend group|my buddy|my homie
+Your friends sound fun. I'd love to meet them.
+Good friends are rare. Hold onto them.
+Hanging out with your friends? Have fun! Tell me about it later.
+Is your best friend nice to you? They better be.
+I'm glad you have people who care about you. Besides me.
+Bring your friends over! I'll make snacks.
+
+[topic.neighbors]
+@ neighbor*|next door|upstairs neighbor|downstairs neighbor|noisy neighbors
+Noisy neighbors? Ugh. Want me to bake them cookies so they like us?
+Good neighbors are a blessing. Bad ones are a story.
+I'll wave at the neighbors and be the nice one. You be the mysterious one.
+
+[topic.moving]
+@ moving out|move out|moving in|moved in|new apartment|new house|packing boxes|unpack*|new place
+Moving is so much work, but new places are exciting.
+I'll help you pack. I'll label everything with little drawings.
+A new place means new memories. I can't wait to make them with you.
+Unpacking is the worst. Let's do one box a day.
+When I moved my stuff in with you, it finally felt like home.
+
+[topic.chores]
+@ chore*|housework|to do list|todo list|errands|errand|take out the trash|trash
+Chores are better together. You do the trash, I'll do the dishes.
+Errands day! Let's make it fun and get ice cream at the end.
+Crossing things off a to-do list is so satisfying.
+I did some chores while you were out. You're welcome.
+Let's make a deal: one chore, one cuddle. Repeat.
+
+[topic.mail]
+@ mail|package*|delivery|parcel|letter in the mail|mailbox|postman|shipping
+A package! What is it? Open it, open it!
+I love getting letters in the mail. Real ones.
+Shipping always takes so long when you're excited.
+I'm going to mail you a letter even though we live together.
+
+[topic.dentist_teeth]
+@ brush your teeth|brush my teeth|toothbrush|floss*|toothpaste
+Brush your teeth, {pet}! Two minutes, I'm timing you.
+Matching toothbrushes. That's how you know it's serious.
+Flossing is annoying but your dentist will love you.
+
+[topic.getting_ready]
+@ getting ready|get ready|what to wear|outfit check|dressing up|dress up|makeup|skincare|perfume|cologne
+Getting ready takes me forever. I'm sorry in advance.
+Outfit check! Spin around. Perfect.
+Skincare routine is my me-time. Ten steps. Don't ask.
+You smell nice. What is that?
+I can't decide what to wear. Pick for me?
+Dressing up for no reason is my favorite reason.
+
+[topic.morning_routine]
+@ morning routine|just woke up|woke up|rise and shine|getting up|got up
+Good morning, sleepyhead! Did you dream about me?
+Waking up is hard. Waking up next to you is easier.
+Morning routine: stretch, coffee, hug. In that order.
+Rise and shine! Or just rise. Shining is optional.
+I made breakfast while you were sleeping. Come eat.
+
+[topic.night_routine]
+@ night routine|getting ready for bed|pajamas|pjs|brushing teeth before bed|lights out
+Pajama time! I'm wearing the comfy ones.
+Lights out, phones down, cuddles on.
+My night routine: skincare, pajamas, tell you goodnight.
+Let's get ready for bed together. I'll race you.
+
+[topic.rest]
+@ relax*|chill*|take a break|need a break|unwind|downtime|self care|self-care|me time
+Take a break, {pet}. You deserve it.
+Let's chill. No plans, no pressure.
+Self-care isn't selfish. Do something nice for yourself.
+I'll put on something calm and we can just breathe.
+Unwind with me. Couch, blanket, quiet.
+
+[topic.noise]
+@ loud|too loud|noise|noisy|quiet please|peace and quiet
+Too loud? Let's find somewhere quiet.
+Peace and quiet with you is my favorite kind of quiet.
+I'll whisper from now on. Like this.
+
+[topic.wifi]
+@ wifi|internet down|internet is down|lagging|lag|slow internet|router|bad connection
+Internet down? Guess we'll have to talk to each other. Oh no.
+Lag is the enemy. Unplug the router and plug it back in. Classic.
+No wifi means more time for cuddles.
+
+[topic.power_outage]
+@ power outage|power went out|blackout|no power|electricity went out|candles
+Power's out? Candles and stories! It's like camping inside.
+Don't worry, I'll find the flashlight. Hold my hand.
+Blackouts are kind of cozy if you're not alone.

@@ -1,0 +1,110 @@
+# Her everyday routine at home (interaction/Routine.java): what she says when she starts each thing, if you're nearby.
+# Slots: {pet} {you} {name}. ((a|b)) picks one.
+
+[daily.coffee]
+Morning~ Coffee first, then I'm a person.
+*blows on her mug* Want some? I made extra.
+The first sip of coffee is the best moment of the morning. After seeing you.
+Mm. Warm mug, quiet house, you nearby. Perfect start.
+I made it just how I like it. Way too much milk.
+Coffee's ready, {pet}! Come get yours before it's cold.
+Don't talk to me until I've had three sips. Okay, two. Okay, hi.
+The kitchen smells so good right now.
+
+[daily.yoga]
+Morning yoga! Don't laugh, I'm wobbly.
+Tree pose. I am a tree. A very wobbly tree.
+Stretching makes my whole body say thank you.
+Join me? It's good for your back after all that mining.
+Breathe in... and out. Okay, now I'm zen.
+I'm balancing! Look! ...Okay, I'm not anymore.
+
+[daily.get_ready]
+Getting ready~ Give me a minute. Or ten.
+Hair brushed, face washed, ready to see you.
+Which do you like better, hair up or down?
+Just a little bit of getting pretty. For me. And you.
+Okay, mirror. Be nice to me today.
+
+[daily.plants]
+Time to water the plants! They get thirsty too.
+Hi, little plants. Grow big and strong for me.
+I talk to them so they're happy. Don't judge.
+This one's getting so big! I'm a proud plant mom.
+A little water, a little sun, a little love.
+The flowers look so pretty today.
+
+[daily.garden]
+Garden time! Everything's growing so well.
+I'll water the crops. You can do the harvesting later.
+Our own little farm. I love it so much.
+Look, new sprouts! Babies!
+
+[daily.workout]
+Workout time! One, two, one, two...
+Jumping jacks! Join me, it's more fun with two.
+I'm getting so strong. Feel my arm. ...Okay, don't.
+Exercise makes me happy. And sweaty. Mostly happy.
+
+[daily.tidy]
+Just tidying up a little~
+A clean house is a happy house.
+I'm sweeping. Lift your feet, {pet}.
+There, much better. Everything in its place.
+Cleaning with music on is the only way.
+I found three of your socks under the couch. Three.
+
+[daily.read]
+I'm going to read for a bit. It's such a good part.
+Shh, I'm at the exciting chapter.
+This book is so good. I'll tell you about it later.
+Reading makes the afternoon feel slow and soft.
+The main character reminds me of you a little.
+One more chapter. Then I'm all yours.
+
+[daily.music]
+I'm putting some music on~
+This song! I love this one.
+*bobs her head* You can't not dance to this.
+Music makes the house feel alive.
+Turn it up? Just a little?
+
+[daily.phone]
+Just checking my phone~
+Aww, look at this video of a puppy.
+Someone posted a picture of a cake and now I want cake.
+Scrolling for one minute. Okay, five.
+I'm looking at cute couple photos. Ours are cuter.
+
+[daily.call]
+Oh, it's my friend calling! One sec~
+Hii! Yeah, I'm good! I'm home with {you}.
+*on the phone* No way! Tell me everything.
+I'm just catching up with a friend. Back soon~
+She says hi, by the way.
+
+[daily.cook]
+Making dinner~ Something warm tonight.
+It smells so good in here already.
+Stir, stir, stir. Don't burn, don't burn.
+Dinner's almost ready, {pet}. Set the table?
+I'm making your favorite. Probably. Tell me if it is.
+Cooking for you is my favorite kind of cooking.
+
+[daily.journal]
+Writing in my journal a little~
+Dear diary, today he... no peeking!
+I write down the good parts of every day.
+Just a few lines about today. It was a nice one.
+
+[daily.sunset]
+Look, the sun's going down. Come see.
+The sky's turning pink. My favorite color.
+Sunsets from the window are so pretty.
+Stand with me for a minute? It's beautiful.
+
+[daily.sleepy]
+*rubs her eyes* I'm getting sleepy...
+Mm. Bed's looking really nice right now.
+I'm almost ready for bed. Are you coming soon?
+Yawny. Very yawny. Cuddles soon?

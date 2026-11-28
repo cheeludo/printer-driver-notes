@@ -1,0 +1,54 @@
+{
+ "_comment": "Checking the time on her wrist.",
+ "length": 40,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      -82,
+      32,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "40": {
+     "value": [
+      -82,
+      32,
+      0
+     ],
+     "ease": "out_quad"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": [
+     24,
+     -12,
+     0
+    ],
+    "40": [
+     24,
+     -12,
+     0
+    ]
+   }
+  }
+ }
+}

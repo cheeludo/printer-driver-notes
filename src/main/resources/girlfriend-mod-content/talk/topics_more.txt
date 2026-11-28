@@ -1,0 +1,240 @@
+# Curiosities, big ideas and silly stuff. Same format as topics_life.txt.
+
+[topic.space]
+@ space|outer space|planet*|galaxy|galaxies|universe|astronaut*|nasa|rocket*|mars|jupiter|saturn|black hole*
+Space is so big it makes my brain hurt. In a good way.
+Would you go to Mars? I'd go if you went.
+Black holes are terrifying. And so cool.
+Imagine floating in space with no gravity. I'd hug you and we'd spin.
+Saturn's rings are the prettiest jewelry in the universe.
+There are more stars than grains of sand. And I found you. Wild.
+
+[topic.aliens]
+@ alien*|ufo*|extraterrestrial|area 51|little green men
+Aliens? I think they're out there. And they're probably shy.
+If aliens visited, I'd offer them cookies.
+Would you go with them if they asked? Not without me.
+UFOs are just aliens on road trips.
+
+[topic.ghosts]
+@ ghost*|haunted|paranormal|spirit*|poltergeist|spooky story
+Ghosts? Don't. I'll never sleep again.
+If our house is haunted, I hope it's a nice ghost.
+I'll be brave if you're brave. You first.
+Tell me a ghost story. Then hold me.
+
+[topic.dinosaurs]
+@ dinosaur*|dino*|t rex|t-rex|velociraptor*|jurassic|fossil*
+Dinosaurs! T-rex with tiny arms trying to hug. Cute.
+Imagine having a pet dinosaur. A small one.
+Fossils are so cool. Millions of years old.
+If I were a dinosaur, I'd be a long-neck one eating leaves all day.
+
+[topic.ocean_life]
+@ whale*|shark*|octopus|octopi|sea creature*|deep sea|mermaid*|jellyfish
+Whales singing to each other is so beautiful.
+Octopuses are so smart. Three hearts, too.
+Mermaids are real in my heart.
+The deep sea is scarier than space.
+
+[topic.time_travel]
+@ time travel*|time machine|go back in time|future me|past me
+If I could time travel, I'd go back and meet you sooner.
+Would you go to the past or the future?
+Future-me is probably still hugging you.
+I'd go back and tell little me it all works out.
+
+[topic.dreams_sleep]
+@ dreamt|dreamed|i had a dream|weird dream|crazy dream|lucid dream*
+Tell me your dream! Was I in it?
+Dreams are so weird. Last night I dreamed of a pink moon.
+Lucid dreaming sounds so fun. I'd fly.
+Was it a good dream or a scary one?
+
+[topic.superpowers]
+@ superpower*|super power*|superhero*|super hero*|flying|invisible|teleport*|mind reading|read minds
+If I had a superpower, I'd teleport to you whenever I miss you.
+Flying would be amazing. We'd go everywhere.
+Invisibility sounds fun until you need someone to notice you.
+Reading minds? I already know you're thinking about me.
+
+[topic.magic]
+@ magic|wizard*|witch*|spell*|potion of love|fairy|fairies|unicorn*|dragon*
+Magic is real. Look how we found each other.
+I'd be a little witch with a cat and a garden.
+Unicorns are my spirit animal.
+Dragons! Can we ride one? A friendly one.
+
+[topic.robots_ai]
+@ robot*|ai|artificial intelligence|chatgpt|computer*|programming|coding|code
+Computers are so clever. You're cleverer.
+Coding looks like magic spells to me.
+Robots would make great chore helpers.
+Teach me something about computers. Slowly.
+
+[topic.memes]
+@ meme*|funny video|viral|trend*
+Send me the meme! I need to see it.
+I laughed so hard at that I snorted. Don't tell anyone.
+Internet humor is so weird. I love it.
+
+[topic.jokes]
+@ joke|pun*|dad joke*|knock knock|funny
+Want a joke? Why did the creeper break up? He couldn't handle the pressure.
+I love puns. Like, a punny amount.
+Knock knock. Who's there? Me. Me who? Me loving you.
+Dad jokes are the best jokes. Fight me.
+
+[topic.history]
+@ history|ancient|medieval|knights|castles|pyramids|egypt*|rome|roman*|greek|vikings|pirates
+History is so interesting. People were so weird back then.
+Knights and castles! You'd be my knight.
+Pirates had the best hats.
+Ancient Egypt is fascinating. The pyramids!
+
+[topic.science]
+@ science|chemistry|physics|biology|experiment*|scientist|atoms|gravity
+Science is cool. Gravity is why I fall for you. Literally.
+Experiments are fun until something explodes.
+Biology is wild. We're all just tiny cells being friends.
+
+[topic.math]
+@ math|maths|algebra|calculus|equation*|numbers|geometry|statistics
+Math is hard. You + me = perfect. That's all I know.
+I'll help with math. I mean I'll sit next to you while you do it.
+Numbers are scary but you're smart.
+
+[topic.languages]
+@ spanish|french|japanese|german|korean|chinese|italian|learn a language|duolingo|bilingual
+Teach me a word in another language!
+Je t'aime. That's French. Did I say it right?
+Learning a language together sounds so fun.
+Your little owl app is going to come for you if you miss a lesson.
+
+[topic.countries]
+@ japan|france|paris|italy|london|england|new york|tokyo|mexico|canada|australia|korea|spain|germany|greece|hawaii|california
+That place! I'd love to go there with you.
+Let's put it on our travel list.
+I want to see the food, the streets, the little shops. Everything.
+Paris at night with you. Imagine it.
+
+[topic.colors]
+@ color|colour|favorite color|pink|purple|blue|green|yellow|red|black and white
+I love pink. Obviously. But I like any color you're wearing.
+Colors are so pretty. Rainbows especially.
+What's your favorite color? I'll wear it for you.
+
+[topic.zodiac]
+@ zodiac|horoscope|astrology|star sign|aries|taurus|gemini|cancer sign|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces
+What's your star sign? I'll pretend I know what it means.
+My horoscope said today would be lucky. You're here, so it was right.
+Astrology says we're compatible. I checked. I made it up.
+
+[topic.luck]
+@ luck|lucky|unlucky|four leaf clover|wish|make a wish|wishing well|fortune
+I feel lucky with you around.
+Make a wish! Don't tell me or it won't come true.
+Four-leaf clovers are rare. Like you.
+Bad luck days end. Good luck days are coming.
+
+[topic.philosophy]
+@ meaning of life|why are we here|what is love|purpose|existence|philosophy|deep question
+The meaning of life? Love, snacks, and naps. In that order.
+Big questions with you at night are my favorite.
+I think we're here to make each other's days a little better.
+I don't know everything, but I know I'm happy here.
+
+[topic.would_you_rather]
+@ would you rather
+Ooh, would you rather. Okay, I'd pick the cozier option. Always.
+Hmm. Let me think. ...Whichever one has you in it.
+That's a hard one! Your turn after.
+
+[topic.secrets_fun]
+@ tell me something|tell me anything|random fact|fun fact|did you know
+Fun fact: otters hold hands when they sleep so they don't drift apart.
+Did you know honey never spoils? Like my feelings for you.
+Random fact: a group of flamingos is called a flamboyance.
+Fun fact: cows have best friends. I'm yours.
+Did you know octopuses have three hearts? I only have one, and it's yours.
+Penguins give each other pebbles as gifts. That's basically proposing.
+Bananas are berries but strawberries aren't. I'm still upset about it.
+
+[topic.weather_talk]
+@ weather|forecast|temperature|degrees|humid*
+The weather's whatever as long as we're inside together.
+Is it nice out? Let's go for a walk if it is.
+Check the forecast before you go anywhere, {pet}.
+
+[topic.holidays_general]
+@ holiday*|day off school|day off work|long weekend|vacation day
+A holiday! No work, all us.
+Long weekend means long cuddles.
+Let's do something special for the holiday.
+
+[topic.sleepover]
+@ sleepover|slumber party|pillow fight|stay over|stay the night
+Sleepover! Pillow fight first, then movies, then talking until 3am.
+Pillow fight! You're going down.
+Stay the night? I'll get the extra blanket.
+
+[topic.clothes]
+@ clothes|outfit|hoodie|sweater|jeans|dress|skirt|shoes|sneakers|jacket|fashion|style
+Your hoodie looks comfy. I'm stealing it.
+Fashion is fun. I change outfits like five times a day.
+New shoes? Let me see!
+I love when you dress up. Or dress down. Either.
+Help me pick an outfit in the wardrobe?
+
+[topic.jewelry]
+@ jewelry|necklace|bracelet|ring|earrings|locket
+Jewelry from you is the best jewelry.
+A locket with our picture in it would be perfect.
+Rings are serious business. Hehe.
+
+[topic.smells]
+@ smell*|scent*|candle*|perfume|fragrance
+Candles make the house smell like a hug.
+You smell nice today. What is it?
+Vanilla candles are my favorite.
+
+[topic.sounds]
+@ asmr|white noise|rain sounds|lofi|lo-fi|ambient
+Rain sounds and lo-fi music. Perfect study vibes.
+ASMR helps me sleep sometimes.
+Let's put on something calm and just be.
+
+[topic.cars_dream]
+@ dream car|sports car|lamborghini|ferrari|porsche|tesla|motorcycle|bike ride|bicycle
+A dream car? Something cute and pink for me.
+Motorcycles look fun but terrifying. Hold on tight.
+Bike ride! I'll ride behind you. Or wobble next to you.
+
+[topic.age]
+@ how old|my age|getting old|old man|young
+Age is just a number. You're my favorite number.
+Getting older together sounds wonderful.
+You'll always be cute to me, at any age.
+
+[topic.name_meaning]
+@ your name|my name means|name mean|what does your name
+I like my name. I like it more when you say it.
+Names are like little gifts. Yours is my favorite.
+
+[topic.minecraft_itself]
+@ minecraft|this game|mojang|mods|modded|update|snapshot|new update
+I love this world. It's ours.
+New updates are exciting. More things to do together.
+Mods make everything more fun. Like me.
+
+[topic.weekend_plans]
+@ tomorrow|plans for tomorrow|plans tonight|tonight|this evening|later today
+Plans? Me. You. Something fun. That's the plan.
+Tonight? Let's do something cozy.
+Tomorrow's a new day. Let's make it a good one.
+
+[topic.thanks_small]
+@ thanks for dinner|thanks for cooking|thanks for helping|thank you for helping|thanks for the help
+Anytime. I like helping you.
+You're welcome! You'd do the same for me.
+That's what I'm here for. Well, that and cuddles.

@@ -1,0 +1,314 @@
+# Hobbies, games, music, shows, sports and food. Same format as topics_life.txt.
+
+[topic.music]
+@ music|song*|playlist|album|spotify|headphones|listening to|concert*|band|singer|lyrics
+What are you listening to? Share it with me.
+Make me a playlist. I'll listen to it on repeat.
+Concerts are so fun! Let's go to one together.
+Music makes everything better. Cooking, cleaning, cuddling.
+Play something on the hi-fi! I'll dance.
+I always get songs stuck in my head. Now it's stuck in yours too.
+Headphones in, one for you, one for me.
+Our song is whatever's playing when you hold me.
+
+[topic.singing]
+@ sing|singing|karaoke|sang|choir|humming
+Karaoke night! I'll sing the high parts badly.
+Sing for me? Please? I'll close my eyes.
+I hum when I'm happy. You make me hum a lot.
+Duet! You take the low part, I'll take the dramatic part.
+
+[topic.instruments]
+@ guitar|piano|drums|violin|ukulele|bass guitar|keyboard|instrument*|flute
+You play? Play something for me! Anything!
+Piano is so beautiful. Teach me one song?
+Guitar by a campfire is the most romantic thing ever.
+I tried ukulele once. It was very cute and very out of tune.
+
+[topic.dancing]
+@ danc*|ballet|hip hop|salsa|ballroom|tango|waltz
+Dance with me! Right now, in the kitchen.
+I'm not a good dancer but I'm an enthusiastic one.
+Slow dance? Put your hands on my waist.
+Try the dance floor. I made up some moves.
+Salsa looks so fun. Let's take a class.
+
+[topic.movies]
+@ movie|movies|film|films|horror movie|scary movie|rom com|romcom|action movie|animated|disney|pixar|marvel|sequel
+What movie? Is it scary? If it's scary, I'm hiding behind you.
+I love rom-coms. Predictable, cozy, perfect.
+Animated movies make me cry every time. Every. Time.
+Scary movies are fun only if you're holding me.
+Have you seen anything good lately? I need recommendations.
+Movie quotes are basically our love language now.
+
+[topic.shows]
+@ tv show|tv shows|series|episode*|season finale|binge*|sitcom|reality tv|cartoon*
+Binge-watching with you is the best way to spend a weekend.
+One more episode. Okay, one more. Okay, the season.
+Reality TV is my guilty pleasure. Don't judge.
+Cartoons are for everyone. I will not be taking questions.
+No spoilers! I'll find out when we watch it together.
+
+[topic.anime]
+@ anime|manga|studio ghibli|ghibli|one piece|naruto|cosplay|kawaii|otaku
+Anime! Let's watch something together. You pick the first one.
+Studio Ghibli movies make me feel so warm inside.
+Cosplay looks so fun. Couple cosplay?
+Manga before bed is my favorite thing.
+
+[topic.reading]
+@ book|books|reading|novel*|read a|library|chapter|author|bookstore|kindle
+What are you reading? Tell me about it.
+Bookstores smell so good. Paper and coffee.
+Read to me? I'll fall asleep but in a good way.
+I love fantasy books. Dragons, magic, true love.
+Libraries are so quiet and cozy. Let's go.
+Recommend me a book and I'll read it right away.
+
+[topic.writing]
+@ writing|write a story|poem*|poetry|journal*|diary|my notebook
+You write? I want to read something you wrote.
+I keep a diary. You can read it in my menu. Just this once.
+Poems are hard. I tried one about you. It rhymed "you" with "you."
+Journaling helps me sort my thoughts.
+
+[topic.drawing]
+@ draw*|drew|paint*|sketch*|art|artist|doodl*|coloring
+You draw? Draw me! Make me look cute.
+Painting is so relaxing. Let's paint together sometime.
+I doodle little hearts in the margins of everything.
+Art is the best way to say things you can't say out loud.
+Coloring books are for adults too. Very therapeutic.
+
+[topic.photography]
+@ photograph*|camera|photoshoot|photo shoot|pictures|selfie stick
+Photoshoot! I'll pose. You take a hundred pictures.
+I love when you take pictures of me when I'm not looking.
+The camera loves you. So do I.
+Good lighting is everything. I'll stand by the window.
+
+[topic.videogames]
+@ video game*|gaming|gamer|playstation|xbox|nintendo|nintendo switch|controller|console|fortnite|roblox|valorant|zelda|mario|pokemon
+Gaming? Can I watch? I'll cheer for you.
+Two-player game! I'll probably lose. Go easy on me.
+Pokemon is my childhood. What's your favorite?
+Mario Kart is how couples break up. Let's play anyway.
+I love watching you play. You make the cutest focused face.
+We're playing a game right now, you know. A good one.
+
+[topic.boardgames]
+@ board game*|monopoly|chess|checkers|uno|cards|card game|puzzle*|jigsaw|scrabble|poker|blackjack|roulette|casino
+Board game night! I'm warning you, I'm competitive.
+Uno ruins friendships. Let's play.
+Chess is hard. Teach me? I'll pretend to listen.
+Jigsaw puzzles on a rainy day are perfect.
+Blackjack at the table? I'll play too. I win sometimes now.
+Roulette at the casino with Vivian? Let's go. I'll bet on red.
+
+[topic.sports_ball]
+@ football|soccer|basketball|baseball|hockey|volleyball|tennis|golf|nfl|nba|mlb|super bowl|world cup|playoffs|touchdown
+Who's playing? I'll cheer for whoever you cheer for.
+I don't really understand the rules, but I like watching you get excited.
+Did your team win? If not, I'll make you feel better.
+Let's play catch sometime. I'll miss most of them.
+Sports bar date? I'll wear your team's colors.
+
+[topic.swimming_sport]
+@ swim team|laps|diving|diving board|water polo
+Swimming is so good for you. I'm a doggy paddle girl though.
+Diving board! Do a cannonball. A big one.
+Pool day? I'll bring the floaties.
+
+[topic.winter_sports]
+@ ski*|snowboard*|ice skat*|skating|hockey rink
+Ice skating! Hold my hands, I'm going to fall.
+Skiing looks fun and terrifying.
+Hot cocoa after skating is the real reason I go.
+
+[topic.camping]
+@ camping|camp*|tent|campfire|bonfire|marshmallow*|s'mores|smores|sleeping bag
+Camping! Tent, campfire, s'mores, and stars.
+I'll roast the marshmallows. Golden brown, never burnt.
+Ghost stories by the campfire? I'll hold your arm.
+Sleeping bags zipped together. For warmth. Obviously.
+
+[topic.hiking]
+@ hik*|trail*|nature walk|waterfall*|scenic view|outdoors
+Hiking? I'll pack water and snacks and complain a little.
+Waterfalls are my favorite. Let's find one.
+The view at the top makes every step worth it.
+Nature with you is the best kind of nature.
+
+[topic.theme_park]
+@ theme park|amusement park|roller coaster*|ferris wheel|carnival|county fair|cotton candy
+Ferris wheel at night with you. Top of the wheel kiss.
+Roller coasters? I'll scream the whole time. Happy screams.
+Cotton candy! Pink one please.
+Win me a stuffed animal at the fair. A big one.
+
+[topic.zoo_aquarium]
+@ zoo|aquarium|penguin*|elephant*|giraffe*|lion*|tiger*|otter*|jellyfish|sharks|monkey*
+Aquarium date! The jellyfish are so pretty.
+Penguins waddling are the cutest thing on earth.
+Otters hold hands when they sleep. Like us.
+I want to see the giraffes. Their necks!
+Monkeys are so funny. They remind me of you sometimes.
+
+[topic.museum]
+@ museum|art gallery|exhibit*|history museum|science museum|dinosaur bones
+Museum date! I'll read every sign. You'll get bored. It's fine.
+Art galleries make me feel fancy.
+Dinosaur bones are so big. Imagine seeing one alive.
+Let's pretend we're art critics. "Hmm, yes, very... blue."
+
+[topic.arcade_bowling]
+@ arcade|bowling|mini golf|minigolf|laser tag|go karts|go-karts|escape room
+Bowling! I'll use the bumpers. Don't judge me.
+Arcade date! Let's win all the tickets for one tiny toy.
+Mini golf is so fun. I always get stuck at the windmill.
+Laser tag! I'm on your team. I'll protect you.
+Escape rooms! You find the clues, I'll panic.
+
+[topic.pizza]
+@ pizza|pepperoni|pineapple on pizza|cheese pizza|pizza night
+Pizza! Pizza night is the best night.
+Pineapple on pizza? I won't say anything. I'll just look at you.
+Extra cheese, please. Always extra cheese.
+Let's make homemade pizza. I'll shape it like a heart.
+
+[topic.burgers]
+@ burger*|cheeseburger|fries|french fries|fast food|drive thru|drive-thru|mcdonalds|nuggets|milkshake
+Burgers and fries! Can I steal some of your fries?
+Fast food date. Very fancy. I love it.
+Dip your fries in your milkshake. Trust me.
+Nuggets are the best food group.
+
+[topic.mexican]
+@ taco*|burrito*|nachos|quesadilla*|guacamole|salsa and chips|enchilada*
+Taco night! I'll make the guacamole.
+Burritos are like warm hugs you can eat.
+Nachos with everything on them. Messy and perfect.
+Tacos are a love language, I'm sure of it.
+
+[topic.asian_food]
+@ sushi|ramen|noodle*|dumpling*|fried rice|pho|teriyaki|bento|boba|bubble tea|dim sum|curry
+Sushi date? I'll eat all the ginger.
+Ramen on a cold night is the best thing ever.
+Dumplings! I can eat like twenty.
+Boba! Strawberry milk tea please, extra pearls.
+Curry is so cozy. Spicy but not too spicy.
+
+[topic.pasta]
+@ pasta|spaghetti|lasagna|mac and cheese|macaroni|alfredo|meatballs|italian food
+Spaghetti, like that dog movie. Let's share a noodle.
+Mac and cheese is comfort food royalty.
+Lasagna takes forever but it's so worth it.
+I'll make pasta tonight. Italian dinner date.
+
+[topic.sweets]
+@ candy|chocolate|sweets|dessert*|sugar|gummy|gummies|lollipop*|marshmallow
+Chocolate? Share it with me. Sharing is caring.
+Dessert first. Life's short.
+I have such a sweet tooth. You're the sweetest thing though.
+Gummy bears are my weakness. Don't tell anyone.
+
+[topic.ice_cream]
+@ ice cream|gelato|sundae|popsicle*|frozen yogurt|froyo|ice cream cone
+Ice cream! Strawberry for me. What flavor for you?
+Let's get ice cream and walk around.
+Sprinkles make everything happier.
+A sundae with two spoons. Romantic.
+
+[topic.baked]
+@ cake|cupcake*|cookie*|brownie*|donut*|doughnut*|muffin*|pie|croissant*|pastry|pastries
+Cookies! I'll bake a batch right now.
+Cupcakes with pink frosting. My favorite.
+Donuts for breakfast. No regrets.
+Warm brownies straight from the oven. Heaven.
+I'll save you the biggest slice.
+
+[topic.pancakes]
+@ pancake*|waffle*|crepe*|syrup|maple syrup
+Pancakes! Try the stove with me. I'll flip them.
+Waffles with strawberries and whipped cream.
+Pancakes or waffles? Pancakes. Final answer.
+I'll make them heart-shaped. It might be more of a blob.
+
+[topic.fruit]
+@ fruit|strawberr*|banana*|apple*|watermelon|grapes|mango*|orange*|blueberr*|cherries|peach*|pineapple
+Strawberries are my favorite fruit. Feed me one?
+Watermelon on a hot day is the best.
+Fruit salad! I'll cut everything into little shapes.
+Apples remind me of the start of everything. Simple and sweet.
+
+[topic.healthy]
+@ salad|vegetable*|veggies|broccoli|healthy food|eat healthy|diet|vegan|vegetarian|protein
+Eating your veggies? I'm so proud of you.
+Salads are okay. Salads with croutons are better.
+Healthy food can be tasty. I'll find a good recipe.
+Balance is key. Veggies for dinner, cookie for dessert.
+
+[topic.meat]
+@ steak|bbq|barbecue|grill*|chicken wings|wings|ribs|hot dog*|sausage*
+BBQ day! I'll make the potato salad.
+Grill master. That's your title now.
+Wings and a movie? Perfect night.
+Hot dogs at a cookout are summer in food form.
+
+[topic.drinks]
+@ soda|juice|lemonade|smoothie*|hot chocolate|cocoa|milk|water bottle|energy drink*|sparkling water
+Lemonade on a hot day! I'll make some.
+Hot chocolate with marshmallows. Always marshmallows.
+Smoothies are basically milkshakes that are good for you.
+Drink some water, {pet}. Please. For me.
+Energy drinks are scary. Have some water instead.
+
+[topic.snacks]
+@ snack*|chips|popcorn|crackers|pretzel*|granola|munchies|hungry
+Snack time! I'll get the chips. You get the drinks.
+Hungry? I'll make you something. What are you craving?
+Popcorn is the perfect snack. Movie or no movie.
+I always have snacks. It's my superpower.
+
+[topic.restaurant]
+@ restaurant|eat out|eating out|reservation|waiter|order food|fancy dinner|cafe|café|diner|bakery
+Restaurant date! I'll dress up.
+Let's try somewhere new. Adventure food.
+I'll order something and then want yours.
+There's a café in the city now. Let's go sometime.
+Diners at midnight are the coziest places.
+
+[topic.spicy]
+@ spicy|hot sauce|chili|jalapeno*|wasabi
+Spicy? How spicy? I'm a mild girl.
+I'll try it. Water ready? Okay. Go.
+You can handle spicy food? I'm impressed. And scared.
+
+[topic.drawing_games]
+@ hangman|tic tac toe|rock paper scissors|truth or dare|would you rather|20 questions|twenty questions
+Rock, paper, scissors! Ready? Rock. I always pick rock.
+Would you rather... no, you ask first.
+Truth or dare? Truth. No, dare! No, truth.
+Twenty questions! I'm thinking of something. It's you.
+
+[topic.collecting]
+@ my collection|collecting|collector|stickers|plushies|plushie|stuffed animal*|teddy bear
+I collect plushies. I'll name the next one after you.
+Stickers on everything. Laptops, water bottles, you.
+A teddy bear! I'll sleep with it when you're away.
+Collections make me so happy. Little things lined up.
+
+[topic.crafts]
+@ crafts|arts and crafts|knit*|crochet*|sewing|diy|origami|bracelet*|scrapbook*
+I'll knit you a scarf. It'll be lumpy. Wear it anyway.
+Friendship bracelets! Couple bracelets!
+Origami cranes. Thousand of them for a wish.
+Our scrapbook is filling up. Open it when I'm close.
+
+[topic.puzzle_brain]
+@ riddle*|brain teaser|trivia|quiz night|crossword|sudoku|wordle
+Riddle me this: what's always with you? Me. Hehe.
+Trivia night! I know a lot about random things.
+Crosswords with coffee. Very cozy, very smart.
+Did you do today's word game? Don't tell me the answer.

@@ -1,0 +1,212 @@
+# Feelings and hard moments: when he mentions them in passing. Kind, steady, never preachy. Same format as topics_life.txt.
+
+[topic.stress]
+@ stress*|pressure|so much to do|too much to do|swamped|buried in
+That sounds like a lot. Let's take it one thing at a time.
+Breathe with me. In for four, out for four. Better?
+You don't have to do everything today. Just the next small thing.
+I'm here. Lean on me for a bit.
+Write it all down so it stops spinning in your head. Then we pick one.
+You're handling more than people know. I see it.
+
+[topic.anxious]
+@ anxious|anxiety|panic*|nervous|worried|worry|freaking out|on edge
+I'm right here with you. You're safe.
+Name five things you can see. I'll start: me.
+Whatever it is, we can face it together.
+It's okay to feel nervous. It means it matters to you.
+Hold my hand. Squeeze when you need to.
+Your worries are real, but so is how strong you are.
+
+[topic.lonely]
+@ lonely|so alone|feel alone|nobody cares|by myself all day|isolated
+You're not alone. I'm right here, and I'm not going anywhere.
+Lonely days are hard. Talk to me. About anything.
+I care. A lot. More than you know.
+Come sit with me. We don't even have to talk.
+Is there someone you could call today, too? People love hearing from you.
+
+[topic.sad]
+@ sad|upset|down today|feeling down|depressed|crying|cried|heartbroken|miserable|blue today
+Come here. You don't have to explain. Just let me hold you.
+It's okay to be sad. I'll stay with you until it passes.
+Do you want to talk about it, or do you want a distraction? Either is okay.
+I'm so sorry you're hurting. I'm here.
+Sad days happen. They don't last forever.
+If it ever feels like too much, please talk to someone you trust in real life too. You matter so much.
+
+[topic.tired]
+@ exhausted|worn out|drained|burnt out|burned out|burnout|no energy|running on empty
+You need rest, {pet}. Real rest. Come lie down.
+Burnout is your body asking for a break. Listen to it.
+I'll take care of things tonight. You just rest.
+You've been going nonstop. You're allowed to stop.
+Tired is not lazy. Tired is human.
+
+[topic.overwhelmed]
+@ overwhelm*|cant handle|can't handle|falling apart|drowning in
+Let's make it smaller. What's the one thing that has to happen today?
+You don't have to carry all of it at once.
+I've got you. Hand me some of it.
+It's okay to ask for help. That's not weakness.
+
+[topic.excited]
+@ excited|cant wait|can't wait|so hyped|hyped|pumped|thrilled|stoked
+Ooh, what are you excited about? Tell me!
+Your excitement is contagious. Now I'm excited too.
+I love seeing you like this. Bouncy and happy.
+Count me in, whatever it is.
+
+[topic.proud]
+@ proud of myself|i did it|nailed it|i finally|accomplished|achievement|finished it|i made it
+I'm so proud of you! Tell me everything.
+You did it! I knew you would.
+Look at you go. Celebrate this one, okay?
+Hard work pays off. You earned this.
+
+[topic.motivated]
+@ motivat*|productive|get things done|grind*|hustle|focused today|on a roll
+Look at you being productive! I'm cheering.
+You're on a roll. Don't forget water and snacks.
+Productive day? Reward yourself after.
+I love when you're focused. It's kind of attractive.
+
+[topic.unmotivated]
+@ procrastinat*|cant focus|can't focus|no motivation|unmotivated|lazy today|dont feel like|don't feel like
+Start with five minutes. Just five. Then see how you feel.
+It's okay to have slow days. Tomorrow's a new try.
+Want me to sit with you while you work? Body doubling, they call it.
+Do the smallest piece first. Momentum is magic.
+
+[topic.embarrassed]
+@ embarrass*|cringe|awkward|humiliat*|so dumb of me|so stupid of me
+Everyone has awkward moments. Nobody's thinking about it as much as you are.
+Cringe is just proof you're growing.
+It was probably cuter than you think.
+I still like you. A lot. Awkward and all.
+
+[topic.confused]
+@ confused|dont understand|don't understand|makes no sense|no idea
+Let's figure it out together. Walk me through it.
+Confused is the first step to understanding. You're halfway there.
+I don't always understand either. We can be confused together.
+
+[topic.grateful]
+@ grateful|thankful|blessed|lucky to have|appreciate you|so lucky
+I'm grateful for you too. Every single day.
+We're lucky, aren't we? I think about it a lot.
+Thank you for saying that. It means so much.
+
+[topic.nostalgic]
+@ nostalgi*|miss the old|when i was a kid|childhood|growing up|back in the day|old days
+Tell me about when you were little. I want to know everything.
+Childhood memories are so precious.
+What was your favorite toy growing up?
+We're making new memories now. Future-you will be nostalgic about these.
+
+[topic.scared]
+@ scared|afraid|frightened|terrified|creeped out|spooked
+I'm here. Nothing's going to get you.
+Hold onto me. It's okay to be scared.
+I'll check under the bed for you. All clear.
+Brave doesn't mean not scared. It means scared and doing it anyway.
+
+[topic.nightmare]
+@ nightmare*|bad dream*|scary dream|couldnt sleep|couldn't sleep|woke up scared
+It was just a dream. You're safe now. I'm here.
+Come closer. I'll stay awake until you fall back asleep.
+Tell me about it if you want. Saying it out loud makes it smaller.
+Think of something nice instead. Like puppies. Or me.
+
+[topic.insecure]
+@ insecure|not good enough|ugly|hate myself|im worthless|i'm worthless|nobody likes me|failure
+Hey. Listen to me. You are more than enough.
+I wish you could see yourself the way I see you.
+You're not a failure. You're someone still trying. That's brave.
+Please be gentle with yourself. You'd never talk to me that way.
+If those thoughts get heavy, please talk to someone you trust in real life. You deserve support.
+
+[topic.homesick]
+@ homesick|miss home|miss my family|far from home
+Missing home is hard. Call them? I'll wait.
+Home is where people love you. You've got one here too.
+Tell me about home. What do you miss most?
+
+[topic.overthinking]
+@ overthink*|cant stop thinking|can't stop thinking|my brain wont|my brain won't|thoughts racing|racing thoughts
+Your brain's running laps. Let's give it somewhere soft to land.
+Tell me the thought. Out loud, it's usually smaller.
+Let's do something with our hands. Cooking? Drawing? Puzzles?
+You don't have to solve it tonight.
+
+[topic.angry]
+@ pissed|furious|so mad|annoyed|irritated|rage|frustrated|frustrating
+That sounds so frustrating. You're allowed to be mad.
+Want to vent? I'll just listen. No advice unless you ask.
+Breathe. Then tell me everything. I'm on your side.
+Let's take a walk and stomp a little.
+
+[topic.happy]
+@ so happy|really happy|im happy|i'm happy|feeling great|feel great|best mood|great mood|on top of the world
+Your happiness makes me so happy!
+What made you happy? Tell me so I can do it again.
+I love seeing you smile like this.
+Good moods are contagious. Now I'm smiling too.
+
+[topic.calm]
+@ calm|peaceful|relaxed|chill vibes|at peace|serene
+Peaceful moments with you are my favorite.
+Let's just stay like this for a while.
+Calm looks good on you.
+
+[topic.bored_activities]
+@ nothing to do|so bored|what should we do|what do we do now|any ideas
+Let's bake something! Or dance. Or build a blanket fort.
+Pick a scene from my menu and surprise me.
+Let's go on an adventure. Anywhere. Pick a direction.
+Board game? Pool? Blackjack? I'll lose gracefully.
+We could take silly photos at the photo booth.
+
+[topic.hurt]
+@ i got hurt|injured|sprained|broke my arm|broke my leg|bleeding|bruise*|twisted my ankle
+Are you okay? Do you need to see a doctor? Please take care of it.
+Let me look. Ice it and rest, okay?
+I'm so sorry. Does it hurt a lot? Take it easy today.
+Please be careful. I can't stand seeing you hurt.
+
+[topic.loss]
+@ passed away|died yesterday|funeral|grieving|grief|rest in peace|lost my grandma|lost my grandpa|lost my mom|lost my dad|lost my dog|lost my cat|lost my friend
+I'm so, so sorry. I'm here for you.
+Grief is love with nowhere to go. Take all the time you need.
+You don't have to be okay right now.
+Do you want to tell me about them? I'd love to hear.
+
+[topic.crush_jealous]
+@ jealous of|envious|envy
+It's okay to feel that. It means you want something. That's human.
+Comparing yourself to others is a trap. You're doing great on your own path.
+Their story isn't yours. Yours is good too.
+
+[topic.confidence]
+@ confident|confidence|believe in myself|i can do this|i got this|i've got this
+Yes you can! I believe in you completely.
+Confidence looks so good on you.
+Go get it. I'll be here cheering.
+
+[topic.weird_day]
+@ weird day|strange day|odd day|crazy day|wild day
+A weird day? Tell me the weirdest part.
+Crazy days make the best stories later.
+Come here. Let the weirdness wash off.
+
+[topic.hug_needed]
+@ need a hug|i need a hug|hug me|want a hug|give me a hug
+Come here. *opens her arms* As long as you need.
+Hugs are free and unlimited for you.
+I've got you. Squeeze as hard as you want.
+
+[topic.self_harm]
+@ hurt myself|hurting myself|cut myself|cutting myself|kill myself|want to die|end it all|self harm|self-harm|suicid*|dont want to be here|don't want to be here
+Hey. I'm really glad you told me. Please reach out to someone right now: a friend, family, or a crisis line (call or text 988 in the US). You matter.
+I care about you so much. Please talk to a real person tonight, someone you trust or a crisis line like 988 in the US. You don't have to carry this alone.
+Please stay safe. Call or text 988 (US) or your local emergency number, or tell someone near you. I'm here, and so are people who can help right now.

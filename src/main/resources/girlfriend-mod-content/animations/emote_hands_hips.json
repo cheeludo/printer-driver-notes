@@ -1,0 +1,79 @@
+{
+ "_comment": "Hands on her hips.",
+ "length": 40,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      12,
+      -30,
+      38
+     ],
+     "ease": "out_back"
+    },
+    "40": {
+     "value": [
+      12,
+      -30,
+      38
+     ],
+     "ease": "out_back"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "6": {
+     "value": [
+      12,
+      30,
+      -38
+     ],
+     "ease": "out_back"
+    },
+    "40": {
+     "value": [
+      12,
+      30,
+      -38
+     ],
+     "ease": "out_back"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": [
+     -4,
+     0,
+     6
+    ],
+    "40": [
+     -4,
+     0,
+     6
+    ]
+   }
+  }
+ }
+}

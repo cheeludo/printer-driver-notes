@@ -65,6 +65,7 @@ public final class LifeEvents {
     public LifeEvents(GirlFriendEntity gf) {
         this.gf = gf;
         this.home = new HomeLife(this); // after gf is set, or HomeLife sees a null girlfriend
+        this.routine = new Routine(this);
     }
 
     // ---------------------------------------------------------------- save / load
@@ -239,6 +240,12 @@ public final class LifeEvents {
     // ---------------------------------------------------------------- tick (server)
 
     private final HomeLife home;
+    private final Routine routine;
+
+    /** Her everyday routine at home (coffee, plants, reading...). */
+    public Routine routine() {
+        return routine;
+    }
     private Helper helper;
 
     private Extras extras;
@@ -407,6 +414,7 @@ public final class LifeEvents {
             fireplace(level, dist, now);
         }
         hobbies(level, owner, dist);
+        routine.tick(level, owner, dist);
         home.tick(level, owner, dist);
         helper().tick(level, owner, dist);
         if (gf.tickCount % 200 == 0) {
@@ -1379,6 +1387,11 @@ public final class LifeEvents {
 
     private boolean litFireplace;
     private BlockPos hobbyPos;
+
+    /** At the vanity, the easel or her plushie right now. */
+    public boolean busyWithHobby() {
+        return hobbyPos != null;
+    }
     private String hobby;
     private int hobbyTicks;
 
@@ -1447,7 +1460,7 @@ public final class LifeEvents {
             }
             return;
         }
-        if (gf.tickCount % 600 != 0 || gf.isFollowingOwner() || gf.isSitting() || gf.isInInteraction() || isWatchingTv()) return;
+        if (gf.tickCount % 600 != 0 || gf.isFollowingOwner() || gf.isSitting() || gf.isInInteraction() || isWatchingTv() || !routine.id().isEmpty()) return;
         if (gf.isZoneWorking() && gf.getZoneJob() != GirlFriendEntity.JOB_LOUNGE) return;
         if (gf.getRandom().nextInt(3) != 0) return;
         BlockPos p = com.beckytidus.girlfriendmod.interaction.SceneActions.find(level, gf.blockPosition(), 14, st ->

@@ -1,0 +1,299 @@
+# The Minecraft world: mining, mobs, places, building. Same format as topics_life.txt.
+
+[topic.mining]
+@ mining|strip mine|branch mine|went mining|go mining|caving|cave*|tunnel*|digging|dig
+Mining again? Bring torches. Lots of torches. I worry about you down there.
+Find me something shiny! I'll wear it.
+Caves are pretty until something hisses at you.
+Don't dig straight down, {pet}. You know the rule.
+I'll hold the torch and you swing the pickaxe. Teamwork.
+Every time you go mining, I make you a snack for when you come back.
+How deep are you going? Text me when you're back up.
+Mining is just treasure hunting with extra steps.
+
+[topic.diamonds]
+@ diamond*|found diamonds|diamond ore
+Diamonds! Let me see! Ooh, they sparkle like your eyes.
+You found diamonds? I'm so proud. Diamond ring when?
+Save one for me. I want to put it in a little frame.
+Diamonds are a girl's best friend. After you.
+Fortune pickaxe next time. Double the shine.
+
+[topic.netherite]
+@ netherite|ancient debris|upgrade smithing|smithing table
+Netherite? That's the fancy stuff. You're so strong.
+Ancient debris is so hard to find. You're amazing.
+Black and shiny armor looks good on you.
+Don't drop it in lava. Oh wait, it floats. Nice.
+
+[topic.iron_gold]
+@ iron|gold|copper|coal|redstone ore|lapis|emerald*|ores
+Iron for tools, gold for me. That's how it works, right?
+Copper turning green over time is so pretty.
+Coal means torches means you're safe. Good find.
+Emeralds! Villagers are going to love you.
+More ore means more stuff to build. I love it.
+
+[topic.creeper]
+@ creeper*|exploded|blew up|explosion
+Creepers are the worst. That hissing sound haunts me.
+Did it blow up your stuff? I'm so sorry. We'll rebuild.
+I hate creepers. Why do they want hugs so badly? I'm the only one allowed to.
+Watch your back out there. They sneak up so quietly.
+Sweep the creeper away with your sword before it gets close!
+
+[topic.zombie]
+@ zombie*|undead|drowned|husk*
+Zombies again? They're so slow but there are so many.
+Did one hit you? Let me see. Okay, you're fine. Probably.
+Zombies at the door is my least favorite alarm clock.
+I'll stay close to you until the sun comes up and they burn.
+
+[topic.skeleton]
+@ skeleton*|arrows|shot at me|stray*
+Skeletons are so annoying with those arrows.
+Use a shield! Block, then hit. You've got this.
+Did they shoot you? Come here, let me check.
+At least they drop bones for the dogs.
+
+[topic.spider]
+@ spider*|cave spider*|cobweb*|webs
+Spiders! Ew. No. Get it away from me.
+Cave spiders are poisonous, be careful down there.
+I know they're just mobs but I still hate them.
+String is useful, I guess. Still ew.
+
+[topic.enderman]
+@ enderman|endermen|ender pearl*|ender eye*|eye of ender
+Don't look at them! Seriously, don't look them in the eye.
+Endermen carrying blocks around is weirdly cute.
+Ender pearls for teleporting? Teleport straight to me.
+They're tall and spooky. I'll hide behind you.
+
+[topic.villager]
+@ villager*|village|trading|trade*|librarian|mending book|iron golem|pillager*|raid
+Villagers are so funny with their little "hmm" noises.
+Trading for mending books is the best feeling.
+A raid? Be careful! I'll help defend the village.
+Iron golems giving flowers to villagers is the sweetest thing.
+I want to live in a village one day. Our own little house.
+Pillagers are mean. Let's protect the villagers.
+
+[topic.farming]
+@ farm*|wheat|carrots|potatoes|crops|harvest*|seeds|hoe|plant crops|bone meal
+A farm! I'll help you plant. Rows and rows of wheat.
+Fresh carrots from our own garden taste better, I swear.
+Harvest day is so satisfying.
+Bone meal makes things grow so fast. It's like magic.
+Our farm, our food, our home. I love it.
+
+[topic.animals_farm]
+@ cow*|sheep|pig*|chicken*|horse*|llama*|goat*|breed*|animal pen
+Sheep are so fluffy. Can we name one?
+Chickens are tiny chaos machines.
+Let's breed the cows and have a whole field of babies.
+Horses! Can I ride with you? I'll hold on tight.
+Goats screaming is the funniest sound in the game.
+Pigs are cute. Don't eat them. Okay, maybe sometimes.
+
+[topic.redstone]
+@ redstone|piston*|repeater*|comparator*|circuit*|contraption|automatic door|hopper*|observer*
+Redstone is basically magic to me. You're a wizard.
+You built that? It actually works? I'm so impressed.
+Explain it to me slowly. I'll nod like I understand.
+An automatic door! We're so fancy now.
+Redstone engineers are secretly the smartest people.
+
+[topic.building]
+@ build*|built|house|base|castle|tower|bridge|roof|walls|interior|decorate|decorating|blueprint*
+What are we building? Can I help pick the colors?
+That build looks amazing. You have such a good eye.
+A castle for me? You spoil me.
+Roofs are hard. You did great on yours.
+Let's decorate together. I have opinions about curtains.
+Every build you make feels a little more like home.
+I love watching you build. You get so focused.
+Big build or cozy build? I like cozy.
+
+[topic.nether]
+@ nether|ghast*|piglin*|blaze*|wither skeleton*|fortress|bastion|soul sand|lava lake
+The Nether scares me. It's so hot and loud.
+Ghasts sound like crying babies and I hate it.
+Wear gold so the piglins leave you alone!
+Be careful near the lava. Fire resistance potion, please.
+Come home safe. I'll have food ready.
+The Nether has pretty parts too, like the crimson forest.
+
+[topic.the_end]
+@ the end dimension|go to the end|going to the end|went to the end|ender dragon|dragon fight|end city|end cities|elytra|shulker*|chorus fruit|end portal
+The End? Going to fight the dragon? I'm nervous but I believe in you.
+An elytra! You can fly now. Take me with you.
+End cities are pretty in a creepy way.
+Shulker boxes are the best storage ever invented.
+Come back alive, okay? I need you.
+The void scares me. Don't fall.
+
+[topic.ocean]
+@ ocean|sea|underwater|swim*|coral|shipwreck|ocean monument|guardian*|dolphin*|turtle*|squid
+The ocean is so pretty but so deep.
+Dolphins! They're so friendly. Swim with them!
+Coral reefs are the most beautiful thing in the game.
+Ocean monuments are scary. Guardians are mean.
+Let's go swimming. Last one in is a rotten egg.
+Turtles are so cute. Protect the babies.
+
+[topic.desert]
+@ desert|sand|cactus|desert temple|pyramid|camel*|sandstone
+The desert is so hot. Bring water. Or milk, I guess.
+Desert temples have traps! Don't step on the pressure plate!
+Camels are so cute. Can two people ride one? Yes? Perfect.
+Sandstone is pretty for building. Warm colors.
+
+[topic.jungle]
+@ jungle|bamboo|panda*|parrot*|ocelot*|cocoa|vines
+Pandas! I love pandas. Look at them roll around.
+Jungles are so green and loud. I love it.
+Bamboo forests are so peaceful.
+Parrots dancing to music is the cutest thing.
+
+[topic.mountains]
+@ mountain*|peak*|snowy peaks|cliff*|climb*|summit|high up
+The view from up here is amazing. Come look.
+Mountains make me feel so small. In a good way.
+Careful near the edge! I don't want you falling.
+Let's build a cabin on a mountain one day.
+
+[topic.forest]
+@ forest|woods|trees|oak*|birch|spruce|dark oak|cherry grove|chop wood|chopping trees|logs
+Cherry groves are my favorite. Everything's pink.
+A walk in the woods sounds perfect.
+Birch forests are so bright and pretty.
+Chopping trees? Plant saplings back, okay? For the bunnies.
+Dark forests are spooky. Hold my hand.
+
+[topic.enchanting]
+@ enchant*|enchantment table|bookshelves|xp|anvil
+Enchanting is so pretty with all the little letters floating.
+What did you get? Something good?
+Mending is the best enchantment. Change my mind.
+Save your levels, {pet}. Thirty levels for the good stuff.
+Anvils are so expensive. Too expensive!
+
+[topic.potions]
+@ potion*|brewing|brewing stand|nether wart|splash potion|night vision|invisibility|healing potion
+Brewing potions makes me feel like a witch. A cute one.
+Night vision potions are so useful for caves.
+Bring healing potions everywhere, please. For me.
+Invisibility? Where did you go? Don't scare me.
+
+[topic.fishing]
+@ fish|fishing|fishing rod|caught a fish|cod|salmon|pufferfish|tropical fish
+Fishing is so relaxing. Can I sit next to you?
+Catch me something good! Maybe a treasure.
+Pufferfish are cute but don't eat them.
+Fishing at sunset is my favorite kind of date.
+Patience pays off. Usually. Sometimes.
+
+[topic.boats_travel]
+@ boat|raft|rowing|minecart*|rails|railway|ice road|travel far
+Boat ride? I'll sit in the front.
+Minecarts are fun until you hit a gap.
+Long trips are better with someone to talk to.
+Ice roads are so fast! Wheee!
+
+[topic.horses]
+@ horse|horses|saddle|riding|ride a horse|donkey|mule
+Can I ride with you? I'll hold onto your waist.
+Horses are so beautiful. What should we name ours?
+A saddle! Let's go for a ride at sunset.
+Donkeys are cute. Stubborn, but cute.
+
+[topic.wolves_cats]
+@ wolf|wolves|tamed a dog|tame a dog|tamed a cat|tame a cat|bone for the|collar
+A wolf! Tame it, tame it! We need a dog.
+Our own little pet. Red collar or pink collar?
+Cats keep creepers away. They're little protectors.
+I want a pack of dogs following us everywhere.
+
+[topic.cute_mobs]
+@ axolotl*|frog*|allay*|sniffer*|fox|foxes|bee|bees|rabbit|bunnies|armadillo*
+Axolotls! They're the cutest thing in the whole game.
+Foxes sleeping curled up is adorable.
+Bees are so busy. And they make honey!
+An allay! It'll bring us things. I want one.
+Frogs croaking at night is so peaceful.
+Armadillos rolling up is so cute I can't handle it.
+
+[topic.warden]
+@ warden|sculk*|deep dark|ancient city|shrieker*
+The Deep Dark? No. Absolutely not. Too scary.
+Be quiet down there! Sneak everywhere.
+The Warden is terrifying. Don't wake it up.
+Ancient cities have good loot but I'm too scared to go.
+
+[topic.beacon]
+@ beacon|wither|nether star|beacon beam
+A beacon! The beam is so pretty.
+The Wither is so dangerous. Fight it far from home.
+Haste for mining, speed for running to me.
+
+[topic.loot]
+@ loot|treasure|chest loot|buried treasure|treasure map|dungeon|spawner
+Treasure! What did you find? Show me!
+Buried treasure maps feel like a real pirate adventure.
+Dungeons are scary but the loot is nice.
+Saddles and name tags are my favorite finds.
+
+[topic.armor_tools]
+@ armor|armour|sword|pickaxe|axe|shield|helmet|boots|chestplate|leggings|bow|crossbow|trident
+New gear? You look so strong.
+Wear your armor, please. Every single time.
+A shield is the best thing you can carry. Block, block, hit.
+Shiny new sword. Very knightly.
+Name your sword! Every good sword needs a name.
+
+[topic.death]
+@ i died|died|lost my stuff|lost all my|respawn*|fell in lava|fell to my death|killed me
+Oh no! Are you okay? Let's go get your stuff back.
+I'm so sorry. Losing your things is the worst.
+Come here. Hug first, then we go get it.
+Next time, I'm making you wear more armor.
+At least you came back to me.
+
+[topic.night]
+@ night time|nighttime|its dark|it's dark|monsters out|getting dark|sun went down
+It's getting dark. Let's go inside before the mobs come.
+Nights are scary outside but cozy inside.
+Light some torches so we're safe.
+Stay close to me tonight.
+
+[topic.storage]
+@ storage|chests|sorting|sort my|inventory full|organize chests|barrel*|item frame*
+Inventory full again? Press R in a chest to sort it. It's so much easier.
+Organized chests make me so happy.
+Label everything! Item frames on chests are so neat.
+Shift and R puts things into the chest that already has them. So handy.
+
+[topic.redstone_farms]
+@ iron farm|mob farm|xp farm|auto farm|automatic farm|sugar cane farm|chicken farm|gold farm
+An automatic farm? You're so smart.
+Iron farms are basically infinite money.
+Mob farms are useful but kind of sad.
+More farms means more time for us. I approve.
+
+[topic.seeds_world]
+@ new world|seed|world seed|spawn point|spawned|superflat|flat world|creative mode|survival mode|hardcore
+A new world? Let's make it ours.
+Superflat is perfect for building a city. Try /girlfriend city.
+Creative mode means we can build anything. Anything!
+Hardcore is too scary. One life? No thank you.
+Survival with you is my favorite mode.
+
+[topic.city]
+@ city|town|downtown|skyscraper*|streets|road*|highway*|street light*|traffic light*|sidewalk*
+A city! Let's build one with roads and little shops.
+Highways are so cool from up high.
+I want an apartment downtown with a big window.
+City lights at night are so pretty.
+Let's walk down the main street holding hands.
+Try /girlfriend city on a flat world. It builds a whole town.

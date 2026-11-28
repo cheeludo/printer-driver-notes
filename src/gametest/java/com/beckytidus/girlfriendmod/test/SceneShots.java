@@ -827,6 +827,76 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // the new everyday emotes, one picture each from the front (a little way into each move)
+            if (only == null || only.isBlank() || only.contains("life_emotes")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(30);
+                String[] names = {"sip", "phone_check", "phone_call", "water_plants", "read_book", "sweep", "yoga", "jumping_jacks", "air_guitar", "heart_hands",
+                    "thumbs_up", "facepalm", "shiver", "sneeze", "head_bob", "rub_eyes", "check_watch", "look_up", "hands_hips", "tiptoe", "bow", "knock",
+                    "count_fingers", "kick_pebble", "shuffle", "hug_self", "pat_belly", "wave_both", "brush_hair", "stir"};
+                int known = 0;
+                for (String n : names) {
+                    int id = com.beckytidus.girlfriendmod.anim.Emotes.byName(n);
+                    if (id != com.beckytidus.girlfriendmod.anim.Emotes.NONE && com.beckytidus.girlfriendmod.content.GirlfriendContent.animation("emote_" + n) != null) known++;
+                    sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.triggerEmote(id, 60); });
+                    ctx.waitTicks(12);
+                    ctx.runOnClient(mc -> around(mc, 25, 2.6));
+                    ctx.waitTicks(2);
+                    ctx.takeScreenshot("life_emote_" + n);
+                }
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK life_emotes loaded={}/{} {}", known, names.length, known == names.length ? "PASS" : "FAIL");
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
+            // her routine at home: a flower pot nearby, so she walks over and waters the plants, and the hint shows what she's doing
+            if (only == null || only.isBlank() || only.contains("life_routine")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String started = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g == null) return "no girl";
+                    g.setFollowingQuiet(false);
+                    var lvl = server.overworld();
+                    var pot = g.blockPosition().offset(4, 0, 0);
+                    lvl.setBlockAndUpdate(pot, net.minecraft.world.level.block.Blocks.POTTED_POPPY.defaultBlockState());
+                    var plants = com.beckytidus.girlfriendmod.interaction.Routine.ALL.stream().filter(a -> a.id().equals("plants")).findFirst().orElse(null);
+                    boolean ok = g.life().routine().start(lvl, plants, 4);
+                    return ok + " " + g.getRoutineStatus();
+                });
+                ctx.waitTicks(120);
+                String during = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    return g == null ? "no girl" : g.getRoutineStatus() + " emote=" + com.beckytidus.girlfriendmod.anim.Emotes.name(g.getEmoteType())
+                        + " near=" + (g.distanceToSqr(g.blockPosition().getX(), g.getY(), g.blockPosition().getZ()) >= 0
+                        && server.overworld().getBlockState(g.blockPosition().offset(0, 0, 0)).isAir());
+                });
+                ctx.runOnClient(mc -> around(mc, 60, 3.2));
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("life_routine_plants");
+                ctx.runOnClient(SceneShots::restore);
+                String status = ctx.computeOnClient(mc -> {
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g) return g.getRoutineStatus();
+                    return "";
+                });
+                // every activity can start somewhere (the anywhere ones right where she is)
+                String anywhere = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    StringBuilder b = new StringBuilder();
+                    for (var a : com.beckytidus.girlfriendmod.interaction.Routine.ALL) {
+                        if (a.blocks().length > 0) continue;
+                        g.life().routine().stop();
+                        b.append(a.id()).append(g.life().routine().start(server.overworld(), a, 4) ? "+" : "-").append(' ');
+                    }
+                    g.life().routine().stop();
+                    return b.toString().trim();
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK life_routine start='{}' during='{}' client='{}' anywhere='{}' {}", started, during, status, anywhere,
+                    started.startsWith("true watering") && during.startsWith("watering the plants emote=water_plants") && status.equals("watering the plants")
+                        && !anywhere.contains("-") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
             // her hair swings: a hard landing makes it bounce back and her squash a little, then it settles
             if (only == null || only.isBlank() || only.contains("ui_hair_swing")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

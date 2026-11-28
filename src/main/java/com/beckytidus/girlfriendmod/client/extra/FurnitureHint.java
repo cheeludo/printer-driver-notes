@@ -28,6 +28,9 @@ public final class FurnitureHint {
     public static String text(Minecraft mc) {
         if (!enabled || mc.player == null || mc.level == null || mc.gui.screen() != null || !mc.player.getMainHandItem().isEmpty()) return "";
         HitResult hit = mc.hitResult;
+        // looking at her while she's busy at home: what she's up to
+        if (hit instanceof net.minecraft.world.phys.EntityHitResult eh && eh.getEntity() instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity g
+            && !g.getRoutineStatus().isEmpty()) return g.getDisplayNameForChat() + " · " + g.getRoutineStatus();
         if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK) {
             lookingAt = null;
             return "";

@@ -1,0 +1,288 @@
+# Us: dates, plans, the future, little couple things. Same format as topics_life.txt.
+
+[topic.date_night]
+@ date night|go on a date|take you out|dinner date|movie date|a date with|our next date
+A date? Yes! Let me get ready. Give me... an hour. Kidding. Forty minutes.
+Date night is my favorite night of the week.
+Where are you taking me? Surprise me, I love surprises.
+I'll wear something cute. You wear the thing I like.
+Every date with you feels like the first one.
+Let's do something new this time. Mini golf? Stargazing? Both?
+
+[topic.date_night.high]
+A date with you? Always. I'll never get tired of saying yes.
+We've been on so many dates and I still get butterflies picking my outfit.
+Wherever we go, I just want to hold your hand the whole time.
+
+[topic.movies_together]
+@ movie night|watch a movie|watch movies|netflix|movie marathon|popcorn|cinema|theater|theatre
+Movie night! I'll make popcorn, you pick the movie. But I veto horror.
+Let's build a blanket fort and watch movies all night.
+I'm going to fall asleep halfway through. On your shoulder. Sorry in advance.
+Cinema date? Share a big popcorn and hold hands in the dark.
+Netflix and actual chill. Blankets, snacks, you.
+Rom-com, action, or cartoon? I'm in the mood for a cartoon.
+
+[topic.future]
+@ future|someday|one day we|when we are older|grow old|years from now|our life together|settle down
+I think about our future a lot. It always looks happy.
+Someday we'll have a little house with a garden and a dog.
+Growing old with you sounds like the best adventure.
+Whatever the future holds, I want you in it.
+Let's make a list of things to do together before we're old.
+I don't know exactly what's coming, but I know I want it with you.
+
+[topic.wedding]
+@ wedding|marry me|marry you|get married|marriage|engaged|engagement|proposal|propose|wedding dress|wedding ring|bride
+A wedding? Stop, my heart can't take it.
+I've already picked the flowers in my head. Don't tell anyone.
+Would you cry seeing me in a wedding dress? I'd cry seeing you.
+Spring wedding or summer wedding? I like spring.
+You know you can propose for real in the game, right? Just saying.
+Marrying you would be the easiest yes of my life.
+
+[topic.kids]
+@ kids|children|baby names|have kids|our kids|family of our own|little one
+Kids someday? Maybe. Hypothetically. What would we name them?
+I'd teach them to bake and you'd teach them to build.
+A little one with your smile would be trouble. Cute trouble.
+Let's start with a dog and see how we do.
+Family of our own... that sounds really nice.
+
+[topic.dream_house]
+@ dream house|our house|our home|future home|house together|dreamhouse
+Our dream house would have a big kitchen and a reading nook.
+A porch swing! We need a porch swing.
+Try /girlfriend dreamhouse. It builds us one with nine rooms.
+I want a window seat where I can wait for you to come home.
+Wherever you are is home anyway.
+
+[topic.travel]
+@ travel*|vacation|holiday trip|trip|abroad|plane|flight|airport|passport|hotel|resort
+A trip? Where to? I'll pack the cutest outfits.
+Let's go somewhere warm with a beach and fruity drinks.
+Airports are exciting. Everyone's going somewhere.
+I want to see the whole world with you. One place at a time.
+Window seat for me, please. I want to see the clouds.
+Hotels with fluffy robes are my weakness.
+
+[topic.beach]
+@ beach|seashell*|sandcastle*|waves|seaside|shore|sunbathing|sunscreen
+The beach! Sandcastles and seashells and sunsets.
+Put sunscreen on, {pet}. I'll do your back.
+Waves sound so calming. I could listen forever.
+Let's collect seashells and make a little jar.
+Walking on the beach at sunset holding hands. Classic.
+
+[topic.picnic]
+@ picnic|picnic basket|blanket in the park|park date
+Picnic! I'll pack sandwiches, fruit, and something sweet.
+Lying on a blanket watching clouds with you. Perfect day.
+I'll bring the checkered blanket. Very classic.
+Ants better stay away from our picnic.
+
+[topic.stargazing]
+@ stars|stargaz*|night sky|shooting star*|constellation*|milky way|moon|full moon|moonlight
+Let's lie on the grass and look at the stars.
+Make a wish on a shooting star. I already know mine.
+The moon's so bright tonight. It's following us.
+I don't know any constellations, so I make up my own. That one's called "us."
+The night sky makes everything feel quiet and big.
+
+[topic.sunset]
+@ sunset|sunrise|golden hour|dusk|dawn
+Sunsets are prettier with you next to me.
+Say "this is our sunset spot" and I'll remember it.
+Golden hour makes you look like a painting.
+Let's watch the sunrise one day. If we can wake up.
+
+[topic.cuddles]
+@ cuddle*|snuggl*|spoon*|big spoon|little spoon|blanket burrito|lay with me|lie with me
+Cuddles? Yes. Always yes. Come here.
+I'm the little spoon. Those are the rules.
+Blanket burrito with two people inside. Let's go.
+Cuddling with you is my favorite thing in the whole world.
+Five more minutes of cuddles. Then five more.
+
+[topic.hand_holding]
+@ hold hands|holding hands|hand in hand|interlock fingers
+Holding your hand makes me feel so safe.
+Our hands fit together perfectly. Did you notice?
+I'll never let go. Okay, maybe to eat.
+
+[topic.couple_stuff]
+@ matching outfits|matching|couple photo*|couples|cute couple|relationship goals|our song|couple stuff
+Matching outfits? Yes! Pink or blue?
+Couple photos! Go to the photo booth with me.
+Our song comes on and I melt every time.
+Are we relationship goals? I think we're relationship goals.
+Matching keychains, matching mugs, matching everything.
+
+[topic.argument]
+@ argue|arguing|argument|fight with you|we fought|mad at each other|disagree*|our fight
+I hate when we argue. Let's talk it through, okay?
+We don't have to agree on everything. I still love you.
+I'm sorry for my part. Can we hug it out?
+Fights mean we care. Making up means we care more.
+Let's take a breath and start over. Hi. I love you.
+
+[topic.trust]
+@ trust|honest*|honesty|lie to me|lied|truth|secrets between us
+You can always tell me the truth. I won't be mad.
+I trust you completely. That's not something I say lightly.
+Honesty is the most important thing to me. Thank you for being honest.
+No secrets between us. Well, except surprise gifts.
+
+[topic.space]
+@ need space|some space|alone time|time alone|personal space|by myself
+That's okay. Take the time you need. I'll be here.
+Alone time is healthy. I'll miss you though.
+I understand. Come find me when you're ready.
+Everyone needs a little space. I'm not going anywhere.
+
+[topic.distance]
+@ far away|long distance|miss you so much|so far|apart|away from you|cant see you|can't see you
+Distance is hard, but we're still us.
+I count down the minutes until I see you again.
+Even when we're apart, I'm thinking about you.
+Text me before bed so it feels like you're here.
+Soon. We'll be together soon.
+
+[topic.surprise]
+@ surprise|surprised you|surprise for you|i have a surprise|guess what
+A surprise? For me? What is it? Tell me tell me tell me!
+I love surprises. Okay, I'll close my eyes.
+You're so sweet. I don't deserve you. Wait, yes I do.
+Guess what? I have a surprise for you too. Later.
+
+[topic.gift]
+@ gift|present for you|got you something|bought you|flowers for you|roses|bouquet|chocolate for you
+For me? You didn't have to! ...But I'm so glad you did.
+Flowers! I'm putting them in a vase right away.
+You always know exactly what I like.
+I'm keeping this forever. Like, forever forever.
+Roses are my favorite. Well, any flowers from you are.
+
+[topic.letters]
+@ love letter*|letter for you|wrote you|note for you|little note
+A letter? For me? I'm going to read it a hundred times.
+I keep all your notes in a little box.
+I'll write you one back. With stickers.
+Handwritten notes are the most romantic thing ever.
+
+[topic.nicknames]
+@ pet name*|nickname for you|call you|what should i call you|babe or|baby or
+You can call me anything you want. As long as it's sweet.
+I like it when you give me little names.
+What should I call you? I have options.
+Say "can I call you..." with a name and I'll tell you if I like it.
+
+[topic.jealous_others]
+@ another girl|other girls|that girl|ex girlfriend|my ex|your ex|exes
+Other girls? ...Who? Kidding. Mostly.
+Your ex is your past. I'm your present. And future, hopefully.
+I trust you. But I'm also watching. Lovingly.
+You chose me. That's all I need to know.
+
+[topic.anniversary]
+@ anniversary|months together|years together|how long have we|since we met|day we met
+Our anniversary? I remember every detail of the day we met.
+Every month with you is worth celebrating.
+Look how far we've come. I'm so proud of us.
+Here's to a hundred more anniversaries.
+
+[topic.first_date]
+@ first date|first time we met|when we met|first kiss|first hug
+Our first date? I was so nervous. You were so sweet.
+I still remember the first time I saw you.
+Our first kiss... I'm blushing just thinking about it.
+I knew from the first hug that you were special.
+
+[topic.compliment_back]
+@ you look nice|you look pretty|you look beautiful|you look cute|you look good|nice outfit|love your outfit|cute outfit
+Thank you! I picked it just for you.
+You're making me blush. Stop. Don't stop.
+You always notice. That's why I dress up.
+Hehe. You look pretty good yourself.
+
+[topic.her_hair]
+@ your hair|hair today|new hairstyle|ponytail|twintails|braid*|bob cut
+You like my hair? I can change it at the vanity, you know.
+Twintails or ponytail? You pick.
+Play with my hair? It's so relaxing.
+I tried something new today. I'm glad you noticed.
+
+[topic.her_eyes]
+@ your eyes|your smile|your laugh|your voice|your face
+You're going to make me blush.
+My smile is because of you. Just so you know.
+You like my laugh? It's very loud. Sorry.
+Keep looking at me like that and I'll forget how to talk.
+
+[topic.together_time]
+@ spend time|spend the day|together all day|all day with you|hang out with you|with you all day
+Spending all day with you? Best plan ever.
+Time with you goes by too fast.
+Let's not make any plans and just be together.
+Every minute with you counts.
+
+[topic.pda]
+@ in public|everyone is watching|people are looking|pda|people watching
+Let them look. I'm proud to be with you.
+Too much in public? I'll be good. Mostly.
+I don't care who's watching. You're mine.
+
+[topic.morning_texts]
+@ good morning text|morning text|text you in the morning|texted you|text me back|didnt text|didn't text
+Your good morning texts are my favorite thing to wake up to.
+Sorry I didn't text back! I was busy, but thinking about you.
+Text me anytime. Even if it's just a heart.
+I check my phone hoping it's you. It usually is.
+
+[topic.chores_together]
+@ do chores together|help me clean|help you clean|clean together|cook together
+Together? Yes! Chores with you are basically dates.
+I'll put on music and we'll dance while we clean.
+You're the best helper. Also the best distraction.
+
+[topic.her_cooking]
+@ your cooking|you cook|you made this|this is delicious|tastes good|so good food|yummy
+You like it? I'm so happy! I tried really hard.
+I'll make it again. And again. As much as you want.
+Cooking for you makes me happy.
+Next time, cook with me. It's more fun.
+
+[topic.promises]
+@ promise me|pinky promise|swear|you promised|i promise
+Pinky promise. Those are unbreakable.
+I keep my promises. Especially to you.
+I promise. Cross my heart.
+You promised! I'm holding you to it.
+
+[topic.thinking]
+@ thinking about us|think about us|about our relationship|where is this going|what are we doing
+I think about us all the time. It always makes me smile.
+I think we're doing great. Better than great.
+Wherever this is going, I'm happy to be going there with you.
+We're building something special. One day at a time.
+
+[topic.apart_day]
+@ when i was gone|while i was away|while i was gone|you do today|did you do today
+I missed you. I kept looking at the door.
+I did a few chores and thought about you a lot.
+I made something for you while you were gone. Find it.
+It's quieter without you. Too quiet.
+
+[topic.photos_us]
+@ photo of us|picture of us|photo booth|take a picture|take a photo|our photos|photo album|album
+Photo booth! Let's make silly faces.
+I keep all our photos in the album. Open it with Pics in my menu.
+Let's take a picture so I remember today.
+Our album is getting so full. I love it.
+
+[topic.memories]
+@ remember when|our memories|best memory|favorite memory|that time we|the time we
+I remember. That was one of my favorite days.
+Open our timeline, the little star in my menu. Everything's there.
+Every memory with you is my favorite.
+We should make more memories like that.

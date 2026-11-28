@@ -33,6 +33,37 @@ public final class ActionAnims {
         r("hides? (her|my)? ?face|covers (her|my)? ?face|buries (her|my)? ?face|face in (her|my) hands|hides behind (her|my) hands", Emotes.HIDE_FACE, 40, 1);
         r("blush|turns (bright |completely )?(red|pink)|goes (bright |completely )?(red|pink)|flustered|squeaks", Emotes.SHY, 36, 1);
         r("blows? (you )?a kiss|blows? kisses", Emotes.BLOW_KISS, 30, 0);
+        // everyday life (checked before the general rules below)
+        r("sips?|takes a sip|blows on (her|my) (tea|coffee|cocoa|mug)", Emotes.SIP, 56);
+        r("checks? (her|my) phone|scrolls|texts? (back|someone|her)|types on (her|my) phone|looks at (her|my) phone", Emotes.PHONE_CHECK, 60);
+        r("on the phone|answers (her|my|the) phone|holds (her|my|the) phone to", Emotes.PHONE_CALL, 70);
+        r("waters? the (plants|flowers|garden)|watering", Emotes.WATER_PLANTS, 60);
+        r("reads? (her|my|a|the) book|turns a page|opens (her|my|a) book|flips (a|the) page", Emotes.READ_BOOK, 80);
+        r("sweeps?|dusts? (the|off the)", Emotes.SWEEP, 48);
+        r("yoga|tree pose|balances on one", Emotes.YOGA, 70);
+        r("jumping jacks", Emotes.JUMPING_JACKS, 48);
+        r("air guitar|shreds", Emotes.AIR_GUITAR, 48);
+        r("heart with (her|my) hands|heart hands|makes a heart", Emotes.HEART_HANDS, 50);
+        r("thumbs? up", Emotes.THUMBS_UP, 30);
+        r("facepalms?|palm to (her|my) face", Emotes.FACEPALM, 40);
+        r("shivers?|teeth chatter|rubs (her|my) arms", Emotes.SHIVER, 40);
+        r("sneezes?|achoo|ah-choo", Emotes.SNEEZE, 34);
+        r("bobs (her|my) head|vibes|nods along|head bob", Emotes.HEAD_BOB, 50);
+        r("rubs (her|my) eyes", Emotes.RUB_EYES, 40);
+        r("checks? the time|checks? (her|my) watch|looks at (her|my) wrist", Emotes.CHECK_WATCH, 40);
+        r("looks up at the (sky|stars|moon|clouds)|stargaz|gazes up", Emotes.LOOK_UP, 60);
+        r("hands on (her|my) hips|puts (her|my) hands on (her|my) hips", Emotes.HANDS_HIPS, 40);
+        r("tiptoes?", Emotes.TIPTOE, 30);
+        r("bows?|takes a bow", Emotes.BOW, 34);
+        r("knocks?", Emotes.KNOCK, 30);
+        r("counts on (her|my) fingers|counts? (them )?off", Emotes.COUNT_FINGERS, 44);
+        r("kicks (a|at the) (pebble|rock|stone|ground)|scuffs (her|my) (shoe|foot)", Emotes.KICK_PEBBLE, 26);
+        r("shuffle dance|does a little shuffle|happy shuffle", Emotes.SHUFFLE, 48);
+        r("hugs (her|my)self|wraps (her|my)self", Emotes.HUG_SELF, 40);
+        r("pats (her|my) (tummy|belly|stomach)|rubs (her|my) (tummy|belly|stomach)", Emotes.PAT_BELLY, 40);
+        r("waves both arms|waves with both|waves (her|my) arms", Emotes.WAVE_BOTH, 30);
+        r("brush(es)? (her|my) hair|combs? (her|my) hair", Emotes.BRUSH_HAIR, 48);
+        r("stirs?|stirring", Emotes.STIR, 40);
         // body language
         r("giggl|laugh|snicker|snort|chuckl|hehe", Emotes.GIGGLE, 30);
         r("hums?|humming|whistl", Emotes.HUM, 60);

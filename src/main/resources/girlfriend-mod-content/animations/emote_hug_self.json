@@ -1,0 +1,103 @@
+{
+ "_comment": "Hugging herself, all cozy.",
+ "length": 40,
+ "loop": false,
+ "hold": true,
+ "blend_in": 4,
+ "blend_out": 5,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      -68,
+      -58,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "40": {
+     "value": [
+      -68,
+      -58,
+      0
+     ],
+     "ease": "out_quad"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      -64,
+      60,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "40": {
+     "value": [
+      -64,
+      60,
+      0
+     ],
+     "ease": "out_quad"
+    }
+   }
+  },
+  "body": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "10": [
+     0,
+     6,
+     0
+    ],
+    "24": [
+     0,
+     -6,
+     0
+    ],
+    "40": [
+     0,
+     4,
+     0
+    ]
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": [
+     6,
+     0,
+     10
+    ],
+    "40": [
+     6,
+     0,
+     10
+    ]
+   }
+  }
+ }
+}

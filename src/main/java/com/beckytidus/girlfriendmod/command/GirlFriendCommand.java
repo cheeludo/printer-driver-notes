@@ -170,7 +170,8 @@ public class GirlFriendCommand {
                 double dx = g.getX() - p.getX(), dz = g.getZ() - p.getZ();
                 String dir = g.level() != p.level() ? "" : " " + compass(dx, dz);
                 reply(context, g.getDisplayNameForChat() + " is " + (g.level() == p.level() ? (int) Math.sqrt(dx * dx + dz * dz) + " blocks" + dir : "away" + dim)
-                    + " (" + g.blockPosition().getX() + ", " + g.blockPosition().getY() + ", " + g.blockPosition().getZ() + "). Press H or /girlfriend call to bring her.");
+                    + " (" + g.blockPosition().getX() + ", " + g.blockPosition().getY() + ", " + g.blockPosition().getZ() + ")"
+                    + (g.getRoutineStatus().isEmpty() ? "" : ", " + g.getRoutineStatus()) + ". Press H or /girlfriend call to bring her.");
                 return 1;
             }))
             .then(Commands.literal("call").executes(context -> {

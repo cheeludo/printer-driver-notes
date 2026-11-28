@@ -129,6 +129,8 @@ public class GirlFriendEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> PENDING_ASK = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> CRAVING_LEVEL = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> CLOTHES = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.STRING);
+    /** What she's doing at home right now ("watering the plants"), shown when you look at her. */
+    private static final EntityDataAccessor<String> ROUTINE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.STRING);
     /** All 9 wardrobe slots (encoded pieces, "|" between, empty = nothing) for the dress-up screen. */
     private static final EntityDataAccessor<String> WARDROBE_SIG = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> PROFILE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.STRING);
@@ -417,6 +419,7 @@ public class GirlFriendEntity extends PathfinderMob {
         builder.define(CRAVING_LEVEL, 0);
         builder.define(LOVE_METER, 0);
         builder.define(CLOTHES, "");
+        builder.define(ROUTINE, "");
         builder.define(WARDROBE_SIG, "");
         builder.define(OUTFITS, "");
         builder.define(PROFILE, "");
@@ -1778,6 +1781,14 @@ public class GirlFriendEntity extends PathfinderMob {
 
     public int getEmoteType() {
         return entityData.get(EMOTE_TYPE);
+    }
+
+    public void setRoutineStatus(String status) {
+        if (!level().isClientSide()) entityData.set(ROUTINE, status == null ? "" : status);
+    }
+
+    public String getRoutineStatus() {
+        return entityData.get(ROUTINE);
     }
 
     public int getEmoteTicks() {

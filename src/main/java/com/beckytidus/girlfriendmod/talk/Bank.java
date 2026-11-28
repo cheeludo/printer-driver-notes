@@ -16,7 +16,8 @@ import java.util.Map;
  */
 public final class Bank {
     private static Map<String, List<String>> lines;
-    public static final String[] FILES = {"replies", "her", "questions", "observe", "inner", "texting", "extra", "his", "more"};
+    public static final String[] FILES = {"replies", "her", "questions", "observe", "inner", "texting", "extra", "his", "more",
+        "topics_life", "topics_world", "topics_us", "topics_fun", "topics_feelings", "topics_more", "daily"};
 
     private Bank() {
     }
@@ -53,7 +54,7 @@ public final class Bank {
         String line;
         while ((line = r.readLine()) != null) {
             String t = line.strip();
-            if (t.isEmpty() || t.startsWith("#")) continue;
+            if (t.isEmpty() || t.startsWith("#") || t.startsWith("@")) continue;
             if (t.startsWith("[") && t.endsWith("]")) {
                 key = t.substring(1, t.length() - 1).trim();
                 continue;

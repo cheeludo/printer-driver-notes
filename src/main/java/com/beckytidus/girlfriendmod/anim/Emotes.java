@@ -65,11 +65,43 @@ public final class Emotes {
     public static final int TILT = 54;
     public static final int HEAD_SHAKE = 55;
     public static final int LOOK_AROUND = 56;
+    // everyday life
+    public static final int SIP = 57;
+    public static final int PHONE_CHECK = 58;
+    public static final int PHONE_CALL = 59;
+    public static final int WATER_PLANTS = 60;
+    public static final int READ_BOOK = 61;
+    public static final int SWEEP = 62;
+    public static final int YOGA = 63;
+    public static final int JUMPING_JACKS = 64;
+    public static final int AIR_GUITAR = 65;
+    public static final int HEART_HANDS = 66;
+    public static final int THUMBS_UP = 67;
+    public static final int FACEPALM = 68;
+    public static final int SHIVER = 69;
+    public static final int SNEEZE = 70;
+    public static final int HEAD_BOB = 71;
+    public static final int RUB_EYES = 72;
+    public static final int CHECK_WATCH = 73;
+    public static final int LOOK_UP = 74;
+    public static final int HANDS_HIPS = 75;
+    public static final int TIPTOE = 76;
+    public static final int BOW = 77;
+    public static final int KNOCK = 78;
+    public static final int COUNT_FINGERS = 79;
+    public static final int KICK_PEBBLE = 80;
+    public static final int SHUFFLE = 81;
+    public static final int HUG_SELF = 82;
+    public static final int PAT_BELLY = 83;
+    public static final int WAVE_BOTH = 84;
+    public static final int BRUSH_HAIR = 85;
+    public static final int STIR = 86;
 
     private static final String[] NAMES = {
         "none", "crouch", "nod", "hug", "kiss", "dance", "wave", "highfive", "pout", "eat",
         "happy", "follow", "stay", "spin", "offer", "cheer", "beg", "headpat", "shy", "sit_down", "stand_up", "umbrella", "tremble", "throw", "selfie",
-        "giggle", "hum", "lean", "hide_face", "think", "hair_twirl", "stretch", "yawn", "point", "poke", "bounce", "wiggle", "peek", "cross_arms", "shrug", "gasp", "blow_kiss", "cry", "curtsy", "salute", "clap", "fan", "sigh", "pose", "stomp", "swoon", "fidget", "write", "sing", "tilt", "head_shake", "look_around"
+        "giggle", "hum", "lean", "hide_face", "think", "hair_twirl", "stretch", "yawn", "point", "poke", "bounce", "wiggle", "peek", "cross_arms", "shrug", "gasp", "blow_kiss", "cry", "curtsy", "salute", "clap", "fan", "sigh", "pose", "stomp", "swoon", "fidget", "write", "sing", "tilt", "head_shake", "look_around",
+        "sip", "phone_check", "phone_call", "water_plants", "read_book", "sweep", "yoga", "jumping_jacks", "air_guitar", "heart_hands", "thumbs_up", "facepalm", "shiver", "sneeze", "head_bob", "rub_eyes", "check_watch", "look_up", "hands_hips", "tiptoe", "bow", "knock", "count_fingers", "kick_pebble", "shuffle", "hug_self", "pat_belly", "wave_both", "brush_hair", "stir"
     };
 
     private Emotes() {

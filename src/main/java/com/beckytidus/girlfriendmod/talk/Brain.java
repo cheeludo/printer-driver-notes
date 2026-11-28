@@ -138,6 +138,16 @@ public final class Brain {
         if (p.is(Act.GREETING) && main != Act.GREETING && main != null) {
             greeted = say(out, "greet.short");
         }
+        // everyday topics (talk/topics_*.txt): when what he said is about something but no special act fits
+        String topic = Topics.match(p.text);
+        lastTopic = topic;
+        boolean softMain = main != null && SOFT.contains(main) && !p.aboutHer && p.words >= 4;
+        if (!topic.isEmpty() && (main == null || GENERIC.contains(main) || softMain || topic.equals("self_harm") || topic.equals("insecure"))) {
+            if (say(out, "topic." + topic + "." + tierKey(), "topic." + topic)) {
+                if (!out.asked && !endsWithQuestion(out) && out.lines.size() < 3 && !greeted) maybeTail(out, p, main);
+                return finish(out, texting);
+            }
+        }
         handle(out, main, p);
         if (out.isEmpty()) fallback(out, p);
         // he said two sweet things at once ("i'm snuggled in bed thinking about you"): she answers both
@@ -153,6 +163,14 @@ public final class Brain {
         if (!out.asked && !endsWithQuestion(out) && out.lines.size() < 3 && !greeted) maybeTail(out, p, main);
         return finish(out, texting);
     }
+
+    /** Acts too general to beat an everyday topic ("i went fishing today" is about fishing first). */
+    private static final java.util.EnumSet<Act> GENERIC = java.util.EnumSet.of(Act.QUESTION, Act.SHORT, Act.I_DID, Act.I_WILL, Act.TELL_SOMETHING,
+        Act.OPINION, Act.WHY, Act.YES, Act.NO, Act.MAYBE, Act.LAUGH, Act.WHAT_DO);
+    /** Acts set off by a loose word ("this morning", "so cute") that a clear topic beats when he isn't talking about her. */
+    private static final java.util.EnumSet<Act> SOFT = java.util.EnumSet.of(Act.COMPLIMENT, Act.GOODMORNING, Act.GREETING, Act.FLIRT, Act.TELL_ABOUT_YOU);
+    /** The topic the last message matched (for tests). */
+    public String lastTopic = "";
 
     private static final Act[] PRIORITY = {
         Act.INSULT, Act.APOLOGY, Act.SORRY_LATE, Act.GOODNIGHT, Act.GOODMORNING, Act.FAREWELL, Act.NICKNAME, Act.WHAT_ARE_WE, Act.DO_YOU_LOVE_ME, Act.PROMISE,
@@ -765,6 +783,13 @@ public final class Brain {
     // ================================================================ thinking out loud
 
     /** Something she says on her own: what you're doing, the world, a question about you, a memory, her feelings. */
+    /** One line from the first of these keys that has one (slots filled), or "". */
+    public String line(String... keys) {
+        Reply out = new Reply();
+        say(out, keys);
+        return out.joined();
+    }
+
     public Reply thought(boolean texting) {
         Reply out = new Reply();
         think(out, thoughtKeys(texting));
