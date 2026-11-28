@@ -134,6 +134,7 @@ public class SettingsScreen extends Screen {
             if (o.has("chatter")) chatter = o.get("chatter").getAsInt();
             if (o.has("tipsVersion")) tipsVersion = o.get("tipsVersion").getAsInt();
             if (o.has("hints")) com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled = o.get("hints").getAsBoolean();
+            if (o.has("favorites")) for (var e : o.getAsJsonArray("favorites")) InteractionsScreen.FAVORITES.add(e.getAsString());
         } catch (Exception ignored) {
         }
     }
@@ -148,6 +149,10 @@ public class SettingsScreen extends Screen {
             + "1-9 answer in a scene · sneak + right-click furniture to turn it · ⚙ in her menu for settings").withColor(0xFFB6D9));
     }
 
+    public static void saveLocalPublic() {
+        saveLocal();
+    }
+
     private static void saveLocal() {
         try {
             var o = new com.google.gson.JsonObject();
@@ -155,6 +160,9 @@ public class SettingsScreen extends Screen {
             o.addProperty("chatter", chatter);
             o.addProperty("tipsVersion", tipsVersion);
             o.addProperty("hints", com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled);
+            var fav = new com.google.gson.JsonArray();
+            for (String f : InteractionsScreen.FAVORITES) fav.add(f);
+            o.add("favorites", fav);
             java.nio.file.Files.writeString(file(), o.toString());
         } catch (Exception ignored) {
         }

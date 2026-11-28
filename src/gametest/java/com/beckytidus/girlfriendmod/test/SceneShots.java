@@ -212,12 +212,13 @@ public class SceneShots implements FabricClientGameTest {
                     var is = new com.beckytidus.girlfriendmod.client.screen.InteractionsScreen(g, null);
                     mc.gui.setScreen(is);
                     var r = is.testSearch("kiss");
-                    return String.valueOf(r);
+                    is.testSearch("");
+                    return String.valueOf(r) + " starFirst=" + is.testStarMovesFirst();
                 });
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("ui_qol_search");
                 ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionsScreen is) is.testSearch(""); mc.gui.setScreen(null); });
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_search kiss -> {} {}", found, found.toLowerCase().contains("kiss") ? "PASS" : "FAIL");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_search kiss -> {} {}", found, found.toLowerCase().contains("kiss") && found.endsWith("starFirst=true") ? "PASS" : "FAIL");
                 // the settings panel: every switch in one place, and they really switch
                 ctx.runOnClient(mc -> {
                     GirlFriendEntity g = com.beckytidus.girlfriendmod.client.extra.QuickKeys.mine(mc);

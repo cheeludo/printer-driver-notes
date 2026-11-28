@@ -34,6 +34,8 @@ public class InteractionsScreen extends Screen {
     /** What you typed in the search box (kept while the menu is open), and the last scene you started. */
     private static String query = "";
     private static String lastId;
+    /** Your favourite scenes (right-click one to star it): they come first, with a ★. Remembered on this computer. */
+    public static final java.util.Set<String> FAVORITES = new java.util.LinkedHashSet<>();
     private net.minecraft.client.gui.components.EditBox search;
 
     private final GirlFriendEntity girlfriend;
@@ -70,7 +72,7 @@ public class InteractionsScreen extends Screen {
                 // searching looks through every tab (furniture scenes only if that furniture is near you)
                 : (d.name.toLowerCase(java.util.Locale.ROOT).contains(q) || (d.description != null && d.description.toLowerCase(java.util.Locale.ROOT).contains(q)))
                     && (!d.category.equals("furniture") || nearby(d))))
-            .sorted(Comparator.<InteractionDef>comparingInt(d -> d.menuOrder).thenComparing(d -> d.name))
+            .sorted(Comparator.<InteractionDef>comparingInt(d -> FAVORITES.contains(d.id) ? 0 : 1).thenComparingInt(d -> d.menuOrder).thenComparing(d -> d.name))
             .forEach(defs::add);
     }
 
@@ -114,7 +116,7 @@ public class InteractionsScreen extends Screen {
         int start = page * perPage, bw = (panelW - 24) / 2;
         for (int i = 0; i < perPage && start + i < defs.size(); i++) {
             InteractionDef def = defs.get(start + i);
-            Button b = Button.builder(Component.literal(removing ? "✕ " + def.name : def.name), btn -> start(def))
+            Button b = Button.builder(Component.literal(removing ? "✕ " + def.name : (FAVORITES.contains(def.id) ? "★ " : "") + def.name), btn -> start(def))
                 .bounds(left + 10 + (i % 2) * (bw + 4), top + 42 + (i / 2) * 22, bw, 20).build();
             b.active = removing || lockReason(def) == null;
             buttons.add(addRenderableWidget(b));
@@ -159,6 +161,24 @@ public class InteractionsScreen extends Screen {
                 minecraft.gui.setScreen(null);
             }).bounds(left + 58 + i * (cw + 2), top + panelH - 24, cw, 18).build());
         }
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 1 && !removing) {
+            // right-click a scene: star / unstar it
+            int start = page * perPage;
+            for (int i = 0; i < buttons.size(); i++) {
+                Button b = buttons.get(i);
+                if (!b.isMouseOver(event.x(), event.y())) continue;
+                String id = defs.get(start + i).id;
+                if (!FAVORITES.remove(id)) FAVORITES.add(id);
+                SettingsScreen.saveLocalPublic();
+                rebuildWidgets();
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void flip(int d) {
@@ -212,7 +232,7 @@ public class InteractionsScreen extends Screen {
         int start = page * perPage;
         String info = TABS[tab].equals("furniture") ? "Only furniture near you is shown."
             : tab == MINE ? (status != null ? status : "Make your own scenes in the studio (Open Studio). Press \"Export to game\" there, then Import here.")
-            : "Hover over something to see what it is.";
+            : "Hover over something to see what it is. Right-click to ★ a favourite.";
         boolean locked = false;
         for (int i = 0; i < buttons.size(); i++) {
             if (!buttons.get(i).isHovered()) continue;
@@ -250,6 +270,20 @@ public class InteractionsScreen extends Screen {
         List<String> out = new ArrayList<>();
         for (InteractionDef d : defs) out.add(d.name);
         return out;
+    }
+
+    /** Test hook: star the last scene of this tab; is it first now? (unstarred again afterwards) */
+    public boolean testStarMovesFirst() {
+        query = "";
+        rebuildWidgets();
+        if (defs.size() < 2) return false;
+        String id = defs.get(defs.size() - 1).id;
+        FAVORITES.add(id);
+        rebuildWidgets();
+        boolean first = defs.get(0).id.equals(id);
+        FAVORITES.remove(id);
+        rebuildWidgets();
+        return first;
     }
 
     public String testStatus() {
