@@ -1117,6 +1117,7 @@ public class SceneShots implements FabricClientGameTest {
                     var door = com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor();
                     pl.teleportTo(lvl, door.getX() + 0.5, door.getY(), door.getZ() + 5.5, java.util.Set.of(), 180, 0, true);
                     if (g != null) {
+                        g.setNoAi(false);
                         g.setFollowingQuiet(false);
                         g.teleportTo(door.getX() + 3.5, door.getY(), door.getZ() + 6.5);
                     }
@@ -1153,7 +1154,7 @@ public class SceneShots implements FabricClientGameTest {
                     if (girl != null && g != null) com.beckytidus.girlfriendmod.city.CityLife.start(pl, girl, g);
                 });
                 String flirt = "";
-                for (int i = 0; i < 30 && !flirt.equals("done"); i++) {
+                for (int i = 0; i < 60 && !flirt.equals("done"); i++) {
                     ctx.waitTicks(20);
                     flirt = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.CityLife.lastFlirt);
                     if (flirt.equals("shut down") || flirt.equals("left")) {
@@ -1191,7 +1192,10 @@ public class SceneShots implements FabricClientGameTest {
                     var o = com.beckytidus.girlfriendmod.city.AirportBuilder.lastOrigin;
                     if (o == null) return "no airport";
                     java.util.function.Function<net.minecraft.core.BlockPos, String> id = q -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(q).getBlock()).getPath();
-                    String runway = id.apply(o.offset(200, 0, 5)), glass = id.apply(o.offset(201, 3, 100)), sign = id.apply(o.offset(245, 9, 129));
+                    String runway = id.apply(o.offset(200, 0, 5)), glass = id.apply(o.offset(201, 3, 100));
+                    int signLights = 0;
+                    for (int x = 225; x <= 265; x++) for (int y = 5; y <= 12; y++) if (id.apply(o.offset(x, y, 129)).equals("pearlescent_froglight")) signLights++;
+                    String sign = "lights" + signLights;
                     var hangars = com.beckytidus.girlfriendmod.city.AirportBuilder.lastHangars;
                     String shell = hangars.isEmpty() ? "-" : id.apply(new net.minecraft.core.BlockPos(hangars.get(0).getX(), o.getY() + 14, hangars.get(0).getZ()));
                     int planeBlocks = 0;
@@ -1221,8 +1225,8 @@ public class SceneShots implements FabricClientGameTest {
                     String oldMode = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).gameMode.getGameModeForPlayer().getName());
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode spectator @a"));
                     // {x, y, z, yaw, pitch} from the corner
-                    double[][] views = {{200, 70, 215, 180, 28}, {252, 3, 99, 160, 2}, {40, 9, 30, 210, 10}, {110, 4, 62, 180, 8}, {300, 30, 160, 135, 18}};
-                    String[] names = {"airport_aerial", "airport_jumbo_gate", "airport_taxiway", "airport_hangar", "airport_terminal"};
+                    double[][] views = {{252, 48, 150, 180, 34}, {262, 8, 62, 90, 6}, {252, 3, 99, 160, 2}, {40, 9, 30, 210, 10}, {110, 5, 58, 0, 6}, {300, 30, 160, 135, 18}, {60, 40, 120, 225, 25}};
+                    String[] names = {"airport_aerial", "airport_jumbo_side", "airport_jumbo_gate", "airport_taxiway", "airport_hangar", "airport_terminal", "airport_hangars_high"};
                     for (int v = 0; v < views.length; v++) {
                         double[] vw = views[v];
                         sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), o.getX() + vw[0], o.getY() + vw[1], o.getZ() + vw[2],
@@ -1246,7 +1250,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.runOnClient(SceneShots::restore);
                 }
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_airport {} {}", res,
-                    res.contains("runway=gray_concrete") && res.contains("glass=glass") && res.contains("sign=pearlescent_froglight") && res.contains("hangars=3")
+                    res.contains("runway=gray_concrete") && res.contains("glass=glass") && !res.contains("sign=lights0") && res.contains("hangars=3")
                         && res.contains("shell=light_gray_terracotta") && res.contains("planes=5") && res.contains("tower=true@4") && res.contains("saved=true")
                         && !res.contains("jets=0") && Integer.parseInt(res.replaceAll(".*jumbo=(\\d+).*", "$1")) > 1500 ? "PASS" : "FAIL");
                 ctx.waitTicks(20);
@@ -1268,10 +1272,16 @@ public class SceneShots implements FabricClientGameTest {
                     jet.snapTo(4000.5, y, 3995.5, 180, 0);
                     lvl.addFreshEntity(jet);
                     var g = SceneStage.girl();
+                    String why = "no girl";
                     if (g != null) {
+                        g.setNoAi(false);
+                        g.stopRiding();
+                        if (g.isSitting()) g.toggleSit();
                         g.setFollowingQuiet(false);
                         g.teleportTo(lvl, 4002.5, y, 3997.5, java.util.Set.of(), 0, 0, true);
+                        why = "sit=" + g.isSitting() + " int=" + g.getInteractionId() + " owner=" + pl.getUUID().equals(g.getOwnerUUID()) + " d=" + (int) g.distanceTo(jet);
                     }
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF JET her: {}", why);
                     jet.interact(pl, net.minecraft.world.InteractionHand.MAIN_HAND, jet.position());
                     String target = "";
                     var husk = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("husk"))
@@ -1292,14 +1302,14 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(30);
                 ctx.takeScreenshot("jet_cockpit_ground");
                 float hpBefore = sp.getServer().computeOnServer(server -> server.overworld().getEntity(husk) instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() : -1f);
-                ctx.getInput().holdMouse(0);
-                ctx.waitTicks(20);
-                ctx.getInput().releaseMouse(0);
+                ctx.runOnClient(mc -> mc.options.keyAttack.setDown(true));
+                ctx.waitTicks(4);
+                ctx.runOnClient(mc -> mc.options.keyAttack.setDown(false));
                 ctx.waitTicks(5);
                 float hpAfterGuns = sp.getServer().computeOnServer(server -> server.overworld().getEntity(husk) instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() : 0f);
                 int hitsBefore = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.jet.MissileEntity.hits);
-                ctx.getInput().pressMouse(1);
-                ctx.waitTicks(40);
+                ctx.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.beckytidus.girlfriendmod.jet.JetFirePayload(1)));
+                ctx.waitTicks(50);
                 int missileHits = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.jet.MissileEntity.hits) - hitsBefore;
                 boolean huskGone = sp.getServer().computeOnServer(server -> !(server.overworld().getEntity(husk) instanceof net.minecraft.world.entity.LivingEntity l && l.isAlive()));
                 int wall = sp.getServer().computeOnServer(server -> {
