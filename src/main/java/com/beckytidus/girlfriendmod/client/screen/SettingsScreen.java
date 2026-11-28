@@ -73,7 +73,7 @@ public class SettingsScreen extends Screen {
         g.text(font, "⚙ Settings", left + 8, top + 7, EDGE, true);
         g.text(font, "How much she talks on her own", left + 8, top + 19, TEXT, false);
         g.text(font, "Camera in scenes", left + 8, top + 53, TEXT, false);
-        g.text(font, "Keys: G her menu · H call her · 1-9 answer", left + 8, top + H - 36, MUTED, false);
+        g.text(font, "Keys: G menu · H call · J follow/wait · 1-9 answer", left + 8, top + H - 36, MUTED, false);
     }
 
     @Override

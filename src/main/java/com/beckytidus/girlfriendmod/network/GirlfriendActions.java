@@ -132,6 +132,10 @@ public final class GirlfriendActions {
             gf.dress(slot, piece);
             return;
         }
+        if (payload.action().equals("follow_far")) { // the follow key: follow / wait, from across the room
+            if (gf.isOwnedBy(player) && gf.distanceToSqr(player) < 64 * 64) gf.toggle();
+            return;
+        }
         if (payload.action().equals("call")) { // the call key: she comes to you from anywhere close by
             if (gf.isOwnedBy(player) && gf.distanceToSqr(player) < 160 * 160) call(gf, player);
             return;

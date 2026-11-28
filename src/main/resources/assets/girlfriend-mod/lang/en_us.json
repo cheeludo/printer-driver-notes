@@ -286,5 +286,6 @@
   "block.girlfriend-mod.big_screen": "Big Screen",
   "key.girlfriend-mod.menu": "Open her menu (from anywhere nearby)",
   "key.girlfriend-mod.call": "Call her to you",
-  "key.category.girlfriend-mod.her": "Girlfriend"
+  "key.category.girlfriend-mod.her": "Girlfriend",
+  "key.girlfriend-mod.follow": "Follow me / wait here"
 }

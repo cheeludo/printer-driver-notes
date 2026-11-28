@@ -10,11 +10,11 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Shortcuts (rebindable in Options > Controls): G opens her menu from anywhere nearby (no walking up and clicking),
- * H calls her to you (she pops up behind you if she's far away).
+ * H calls her to you (she pops up behind you if she's far away), J: follow me / wait here.
  */
 @Environment(EnvType.CLIENT)
 public final class QuickKeys {
-    public static KeyMapping MENU, CALL;
+    public static KeyMapping MENU, CALL, FOLLOW;
 
     private QuickKeys() {
     }
@@ -26,6 +26,8 @@ public final class QuickKeys {
             new KeyMapping("key.girlfriend-mod.menu", com.mojang.blaze3d.platform.InputConstants.KEY_G, cat));
         CALL = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.girlfriend-mod.call", com.mojang.blaze3d.platform.InputConstants.KEY_H, cat));
+        FOLLOW = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
+            new KeyMapping("key.girlfriend-mod.follow", com.mojang.blaze3d.platform.InputConstants.KEY_J, cat));
     }
 
     /** Your girlfriend closest to you (that the game knows about), or null. */
@@ -54,6 +56,10 @@ public final class QuickKeys {
             GirlFriendEntity g = mine(mc);
             if (g == null) mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("She's too far away to hear you (use her Heart Compass to find her).").withColor(0xFFB6D9));
             else ClientPlayNetworking.send(new GirlfriendActionPayload(g.getId(), "call", ""));
+        }
+        while (FOLLOW.consumeClick()) {
+            GirlFriendEntity g = mine(mc);
+            if (g != null) ClientPlayNetworking.send(new GirlfriendActionPayload(g.getId(), "follow_far", ""));
         }
         if (pendingMenu > 0 && --pendingMenu % 5 == 0) {
             GirlFriendEntity g = mine(mc);
