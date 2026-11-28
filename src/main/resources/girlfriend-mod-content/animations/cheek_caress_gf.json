@@ -1,0 +1,73 @@
+{
+  "_comment": "She leans her cheek into your hand, one hand resting on your wrist.",
+  "length": 40,
+  "loop": true,
+  "loop_start": 16,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "16": [
+          -10,
+          -8,
+          10
+        ],
+        "28": [
+          -12,
+          -6,
+          13
+        ],
+        "40": [
+          -10,
+          -8,
+          10
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "16": [
+          -72,
+          -28,
+          0
+        ],
+        "40": [
+          -72,
+          -28,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "16": [
+          -18,
+          10,
+          0
+        ],
+        "40": [
+          -18,
+          10,
+          0
+        ]
+      }
+    }
+  }
+}

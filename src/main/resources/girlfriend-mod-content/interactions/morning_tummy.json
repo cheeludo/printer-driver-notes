@@ -1,6 +1,6 @@
 {
   "name": "Tummy cuddles",
-  "description": "She pulls you down onto her tummy and holds you there. Hold Shift to kiss her tummy. Needs two beds side by side.",
+  "description": "She pulls you down onto her tummy and holds you there. Press Hold close to kiss her tummy. Needs two beds side by side.",
   "menu_order": 33,
   "requires": {
     "tier": "DATING"

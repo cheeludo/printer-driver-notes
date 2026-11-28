@@ -1,6 +1,6 @@
 {
   "name": "Spooning",
-  "description": "Hold her from behind in bed. Hold Shift to squeeze her close. Needs two beds side by side.",
+  "description": "Hold her from behind in bed. Press Hold close to squeeze her close. Needs two beds side by side.",
   "menu_order": 32,
   "requires": {
     "tier": "DATING"
