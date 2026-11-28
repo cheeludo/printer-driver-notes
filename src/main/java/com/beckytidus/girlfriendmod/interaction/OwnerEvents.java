@@ -77,8 +77,22 @@ public final class OwnerEvents {
                 break;
             }
         });
+        // after you respawn: where you died, so you can go get your things
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            String[] d = DEATHS.remove(newPlayer.getUUID());
+            if (alive || d == null) return;
+            String here = newPlayer.level().dimension().toString();
+            boolean same = here.equals(d[0]);
+            int x = Integer.parseInt(d[1]), y = Integer.parseInt(d[2]), z = Integer.parseInt(d[3]);
+            String where = same ? (int) Math.sqrt(newPlayer.blockPosition().distSqr(new net.minecraft.core.BlockPos(x, y, z))) + " blocks away"
+                : "in " + d[0].substring(d[0].lastIndexOf(" / ") + 3).replace("]", "").replace("minecraft:", "").replace('_', ' ');
+            newPlayer.sendSystemMessage(com.beckytidus.girlfriendmod.util.GirlfriendText.info("You died at " + x + ", " + y + ", " + z + " (" + where
+                + "). Your things stay there for about 5 minutes. She'll go looking for them if she's close."));
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (!(entity instanceof ServerPlayer player)) return;
+            DEATHS.put(player.getUUID(), new String[]{player.level().dimension().toString(), String.valueOf(player.getBlockX()), String.valueOf(player.getBlockY()),
+                String.valueOf(player.getBlockZ())});
             ServerLevel level = (ServerLevel) player.level();
             String how = source.getMsgId();
             if (source.getEntity() != null && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(source.getEntity().getType()).getPath().equals("creeper")) how = "creeper";
@@ -93,6 +107,8 @@ public final class OwnerEvents {
     // ---------------------------------------------------------------- her compass
 
     public static final String COMPASS_TAG = "girlfriend_compass";
+    /** Where each player last died: dimension, x, y, z. */
+    private static final java.util.Map<java.util.UUID, String[]> DEATHS = new java.util.HashMap<>();
 
     /** Right-click her with a plain compass: it becomes "<Name>'s Compass ♥" and always points to her. */
     public static boolean makeCompass(ServerPlayer player, GirlFriendEntity gf, ItemStack held) {

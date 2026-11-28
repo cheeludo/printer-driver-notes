@@ -855,8 +855,16 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_build {} {}", cityRes,
                     cityRes.startsWith("black_concrete/") && cityRes.contains("/smooth_stone/polished_blackstone/stone_bricks/stone_bricks/coffee=true") && cityRes.contains("park")
                         && cityRes.contains("cafe") ? "PASS" : "FAIL");
+                ctx.waitTicks(20);
+                // pictures: from high above, from the street, and from the highway (you stand under each camera so those chunks are drawn)
+                int oldView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(12);
+                    return v;
+                });
+                movePlayer(sp, com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getX() + com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan / 2.0,
+                    com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan + 20);
                 ctx.waitTicks(60);
-                // pictures: from high above, from the street, and from the highway
                 ctx.runOnClient(mc -> {
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                     int span = com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan;
@@ -867,8 +875,10 @@ public class SceneShots implements FabricClientGameTest {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
-                ctx.waitTicks(80);
+                ctx.waitTicks(100);
                 ctx.takeScreenshot("city_aerial");
+                movePlayer(sp, com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getX() + com.beckytidus.girlfriendmod.city.CityBuilder.P + 5.5,
+                    com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.P * 2 + 26);
                 ctx.runOnClient(mc -> {
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                     int P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
@@ -876,16 +886,19 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 2;
                 });
-                ctx.waitTicks(20);
+                ctx.waitTicks(40);
                 ctx.takeScreenshot("city_street");
+                movePlayer(sp, com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getX() - 34, com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getZ() + 16);
                 ctx.runOnClient(mc -> {
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() - 30.5, o.getY() + 6, o.getZ() + 3.5);
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = -90;
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 6;
                 });
-                ctx.waitTicks(20);
+                ctx.waitTicks(60);
                 ctx.takeScreenshot("city_highway_ramp");
+                if (com.beckytidus.girlfriendmod.city.CityBuilder.lastCafe != null)
+                    movePlayer(sp, com.beckytidus.girlfriendmod.city.CityBuilder.lastCafe.getX() + 0.5, com.beckytidus.girlfriendmod.city.CityBuilder.lastCafe.getZ() + 12);
                 ctx.runOnClient(mc -> {
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                     int P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
@@ -896,8 +909,10 @@ public class SceneShots implements FabricClientGameTest {
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 12;
                     }
                 });
-                ctx.waitTicks(20);
+                ctx.waitTicks(40);
                 ctx.takeScreenshot("city_cafe");
+                movePlayer(sp, com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getX() + com.beckytidus.girlfriendmod.city.CityBuilder.P + 5.5,
+                    com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan + 56);
                 // the Road Planner: an avenue from outside the city straight into one of its streets, then undo
                 String roadRes = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -918,8 +933,9 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 28;
                 });
-                ctx.waitTicks(30);
+                ctx.waitTicks(60);
                 ctx.takeScreenshot("city_road_planner");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(oldView));
                 String undoRes = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     String m = com.beckytidus.girlfriendmod.city.RoadBuilder.undo(pl);
@@ -1537,6 +1553,14 @@ public class SceneShots implements FabricClientGameTest {
                 return;
             }
         }
+    }
+
+    /** Puts you at x, z on the ground (the camera may be elsewhere): the chunks around you are the ones drawn. */
+    private static void movePlayer(TestSingleplayerContext sp, double x, double z) {
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            pl.teleportTo(server.overworld(), x, com.beckytidus.girlfriendmod.city.CityBuilder.lastGround + 1, z, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
+        });
     }
 
     private static void restore(Minecraft mc) {

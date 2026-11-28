@@ -255,6 +255,7 @@ public class GirlfriendScreen extends Screen {
         if (asked != null) status = "♥ She's asking for \"" + asked.name + "\"... yes?";
         else if (girlfriend.isSulking()) status = "She's sulking... maybe a gift or a sorry?";
         else if (girlfriend.getCravingLevel() >= 50) status = "She keeps glancing at you hopefully~";
+        else if (!girlfriend.getRoutineStatus().isEmpty()) status = "Right now: " + girlfriend.getRoutineStatus();
         else status = tier.perk;
         graphics.text(font, font.plainSubstrByWidth(status, 220), x, top + (compact ? 60 : 65), MUTED, false);
 

@@ -1205,10 +1205,7 @@ public class GirlFriendEntity extends PathfinderMob {
             spawnHeartParticles();
             addAffection(1);
         }
-        if (!isInInteraction() && getEmoteTicks() <= 0 && getRandom().nextFloat() < 0.002f) {
-            if (getMoodLevel() >= 70 && getAffection() >= 60 && getRandom().nextFloat() < 0.4f) triggerEmote(EMOTE_DANCE, 60);
-            else triggerEmote(getRandom().nextBoolean() ? EMOTE_NOD : EMOTE_CROUCH, 20);
-        }
+        if (!isInInteraction() && getEmoteTicks() <= 0 && getRandom().nextFloat() < 0.002f) idleMove();
 
         int phraseInterval = Math.max(PHRASE_MIN_INTERVAL_TICKS, 2400 - getRelationshipLevel() * 12);
         if (now - lastPhraseTick >= phraseInterval && getRandom().nextFloat() < 0.02f) {
@@ -1284,6 +1281,53 @@ public class GirlFriendEntity extends PathfinderMob {
         if (hostiles.isEmpty() || getRandom().nextFloat() > 0.25f) return;
         lastSenseMessageTick = now;
         say(pick("Psst, I think something's lurking nearby...", "Stay close, I hear something.", "Careful, there's a monster around here."));
+    }
+
+    /** A little move while she's just standing around, picked for the moment: the time, the weather, her mood. */
+    private void idleMove() {
+        if (isPassenger() || isSleeping()) return;
+        java.util.List<int[]> pool = new java.util.ArrayList<>(); // {emote, ticks, weight}
+        long t = level().getOverworldClockTime() % 24000L;
+        boolean night = t > 13000 && t < 23000, sky = level().canSeeSky(blockPosition());
+        boolean cold = level().getBiome(blockPosition()).value().getBaseTemperature() < 0.15f || (com.beckytidus.girlfriendmod.util.Seasons.winter && sky);
+        if (getMoodLevel() >= 70 && getAffection() >= 60) {
+            pool.add(new int[]{EMOTE_DANCE, 60, 3});
+            pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.SHUFFLE, 48, 2});
+            pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.HEART_HANDS, 50, 2});
+            pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.HUM, 60, 2});
+        }
+        if (night) {
+            pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.RUB_EYES, 40, 2});
+            pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.YAWN, 40, 2});
+            if (sky && !level().isRaining()) pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.LOOK_UP, 60, 3});
+        }
+        if (cold) {
+            pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.SHIVER, 40, 3});
+            pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.HUG_SELF, 40, 2});
+        }
+        if (level().isRaining() && sky) pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.HUG_SELF, 40, 2});
+        if (getRandom().nextInt(40) == 0) pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.SNEEZE, 34, 6});
+        // everyday fidgets
+        pool.add(new int[]{EMOTE_NOD, 20, 1});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.STRETCH, 40, 2});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.HAIR_TWIRL, 40, 2});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.LOOK_AROUND, 40, 2});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.PHONE_CHECK, 60, 2});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.CHECK_WATCH, 40, 1});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.KICK_PEBBLE, 26, 1});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.TIPTOE, 30, 1});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.HANDS_HIPS, 40, 1});
+        pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.FIDGET, 40, 1});
+        int total = 0;
+        for (int[] p : pool) total += p[2];
+        int roll = getRandom().nextInt(total);
+        for (int[] p : pool) {
+            roll -= p[2];
+            if (roll < 0) {
+                triggerEmote(p[0], p[1]);
+                return;
+            }
+        }
     }
 
     private String randomIdleLine(Player owner) {
