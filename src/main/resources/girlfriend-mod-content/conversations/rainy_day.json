@@ -1,0 +1,69 @@
+{
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "Listen... it's raining. That means it's officially cozy day."
+      ],
+      "options": [
+        {
+          "text": "Blanket?",
+          "next": "blanket",
+          "mood": 2
+        },
+        {
+          "text": "Let's dance in it",
+          "next": "dance",
+          "affection": 2
+        },
+        {
+          "text": "I like the sound",
+          "next": "sound"
+        }
+      ],
+      "emote": "happy"
+    },
+    "blanket": {
+      "say": [
+        "*already wrapped in one* I'm one step ahead of you. There's room in here."
+      ],
+      "options": [
+        {
+          "text": "*gets in*",
+          "affection": 2,
+          "emote": "hug"
+        }
+      ],
+      "emote": "hug"
+    },
+    "dance": {
+      "say": [
+        "*squeals* You're ridiculous. Yes. Let's go get soaked."
+      ],
+      "options": [
+        {
+          "text": "*takes her hand*",
+          "affection": 2,
+          "emote": "dance"
+        }
+      ],
+      "emote": "dance"
+    },
+    "sound": {
+      "say": [
+        "Me too. It sounds like the whole world is whispering."
+      ],
+      "options": [
+        {
+          "text": "Stay here with me",
+          "affection": 2
+        }
+      ],
+      "emote": "shy"
+    }
+  }
+}

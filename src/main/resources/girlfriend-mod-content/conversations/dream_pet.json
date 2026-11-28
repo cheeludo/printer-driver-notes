@@ -1,0 +1,78 @@
+{
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "If we got a pet, what would it be?"
+      ],
+      "options": [
+        {
+          "text": "A cat",
+          "next": "cat"
+        },
+        {
+          "text": "A dog",
+          "next": "dog"
+        },
+        {
+          "text": "Something weird",
+          "next": "weird",
+          "mood": 1
+        }
+      ],
+      "emote": "nod"
+    },
+    "cat": {
+      "say": [
+        "A fluffy cat that sleeps on our feet! We'd name it something fancy, like Sir Whiskers the Third."
+      ],
+      "options": [
+        {
+          "text": "Perfect",
+          "mood": 2
+        }
+      ],
+      "emote": "happy"
+    },
+    "dog": {
+      "say": [
+        "A big goofy dog that thinks it's small! It would sit on your lap and squish you."
+      ],
+      "options": [
+        {
+          "text": "I'm okay with that",
+          "mood": 2
+        }
+      ],
+      "emote": "cheer"
+    },
+    "weird": {
+      "say": [
+        "An axolotl! A tiny pink axolotl. We'd name it after you."
+      ],
+      "options": [
+        {
+          "text": "Why after me?",
+          "next": "why"
+        }
+      ],
+      "emote": "happy"
+    },
+    "why": {
+      "say": [
+        "Because it'd be cute and smiley all the time. Like you."
+      ],
+      "options": [
+        {
+          "text": "*blushes*",
+          "affection": 2
+        }
+      ],
+      "emote": "shy"
+    }
+  }
+}

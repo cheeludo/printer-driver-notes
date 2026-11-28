@@ -1,0 +1,83 @@
+{
+  "requires": {
+    "tier": "DATING"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "Can I tell you something small? It's about you."
+      ],
+      "options": [
+        {
+          "text": "Tell me",
+          "next": "tell"
+        },
+        {
+          "text": "Is it bad?",
+          "next": "bad"
+        }
+      ],
+      "emote": "shy"
+    },
+    "bad": {
+      "say": [
+        "No, silly! It's good. I promise."
+      ],
+      "options": [
+        {
+          "text": "Okay, tell me",
+          "next": "tell"
+        }
+      ],
+      "emote": "nod"
+    },
+    "tell": {
+      "say": [
+        "When you come home, you always look for me first. You probably don't even notice. I do.",
+        "You hum when you're concentrating. It's the cutest thing in the world.",
+        "You always let me have the last bite. I noticed. I love you for it."
+      ],
+      "options": [
+        {
+          "text": "I didn't know that",
+          "next": "know",
+          "affection": 2
+        },
+        {
+          "text": "You notice everything",
+          "next": "notice",
+          "affection": 2
+        }
+      ],
+      "emote": "shy"
+    },
+    "know": {
+      "say": [
+        "That's what makes it sweet. It's just you being you."
+      ],
+      "options": [
+        {
+          "text": "♥",
+          "affection": 2,
+          "relationship": 1
+        }
+      ],
+      "emote": "hug"
+    },
+    "notice": {
+      "say": [
+        "Only about you. I'm terrible at noticing anything else."
+      ],
+      "options": [
+        {
+          "text": "*hugs her*",
+          "affection": 2,
+          "emote": "hug"
+        }
+      ],
+      "emote": "happy"
+    }
+  }
+}

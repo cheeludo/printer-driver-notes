@@ -1,0 +1,68 @@
+{
+  "requires": {
+    "tier": "PARTNER"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "Hey... can I just say thank you?"
+      ],
+      "options": [
+        {
+          "text": "For what?",
+          "next": "what"
+        },
+        {
+          "text": "You don't have to",
+          "next": "dont"
+        }
+      ],
+      "emote": "shy"
+    },
+    "what": {
+      "say": [
+        "For being patient with me. For the little things. For coming back every time. I see all of it."
+      ],
+      "options": [
+        {
+          "text": "You make it easy",
+          "affection": 2
+        },
+        {
+          "text": "Thank you too",
+          "next": "too",
+          "relationship": 1
+        }
+      ],
+      "emote": "hug"
+    },
+    "dont": {
+      "say": [
+        "I want to. People don't say it enough."
+      ],
+      "options": [
+        {
+          "text": "Then thank you too",
+          "next": "too",
+          "affection": 1
+        }
+      ],
+      "emote": "nod"
+    },
+    "too": {
+      "say": [
+        "*holds your hand* We make a good team, huh?"
+      ],
+      "options": [
+        {
+          "text": "The best team",
+          "affection": 2,
+          "relationship": 1
+        }
+      ],
+      "emote": "happy"
+    }
+  }
+}

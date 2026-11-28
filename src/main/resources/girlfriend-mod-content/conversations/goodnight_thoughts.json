@@ -1,0 +1,68 @@
+{
+  "requires": {
+    "tier": "DATING"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "*sleepy voice* Before we sleep... tell me one good thing about today."
+      ],
+      "options": [
+        {
+          "text": "You",
+          "next": "you",
+          "affection": 2
+        },
+        {
+          "text": "The weather",
+          "next": "weather"
+        },
+        {
+          "text": "Coffee this morning",
+          "next": "coffee"
+        }
+      ],
+      "emote": "shy"
+    },
+    "you": {
+      "say": [
+        "*smiles into the pillow* That's cheating. ...my good thing was you too."
+      ],
+      "options": [
+        {
+          "text": "Goodnight ♥",
+          "affection": 2
+        }
+      ],
+      "emote": "hug"
+    },
+    "weather": {
+      "say": [
+        "The weather?! ...okay, it was nice. But I wanted a cuter answer."
+      ],
+      "options": [
+        {
+          "text": "And you",
+          "next": "you",
+          "affection": 1
+        }
+      ],
+      "emote": "pout"
+    },
+    "coffee": {
+      "say": [
+        "The coffee at the island? Me too. Let's do it again tomorrow."
+      ],
+      "options": [
+        {
+          "text": "Every morning",
+          "affection": 2,
+          "relationship": 1
+        }
+      ],
+      "emote": "nod"
+    }
+  }
+}

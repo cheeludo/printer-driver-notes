@@ -1,0 +1,99 @@
+{
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "*crosses arms* You ate the last cookie."
+      ],
+      "options": [
+        {
+          "text": "...maybe",
+          "next": "maybe"
+        },
+        {
+          "text": "It was the dog",
+          "next": "dog"
+        },
+        {
+          "text": "I'll bake more",
+          "next": "bake",
+          "affection": 1
+        }
+      ],
+      "emote": "pout"
+    },
+    "maybe": {
+      "say": [
+        "MAYBE?! I was saving it! For a special moment! The special moment was now!"
+      ],
+      "options": [
+        {
+          "text": "I'm sorry",
+          "next": "sorry"
+        },
+        {
+          "text": "*offers half*",
+          "next": "half",
+          "affection": 1
+        }
+      ],
+      "emote": "pout"
+    },
+    "dog": {
+      "say": [
+        "We don't HAVE a dog. ...wait, do we? Did you get a dog?!"
+      ],
+      "options": [
+        {
+          "text": "No",
+          "next": "maybe"
+        },
+        {
+          "text": "Not yet",
+          "mood": 2
+        }
+      ],
+      "emote": "cheer"
+    },
+    "sorry": {
+      "say": [
+        "*sighs dramatically* ...okay. You're forgiven. But you owe me a whole batch."
+      ],
+      "options": [
+        {
+          "text": "Deal",
+          "next": "bake"
+        }
+      ],
+      "emote": "nod"
+    },
+    "half": {
+      "say": [
+        "You SAVED half? For me? *melts* ...this is why I love you."
+      ],
+      "options": [
+        {
+          "text": "♥",
+          "affection": 2
+        }
+      ],
+      "emote": "happy"
+    },
+    "bake": {
+      "say": [
+        "Baking date! You're on frosting duty, and I'm on taste-testing duty."
+      ],
+      "options": [
+        {
+          "text": "Sounds fair",
+          "mood": 2
+        }
+      ],
+      "emote": "cheer"
+    }
+  }
+}

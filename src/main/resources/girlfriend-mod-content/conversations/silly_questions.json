@@ -1,0 +1,73 @@
+{
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "Quick! Important question. Would you still like me if I were a worm?"
+      ],
+      "options": [
+        {
+          "text": "Obviously",
+          "next": "worm",
+          "affection": 2
+        },
+        {
+          "text": "What kind of worm?",
+          "next": "kind",
+          "mood": 1
+        },
+        {
+          "text": "...no?",
+          "next": "no"
+        }
+      ],
+      "emote": "nod"
+    },
+    "worm": {
+      "say": [
+        "*gasps* You'd keep me in a little jar with a tiny bed? That's love."
+      ],
+      "options": [
+        {
+          "text": "A tiny pillow too",
+          "mood": 2
+        }
+      ],
+      "emote": "cheer"
+    },
+    "kind": {
+      "say": [
+        "A cute one! With a little bow. Very fashionable."
+      ],
+      "options": [
+        {
+          "text": "Then yes",
+          "next": "worm",
+          "affection": 1
+        }
+      ],
+      "emote": "happy"
+    },
+    "no": {
+      "say": [
+        "*dramatic gasp* Wow. WOW. I'm telling Mochi."
+      ],
+      "options": [
+        {
+          "text": "Okay okay, yes",
+          "next": "worm",
+          "affection": 1
+        },
+        {
+          "text": "*laughs*",
+          "mood": 1
+        }
+      ],
+      "emote": "pout"
+    }
+  }
+}

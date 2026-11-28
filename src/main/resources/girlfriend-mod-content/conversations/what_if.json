@@ -1,0 +1,67 @@
+{
+  "requires": {
+    "tier": "DATING"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "What if we ran away together for a day? Just the car, snacks, and wherever the road goes."
+      ],
+      "options": [
+        {
+          "text": "Let's go right now",
+          "next": "go",
+          "mood": 2
+        },
+        {
+          "text": "Where would you go?",
+          "next": "where"
+        },
+        {
+          "text": "What about work?",
+          "next": "work"
+        }
+      ],
+      "emote": "happy"
+    },
+    "go": {
+      "say": [
+        "*grabs the keys* I call the music. You call the turns."
+      ],
+      "options": [
+        {
+          "text": "Deal",
+          "affection": 2
+        }
+      ],
+      "emote": "cheer"
+    },
+    "where": {
+      "say": [
+        "The beach. Or the mountains. Or a tiny town with a bakery. Anywhere you are, really."
+      ],
+      "options": [
+        {
+          "text": "All three",
+          "mood": 2,
+          "affection": 1
+        }
+      ],
+      "emote": "shy"
+    },
+    "work": {
+      "say": [
+        "Work will still be there tomorrow. Today is for us. ...okay, fine, weekend."
+      ],
+      "options": [
+        {
+          "text": "Weekend it is",
+          "affection": 1
+        }
+      ],
+      "emote": "pout"
+    }
+  }
+}

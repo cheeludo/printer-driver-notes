@@ -1,0 +1,118 @@
+{
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "Can I tell you about my collection? You can say no. ...please say yes."
+      ],
+      "options": [
+        {
+          "text": "Yes, tell me!",
+          "next": "tell",
+          "affection": 2
+        },
+        {
+          "text": "What do you collect?",
+          "next": "what"
+        },
+        {
+          "text": "Later?",
+          "next": "later"
+        }
+      ],
+      "emote": "beg"
+    },
+    "tell": {
+      "say": [
+        "Okay so! I have little figures, a snow globe, crystals, and a bunny plushie named Mochi. Mochi is the boss."
+      ],
+      "options": [
+        {
+          "text": "Why Mochi?",
+          "next": "mochi"
+        },
+        {
+          "text": "Which one is rarest?",
+          "next": "rare",
+          "mood": 1
+        }
+      ],
+      "emote": "happy"
+    },
+    "what": {
+      "say": [
+        "Cute things, mostly. Tiny figures, shiny crystals, anything with a story."
+      ],
+      "options": [
+        {
+          "text": "Show me sometime",
+          "next": "tell",
+          "affection": 1
+        }
+      ],
+      "emote": "nod"
+    },
+    "later": {
+      "say": [
+        "*pouts* Fine. But I'm holding you to it."
+      ],
+      "options": [
+        {
+          "text": "Promise",
+          "affection": 1
+        }
+      ],
+      "emote": "pout"
+    },
+    "mochi": {
+      "say": [
+        "She's soft and round and squishy. Like a mochi. And she's been with me through everything."
+      ],
+      "options": [
+        {
+          "text": "Mochi is lucky",
+          "affection": 2
+        },
+        {
+          "text": "Can I meet her?",
+          "next": "meet",
+          "mood": 1
+        }
+      ],
+      "emote": "shy"
+    },
+    "rare": {
+      "say": [
+        "A limited edition figure. Only 500 exist! I traded three duplicates and a very good snack for her."
+      ],
+      "options": [
+        {
+          "text": "Worth it",
+          "mood": 2
+        },
+        {
+          "text": "I'll find you another",
+          "affection": 3,
+          "relationship": 1
+        }
+      ],
+      "emote": "cheer"
+    },
+    "meet": {
+      "say": [
+        "*holds the plushie up to your face* Mochi says hi. Mochi approves of you. That's rare."
+      ],
+      "options": [
+        {
+          "text": "Hi Mochi",
+          "affection": 2
+        }
+      ],
+      "emote": "happy"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "*flops onto you* Proposal: we do nothing today. Absolutely nothing. Together."
+      ],
+      "options": [
+        {
+          "text": "Motion passed",
+          "next": "nothing",
+          "mood": 2
+        },
+        {
+          "text": "Nothing at all?",
+          "next": "counter"
+        },
+        {
+          "text": "I had plans...",
+          "next": "plans"
+        }
+      ],
+      "emote": "happy"
+    },
+    "nothing": {
+      "say": [
+        "Excellent. Step one: blanket. Step two: you. Step three: I fall asleep on you."
+      ],
+      "options": [
+        {
+          "text": "Best plan",
+          "affection": 2
+        }
+      ],
+      "emote": "hug"
+    },
+    "counter": {
+      "say": [
+        "Okay, maybe snacks. And one movie. And cuddles. That's basically nothing."
+      ],
+      "options": [
+        {
+          "text": "Deal",
+          "mood": 2
+        }
+      ],
+      "emote": "nod"
+    },
+    "plans": {
+      "say": [
+        "*sad eyes* ...okay. But can I come with you?"
+      ],
+      "options": [
+        {
+          "text": "Of course you can",
+          "affection": 2
+        },
+        {
+          "text": "Plans cancelled",
+          "next": "nothing",
+          "affection": 3
+        }
+      ],
+      "emote": "beg"
+    }
+  }
+}

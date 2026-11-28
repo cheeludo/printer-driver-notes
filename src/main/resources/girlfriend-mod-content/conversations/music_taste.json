@@ -1,0 +1,79 @@
+{
+  "requires": {
+    "tier": "JUST_MET"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "What kind of music do you like? I need to know for road trip playlist reasons."
+      ],
+      "options": [
+        {
+          "text": "Something chill",
+          "next": "chill"
+        },
+        {
+          "text": "Anything loud",
+          "next": "loud"
+        },
+        {
+          "text": "Whatever you like",
+          "next": "you",
+          "affection": 1
+        }
+      ],
+      "emote": "nod"
+    },
+    "chill": {
+      "say": [
+        "Soft songs for night drives. Okay, I'm adding those. Also some dance ones for the kitchen."
+      ],
+      "options": [
+        {
+          "text": "Kitchen dancing?",
+          "next": "dance"
+        }
+      ],
+      "emote": "happy"
+    },
+    "loud": {
+      "say": [
+        "Windows down, singing badly. I can absolutely do that."
+      ],
+      "options": [
+        {
+          "text": "You sing well",
+          "affection": 1
+        }
+      ],
+      "emote": "cheer"
+    },
+    "you": {
+      "say": [
+        "Then you're getting a lot of love songs. You've been warned."
+      ],
+      "options": [
+        {
+          "text": "Good",
+          "affection": 1
+        }
+      ],
+      "emote": "shy"
+    },
+    "dance": {
+      "say": [
+        "Kitchen dancing is mandatory in this house. Socks only. Sliding allowed."
+      ],
+      "options": [
+        {
+          "text": "*slides*",
+          "mood": 2,
+          "emote": "dance"
+        }
+      ],
+      "emote": "dance"
+    }
+  }
+}

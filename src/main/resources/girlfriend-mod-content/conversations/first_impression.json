@@ -1,0 +1,68 @@
+{
+  "requires": {
+    "tier": "DATING"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "Do you want to know what I thought when I first saw you?"
+      ],
+      "options": [
+        {
+          "text": "Yes",
+          "next": "yes"
+        },
+        {
+          "text": "Was it bad?",
+          "next": "bad"
+        }
+      ],
+      "emote": "shy"
+    },
+    "bad": {
+      "say": [
+        "Hehe, no. Well... kind of. I thought \"oh no, he's cute, act normal.\" I did not act normal."
+      ],
+      "options": [
+        {
+          "text": "I didn't notice",
+          "next": "yes",
+          "mood": 1
+        }
+      ],
+      "emote": "pout"
+    },
+    "yes": {
+      "say": [
+        "I thought you looked kind. Like someone who'd keep me safe. And you did."
+      ],
+      "options": [
+        {
+          "text": "What did you think after?",
+          "next": "after"
+        },
+        {
+          "text": "I'll always keep you safe",
+          "affection": 3,
+          "relationship": 1
+        }
+      ],
+      "emote": "shy"
+    },
+    "after": {
+      "say": [
+        "After? That I wanted to stay. And here I am."
+      ],
+      "options": [
+        {
+          "text": "Stay forever",
+          "affection": 2,
+          "relationship": 1
+        }
+      ],
+      "emote": "hug"
+    }
+  }
+}

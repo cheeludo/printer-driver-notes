@@ -1,0 +1,112 @@
+{
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "*leaning on the kitchen counter in your shirt* Good morning~ I was going to make breakfast. Was."
+      ],
+      "options": [
+        {
+          "text": "What happened?",
+          "next": "what"
+        },
+        {
+          "text": "I'll cook for you",
+          "next": "cook",
+          "affection": 2
+        },
+        {
+          "text": "Coffee first",
+          "next": "coffee",
+          "mood": 1
+        }
+      ],
+      "emote": "shy"
+    },
+    "what": {
+      "say": [
+        "I opened the fridge, looked at the eggs, and the eggs looked at me. We both decided not today."
+      ],
+      "options": [
+        {
+          "text": "Pancakes then?",
+          "next": "pancakes",
+          "mood": 2
+        },
+        {
+          "text": "*laughs*",
+          "mood": 1
+        }
+      ],
+      "emote": "pout"
+    },
+    "cook": {
+      "say": [
+        "*gasps* You'd cook for me? Okay, I'll sit on the counter and cheer you on."
+      ],
+      "options": [
+        {
+          "text": "Deal",
+          "next": "pancakes",
+          "affection": 1
+        },
+        {
+          "text": "You're on whisk duty",
+          "next": "pancakes",
+          "mood": 2
+        }
+      ],
+      "emote": "happy"
+    },
+    "coffee": {
+      "say": [
+        "A wise answer. *slides you a mug* I already made yours. Two sugars, the way you like."
+      ],
+      "options": [
+        {
+          "text": "You remembered?",
+          "next": "remember",
+          "affection": 2
+        },
+        {
+          "text": "Thanks~",
+          "mood": 1
+        }
+      ],
+      "emote": "offer"
+    },
+    "remember": {
+      "say": [
+        "I remember everything about you. It's kind of my hobby."
+      ],
+      "options": [
+        {
+          "text": "♥",
+          "affection": 2,
+          "relationship": 1
+        }
+      ],
+      "emote": "shy"
+    },
+    "pancakes": {
+      "say": [
+        "Pancakes! With faces made of berries. Mine will look like you."
+      ],
+      "options": [
+        {
+          "text": "Mine will look like you",
+          "affection": 2
+        },
+        {
+          "text": "Extra syrup",
+          "mood": 2
+        }
+      ],
+      "emote": "cheer"
+    }
+  }
+}

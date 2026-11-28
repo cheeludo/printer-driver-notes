@@ -1,0 +1,98 @@
+{
+  "requires": {
+    "tier": "DATING"
+  },
+  "weight": 2,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "I've been thinking about how to decorate our place. Want to hear my ideas?"
+      ],
+      "options": [
+        {
+          "text": "Of course",
+          "next": "ideas",
+          "affection": 1
+        },
+        {
+          "text": "Surprise me",
+          "next": "surprise",
+          "mood": 1
+        }
+      ],
+      "emote": "nod"
+    },
+    "ideas": {
+      "say": [
+        "A lava lamp by the bed, a big plant in the corner, an armchair just big enough for two, and pillows. So many pillows."
+      ],
+      "options": [
+        {
+          "text": "Pillow pile!",
+          "next": "pillows",
+          "mood": 2
+        },
+        {
+          "text": "And a garage for me?",
+          "next": "garage"
+        },
+        {
+          "text": "All of it",
+          "next": "all",
+          "affection": 2
+        }
+      ],
+      "emote": "happy"
+    },
+    "surprise": {
+      "say": [
+        "Okay, I won't tell you. But there might be a dollhouse involved. And fairy lights. And you."
+      ],
+      "options": [
+        {
+          "text": "Can't wait",
+          "affection": 1
+        }
+      ],
+      "emote": "shy"
+    },
+    "pillows": {
+      "say": [
+        "A pillow pile is a lifestyle, not furniture."
+      ],
+      "options": [
+        {
+          "text": "Agreed",
+          "mood": 1
+        }
+      ],
+      "emote": "cheer"
+    },
+    "garage": {
+      "say": [
+        "Of course! With a workbench I can sit on while you fix stuff. I'll supervise."
+      ],
+      "options": [
+        {
+          "text": "Perfect",
+          "affection": 1
+        }
+      ],
+      "emote": "nod"
+    },
+    "all": {
+      "say": [
+        "*hugs you* This is going to be the coziest home ever. Our home."
+      ],
+      "options": [
+        {
+          "text": "Our home ♥",
+          "affection": 2,
+          "relationship": 1
+        }
+      ],
+      "emote": "hug"
+    }
+  }
+}

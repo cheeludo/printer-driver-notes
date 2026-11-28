@@ -1,1 +1,1 @@
-{"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ["minecraft:iron_ingot", "minecraft:chain", "minecraft:copper_ingot", "minecraft:copper_ingot"], "result": {"id": "girlfriend-mod:pot_rack", "count": 1}}
+{"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ["minecraft:iron_ingot", "minecraft:iron_chain", "minecraft:copper_ingot", "minecraft:copper_ingot"], "result": {"id": "girlfriend-mod:pot_rack", "count": 1}}
