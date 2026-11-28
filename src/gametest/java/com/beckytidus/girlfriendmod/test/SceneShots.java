@@ -205,6 +205,19 @@ public class SceneShots implements FabricClientGameTest {
                 boolean qok = (menu.equals("GirlfriendScreen") || menu.equals("ProfileScreen")) && far > 30 && near < 5 && !turned.split("->")[0].equals(turned.split("->")[1]) && tip;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK qol menuKey={} call {} -> {} turn={} tooltip={} {}", menu, String.format(java.util.Locale.ROOT, "%.1f", far),
                     String.format(java.util.Locale.ROOT, "%.1f", near), turned, tip, qok ? "PASS" : "FAIL");
+                // the scenes menu: type to search across every tab
+                String found = ctx.computeOnClient(mc -> {
+                    GirlFriendEntity g = com.beckytidus.girlfriendmod.client.extra.QuickKeys.mine(mc);
+                    if (g == null) return "no girl";
+                    var is = new com.beckytidus.girlfriendmod.client.screen.InteractionsScreen(g, null);
+                    mc.gui.setScreen(is);
+                    var r = is.testSearch("kiss");
+                    return String.valueOf(r);
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("ui_qol_search");
+                ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionsScreen is) is.testSearch(""); mc.gui.setScreen(null); });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_search kiss -> {} {}", found, found.toLowerCase().contains("kiss") ? "PASS" : "FAIL");
                 // through a portal: she comes along when she's following you
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();

@@ -31,6 +31,10 @@ public class InteractionsScreen extends Screen {
     private static final int TEXT = 0xFFEDE3F0;
     private static final int MUTED = 0xFFA99BB0;
     private static int tab;
+    /** What you typed in the search box (kept while the menu is open), and the last scene you started. */
+    private static String query = "";
+    private static String lastId;
+    private net.minecraft.client.gui.components.EditBox search;
 
     private final GirlFriendEntity girlfriend;
     private final Screen parent;
@@ -59,8 +63,13 @@ public class InteractionsScreen extends Screen {
 
     private void collect() {
         defs.clear();
+        String q = query.trim().toLowerCase(java.util.Locale.ROOT);
         GirlfriendContent.interactions().values().stream()
-            .filter(d -> d.showInMenu && d.category.equals(TABS[tab]) && (!TABS[tab].equals("furniture") || nearby(d)))
+            .filter(d -> d.showInMenu && (q.isEmpty()
+                ? d.category.equals(TABS[tab]) && (!TABS[tab].equals("furniture") || nearby(d))
+                // searching looks through every tab (furniture scenes only if that furniture is near you)
+                : (d.name.toLowerCase(java.util.Locale.ROOT).contains(q) || (d.description != null && d.description.toLowerCase(java.util.Locale.ROOT).contains(q)))
+                    && (!d.category.equals("furniture") || nearby(d))))
             .sorted(Comparator.<InteractionDef>comparingInt(d -> d.menuOrder).thenComparing(d -> d.name))
             .forEach(defs::add);
     }
@@ -78,6 +87,22 @@ public class InteractionsScreen extends Screen {
         perPage = rows * 2;
         int pages = Math.max(1, (defs.size() + perPage - 1) / perPage);
         page = Math.min(page, pages - 1);
+        // search (top right) and "Again" (the last scene you started, one click)
+        search = new net.minecraft.client.gui.components.EditBox(font, left + panelW - 120, top + 3, 110, 14, Component.literal("Search"));
+        search.setHint(Component.literal("🔍 Search..."));
+        search.setValue(query);
+        search.setResponder(v -> {
+            if (v.equals(query)) return;
+            query = v;
+            page = 0;
+            String keep = v;
+            rebuildWidgets();
+            search.setValue(keep);
+            setFocused(search);
+            search.setFocused(true);
+        });
+        addRenderableWidget(search);
+        if (!query.isEmpty()) setInitialFocus(search);
         int tw = (panelW - 20) / TABS.length;
         for (int i = 0; i < TABS.length; i++) {
             int idx = i;
@@ -99,6 +124,12 @@ public class InteractionsScreen extends Screen {
         prev.active = page > 0;
         next.active = page < pages - 1;
         addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.gui.setScreen(parent)).bounds(left + panelW - 60, top + panelH - 24, 50, 18).build());
+        InteractionDef again = lastId == null ? null : GirlfriendContent.interactions().get(lastId);
+        if (again != null && tab != MINE) {
+            Button ag = addRenderableWidget(Button.builder(Component.literal("↻"), b -> start(again))
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Again: " + again.name))).bounds(left + panelW - 82, top + panelH - 24, 20, 18).build());
+            ag.active = lockReason(again) == null;
+        }
         if (tab == MINE) {
             int cw = (panelW - 58 - 66) / 3;
             addRenderableWidget(Button.builder(Component.literal("Import ⇩"), b -> {
@@ -149,6 +180,7 @@ public class InteractionsScreen extends Screen {
             status = "Removing \"" + def.name + "\"...";
             return;
         }
+        lastId = def.id;
         ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "interact", def.id));
         minecraft.gui.setScreen(null);
     }
@@ -173,9 +205,9 @@ public class InteractionsScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractRenderState(graphics, mouseX, mouseY, a);
-        graphics.text(font, "♥ Things to do with " + girlfriend.getDisplayNameForChat(), left + 10, top + 7, PINK, true);
+        graphics.text(font, font.plainSubstrByWidth("♥ Things to do with " + girlfriend.getDisplayNameForChat(), panelW - 136), left + 10, top + 7, PINK, true);
         if (defs.isEmpty()) {
-            graphics.text(font, TABS[tab].equals("furniture") ? "No furniture nearby~ stand close to a couch, bed, tub..." : tab == MINE ? "No scenes of your own yet." : "Nothing here yet!", left + 10, top + 48, MUTED, false);
+            graphics.text(font, !query.isBlank() ? "Nothing matches \"" + query.trim() + "\"" : TABS[tab].equals("furniture") ? "No furniture nearby~ stand close to a couch, bed, tub..." : tab == MINE ? "No scenes of your own yet." : "Nothing here yet!", left + 10, top + 48, MUTED, false);
         }
         int start = page * perPage;
         String info = TABS[tab].equals("furniture") ? "Only furniture near you is shown."
@@ -205,6 +237,15 @@ public class InteractionsScreen extends Screen {
     /** Test hook: the Mine tab's scene names as shown. */
     public List<String> testMine() {
         tab = MINE;
+        rebuildWidgets();
+        List<String> out = new ArrayList<>();
+        for (InteractionDef d : defs) out.add(d.name);
+        return out;
+    }
+
+    /** Test hook: search and list what shows. */
+    public List<String> testSearch(String q) {
+        query = q;
         rebuildWidgets();
         List<String> out = new ArrayList<>();
         for (InteractionDef d : defs) out.add(d.name);

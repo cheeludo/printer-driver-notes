@@ -54,7 +54,7 @@ public final class OwnerEvents {
             if (server.getTickCount() % 10 != 0) return;
             for (ServerPlayer p : server.getPlayerList().getPlayers()) LAST_SPOT.put(p.getUUID(), p.position());
         });
-        net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
+        net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
             int n = bringAlong(player, origin, destination);
             if (n > 0) for (GirlFriendEntity gf : destination.getEntitiesOfClass(GirlFriendEntity.class, player.getBoundingBox().inflate(8), g -> g.isOwnedBy(player)))
                 gf.say(gf.pick("Wait for me~! *hops through after you*", "Where you go, I go.", "Ooh, where are we? *holds your arm*"));
