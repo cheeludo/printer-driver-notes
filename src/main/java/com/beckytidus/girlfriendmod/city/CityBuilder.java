@@ -628,7 +628,9 @@ public final class CityBuilder {
                         for (int dy = 0; dy < 3; dy++) b.set(x, fy + dy, z, facade.at(x, z, dy, floorBase + f, corner));
                         b.set(x, fy + 3, z, trim);
                     } else {
-                        boolean lit = Math.floorMod(x, 5) == 2 && Math.floorMod(z, 5) == 2;
+                        // lights in a grid, and closer together just inside the windows so the city glows at night
+                        boolean nearWall = !s.in(x - 2, z) || !s.in(x + 2, z) || !s.in(x, z - 2) || !s.in(x, z + 2);
+                        boolean lit = nearWall ? Math.floorMod(x + z, 3) == 0 : Math.floorMod(x, 5) == 2 && Math.floorMod(z, 5) == 2;
                         b.set(x, fy + 3, z, lit ? light : floor);
                     }
                 }
@@ -675,11 +677,11 @@ public final class CityBuilder {
                 BlockState green = leaves("flowering_azalea_leaves");
                 facade = (x, z, dy, f, corner) -> corner ? pier : dy == 0 && f % 2 == 0 ? green : dy == 0 ? trim : glass;
             }
-            default -> { // warm sandstone and copper
-                trim = mc("smooth_sandstone");
-                pier = mc("cut_copper");
-                BlockState amber = mc("orange_stained_glass");
-                facade = (x, z, dy, f, corner) -> corner || Math.floorMod(x + z, 4) == 0 ? pier : (f % 6 == 0 && dy == 0 ? trim : (style == 5 ? amber : glass));
+            default -> { // pale stone and green-blue copper
+                trim = mc("smooth_quartz");
+                pier = mc("waxed_oxidized_cut_copper");
+                BlockState teal = mc("light_blue_stained_glass");
+                facade = (x, z, dy, f, corner) -> corner || Math.floorMod(x + z, 4) == 0 ? pier : (f % 6 == 0 && dy == 0 ? trim : teal);
             }
         }
         BlockState floorB = mc("smooth_stone"), light = mc("sea_lantern");

@@ -854,8 +854,10 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
                     pl.teleportTo(lvl, 2000.5, SceneStage.Y + 1, 2000.5, java.util.Set.of(), 0, 0, true);
+                    long t0 = System.currentTimeMillis();
                     server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend city 5");
                     com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[city] size 5: {} blocks in {} ms", com.beckytidus.girlfriendmod.city.CityBuilder.lastBlocks, System.currentTimeMillis() - t0);
                     var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                     int g = com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
                     java.util.function.BiFunction<Integer, int[], String> at = (y, xz) -> net.minecraft.core.registries.BuiltInRegistries.BLOCK
