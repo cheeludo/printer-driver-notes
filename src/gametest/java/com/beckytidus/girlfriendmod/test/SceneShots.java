@@ -292,6 +292,23 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
                 ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK car_radio_off off={} {}",
                     !com.beckytidus.girlfriendmod.client.car.CarRadio.isOn(), !com.beckytidus.girlfriendmod.client.car.CarRadio.isOn() ? "PASS" : "FAIL"));
+                // sharing earbuds: your songs play in your ears while the scene runs
+                ctx.runOnClient(mc -> {
+                    try {
+                        com.beckytidus.girlfriendmod.client.music.HifiSelfTest.writeTestSong(com.beckytidus.girlfriendmod.client.music.MusicPlayer.folder().resolve("Test Song.wav"), 20f);
+                    } catch (java.io.IOException e) {
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("GF earbuds song", e);
+                    }
+                });
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "share_earbuds"));
+                ctx.waitTicks(15);
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK earbuds playing={} song='{}' {}",
+                    com.beckytidus.girlfriendmod.client.music.Earbuds.isPlaying(), com.beckytidus.girlfriendmod.client.music.Earbuds.playing,
+                    com.beckytidus.girlfriendmod.client.music.Earbuds.isPlaying() ? "PASS" : "FAIL"));
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK earbuds_off {}",
+                    !com.beckytidus.girlfriendmod.client.music.Earbuds.isPlaying() ? "PASS" : "FAIL"));
                 // the photo booth: four poses, then the printed strip
                 com.beckytidus.girlfriendmod.client.extra.PhotoBooth.last = null;
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "photo_booth"));

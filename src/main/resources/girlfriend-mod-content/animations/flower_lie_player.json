@@ -1,0 +1,83 @@
+{
+  "_comment": "Lying in the flowers side by side, heads turned toward each other, holding hands.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 6,
+  "blend_out": 6,
+  "bones": {
+    "root": {
+      "rotation": {
+        "0": [
+          -90,
+          0,
+          0
+        ],
+        "60": [
+          -90,
+          0,
+          0
+        ]
+      },
+      "position": {
+        "0": [
+          0,
+          2,
+          0
+        ],
+        "60": [
+          0,
+          2,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          -28,
+          0
+        ],
+        "40": [
+          0,
+          -32,
+          0
+        ],
+        "80": [
+          0,
+          -28,
+          0
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          32
+        ],
+        "80": [
+          0,
+          0,
+          32
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -150,
+          0,
+          0
+        ],
+        "80": [
+          -150,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

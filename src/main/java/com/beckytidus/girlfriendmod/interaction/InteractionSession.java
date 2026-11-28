@@ -618,6 +618,7 @@ public final class InteractionSession {
             case "crit", "stars" -> ParticleTypes.CRIT;
             case "totem", "totem_of_undying" -> ParticleTypes.TOTEM_OF_UNDYING;
             case "cloud", "breath" -> ParticleTypes.CLOUD;
+            case "snowflake", "snow" -> ParticleTypes.SNOWFLAKE;
             case "petals", "cherry", "cherry_leaves" -> ParticleTypes.CHERRY_LEAVES;
             case "bubbles", "bubble" -> ParticleTypes.BUBBLE_POP;
             default -> null;

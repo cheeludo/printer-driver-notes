@@ -62,7 +62,7 @@ public final class SceneStage {
         ids.addAll(List.of("pool_break", "photoshoot", "check_cooking", "beach_house", "beach_house_inside"));
         ids.addAll(List.of("her_corner", "check_matching", "dream_together"));
         ids.addAll(List.of("love_tree", "fireworks", "check_big_days", "jealous_melt", "check_new_stuff"));
-        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance"));
+        ids.addAll(List.of("toy_sweet", "toy_hifi", "toy_casino", "toy_car", "toy_car_drivein", "toy_car_hood", "toy_more", "toy_vehicles", "toy_romance", "toy_winter"));
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
@@ -445,6 +445,28 @@ public final class SceneStage {
             gf.teleportTo(0.5, Y + 1, -0.5);
             tp(server, p, 0.5, Y + 1, 0.5, 180, 0);
             sw.rainDance(p);
+            return null;
+        }
+        if (id.equals("toy_winter")) {
+            // a snowman with a carrot nose and a heart, and a sunset from the back of the van
+            if (gf.getSession() != null) gf.getSession().stop(p);
+            clear(level, false);
+            for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) level.setBlock(new BlockPos(dx, Y, dz), Blocks.SNOW_BLOCK.defaultBlockState(), 3);
+            p.stopRiding();
+            tp(server, p, 0.5, Y + 1, 3.5, 180, 10);
+            var sw = gf.life().sweet();
+            BlockPos man = sw.buildSnowman(level, p);
+            boolean built = man != null && level.getBlockState(man).is(Blocks.SNOW_BLOCK) && level.getBlockState(man.above(2)).is(Blocks.SNOW_BLOCK);
+            int frames = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(8)).size();
+            com.beckytidus.girlfriendmod.entity.CarEntity van = new com.beckytidus.girlfriendmod.entity.CarEntity(EntityRegistry.VAN, level);
+            van.snapTo(-3.5, Y + 1, -1.5, 0, 0);
+            level.addFreshEntity(van);
+            p.startRiding(van, true, true);
+            gf.startRiding(van, true, true);
+            String why = sw.vanSunset(p, van);
+            boolean sunset = why == null && gf.getSession() != null && gf.getSession().def().id.equals("van_sunset") && !p.isPassenger();
+            GirlfriendMod.LOGGER.info("GF CHECK winter snowman={} at={} frames={} vanSunset={} why={} {}", built, man, frames, sunset, why, built && frames >= 2 && sunset ? "PASS" : "FAIL");
+            check = van::discard;
             return null;
         }
         if (id.equals("toy_sweet")) {

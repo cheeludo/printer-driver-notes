@@ -560,7 +560,74 @@ public final class Sweet {
         return new ItemStack(Items.GOLD_NUGGET);
     }
 
-    private long windowDay = -10, warmDay = -10;
+    private long windowDay = -10, warmDay = -10, angelDay = -10, flowerDay = -10, snowmanDay = -10, sunsetDay = -10;
+
+    private boolean askScene(ServerPlayer owner, String id, String question, String no) {
+        InteractionDef def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction(id);
+        if (def == null) return false;
+        ask(owner, question, () -> gf.startInteraction(owner, def, true), () -> gf.say(no));
+        return true;
+    }
+
+    private static int countNear(ServerLevel level, BlockPos at, int r, java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> what) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -1, -r), at.offset(r, 1, r))) if (what.test(level.getBlockState(p))) n++;
+        return n;
+    }
+
+    /** She rolls up a snowman in front of you: two snowballs and a head, a carrot nose and a little heart (in item frames, so nothing breaks). */
+    public BlockPos buildSnowman(ServerLevel level, ServerPlayer owner) {
+        net.minecraft.world.phys.Vec3 look = net.minecraft.world.phys.Vec3.directionFromRotation(0, owner.getYRot());
+        for (int tries = 0; tries < 6; tries++) {
+            BlockPos base = BlockPos.containing(owner.getX() + look.x * (2.5 + tries * 0.5), owner.getY(), owner.getZ() + look.z * (2.5 + tries * 0.5));
+            boolean room = level.getBlockState(base.below()).isFaceSturdy(level, base.below(), Direction.UP);
+            for (int dy = 0; dy < 3 && room; dy++) room = level.getBlockState(base.above(dy)).canBeReplaced();
+            if (!room) continue;
+            for (int dy = 0; dy < 3; dy++) level.setBlock(base.above(dy), Blocks.SNOW_BLOCK.defaultBlockState(), 3);
+            Direction face = Direction.fromYRot(owner.getYRot()).getOpposite();
+            frame(level, base.above(2).relative(face), face, new ItemStack(Items.CARROT), "Nose");
+            frame(level, base.above(1).relative(face), face, named(Items.POPPY, 1, "Her heart ♥"), null);
+            level.sendParticles(ParticleTypes.SNOWFLAKE, base.getX() + 0.5, base.getY() + 1.5, base.getZ() + 0.5, 30, 0.6, 1, 0.6, 0.02);
+            return base;
+        }
+        return null;
+    }
+
+    private static void frame(ServerLevel level, BlockPos at, Direction face, ItemStack item, String name) {
+        if (!level.getBlockState(at).canBeReplaced()) return;
+        net.minecraft.world.entity.decoration.ItemFrame f = new net.minecraft.world.entity.decoration.ItemFrame(level, at, face);
+        if (!f.survives()) return;
+        f.setItem(item);
+        f.setInvisible(true);
+        level.addFreshEntity(f);
+    }
+
+    public void snowman(ServerPlayer owner) {
+        if (!(gf.level() instanceof ServerLevel level)) return;
+        gf.say(gf.pick("Let's build a snowman!! ⛄ You roll the bottom, I'll do the head~", "*already rolling a snowball* Snowman time!"));
+        com.beckytidus.girlfriendmod.util.Later.run(100, () -> {
+            BlockPos at = buildSnowman(level, owner);
+            if (at == null) {
+                gf.say("Hmm, not enough room here. Somewhere flatter?");
+                return;
+            }
+            gf.say(gf.pick("Ta-da!! Meet Mr. Snowy~ I gave him a heart so he can love us back ⛄❤️", "He's perfect! He has a carrot nose and a heart. Just like you. ...okay, not the carrot."));
+            check(owner, "snowman");
+            life.diary("We built a snowman today. I gave him a heart.");
+        });
+    }
+
+    /** Van parked at sunset: sit in the back with the doors open and watch it go down. */
+    public String vanSunset(ServerPlayer owner, com.beckytidus.girlfriendmod.entity.CarEntity van) {
+        InteractionDef def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("van_sunset");
+        if (def == null) return "no van_sunset";
+        owner.stopRiding();
+        gf.stopRiding();
+        net.minecraft.world.phys.Vec3 spot = van.position().add(new net.minecraft.world.phys.Vec3(-0.3, 0.45, -1.8).yRot(-van.getYRot() * ((float) Math.PI / 180F)));
+        String why = gf.startInteractionAt(owner, def, spot, van.getYRot() + 180);
+        if (why == null) check(owner, "van_sunset");
+        return why;
+    }
 
     private void surpriseTick(ServerLevel level, ServerPlayer owner, double dist) {
         long t = level.getOverworldClockTime() % 24000, d = today();
@@ -571,6 +638,24 @@ public final class Sweet {
             InteractionDef def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("rain_window");
             if (def != null) ask(owner, gf.pick("*presses her nose to the window* Look at the rain~ Hold me while we watch? 🌧️", "Come watch the rain with me? Pleeease?"),
                 () -> gf.startInteraction(owner, def, true), () -> gf.say("Okay~ *watches it alone, humming*"));
+            return;
+        }
+        boolean cold = level.getBiome(owner.blockPosition()).value().coldEnoughToSnow(owner.blockPosition(), level.getSeaLevel());
+        int snow = cold ? countNear(level, owner.blockPosition(), 3, st -> st.is(Blocks.SNOW) || st.is(Blocks.SNOW_BLOCK)) : 0;
+        if (snow >= 6 && t < 12000 && d != angelDay && dist < 6 * 6 && free(owner, dist) && gf.getRandom().nextInt(25) == 0) {
+            angelDay = d;
+            askScene(owner, "snow_angels", gf.pick("Snow angels!! Come on, lie down with me~ ❄️", "*grabs your hand* Snow angel contest. Now."), "Fine~ I'll make one alone. *flops*");
+            return;
+        }
+        if (snow >= 6 && d - snowmanDay >= 3 && dist < 6 * 6 && free(owner, dist) && gf.getRandom().nextInt(25) == 0) {
+            snowmanDay = d;
+            ask(owner, gf.pick("Do you wanna build a snowmaaan~? ⛄", "Let's build a snowman together!"), () -> snowman(owner), () -> gf.say("Okay okay... *throws a snowball at you instead*"));
+            return;
+        }
+        if (t > 1000 && t < 11000 && d != flowerDay && dist < 6 * 6 && free(owner, dist) && gf.getRandom().nextInt(25) == 0
+            && countNear(level, owner.blockPosition(), 3, st -> st.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)) >= 5) {
+            flowerDay = d;
+            askScene(owner, "flower_field", gf.pick("So many flowers~ 🌸 Lie down in them with me?", "*twirls in the flowers* Let's lie here and watch the clouds!"), "Aww, okay~ *picks you a flower anyway*");
             return;
         }
         // in the snow with cold hands
@@ -623,6 +708,13 @@ public final class Sweet {
             return;
         }
         if (tv == null && car.isDriveIn()) car.setDriveIn(false);
+        long st = level.getOverworldClockTime() % 24000;
+        if (car.kind == 2 && tv == null && st > 11200 && st < 12800 && parked >= 100 && today() != sunsetDay && !gf.asks().busy()) {
+            sunsetDay = today();
+            ask(owner, gf.pick("Look at the sunset~ 🌅 Open the back doors and watch it with me?", "Can we sit in the back of the van and watch the sun go down? Pleeease?"),
+                () -> vanSunset(owner, car), () -> gf.say("*leans on your shoulder and watches from here*"));
+            return;
+        }
         long t = level.getOverworldClockTime() % 24000;
         if (tv == null && t > 13500 && t < 22500 && parked >= 200 && today() != hoodDay && !gf.asks().busy() && level.canSeeSky(car.blockPosition().above())) {
             hoodDay = today();
@@ -873,6 +965,11 @@ public final class Sweet {
         BUCKET.put("dance_party", "Dance to the hi-fi");
         BUCKET.put("kiss_streak", "Kiss every day for 3 days");
         BUCKET.put("our_song", "Hear our song again");
+        BUCKET.put("snowman", "Build a snowman");
+        BUCKET.put("snow_angels", "Make snow angels");
+        BUCKET.put("flower_field", "Lie in a flower field");
+        BUCKET.put("share_earbuds", "Share earbuds");
+        BUCKET.put("van_sunset", "Watch a sunset from the van");
         BUCKET.put("hide_seek", "Play hide and seek");
         BUCKET.put("lanterns", "Let sky lanterns go");
         BUCKET.put("promise", "Make a promise ♥");

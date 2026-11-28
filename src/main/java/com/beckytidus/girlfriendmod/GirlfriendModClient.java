@@ -138,6 +138,7 @@ public class GirlfriendModClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.PhotoBooth::tick);
         com.beckytidus.girlfriendmod.client.car.CarRadio.register();
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.car.CarRadio::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.Earbuds::tick);
         com.beckytidus.girlfriendmod.block.ClosetBlock.openScreen = gf -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(gf, null));
         com.beckytidus.girlfriendmod.block.MirrorBlock.openScreen = gf -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(gf, null));
         com.beckytidus.girlfriendmod.block.SewingTableBlock.openScreen = () -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.ClothesDesignerScreen(null));

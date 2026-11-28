@@ -205,6 +205,12 @@
     "hold_face_gf",
     "hold_face_player",
     "sway_hug_gf",
-    "sway_hug_player"
+    "sway_hug_player",
+    "snow_angel_gf",
+    "flower_lie_gf",
+    "snow_angel_player",
+    "flower_lie_player",
+    "earbuds_gf",
+    "earbuds_player"
   ]
 }

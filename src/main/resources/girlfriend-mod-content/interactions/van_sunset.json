@@ -1,0 +1,57 @@
+{
+  "name": "Sunset in the van",
+  "description": "Sit in the back of the van with the doors open and watch the sunset.",
+  "show_in_menu": false,
+  "menu_order": 31,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 100,
+  "position": {
+    "distance": 0.0,
+    "side": 0.6,
+    "face_each_other": false
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "watch",
+      "girlfriend_animation": "couch_relax_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 240,
+      "choice_prompt": "The sky's turning pink. She's tucked under your arm.",
+      "choices": [
+        {
+          "label": "Stay till it's dark",
+          "next": "watch"
+        },
+        {
+          "label": "Head out",
+          "next": "end",
+          "say": "*kisses your cheek* Road trips with you are everything."
+        }
+      ],
+      "events": [
+        {
+          "t": 8,
+          "say": [
+            "*swings her legs off the back of the van* This is perfect~ \ud83c\udf05",
+            "*snuggles under your arm* Look at those colors...",
+            "We should live in this van. Just us."
+          ]
+        },
+        {
+          "t": 150,
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 12
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Share earbuds",
+  "description": "Sit together and listen to your songs, one earbud each.",
+  "menu_order": 30,
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.0,
+    "side": 0.62,
+    "face_each_other": false
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "listen",
+      "girlfriend_animation": "earbuds_gf",
+      "player_animation": "earbuds_player",
+      "duration": 300,
+      "choice_prompt": "She hums along, a little off-key.",
+      "choices": [
+        {
+          "label": "Next song",
+          "next": "listen"
+        },
+        {
+          "label": "Done",
+          "next": "end",
+          "say": "*gives your earbud back* Make me a playlist, okay?"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "*takes one earbud* Okay, play me your favorite~ \ud83c\udfa7",
+            "*leans her head on your shoulder* What are we listening to?",
+            "Ooh, I like this one!"
+          ]
+        },
+        {
+          "t": 150,
+          "particle": "note",
+          "count": 3
+        },
+        {
+          "t": 220,
+          "particle": "heart",
+          "count": 2,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 3,
+    "relationship": 1,
+    "mood": 10
+  }
+}
