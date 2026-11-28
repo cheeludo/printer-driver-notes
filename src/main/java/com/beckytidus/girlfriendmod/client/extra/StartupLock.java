@@ -7,12 +7,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 /**
  * Private: until the secret is typed, the game sits on what looks like a start-up error and won't go further.
- * Type the secret anywhere on that screen (no box, nothing shows) and the title screen comes up as normal.
+ * Type the secret anywhere on that screen (no box; a faint dot shows per key, Backspace fixes a slip,
+ * Enter on a wrong try starts over) and the title screen comes up as normal.
  * Only a hash of the secret is stored here.
  */
 @Environment(EnvType.CLIENT)
@@ -35,14 +37,27 @@ public final class StartupLock {
         mc.gui.setScreen(new Fake());
     }
 
-    private static boolean matches(String typed) {
+    /** Test only: swap the secret for a throwaway one and lock again (null = back to the real one, unlocked). */
+    public static void testLock(String hashOverride) {
+        testHash = hashOverride;
+        unlocked = hashOverride == null;
+        armed = false;
+    }
+
+    public static boolean isUnlocked() {
+        return unlocked;
+    }
+
+    private static String testHash;
+
+    static boolean matches(String typed) {
         if (typed.length() < LENGTH) return false;
         try {
             byte[] d = java.security.MessageDigest.getInstance("SHA-256")
                 .digest((SALT + typed.substring(typed.length() - LENGTH)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             StringBuilder hex = new StringBuilder();
             for (byte b : d) hex.append(String.format("%02x", b));
-            return hex.toString().equals(HASH);
+            return hex.toString().equals(testHash != null ? testHash : HASH);
         } catch (java.security.NoSuchAlgorithmException e) {
             return false;
         }
@@ -50,15 +65,24 @@ public final class StartupLock {
 
     /** Looks like the game failed to start. */
     public static final class Fake extends Screen {
+        /** Letters and digits as the keyboard layout types them (caps ignored). */
         private final StringBuilder typed = new StringBuilder();
+        /** The same keys read straight from the key codes, in case a layout or IME swallows the text. */
+        private final StringBuilder keys = new StringBuilder();
+        private int wrongFlash;
 
-        Fake() {
+        public Fake() {
             super(Component.literal("Error"));
         }
 
         @Override
         protected void init() {
             addRenderableWidget(Button.builder(Component.literal("Quit Game"), b -> minecraft.stop()).bounds(width / 2 - 100, height / 2 + 40, 200, 20).build());
+        }
+
+        @Override
+        public void tick() {
+            if (wrongFlash > 0) wrongFlash--;
         }
 
         @Override
@@ -72,23 +96,64 @@ public final class StartupLock {
             g.centeredText(font, "Failed to initialize the render system", width / 2, height / 2 - 30, 0xFFFF5555);
             g.centeredText(font, "(exit code -805306369, GL_INVALID_OPERATION)", width / 2, height / 2 - 16, 0xFFAAAAAA);
             g.centeredText(font, "Please update your graphics drivers and restart the game.", width / 2, height / 2 + 4, 0xFFAAAAAA);
+            // a faint dot per key so you can see the typing lands; turns red for a moment on a wrong Enter
+            int n = Math.min(LENGTH + 3, Math.max(typed.length(), keys.length()));
+            if (n > 0 || wrongFlash > 0) {
+                String dots = wrongFlash > 0 ? "\u2022".repeat(LENGTH) : "\u2022".repeat(n);
+                g.centeredText(font, dots, width / 2, height / 2 + 22, wrongFlash > 0 ? 0xFF803030 : 0xFF3A3A3A);
+            }
+        }
+
+        private void add(StringBuilder b, char c) {
+            b.append(c);
+            if (b.length() > 64) b.delete(0, b.length() - 64);
+        }
+
+        private void check() {
+            if (matches(typed.toString()) || matches(keys.toString())) {
+                unlocked = true;
+                minecraft.gui.setScreen(new TitleScreen());
+            }
+        }
+
+        private static char keyChar(int k) {
+            if (k >= 65 && k <= 90) return (char) ('a' + (k - 65));
+            if (k >= 48 && k <= 57) return (char) ('0' + (k - 48));
+            if (k >= 320 && k <= 329) return (char) ('0' + (k - 320));
+            return 0;
+        }
+
+        @Override
+        public boolean charTyped(CharacterEvent event) {
+            int cp = Character.toLowerCase(event.codepoint());
+            if ((cp >= 'a' && cp <= 'z') || (cp >= '0' && cp <= '9')) {
+                add(typed, (char) cp);
+                check();
+            }
+            return true;
         }
 
         @Override
         public boolean keyPressed(KeyEvent event) {
             int k = event.key();
-            char c = 0;
-            if (k >= 65 && k <= 90) c = (char) ('a' + (k - 65));
-            else if (k >= 48 && k <= 57) c = (char) ('0' + (k - 48));
-            else if (k >= 320 && k <= 329) c = (char) ('0' + (k - 320));
-            if (c != 0) {
-                typed.append(c);
-                if (typed.length() > 64) typed.delete(0, typed.length() - 64);
-                if (matches(typed.toString())) {
-                    unlocked = true;
-                    minecraft.gui.setScreen(new TitleScreen());
+            if (k == 259) { // Backspace
+                if (typed.length() > 0) typed.setLength(typed.length() - 1);
+                if (keys.length() > 0) keys.setLength(keys.length() - 1);
+                return true;
+            }
+            if (k == 257 || k == 335) { // Enter: wrong = start over
+                check();
+                if (!unlocked) {
+                    typed.setLength(0);
+                    keys.setLength(0);
+                    wrongFlash = 12;
                 }
                 return true;
+            }
+            char c = keyChar(k);
+            if (c != 0) {
+                add(keys, c);
+                check();
             }
             return true; // Esc and everything else do nothing
         }

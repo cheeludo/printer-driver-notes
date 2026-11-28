@@ -123,6 +123,46 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // the start-up lock, through real key/char input: dots show, a wrong Enter starts over, Backspace fixes a slip,
+            // caps don't matter, and key codes alone also work (uses a throwaway test secret, never the real one)
+            if (only == null || only.isBlank() || only.contains("ui_startup_lock")) {
+                final String th = "8c386bba9b616bd0816c2bf26509d25dd304bd9656c5e1df63b4abea459ad4ae"; // "testpassword1"
+                boolean[] r = new boolean[6];
+                ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
+                ctx.waitTicks(5);
+                ctx.getInput().typeChars("hello");
+                ctx.waitTicks(2);
+                ctx.takeScreenshot("ui_startup_lock_dots");
+                ctx.getInput().pressKey(257);
+                ctx.waitTicks(2);
+                ctx.takeScreenshot("ui_startup_lock_wrong");
+                r[0] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked() && mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake);
+                ctx.getInput().typeChars("testpassworx");
+                ctx.getInput().pressKey(259);
+                r[1] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
+                ctx.getInput().typeChars("d1");
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("ui_startup_lock_open");
+                r[2] = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked() && mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen);
+                // caps lock / shift
+                ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
+                ctx.waitTicks(3);
+                ctx.getInput().typeChars("TestPassword1");
+                ctx.waitTicks(3);
+                r[3] = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
+                // key codes only (no text events), letters then number row then numpad 1
+                ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
+                ctx.waitTicks(3);
+                for (char c : "testpassword".toCharArray()) ctx.getInput().pressKey(65 + (c - 'a'));
+                r[4] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
+                ctx.getInput().pressKey(321);
+                ctx.waitTicks(3);
+                r[5] = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
+                boolean ok = r[0] && r[1] && r[2] && r[3] && r[4] && r[5];
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK startup_lock {} {}", java.util.Arrays.toString(r), ok ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(null); mc.gui.setScreen(null); });
+                ctx.waitTicks(5);
+            }
             // the Cuddle Animation Studio: an export on the clipboard is imported (in two packets), shows under Mine, plays right away, and can be removed
             if (only == null || only.isBlank() || only.contains("ui_studio")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_sweet"));
