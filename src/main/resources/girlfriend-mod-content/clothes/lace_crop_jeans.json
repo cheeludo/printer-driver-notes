@@ -1,0 +1,10 @@
+{
+  "name": "Lace Crop Top & Jeans",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#18161A",
+  "texture": "lace_crop_jeans"
+}

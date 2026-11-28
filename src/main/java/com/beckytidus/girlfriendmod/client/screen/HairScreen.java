@@ -21,10 +21,10 @@ import java.util.Locale;
 @Environment(EnvType.CLIENT)
 public class HairScreen extends Screen {
     private static final int PINK = 0xFFF5A9F2, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A9BE;
-    public static final String[] STYLES = {"original", "twintails", "ponytail", "bob", "straight", "layered"};
-    public static final String[] STYLE_NAMES = {"Her own hair", "Twin tails", "Ponytail", "Short bob", "Straight + bangs", "Two-tone layers"};
-    private static final String[] COLOR_NAMES = {"Natural", "Black", "Brown", "Blonde", "Platinum", "Auburn", "Pink", "Lavender"};
-    private static final int[] COLORS = {-1, 0x342C30, 0x6E4A3A, 0xE2C48C, 0xE6E0D6, 0x964834, 0xEC96B6, 0xB096D6};
+    public static final String[] STYLES = {"original", "twintails", "ponytail", "bob", "straight", "layered", "waves", "long_layers"};
+    public static final String[] STYLE_NAMES = {"Her own hair", "Twin tails", "Ponytail", "Short bob", "Straight + bangs", "Two-tone layers", "Long waves", "Layers + wispy"};
+    private static final String[] COLOR_NAMES = {"Natural", "Black", "Brown", "Blonde", "Platinum", "Auburn", "Pink", "Lavender", "Red", "Magenta", "Jet black", "Dark brown"};
+    private static final int[] COLORS = {-1, 0x342C30, 0x6E4A3A, 0xE2C48C, 0xE6E0D6, 0x964834, 0xEC96B6, 0xB096D6, 0xB01830, 0xD02A86, 0x1A1618, 0x3E2A22};
 
     private final GirlFriendEntity girlfriend;
     private final Screen parent;
@@ -86,7 +86,7 @@ public class HairScreen extends Screen {
                 rebuildWidgets();
             }).bounds(bx, by, sw, 18).build());
         }
-        y += 42;
+        y += ((COLORS.length + 3) / 4) * 20 + 2;
         hex = addRenderableWidget(new EditBox(font, x, y, 70, 16, Component.literal("Colour")));
         hex.setMaxLength(7);
         hex.setHint(Component.literal("#RRGGBB"));

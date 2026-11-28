@@ -1,0 +1,10 @@
+{
+  "name": "Crop Tank & White Shorts",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#4A3328",
+  "texture": "crop_tank_white_shorts"
+}
