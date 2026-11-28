@@ -205,9 +205,20 @@ public final class FigureModel {
             quad(pose, vc, n, light, overlay, d, 0, d, x1, yy0, z1 - c, x1 - c, yy0, z1, x1 - c, yy1, z1, x1, yy1, z1 - c, U + 12 - cw, v0, U + 12 + cu, v0, U + 12 + cu, v1, U + 12 - cw, v1);
             quad(pose, vc, n, light, overlay, -d, 0, d, x0 + c, yy0, z1, x0, yy0, z1 - c, x0, yy1, z1 - c, x0 + c, yy1, z1, U + 16 - cu, v0, U + 16, v0, U + 16, v1, U + 16 - cu, v1);
             if (k == 0) quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, U + 4, V, U + 8, V, U + 8, V + 4, U + 4, V + 4);
-            else if (!outer) quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, U + 4, v0, U + 8, v0, U + 8, v0 + 0.5f, U + 4, v0 + 0.5f);
+            else if (!outer) octagon(pose, vc, n, light, overlay, -1, yy0, x0, x1, z0, z1, c, U + 4, v0, U + 8, v0 + 0.5f);
             if (k == ROWS - 1) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, U + 8, V, U + 12, V, U + 12, V + 4, U + 8, V + 4);
-            else if (!outer) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, U + 4, v1 - 0.5f, U + 8, v1 - 0.5f, U + 8, v1, U + 4, v1);
+            else if (!outer) octagon(pose, vc, n, light, overlay, 1, yy1, x0, x1, z0, z1, c, U + 4, v1 - 0.5f, U + 8, v1);
+        }
+    }
+
+    /** A flat ledge between two rows of a rounded leg: the same cut-corner outline (three strips), facing up (-1) or down (1). */
+    private static void octagon(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int dir, float y,
+                                float x0, float x1, float z0, float z1, float c, float u0, float v0, float u1, float v1) {
+        float[][] r = {{x0 + c, x1 - c, z0, z1}, {x0, x0 + c, z0 + c, z1 - c}, {x1 - c, x1, z0 + c, z1 - c}};
+        for (float[] q : r) {
+            if (q[1] - q[0] < 0.001f || q[3] - q[2] < 0.001f) continue;
+            if (dir < 0) quad(pose, vc, n, light, overlay, 0, -1, 0, q[0], y, q[3], q[1], y, q[3], q[1], y, q[2], q[0], y, q[2], u0, v0, u1, v0, u1, v1, u0, v1);
+            else quad(pose, vc, n, light, overlay, 0, 1, 0, q[0], y, q[2], q[1], y, q[2], q[1], y, q[3], q[0], y, q[3], u0, v0, u1, v0, u1, v1, u0, v1);
         }
     }
 
