@@ -1,0 +1,58 @@
+{
+  "_comment": "Frosting lands on your nose; you look down at it.",
+  "length": 50,
+  "loop": false,
+  "hold": true,
+  "blend_in": 5,
+  "blend_out": 5,
+  "bones": {
+    "head": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "14": [
+          12,
+          0,
+          0
+        ],
+        "20": [
+          6,
+          0,
+          0
+        ],
+        "30": [
+          24,
+          0,
+          0
+        ],
+        "50": [
+          16,
+          0,
+          0
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "30": [
+          -20,
+          0,
+          0
+        ],
+        "50": [
+          -20,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "name": "Frosting boop",
+  "description": "While you bake, she sneaks a dab of frosting onto your nose... then kisses it off.",
+  "menu_order": 60,
+  "category": "fun",
+  "requires": {
+    "tier": "CRUSH"
+  },
+  "cooldown": 60,
+  "position": {
+    "distance": 0.5,
+    "face_each_other": true
+  },
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "dab",
+      "girlfriend_animation": "frosting_dab_gf",
+      "player_animation": "frosting_dab_player",
+      "duration": 55,
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Hold still, there's something on your... *boop*",
+            "Close your eyes~ ...*dabs frosting on your nose*"
+          ]
+        },
+        {
+          "t": 18,
+          "particle": "cloud",
+          "count": 3
+        },
+        {
+          "t": 30,
+          "say": [
+            "*giggles* Oh no, look at you!",
+            "Hehe. Now you're the cupcake."
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "label": "Get her back",
+          "next": "end",
+          "say": "*squeals and hides her face* No no no! ...okay, I deserved that~"
+        },
+        {
+          "label": "Wipe it off",
+          "next": "kiss"
+        }
+      ],
+      "choice_prompt": "There's frosting on your nose."
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "pair_kiss_gf",
+      "player_animation": "pair_kiss_player",
+      "duration": 45,
+      "events": [
+        {
+          "t": 4,
+          "face": "blush",
+          "say": [
+            "Wait, let me~ *kisses the frosting off your nose* ...mm, sweet."
+          ]
+        },
+        {
+          "t": 20,
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 2,
+    "mood": 8
+  }
+}
