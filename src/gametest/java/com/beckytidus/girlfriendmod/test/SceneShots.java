@@ -395,6 +395,26 @@ public class SceneShots implements FabricClientGameTest {
                 String whereNear = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.WhereHud.text(mc));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK where_hud far='{}' near='{}' {}", whereLine, whereNear,
                     whereLine.contains(" blocks ") && whereNear.isEmpty() ? "PASS" : "FAIL");
+                // /girlfriend sethome, walk away, /girlfriend home brings you back
+                String homeRes = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    double hx = pl.getX(), hz = pl.getZ();
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend sethome");
+                    pl.teleportTo(server.overworld(), hx + 120, pl.getY(), hz + 40, java.util.Set.of(), 0, 0, true);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend home");
+                    return String.format(java.util.Locale.ROOT, "%.1f", Math.hypot(pl.getX() - hx, pl.getZ() - hz));
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK home_command off={} {}", homeRes, Double.parseDouble(homeRes) < 1 ? "PASS" : "FAIL");
+                // /girlfriend fireworks: rockets go up around you
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend fireworks");
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); mc.player.setXRot(-35); });
+                ctx.waitTicks(110);
+                ctx.takeScreenshot("ui_qol_fireworks");
+                int rockets = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.util.Fireworks.lastLaunched);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fireworks launched={} {}", rockets, rockets >= 3 ? "PASS" : "FAIL");
                 // room kit [Undo]: set a kit down on a clear floor, then /girlfriend undo picks every piece back up and returns the kit
                 String undoRes = sp.getServer().computeOnServer(server -> {
                     var lvl = server.overworld();

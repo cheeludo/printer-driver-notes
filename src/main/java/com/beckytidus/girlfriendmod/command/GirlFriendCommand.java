@@ -125,6 +125,33 @@ public class GirlFriendCommand {
         return true;
     }
 
+    /** Where each player's /girlfriend home is: "dimension|x|y|z|yaw", saved in the world folder. */
+    private static final java.util.Map<java.util.UUID, String> HOMES = new java.util.HashMap<>();
+
+    private static java.nio.file.Path homesFile(net.minecraft.server.MinecraftServer server) {
+        return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_homes.txt");
+    }
+
+    private static void saveHomes(net.minecraft.server.MinecraftServer server) {
+        StringBuilder b = new StringBuilder();
+        for (var e : HOMES.entrySet()) b.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+        try {
+            java.nio.file.Files.writeString(homesFile(server), b.toString());
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void loadHomes(net.minecraft.server.MinecraftServer server) {
+        HOMES.clear(); // this world's homes only
+        try {
+            for (String line : java.nio.file.Files.readAllLines(homesFile(server))) {
+                int eq = line.indexOf('=');
+                if (eq > 0) HOMES.putIfAbsent(java.util.UUID.fromString(line.substring(0, eq)), line.substring(eq + 1));
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     /** /girlfriend city [size]: a whole town around you (best on a flat world), built a slice at a time. */
     private static int city(CommandContext<CommandSourceStack> context, int size) throws CommandSyntaxException {
         ServerPlayer p = context.getSource().getPlayerOrException();
@@ -162,7 +189,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | city [2-8] | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -227,6 +254,37 @@ public class GirlFriendCommand {
             }))
             .then(Commands.literal("city").executes(context -> city(context, 8))
                 .then(Commands.argument("size", IntegerArgumentType.integer(2, com.beckytidus.girlfriendmod.city.CityBuilder.MAX_SIZE)).executes(context -> city(context, IntegerArgumentType.getInteger(context, "size")))))
+            .then(Commands.literal("fireworks").executes(context -> {
+                com.beckytidus.girlfriendmod.util.Fireworks.show(context.getSource().getLevel(), context.getSource().getPlayerOrException());
+                reply(context, "Look up.");
+                return 1;
+            }))
+            .then(Commands.literal("sethome").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                loadHomes(context.getSource().getServer());
+                HOMES.put(p.getUUID(), p.level().dimension().toString() + "|" + p.getX() + "|" + p.getY() + "|" + p.getZ() + "|" + p.getYRot());
+                saveHomes(context.getSource().getServer());
+                reply(context, "Home set here. /girlfriend home brings you both back.");
+                return 1;
+            }))
+            .then(Commands.literal("home").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                loadHomes(context.getSource().getServer());
+                String h = HOMES.get(p.getUUID());
+                if (h == null) {
+                    reply(context, "No home set yet. Stand where you want it and use /girlfriend sethome.");
+                    return 0;
+                }
+                String[] f = h.split("\\|");
+                net.minecraft.server.level.ServerLevel target = null;
+                for (var lvl : context.getSource().getServer().getAllLevels()) if (lvl.dimension().toString().equals(f[0])) target = lvl;
+                if (target == null) target = context.getSource().getServer().overworld();
+                GirlFriendEntity g = findMine(p);
+                p.teleportTo(target, Double.parseDouble(f[1]), Double.parseDouble(f[2]), Double.parseDouble(f[3]), java.util.Set.of(), Float.parseFloat(f[4]), 0f, true);
+                if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                reply(context, "Home.");
+                return 1;
+            }))
             .then(Commands.literal("penthouse").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 BlockPos ph = com.beckytidus.girlfriendmod.city.CityBuilder.loadPenthouse(context.getSource().getServer());
