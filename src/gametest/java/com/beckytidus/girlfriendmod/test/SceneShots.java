@@ -165,6 +165,59 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // quality of life: G opens her menu, H calls her from far away, sneak + right-click turns furniture,
+            // number keys answer a scene, furniture tooltips say what it does
+            if (only == null || only.isBlank() || only.contains("ui_qol")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_front"));
+                ctx.waitTicks(20);
+                ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.gui.setScreen(null); });
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
+                ctx.waitTicks(3);
+                String menu = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName());
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) { g.setFollowingQuiet(false); g.teleportTo(g.getX() + 40, g.getY(), g.getZ()); } });
+                ctx.waitTicks(10);
+                double far = sp.getServer().computeOnServer(server -> { var g = SceneStage.girl(); return g == null ? -1 : (double) g.distanceTo(server.getPlayerList().getPlayers().get(0)); });
+                sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, server.getPlayerList().getPlayers().get(0)); });
+                ctx.waitTicks(10);
+                double near = sp.getServer().computeOnServer(server -> { var g = SceneStage.girl(); return g == null ? -1 : (double) g.distanceTo(server.getPlayerList().getPlayers().get(0)); });
+                String turned = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var at = new net.minecraft.core.BlockPos(4, SceneStage.Y + 1, 4);
+                    var couch = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "couch"));
+                    lvl.setBlockAndUpdate(at, couch.defaultBlockState());
+                    var before = lvl.getBlockState(at).getValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING);
+                    pl.setShiftKeyDown(true);
+                    pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    lvl.getBlockState(at).useWithoutItem(lvl, pl, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false));
+                    pl.setShiftKeyDown(false);
+                    var after = lvl.getBlockState(at).getValue(com.beckytidus.girlfriendmod.block.FurnitureBlock.FACING);
+                    lvl.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    return before + "->" + after;
+                });
+                boolean tip = ctx.computeOnClient(mc -> {
+                    var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "couch"));
+                    for (var line : net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, new net.minecraft.world.item.ItemStack(item)))
+                        if (line.getString().contains("Sneak + right-click")) return true;
+                    return false;
+                });
+                boolean qok = menu.equals("GirlfriendScreen") && far > 30 && near < 5 && !turned.split("->")[0].equals(turned.split("->")[1]) && tip;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK qol menuKey={} call {} -> {} turn={} tooltip={} {}", menu, String.format(java.util.Locale.ROOT, "%.1f", far),
+                    String.format(java.util.Locale.ROOT, "%.1f", near), turned, tip, qok ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(SceneStage::stop);
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                ctx.waitTicks(60);
+                int choices = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen cs ? cs.testChoices() : -1);
+                ctx.takeScreenshot("ui_qol_numbered_answers");
+                if (choices > 0) ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);
+                ctx.waitTicks(3);
+                String after1 = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName());
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK number_keys choices={} afterPressing1={} {}", choices, after1, choices > 0 && !after1.equals("InteractionChoiceScreen") ? "PASS" : (choices <= 0 ? "SKIP" : "FAIL"));
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(5);
+            }
             // the roulette felt: top-down camera, drag a chip onto RED and click one onto 17 with the real mouse, spin,
             // Vivian runs the wheel, she bets too, and you get paid what the board says
             if (only == null || only.isBlank() || only.contains("ui_roulette")) {
