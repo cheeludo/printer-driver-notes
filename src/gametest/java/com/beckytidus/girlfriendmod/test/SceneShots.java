@@ -154,12 +154,21 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
                 ctx.waitTicks(3);
                 for (char c : "testpassword".toCharArray()) { ctx.getInput().pressKey(65 + (c - 'a')); ctx.waitTicks(1); }
+                ctx.waitTicks(2);
                 r[4] = ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
                 String counts = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake f ? f.testCounts() : String.valueOf(mc.gui.screen()));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF startup_lock key path after letters: {}", counts);
-                ctx.getInput().pressKey(321);
+                ctx.getInput().pressKey(49); // number-row 1
                 ctx.waitTicks(3);
                 r[5] = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
+                // numpad digits too
+                ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
+                ctx.waitTicks(3);
+                for (char c : "testpassword".toCharArray()) { ctx.getInput().pressKey(65 + (c - 'a')); ctx.waitTicks(1); }
+                ctx.getInput().pressKey(321);
+                ctx.waitTicks(3);
+                boolean numpad = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.StartupLock.isUnlocked());
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF startup_lock numpad path {}", numpad);
                 boolean ok = r[0] && r[1] && r[2] && r[3] && r[4] && r[5];
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK startup_lock {} {}", java.util.Arrays.toString(r), ok ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(null); mc.gui.setScreen(null); });
