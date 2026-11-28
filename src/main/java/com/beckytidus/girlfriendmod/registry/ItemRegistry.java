@@ -27,7 +27,7 @@ public class ItemRegistry {
     public static Item SEWING_TABLE_ITEM;
     public static final java.util.List<Item> FURNITURE_ITEMS = new java.util.ArrayList<>();
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.StorageBlockEntity> STORAGE_BLOCK_ENTITY;
-    public static Item CAMERA, UMBRELLA, SCRAPBOOK, GUIDE, BACKPACK, BUILDING_CHALK;
+    public static Item CAMERA, UMBRELLA, SCRAPBOOK, GUIDE, BACKPACK, BUILDING_CHALK, ROAD_PLANNER;
     public static final java.util.List<Item> COSTUMES = new java.util.ArrayList<>();
     public static final java.util.List<Item> JEWELRY = new java.util.ArrayList<>();
     public static Block LIGHT_SWITCH;
@@ -350,6 +350,8 @@ public class ItemRegistry {
         GUIDE = Registry.register(BuiltInRegistries.ITEM, gId, new com.beckytidus.girlfriendmod.item.GuideBookItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), gId))));
         Identifier chalkId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "building_chalk");
         BUILDING_CHALK = Registry.register(BuiltInRegistries.ITEM, chalkId, new com.beckytidus.girlfriendmod.item.BuildingChalkItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), chalkId))));
+        Identifier roadId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "road_planner");
+        ROAD_PLANNER = Registry.register(BuiltInRegistries.ITEM, roadId, new com.beckytidus.girlfriendmod.item.RoadPlannerItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), roadId))));
         Identifier bpId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "adventurer_backpack");
         BACKPACK = Registry.register(BuiltInRegistries.ITEM, bpId, new Item(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), bpId))));
         Identifier sbId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "scrapbook");

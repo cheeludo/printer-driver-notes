@@ -146,7 +146,7 @@ public final class Routine {
         if (!arrived) {
             walkTicks += 20;
             double d = gf.distanceToSqr(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
-            if (d < 2.2 * 2.2 || walkTicks > 300) {
+            if (d < 2.6 * 2.6 || walkTicks > 120) {
                 arrived = true;
                 gf.getNavigation().stop();
             } else {
@@ -161,7 +161,7 @@ public final class Routine {
             String line = com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, owner).line("daily." + doing.id());
             if (!line.isEmpty()) gf.say(line);
         }
-        if (gf.getEmoteTicks() <= 0) gf.triggerEmote(doing.emote(), doing.emoteTicks());
+        if (gf.getEmoteTicks() <= 20) gf.triggerEmote(doing.emote(), doing.emoteTicks() + 20);
         doTicks += 20;
         if (doTicks >= doing.seconds() * 20) {
             if (doing.id().equals("journal")) life.diary(gf.pick("Quiet evening. Wrote a little about today.", "I wrote about us in my journal tonight. Just good things."));

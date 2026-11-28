@@ -287,5 +287,6 @@
   "key.girlfriend-mod.menu": "Open her menu (from anywhere nearby)",
   "key.girlfriend-mod.call": "Call her to you",
   "key.category.girlfriend-mod.her": "Girlfriend",
-  "key.girlfriend-mod.follow": "Follow me / wait here"
+  "key.girlfriend-mod.follow": "Follow me / wait here",
+  "item.girlfriend-mod.road_planner": "Road Planner"
 }

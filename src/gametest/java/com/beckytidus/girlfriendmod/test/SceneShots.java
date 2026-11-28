@@ -827,6 +827,117 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // /girlfriend city far from everything else, then the Road Planner across one of its streets
+            if (only == null || only.isBlank() || only.contains("city_build")) {
+                String cityRes = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    pl.teleportTo(lvl, 2000.5, SceneStage.Y + 1, 2000.5, java.util.Set.of(), 0, 0, true);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend city 3");
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    int g = com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
+                    java.util.function.BiFunction<Integer, int[], String> at = (y, xz) -> net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(o.getX() + xz[0], y, o.getZ() + xz[1])).getBlock()).getPath();
+                    String lane = at.apply(g, new int[]{3, P + 18});            // a north-south street, lane
+                    String centre = at.apply(g, new int[]{5, P + 18});          // its centre line (dashed)
+                    String walk = at.apply(g, new int[]{0, P + 18});            // sidewalk
+                    String deck = at.apply(g + 9, new int[]{P + 18, 3});        // highway deck over the north avenue
+                    String pillar = at.apply(g + 4, new int[]{7, 0});           // a pillar under it (local x 7)
+                    String ramp = at.apply(g + 4, new int[]{-(com.beckytidus.girlfriendmod.city.CityBuilder.RAMP / 2), 3});
+                    var cafe = com.beckytidus.girlfriendmod.city.CityBuilder.lastCafe;
+                    boolean coffee = false;
+                    if (cafe != null) for (int dx = -12; dx <= 12; dx++) for (int dz = -16; dz <= 2; dz++)
+                        if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(cafe.offset(dx, 1, dz)).getBlock()).getPath().equals("coffee_maker")) coffee = true;
+                    return lane + "/" + centre + "/" + walk + "/" + deck + "/" + pillar + "/" + ramp + "/coffee=" + coffee + "/lots=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastLots
+                        + "/blocks=" + com.beckytidus.girlfriendmod.city.CityBuilder.lastBlocks;
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_build {} {}", cityRes,
+                    cityRes.startsWith("black_concrete/") && cityRes.contains("/smooth_stone/polished_blackstone/stone_bricks/stone_bricks/coffee=true") && cityRes.contains("park")
+                        && cityRes.contains("cafe") ? "PASS" : "FAIL");
+                ctx.waitTicks(60);
+                // pictures: from high above, from the street, and from the highway
+                ctx.runOnClient(mc -> {
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    int span = com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + span / 2.0, o.getY() + 70, o.getZ() + span + 40);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 38;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(80);
+                ctx.takeScreenshot("city_aerial");
+                ctx.runOnClient(mc -> {
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    int P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + P + 5.5, o.getY() + 2.6, o.getZ() + P * 2 + 30);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 2;
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("city_street");
+                ctx.runOnClient(mc -> {
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() - 30.5, o.getY() + 6, o.getZ() + 3.5);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = -90;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 6;
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("city_highway_ramp");
+                ctx.runOnClient(mc -> {
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    int P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
+                    var cafe = com.beckytidus.girlfriendmod.city.CityBuilder.lastCafe;
+                    if (cafe != null) {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cafe.getX() + 0.5, cafe.getY() + 3, cafe.getZ() + 9);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 12;
+                    }
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("city_cafe");
+                // the Road Planner: an avenue from outside the city straight into one of its streets, then undo
+                String roadRes = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    int g = com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
+                    var a = new net.minecraft.core.BlockPos(o.getX() + P + 5, g, o.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan + 40);
+                    var b = new net.minecraft.core.BlockPos(o.getX() + P + 5, g, o.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan - 6);
+                    String msg = com.beckytidus.girlfriendmod.city.RoadBuilder.build(lvl, pl, a, b, com.beckytidus.girlfriendmod.city.RoadBuilder.Kind.AVENUE);
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    String mid = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(a.offset(0, 0, -23)).getBlock()).getPath();
+                    return msg + " | mid=" + mid + " len=" + com.beckytidus.girlfriendmod.city.RoadBuilder.lastLength + " junctions=" + com.beckytidus.girlfriendmod.city.RoadBuilder.lastJunctions;
+                });
+                ctx.runOnClient(mc -> {
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    int P = com.beckytidus.girlfriendmod.city.CityBuilder.P, span = com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + P + 5.5, o.getY() + 16, o.getZ() + span + 52);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 28;
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("city_road_planner");
+                String undoRes = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    String m = com.beckytidus.girlfriendmod.city.RoadBuilder.undo(pl);
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    int g = com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, P = com.beckytidus.girlfriendmod.city.CityBuilder.P;
+                    var a = new net.minecraft.core.BlockPos(o.getX() + P + 5, g, o.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan + 20);
+                    return m + " | after=" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(server.overworld().getBlockState(a).getBlock()).getPath();
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK road_planner {} || {} {}", roadRes, undoRes,
+                    roadRes.contains("mid=polished_blackstone") && roadRes.contains("junctions=") && !roadRes.contains("junctions=0") && undoRes.contains("after=grass_block") ? "PASS" : "FAIL");
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.waitTicks(40);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
@@ -864,7 +975,7 @@ public class SceneShots implements FabricClientGameTest {
                     boolean ok = g.life().routine().start(lvl, plants, 4);
                     return ok + " " + g.getRoutineStatus();
                 });
-                ctx.waitTicks(120);
+                ctx.waitTicks(170);
                 String during = sp.getServer().computeOnServer(server -> {
                     var g = SceneStage.girl();
                     return g == null ? "no girl" : g.getRoutineStatus() + " emote=" + com.beckytidus.girlfriendmod.anim.Emotes.name(g.getEmoteType())

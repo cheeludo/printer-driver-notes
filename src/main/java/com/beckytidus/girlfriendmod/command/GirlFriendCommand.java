@@ -125,6 +125,27 @@ public class GirlFriendCommand {
         return true;
     }
 
+    /** /girlfriend city [size]: a whole town around you (best on a flat world), built a slice at a time. */
+    private static int city(CommandContext<CommandSourceStack> context, int size) throws CommandSyntaxException {
+        ServerPlayer p = context.getSource().getPlayerOrException();
+        if (com.beckytidus.girlfriendmod.city.BuildQueue.busy()) {
+            reply(context, "Still building the last one. Give it a few seconds.");
+            return 0;
+        }
+        int span = size * com.beckytidus.girlfriendmod.city.CityBuilder.P + com.beckytidus.girlfriendmod.city.CityBuilder.ROAD;
+        reply(context, "Building a city " + span + " blocks across around you (" + size + " x " + size + " blocks, a highway along the north side)... watch it go up.");
+        var job = com.beckytidus.girlfriendmod.city.CityBuilder.build(context.getSource().getLevel(), p.blockPosition(), size, msg -> {
+            p.sendSystemMessage(GirlfriendText.info(msg + " The café is in the middle by the park. A Road Planner is in your inventory for more roads."));
+            if (!p.getInventory().contains(new ItemStack(ItemRegistry.ROAD_PLANNER))) p.getInventory().add(new ItemStack(ItemRegistry.ROAD_PLANNER));
+            GirlFriendEntity g = findMine(p);
+            if (g != null && g.level() == p.level() && g.distanceToSqr(p) < 64 * 64)
+                g.say(g.pick("A whole city! Can we get an apartment downtown? With a big window?", "Look at the highway! Let's go for a drive later.",
+                    "There's a café! Take me there? Please?", "Our own little city. I love it. Let's walk through the park first."));
+        });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[city] {} blocks queued", job.size());
+        return 1;
+    }
+
     private static void reply(CommandContext<CommandSourceStack> context, String message) {
         context.getSource().sendSuccess(() -> GirlfriendText.info(message), false);
     }
@@ -194,6 +215,12 @@ public class GirlFriendCommand {
             .then(Commands.literal("undo").executes(context -> {
                 int n = com.beckytidus.girlfriendmod.item.RoomKitItem.undo(context.getSource().getPlayerOrException());
                 return Math.max(0, n);
+            }))
+            .then(Commands.literal("city").executes(context -> city(context, 4))
+                .then(Commands.argument("size", IntegerArgumentType.integer(2, 8)).executes(context -> city(context, IntegerArgumentType.getInteger(context, "size")))))
+            .then(Commands.literal("undoroad").executes(context -> {
+                reply(context, com.beckytidus.girlfriendmod.city.RoadBuilder.undo(context.getSource().getPlayerOrException()));
+                return 1;
             }))
             .then(Commands.literal("dreamhouse").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();

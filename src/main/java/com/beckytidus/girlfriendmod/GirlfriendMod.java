@@ -44,6 +44,7 @@ public class GirlfriendMod implements ModInitializer {
 		GirlfriendChatHandler.register();
 		GirlfriendActions.register();
 		ServerTickEvents.END_SERVER_TICK.register(DelayedChatReply::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.BuildQueue::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.util.Later::tick);
 		com.beckytidus.girlfriendmod.interaction.Blackjack.init();
 		com.beckytidus.girlfriendmod.util.SmokeTest.register();
@@ -88,6 +89,7 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.SCRAPBOOK);
 			output.accept(ItemRegistry.GUIDE);
 			output.accept(ItemRegistry.BUILDING_CHALK);
+			output.accept(ItemRegistry.ROAD_PLANNER);
 			output.accept(ItemRegistry.BACKPACK);
 			output.accept(ItemRegistry.UMBRELLA);
 			for (var item : ItemRegistry.JEWELRY) output.accept(item);
