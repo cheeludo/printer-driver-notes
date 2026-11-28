@@ -41,6 +41,9 @@ public class DressUpScreen extends Screen {
     // remembered between openings
     private static int outfitTab = 0, groupTab = 0, page = 0;
     private static String shelf = "";
+    /** Typed in the search box: looks through every tab. */
+    private static String search = "";
+    private net.minecraft.client.gui.components.EditBox searchBox;
     private static boolean back;
 
     private final GirlFriendEntity gf;
@@ -105,6 +108,25 @@ public class DressUpScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Outfits"), b -> minecraft.gui.setScreen(new OutfitsScreen(gf, this))).bounds(bx, top + 4, 50, 14).build());
         // what she wears in bed, in the cold and swimming is chosen in Outfits (save a look as Sleep, Cold or Swimwear)
         outfitTab = 0;
+        bx -= 72;
+        addRenderableWidget(Button.builder(Component.literal("Surprise me"), b -> surpriseMe())
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("A random outfit: top, bottom, socks and shoes"))).bounds(bx, top + 4, 70, 14).build());
+        int searchX = left + font.width("♥ " + gf.getDisplayNameForChat() + "'s Wardrobe") + 14;
+        int searchW = Math.max(50, bx - 4 - searchX);
+        searchBox = addRenderableWidget(new net.minecraft.client.gui.components.EditBox(font, searchX, top + 4, searchW, 14, Component.literal("Search")));
+        searchBox.setHint(Component.literal("Search all clothes..."));
+        searchBox.setValue(search);
+        searchBox.setResponder(v -> {
+            if (v.equals(search)) return;
+            search = v;
+            page = 0;
+            rebuildWidgets();
+            if (searchBox != null) {
+                setFocused(searchBox);
+                searchBox.setFocused(true);
+                searchBox.moveCursorToEnd(false);
+            }
+        });
 
         // preview controls
         addRenderableWidget(Button.builder(Component.literal("↻"), b -> HerPreview.flip()).bounds(left + 6, top + 22 + 32 * s + 10, 18, 14).build());
@@ -179,12 +201,18 @@ public class DressUpScreen extends Screen {
 
         // the pieces
         shown.clear();
+        String q = search.trim().toLowerCase(java.util.Locale.ROOT);
         for (ClothingDef d : catalog()) {
+            if (!q.isEmpty()) {
+                if ((d.name + " " + d.shelf() + " " + String.join(" ", d.tags)).toLowerCase(java.util.Locale.ROOT).contains(q)) shown.add(d);
+                continue;
+            }
             if (!d.group().equals(group)) continue;
             if (shelf.equals(FAV) ? favorites().contains(d.id) : shelf.isEmpty() || d.shelf().equals(shelf)) shown.add(d);
         }
         int listBottom = colorY - 12 - 16;
         int cols = midW >= 300 ? 3 : 2;
+        if (listBottom - y < 3 * 14) y = Math.max(top + 22 + 17, listBottom - 3 * 14); // lots of shelf chips: keep 3 rows of clothes
         int rows = Math.max(1, (listBottom - y) / 14);
         int perPage = rows * cols;
         int pages = Math.max(1, (shown.size() + perPage - 1) / perPage);
@@ -194,9 +222,12 @@ public class DressUpScreen extends Screen {
             int n = page * perPage + i;
             if (n >= shown.size()) break;
             ClothingDef d = shown.get(n);
-            boolean worn = pieces[slot] != null && pieces[slot].template().equals(d.id);
+            int ds = d.slotIndex();
+            boolean worn = ds >= 0 && pieces[ds] != null && pieces[ds].template().equals(d.id);
             int bx0 = midX + (i % cols) * (cw + 2), by0 = y + (i / cols) * 14;
-            addRenderableWidget(Button.builder(Component.literal(worn ? "> " + d.name : d.name), b -> pick(d)).bounds(bx0, by0, cw - 14, 13).build());
+            Button piece = Button.builder(Component.literal(worn ? "✔ " + d.name : d.name), b -> pick(d)).bounds(bx0, by0, cw - 14, 13)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(worn ? "Wearing it: click to take it off" : d.group() + " · " + d.shelf()))).build();
+            addRenderableWidget(piece);
             boolean fav = favorites().contains(d.id);
             addRenderableWidget(Button.builder(Component.literal(fav ? "♥" : "♡").withColor(fav ? 0xFF7AB8 : 0xAAAAAA), b -> toggleFavorite(d.id))
                 .bounds(bx0 + cw - 13, by0, 13, 13).build());
@@ -235,10 +266,76 @@ public class DressUpScreen extends Screen {
 
     private void pick(ClothingDef d) {
         int slot = outfitTab == 0 ? d.slotIndex() : 5 + outfitTab;
+        if (slot < 0) return;
+        int g = ClothingDef.GROUPS.indexOf(d.group());
+        if (g >= 0 && g != groupTab) groupTab = g; // colours and "Take off" follow what you just picked
         Clothing.Piece old = pieces[slot];
-        if (old != null && old.template().equals(d.id)) return;
+        if (old != null && old.template().equals(d.id)) {
+            set(slot, null); // clicking what she's wearing takes it off
+            return;
+        }
         set(slot, new Clothing.Piece(d.id, d.defaultColor, old != null ? old.color2() : 0xFFFFFF, "solid"));
         if (outfitTab == 0 && (slot == 0 || slot == 1) && pieces[5] != null) set(5, null); // a top or bottom replaces a full-body outfit
+    }
+
+    /** A random everyday outfit: a top and bottom (or a full-body piece), socks and shoes, in random colours. */
+    private void surpriseMe() {
+        java.util.Random r = new java.util.Random();
+        java.util.Map<Integer, List<ClothingDef>> bySlot = new java.util.HashMap<>();
+        for (ClothingDef d : catalog()) bySlot.computeIfAbsent(d.slotIndex(), k -> new ArrayList<>()).add(d);
+        boolean dress = r.nextInt(3) == 0 && bySlot.containsKey(5);
+        int[] slots = dress ? new int[]{5, 2, 3} : new int[]{0, 1, 2, 3};
+        if (!dress && pieces[5] != null) set(5, null);
+        if (dress) {
+            if (pieces[0] != null) set(0, null);
+            if (pieces[1] != null) set(1, null);
+        }
+        for (int sl : slots) {
+            List<ClothingDef> list = bySlot.get(sl);
+            if (list == null || list.isEmpty()) continue;
+            ClothingDef d = list.get(r.nextInt(list.size()));
+            int c = r.nextInt(3) == 0 ? d.defaultColor : Clothing.COLORS[r.nextInt(Clothing.COLORS.length)];
+            set(sl, new Clothing.Piece(d.id, c, 0xFFFFFF, "solid"));
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (mx >= midX && mx <= midX + midW && sy != 0) {
+            page = Math.max(0, page + (sy < 0 ? 1 : -1));
+            rebuildWidgets();
+            return true;
+        }
+        return super.mouseScrolled(mx, my, sx, sy);
+    }
+
+    /** Test hooks: what's listed, and picking the n-th listed piece. */
+    public List<String> testListed() {
+        List<String> out = new ArrayList<>();
+        for (ClothingDef d : shown) out.add(d.id);
+        return out;
+    }
+
+    public void testPick(String id) {
+        for (ClothingDef d : catalog()) if (d.id.equals(id)) pick(d);
+    }
+
+    public void testSearch(String q) {
+        search = q;
+        page = 0;
+        rebuildWidgets();
+    }
+
+    public void testRecolor(int c) {
+        recolor(false, c);
+    }
+
+    public void testSurprise() {
+        surpriseMe();
+    }
+
+    public Clothing.Piece[] testPieces() {
+        return pieces;
     }
 
     private void recolor(boolean second, int c) {

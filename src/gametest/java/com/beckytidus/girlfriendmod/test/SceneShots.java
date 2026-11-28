@@ -158,6 +158,61 @@ public class SceneShots implements FabricClientGameTest {
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
                 sp.getServer().runOnServer(SceneStage::stop);
+                // the wardrobe really works: search, wear, take off by clicking again, recolour, surprise me (checked against what she's wearing on the server)
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    var sg = SceneStage.girl();
+                    var g = sg == null ? null : mc.level.getEntity(sg.getId()) instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity cg ? cg : null;
+                    if (g != null) mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(g, null));
+                });
+                ctx.waitTicks(3);
+                final String[] picked = {""};
+                ctx.runOnClient(mc -> {
+                    if (!(mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.DressUpScreen ds)) return;
+                    ds.testSearch("hoodie");
+                    var listed = ds.testListed();
+                    if (!listed.isEmpty()) {
+                        picked[0] = listed.get(0);
+                        ds.testPick(picked[0]);
+                    }
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK wardrobe_search found={} first={} {}", listed.size(), picked[0], !listed.isEmpty() ? "PASS" : "FAIL");
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("ui_menus_wardrobe_search");
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    boolean wearing = false;
+                    if (g != null) for (var piece : g.getWardrobePieces()) wearing |= piece != null && piece.template().equals(picked[0]);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK wardrobe_wear '{}' onServer={} {}", picked[0], wearing, wearing ? "PASS" : "FAIL");
+                });
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.DressUpScreen ds) ds.testPick(picked[0]); // click it again: off
+                });
+                ctx.waitTicks(10);
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    boolean wearing = false;
+                    if (g != null) for (var piece : g.getWardrobePieces()) wearing |= piece != null && piece.template().equals(picked[0]);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK wardrobe_toggle_off stillWearing={} {}", wearing, !wearing ? "PASS" : "FAIL");
+                });
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.DressUpScreen ds) {
+                        ds.testSearch("");
+                        ds.testSurprise();
+                    }
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("ui_menus_wardrobe_surprise");
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    int n = 0;
+                    if (g != null) for (var piece : g.getWardrobePieces()) if (piece != null) n++;
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK wardrobe_surprise pieces={} {}", n, n >= 3 ? "PASS" : "FAIL");
+                });
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
                 // the scene panel: her choices plus Hold close and Stop (no more Shift / Space), chat still visible
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
                 ctx.runOnClient(mc -> {

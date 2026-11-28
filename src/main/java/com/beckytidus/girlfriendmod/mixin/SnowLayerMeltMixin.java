@@ -17,7 +17,7 @@ public abstract class SnowLayerMeltMixin {
     @Inject(method = "randomTick(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V",
         at = @At("HEAD"), cancellable = true)
     private void girlfriendMod$springMelt(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-        if (Seasons.winter || random.nextInt(3) != 0) return;
+        if (Seasons.winter) return;
         boolean cold;
         Seasons.BYPASS.set(true);
         try {

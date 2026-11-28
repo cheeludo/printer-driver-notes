@@ -28,6 +28,11 @@ public final class SceneStage {
     private static final int R = 12;
     private static GirlFriendEntity gf;
 
+    /** The scene girlfriend (tests). */
+    public static GirlFriendEntity girl() {
+        return gf;
+    }
+
     private SceneStage() {
     }
 

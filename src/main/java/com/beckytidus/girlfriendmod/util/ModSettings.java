@@ -17,7 +17,7 @@ public final class ModSettings {
     public static boolean showDateHud = true;
     /** Minimum seconds between her chit-chat lines (answers, warnings and love-meter moments always come through). */
     public static int talkGapSeconds = 8;
-    /** Snow from December to mid-January in biomes that normally rain. */
+    /** Snow in December in biomes that normally rain. */
     public static boolean winterSnow = true;
     /** Summer heat makes you a little hungrier outdoors at midday. */
     public static boolean summerHeat = true;
