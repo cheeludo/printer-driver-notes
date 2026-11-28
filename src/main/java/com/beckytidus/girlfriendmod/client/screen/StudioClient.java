@@ -75,7 +75,7 @@ public final class StudioClient {
             return "Couldn't copy the studio page: " + e.getMessage();
         }
         try {
-            Util.getPlatform().openPath(file);
+            Util.getPlatform().openUri(file.toUri());
         } catch (Exception e) {
             Minecraft.getInstance().keyboardHandler.setClipboard(file.toAbsolutePath().toString());
             return "Couldn't open the browser. The file's path is on your clipboard.";
