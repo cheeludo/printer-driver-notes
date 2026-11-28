@@ -218,6 +218,19 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.takeScreenshot("ui_qol_search");
                 ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionsScreen is) is.testSearch(""); mc.gui.setScreen(null); });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_search kiss -> {} {}", found, found.toLowerCase().contains("kiss") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(SceneStage::stop);
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                ctx.waitTicks(60);
+                int choices = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen cs ? cs.testChoices() : -1);
+                ctx.takeScreenshot("ui_qol_numbered_answers");
+                int seq0 = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getInteractionSeq());
+                if (choices > 0) ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);
+                ctx.waitTicks(5);
+                int seq1 = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getInteractionSeq());
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK number_keys choices={} stage {} -> {} after pressing 1 {}", choices, seq0, seq1, choices > 0 && seq1 != seq0 ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(5);
                 // through a portal: she comes along when she's following you
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
@@ -235,17 +248,6 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                     "execute in minecraft:overworld run tp " + server.getPlayerList().getPlayers().get(0).getScoreboardName() + " 0.5 " + (SceneStage.Y + 1) + " 0.5"));
                 ctx.waitTicks(20);
-                sp.getServer().runOnServer(SceneStage::stop);
-                sp.getServer().computeOnServer(server -> SceneStage.start(server, "couch_cuddle"));
-                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
-                ctx.waitTicks(60);
-                int choices = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.InteractionChoiceScreen cs ? cs.testChoices() : -1);
-                ctx.takeScreenshot("ui_qol_numbered_answers");
-                int seq0 = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getInteractionSeq());
-                if (choices > 0) ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);
-                ctx.waitTicks(5);
-                int seq1 = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getInteractionSeq());
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK number_keys choices={} stage {} -> {} after pressing 1 {}", choices, seq0, seq1, choices > 0 && seq1 != seq0 ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(5);
             }

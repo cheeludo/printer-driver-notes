@@ -30,6 +30,15 @@ public final class SceneStage {
 
     /** The scene girlfriend (tests). */
     public static GirlFriendEntity girl() {
+        // she may have been carried through a portal (a new entity with the same id): find her again
+        if (gf != null && gf.isRemoved() && gf.level() instanceof ServerLevel old) {
+            for (ServerLevel l : old.getServer().getAllLevels()) {
+                if (l.getEntity(gf.getUUID()) instanceof GirlFriendEntity again) {
+                    gf = again;
+                    break;
+                }
+            }
+        }
         return gf;
     }
 
@@ -94,6 +103,7 @@ public final class SceneStage {
 
     /** Starts one scene on fresh furniture. Returns what happened (null if it started). */
     public static String start(MinecraftServer server, String id) {
+        girl();
         ServerLevel level = server.overworld();
         ServerPlayer p = player(server);
         if (lookApplied && !id.startsWith("look_")) {
