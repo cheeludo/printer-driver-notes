@@ -105,8 +105,8 @@ public final class StartupLock {
         }
 
         /** Test only: how many letters/digits each path has seen. */
-        public int[] testCounts() {
-            return new int[]{typed.length(), keys.length()};
+        public String testCounts() {
+            return typed.length() + "/" + keys.length() + " keys=" + (testHash != null ? keys : "-");
         }
 
         private void add(StringBuilder b, char c) {
