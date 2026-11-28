@@ -164,7 +164,12 @@ public class SceneShots implements FabricClientGameTest {
                 int shotStage = 1;
                 for (int t = 0; t < 900; t++) {
                     float[] st = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.CookingScreen cs ? cs.testState() : null);
-                    if (st == null || st[0] >= 4) break;
+                    if (st == null) {
+                        String now = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName());
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF cooking test: screen became {} at tick {} (last stage {})", now, t, shotStage);
+                        break;
+                    }
+                    if (st[0] >= 4) break;
                     if (st[0] != shotStage) {
                         shotStage = (int) st[0];
                         ctx.takeScreenshot("ui_cooking_" + (shotStage == 2 ? "stir" : "heat"));
