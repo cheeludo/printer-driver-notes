@@ -112,6 +112,24 @@ public final class FigureModel {
         }
     }
 
+    // ================================================================ her rear: two smooth rounds
+
+    /**
+     * Two round shapes low on her back, about as far out as the old stepped rear (a little more), reaching just past
+     * her hip line onto the tops of her thighs. Textured from the back of her body (so pants and skirts show on them).
+     */
+    public static com.beckytidus.girlfriendmod.content.BodyPart.Sphere[] rearLobes(Shape s) {
+        if (s.rear <= 0.02f) return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[0];
+        float halfW = width(10.2f, s) / 2;
+        float rx = halfW * 0.56f, cxp = halfW * 0.47f;
+        float ry = 2.4f + 0.3f * s.rear, cy = 12.9f - ry;
+        float out = 1.25f * s.rear, rz = 1.6f + 0.9f * s.rear, cz = 2f + out - rz;
+        float v = 20f + Math.max(0f, cy - ry), vh = Math.min(2 * ry, 32f - v);
+        return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[]{
+            new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{cxp, cy, cz}, new float[]{rx, ry, rz}, 32f, v, 4f, vh, true, 16),
+            new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{-cxp, cy, cz}, new float[]{rx, ry, rz}, 36f, v, 4f, vh, true, 16)};
+    }
+
     // ================================================================ hair down her back
 
     /**
@@ -119,7 +137,7 @@ public final class FigureModel {
      * her rear, and swung by {@code swingX} (back) and {@code swingZ} (sideways). Textured from the same pixels.
      */
     public static void hairPanel(PoseStack.Pose pose, VertexConsumer vc, Shape s, float swingX, float swingZ, int light, int overlay) {
-        float rest = (float) Math.atan2(1.1f * s.rear + 0.45f, 9.6f);
+        float rest = (float) Math.atan2(1.25f * s.rear + 0.5f, 10.2f);
         float ax = Math.max(rest - 0.04f, rest + swingX), az = swingZ;
         float cx = (float) Math.cos(ax), sxn = (float) Math.sin(ax), cz = (float) Math.cos(az), szn = (float) Math.sin(az);
         float half = 4.25f, z0 = 2.25f;

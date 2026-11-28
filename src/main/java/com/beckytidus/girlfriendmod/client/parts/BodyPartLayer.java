@@ -119,10 +119,18 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                                    Identifier texture) {
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
         FigureModel.Shape shape = new FigureModel.Shape(g.hipsSize, g.waistSize, g.rearSize, g.thighSize);
+        // the torso itself stays flat at the back; her rear is two smooth round shapes instead of stepped blocks
+        FigureModel.Shape flatBack = new FigureModel.Shape(g.hipsSize, g.waistSize, 0f, g.thighSize);
         if (m.body.visible) {
             poseStack.pushPose();
             m.body.translateAndRotate(poseStack);
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, false, light, overlay));
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.torso(pose, vc, flatBack, false, light, overlay));
+            BodyPart.Sphere[] lobes = FigureModel.rearLobes(shape);
+            if (lobes.length > 0) {
+                float shade = Math.min(1.1f, 0.4f + 0.25f * g.rearSize);
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture),
+                    (pose, vc) -> { for (BodyPart.Sphere sp : lobes) Spheres.draw(pose, vc, sp, light, overlay, 0f, 0f, shade); });
+            }
             // her outer layer without its back: the hair down her back is drawn as its own swinging panel instead
             float sx = g.hairSwingX, sz = g.hairSwingZ;
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, true, true, light, overlay));
