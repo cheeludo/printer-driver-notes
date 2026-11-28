@@ -197,7 +197,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -319,6 +319,42 @@ public class GirlFriendCommand {
                     p.teleportTo(lvl, door.getX() + 0.5, door.getY(), door.getZ() + 2.5, java.util.Set.of(), 180f, 0f, true);
                     p.sendSystemMessage(GirlfriendText.info("Your casino is open: slots, blackjack, roulette, pool, arcade games and a bar. /girlfriend casino brings you back."));
                 });
+                return 1;
+            }))
+            .then(Commands.literal("airport").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                BlockPos spot = com.beckytidus.girlfriendmod.city.AirportBuilder.load(context.getSource().getServer());
+                if (spot != null) {
+                    GirlFriendEntity g = findMine(p);
+                    p.teleportTo(context.getSource().getServer().overworld(), spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
+                    if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                    reply(context, "The airport. Fighters are in the hangars to the west, the tower has an elevator to the top.");
+                    return 1;
+                }
+                if (com.beckytidus.girlfriendmod.city.BuildQueue.busy()) {
+                    reply(context, "Still building something. Give it a moment.");
+                    return 0;
+                }
+                net.minecraft.server.level.ServerLevel lvl = context.getSource().getLevel();
+                BlockPos origin = com.beckytidus.girlfriendmod.city.AirportBuilder.originFor(p.blockPosition());
+                var place = com.beckytidus.girlfriendmod.city.CityLife.place(context.getSource().getServer());
+                if (place != null && place.span() > 0 && lvl.dimension().toString().replace(' ', '_').equals(place.dim())) {
+                    // next to the city: just past its south edge, so the skyline is behind the runway
+                    origin = new BlockPos(place.x0() + place.span() / 2 - com.beckytidus.girlfriendmod.city.AirportBuilder.W / 2, place.ground(), place.z0() + place.span() + 50);
+                }
+                reply(context, "Building the airport: runway, terminal, tower, hangars and planes. Takes a little while.");
+                final BlockPos at = origin;
+                com.beckytidus.girlfriendmod.city.AirportBuilder.build(lvl, at,
+                    pct -> p.sendSystemMessage(GirlfriendText.info("Building the airport... " + pct + "%"), true),
+                    () -> {
+                        int jets = com.beckytidus.girlfriendmod.city.AirportBuilder.parkFighters(lvl);
+                        BlockPos s2 = com.beckytidus.girlfriendmod.city.AirportBuilder.lastSpawn;
+                        p.teleportTo(lvl, s2.getX() + 0.5, s2.getY(), s2.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
+                        GirlFriendEntity g = findMine(p);
+                        if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                        p.sendSystemMessage(GirlfriendText.info("Your airport is done: " + jets + " fighter jets ready in and by the hangars (right-click one to fly, she sits in the back). "
+                            + "/girlfriend airport brings you back."));
+                    });
                 return 1;
             }))
             .then(Commands.literal("penthouse").executes(context -> {

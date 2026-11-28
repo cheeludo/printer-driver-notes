@@ -1180,6 +1180,238 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(40);
             }
+            // the airport: /girlfriend airport builds runway, taxiway, apron, terminal with jet bridges, tower, hangars, airliners and a jumbo, and parks fighters
+            if (only == null || only.isBlank() || only.contains("city_airport")) {
+                String res = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    pl.teleportTo(lvl, -6000.5, SceneStage.Y + 1, -6000.5, java.util.Set.of(), 180, 0, true);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend airport");
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    var o = com.beckytidus.girlfriendmod.city.AirportBuilder.lastOrigin;
+                    if (o == null) return "no airport";
+                    java.util.function.Function<net.minecraft.core.BlockPos, String> id = q -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(q).getBlock()).getPath();
+                    String runway = id.apply(o.offset(200, 0, 5)), glass = id.apply(o.offset(201, 3, 100)), sign = id.apply(o.offset(245, 9, 129));
+                    var hangars = com.beckytidus.girlfriendmod.city.AirportBuilder.lastHangars;
+                    String shell = hangars.isEmpty() ? "-" : id.apply(new net.minecraft.core.BlockPos(hangars.get(0).getX(), o.getY() + 14, hangars.get(0).getZ()));
+                    int planeBlocks = 0;
+                    for (int x = 190; x <= 260; x++) for (int z = 30; z <= 92; z++) for (int y = 1; y <= 22; y++) if (!lvl.getBlockState(o.offset(x, y, z)).isAir()) planeBlocks++;
+                    int jets = lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, new net.minecraft.world.phys.AABB(o).inflate(420)).size();
+                    var base = com.beckytidus.girlfriendmod.city.AirportBuilder.lastTowerBase;
+                    String rode = "no tower";
+                    if (base != null) {
+                        pl.teleportTo(lvl, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, java.util.Set.of(), 180, 10, true);
+                        boolean ok = com.beckytidus.girlfriendmod.block.ElevatorBlock.ride(lvl, pl, base, true);
+                        rode = ok + "@" + (int) (pl.getY() - base.getY());
+                    }
+                    var spot = com.beckytidus.girlfriendmod.city.AirportBuilder.load(server);
+                    return "runway=" + runway + " glass=" + glass + " sign=" + sign + " hangars=" + hangars.size() + " shell=" + shell + " jumbo=" + planeBlocks
+                        + " planes=" + com.beckytidus.girlfriendmod.city.AirportBuilder.lastPlanes.size() + " jets=" + jets + " tower=" + rode + " saved=" + (spot != null);
+                });
+                ctx.waitTicks(40);
+                ctx.takeScreenshot("airport_tower_cab");
+                var o = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.AirportBuilder.lastOrigin);
+                if (o != null) {
+                    ctx.runOnClient(mc -> {
+                        mc.gui.setScreen(null);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                        mc.options.setCameraType(CameraType.FIRST_PERSON);
+                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    });
+                    String oldMode = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).gameMode.getGameModeForPlayer().getName());
+                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode spectator @a"));
+                    // {x, y, z, yaw, pitch} from the corner
+                    double[][] views = {{200, 70, 215, 180, 28}, {252, 3, 99, 160, 2}, {40, 9, 30, 210, 10}, {110, 4, 62, 180, 8}, {300, 30, 160, 135, 18}};
+                    String[] names = {"airport_aerial", "airport_jumbo_gate", "airport_taxiway", "airport_hangar", "airport_terminal"};
+                    for (int v = 0; v < views.length; v++) {
+                        double[] vw = views[v];
+                        sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), o.getX() + vw[0], o.getY() + vw[1], o.getZ() + vw[2],
+                            java.util.Set.of(), (float) vw[3], (float) vw[4], true));
+                        ctx.waitTicks(v == 0 ? 120 : 50);
+                        ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                        ctx.takeScreenshot(names[v]);
+                    }
+                    // the runway lights at night
+                    sp.getServer().runOnServer(server -> {
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000");
+                        server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), o.getX() - 20, o.getY() + 14, o.getZ() + 11, java.util.Set.of(), -90f, 12f, true);
+                    });
+                    ctx.waitTicks(60);
+                    ctx.takeScreenshot("airport_runway_night");
+                    sp.getServer().runOnServer(server -> {
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000");
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode " + oldMode + " @a");
+                        server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    });
+                    ctx.runOnClient(SceneShots::restore);
+                }
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_airport {} {}", res,
+                    res.contains("runway=gray_concrete") && res.contains("glass=glass") && res.contains("sign=pearlescent_froglight") && res.contains("hangars=3")
+                        && res.contains("shell=light_gray_terracotta") && res.contains("planes=5") && res.contains("tower=true@4") && res.contains("saved=true")
+                        && !res.contains("jets=0") && Integer.parseInt(res.replaceAll(".*jumbo=(\\d+).*", "$1")) > 1500 ? "PASS" : "FAIL");
+                ctx.waitTicks(20);
+            }
+            // the fighter jet: she climbs in the back, the cannon and a heat-seeker hit a target (and not the wall behind it), then it takes off and climbs
+            if (only == null || only.isBlank() || only.contains("vehicle_jet")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    int y = SceneStage.Y + 1;
+                    pl.teleportTo(lvl, 4000.5, y, 4000.5, java.util.Set.of(), 180, 0, true);
+                    // a long clear strip to the north, a target and a wall behind it
+                    for (int x = 3990; x <= 4010; x++) for (int z = 3700; z <= 4010; z++) for (int yy = y; yy < y + 12; yy++)
+                        if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    for (int x = 3996; x <= 4004; x++) for (int yy = y; yy < y + 4; yy++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, 3955), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                    var jet = new com.beckytidus.girlfriendmod.entity.JetEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.JET, lvl);
+                    jet.snapTo(4000.5, y, 3995.5, 180, 0);
+                    lvl.addFreshEntity(jet);
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.setFollowingQuiet(false);
+                        g.teleportTo(lvl, 4002.5, y, 3997.5, java.util.Set.of(), 0, 0, true);
+                    }
+                    jet.interact(pl, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    String target = "";
+                    var husk = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("husk"))
+                        .create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    if (husk instanceof net.minecraft.world.entity.Mob m) {
+                        m.snapTo(4000.5, y, 3960.5, 0, 0);
+                        m.setNoAi(true);
+                        m.setPersistenceRequired();
+                        lvl.addFreshEntity(m);
+                        target = m.getUUID().toString();
+                    }
+                    return jet.getPassengers().size() + " " + target;
+                });
+                String[] su = setup.split(" ");
+                int seats = Integer.parseInt(su[0]);
+                java.util.UUID husk = su.length > 1 ? java.util.UUID.fromString(su[1]) : null;
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.player.setXRot(4); });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("jet_cockpit_ground");
+                float hpBefore = sp.getServer().computeOnServer(server -> server.overworld().getEntity(husk) instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() : -1f);
+                ctx.getInput().holdMouse(0);
+                ctx.waitTicks(20);
+                ctx.getInput().releaseMouse(0);
+                ctx.waitTicks(5);
+                float hpAfterGuns = sp.getServer().computeOnServer(server -> server.overworld().getEntity(husk) instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() : 0f);
+                int hitsBefore = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.jet.MissileEntity.hits);
+                ctx.getInput().pressMouse(1);
+                ctx.waitTicks(40);
+                int missileHits = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.jet.MissileEntity.hits) - hitsBefore;
+                boolean huskGone = sp.getServer().computeOnServer(server -> !(server.overworld().getEntity(husk) instanceof net.minecraft.world.entity.LivingEntity l && l.isAlive()));
+                int wall = sp.getServer().computeOnServer(server -> {
+                    int n = 0;
+                    for (int x = 3996; x <= 4004; x++) for (int yy = SceneStage.Y + 1; yy < SceneStage.Y + 5; yy++)
+                        if (server.overworld().getBlockState(new net.minecraft.core.BlockPos(x, yy, 3955)).is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)) n++;
+                    return n;
+                });
+                // take off: full throttle down the strip, then pull up
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                double startY = ctx.computeOnClient(mc -> mc.player.getVehicle() != null ? mc.player.getVehicle().getY() : 0);
+                for (int i = 0; i < 12; i++) {
+                    ctx.waitTicks(10);
+                    int k = i;
+                    ctx.runOnClient(mc -> { mc.player.setYRot(180); mc.player.setXRot(k < 5 ? 0 : -22); });
+                }
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                ctx.waitTicks(40);
+                ctx.takeScreenshot("jet_flying");
+                String flight = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.JetEntity j
+                    ? String.format(java.util.Locale.ROOT, "air=%s climb=%.1f speed=%.2f", j.airborne, j.getY() - startY, j.speed) : "not in jet");
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = mc.player.position().add(14, 4, 8);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 120;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 8;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("jet_side");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_jet seats={} hp {} -> {} missileHits={} targetDown={} wall={} {} {}", seats, hpBefore, hpAfterGuns,
+                    missileHits, huskGone, wall, flight,
+                    seats == 2 && hpAfterGuns < hpBefore && huskGone && wall == 36 && flight.startsWith("air=true") && !flight.contains("climb=-") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.stopRiding();
+                    var her = SceneStage.girl();
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 2.5, java.util.Set.of(), 0, 0, true);
+                    }
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(30);
+            }
+            // the muscle car: full throttle, then the handbrake and a hard turn kicks the back out (tyre smoke, sliding)
+            if (only == null || only.isBlank() || only.contains("vehicle_muscle")) {
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    int y = SceneStage.Y + 1;
+                    pl.teleportTo(lvl, 5000.5, y, 5000.5, java.util.Set.of(), 180, 0, true);
+                    for (int x = 4960; x <= 5040; x++) for (int z = 4920; z <= 5010; z++) for (int yy = y; yy < y + 4; yy++)
+                        if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR, lvl);
+                    car.snapTo(5000.5, y, 5000.5, 180, 0);
+                    lvl.addFreshEntity(car);
+                    pl.startRiding(car);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(20);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(40);
+                String fast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_D);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                float maxSlip = 0;
+                float yaw0 = ctx.computeOnClient(mc -> mc.player.getVehicle() != null ? mc.player.getVehicle().getYRot() : 0f);
+                for (int i = 0; i < 6; i++) {
+                    ctx.waitTicks(4);
+                    float sl = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? c.slip : 0f);
+                    maxSlip = Math.max(maxSlip, sl);
+                    if (i == 3) {
+                        ctx.runOnClient(mc -> {
+                            var v = mc.player.getVehicle();
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = v.position().add(new Vec3(-6, 3, 4));
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = -125;
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 16;
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                        });
+                        ctx.takeScreenshot("muscle_drift");
+                    }
+                }
+                float yaw1 = ctx.computeOnClient(mc -> mc.player.getVehicle() != null ? mc.player.getVehicle().getYRot() : 0f);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_D);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = v.position().add(new Vec3(3.2, 1.4, 3.6));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 140;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 12;
+                    }
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("muscle_car");
+                float finalSlip = maxSlip;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_muscle speed={} slip={} turned={} {}", fast, finalSlip, Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw1 - yaw0)),
+                    Double.parseDouble(fast) > 0.8 && finalSlip > 0.2 && Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw1 - yaw0)) > 30 ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.stopRiding();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(30);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
@@ -1791,5 +2023,6 @@ public class SceneShots implements FabricClientGameTest {
 
     private static void restore(Minecraft mc) {
         com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+        if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
     }
 }
