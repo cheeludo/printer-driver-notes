@@ -1411,15 +1411,19 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_D);
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(30);
                 ctx.runOnClient(mc -> {
                     var v = mc.player.getVehicle();
                     if (v != null) {
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = v.position().add(new Vec3(3.2, 1.4, 3.6));
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 140;
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 12;
+                        Vec3 cam = v.position().add(new Vec3(3.4, 1.6, 4.2)), d = v.position().add(0, 0.6, 0).subtract(cam);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                     }
                 });
-                ctx.waitTicks(30);
+                ctx.waitTicks(3);
                 ctx.takeScreenshot("muscle_car");
                 float finalSlip = maxSlip;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_muscle speed={} slip={} turned={} {}", fast, finalSlip, Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw1 - yaw0)),

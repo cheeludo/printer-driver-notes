@@ -93,10 +93,13 @@ public class JetEntity extends Mob {
         if (!level().isClientSide()) {
             player.startRiding(this);
             // she hops in the back if she's close
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("Jet: {} aboard, {} girls near", getPassengers().size(),
+                level().getEntitiesOfClass(GirlFriendEntity.class, getBoundingBox().inflate(10)).size());
             if (getPassengers().size() == 1)
                 for (GirlFriendEntity g : level().getEntitiesOfClass(GirlFriendEntity.class, getBoundingBox().inflate(10),
                     g -> !(g instanceof FriendEntity) && player.getUUID().equals(g.getOwnerUUID()) && !g.isInInteraction() && !g.isSitting())) {
-                    g.startRiding(this, true, true);
+                    boolean in = g.startRiding(this, true, true);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("Jet: she {} the back seat", in ? "took" : "couldn't take");
                     g.say(g.pick("Back seat! I'm your radar girl. Let's go~", "Okay okay okay, I'm strapped in. Don't do any loops. ...Do ONE loop.",
                         "Top gun! Take my breath away~", "If I scream, it's a happy scream."));
                     break;
