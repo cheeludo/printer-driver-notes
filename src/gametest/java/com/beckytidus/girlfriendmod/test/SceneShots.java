@@ -240,10 +240,21 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(3);
                 ctx.runOnClient(mc -> face(mc, 1.05, 2.0));
                 ctx.takeScreenshot("ui_figure_round_front");
-                ctx.runOnClient(mc -> orbit(mc, 60, 8, 2.4));
-                ctx.waitTicks(3);
-                ctx.runOnClient(mc -> orbit(mc, 60, 8, 2.4));
-                ctx.takeScreenshot("ui_figure_round_side");
+                // all the way around her, close up (you step out of the picture)
+                sp.getServer().runOnServer(server -> {
+                    var pl = SceneStage.player(server);
+                    pl.teleportTo(pl.getX() + 12, pl.getY(), pl.getZ() + 12);
+                });
+                ctx.waitTicks(5);
+                String[] sides = {"left", "right", "back", "three_quarter"};
+                float[] offs = {90, -90, 180, 40};
+                for (int i = 0; i < sides.length; i++) {
+                    float off = offs[i];
+                    ctx.runOnClient(mc -> around(mc, off, 2.3));
+                    ctx.waitTicks(3);
+                    ctx.runOnClient(mc -> around(mc, off, 2.3));
+                    ctx.takeScreenshot("ui_figure_round_" + sides[i]);
+                }
                 ctx.runOnClient(mc -> {
                     restore(mc);
                     GirlFriendEntity g = null;
@@ -545,6 +556,24 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /** The point between you and her, about waist high. */
+    /** Camera close around her alone: off = degrees around her from straight in front (90 = her left side). */
+    private static void around(Minecraft mc, float off, double dist) {
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e instanceof GirlFriendEntity g) {
+                float yaw = g.yBodyRot + 180 + off;
+                double ry = Math.toRadians(yaw);
+                Vec3 look = new Vec3(-Math.sin(ry), 0, Math.cos(ry));
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = g.position().add(0, 1.0, 0).subtract(look.scale(dist));
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = yaw;
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 4;
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                return;
+            }
+        }
+    }
+
     private static Vec3 target(Minecraft mc) {
         Vec3 me = mc.player.position();
         for (var e : mc.level.entitiesForRendering()) {
