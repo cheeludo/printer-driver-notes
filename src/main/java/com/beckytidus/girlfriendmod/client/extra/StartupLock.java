@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.CharacterEvent;
@@ -47,7 +48,7 @@ public final class StartupLock {
     private static int wrongFlash;
 
     private static void inputLog(String kind) {
-        if (keyLogs++ < 6) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[lock] {} reached the lock screen", kind);
+        if (keyLogs++ < 30) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[lock] {} reached the lock screen", kind);
     }
 
     /** Test only: swap the secret for a throwaway one and lock again (null = back to the real one, unlocked). */
@@ -85,6 +86,9 @@ public final class StartupLock {
         /** The same keys read straight from the key codes, in case a layout or IME swallows the text. */
         private final StringBuilder keys = KEYS;
 
+        /** An unseen text box: the game only sends typed text to a screen while a text box has focus. */
+        private EditBox box;
+
         public Fake() {
             super(Component.literal("Error"));
         }
@@ -92,11 +96,23 @@ public final class StartupLock {
         @Override
         protected void init() {
             addRenderableWidget(Button.builder(Component.literal("Quit Game"), b -> minecraft.stop()).bounds(width / 2 - 100, height / 2 + 40, 200, 20).build());
+            box = new EditBox(font, width / 2 - 60, height / 2 + 18, 120, 12, Component.literal(""));
+            box.setMaxLength(64);
+            box.setValue(typed.toString());
+            box.setResponder(v -> {
+                typed.setLength(0);
+                for (char c : v.toLowerCase(java.util.Locale.ROOT).toCharArray())
+                    if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) typed.append(c);
+                check();
+            });
+            addWidget(box); // takes input, never drawn
+            setInitialFocus(box);
         }
 
         @Override
         public void tick() {
             if (wrongFlash > 0) wrongFlash--;
+            if (box != null && getFocused() != box) setFocused(box); // a stray click doesn't lose the typing
         }
 
         @Override
@@ -110,7 +126,7 @@ public final class StartupLock {
             g.centeredText(font, "Failed to initialize the render system", width / 2, height / 2 - 30, 0xFFFF5555);
             g.centeredText(font, "(exit code -805306369, GL_INVALID_OPERATION)", width / 2, height / 2 - 16, 0xFFAAAAAA);
             g.centeredText(font, "Please update your graphics drivers and restart the game.", width / 2, height / 2 + 4, 0xFFAAAAAA);
-            // a faint dot per key so you can see the typing lands; turns red for a moment on a wrong Enter
+            // a dot per key so you can see the typing lands; turns red for a moment on a wrong Enter
             int n = Math.min(LENGTH + 3, Math.max(typed.length(), keys.length()));
             if (n > 0 || wrongFlash > 0) {
                 String dots = wrongFlash > 0 ? "\u2022".repeat(LENGTH) : "\u2022".repeat(n);
@@ -129,6 +145,7 @@ public final class StartupLock {
         }
 
         private void check() {
+            if (unlocked) return;
             if (matches(typed.toString()) || matches(keys.toString())) {
                 unlocked = true;
                 minecraft.gui.setScreen(new TitleScreen());
@@ -145,6 +162,7 @@ public final class StartupLock {
         @Override
         public boolean charTyped(CharacterEvent event) {
             inputLog("text");
+            if (box != null && box.isFocused()) return super.charTyped(event) || true;
             int cp = Character.toLowerCase(event.codepoint());
             if ((cp >= 'a' && cp <= 'z') || (cp >= '0' && cp <= '9')) {
                 add(typed, (char) cp);
@@ -155,28 +173,29 @@ public final class StartupLock {
 
         @Override
         public boolean keyPressed(KeyEvent event) {
-            inputLog("key");
             int k = event.key();
-            if (k == 259) { // Backspace
-                if (typed.length() > 0) typed.setLength(typed.length() - 1);
-                if (keys.length() > 0) keys.setLength(keys.length() - 1);
-                return true;
-            }
+            char c = keyChar(k);
+            inputLog(c != 0 ? "letter/digit key" : "other key");
             if (k == 257 || k == 335) { // Enter: wrong = start over
                 check();
                 if (!unlocked) {
+                    if (box != null) box.setValue("");
                     typed.setLength(0);
                     keys.setLength(0);
                     wrongFlash = 12;
                 }
                 return true;
             }
-            char c = keyChar(k);
+            if (k == 259 && keys.length() > 0) keys.setLength(keys.length() - 1); // Backspace
             if (c != 0) {
                 add(keys, c);
                 check();
+                if (unlocked) return true;
             }
-            return true; // Esc and everything else do nothing
+            if (k == 256) return true; // Esc does nothing
+            super.keyPressed(event); // the text box: Backspace, arrows
+            if (k == 259 && (box == null || !box.isFocused()) && typed.length() > 0) typed.setLength(typed.length() - 1);
+            return true;
         }
 
         @Override
