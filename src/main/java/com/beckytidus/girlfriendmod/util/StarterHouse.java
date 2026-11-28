@@ -70,6 +70,12 @@ public final class StarterHouse {
         if (origin == null) return;
         writeFlag(f, "built at " + origin.toShortString());
         moveIn(server, level, player, origin);
+        // a superflat world: offer a whole city too (one click, wherever you're standing)
+        if (level.getChunkSource().getGenerator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource)
+            Later.run(200, () -> player.sendSystemMessage(GirlfriendText.info("Flat world! Want a city? Walk out somewhere open and click ")
+                .append(net.minecraft.network.chat.Component.literal("[Build a city here]").withStyle(st -> st.withColor(0xFF7EB6).withUnderlined(true)
+                    .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/girlfriend city 4"))
+                    .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(net.minecraft.network.chat.Component.literal("Puts /girlfriend city 4 in your chat: press Enter where you want it")))))));
     }
 
     private static void writeFlag(Path f, String text) {
