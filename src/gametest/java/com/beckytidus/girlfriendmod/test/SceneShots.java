@@ -429,8 +429,8 @@ public class SceneShots implements FabricClientGameTest {
                 int[] winWas = ctx.computeOnClient(mc -> new int[]{mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.guiScale().get()});
                 for (int pass = 0; pass < 2; pass++) {
                 if (pass == 1) {
+                    ctx.runOnClient(mc -> mc.options.guiScale().set(0));
                     ctx.getInput().resizeWindow(1920, 1080);
-                    ctx.runOnClient(mc -> { mc.options.guiScale().set(0); mc.resizeDisplay(); });
                     ctx.waitTicks(5);
                     dragLog.append(" | 1920x1080 auto:");
                 }
@@ -499,8 +499,8 @@ public class SceneShots implements FabricClientGameTest {
                 boolean looked = Math.abs(yaw1 - yaw0) > 10 && Math.abs(yaw2 - yaw1) < 5;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK scene_right_drag start={} panel={} yaw {} -> {} -> {} (a second later) {}", why, panel,
                     String.format(java.util.Locale.ROOT, "%.1f", yaw0), String.format(java.util.Locale.ROOT, "%.1f", yaw1), String.format(java.util.Locale.ROOT, "%.1f", yaw2), looked ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.guiScale().set(winWas[2]));
                 ctx.getInput().resizeWindow(winWas[0], winWas[1]);
-                ctx.runOnClient(mc -> { mc.options.guiScale().set(winWas[2]); mc.resizeDisplay(); });
                 ctx.waitTicks(5);
                 ctx.runOnClient(mc -> {
                     mc.gui.setScreen(null);
