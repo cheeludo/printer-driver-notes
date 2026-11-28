@@ -53,7 +53,7 @@ public final class WhereHud {
 
     public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.screen() != null || mc.options.hideGui) return;
+        if (mc.gui.screen() != null || mc.gui.hud.isHidden()) return;
         String t = text(mc);
         if (t.isEmpty()) return;
         int w = mc.getWindow().getGuiScaledWidth();
