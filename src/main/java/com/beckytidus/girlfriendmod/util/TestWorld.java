@@ -110,7 +110,7 @@ public final class TestWorld {
     /** Up to 4 chests in a row going east from {@code chestAt}, filled with everything to try. Returns how many items. */
     public static int kitChests(ServerLevel level, BlockPos chestAt) {
         List<ItemStack> kit = new ArrayList<>(List.of(
-            new ItemStack(ItemRegistry.POOL_CUE), new ItemStack(ItemRegistry.SPEAKER_CABLE), new ItemStack(ItemRegistry.CAR_KEYS), new ItemStack(ItemRegistry.SPORTS_CAR_KEYS), new ItemStack(ItemRegistry.VAN_KEYS), new ItemStack(ItemRegistry.VAN_UPGRADE, 3), new ItemStack(ItemRegistry.CASINO_CHIP, 64), new ItemStack(Items.TOTEM_OF_UNDYING, 8), new ItemStack(Items.DIAMOND, 32), new ItemStack(Items.EMERALD, 64),
+            new ItemStack(ItemRegistry.POOL_CUE), new ItemStack(ItemRegistry.SPEAKER_CABLE), new ItemStack(ItemRegistry.CAR_KEYS), new ItemStack(ItemRegistry.SPORTS_CAR_KEYS), new ItemStack(ItemRegistry.MUSCLE_CAR_KEYS), new ItemStack(ItemRegistry.FIGHTER_JET), new ItemStack(ItemRegistry.VAN_KEYS), new ItemStack(ItemRegistry.VAN_UPGRADE, 3), new ItemStack(ItemRegistry.CASINO_CHIP, 64), new ItemStack(Items.TOTEM_OF_UNDYING, 8), new ItemStack(Items.DIAMOND, 32), new ItemStack(Items.EMERALD, 64),
             new ItemStack(Items.POPPY, 32), new ItemStack(Items.ROSE_BUSH, 8), new ItemStack(Items.COOKIE, 32), new ItemStack(Items.CAKE, 2),
             new ItemStack(Items.WHEAT, 32), new ItemStack(Items.EGG, 16), new ItemStack(Items.BEEF, 16), new ItemStack(Items.MILK_BUCKET),
             new ItemStack(Items.NAME_TAG, 2), new ItemStack(Items.GOLD_INGOT, 16), new ItemStack(Items.WRITABLE_BOOK, 2),

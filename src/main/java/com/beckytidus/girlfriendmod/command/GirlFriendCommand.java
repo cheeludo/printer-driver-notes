@@ -167,7 +167,15 @@ public class GirlFriendCommand {
             msg -> {
                 int furnished = com.beckytidus.girlfriendmod.city.CityBuilder.furnishPenthouse(context.getSource().getLevel(), p);
                 com.beckytidus.girlfriendmod.city.CityBuilder.savePenthouse(context.getSource().getLevel());
+                com.beckytidus.girlfriendmod.city.CityBuilder.furnishCasino(context.getSource().getLevel(), p);
+                var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                com.beckytidus.girlfriendmod.city.CityLife.save(context.getSource().getLevel(), o.getX(), o.getZ(), com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan,
+                    com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor(),
+                    com.beckytidus.girlfriendmod.city.CityBuilder.casinoBar());
                 p.sendSystemMessage(GirlfriendText.info(msg + " The café is just south of the park. A Road Planner is in your inventory for more roads."));
+                if (com.beckytidus.girlfriendmod.city.CityBuilder.lastCasino != null) p.sendSystemMessage(GirlfriendText.info("The casino (with a bar) is just east of the park. Click ")
+                    .append(net.minecraft.network.chat.Component.literal("[Go to the casino]").withStyle(st -> st.withColor(0xFF7EB6).withUnderlined(true)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/girlfriend casino")))));
                 if (furnished > 0) p.sendSystemMessage(GirlfriendText.info("There's a furnished penthouse near the top of the tallest tower. Ride the elevator pad in any tower lobby, or click ")
                     .append(net.minecraft.network.chat.Component.literal("[Go to the penthouse]").withStyle(st -> st.withColor(0xFF7EB6).withUnderlined(true)
                         .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/girlfriend penthouse")))));
@@ -189,7 +197,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -283,6 +291,34 @@ public class GirlFriendCommand {
                 p.teleportTo(target, Double.parseDouble(f[1]), Double.parseDouble(f[2]), Double.parseDouble(f[3]), java.util.Set.of(), Float.parseFloat(f[4]), 0f, true);
                 if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
                 reply(context, "Home.");
+                return 1;
+            }))
+            .then(Commands.literal("casino").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                var place = com.beckytidus.girlfriendmod.city.CityLife.place(context.getSource().getServer());
+                if (place != null && place.casino() != null) {
+                    BlockPos door = place.casino().offset(0, 0, 13);
+                    GirlFriendEntity g = findMine(p);
+                    p.teleportTo(context.getSource().getServer().overworld(), door.getX() + 0.5, door.getY(), door.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
+                    if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                    reply(context, "The casino. Slots, blackjack, roulette, pool, arcade games and the bar. Have fun (and stay close to her)~");
+                    return 1;
+                }
+                if (com.beckytidus.girlfriendmod.city.BuildQueue.busy()) {
+                    reply(context, "Still building something. Give it a moment.");
+                    return 0;
+                }
+                reply(context, "No casino yet, so I'm building one right here.");
+                net.minecraft.server.level.ServerLevel lvl = context.getSource().getLevel();
+                BlockPos at = p.blockPosition();
+                com.beckytidus.girlfriendmod.city.CityBuilder.buildCasino(lvl, at, () -> {
+                    com.beckytidus.girlfriendmod.city.CityBuilder.furnishCasino(lvl, p);
+                    com.beckytidus.girlfriendmod.city.CityLife.save(lvl, 0, 0, 0, com.beckytidus.girlfriendmod.city.CityBuilder.lastCasino.getY(),
+                        com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor(), com.beckytidus.girlfriendmod.city.CityBuilder.casinoBar());
+                    BlockPos door = com.beckytidus.girlfriendmod.city.CityBuilder.casinoDoor(com.beckytidus.girlfriendmod.city.CityBuilder.lastCasino);
+                    p.teleportTo(lvl, door.getX() + 0.5, door.getY(), door.getZ() + 2.5, java.util.Set.of(), 180f, 0f, true);
+                    p.sendSystemMessage(GirlfriendText.info("Your casino is open: slots, blackjack, roulette, pool, arcade games and a bar. /girlfriend casino brings you back."));
+                });
                 return 1;
             }))
             .then(Commands.literal("penthouse").executes(context -> {

@@ -101,6 +101,68 @@ public class FriendEntity extends GirlFriendEntity {
         sig.append(d.id).append(':').append(String.format("%06X", color)).append(":FFFFFF:solid");
     }
 
+    // ---------------------------------------------------------------- strangers: girls at the casino, the bar and on the city streets
+
+    public static final int VISITOR = 0, PATRON = 1, PASSERBY = 2, BARTENDER = 3;
+    private int role = VISITOR;
+    private net.minecraft.core.BlockPos anchor;
+    private int roam = 10;
+
+    /** A girl who's out for the evening: at the casino (patron), behind the bar (bartender) or walking the city (passerby). */
+    public static FriendEntity stranger(ServerLevel level, net.minecraft.core.BlockPos at, net.minecraft.core.BlockPos anchor, int role, int roam) {
+        FriendEntity f = new FriendEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.FRIEND, level);
+        f.role = role;
+        f.anchor = anchor.immutable();
+        f.roam = roam;
+        f.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        f.setTextureVariant("friend_" + (1 + level.getRandom().nextInt(4)));
+        f.setPlayerCustomName(com.beckytidus.girlfriendmod.registry.FemaleNames.pickRandom(level.getRandom()));
+        f.setClothesSignature(randomEverydayOutfit(level.getRandom()));
+        level.addFreshEntity(f);
+        return f;
+    }
+
+    public int role() {
+        return role;
+    }
+
+    public boolean isStranger() {
+        return role != VISITOR;
+    }
+
+    public net.minecraft.core.BlockPos anchor() {
+        return anchor;
+    }
+
+    /** Set by the flirting scene so she doesn't wander off mid-line. */
+    public int busyTicks;
+
+    private void strangerTick(ServerLevel sl) {
+        // nobody around to see her: she goes home
+        if (tickCount % 40 == 0 && sl.getNearestPlayer(this, 96) == null) {
+            discard();
+            return;
+        }
+        if (busyTicks > 0) {
+            busyTicks--;
+            return;
+        }
+        if (role == BARTENDER) {
+            if (tickCount % 20 == 0 && distanceToSqr(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5) > 1.2) getNavigation().moveTo(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5, 0.6);
+            Player near = sl.getNearestPlayer(this, 6);
+            if (near != null) getLookControl().setLookAt(near);
+            if (tickCount % 900 == 450 && near != null) say(pick("What can I get you? The mocktails are on the house tonight~", "Welcome in! Grab a stool.",
+                "Strawberry spritz? It's my best one.", "Good luck at the tables, sweetie."));
+            return;
+        }
+        // drift around her spot (the casino floor, a few blocks of street)
+        if (tickCount % 120 == 0 && (getNavigation().isDone() || distanceToSqr(anchor.getX(), anchor.getY(), anchor.getZ()) > roam * roam)) {
+            double a = getRandom().nextDouble() * Math.PI * 2, d = getRandom().nextDouble() * roam;
+            getNavigation().moveTo(anchor.getX() + 0.5 + Math.cos(a) * d, anchor.getY(), anchor.getZ() + 0.5 + Math.sin(a) * d, 0.55);
+        }
+        if (role == PATRON && tickCount % 300 == 150 && getRandom().nextInt(3) == 0) triggerEmote(getRandom().nextBoolean() ? Emotes.HAPPY : Emotes.HEAD_BOB, 40);
+    }
+
     public GirlFriendEntity host() {
         if (host == null || !(level() instanceof ServerLevel sl)) return null;
         return sl.getEntity(host) instanceof GirlFriendEntity g && !(g instanceof FriendEntity) ? g : null;
@@ -110,6 +172,10 @@ public class FriendEntity extends GirlFriendEntity {
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel sl)) return;
+        if (role != VISITOR) {
+            strangerTick(sl);
+            return;
+        }
         GirlFriendEntity h = host();
         if (h == null || level().getGameTime() > leaveAt) {
             sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 12, 0.3, 0.5, 0.3, 0.02);

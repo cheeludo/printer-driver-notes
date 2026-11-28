@@ -55,14 +55,15 @@ public class CarEntity extends Mob {
     public CarEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
         setPersistenceRequired();
-        kind = type == com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN ? 2 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR ? 1 : 0;
-        maxSpeed = kind == 1 ? 0.85 : kind == 2 ? 0.42 : 0.55;
+        kind = type == com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN ? 2 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR ? 1
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? 3 : 0;
+        maxSpeed = kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : 0.55;
         reverse = kind == 2 ? 0.14 : 0.18;
         accel = kind == 1 ? 0.04 : kind == 2 ? 0.018 : 0.025;
     }
 
     public String kindName() {
-        return kind == 1 ? "sports car" : kind == 2 ? "van" : "car";
+        return kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : "car";
     }
 
     public int cargoRows() {
@@ -77,7 +78,7 @@ public class CarEntity extends Mob {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(COLOR, DyeColor.PINK.getId());
+        builder.define(COLOR, getType() == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? DyeColor.BLACK.getId() : DyeColor.PINK.getId());
         builder.define(DRIVE_IN, false);
     }
 
@@ -118,7 +119,7 @@ public class CarEntity extends Mob {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        entityData.set(COLOR, input.getIntOr("CarColor", DyeColor.PINK.getId()));
+        entityData.set(COLOR, input.getIntOr("CarColor", kind == 3 ? DyeColor.BLACK.getId() : DyeColor.PINK.getId()));
         if (kind == 2) {
             rows = Math.clamp(input.getIntOr("CargoRows", 3), 3, 6);
             net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);
@@ -214,8 +215,8 @@ public class CarEntity extends Mob {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         int i = getPassengers().indexOf(passenger);
-        double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 1 ? 0.34 : 0.36); // +x is the car's left when it faces +z
-        double up = kind == 2 ? 0.62 : kind == 1 ? 0.3 : 0.42, fwd = kind == 2 ? 0.45 : kind == 1 ? -0.15 : -0.05;
+        double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 1 || kind == 3 ? 0.34 : 0.36); // +x is the car's left when it faces +z
+        double up = kind == 2 ? 0.62 : kind == 1 ? 0.3 : kind == 3 ? 0.34 : 0.42, fwd = kind == 2 ? 0.45 : kind == 1 ? -0.15 : kind == 3 ? -0.25 : -0.05;
         return new Vec3(side, up, fwd).yRot(-getYRot() * ((float) Math.PI / 180F));
     }
 
@@ -248,8 +249,78 @@ public class CarEntity extends Mob {
 
     // ---------------------------------------------------------------- driving
 
+    // ---------------------------------------------------------------- the muscle car: momentum, grip and drifting
+
+    /** Set on the client by the keys (client CarControls): the handbrake (Space). */
+    public static volatile boolean handbrakeKey;
+    /** The muscle car's real velocity (it can point one way and slide another). */
+    private double vx, vz;
+    /** Client: how much it's sliding sideways right now (for smoke and the renderer). */
+    public float slip;
+
+    private void muscleTick(Player driver) {
+        Vec3 f = Vec3.directionFromRotation(0, getYRot());
+        double fx = f.x, fz = f.z, rx = -fz, rz = fx;            // forward, and to the car's left
+        double vf = vx * fx + vz * fz, vs = vx * rx + vz * rz;    // speed along the nose, and sideways
+        boolean handbrake = handbrakeKey && level().isClientSide();
+        // engine and brakes: lots of torque low down, a long pull to the top
+        if (driver.zza > 0) vf += (vf < 0.6 ? 0.07 : 0.035) * (1 - vf / maxSpeed);
+        else if (driver.zza < 0) vf = vf > 0.05 ? vf - 0.09 : Math.max(-0.35, vf - 0.03);
+        else vf *= 0.985;
+        if (handbrake) vf *= 0.975;
+        // grip: the tyres kill sideways motion, less so at speed, much less on the handbrake or with the throttle pinned mid-turn
+        double speedFrac = Math.min(1, Math.abs(vf) / maxSpeed);
+        double keep = handbrake ? 0.965 : 0.55 + 0.33 * speedFrac;
+        if (driver.zza > 0 && Math.abs(driver.xxa) > 0 && speedFrac > 0.35) keep = Math.max(keep, 0.9); // power oversteer
+        vs *= keep;
+        // steering: quick at low speed, calmer at high speed, sharper on the handbrake
+        double rolling = Math.min(1, Math.abs(vf) / 0.15);
+        float steerRate = (float) ((5.2 - 2.4 * speedFrac) * rolling * (handbrake ? 1.7 : 1.0) * Math.signum(vf == 0 ? 1 : vf));
+        float turn = driver.xxa * steerRate;
+        setYRot(getYRot() - turn);
+        yRotO = getYRot() + turn;
+        // the velocity stays in the world: re-express it on the new heading
+        vx = fx * vf + rx * vs;
+        vz = fz * vf + rz * vs;
+        if (horizontalCollision) {
+            vx *= 0.35;
+            vz *= 0.35;
+        }
+        slip = (float) Math.abs(vs);
+        speed = vf;
+        setXRot(0);
+        yBodyRot = getYRot();
+        yHeadRot = getYRot();
+        steer = driver.xxa;
+        // tyre smoke when it's sliding or doing a burnout
+        if (level().isClientSide() && (slip > 0.18 || (driver.zza > 0 && vf < 0.4 && handbrake))) {
+            for (int side : new int[]{-1, 1}) {
+                Vec3 w = position().add(new Vec3(side * 0.8, 0.15, -1.1).yRot(-getYRot() * ((float) Math.PI / 180F)));
+                level().addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, w.x, w.y, w.z, 0, 0.02, 0);
+            }
+        }
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (kind != 3 || getControllingPassenger() == null || !isControlledByLocalInstance()) {
+            super.travel(input);
+            return;
+        }
+        double vy = onGround() ? -0.08 : getDeltaMovement().y - 0.08;
+        Vec3 v = new Vec3(vx, vy, vz);
+        setDeltaMovement(v);
+        move(net.minecraft.world.entity.MoverType.SELF, v);
+        if (onGround()) setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
+    }
+
     @Override
     protected void tickRidden(Player driver, Vec3 input) {
+        if (kind == 3) {
+            super.tickRidden(driver, input);
+            muscleTick(driver);
+            return;
+        }
         super.tickRidden(driver, input);
         double target = driver.zza > 0 ? maxSpeed : driver.zza < 0 ? -reverse : 0;
         double rate = driver.zza == 0 ? 0.04 : (Math.signum(target) != Math.signum(speed) && speed != 0 ? 0.09 : accel); // braking is quicker than speeding up
@@ -292,9 +363,12 @@ public class CarEntity extends Mob {
         if (getControllingPassenger() == null) {
             speed *= 0.8;
             steer *= 0.7f;
+            vx *= 0.8;
+            vz *= 0.8;
+            slip = 0;
         }
         if (!level().isClientSide() && moved > 0.08 && tickCount % 12 == 0)
-            level().playSound(null, getX(), getY(), getZ(), SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL, 0.08f, 0.6f + (float) moved);
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL, kind == 3 ? 0.14f : 0.08f, (kind == 3 ? 0.4f : 0.6f) + (float) moved * (kind == 3 ? 0.5f : 1f));
     }
 
     /** Too deep in water (over the doors) for a few seconds and the engine floods: the car is gone. */
@@ -385,7 +459,7 @@ public class CarEntity extends Mob {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.getEntity() instanceof Player p && getPassengers().isEmpty()) {
-            ItemStack keys = new ItemStack(kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS : ItemRegistry.CAR_KEYS);
+            ItemStack keys = new ItemStack(kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS : ItemRegistry.CAR_KEYS);
             if (kind == 2) {
                 keys.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(cargoTag()));
             }

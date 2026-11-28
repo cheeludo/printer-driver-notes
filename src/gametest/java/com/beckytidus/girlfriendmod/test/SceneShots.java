@@ -910,6 +910,12 @@ public class SceneShots implements FabricClientGameTest {
                     String bed = ph == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ph.offset(11, 0, 1)).getBlock()).getPath();
                     server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend penthouse");
                     double phDist = ph == null ? -1 : Math.sqrt(pl.distanceToSqr(ph.getX() + 3.5, ph.getY(), ph.getZ() + 6.5));
+                    // /girlfriend penthouse brought her along: send her back to the stage so the other tests find her
+                    var her = SceneStage.girl();
+                    if (her != null) {
+                        her.setFollowingQuiet(false);
+                        her.teleportTo(lvl, 0.5, SceneStage.Y + 1, 2.5, java.util.Set.of(), 0, 0, true);
+                    }
                     return "pads=" + pads.size() + " up=" + up + " rose=" + (int) rose + " couch=" + couch + " bed=" + bed + " phDist=" + (int) phDist;
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_elevator {} {}", liftRes,
@@ -1022,6 +1028,7 @@ public class SceneShots implements FabricClientGameTest {
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
                         mc.options.setCameraType(CameraType.FIRST_PERSON);
                     });
+                    String oldMode = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).gameMode.getGameModeForPlayer().getName());
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode spectator @a"));
                     double[][] views = {{180, -6, 24, 0}, {90, -6, 24, 0}, {0, -6, 24, 0}, {225, 14, 60, 20}};
                     String[] names = {"city_downtown_north", "city_downtown_west", "city_downtown_south", "city_downtown_high"};
@@ -1045,7 +1052,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.takeScreenshot("city_downtown_night");
                     sp.getServer().runOnServer(server -> {
                         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000");
-                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode creative @a");
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode " + oldMode + " @a");
                     });
                     ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
                     // the park from its south gate
@@ -1078,6 +1085,98 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.waitTicks(40);
+            }
+            // the casino: built on its own far away, games and the bar placed, girls on the floor, one flirts and she shuts it down
+            if (only == null || only.isBlank() || only.contains("city_casino")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String casinoRes = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    pl.teleportTo(lvl, 3000.5, SceneStage.Y + 1, 3000.5, java.util.Set.of(), 0, 0, true);
+                    com.beckytidus.girlfriendmod.city.CityBuilder.buildCasino(lvl, pl.blockPosition(), () -> {
+                        com.beckytidus.girlfriendmod.city.CityBuilder.furnishCasino(lvl, pl);
+                        com.beckytidus.girlfriendmod.city.CityLife.save(lvl, 0, 0, 0, com.beckytidus.girlfriendmod.city.CityBuilder.lastCasino.getY(),
+                            com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor(), com.beckytidus.girlfriendmod.city.CityBuilder.casinoBar());
+                    });
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    var c = com.beckytidus.girlfriendmod.city.CityBuilder.lastCasino;
+                    java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+                    for (int x = 0; x < 26; x++) for (int z = 0; z < 26; z++) for (int y = 1; y <= 3; y++) {
+                        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(c.offset(x, y, z)).getBlock()).getPath();
+                        if (id.matches("slot_machine|blackjack_table|roulette_table|pool_table|kitchen_counter|bar_stool|arcade_cabinet|love_jukebox")) found.merge(id, 1, Integer::sum);
+                    }
+                    String sign = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(c.offset(2, 9, 24)).getBlock()).getPath();
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    com.beckytidus.girlfriendmod.city.CityLife.fillCasino(lvl, place);
+                    int girls = lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.FriendEntity.class, new net.minecraft.world.phys.AABB(c).inflate(30), f -> f.isStranger()).size();
+                    // walk her in with you, by the slots
+                    var g = SceneStage.girl();
+                    var door = com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor();
+                    pl.teleportTo(lvl, door.getX() + 0.5, door.getY(), door.getZ() + 5.5, java.util.Set.of(), 180, 0, true);
+                    if (g != null) {
+                        g.setFollowingQuiet(false);
+                        g.teleportTo(door.getX() + 3.5, door.getY(), door.getZ() + 6.5);
+                    }
+                    return found + " sign=" + sign + " girls=" + girls;
+                });
+                ctx.waitTicks(40);
+                ctx.runOnClient(mc -> {
+                    var c = com.beckytidus.girlfriendmod.city.CityBuilder.lastCasino;
+                    mc.gui.setScreen(null);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(c.getX() + 13, c.getY() + 4, c.getZ() + 40);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 4;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("casino_front");
+                ctx.runOnClient(mc -> {
+                    var c = com.beckytidus.girlfriendmod.city.CityBuilder.lastCasino;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(c.getX() + 13, c.getY() + 7, c.getZ() + 22);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 28;
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("casino_floor");
+                // a girl walks up and flirts; she steps in
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var g = SceneStage.girl();
+                    com.beckytidus.girlfriendmod.entity.FriendEntity girl = null;
+                    for (var f : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.FriendEntity.class, pl.getBoundingBox().inflate(30), f -> f.role() == com.beckytidus.girlfriendmod.entity.FriendEntity.PATRON)) girl = f;
+                    if (girl != null && g != null) com.beckytidus.girlfriendmod.city.CityLife.start(pl, girl, g);
+                });
+                String flirt = "";
+                for (int i = 0; i < 30 && !flirt.equals("done"); i++) {
+                    ctx.waitTicks(20);
+                    flirt = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.CityLife.lastFlirt);
+                    if (flirt.equals("shut down") || flirt.equals("left")) {
+                        ctx.runOnClient(mc -> {
+                            var pl = mc.player;
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(pl.getX() + 4, pl.getY() + 2.2, pl.getZ() + 4);
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 135;
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 15;
+                        });
+                    }
+                }
+                ctx.takeScreenshot("casino_flirt");
+                String finalFlirt = flirt;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_casino {} flirt={} {}", casinoRes, finalFlirt,
+                    casinoRes.contains("slot_machine=16") && casinoRes.contains("blackjack_table") && casinoRes.contains("roulette_table") && casinoRes.contains("pool_table")
+                        && casinoRes.contains("bar_stool") && casinoRes.contains("sign=pearlescent_froglight") && !casinoRes.contains("girls=0") && finalFlirt.equals("done") ? "PASS" : "FAIL");
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var her = SceneStage.girl();
+                    if (her != null) her.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 2.5, java.util.Set.of(), 0, 0, true);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    SceneStage.stop(server);
                 });
                 ctx.waitTicks(40);
             }

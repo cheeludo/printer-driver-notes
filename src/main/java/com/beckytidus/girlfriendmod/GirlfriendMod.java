@@ -37,6 +37,8 @@ public class GirlfriendMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(EntityRegistry.CAR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.SPORTS_CAR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.VAN, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.MUSCLE_CAR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.JET, com.beckytidus.girlfriendmod.entity.JetEntity.createJetAttributes());
 		com.beckytidus.girlfriendmod.util.ModSettings.load();
 		com.beckytidus.girlfriendmod.interaction.OwnerEvents.register();
 		com.beckytidus.girlfriendmod.talk.Senses.init();
@@ -45,6 +47,7 @@ public class GirlfriendMod implements ModInitializer {
 		GirlfriendActions.register();
 		ServerTickEvents.END_SERVER_TICK.register(DelayedChatReply::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.BuildQueue::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.CityLife::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.util.Later::tick);
 		com.beckytidus.girlfriendmod.interaction.Blackjack.init();
 		com.beckytidus.girlfriendmod.util.SmokeTest.register();
@@ -100,6 +103,8 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.SPEAKER_CABLE);
 			output.accept(ItemRegistry.CAR_KEYS);
 			output.accept(ItemRegistry.SPORTS_CAR_KEYS);
+			output.accept(ItemRegistry.MUSCLE_CAR_KEYS);
+			output.accept(ItemRegistry.FIGHTER_JET);
 			output.accept(ItemRegistry.VAN_KEYS);
 			output.accept(ItemRegistry.VAN_UPGRADE);
 			output.accept(ItemRegistry.DIRTY_PLATES);

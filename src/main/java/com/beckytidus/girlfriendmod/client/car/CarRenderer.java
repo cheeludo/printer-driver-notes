@@ -61,7 +61,8 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
 
     @Override
     public void submit(State s, PoseStack pose, SubmitNodeCollector c, CameraRenderState camera) {
-        if (s.kind == 1) sports(s, pose, c);
+        if (s.kind == 3) muscle(s, pose, c);
+        else if (s.kind == 1) sports(s, pose, c);
         else if (s.kind == 2) van(s, pose, c);
         else convertible(s, pose, c);
         super.submit(s, pose, c, camera);
@@ -178,6 +179,74 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
                 Quads.box(p, vc, x - 0.24f, y, z - 0.44f, x + 0.24f, y + 0.6f, z - 0.3f, -1, light);
             }
         });
+    }
+
+    /**
+     * The muscle car: a big early-seventies American coupe of no particular make. Long flat hood with a scoop, a full-width
+     * black grille with chrome trim (hidden headlights behind it), a fastback roof with tinted glass, a long rear deck,
+     * a full-width red taillight bar, fat rear tyres and chrome bumpers. Black unless you dye it.
+     */
+    private void muscle(State s, PoseStack pose, SubmitNodeCollector c) {
+        int light = s.lightCoords;
+        pose.pushPose();
+        pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
+            Quads.box(p, vc, -0.9f, 0.2f, -1.75f, 0.9f, 0.56f, 1.85f, -1, light);            // the long body
+            Quads.box(p, vc, -0.88f, 0.56f, 0.25f, 0.88f, 0.66f, 1.8f, -1, light);           // the long flat hood
+            Quads.box(p, vc, -0.88f, 0.56f, -1.72f, 0.88f, 0.7f, -0.95f, -1, light);         // the rear deck
+            Quads.box(p, vc, -0.78f, 1.08f, -0.55f, 0.78f, 1.14f, 0.15f, -1, light);         // roof
+            Quads.box(p, vc, -0.88f, 0.56f, -0.95f, -0.78f, 0.95f, 0.25f, -1, light);        // sides of the cabin
+            Quads.box(p, vc, 0.78f, 0.56f, -0.95f, 0.88f, 0.95f, 0.25f, -1, light);
+            Quads.box(p, vc, -0.22f, 0.66f, 0.7f, 0.22f, 0.8f, 1.35f, -1, light);            // hood scoop
+            // the fastback: the roof sloping down to the deck
+            for (int k = 0; k < 4; k++) {
+                float z0 = -0.55f - k * 0.1f, y1 = 1.14f - k * 0.11f;
+                Quads.box(p, vc, -0.78f, 0.7f, z0 - 0.1f, -0.7f, y1, z0, -1, light);
+                Quads.box(p, vc, 0.7f, 0.7f, z0 - 0.1f, 0.78f, y1, z0, -1, light);
+            }
+            // flared rear fenders over the fat tyres
+            for (float x : new float[]{-0.94f, 0.94f}) Quads.box(p, vc, x - 0.04f, 0.4f, -1.45f, x + 0.04f, 0.6f, -0.65f, -1, light);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(TIRE), (p, vc) -> {
+            Quads.box(p, vc, -0.86f, 0.3f, 1.84f, 0.86f, 0.56f, 1.88f, -1, light);           // the full-width black grille
+            Quads.box(p, vc, -0.76f, 0.6f, -1.73f, 0.76f, 0.68f, -1.72f, -1, light);         // between the tail lights
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(CHROME), (p, vc) -> {
+            Quads.box(p, vc, -0.92f, 0.24f, 1.86f, 0.92f, 0.32f, 1.96f, -1, light);          // front bumper
+            Quads.box(p, vc, -0.92f, 0.24f, -1.86f, 0.92f, 0.34f, -1.76f, -1, light);        // rear bumper
+            Quads.box(p, vc, -0.86f, 0.56f, 1.85f, 0.86f, 0.58f, 1.9f, -1, light);           // grille trim, top
+            Quads.box(p, vc, -0.86f, 0.28f, 1.85f, 0.86f, 0.3f, 1.9f, -1, light);            // and bottom
+            Quads.box(p, vc, -0.02f, 0.3f, 1.86f, 0.02f, 0.56f, 1.9f, -1, light);            // the split in the middle
+            Quads.beam(p, vc, -0.76f, 0.66f, 0.25f, -0.74f, 1.08f, 0.15f, 0.03f, -1, light); // windshield pillars
+            Quads.beam(p, vc, 0.76f, 0.66f, 0.25f, 0.74f, 1.08f, 0.15f, 0.03f, -1, light);
+            Quads.box(p, vc, -0.2f, 0.8f, 1.34f, 0.2f, 0.82f, 1.36f, -1, light);             // scoop lip
+            Quads.box(p, vc, -0.82f, 0.62f, 1.6f, -0.72f, 0.66f, 1.7f, -1, light);           // a gas cap / badge
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(GLASS), (p, vc) -> {
+            Quads.quad(p, vc, new float[]{-0.74f, 1.08f, 0.15f}, new float[]{-0.76f, 0.66f, 0.25f}, new float[]{0.76f, 0.66f, 0.25f}, new float[]{0.74f, 1.08f, 0.15f}, 0, 0, 1, 1, 0xFF7A8A9A, light);
+            Quads.quad(p, vc, new float[]{0.74f, 1.1f, -0.55f}, new float[]{0.74f, 0.72f, -0.95f}, new float[]{-0.74f, 0.72f, -0.95f}, new float[]{-0.74f, 1.1f, -0.55f}, 0, 0, 1, 1, 0xFF7A8A9A, light);
+            for (float x : new float[]{-0.885f, 0.885f})
+                Quads.quad(p, vc, new float[]{x, 1.05f, 0.1f}, new float[]{x, 0.7f, 0.2f}, new float[]{x, 0.7f, -0.8f}, new float[]{x, 1.0f, -0.55f}, 0, 0, 1, 1, 0xFF7A8A9A, light);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(TAIL), (p, vc) ->
+            Quads.box(p, vc, -0.84f, 0.48f, -1.77f, 0.84f, 0.58f, -1.74f, -1, s.hasDriver ? GLOW : light));      // the full-width taillight bar
+        seats(c, pose, light, 0.52f, -0.25f, 0.34f, TIRE);
+        steeringWheel(s, pose, c, light, 0.34f, 0.85f, 0.15f, -55);
+        // fat tyres at the back, normal ones up front
+        for (float z : new float[]{-1.05f, 1.15f}) {
+            for (float x : new float[]{-0.84f, 0.84f}) {
+                float r = z < 0 ? 0.32f : 0.28f;
+                pose.pushPose();
+                pose.translate(x, r, z);
+                if (z > 0) pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(s.steer * 22)));
+                pose.mulPose(new org.joml.Matrix4f().rotationX(s.spin * 0.24f / r));
+                pose.scale(r / 0.24f * (z < 0 ? 1.25f : 1f), r / 0.24f, 1);
+                wheel(pose, c, light);
+                pose.popPose();
+            }
+        }
+        pose.popPose();
     }
 
     /** The sports car: long and low, a fastback roof with tinted glass, racing stripes, a spoiler, big chrome rims. */

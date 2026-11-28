@@ -12,7 +12,9 @@ import net.minecraft.world.entity.MobCategory;
 public class EntityRegistry {
     public static EntityType<GirlFriendEntity> GIRLFRIEND;
     public static EntityType<com.beckytidus.girlfriendmod.entity.FriendEntity> FRIEND;
-    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN;
+    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN, MUSCLE_CAR;
+    public static EntityType<com.beckytidus.girlfriendmod.entity.JetEntity> JET;
+    public static EntityType<com.beckytidus.girlfriendmod.jet.MissileEntity> MISSILE;
 
     public static void register() {
         Identifier id = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "girlfriend");
@@ -37,6 +39,18 @@ public class EntityRegistry {
         SPORTS_CAR = Registry.register(BuiltInRegistries.ENTITY_TYPE, sid,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(1.9f, 0.95f).clientTrackingRange(10)
                 .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), sid)));
+        Identifier mid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "muscle_car");
+        MUSCLE_CAR = Registry.register(BuiltInRegistries.ENTITY_TYPE, mid,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(1.95f, 1.0f).clientTrackingRange(10)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), mid)));
+        Identifier jid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "fighter_jet");
+        JET = Registry.register(BuiltInRegistries.ENTITY_TYPE, jid,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.JetEntity::new, MobCategory.MISC).sized(4.5f, 2.2f).clientTrackingRange(16).updateInterval(1)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), jid)));
+        Identifier misId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "missile");
+        MISSILE = Registry.register(BuiltInRegistries.ENTITY_TYPE, misId,
+            EntityType.Builder.<com.beckytidus.girlfriendmod.jet.MissileEntity>of(com.beckytidus.girlfriendmod.jet.MissileEntity::new, MobCategory.MISC).sized(0.5f, 0.5f)
+                .clientTrackingRange(16).updateInterval(1).build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), misId)));
         Identifier vid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "van");
         VAN = Registry.register(BuiltInRegistries.ENTITY_TYPE, vid,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(2.0f, 2.2f).clientTrackingRange(10)

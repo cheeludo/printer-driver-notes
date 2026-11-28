@@ -289,5 +289,10 @@
   "key.category.girlfriend-mod.her": "Girlfriend",
   "key.girlfriend-mod.follow": "Follow me / wait here",
   "item.girlfriend-mod.road_planner": "Road Planner",
-  "block.girlfriend-mod.elevator": "Elevator Pad"
+  "block.girlfriend-mod.elevator": "Elevator Pad",
+  "item.girlfriend-mod.muscle_car_keys": "Muscle Car Keys",
+  "item.girlfriend-mod.fighter_jet": "Fighter Jet",
+  "entity.girlfriend-mod.muscle_car": "Muscle Car",
+  "entity.girlfriend-mod.fighter_jet": "Fighter Jet",
+  "entity.girlfriend-mod.missile": "Heat-Seeking Missile"
 }

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" E ", "IFI", "BRB"],
+  "key": {"E": "minecraft:elytra", "I": "minecraft:iron_block", "F": "minecraft:firework_rocket", "B": "minecraft:blaze_rod", "R": "minecraft:redstone_block"},
+  "result": {"id": "girlfriend-mod:fighter_jet", "count": 1}
+}

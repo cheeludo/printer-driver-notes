@@ -33,6 +33,8 @@ public final class GirlfriendActions {
         PayloadTypeRegistry.clientboundPlay().register(WherePayload.TYPE, WherePayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(VoicePayload.TYPE, VoicePayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(GirlfriendActionPayload.TYPE, (payload, context) -> handle(context.player(), payload));
+        PayloadTypeRegistry.serverboundPlay().register(com.beckytidus.girlfriendmod.jet.JetFirePayload.TYPE, com.beckytidus.girlfriendmod.jet.JetFirePayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.jet.JetFirePayload.TYPE, (payload, context) -> com.beckytidus.girlfriendmod.jet.JetWeapons.handle(payload, context.player()));
         PayloadTypeRegistry.serverboundPlay().register(FramePhotoPayload.TYPE, FramePhotoPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(FramePhotoPayload.TYPE, (payload, context) -> FramePhotoPayload.handle(context.player(), payload));
         PayloadTypeRegistry.serverboundPlay().register(BlackjackPayload.TYPE, BlackjackPayload.STREAM_CODEC);

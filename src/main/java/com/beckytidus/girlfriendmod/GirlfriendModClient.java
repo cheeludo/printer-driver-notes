@@ -45,6 +45,8 @@ public class GirlfriendModClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.HifiPlayer::tick);
         com.beckytidus.girlfriendmod.client.casino.CasinoClient.register();
         com.beckytidus.girlfriendmod.client.car.CarClient.register();
+        com.beckytidus.girlfriendmod.client.jet.JetClient.register();
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "jet_hud"), com.beckytidus.girlfriendmod.client.jet.JetClient::extract);
         com.beckytidus.girlfriendmod.block.MusicBoxBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.music.MusicScreen(pos));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.MusicPlayer::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.StartupLock::tick);

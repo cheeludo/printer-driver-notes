@@ -45,7 +45,7 @@ public class ItemRegistry {
     public static Item CASINO_CHIP, GAME_CONTROLLER, POOL_CUE, BEACH_HOUSE_BLUEPRINT;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiBlockEntity> HIFI_BLOCK_ENTITY;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiOutputBlockEntity> HIFI_OUTPUT_BLOCK_ENTITY;
-    public static Item DIRTY_PLATES, SPEAKER_CABLE, CAR_KEYS, SPORTS_CAR_KEYS, VAN_KEYS, VAN_UPGRADE, REASONS_JAR;
+    public static Item DIRTY_PLATES, SPEAKER_CABLE, CAR_KEYS, SPORTS_CAR_KEYS, VAN_KEYS, VAN_UPGRADE, REASONS_JAR, MUSCLE_CAR_KEYS, FIGHTER_JET;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CasinoBlockEntity> CASINO_BLOCK_ENTITY;
     public static Block SLOT_MACHINE, ROULETTE_TABLE, POOL_LOUNGER, PHOTO_BOOTH;
     public static Block AMPLIFIER, SPEAKER, SUBWOOFER, WALL_TV;
@@ -156,6 +156,12 @@ public class ItemRegistry {
         Identifier vanKeys = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "van_keys");
         VAN_KEYS = Registry.register(BuiltInRegistries.ITEM, vanKeys, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), vanKeys)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN));
+        Identifier muscleKeys = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "muscle_car_keys");
+        MUSCLE_CAR_KEYS = Registry.register(BuiltInRegistries.ITEM, muscleKeys, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), muscleKeys)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR));
+        Identifier jetId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "fighter_jet");
+        FIGHTER_JET = Registry.register(BuiltInRegistries.ITEM, jetId, new com.beckytidus.girlfriendmod.item.JetItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), jetId))));
         Identifier jarId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "jar_of_reasons");
         REASONS_JAR = Registry.register(BuiltInRegistries.ITEM, jarId, new com.beckytidus.girlfriendmod.item.ReasonsJarItem(new Item.Properties().stacksTo(1)
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), jarId))));

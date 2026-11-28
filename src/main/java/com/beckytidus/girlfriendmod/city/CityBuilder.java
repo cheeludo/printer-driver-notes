@@ -42,6 +42,8 @@ public final class CityBuilder {
     /** The penthouse at the top of the tallest square tower: its floor's north-west inside corner, and how wide it is inside. */
     public static BlockPos lastPenthouse;
     public static int penthouseSize;
+    /** The casino lot's north-west corner at ground level (x0, ground, z0), or null. */
+    public static BlockPos lastCasino;
     /** Every elevator pad put down (lobby and top floors). */
     public static final List<BlockPos> lastElevators = new ArrayList<>();
 
@@ -108,6 +110,7 @@ public final class CityBuilder {
         lastSquares.clear();
         lastPark = null;
         lastPenthouse = null;
+        lastCasino = null;
         lastElevators.clear();
         lastTallest = 0;
         lastSkyscrapers = 0;
@@ -166,6 +169,9 @@ public final class CityBuilder {
         for (int a = pa0; a <= pa1; a++) for (int c = pa0; c <= pa1; c++) kinds[a * n + c] = "park";
         int cafeA = pa0, cafeC = pa1 + 1 < n ? pa1 + 1 : pa0 - 1;
         if (cafeC >= 0) kinds[cafeA * n + cafeC] = "cafe";
+        // the casino (with its bar) just east of the park, or west on a tiny city
+        int casA = pa1 + 1 < n ? pa1 + 1 : pa0 - 1;
+        if (casA >= 0 && kinds[casA * n + pa0] == null) kinds[casA * n + pa0] = "casino";
         boolean plaza = false, parking = false;
         for (int a = 0; a < n; a++) {
             for (int c = 0; c < n; c++) {
@@ -533,6 +539,7 @@ public final class CityBuilder {
     private static void lot(BuildQueue.Builder b, String kind, int x0, int z0, int g, Random r, int sky, double d) {
         switch (kind) {
             case "cafe" -> cafe(b, x0, z0, g);
+            case "casino" -> casino(b, x0, z0, g);
             case "plaza" -> plaza(b, x0, z0, g, r);
             case "parking" -> parking(b, x0, z0, g);
             case "garden" -> garden(b, x0, z0, g, r);
@@ -778,6 +785,134 @@ public final class CityBuilder {
         b.set(x0 + 7, y, z0 + 6, mc("iron_block"));
         trees(b, x0, z0, g, r, 4);
         lastTallest = Math.max(lastTallest, y - g);
+    }
+
+    // ---------------------------------------------------------------- the casino
+
+    private static final String[] LETTERS = {
+        "111100100100111", // C
+        "010101111101101", // A
+        "111100111001111", // S
+        "111010010010111", // I
+        "110101101101101", // N
+        "111101101101111"  // O
+    };
+
+    /** The casino: black walls with a gold band, pink neon along the roof, CASINO in lights over a glass front, a red carpet in. */
+    static void casino(BuildQueue.Builder b, int x0, int z0, int g) {
+        lastCasino = new BlockPos(x0, g, z0);
+        BlockState wall = mc("black_concrete"), gold = mc("gold_block"), neon = mc("pearlescent_froglight"), glass = mc("purple_stained_glass");
+        BlockState light = mc("pearlescent_froglight"), ceiling = mc("black_concrete");
+        int bx0 = x0 + 1, bz0 = z0 + 1, bx1 = x0 + CELL - 2, bz1 = z0 + CELL - 2; // walls on these lines (inclusive)
+        // the floor outside: dark paving; inside: a red and black checker
+        for (int x = x0; x < x0 + CELL; x++) for (int z = z0; z < z0 + CELL; z++) b.set(x, g, z, mc("polished_blackstone"));
+        for (int x = bx0 + 1; x < bx1; x++) for (int z = bz0 + 1; z < bz1; z++) b.set(x, g, z, ((x + z) & 1) == 0 ? mc("red_wool") : mc("black_wool"));
+        for (int y = g + 1; y <= g + 10; y++) {
+            for (int x = bx0; x <= bx1; x++) {
+                for (int z = bz0; z <= bz1; z++) {
+                    boolean edge = x == bx0 || x == bx1 || z == bz0 || z == bz1;
+                    if (!edge) {
+                        if (y == g + 10) b.set(x, y, z, Math.floorMod(x - bx0, 4) == 2 && Math.floorMod(z - bz0, 4) == 2 ? light : ceiling);
+                        continue;
+                    }
+                    boolean front = z == bz1;
+                    BlockState st = wall;
+                    if (y == g + 10) st = neon;                                                 // pink neon along the roof line
+                    else if (!front && y == g + 5) st = gold;                                    // a gold band
+                    else if (!front && y >= g + 2 && y <= g + 4 && ((x + z) & 1) == 0) st = glass; // tinted windows
+                    else if (front && y <= g + 4) st = (x == bx0 || x == bx1) ? gold : mc("glass");  // a glass front
+                    b.set(x, y, z, st);
+                }
+            }
+        }
+        // CASINO in lights over the door (rows g+9 down to g+5)
+        for (int li = 0; li < LETTERS.length; li++) {
+            for (int row = 0; row < 5; row++) {
+                for (int col = 0; col < 3; col++) {
+                    if (LETTERS[li].charAt(row * 3 + col) == '1') b.set(bx0 + 1 + li * 4 + col - 1 + 1, g + 9 - row, bz1, neon);
+                }
+            }
+        }
+        // the doors, and a red carpet out to the street with lamps either side
+        int mx = x0 + CELL / 2;
+        for (int x = mx - 2; x <= mx + 1; x++) for (int y = g + 1; y <= g + 3; y++) b.set(x, y, bz1, AIR);
+        for (int z = bz1; z < z0 + CELL; z++) for (int x = mx - 2; x <= mx + 1; x++) b.set(x, g, z, mc("red_wool"));
+        for (int side : new int[]{mx - 4, mx + 3}) {
+            for (int y = 1; y <= 3; y++) b.set(side, g + y, bz1 + 1, mc("polished_blackstone_wall"));
+            b.set(side, g + 4, bz1 + 1, mc("pearlescent_froglight"));
+        }
+        // lights inside the walls at the gold band
+        for (int x = bx0 + 2; x < bx1; x += 4) b.set(x, g + 6, bz0, light);
+    }
+
+    /** Puts the games and the bar in (like a player placing each piece). Returns how many kinds went in. */
+    public static int furnishCasino(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        BlockPos c = lastCasino;
+        if (c == null) return 0;
+        int ix = c.getX() + 2, iy = c.getY() + 1, iz = c.getZ() + 2; // inside corner
+        List<int[]> spots = new ArrayList<>();
+        List<String> ids = new ArrayList<>();
+        java.util.function.BiConsumer<int[], String> add = (a, id) -> {
+            spots.add(new int[]{ix + a[0], iy + (a.length > 4 ? a[4] : 0), iz + a[1], a[2], a[3]});
+            ids.add(id);
+        };
+        int S = Direction.SOUTH.get3DDataValue(), N = Direction.NORTH.get3DDataValue(), E = Direction.EAST.get3DDataValue(), W = Direction.WEST.get3DDataValue();
+        for (int k = 3; k <= 17; k += 2) {
+            add.accept(new int[]{0, k, E, 0}, "slot_machine");
+            add.accept(new int[]{21, k, W, 0}, "slot_machine");
+        }
+        for (int k : new int[]{2, 4, 6}) add.accept(new int[]{k, 0, S, 0}, "arcade_cabinet");
+        add.accept(new int[]{6, 6, S, 0}, "blackjack_table");
+        add.accept(new int[]{14, 6, S, 0}, "blackjack_table");
+        add.accept(new int[]{6, 11, S, 0}, "roulette_table");
+        add.accept(new int[]{14, 11, S, 0}, "roulette_table");
+        add.accept(new int[]{9, 15, S, 0}, "pool_table");
+        // the bar along the north wall: counter, stools, a coffee machine for the mocktails, plants
+        for (int k = 10; k <= 18; k++) add.accept(new int[]{k, 2, S, 0}, "kitchen_counter");
+        for (int k = 10; k <= 18; k += 2) add.accept(new int[]{k, 3, N, 0}, "bar_stool");
+        add.accept(new int[]{12, 2, S, 1, 1}, "coffee_maker");
+        add.accept(new int[]{16, 2, S, 1, 1}, "potted_plant");
+        add.accept(new int[]{2, 20, E, 0}, "love_jukebox");
+        add.accept(new int[]{19, 20, W, 0}, "photo_booth");
+        add.accept(new int[]{0, 20, S, 0}, "potted_plant");
+        add.accept(new int[]{21, 20, S, 0}, "potted_plant");
+        return com.beckytidus.girlfriendmod.util.DreamHouse.placeLikePlayer(level, player, spots, ids);
+    }
+
+    /** Where the girls on the casino floor hang out, and where the bartender stands. */
+    public static BlockPos casinoFloor() {
+        return lastCasino == null ? null : lastCasino.offset(13, 1, 12);
+    }
+
+    public static BlockPos casinoBar() {
+        return lastCasino == null ? null : lastCasino.offset(2 + 14, 1, 2 + 1);
+    }
+
+    /** Where to stand to walk in: on the red carpet outside the doors. */
+    public static BlockPos casinoDoor(BlockPos lot) {
+        return lot.offset(CELL / 2, 1, CELL - 1);
+    }
+
+    /** A casino on its own, right where you are (when there's no city yet). */
+    public static BuildQueue.Job buildCasino(ServerLevel level, BlockPos at, Runnable done) {
+        materials();
+        int x0 = at.getX() - CELL / 2, z0 = at.getZ() - CELL / 2;
+        level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+        int g = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
+        List<Consumer<BuildQueue.Builder>> steps = new ArrayList<>();
+        steps.add(b -> {
+            for (int x = x0 - 1; x <= x0 + CELL; x++) {
+                for (int z = z0 - 1; z <= z0 + CELL; z++) {
+                    int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                    for (int y = g + 1; y < Math.min(top, g + 40); y++) if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) b.set(x, y, z, AIR);
+                    for (int y = g - 3; y < g; y++) if (level.getBlockState(new BlockPos(x, y, z)).isAir()) b.set(x, y, z, mc("stone"));
+                }
+            }
+            casino(b, x0, z0, g);
+        });
+        BuildQueue.Job job = BuildQueue.submit(level, steps, null, null);
+        job.done = done;
+        return job;
     }
 
     /** Remembers the penthouse in the world folder, so /girlfriend penthouse works after a restart. */
