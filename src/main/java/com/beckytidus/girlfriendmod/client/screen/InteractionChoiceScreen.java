@@ -170,4 +170,9 @@ public class InteractionChoiceScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    /** Tests: how many answers there are to pick from. */
+    public int testChoices() {
+        return stage == null ? 0 : stage.choices.size();
+    }
 }

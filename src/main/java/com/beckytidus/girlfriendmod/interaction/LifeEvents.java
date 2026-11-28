@@ -424,9 +424,10 @@ public final class LifeEvents {
         pets(level, owner);
         fishing(owner, dist);
         jealous(level, owner);
-        if (now >= nextChatter && dist < 8 * 8 && gf.getRandom().nextInt(30) == 0 && !GirlFriendEntity.ownerBusy(owner) && !gf.roleplay().active()) {
+        int chatty = com.beckytidus.girlfriendmod.config.GirlfriendConfig.get().chatter;
+        if (chatty > 0 && now >= nextChatter && dist < 8 * 8 && gf.getRandom().nextInt(30) == 0 && !GirlFriendEntity.ownerBusy(owner) && !gf.roleplay().active()) {
             // her own thoughts: what you're doing, the world, a question about you, a memory, how she feels
-            nextChatter = now + 3000;
+            nextChatter = now + (chatty == 1 ? 9000 : chatty == 3 ? 1400 : 3000);
             com.beckytidus.girlfriendmod.talk.Brain.Reply thought = com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, owner).thought(false);
             if (!thought.isEmpty()) gf.say(thought.joined());
         }

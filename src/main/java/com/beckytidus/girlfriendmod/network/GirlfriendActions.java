@@ -347,6 +347,13 @@ public final class GirlfriendActions {
                 if (bar > 0) com.beckytidus.girlfriendmod.interaction.Cooking.finish(gf, player, payload.argument().substring(bar + 1),
                     net.minecraft.core.BlockPos.of(parseLong(payload.argument().substring(0, bar))));
             }
+            case "chatter" -> {
+                var cfg = com.beckytidus.girlfriendmod.config.GirlfriendConfig.get();
+                cfg.chatter = Math.max(0, Math.min(3, parseInt(payload.argument())));
+                com.beckytidus.girlfriendmod.config.GirlfriendConfig.save();
+                player.sendSystemMessage(GirlfriendText.info(gf.getDisplayNameForChat() + " will talk on her own: "
+                    + new String[]{"never (only when you talk to her)", "less often", "normally", "a lot"}[cfg.chatter]), true);
+            }
             case "follow" -> gf.toggle();
             case "sit" -> gf.toggleSit();
             case "forgive" -> gf.forgive();

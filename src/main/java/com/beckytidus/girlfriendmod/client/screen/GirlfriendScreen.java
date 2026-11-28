@@ -130,6 +130,8 @@ public class GirlfriendScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Outfits"), b -> minecraft.gui.setScreen(new OutfitsScreen(girlfriend, this))).bounds(x + 166, y, 54, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + 8, top + panelH - 28, 88, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("⚙"), b -> minecraft.gui.setScreen(new SettingsScreen(girlfriend, this)))
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Settings"))).bounds(left + PANEL_W - 24, top + 4, 20, 18).build());
         int by = top + panelH - 28;
         int lg = compact ? 22 : 24; // left column spacing
         previewBottom = by - 6 * lg - 4; // her preview sits above the left buttons, never over them

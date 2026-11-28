@@ -23,6 +23,8 @@ public final class GirlfriendConfig {
 
     /** Master switch for gifts. Players can also turn them off per girlfriend in her menu or with /girlfriend gifts false. */
     public boolean giftsEnabled = true;
+    /** How often she talks on her own: 0 quiet (only when you talk to her), 1 less, 2 normal, 3 chatty. */
+    public int chatter = 2;
     /** 1.0 = default pace, 0.5 = half as often, 2.0 = twice as often. */
     public double giftFrequency = 1.0;
     /** Whether she wanders off to pick you flowers. */
@@ -64,7 +66,18 @@ public final class GirlfriendConfig {
         }
     }
 
+    /** Saves the current settings back to the file (used by the in-game settings screen). */
+    public static void save() {
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("girlfriend-mod.json");
+        try (Writer writer = Files.newBufferedWriter(file)) {
+            GSON.toJson(instance, writer);
+        } catch (IOException e) {
+            GirlfriendMod.LOGGER.warn("Could not write {}", file, e);
+        }
+    }
+
     private void sanitize() {
+        chatter = Math.max(0, Math.min(3, chatter));
         if (Double.isNaN(giftFrequency) || giftFrequency < 0.05) giftFrequency = 0.05;
         if (giftFrequency > 10) giftFrequency = 10;
         if (extraGiftItems == null) extraGiftItems = new ArrayList<>();

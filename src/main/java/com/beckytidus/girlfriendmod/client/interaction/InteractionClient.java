@@ -141,7 +141,7 @@ public final class InteractionClient {
                 case "first_person", "first" -> CameraType.FIRST_PERSON;
                 default -> null;
             };
-            if (wanted != null) mc.options.setCameraType(wanted);
+            if (wanted != null && !com.beckytidus.girlfriendmod.client.screen.SettingsScreen.keepMyCamera) mc.options.setCameraType(wanted);
         }
         if (def.lockMovement && def.movePlayer) {
             for (KeyMapping key : new KeyMapping[]{mc.options.keyUp, mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight, mc.options.keyJump, mc.options.keySprint}) {
