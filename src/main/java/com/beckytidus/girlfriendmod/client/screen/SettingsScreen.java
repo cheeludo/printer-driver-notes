@@ -159,9 +159,9 @@ public class SettingsScreen extends Screen {
 
     /** Once (per new batch of shortcuts): a short chat tip with the keys, when you join a world. */
     public static void maybeShowTips(net.minecraft.client.Minecraft mc) {
-        final int now = 4;
+        final int now = 5;
         if (tipsVersion >= now || mc.player == null) return;
-        boolean first = tipsVersion < 1, hadCity = tipsVersion >= 2, hadTravel = tipsVersion >= 3;
+        boolean first = tipsVersion < 1, hadCity = tipsVersion >= 2, hadTravel = tipsVersion >= 3, hadGps = tipsVersion >= 4;
         tipsVersion = now;
         saveLocal();
         if (first) mc.player.sendSystemMessage(Component.literal("♥ Girlfriend shortcuts: G her menu (from anywhere nearby) · H call her · J follow / wait · "
@@ -170,8 +170,10 @@ public class SettingsScreen extends Screen {
             + "Pics and ✦ in her menu for your album and memories · look at her to see what she's up to").withColor(0xFFB6D9));
         if (!hadTravel) mc.player.sendSystemMessage(Component.literal("♥ New: K opens the travel menu (home, city, penthouse, casino, airport, call your car or jet) · "
             + "a minimap shows while you drive · the bartender pours free drinks: hand her one").withColor(0xFFB6D9));
-        mc.player.sendSystemMessage(Component.literal("♥ New: 📍 in the travel menu marks your GPS, then N in the car lets her drive you there · B honks · "
+        if (!hadGps) mc.player.sendSystemMessage(Component.literal("♥ New: 📍 in the travel menu marks your GPS, then N in the car lets her drive you there · B honks · "
             + "Pink Customs (paint, neon underglow, horns) · the Night Heart Club · a helicopter on the penthouse · /girlfriend race for street races").withColor(0xFFB6D9));
+        mc.player.sendSystemMessage(Component.literal("♥ New: crash or run a red light in the city and the police chase you (lose them, or respray at Pink Customs) · "
+            + "/girlfriend job for courier deliveries · /girlfriend date and she picks a date spot · both are in the travel menu (K)").withColor(0xFFB6D9));
     }
 
     public static void saveLocalPublic() {

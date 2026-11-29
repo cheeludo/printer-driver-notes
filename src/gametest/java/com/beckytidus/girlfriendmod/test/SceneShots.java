@@ -2594,6 +2594,52 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(20);
             }
+            // properties: buy businesses with emeralds (change from emerald blocks), a payday, and it's all still there after a reload
+            if (only == null || only.isBlank() || only.contains("city_properties")) {
+                String prRes = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    try { java.nio.file.Files.deleteIfExists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_properties.txt")); } catch (Exception ignored) { }
+                    com.beckytidus.girlfriendmod.city.Properties.reload();
+                    boolean ib = pl.getAbilities().instabuild;
+                    pl.getAbilities().instabuild = false;
+                    pl.getInventory().clearContent();
+                    pl.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 50));
+                    java.util.function.Supplier<Integer> ems = () -> {
+                        int n = 0;
+                        for (int i = 0; i < pl.getInventory().getContainerSize(); i++) {
+                            var st = pl.getInventory().getItem(i);
+                            if (st.is(net.minecraft.world.item.Items.EMERALD)) n += st.getCount();
+                            if (st.is(net.minecraft.world.item.Items.EMERALD_BLOCK)) n += 9 * st.getCount();
+                        }
+                        return n;
+                    };
+                    com.beckytidus.girlfriendmod.city.Properties.list(pl);
+                    StringBuilder r = new StringBuilder();
+                    String a = com.beckytidus.girlfriendmod.city.Properties.buy(pl, "club");
+                    r.append("club:").append(a.startsWith("🏢 You bought") ? "ok" : a).append(" left=").append(ems.get());
+                    String again = com.beckytidus.girlfriendmod.city.Properties.buy(pl, "club");
+                    r.append(" again:").append(again.contains("already") ? "no" : again);
+                    String poor = com.beckytidus.girlfriendmod.city.Properties.buy(pl, "casino");
+                    r.append(" casino:").append(poor.contains("costs") ? "poor" : poor);
+                    String bad = com.beckytidus.girlfriendmod.city.Properties.buy(pl, "spaceport");
+                    r.append(" bad:").append(bad.startsWith("There's no business") ? "no" : bad);
+                    pl.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD_BLOCK, 2));
+                    String gas = com.beckytidus.girlfriendmod.city.Properties.buy(pl, "gas");
+                    r.append(" gas:").append(gas.startsWith("🏢 You bought") ? "ok" : gas).append(" left=").append(ems.get());
+                    com.beckytidus.girlfriendmod.city.Properties.payday(server, 1);
+                    r.append(" payday=").append(ems.get());
+                    com.beckytidus.girlfriendmod.city.Properties.reload();
+                    r.append(" saved=").append(String.join(",", com.beckytidus.girlfriendmod.city.Properties.owned(pl)));
+                    pl.getAbilities().instabuild = ib;
+                    pl.getInventory().clearContent();
+                    return r.toString();
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("properties_chat");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_properties {} {}", prRes,
+                    prRes.equals("club:ok left=5 again:no casino:poor bad:no gas:ok left=3 payday=13 saved=club,gas") ? "PASS" : "FAIL");
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

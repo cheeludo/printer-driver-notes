@@ -485,6 +485,20 @@ public class GirlFriendCommand {
                         g.say(pts >= 5000 ? g.pick("FIVE THOUSAND?! Marry me. Wait.", "That was the best drift I've ever seen. EVER.") : g.pick("Ooh, " + pts + " points!", "Again! Again!", "Smooth~ I'm impressed."));
                 return 1;
             })))
+            .then(Commands.literal("properties").executes(context -> {
+                com.beckytidus.girlfriendmod.city.Properties.list(context.getSource().getPlayerOrException());
+                return 1;
+            }))
+            .then(Commands.literal("buy").then(Commands.argument("business", StringArgumentType.word())
+                .suggests((c, sb) -> {
+                    for (var bz : com.beckytidus.girlfriendmod.city.Properties.ALL) sb.suggest(bz.id());
+                    return sb.buildFuture();
+                })
+                .executes(context -> {
+                    ServerPlayer p = context.getSource().getPlayerOrException();
+                    p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.Properties.buy(p, StringArgumentType.getString(context, "business"))));
+                    return 1;
+                })))
             .then(Commands.literal("job").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.Courier.start(p)));

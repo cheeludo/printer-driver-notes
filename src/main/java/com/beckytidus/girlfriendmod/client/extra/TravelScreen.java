@@ -90,6 +90,9 @@ public class TravelScreen extends Screen {
             }
         }
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(left + panelW - 70, top + panelH() - 26, 60, 18).build());
+        Button props = Button.builder(Component.literal("🏢 Properties"), b -> run("properties")).bounds(left + panelW / 2 - 45, top + panelH() - 26, 90, 18).build();
+        props.setTooltip(Tooltip.create(Component.literal("Buy the city's businesses with emeralds: each pays you every morning")));
+        addRenderableWidget(props);
         if (parent != null) addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.gui.setScreen(parent)).bounds(left + 10, top + panelH() - 26, 60, 18).build());
     }
 

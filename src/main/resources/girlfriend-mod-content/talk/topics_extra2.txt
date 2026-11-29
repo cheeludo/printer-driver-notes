@@ -519,3 +519,10 @@ Same command again when you want to clock off.
 Date night? I pick the place! The beach at sunset, dancing at the club, the penthouse at night...
 Say /girlfriend date, or find it in the travel menu. I'll pin it on your map.
 Bring me along and stay a while~ That's the whole date.
+
+[topic.properties]
+@ properties|property|buy the club|buy the casino|buy a business|businesses|own the club|we own|income
+We can buy the businesses in the city! Say /girlfriend properties, or the button in the travel menu.
+The gas station's cheap. The casino... we'd need a LOT of deliveries.
+Every morning they pay us. Passive income, babe~
+Imagine owning the club. VIP booth, every night. For me.
