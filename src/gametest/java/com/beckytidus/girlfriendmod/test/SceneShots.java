@@ -3663,6 +3663,86 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(20);
             }
+            // the semi and the tractor: they drive (no sliding), you sit up in the cab, she rides along
+            if (only == null || only.isBlank() || only.contains("big_rigs")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                StringBuilder brRes = new StringBuilder();
+                boolean brOk = true;
+                String[] brKinds = {"semi", "tractor"};
+                for (int bk = 0; bk < 2; bk++) {
+                    String brKind = brKinds[bk];
+                    int brX = 8000 + bk * 300;
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var lvl = server.overworld();
+                        int y = SceneStage.Y + 1;
+                        pl.teleportTo(lvl, brX + 0.5, y, 8000.5, java.util.Set.of(), 180, 0, true);
+                        for (int x = brX - 20; x <= brX + 20; x++) for (int z = 7900; z <= 8020; z++) {
+                            for (int yy = y; yy < y + 6; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                            lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.GRAY_CONCRETE.defaultBlockState());
+                        }
+                        var car = new com.beckytidus.girlfriendmod.entity.CarEntity(brKind.equals("semi") ? com.beckytidus.girlfriendmod.registry.EntityRegistry.SEMI : com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR, lvl);
+                        car.snapTo(brX + 0.5, y, 8000.5, 180, 0);
+                        lvl.addFreshEntity(car);
+                        MK_CAR = car;
+                    });
+                    ctx.waitTicks(20);
+                    sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).startRiding(MK_CAR));
+                    ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                    ctx.waitTicks(10);
+                    double brZ0 = ctx.computeOnClient(mc -> mc.player.getVehicle() != null ? mc.player.getVehicle().getZ() : 0.0);
+                    ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    ctx.waitTicks(80);
+                    ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_D);
+                    ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                    float brSlip = 0;
+                    for (int i = 0; i < 5; i++) {
+                        ctx.waitTicks(4);
+                        brSlip = Math.max(brSlip, ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? c.slip : 0f));
+                    }
+                    ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                    ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_D);
+                    ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    String brInfo = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c
+                        ? String.format(java.util.Locale.ROOT, "%s moved=%.0f", c.kindName(), Math.abs(c.getZ() - brZ0)) : "none");
+                    ctx.waitTicks(10);
+                    ctx.runOnClient(mc -> {
+                        var v = mc.player.getVehicle();
+                        if (v == null) return;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = v.position().add(new Vec3(-7, 4, 6));
+                        Vec3 d = v.position().add(0, 1.5, 0).subtract(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    });
+                    ctx.waitTicks(4);
+                    ctx.takeScreenshot("vehicle_" + brKind);
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                    String brKeys = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        pl.stopRiding();
+                        MK_CAR.hurtServer(server.overworld(), server.overworld().damageSources().playerAttack(pl), 1);
+                        var want = brKind.equals("semi") ? com.beckytidus.girlfriendmod.registry.ItemRegistry.SEMI_KEYS : com.beckytidus.girlfriendmod.registry.ItemRegistry.TRACTOR_KEYS;
+                        boolean has = false;
+                        for (int i = 0; i < pl.getInventory().getContainerSize(); i++) if (pl.getInventory().getItem(i).is(want)) has = true;
+                        return "keys=" + has + " gone=" + MK_CAR.isRemoved();
+                    });
+                    boolean brOne = brInfo.startsWith(brKind.equals("semi") ? "semi truck" : "tractor") && Double.parseDouble(brInfo.replaceAll(".*moved=", "")) > (brKind.equals("semi") ? 12 : 6)
+                        && brSlip < 0.15 && brKeys.equals("keys=true gone=true");
+                    brOk &= brOne;
+                    brRes.append(brInfo).append(String.format(java.util.Locale.ROOT, " slip=%.2f ", brSlip)).append(brKeys).append(brOne ? " ok | " : " BAD | ");
+                }
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK big_rigs {}{}", brRes, brOk ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

@@ -310,5 +310,9 @@
   "item.girlfriend-mod.helicopter": "Helicopter",
   "entity.girlfriend-mod.helicopter": "Helicopter",
   "entity.girlfriend-mod.sky_plane": "Plane",
-  "key.girlfriend-mod.let_her_drive": "Let her drive (to your GPS mark)"
+  "key.girlfriend-mod.let_her_drive": "Let her drive (to your GPS mark)",
+  "item.girlfriend-mod.semi_keys": "Semi Truck Keys",
+  "item.girlfriend-mod.tractor_keys": "Tractor Keys",
+  "entity.girlfriend-mod.semi_truck": "Semi Truck",
+  "entity.girlfriend-mod.tractor": "Tractor"
 }

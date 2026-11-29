@@ -64,14 +64,17 @@ public class CarEntity extends Mob {
         super(type, level);
         setPersistenceRequired();
         kind = type == com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN ? 2 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR ? 1
-            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? 3 : 0;
-        maxSpeed = kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : 0.55;
-        reverse = kind == 2 ? 0.14 : 0.18;
-        accel = kind == 1 ? 0.04 : kind == 2 ? 0.018 : 0.025;
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? 3 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SEMI ? 4
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR ? 5 : 0;
+        maxSpeed = kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : kind == 4 ? 0.7 : kind == 5 ? 0.3 : 0.55;
+        reverse = kind == 2 ? 0.14 : kind == 4 ? 0.1 : kind == 5 ? 0.12 : 0.18;
+        accel = kind == 1 ? 0.04 : kind == 2 ? 0.018 : kind == 4 ? 0.011 : kind == 5 ? 0.014 : 0.025;
+        if (kind == 4) entityData.set(COLOR, DyeColor.RED.getId());
+        if (kind == 5) entityData.set(COLOR, DyeColor.GREEN.getId());
     }
 
     public String kindName() {
-        return kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : "car";
+        return kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : kind == 4 ? "semi truck" : kind == 5 ? "tractor" : "car";
     }
 
     public int cargoRows() {
@@ -188,7 +191,7 @@ public class CarEntity extends Mob {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        entityData.set(COLOR, input.getIntOr("CarColor", kind == 3 ? DyeColor.BLACK.getId() : DyeColor.PINK.getId()));
+        entityData.set(COLOR, input.getIntOr("CarColor", kind == 3 ? DyeColor.BLACK.getId() : kind == 4 ? DyeColor.RED.getId() : kind == 5 ? DyeColor.GREEN.getId() : DyeColor.PINK.getId()));
         setUnderglow(input.getIntOr("Underglow", -1));
         setHorn(input.getIntOr("Horn", 0));
         setPolice(input.getBooleanOr("Police", false)); // (a police car you took stays one)
@@ -289,8 +292,10 @@ public class CarEntity extends Mob {
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         int i = getPassengers().indexOf(passenger);
         if (entityData.get(CHAUFFEUR) && getPassengers().size() > 1) i = 1 - Math.min(1, i); // she's at the wheel: swap seats
-        double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 1 || kind == 3 ? 0.34 : 0.36); // +x is the car's left when it faces +z
-        double up = kind == 2 ? 0.62 : kind == 1 ? 0.3 : kind == 3 ? 0.34 : 0.42, fwd = kind == 2 ? 0.45 : kind == 1 ? -0.15 : kind == 3 ? -0.25 : -0.05;
+        if (kind == 5) // the tractor: you in the seat, her perched on the left fender
+            return new Vec3(i <= 0 ? 0 : 0.82, i <= 0 ? 1.2 : 1.62, i <= 0 ? -0.35 : -0.55).yRot(-getYRot() * ((float) Math.PI / 180F));
+        double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 4 ? 0.52 : kind == 1 || kind == 3 ? 0.34 : 0.36); // +x is the car's left when it faces +z
+        double up = kind == 2 ? 0.62 : kind == 4 ? 1.45 : kind == 1 ? 0.3 : kind == 3 ? 0.34 : 0.42, fwd = kind == 2 ? 0.45 : kind == 4 ? 3.3 : kind == 1 ? -0.15 : kind == 3 ? -0.25 : -0.05;
         return new Vec3(side, up, fwd).yRot(-getYRot() * ((float) Math.PI / 180F));
     }
 
@@ -334,7 +339,7 @@ public class CarEntity extends Mob {
 
     /** Every car but the van slides: momentum, grip, the handbrake (Space) and drifting. The van just drives. */
     public boolean slides() {
-        return kind != 2;
+        return kind == 0 || kind == 1 || kind == 3; // (not the van, the semi or the tractor)
     }
 
     /** Top speed (blocks a tick) in the sliding model: the muscle car, the sports car, the convertible. */
@@ -418,7 +423,7 @@ public class CarEntity extends Mob {
         if (horizontalCollision) speed *= 0.5;
         // steer: only while rolling, the other way when reversing
         float grip = (float) Math.min(1, Math.abs(speed) / 0.12);
-        float turn = driver.xxa * (kind == 2 ? 3.4f : kind == 1 ? 4.6f : 4.2f) * grip * (speed >= 0 ? 1 : -1);
+        float turn = driver.xxa * (kind == 2 ? 3.4f : kind == 4 ? 2.4f : kind == 5 ? 3.8f : kind == 1 ? 4.6f : 4.2f) * grip * (speed >= 0 ? 1 : -1);
         setYRot(getYRot() - turn);
         yRotO = getYRot() + turn;
         setXRot(0);
@@ -635,7 +640,8 @@ public class CarEntity extends Mob {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.getEntity() instanceof Player p && getPassengers().isEmpty() && !(isPolice() && isTraffic())) {
-            ItemStack keys = new ItemStack(kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS : ItemRegistry.CAR_KEYS);
+            ItemStack keys = new ItemStack(kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS
+                : kind == 4 ? ItemRegistry.SEMI_KEYS : kind == 5 ? ItemRegistry.TRACTOR_KEYS : ItemRegistry.CAR_KEYS);
             if (kind == 2) {
                 keys.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(cargoTag()));
             }

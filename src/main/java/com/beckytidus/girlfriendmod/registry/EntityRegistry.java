@@ -12,7 +12,7 @@ import net.minecraft.world.entity.MobCategory;
 public class EntityRegistry {
     public static EntityType<GirlFriendEntity> GIRLFRIEND;
     public static EntityType<com.beckytidus.girlfriendmod.entity.FriendEntity> FRIEND;
-    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN, MUSCLE_CAR;
+    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN, MUSCLE_CAR, SEMI, TRACTOR;
     public static EntityType<com.beckytidus.girlfriendmod.entity.JetEntity> JET;
     public static EntityType<com.beckytidus.girlfriendmod.entity.HeliEntity> HELI;
     public static EntityType<com.beckytidus.girlfriendmod.entity.SkyPlaneEntity> SKY_PLANE;
@@ -45,6 +45,14 @@ public class EntityRegistry {
         MUSCLE_CAR = Registry.register(BuiltInRegistries.ENTITY_TYPE, mid,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(1.95f, 1.0f).clientTrackingRange(10)
                 .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), mid)));
+        Identifier semiId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "semi_truck");
+        SEMI = Registry.register(BuiltInRegistries.ENTITY_TYPE, semiId,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(2.6f, 3.4f).clientTrackingRange(12)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), semiId)));
+        Identifier tractorId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "tractor");
+        TRACTOR = Registry.register(BuiltInRegistries.ENTITY_TYPE, tractorId,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(2.0f, 2.6f).clientTrackingRange(10)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), tractorId)));
         Identifier jid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "fighter_jet");
         JET = Registry.register(BuiltInRegistries.ENTITY_TYPE, jid,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.JetEntity::new, MobCategory.MISC).sized(4.5f, 2.2f).clientTrackingRange(16).updateInterval(1)

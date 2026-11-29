@@ -17,6 +17,8 @@ public final class CarClient {
         EntityRendererRegistry.register(EntityRegistry.CAR, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.SPORTS_CAR, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.VAN, CarRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.SEMI, CarRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.TRACTOR, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MUSCLE_CAR, CarRenderer::new);
     }
 

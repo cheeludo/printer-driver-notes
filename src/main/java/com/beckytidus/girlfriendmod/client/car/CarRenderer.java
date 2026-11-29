@@ -70,6 +70,8 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         if (s.kind == 3) muscle(s, pose, c);
         else if (s.kind == 1) sports(s, pose, c);
         else if (s.kind == 2) van(s, pose, c);
+        else if (s.kind == 4) semi(s, pose, c);
+        else if (s.kind == 5) tractor(s, pose, c);
         else convertible(s, pose, c);
         if (s.police) police(s, pose, c);
         super.submit(s, pose, c, camera);
@@ -380,6 +382,123 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(DARK), (p, vc) -> Quads.box(p, vc, -0.84f, 0.85f, 0.85f, 0.84f, 1.05f, 1.15f, -1, light));
         steeringWheel(s, pose, c, light, 0.42f, 1.08f, 0.8f, -50);
         wheels(s, pose, c, light, 0.84f, 1.15f, 0.3f);
+        pose.popPose();
+    }
+
+    /** One wheel on each side at (±x, z): radius r, width w (the default tire is 0.2 wide), front ones steer. */
+    private static void axle(State s, PoseStack pose, SubmitNodeCollector c, int light, float x, float z, float r, float w, boolean steers) {
+        for (float sx : new float[]{-x, x}) {
+            pose.pushPose();
+            pose.translate(sx, r, z);
+            if (steers) pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(s.steer * 22)));
+            pose.mulPose(new org.joml.Matrix4f().rotationX(s.spin * 0.24f / r));
+            pose.scale(w / 0.2f, r / 0.24f, r / 0.24f);
+            wheel(pose, c, light);
+            pose.popPose();
+        }
+    }
+
+    /**
+     * The semi: a long-nose cab in its paint colour (chrome grille, twin stacks, fuel tanks, a sleeper) pulling a white
+     * box trailer with a stripe down each side. Eighteen wheels. The cab is at the front (+z), the trailer behind.
+     */
+    private void semi(State s, PoseStack pose, SubmitNodeCollector c) {
+        int light = s.lightCoords;
+        pose.pushPose();
+        pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(DARK), (p, vc) -> {
+            Quads.box(p, vc, -0.95f, 0.55f, 0.6f, 0.95f, 0.95f, 5.2f, -1, light);           // the cab's frame rails
+            Quads.box(p, vc, -1.0f, 0.95f, -7.4f, 1.0f, 1.35f, 2.4f, -1, light);            // the trailer's chassis
+            Quads.box(p, vc, -0.5f, 0.95f, 1.2f, 0.5f, 1.05f, 2.3f, -1, light);             // the fifth wheel
+            Quads.box(p, vc, -1.05f, 0.85f, 4.4f, 1.05f, 2.1f, 4.42f, -1, light);           // the firewall seen through the glass
+            Quads.box(p, vc, -1.1f, 0.6f, -7.5f, 1.1f, 0.75f, -7.4f, -1, light);           // the rear bumper
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
+            Quads.box(p, vc, -1.15f, 0.95f, 2.7f, 1.15f, 3.05f, 4.4f, -1, light);           // the cab
+            Quads.box(p, vc, -1.1f, 3.05f, 2.7f, 1.1f, 3.55f, 3.8f, -1, light);             // the sleeper's roof fairing
+            Quads.box(p, vc, -0.95f, 0.95f, 4.4f, 0.95f, 2.0f, 5.55f, -1, light);           // the long hood
+            Quads.box(p, vc, -1.15f, 0.95f, 4.4f, -0.95f, 1.35f, 5.3f, -1, light);          // fenders over the front wheels
+            Quads.box(p, vc, 0.95f, 0.95f, 4.4f, 1.15f, 1.35f, 5.3f, -1, light);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(vanilla("white_concrete")), (p, vc) -> {
+            Quads.box(p, vc, -1.25f, 1.35f, -7.35f, 1.25f, 4.05f, 2.3f, -1, light);         // the box trailer
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
+            Quads.box(p, vc, -1.27f, 2.4f, -7.0f, 1.27f, 2.75f, 1.9f, -1, light);           // its stripe
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(CHROME), (p, vc) -> {
+            Quads.box(p, vc, -0.8f, 1.0f, 5.55f, 0.8f, 1.95f, 5.62f, -1, light);            // the grille
+            Quads.box(p, vc, -1.15f, 0.6f, 5.5f, 1.15f, 0.95f, 5.75f, -1, light);           // the bumper
+            for (float x : new float[]{-1.22f, 1.22f}) {
+                Quads.box(p, vc, x - 0.08f, 1.0f, 2.45f, x + 0.08f, 4.1f, 2.61f, -1, light); // the stacks
+                Quads.box(p, vc, x - 0.2f, 0.6f, 1.0f, x + 0.2f, 1.1f, 2.3f, -1, light);    // the fuel tanks
+                Quads.box(p, vc, x - 0.03f, 2.2f, 4.42f, x + 0.03f, 2.9f, 4.5f, -1, light);  // the mirror arms
+            }
+            Quads.box(p, vc, -1.3f, 2.4f, 4.3f, -1.22f, 2.9f, 4.45f, -1, light);           // the mirrors
+            Quads.box(p, vc, 1.22f, 2.4f, 4.3f, 1.3f, 2.9f, 4.45f, -1, light);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(GLASS), (p, vc) -> {
+            Quads.quad(p, vc, new float[]{-1.05f, 2.95f, 4.41f}, new float[]{-1.05f, 2.1f, 4.41f}, new float[]{1.05f, 2.1f, 4.41f}, new float[]{1.05f, 2.95f, 4.41f}, 0, 0, 1, 1, -1, light);
+            for (float x : new float[]{-1.16f, 1.16f})
+                Quads.quad(p, vc, new float[]{x, 2.95f, 4.3f}, new float[]{x, 2.1f, 4.3f}, new float[]{x, 2.1f, 3.5f}, new float[]{x, 2.95f, 3.5f}, 0, 0, 1, 1, -1, light);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(LIGHT), (p, vc) -> {
+            Quads.box(p, vc, -0.9f, 1.4f, 5.6f, -0.6f, 1.6f, 5.64f, 0xFFFFF6D8, GLOW);
+            Quads.box(p, vc, 0.6f, 1.4f, 5.6f, 0.9f, 1.6f, 5.64f, 0xFFFFF6D8, GLOW);
+            for (float x = -0.9f; x <= 0.91f; x += 0.45f) Quads.box(p, vc, x - 0.05f, 3.55f, 3.75f, x + 0.05f, 3.62f, 3.82f, 0xFFFFB040, GLOW); // cab lights
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(TAIL), (p, vc) -> {
+            Quads.box(p, vc, -1.15f, 1.5f, -7.42f, -0.85f, 1.7f, -7.37f, -1, s.hasDriver ? GLOW : light);
+            Quads.box(p, vc, 0.85f, 1.5f, -7.42f, 1.15f, 1.7f, -7.37f, -1, s.hasDriver ? GLOW : light);
+        });
+        seats(c, pose, light, 1.55f, 3.5f, 0.52f, SEAT);
+        steeringWheel(s, pose, c, light, 0.52f, 2.05f, 4.1f, -55);
+        axle(s, pose, c, light, 1.0f, 4.95f, 0.52f, 0.32f, true);
+        for (float z : new float[]{2.2f, 1.2f, -5.6f, -6.7f}) axle(s, pose, c, light, 0.95f, z, 0.52f, 0.5f, false);
+        pose.popPose();
+    }
+
+    /**
+     * The tractor: a narrow hood over the engine, a single seat under a roll bar with a sun canopy, a tall exhaust,
+     * small steering wheels in front and huge ridged wheels at the back under round fenders. Green unless you dye it.
+     */
+    private void tractor(State s, PoseStack pose, SubmitNodeCollector c) {
+        int light = s.lightCoords;
+        pose.pushPose();
+        pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
+            Quads.box(p, vc, -0.42f, 0.75f, 0.1f, 0.42f, 1.55f, 2.05f, -1, light);          // the hood
+            Quads.box(p, vc, -0.5f, 0.7f, -1.2f, 0.5f, 1.15f, 0.15f, -1, light);            // the body under the seat
+            for (float x : new float[]{-0.95f, 0.72f}) Quads.box(p, vc, x, 1.55f, -1.35f, x + 0.23f, 1.65f, 0.05f, -1, light); // the fender tops
+            for (float x : new float[]{-0.95f, 0.72f}) Quads.box(p, vc, x, 0.9f, 0.0f, x + 0.23f, 1.6f, 0.08f, -1, light);     // their fronts
+            Quads.box(p, vc, -0.85f, 2.95f, -1.15f, 0.85f, 3.05f, 0.35f, -1, light);         // the sun canopy
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(DARK), (p, vc) -> {
+            Quads.box(p, vc, -0.38f, 0.8f, 2.05f, 0.38f, 1.5f, 2.12f, -1, light);           // the grille
+            Quads.box(p, vc, -0.3f, 0.45f, -1.0f, 0.3f, 0.75f, 2.1f, -1, light);            // the frame underneath
+            Quads.box(p, vc, -0.7f, 0.5f, 1.5f, 0.7f, 0.62f, 1.7f, -1, light);              // the front axle
+            Quads.box(p, vc, -0.9f, 0.85f, -0.65f, 0.9f, 0.95f, -0.5f, -1, light);          // the rear axle housing
+            for (float x : new float[]{-0.78f, 0.74f}) for (float z : new float[]{-1.15f, 0.25f})
+                Quads.box(p, vc, x, 1.15f, z, x + 0.04f, 2.95f, z + 0.04f, -1, light);        // the roll bar posts
+            Quads.box(p, vc, -0.35f, 1.15f, -1.0f, 0.35f, 1.25f, -0.2f, -1, light);         // the platform
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(CHROME), (p, vc) -> {
+            Quads.box(p, vc, 0.18f, 1.55f, 1.55f, 0.28f, 2.65f, 1.65f, -1, light);          // the exhaust
+            Quads.box(p, vc, 0.16f, 2.65f, 1.53f, 0.3f, 2.72f, 1.67f, -1, light);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(vanilla("black_concrete")), (p, vc) -> {
+            Quads.box(p, vc, -0.26f, 1.25f, -0.7f, 0.26f, 1.37f, -0.2f, -1, light);         // the seat
+            Quads.box(p, vc, -0.26f, 1.37f, -0.85f, 0.26f, 1.8f, -0.72f, -1, light);        // its back
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(LIGHT), (p, vc) -> {
+            Quads.box(p, vc, -0.36f, 1.42f, 2.1f, -0.2f, 1.52f, 2.14f, 0xFFFFF6D8, GLOW);
+            Quads.box(p, vc, 0.2f, 1.42f, 2.1f, 0.36f, 1.52f, 2.14f, 0xFFFFF6D8, GLOW);
+        });
+        steeringWheel(s, pose, c, light, 0f, 1.75f, 0.1f, -35);
+        axle(s, pose, c, light, 0.66f, 1.6f, 0.42f, 0.22f, true);
+        axle(s, pose, c, light, 0.84f, -0.58f, 0.82f, 0.42f, false);
         pose.popPose();
     }
 
