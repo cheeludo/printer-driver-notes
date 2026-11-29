@@ -141,6 +141,12 @@ public final class Traffic {
         int destK = -1, destM = -1;
         double tx, tz;
 
+        /** For tests and logs. */
+        public String debug() {
+            return "k" + k + " m" + m + " dir" + dir + (inJunction ? " inJ" : "") + (direct ? " direct" : "") + " path" + path.size()
+                + String.format(java.util.Locale.ROOT, " v%.2f", speed) + " " + why + " dest" + destK + "," + destM;
+        }
+
         Driver(int dir, int k, int m, double cruise) {
             this.dir = dir;
             this.k = k;

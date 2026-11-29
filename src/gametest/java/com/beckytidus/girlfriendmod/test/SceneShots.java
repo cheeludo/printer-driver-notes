@@ -2340,6 +2340,12 @@ public class SceneShots implements FabricClientGameTest {
                         return best;
                     });
                     poClosest = Math.min(poClosest, cd);
+                    if (poWaited % 200 == 0) sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        for (var c : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(200), com.beckytidus.girlfriendmod.entity.CarEntity::isPolice))
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF COP at {} {} dist={} {} stars={}", (int) c.getX(), (int) c.getZ(), (int) c.distanceTo(pl),
+                                c.trafficDriver() == null ? "nodriver" : c.trafficDriver().debug(), com.beckytidus.girlfriendmod.city.Wanted.stars(pl));
+                    });
                     if (!poShot && cd < 16) {
                         ctx.takeScreenshot("police_chase");
                         poShot = true;
@@ -2392,7 +2398,7 @@ public class SceneShots implements FabricClientGameTest {
                     return "copsBefore=" + poCopsBefore + " escaped=" + (com.beckytidus.girlfriendmod.city.Wanted.escapes - poEsc0) + " left=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
                 });
                 int poHudAfter = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.wanted);
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_police {} {} {} hud={}/{} {} {} {}", poSetup, poRed, poCrash, poHud, poHudAfter, poBust, poResp, poEsc,
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_police {} {} {} hud={}/{} {} {} {} {}", poSetup, poRed, poCrash, poHud, poHudAfter, poBust, poResp, poEsc,
                     poSetup.equals("ok") && (poRed.startsWith("red=1/stars1") || poRed.equals("nojunction")) && poCrash.startsWith("crash=1") && poHud >= 1 && poHudAfter == 0
                         && poBust.contains("busted=1 after=0") && poResp.equals("respray=2->0/said") && poEsc.contains("escaped=1 left=0") && !poEsc.contains("copsBefore=0") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
@@ -2470,7 +2476,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(5);
                 String coPinOff = ctx.computeOnClient(mc -> "pinAfter=" + com.beckytidus.girlfriendmod.client.car.Gps.active);
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_courier {} pin={} {} {} {} {} {} {}", coSetup, coPin, coPaid, coNext, coNextPin, coFail, coOff, coPinOff,
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_courier {} pin={} {} {} {} {} {} {} {}", coSetup, coPin, coPaid, coNext, coNextPin, coFail, coOff, coPinOff,
                     coSetup.startsWith("job dist=") && coPin.startsWith("true/true/⏱ ") && coPaid.startsWith("delivered=1") && !coPaid.contains("emeralds=0")
                         && coNext.equals("next=true") && coNextPin.equals("pin=true") && coFail.equals("failed=1") && coOff.equals("on=true off=true/said") && coPinOff.equals("pinAfter=false") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {

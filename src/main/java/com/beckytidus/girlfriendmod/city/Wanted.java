@@ -35,7 +35,7 @@ public final class Wanted {
 
     static final class Heat {
         int stars;
-        long lastSeen, quietUntil, crashCool;
+        long lastSeen, quietUntil, crashCool, gotAt;
         int still;
         double lastX = Double.NaN, lastZ;
         int lastJunction = -1;
@@ -78,6 +78,7 @@ public final class Wanted {
         int before = h.stars;
         h.stars = Math.min(5, h.stars + n);
         h.lastSeen = now;
+        h.gotAt = now;
         if (h.stars == before) return;
         sync(p, h.stars);
         p.sendSystemMessage(Component.literal(starText(h.stars) + "  Wanted: " + why).withColor(0xFFD54A), true);
@@ -201,13 +202,13 @@ public final class Wanted {
         double cd = Double.MAX_VALUE;
         for (CarEntity c : h.cops) {
             double d = c.distanceTo(you);
-            if (d < 40) seen = true;
+            if (d < 64) seen = true;
             if (d < cd) {
                 cd = d;
                 closest = c;
             }
         }
-        if (seen) h.lastSeen = now;
+        if (seen || now - h.gotAt < 400) h.lastSeen = now; // (the first 20 seconds they're out looking for you anyway)
         // gone long enough: they give up
         if (now - h.lastSeen > (loseBase + losePerStar * h.stars) * 20L) {
             escapes++;
