@@ -1467,7 +1467,7 @@ public class SceneShots implements FabricClientGameTest {
             if (only == null || only.isBlank() || only.contains("qol_travel")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
-                String ids = sp.getServer().computeOnServer(server -> {
+                String valetIds = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
                     int y = SceneStage.Y + 1;
@@ -1490,7 +1490,7 @@ public class SceneShots implements FabricClientGameTest {
                 String menu = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.TravelScreen ? "open" : "closed");
                 ctx.takeScreenshot("travel_menu");
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
-                String jetWasLoaded = sp.getServer().computeOnServer(server -> String.valueOf(server.overworld().getEntity(java.util.UUID.fromString(ids.split(" ")[1])) != null));
+                String jetWasLoaded = sp.getServer().computeOnServer(server -> String.valueOf(server.overworld().getEntity(java.util.UUID.fromString(valetIds.split(" ")[1])) != null));
                 // the K key opens it too
                 ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K);
                 ctx.waitTicks(10);
@@ -1504,7 +1504,7 @@ public class SceneShots implements FabricClientGameTest {
                 String res = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
-                    String[] u = ids.split(" ");
+                    String[] u = valetIds.split(" ");
                     var car = lvl.getEntity(java.util.UUID.fromString(u[0]));
                     var jet = com.beckytidus.girlfriendmod.entity.Valet.ride(pl, "jet");
                     var jetE = jet == null ? null : lvl.getEntity(jet.id());
