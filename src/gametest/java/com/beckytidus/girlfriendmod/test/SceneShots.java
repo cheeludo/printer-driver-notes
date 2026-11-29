@@ -2681,7 +2681,12 @@ public class SceneShots implements FabricClientGameTest {
                 for (; ndW < 80; ndW += 5) {
                     ctx.waitTicks(5);
                     int dz = sp.getServer().computeOnServer(server -> {
-                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF NIGHT {}", com.beckytidus.girlfriendmod.entity.RideTalk.lastDebug);
+                        var npl = server.getPlayerList().getPlayers().get(0);
+                        var ng = SceneStage.girl();
+                        var nv = npl.getVehicle();
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF NIGHT {} car={} kind={} passengers={} herVehicle={} herPos={} owner={}", com.beckytidus.girlfriendmod.entity.RideTalk.lastDebug,
+                            nv == null ? "none" : nv.getId(), nv instanceof com.beckytidus.girlfriendmod.entity.CarEntity cc ? cc.kind : -1, nv == null ? "-" : nv.getPassengers().size(),
+                            ng == null || ng.getVehicle() == null ? "none" : ng.getVehicle().getId(), ng == null ? "-" : ng.blockPosition(), ng == null ? "-" : ng.isOwnedBy(npl));
                         return com.beckytidus.girlfriendmod.entity.RideTalk.dozes;
                     });
                     if (dz > ndDoze0) break;
@@ -2783,6 +2788,11 @@ public class SceneShots implements FabricClientGameTest {
             if (only == null || only.isBlank() || only.contains("city_districts")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
+                int diView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(12);
+                    return v;
+                });
                 StringBuilder diRes = new StringBuilder();
                 boolean diAll = true;
                 for (var kind : com.beckytidus.girlfriendmod.city.Districts.ALL) {
@@ -2828,33 +2838,36 @@ public class SceneShots implements FabricClientGameTest {
                     } && built.contains("there=true");
                     diAll &= ok;
                     diRes.append(built).append(ok ? " ok" : " BAD").append(" | ");
-                    // a picture from up high
+                    // pictures (you stand near each camera so its chunks are drawn): {camera x, y, z, yaw, pitch, you x, you z}, from the corner
                     var o = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, id));
                     if (o != null) {
-                        double[] v = switch (id) {
-                            case "vegas" -> new double[]{105, 55, 170, 180, 22};
-                            case "museum" -> new double[]{32, 22, 80, 180, 15};
-                            case "hills" -> new double[]{100, 40, 150, 180, 12};
-                            case "newyork" -> new double[]{140, 70, 175, 150, 18};
-                            default -> new double[]{-30, 45, 150, -125, 14};
+                        double[][] views = switch (id) {
+                            case "vegas" -> new double[][]{{-6, 22, 40, -90, 12, 24, 40}, {110, 26, 32, 0, 20, 110, 44}};
+                            case "museum" -> new double[][]{{32, 22, 76, 180, 15, 32, 46}, {32, 9, 37, 180, 18, 32, 36}};
+                            case "hills" -> new double[][]{{100, 12, 98, 180, -16, 100, 86}, {100, 9, 66, 0, -4, 100, 76}};
+                            case "newyork" -> new double[][]{{97, 8, 97, 135, -20, 95, 95}, {24, 32, 164, 180, 8, 24, 160}};
+                            default -> new double[][]{{130, 30, 128, 180, 8, 130, 128}, {6, 26, 70, -90, 10, 10, 70}};
                         };
-                        movePlayer(sp, o.getX() + v[0], o.getZ() + Math.min(v[2], kind.d() - 2));
-                        ctx.runOnClient(mc -> {
-                            mc.gui.setScreen(null);
-                            restore(mc);
-                            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + v[0], o.getY() + v[1], o.getZ() + v[2]);
-                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) v[3];
-                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) v[4];
-                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
-                        });
-                        ctx.waitTicks(id.equals("vegas") ? 60 : 50);
-                        ctx.takeScreenshot("district_" + id);
-                        if (id.equals("vegas") || id.equals("newyork")) {
-                            sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
-                            ctx.waitTicks(30);
-                            ctx.takeScreenshot("district_" + id + "_night");
-                            sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000"));
+                        for (int vi = 0; vi < views.length; vi++) {
+                            double[] v = views[vi];
+                            movePlayer(sp, o.getX() + v[5], o.getZ() + v[6]);
+                            ctx.runOnClient(mc -> {
+                                mc.gui.setScreen(null);
+                                restore(mc);
+                                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + v[0], o.getY() + v[1], o.getZ() + v[2]);
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) v[3];
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) v[4];
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                            });
+                            ctx.waitTicks(vi == 0 ? 80 : 50);
+                            ctx.takeScreenshot("district_" + id + "_" + (vi + 1));
+                            if (vi == 0 && (id.equals("vegas") || id.equals("newyork") || id.equals("hills"))) {
+                                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
+                                ctx.waitTicks(30);
+                                ctx.takeScreenshot("district_" + id + "_night");
+                                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000"));
+                            }
                         }
                         ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                     }
@@ -2885,6 +2898,7 @@ public class SceneShots implements FabricClientGameTest {
                 int j0 = Integer.parseInt(diLife.replaceAll(".*jets0=([0-9]+).*", "$1")), j1 = Integer.parseInt(diLife.replaceAll(".*jets1=([0-9]+).*", "$1"));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_districts {} {} {}", diRes, diLife,
                     diAll && j1 > j0 && diLife.contains("dino") && diLife.contains("spots=5") ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(diView));
                 // the travel menu with them all in it (three columns now)
                 ctx.runOnClient(mc -> { restore(mc); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.TravelScreen(null)); });
                 ctx.waitTicks(20);

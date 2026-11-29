@@ -89,13 +89,19 @@ public class CityMapScreen extends Screen {
         // the named places down the right: click to pin
         int y = top + 26;
         int bw = left + panelW - 8 - panelX;
-        for (Place pl : places) {
-            if (y > top + panelH - 46) break;
+        // one column of places, or two narrower ones when there are many
+        int rows = Math.max(1, (top + panelH - 46 - y) / 18);
+        boolean two = places.size() > rows;
+        int cw = two ? (bw - 4) / 2 : bw;
+        for (int i = 0; i < places.size() && i < (two ? rows * 2 : rows); i++) {
+            Place pl = places.get(i);
             String name = pl.label();
-            Button b = Button.builder(Component.literal(name), btn -> pin(pl.x(), pl.z(), name.replaceAll("^[^A-Za-z]+", ""))).bounds(panelX, y, bw, 16).build();
-            b.setTooltip(Tooltip.create(Component.literal("Mark it on your GPS")));
+            int bx = panelX + (two && i >= rows ? cw + 4 : 0), by = y + (i % rows) * 18;
+            String shown = name;
+            while (shown.length() > 3 && font.width(shown) > cw - 8) shown = shown.substring(0, shown.length() - 2) + "…";
+            Button b = Button.builder(Component.literal(shown), btn -> pin(pl.x(), pl.z(), name.replaceAll("^[^A-Za-z]+", ""))).bounds(bx, by, cw, 16).build();
+            b.setTooltip(Tooltip.create(Component.literal(name.replaceAll("^[^A-Za-z]+", "") + ": mark it on your GPS")));
             addRenderableWidget(b);
-            y += 18;
         }
         addRenderableWidget(Button.builder(Component.literal("Clear pin"), b -> {
             if (minecraft.player != null) minecraft.player.connection.sendCommand("girlfriend gps clear");
@@ -269,7 +275,7 @@ public class CityMapScreen extends Screen {
         super.extractRenderState(g, mouseX, mouseY, a);
         g.text(font, "🗺 City map", left + 8, top + 8, 0xFFFF7EB6, true);
         String hint = "Click the map to drop a GPS pin";
-        g.text(font, hint, mx + side - font.width(hint), top + 9, 0xFFA99BB0, false);
+        g.text(font, hint, left + panelW - 8 - font.width(hint), top + 9, 0xFFA99BB0, false);
         // the map
         clip(g, mx, my, mx + side, my + side, 0xFF2A3A2A);
         if (city) {
