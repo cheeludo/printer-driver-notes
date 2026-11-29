@@ -205,7 +205,7 @@ public final class PenthouseSuite {
         // and a helicopter on the helipad
         var heli = new com.beckytidus.girlfriendmod.entity.HeliEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.HELI, level);
         heli.snapTo(o.getX() + 11.5, o.getY() + 9, o.getZ() + 8.5, 180f, 0f);
-        if (Spawns.add(level, heli)) lastHeli = heli.getUUID();
+        if (level.addFreshEntity(heli)) lastHeli = heli.getUUID();
         return kinds;
     }
 

@@ -509,7 +509,7 @@ public final class Farmland {
                 if (m == null) continue;
                 m.snapTo(x0 + (int) h[2] + r.nextInt((int) h[4]) + 0.5, g + 1, z0 + (int) h[3] + r.nextInt((int) h[5]) + 0.5, r.nextFloat() * 360, 0);
                 m.setPersistenceRequired();
-                if (Spawns.add(level, m)) animals++;
+                if (level.addFreshEntity(m)) animals++;
             }
         }
         tractors = 0;
@@ -518,7 +518,7 @@ public final class Farmland {
             CarEntity c = new CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR, level);
             c.snapTo(x0 + t[0] + 0.5, g + 1, z0 + t[1] + 0.5, r.nextInt(4) * 90, 0);
             c.setColor(r.nextBoolean() ? DyeColor.GREEN : DyeColor.RED);
-            if (Spawns.add(level, c)) tractors++;
+            if (level.addFreshEntity(c)) tractors++;
         }
         // a pickup-ish car by the farmhouse, a police car at the sheriff's, a white van at the clinic, a red van at the fire house
         put(level, com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN, x0 + 110.5, g + 1, z0 + 26.5, 90, DyeColor.BROWN);
@@ -526,7 +526,7 @@ public final class Farmland {
         cop.snapTo(x0 + 194.5, g + 1, z0 + 312 + 30.5, 0, 0);
         cop.setColor(DyeColor.WHITE);
         cop.setPolice(true);
-        Spawns.add(level, cop);
+        level.addFreshEntity(cop);
         put(level, com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN, x0 + 226.5, g + 1, z0 + 312 + 30.5, 0, DyeColor.WHITE);
         put(level, com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN, x0 + 255.5, g + 1, z0 + 312 + 10.5, 0, DyeColor.RED);
     }
@@ -535,6 +535,6 @@ public final class Farmland {
         CarEntity car = new CarEntity(type, level);
         car.snapTo(x, y, z, yaw, 0);
         car.setColor(c);
-        Spawns.add(level, car);
+        level.addFreshEntity(car);
     }
 }

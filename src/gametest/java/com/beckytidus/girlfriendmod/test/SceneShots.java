@@ -3997,7 +3997,7 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, lmO, new double[]{141, 5, 4, 0, -6, 141, 4}, "mall_outside");
                     shot(ctx, sp, lmO, new double[]{62, 12, 60, -78, 22, 70, 62}, "mall_atrium");
                     shot(ctx, sp, lmO, new double[]{40, 3, 53, 180, 4, 40, 53}, "mall_shopfronts");
-                    shot(ctx, sp, lmO, new double[]{272, 16, 158, 180, 30, 272, 150}, "mall_dealership_lot");
+                    shot(ctx, sp, lmO, new double[]{272, 9, 128, 180, 22, 272, 124}, "mall_dealership_lot");
                     lmBuilt += ctx.computeOnClient(mc -> {
                         int seen = 0;
                         String first = "";

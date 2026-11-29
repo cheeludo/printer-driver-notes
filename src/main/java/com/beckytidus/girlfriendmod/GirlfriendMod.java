@@ -42,7 +42,6 @@ public class GirlfriendMod implements ModInitializer {
 			com.beckytidus.girlfriendmod.city.StreetTraffic.forgetAll();
 			com.beckytidus.girlfriendmod.city.Civic.forgetAll();
 			com.beckytidus.girlfriendmod.city.Sports.forgetAll();
-			com.beckytidus.girlfriendmod.city.Spawns.forgetAll();
 			com.beckytidus.girlfriendmod.shop.ShopServer.forgetAll();
 			com.beckytidus.girlfriendmod.command.Travel.GPS.clear();
 		});
@@ -79,7 +78,6 @@ public class GirlfriendMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.StreetTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Civic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Sports::tick);
-		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Spawns::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.shop.ShopServer::tick);
 		// bells: the counters at the mall's shops and the dealership, and the kit stands at the sports park
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
