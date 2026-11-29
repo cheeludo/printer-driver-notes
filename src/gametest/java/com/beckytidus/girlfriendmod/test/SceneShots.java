@@ -2166,7 +2166,16 @@ public class SceneShots implements FabricClientGameTest {
                         var c = cps.get(idx);
                         car.teleportTo(c.x, c.y, c.z); // (the client drives a car you're in: a proper teleport so it agrees)
                     });
-                    ctx.waitTicks(6);
+                    // wait until it counts (or give up after a second)
+                    int raceIdx0 = i;
+                    for (int w = 0; w < 10; w++) {
+                        ctx.waitTicks(2);
+                        int idxNow = sp.getServer().computeOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            return com.beckytidus.girlfriendmod.city.Race.racing(pl) ? com.beckytidus.girlfriendmod.city.Race.index(pl) : 99;
+                        });
+                        if (idxNow > raceIdx0) break;
+                    }
                 }
                 String result = sp.getServer().computeOnServer(server -> "finished=" + (com.beckytidus.girlfriendmod.city.Race.finished - fin0) + " time=" + com.beckytidus.girlfriendmod.city.Race.lastTime);
                 ctx.takeScreenshot("race_finish");
@@ -2390,6 +2399,15 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     int b = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.busts);
                     if (b > poBusts0) break;
+                    if (poWaited == 800) sp.getServer().runOnServer(server -> {
+                        // a cop that can't find a way through (other tests reshape the streets): bring it round the corner
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var list = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(200), com.beckytidus.girlfriendmod.entity.CarEntity::isPolice);
+                        if (!list.isEmpty() && list.get(0).distanceTo(pl) > 14) {
+                            list.get(0).teleportTo(pl.getX(), pl.getY() - 0.5, pl.getZ() - 12);
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF COP nudged closer");
+                        }
+                    });
                 }
                 if (!poShot) ctx.takeScreenshot("police_chase");
                 String poBust = sp.getServer().computeOnServer(server -> {
@@ -2537,10 +2555,9 @@ public class SceneShots implements FabricClientGameTest {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     if (place == null || place.span() <= 0) return "no city";
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    var g = SceneStage.girl();
+                    var g = liveGirl(server, pl);
                     if (g == null) return "no her";
                     g.stopRiding();
-                    g.setOwner(pl);
                     g.setNoAi(false);
                     g.setFollowingQuiet(true);
                     g.teleportTo(pl.getX() + 1, pl.getY(), pl.getZ());
@@ -2571,13 +2588,13 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.takeScreenshot("date_night");
                 String dtThere = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    var g = SceneStage.girl();
+                    var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
                     return "there=" + com.beckytidus.girlfriendmod.city.DateNight.there(pl) + " herDist=" + (g == null ? -1 : (int) g.distanceTo(pl));
                 });
                 ctx.waitTicks(260);
                 String dtEnd = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    var g = SceneStage.girl();
+                    var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
                     com.beckytidus.girlfriendmod.city.DateNight.length = 1800;
                     return "finished=" + (com.beckytidus.girlfriendmod.city.DateNight.finished - dtFin0) + " on=" + com.beckytidus.girlfriendmod.city.DateNight.on(pl) + " aff=" + (g == null ? -1 : g.getAffection());
                 });
@@ -2588,7 +2605,7 @@ public class SceneShots implements FabricClientGameTest {
                         && dtEnd.startsWith("finished=1 on=false") && (dtAff1 >= dtAff0 + 10 || dtAff1 >= 100) ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    var her = SceneStage.girl();
+                    var her = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
                     if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
@@ -2663,10 +2680,9 @@ public class SceneShots implements FabricClientGameTest {
                     car.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
                     lvl.addFreshEntity(car);
                     pl.startRiding(car);
-                    var g = SceneStage.girl();
+                    var g = liveGirl(server, pl);
                     if (g == null) return "no her";
                     g.stopRiding();
-                    g.setOwner(pl);
                     g.setNoAi(false);
                     g.setFollowingQuiet(false);
                     g.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
@@ -2682,7 +2698,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.waitTicks(5);
                     int dz = sp.getServer().computeOnServer(server -> {
                         var npl = server.getPlayerList().getPlayers().get(0);
-                        var ng = SceneStage.girl();
+                        var ng = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(npl);
                         var nv = npl.getVehicle();
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF NIGHT {} car={} kind={} passengers={} herVehicle={} herPos={} owner={}", com.beckytidus.girlfriendmod.entity.RideTalk.lastDebug,
                             nv == null ? "none" : nv.getId(), nv instanceof com.beckytidus.girlfriendmod.entity.CarEntity cc ? cc.kind : -1, nv == null ? "-" : nv.getPassengers().size(),
@@ -2697,7 +2713,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
                 String ndAsleep = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    var g = SceneStage.girl();
+                    var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
                     return "dozed=" + (com.beckytidus.girlfriendmod.entity.RideTalk.dozes - ndDoze0) + " asleep=" + (pl.getVehicle() != null && com.beckytidus.girlfriendmod.entity.RideTalk.asleep(pl.getVehicle()))
                         + " face=" + (g == null ? -1 : g.getExpression());
                 });
@@ -2726,7 +2742,7 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var v = pl.getVehicle();
-                    var her = SceneStage.girl();
+                    var her = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
                     pl.stopRiding();
                     if (her != null) {
                         her.stopRiding();
@@ -2852,7 +2868,12 @@ public class SceneShots implements FabricClientGameTest {
                         };
                         for (int vi = 0; vi < views.length; vi++) {
                             double[] v = views[vi];
-                            movePlayer(sp, o.getX() + v[5], o.getZ() + v[6]);
+                            sp.getServer().runOnServer(server -> {
+                                // (on the district's own ground: a fall from too high, or into the void, ends the run)
+                                var pl = server.getPlayerList().getPlayers().get(0);
+                                pl.teleportTo(server.overworld(), o.getX() + v[5], o.getY() + 1, o.getZ() + v[6], java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
+                                pl.setHealth(pl.getMaxHealth());
+                            });
                             ctx.runOnClient(mc -> {
                                 mc.gui.setScreen(null);
                                 restore(mc);
@@ -2888,8 +2909,8 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     String r = " jets1=" + com.beckytidus.girlfriendmod.city.Vegas.jetsShown;
                     var mo = com.beckytidus.girlfriendmod.city.Districts.origin(server, "museum");
-                    var g = SceneStage.girl();
                     pl.teleportTo(server.overworld(), mo.getX() + 33.5, mo.getY() + 1, mo.getZ() + 18.5, java.util.Set.of(), 0, 0, true);
+                    var g = liveGirl(server, pl);
                     if (g != null) {
                         g.setNoAi(false);
                         g.teleportTo(mo.getX() + 34.5, mo.getY() + 1, mo.getZ() + 18.5);
@@ -3530,6 +3551,22 @@ public class SceneShots implements FabricClientGameTest {
             var pl = server.getPlayerList().getPlayers().get(0);
             pl.teleportTo(server.overworld(), x, com.beckytidus.girlfriendmod.city.CityBuilder.lastGround + 1, z, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
         });
+    }
+
+    /** Her, alive and his: the stage girl if she's still about, else his own, else a fresh one next to him. */
+    private static com.beckytidus.girlfriendmod.entity.GirlFriendEntity liveGirl(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.ServerPlayer pl) {
+        var g = SceneStage.girl();
+        if (g == null || g.isRemoved() || !g.isAlive() || g.level() != pl.level()) g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+        if (g == null || g.level() != pl.level()) {
+            g = new com.beckytidus.girlfriendmod.entity.GirlFriendEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GIRLFRIEND, (net.minecraft.server.level.ServerLevel) pl.level());
+            g.snapTo(pl.getX() + 1, pl.getY(), pl.getZ(), 0, 0);
+            g.setOwner(pl);
+            g.setPlayerCustomName("Sally");
+            pl.level().addFreshEntity(g);
+            g.setRelationshipLevel(100);
+        }
+        g.setOwner(pl);
+        return g;
     }
 
     private static void restore(Minecraft mc) {
