@@ -357,11 +357,11 @@ public final class Downtown {
                     b.set(x, g, z, mc("green_concrete"));
                     continue;
                 }
-                int ex = 20 - Math.abs(dx); // from the goal line
-                double arc = Math.min(Math.hypot(ex, dz - 1.5), Math.hypot(ex, dz + 1.5));
-                boolean box = (Math.abs(dz) <= 1.5 && ex == 6) || (Math.abs(dz) > 1.5 && Math.abs(arc - 6) < 0.5);
+                int fromGoal = 20 - Math.abs(dx); // from the goal line
+                double arc = Math.min(Math.hypot(fromGoal, dz - 1.5), Math.hypot(fromGoal, dz + 1.5));
+                boolean box = (Math.abs(dz) <= 1.5 && fromGoal == 6) || (Math.abs(dz) > 1.5 && Math.abs(arc - 6) < 0.5);
                 boolean line = Math.abs(dx) == 20 || Math.abs(dz) == 10 || dx == 0 || Math.abs(Math.hypot(dx, dz) - 3) < 0.5 || box
-                    || (dz == 0 && (ex == 6 || ex == 10));
+                    || (dz == 0 && (fromGoal == 6 || fromGoal == 10));
                 b.set(x, g, z, line ? mc("white_concrete") : (dx + 40) / 4 % 2 == 0 ? mc("green_concrete") : mc("lime_concrete"));
                 continue;
             }
