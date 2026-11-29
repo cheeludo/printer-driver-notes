@@ -129,9 +129,20 @@ public final class Sports {
                 }
                 continue;
             }
+            Vec3 next = now.add(e.getDeltaMovement());
             for (Target t : targets) {
-                if (t.downward && now.y >= prev.y) continue;
-                if (!t.box.contains(now) && t.box.clip(prev, now).isEmpty()) continue;
+                if (t.downward && now.y >= prev.y && e.getDeltaMovement().y >= 0) continue;
+                boolean in = t.box.contains(now) || t.box.clip(prev, now).isPresent();
+                if (!in) {
+                    // about to go in this tick (a ball that hits the net goes before we'd see it inside): nothing in the way?
+                    var entry = t.box.clip(now, next);
+                    if (entry.isPresent()) {
+                        var block = level.clip(new net.minecraft.world.level.ClipContext(now, entry.get(), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                            net.minecraft.world.level.ClipContext.Fluid.NONE, e));
+                        in = block.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+                    }
+                }
+                if (!in) continue;
                 DONE.add(id);
                 scored(owner, t);
                 break;

@@ -344,16 +344,24 @@ public final class Downtown {
         for (int x = fx - 10; x <= fx + 10; x++) for (int y = top + 1; y <= top + 8; y++) b.set(x, y, bz, mc("white_concrete"));
     }
 
-    /** A small stadium: a pitch, stands all round, floodlights, and a scoreboard. */
+    /** A small stadium: a regulation futsal pitch (40 x 20 m, 3 m goals, 6 m penalty arcs), stands all round, floodlights, and a scoreboard. */
     private static void stadium(BuildQueue.Builder b, int X, int Z, int g) {
         int cx = X + 33, cz = Z + 33;
         for (int dx = -32; dx <= 32; dx++) for (int dz = -32; dz <= 32; dz++) {
             double ex = dx / 32.0, ez = dz / 30.0, e = Math.sqrt(ex * ex + ez * ez);
             int x = cx + dx, z = cz + dz;
-            if (Math.abs(dx) <= 20 && Math.abs(dz) <= 13) {
-                // the pitch: stripes, the lines, the centre circle
-                boolean line = Math.abs(dx) == 20 || Math.abs(dz) == 13 || dx == 0 || Math.abs(Math.hypot(dx, dz) - 5) < 0.5
-                    || (Math.abs(dx) >= 15 && Math.abs(dx) <= 20 && Math.abs(dz) == 6) || (Math.abs(dx) == 15 && Math.abs(dz) <= 6);
+            if (Math.abs(dx) <= 23 && Math.abs(dz) <= 13) {
+                // the pitch, 40 x 20: touchlines, halfway line, centre circle (3 m), the penalty areas (6 m arcs from
+                // each post joined by a line), the penalty marks at 6 and 10 m; a strip of grass round it
+                if (Math.abs(dx) > 20 || Math.abs(dz) > 10) {
+                    b.set(x, g, z, mc("green_concrete"));
+                    continue;
+                }
+                int ex = 20 - Math.abs(dx); // from the goal line
+                double arc = Math.min(Math.hypot(ex, dz - 1.5), Math.hypot(ex, dz + 1.5));
+                boolean box = (Math.abs(dz) <= 1.5 && ex == 6) || (Math.abs(dz) > 1.5 && Math.abs(arc - 6) < 0.5);
+                boolean line = Math.abs(dx) == 20 || Math.abs(dz) == 10 || dx == 0 || Math.abs(Math.hypot(dx, dz) - 3) < 0.5 || box
+                    || (dz == 0 && (ex == 6 || ex == 10));
                 b.set(x, g, z, line ? mc("white_concrete") : (dx + 40) / 4 % 2 == 0 ? mc("green_concrete") : mc("lime_concrete"));
                 continue;
             }
@@ -369,12 +377,12 @@ public final class Downtown {
             if (gate) continue;
             for (int y = g + 1; y <= g + rows; y++) b.set(x, y, z, y == g + rows ? ((x + z) % 2 == 0 ? mc("blue_concrete") : mc("white_concrete")) : mc("light_gray_concrete"));
         }
-        // the goals
+        // the goals: 3 m wide, 2 m high, nets behind
         for (int s : new int[]{-1, 1}) {
             int gx = cx + s * 21;
             for (int dz = -2; dz <= 2; dz++) {
                 b.set(gx, g + 3, cz + dz, mc("white_concrete"));
-                for (int y = g + 1; y <= g + 2; y++) b.set(gx + s, y, cz + dz, mc("cobweb"));
+                for (int y = g + 1; y <= g + 2; y++) b.set(gx + s, y, cz + dz, mc("white_stained_glass_pane[north=true,south=true]"));
             }
             for (int y = g + 1; y <= g + 2; y++) {
                 b.set(gx, y, cz - 2, mc("white_concrete"));
