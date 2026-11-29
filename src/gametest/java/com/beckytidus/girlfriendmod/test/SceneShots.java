@@ -2973,6 +2973,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
                 ctx.waitTicks(20);
+                stageCheck(ctx, sp, "city_districts");
             }
             // the highway interchange: three levels of road, ramps between, cars on all of them; and driving up a parking garage
             if (only == null || only.isBlank() || only.contains("city_roads")) {
@@ -3102,6 +3103,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
                 ctx.waitTicks(20);
+                stageCheck(ctx, sp, "city_roads");
             }
             // the drift park, and drifting in every car but the van
             if (only == null || only.isBlank() || only.contains("drift_park")) {
@@ -3217,6 +3219,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
                 ctx.waitTicks(20);
+                stageCheck(ctx, sp, "drift_park");
             }
             // downtown: the civic buildings
             if (only == null || only.isBlank() || only.contains("downtown")) {
@@ -3264,6 +3267,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
                 ctx.waitTicks(20);
+                stageCheck(ctx, sp, "downtown");
             }
             // planes: one crosses over you (it keeps flying out where nothing ticks), airliners land with their wheels down and take off
             if (only == null || only.isBlank() || only.contains("sky_planes")) {
@@ -3391,6 +3395,7 @@ public class SceneShots implements FabricClientGameTest {
                     SceneStage.stop(server);
                 });
                 ctx.waitTicks(20);
+                stageCheck(ctx, sp, "sky_planes");
             }
             // the theme park: the coaster track all the way round, then a ride on it
             if (only == null || only.isBlank() || only.contains("theme_park")) {
@@ -3498,6 +3503,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
                 ctx.waitTicks(20);
+                stageCheck(ctx, sp, "theme_park");
             }
             // the suburbs: the houses, the park, the market and the gas station
             if (only == null || only.isBlank() || only.contains("suburbs")) {
@@ -3544,6 +3550,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
                 ctx.waitTicks(20);
+                stageCheck(ctx, sp, "suburbs");
             }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
@@ -3566,6 +3573,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(SceneShots::restore);
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
+                stageCheck(ctx, sp, "life_emotes");
             }
             // her routine at home: a flower pot nearby, so she walks over and waters the plants, and the hint shows what she's doing
             if (only == null || only.isBlank() || only.contains("life_routine")) {
@@ -4208,6 +4216,27 @@ public class SceneShots implements FabricClientGameTest {
         }
         g.setOwner(pl);
         return g;
+    }
+
+    /** For finding what loses her: where she is for the server and whether your game sees her. */
+    private static void stageCheck(ClientGameTestContext ctx, TestSingleplayerContext sp, String after) {
+        ctx.waitTicks(10);
+        String srv = sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            long near = server.overworld().getEntitiesOfClass(GirlFriendEntity.class, pl.getBoundingBox().inflate(40)).size();
+            return g == null ? "girl=null" : String.format(java.util.Locale.ROOT, "girl id=%d removed=%s reason=%s at=(%.1f,%.1f,%.1f) lvl=%s you=(%.1f,%.1f,%.1f) vehicle=%s nearGirls=%d",
+                g.getId(), g.isRemoved(), g.getRemovalReason(), g.getX(), g.getY(), g.getZ(), g.level().dimension(), pl.getX(), pl.getY(), pl.getZ(), pl.getVehicle(), near);
+        });
+        String cli = ctx.computeOnClient(mc -> {
+            int girls = 0, all = 0;
+            for (var e : mc.level.entitiesForRendering()) {
+                all++;
+                if (e instanceof GirlFriendEntity) girls++;
+            }
+            return String.format(java.util.Locale.ROOT, "client you=(%.1f,%.1f,%.1f) vehicle=%s entities=%d girls=%d", mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getVehicle(), all, girls);
+        });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF STAGE after {}: {} | {}", after, srv, cli);
     }
 
     /** The coaster cart the theme park test rides. */
