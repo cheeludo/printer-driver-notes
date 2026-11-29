@@ -74,7 +74,7 @@ public final class Marina {
                     b.set(x, g - 1, z, mc("sandstone"));
                 } else {
                     // the bay gets deeper away from the shore
-                    int depth = Math.min(5, 1 + (lz - 28) / 6);
+                    int depth = Math.max(0, Math.min(Math.min(5, 1 + (lz - 28) / 6), g - level.getMinY() - 2)); // (never through the bottom of the world)
                     for (int y = g - depth; y <= g; y++) b.set(x, y, z, mc("water"));
                     b.set(x, g - depth - 1, z, mc("sand"));
                 }

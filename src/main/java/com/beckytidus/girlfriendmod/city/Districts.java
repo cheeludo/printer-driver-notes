@@ -167,7 +167,7 @@ public final class Districts {
                         int topY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
                         for (int y = g + 1; y <= Math.min(g + clear, Math.max(topY, g + 1)); y++) if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) b.set(x, y, z, CityBuilder.AIR);
                         b.set(x, g, z, top);
-                        for (int y = g - 3; y < g; y++) if (level.getBlockState(new BlockPos(x, y, z)).isAir() || !level.getFluidState(new BlockPos(x, y, z)).isEmpty())
+                        for (int y = Math.max(g - 3, level.getMinY() + 1); y < g; y++) if (level.getBlockState(new BlockPos(x, y, z)).isAir() || !level.getFluidState(new BlockPos(x, y, z)).isEmpty())
                             b.set(x, y, z, mc("dirt"));
                     }
                 }

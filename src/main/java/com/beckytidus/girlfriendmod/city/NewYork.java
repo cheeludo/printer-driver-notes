@@ -207,12 +207,13 @@ public final class NewYork {
 
     /** A subway entrance: railings, stairs down, two green globes. */
     private static void subway(BuildQueue.Builder b, int sx, int sz, int g) {
-        for (int k = 0; k < 4; k++) for (int x = sx - 1; x <= sx + 1; x++) {
+        int deep = Math.max(1, Math.min(4, g - b.level().getMinY() - 2));
+        for (int k = 0; k < deep; k++) for (int x = sx - 1; x <= sx + 1; x++) {
             b.set(x, g - k, sz + k, CityBuilder.facing(mc("stone_brick_stairs"), Direction.NORTH));
             for (int y = g - k + 1; y <= g; y++) b.set(x, y, sz + k, CityBuilder.AIR);
         }
-        Districts.box(b, sx - 1, g - 4, sz + 4, sx + 1, g - 4, sz + 6, mc("smooth_stone"));
-        for (int k = 0; k <= 4; k++) {
+        Districts.box(b, sx - 1, g - deep, sz + deep, sx + 1, g - deep, sz + deep + 2, mc("smooth_stone"));
+        for (int k = 0; k <= deep; k++) {
             b.set(sx - 2, g + 1, sz + k, mc("iron_bars"));
             b.set(sx + 2, g + 1, sz + k, mc("iron_bars"));
         }

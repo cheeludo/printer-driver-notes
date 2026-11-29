@@ -22,6 +22,8 @@ public final class Bridge {
     static final int Z0 = 65, Z1 = 75, TOWER_A = 85, TOWER_B = 174, DECK = 22, TOP = 80;
     public static BlockPos lastOrigin;
     public static int lastGround;
+    /** The bottom of the bay (never down through the bottom of the world, on a flat world it's shallow). */
+    static int floor;
 
     private Bridge() {
     }
@@ -51,6 +53,7 @@ public final class Bridge {
         lastOrigin = new BlockPos(x0, g, z0);
         lastGround = g;
         int maxY = level.getMaxY() - 2;
+        floor = Math.max(g - 9, level.getMinY() + 1);
         List<Consumer<BuildQueue.Builder>> steps = new ArrayList<>();
         Districts.flatten(steps, level, x0, z0, W, D, g, 90, mc("grass_block"));
         for (int sx = 40; sx < 220; sx += 20) {
@@ -73,8 +76,8 @@ public final class Bridge {
     private static void water(BuildQueue.Builder b, int x0, int z0, int g, int from, int to) {
         for (int x = x0 + from; x < x0 + to; x++)
             for (int z = z0; z < z0 + D; z++) {
-                for (int y = g - 8; y <= g; y++) b.set(x, y, z, mc("water"));
-                b.set(x, g - 9, z, mc("sand"));
+                for (int y = floor + 1; y <= g; y++) b.set(x, y, z, mc("water"));
+                b.set(x, floor, z, mc("sand"));
             }
     }
 
@@ -89,7 +92,7 @@ public final class Bridge {
                     boolean edge = z == z0 + Z0 || z == z0 + Z1;
                     for (int y = top - 3; y < top; y++) if (edge && (lx % 3 == 0 || y == top - 3 || y == top - 1)) b.set(x, y, z, mc("red_concrete"));
                     b.set(x, top - 1, z, mc("red_concrete"));
-                } else for (int y = g - 8; y < top; y++) b.set(x, y, z, mc("stone_bricks"));
+                } else for (int y = floor + 1; y < top; y++) b.set(x, y, z, mc("stone_bricks"));
                 int lz = z - z0;
                 BlockState surface = lz == Z0 || lz == Z1 ? mc("smooth_stone") : lz == 70 ? mc("yellow_concrete") : (lz == 67 || lz == 73) && lx % 6 < 3 ? mc("white_concrete") : mc("black_concrete");
                 b.set(x, top, z, surface);
@@ -109,8 +112,8 @@ public final class Bridge {
         int top = Math.min(g + TOP + 2, maxY - 2);
         BlockState red = mc("red_concrete");
         for (int zLeg : new int[]{z0 + Z0 - 1, z0 + Z1 + 1}) {
-            Districts.box(b, tx - 1, g - 9, zLeg - 1, tx + 1, top, zLeg + 1, red);
-            Districts.box(b, tx - 2, g - 9, zLeg - 2, tx + 2, g + 1, zLeg + 2, mc("stone_bricks")); // footing
+            Districts.box(b, tx - 1, floor, zLeg - 1, tx + 1, top, zLeg + 1, red);
+            Districts.box(b, tx - 2, floor, zLeg - 2, tx + 2, g + 1, zLeg + 2, mc("stone_bricks")); // footing
         }
         // portal beams between the legs (and none across the road itself)
         for (int y : new int[]{g + DECK + 14, g + DECK + 32, g + DECK + 48, top - 2}) {
