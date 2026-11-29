@@ -3097,6 +3097,12 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(crView));
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
+                    // (she came along to the district: bring her home too, or she's left behind out there)
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) {
+                        if (her.isPassenger()) her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     dropTestGirl();
                     SceneStage.stop(server);
@@ -3213,6 +3219,12 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(dpView));
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
+                    // (she came along to the district: bring her home too, or she's left behind out there)
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) {
+                        if (her.isPassenger()) her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     dropTestGirl();
                     SceneStage.stop(server);
@@ -3261,6 +3273,12 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(dtView));
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
+                    // (she came along to the district: bring her home too, or she's left behind out there)
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) {
+                        if (her.isPassenger()) her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     dropTestGirl();
                     SceneStage.stop(server);
@@ -3497,6 +3515,12 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(tpView));
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
+                    // (she came along to the district: bring her home too, or she's left behind out there)
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) {
+                        if (her.isPassenger()) her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     dropTestGirl();
                     SceneStage.stop(server);
@@ -3544,6 +3568,12 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(suView));
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
+                    // (she came along to the district: bring her home too, or she's left behind out there)
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) {
+                        if (her.isPassenger()) her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     dropTestGirl();
                     SceneStage.stop(server);
@@ -4258,6 +4288,9 @@ public class SceneShots implements FabricClientGameTest {
         pl.setHealth(pl.getMaxHealth());
         server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend " + id);
         com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+        // she came along: send her back to the stage (it stays loaded), so she isn't left out here when you go
+        var her = SceneStage.girl();
+        if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
         return com.beckytidus.girlfriendmod.city.Districts.origin(server, id);
     }
 
