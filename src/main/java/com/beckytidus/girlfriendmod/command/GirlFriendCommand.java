@@ -441,6 +441,15 @@ public class GirlFriendCommand {
                 p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.Chauffeur.start(p)), true);
                 return 1;
             }))
+            .then(Commands.literal("drift").then(Commands.argument("points", IntegerArgumentType.integer(0)).executes(context -> {
+                // a big drift: she cheers (if she's in the car)
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                int pts = IntegerArgumentType.getInteger(context, "points");
+                if (p.getVehicle() != null) for (var e : p.getVehicle().getPassengers())
+                    if (e instanceof GirlFriendEntity g && !(e instanceof com.beckytidus.girlfriendmod.entity.FriendEntity))
+                        g.say(pts >= 5000 ? g.pick("FIVE THOUSAND?! Marry me. Wait.", "That was the best drift I've ever seen. EVER.") : g.pick("Ooh, " + pts + " points!", "Again! Again!", "Smooth~ I'm impressed."));
+                return 1;
+            })))
             .then(Commands.literal("horn").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 if (p.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.honk();

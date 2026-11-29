@@ -449,3 +449,38 @@ Press K and pick a place: home, downtown, the penthouse, the casino, the airport
 Lost your car? Press K and hit "Bring my car". Same for the jet.
 Anywhere's fine as long as it's with you.
 The travel menu even builds the places we don't have yet. Fancy, right?
+
+[topic.customs]
+@ pink customs|customs|underglow|neon|paint job|repaint|new paint|car color|car colour|horn|my horn|beep
+Pink Customs fixes everything. Drive onto the pink pad and stop, and the menu opens.
+Neon underglow. Pink. Non-negotiable. Okay, negotiable. But pink.
+Black paint, pink underglow. Trust me, it's iconic.
+Get the Love tune horn and honk at me when you pick me up~
+Press B to honk while you drive. Not at the traffic lights, mister.
+
+[topic.helicopter]
+@ helicopter*|heli|chopper|helipad|fly us|rotor*
+There's a helicopter on the penthouse helipad. Ours. Just saying.
+Space to go up, Ctrl to come down. Let go and it just hovers. Like magic.
+Fly us over the skyscrapers at sunset. That's a date.
+I want to land on the roof of the tallest tower and just sit there with you.
+
+[topic.nightclub]
+@ club|nightclub|night club|dancing|dance floor|dj|party|go dancing|night heart
+The Night Heart Club! Step onto the dance floor and I'm there. Promise.
+The floor lights up with the music. I could dance all night.
+I'll dance with you, but those girls on the floor better keep their distance~
+Grab us drinks at the bar and meet me by the DJ.
+You're actually a good dancer. Who knew?
+
+[topic.let_her_drive]
+@ let me drive|can i drive|you drive|let her drive|drive me|take me there|gps|navigate|directions
+Mark somewhere on your GPS (the pin in the travel menu), get in with me, and press N. I'll drive~
+I stop at every red light. Every single one. I'm a very good driver.
+Sit back and hold my hand. I know the city by heart.
+When we get there I'll pull over and give you the wheel back.
+
+[topic.minimap]
+@ minimap|mini map|the map
+The little map in the corner shows the streets, the other cars, and me. I'm the pink dot.
+If you're lost, press K and put a pin on the GPS. It shows up on the map.
