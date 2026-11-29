@@ -36,8 +36,17 @@ public class TravelScreen extends Screen {
     private boolean compact;
     private final java.util.List<Object[]> notes = new java.util.ArrayList<>(); // x, y, text, colour
 
+    /** Row spacing, and the space above and below the rows (tighter when there are lots of places). */
+    private int rowH() {
+        return compact ? 21 : ROW;
+    }
+
+    private int head() {
+        return compact ? 26 : 30;
+    }
+
     private int panelH() {
-        return 40 + Math.max(1, perCol) * ROW + 30;
+        return compact ? 26 + Math.max(1, perCol) * rowH() + 32 : 40 + Math.max(1, perCol) * ROW + 30;
     }
 
     @Override
@@ -61,6 +70,12 @@ public class TravelScreen extends Screen {
             perCol = (all.length + 2) / 3;
             colW = Math.min(170, (width - 44) / 3);
             compact = true;
+            if (panelH() > height - 8 && all.length > 3) {
+                // still too tall: four columns
+                cols = 4;
+                perCol = (all.length + 3) / 4;
+                colW = Math.min(150, (width - 54) / 4);
+            }
         }
         panelW = cols * colW + (cols - 1) * 10 + 20;
         left = (width - panelW) / 2;
@@ -68,7 +83,7 @@ public class TravelScreen extends Screen {
         for (int i = 0; i < all.length; i++) {
             String[] f = all[i].split("\\|", -1);
             if (f.length < 4) continue;
-            int cx = left + 10 + (i / perCol) * (colW + 10), y = top + 30 + (i % perCol) * ROW;
+            int cx = left + 10 + (i / perCol) * (colW + 10), y = top + head() + (i % perCol) * rowH();
             int mainW = compact ? colW - 24 : colW - 80, sideX = cx + mainW + 4;
             String cmd = f[0], label = f[1], note = f[3];
             boolean ready = f[2].equals("1");

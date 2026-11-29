@@ -89,14 +89,14 @@ public class CityMapScreen extends Screen {
         // the named places down the right: click to pin
         int y = top + 26;
         int bw = left + panelW - 8 - panelX;
-        // one column of places, or two narrower ones when there are many
+        // one column of places, or two or three narrower ones when there are many
         int rows = Math.max(1, (top + panelH - 46 - y) / 18);
-        boolean two = places.size() > rows;
-        int cw = two ? (bw - 4) / 2 : bw;
-        for (int i = 0; i < places.size() && i < (two ? rows * 2 : rows); i++) {
+        int ncol = Math.min(3, Math.max(1, (places.size() + rows - 1) / rows));
+        int cw = (bw - 4 * (ncol - 1)) / ncol;
+        for (int i = 0; i < places.size() && i < rows * ncol; i++) {
             Place pl = places.get(i);
             String name = pl.label();
-            int bx = panelX + (two && i >= rows ? cw + 4 : 0), by = y + (i % rows) * 18;
+            int bx = panelX + (i / rows) * (cw + 4), by = y + (i % rows) * 18;
             String shown = name;
             while (shown.length() > 3 && font.width(shown) > cw - 8) shown = shown.substring(0, shown.length() - 2) + "…";
             Button b = Button.builder(Component.literal(shown), btn -> pin(pl.x(), pl.z(), name.replaceAll("^[^A-Za-z]+", ""))).bounds(bx, by, cw, 16).build();

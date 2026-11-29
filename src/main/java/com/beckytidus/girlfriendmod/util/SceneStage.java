@@ -53,6 +53,8 @@ public final class SceneStage {
     public static List<String> prepare(MinecraftServer server) {
         ServerLevel level = server.overworld();
         ServerPlayer p = player(server);
+        // the stage stays loaded while tests take you far away (to the districts and back), so she's still here after
+        for (int cx = -1; cx <= 0; cx++) for (int cz = -1; cz <= 0; cz++) level.setChunkForced(cx, cz, true);
         clear(level, false);
         cmd(server, "time set 6000");
         cmd(server, "weather clear");

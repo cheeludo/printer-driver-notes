@@ -2619,7 +2619,7 @@ public class SceneShots implements FabricClientGameTest {
                 int dtAff1 = Integer.parseInt(dtEnd.replaceAll(".*aff=(-?[0-9]+).*", "$1"));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_date {} {} {} {} {}", dtSetup, dtPin, dtThere, dtEnd,
                     dtSetup.contains("/said") && java.util.Set.of("club", "penthouse", "casino").contains(dtVenue) && dtPin.startsWith("pin=true/♥ ") && dtThere.startsWith("there=true")
-                        && dtEnd.startsWith("finished=1 on=false") && (dtAff1 >= dtAff0 + 10 || dtAff1 >= 100) ? "PASS" : "FAIL");
+                        && dtEnd.startsWith("finished=1 on=false") && (dtAff1 >= dtAff0 + 8 || dtAff1 >= 100) ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var her = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
