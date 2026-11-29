@@ -2610,7 +2610,7 @@ public class SceneShots implements FabricClientGameTest {
                     if (her != null) {
                         her.setFollowingQuiet(false);
                         her.getNavigation().stop();
-                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                        if (her == SceneStage.girl()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5); // (another of his stays where she is: one girl on the stage)
                     }
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
@@ -2752,7 +2752,7 @@ public class SceneShots implements FabricClientGameTest {
                     pl.stopRiding();
                     if (her != null) {
                         her.stopRiding();
-                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                        if (her == SceneStage.girl()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
                     }
                     if (v != null) v.discard();
                     com.beckytidus.girlfriendmod.entity.RideTalk.dozeTicks = 2400;
