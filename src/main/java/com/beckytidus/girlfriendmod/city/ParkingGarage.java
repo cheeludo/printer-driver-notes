@@ -47,7 +47,7 @@ public final class ParkingGarage {
     /** Builds one with {@code decks} levels above the ground floor (the top one open to the sky). */
     static void build(BuildQueue.Builder b, int x0, int z0, int g, int decks) {
         BlockState slab = mc("light_gray_concrete"), line = mc("white_concrete"), wall = mc("gray_concrete"), pillar = mc("smooth_stone"),
-            yellow = mc("yellow_concrete"), lamp = mc("sea_lantern");
+            yellow = mc("yellow_concrete"), lamp = mc("sea_lantern"), guard = mc("light_gray_stained_glass");
         // clear the lot
         for (int x = x0; x < x0 + SIZE; x++) for (int z = z0; z < z0 + SIZE; z++) for (int y = g + 1; y <= g + STOREY * decks + 6; y++) b.set(x, y, z, CityBuilder.AIR);
         for (int k = 0; k <= decks; k++) {
@@ -67,9 +67,9 @@ public final class ParkingGarage {
                     boolean edge = lx == 0 || lx == SIZE - 1 || lz == 0 || lz == SIZE - 1;
                     boolean wayIn = k == 0 && lz == SIZE - 1 && eastLane(lx);
                     if (edge && !wayIn) {
-                        // two high, so a car can't hop it (they step up a block)
+                        // two full blocks high (the top one glass), so a car can't hop it: they step up a block at a time
                         b.set(x, y + 1, z, wall);
-                        b.set(x, y + 2, z, mc("iron_bars"));
+                        b.set(x, y + 2, z, guard);
                     }
                 }
             }
@@ -85,23 +85,23 @@ public final class ParkingGarage {
                     // walls along both sides of the ramp, so you can't drive off it: solid on the outside, a rail on the inside once it's up off the deck
                     int outer = k % 2 == 0 ? SIZE - 1 : 0, inner = k % 2 == 0 ? 18 : 7;
                     for (int yy = y + 1; yy <= y + rise + 1; yy++) b.set(x0 + outer, yy, z0 + lz, wall);
-                    b.set(x0 + outer, y + rise + 2, z0 + lz, mc("iron_bars"));
+                    b.set(x0 + outer, y + rise + 2, z0 + lz, guard);
                     if (rise >= 2) {
                         b.set(x0 + inner, y + rise + 1, z0 + lz, wall);
-                        b.set(x0 + inner, y + rise + 2, z0 + lz, mc("iron_bars"));
+                        b.set(x0 + inner, y + rise + 2, z0 + lz, guard);
                     }
                     // and round the hole it comes up through on the deck above
                     int up = y + STOREY;
                     if (rise < STOREY) {
                         b.set(x0 + inner, up + 1, z0 + lz, wall);
-                        b.set(x0 + inner, up + 2, z0 + lz, mc("iron_bars"));
+                        b.set(x0 + inner, up + 2, z0 + lz, guard);
                     }
                 }
                 int up = y + STOREY, end = k % 2 == 0 ? 20 : 3;
                 for (int lx = 0; lx < SIZE; lx++) {
                     if (k % 2 == 0 ? !eastLane(lx) : !westLane(lx)) continue;
                     b.set(x0 + lx, up + 1, z0 + end, wall);
-                    b.set(x0 + lx, up + 2, z0 + end, mc("iron_bars"));
+                    b.set(x0 + lx, up + 2, z0 + end, guard);
                 }
             }
             // pillars between the lanes and the bays, and lights under the deck above

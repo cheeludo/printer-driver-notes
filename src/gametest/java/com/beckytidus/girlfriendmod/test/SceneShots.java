@@ -3287,7 +3287,7 @@ public class SceneShots implements FabricClientGameTest {
                         var plane = new com.beckytidus.girlfriendmod.entity.SkyPlaneEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SKY_PLANE, server.overworld());
                         plane.setKind(kindM, kindM + 1);
                         plane.setGear(kindM == 0);
-                        Vec3 a = pl.position().add(-3, 1, 12), b2 = pl.position().add(30, 1, 12);
+                        Vec3 a = pl.position().add(0, 2, 3), b2 = pl.position().add(30, 2, 3);
                         plane.route(java.util.List.of(a, b2), java.util.List.of(0.001, 0.001));
                         server.overworld().addFreshEntity(plane);
                         SKY = plane;
@@ -3297,7 +3297,7 @@ public class SceneShots implements FabricClientGameTest {
                         mc.gui.setScreen(null);
                         restore(mc);
                         if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                        Vec3 at = mc.player.position().add(-3, 2, 12), cam = mc.player.position().add(-14, 5, -6), d = at.subtract(cam);
+                        Vec3 at = mc.player.position().add(0, 3, 3), cam = mc.player.position().add(-12, 7, -12), d = at.subtract(cam);
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
