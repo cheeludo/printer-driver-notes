@@ -48,7 +48,7 @@ public class TravelScreen extends Screen {
         // one column if it fits on the screen, otherwise two side by side
         cols = 1;
         perCol = Math.max(1, all.length);
-        colW = 240;
+        colW = 258; // (wide enough for the footer buttons too)
         compact = false;
         if (40 + perCol * ROW + 30 > height - 8 && all.length > 1) {
             cols = 2;
@@ -103,14 +103,20 @@ public class TravelScreen extends Screen {
                 notes.add(new Object[]{noteX, y + 6, note, ready ? 0xFFEDE3F0 : 0xFF8A7F90, cx + colW - noteX});
             }
         }
-        addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(left + panelW - 70, top + panelH() - 26, 60, 18).build());
-        Button props = Button.builder(Component.literal("🏢 Properties"), b -> run("properties")).bounds(left + panelW / 2 - 45, top + panelH() - 26, 90, 18).build();
-        props.setTooltip(Tooltip.create(Component.literal("Buy the city's businesses with emeralds: each pays you every morning")));
-        addRenderableWidget(props);
-        Button map = Button.builder(Component.literal("🗺 Map"), b -> minecraft.gui.setScreen(new CityMapScreen(this))).bounds(left + panelW / 2 - 45 - 74, top + panelH() - 26, 70, 18).build();
+        // the footer, left to right: Back (from her menu), Map, Properties ... Close on the right
+        int fy = top + panelH() - 26, fx = left + 10;
+        if (parent != null) {
+            addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.gui.setScreen(parent)).bounds(fx, fy, 50, 18).build());
+            fx += 54;
+        }
+        Button map = Button.builder(Component.literal("🗺 Map"), b -> minecraft.gui.setScreen(new CityMapScreen(this))).bounds(fx, fy, 62, 18).build();
         map.setTooltip(Tooltip.create(Component.literal("The city from above (M): click anywhere to drop a GPS pin")));
         addRenderableWidget(map);
-        if (parent != null) addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.gui.setScreen(parent)).bounds(left + 10, top + panelH() - 26, 60, 18).build());
+        fx += 66;
+        Button props = Button.builder(Component.literal("🏢 Properties"), b -> run("properties")).bounds(fx, fy, 86, 18).build();
+        props.setTooltip(Tooltip.create(Component.literal("Buy the city's businesses with emeralds: each pays you every morning")));
+        addRenderableWidget(props);
+        addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(left + panelW - 56, fy, 46, 18).build());
     }
 
     private void run(String cmd) {

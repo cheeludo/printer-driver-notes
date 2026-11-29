@@ -357,8 +357,8 @@ public final class Vegas {
             };
             if (wave <= 0) continue;
             int h = (int) (wave * 14) + 2;
-            for (int k = 0; k < h; k += 2)
-                level.sendParticles(ParticleTypes.SPLASH, j[0] + 0.5, o.getY() + 1 + k * 0.5, j[1] + 0.5, 4, 0.08, 0.2, 0.08, 0.0);
+            for (int k = 0; k < h; k += 3) // (a few bursts up the column: plenty to see, light on the network)
+                level.sendParticles(ParticleTypes.SPLASH, j[0] + 0.5, o.getY() + 1 + k * 0.5, j[1] + 0.5, 5, 0.08, 0.35, 0.08, 0.0);
             level.sendParticles(ParticleTypes.CLOUD, j[0] + 0.5, o.getY() + 1 + h * 0.5, j[1] + 0.5, 1, 0.2, 0.1, 0.2, 0.01);
             jetsShown++;
         }

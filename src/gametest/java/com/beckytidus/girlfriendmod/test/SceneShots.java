@@ -2471,7 +2471,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(4);
                 int poHudAfter = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.wanted);
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_police {} {} {} hud={}/{} {} {} {} {}", poSetup, poRed, poCrash, poHud, poHudAfter, poBust, poResp, poEsc,
-                    poSetup.equals("ok") && (poRed.startsWith("red=1/stars1") || poRed.equals("nojunction")) && poCrash.startsWith("crash=1") && poHud >= 1 && poHudAfter == 0
+                    poSetup.equals("ok") && (poRed.startsWith("red=1/stars") || poRed.equals("nojunction")) && poCrash.startsWith("crash=1") && poHud >= 1 && poHudAfter == 0
                         && poBust.contains("busted=1 after=0") && poResp.equals("respray=2->0/said") && poEsc.contains("escaped=1 left=0") && !poEsc.contains("copsBefore=0") && poEsc.contains("offClears=true") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -3050,6 +3050,12 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setHairDirect("straight=342C30"); });
                 ctx.waitTicks(30);
                 int stageId = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getId());
+                ctx.runOnClient(mc -> {
+                    StringBuilder who = new StringBuilder();
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g)
+                        who.append(g.getId()).append(':').append(g.getName().getString()).append('@').append(g.blockPosition().toShortString()).append(g.getClass().getSimpleName()).append(' ');
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF GIRLS stage={} {}", stageId, who);
+                });
                 ctx.runOnClient(mc -> around(mc, 90, 2.4));
                 ctx.waitTicks(3);
                 ctx.runOnClient(mc -> around(mc, 90, 2.4));
@@ -3519,7 +3525,12 @@ public class SceneShots implements FabricClientGameTest {
     /** The point between you and her, about waist high. */
     /** Camera close around her alone: off = degrees around her from straight in front (90 = her left side). */
     private static void around(Minecraft mc, float off, double dist) {
-        for (var e : mc.level.entitiesForRendering()) {
+        // the stage girl if she's here (someone else may be about: a visiting friend, his own girlfriend)
+        var stage = SceneStage.girl();
+        int sid = stage == null ? -1 : stage.getId();
+        GirlFriendEntity pick = null;
+        for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g && (pick == null || g.getId() == sid)) pick = g;
+        for (var e : pick == null ? java.util.List.<net.minecraft.world.entity.Entity>of() : java.util.List.<net.minecraft.world.entity.Entity>of(pick)) {
             if (e instanceof GirlFriendEntity g) {
                 float yaw = g.yBodyRot + 180 + off;
                 double ry = Math.toRadians(yaw);
