@@ -4008,6 +4008,23 @@ public class SceneShots implements FabricClientGameTest {
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF LOT first car at {}", first);
                         return " lotSeen=" + seen;
                     });
+                    // (debug) a car spawned now, in the same view, to compare with the ones placed at build time
+                    sp.getServer().runOnServer(server -> {
+                        var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, server.overworld());
+                        car.snapTo(lmO.getX() + 272.5, lmO.getY() + 1, lmO.getZ() + 112.5, 90, 0);
+                        car.setColor(net.minecraft.world.item.DyeColor.LIME);
+                        server.overworld().addFreshEntity(car);
+                        var lvl = server.overworld();
+                        var near = lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(lmO.getX() + 248, lmO.getY(), lmO.getZ() + 100, lmO.getX() + 296, lmO.getY() + 4, lmO.getZ() + 125));
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF LOT server sees {} cars in rows z100-125, pending={}", near.size(), com.beckytidus.girlfriendmod.city.Spawns.pending());
+                    });
+                    shot(ctx, sp, lmO, new double[]{272, 9, 128, 180, 22, 272, 124}, "mall_dealership_lot_fresh");
+                    ctx.runOnClient(mc -> {
+                        StringBuilder sb = new StringBuilder();
+                        for (var e : mc.level.entitiesForRendering()) if (e instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && e.getZ() - lmO.getZ() > 100 && e.getZ() - lmO.getZ() < 125 && e.getX() - lmO.getX() > 248)
+                            sb.append(String.format(java.util.Locale.ROOT, "[%.0f,%.0f,%.0f c=%s inv=%s t=%d] ", e.getX() - lmO.getX(), e.getY() - lmO.getY(), e.getZ() - lmO.getZ(), c.getColor(), e.isInvisible(), e.tickCount));
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF LOT client rows z100-125: {}", sb);
+                    });
                     ctx.runOnClient(mc -> restore(mc));
                     // into the jeweller's: ring the bell, the shop opens
                     sp.getServer().runOnServer(server -> {
