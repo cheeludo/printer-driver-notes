@@ -37,6 +37,7 @@ public final class Wanted {
         int stars;
         long lastSeen, quietUntil, crashCool, gotAt;
         int still;
+        double lastCd;
         double lastX = Double.NaN, lastZ;
         int lastJunction = -1;
         final List<CarEntity> cops = new ArrayList<>();
@@ -47,6 +48,8 @@ public final class Wanted {
     public static int crashes, redRuns, copsSpawned, busts, escapes, resprays;
     /** Seconds out of sight to lose them: base + per star. Tests shorten it. */
     public static int loseBase = 8, losePerStar = 4;
+    /** How long they keep looking after you get a star, even with no police car near yet. */
+    public static int searchTicks = 400;
     /** How often a red light you run (with no police around) gets you a star. */
     public static double redChance = 0.4;
 
@@ -208,7 +211,7 @@ public final class Wanted {
                 closest = c;
             }
         }
-        if (seen || now - h.gotAt < 400) h.lastSeen = now; // (the first 20 seconds they're out looking for you anyway)
+        if (seen || now - h.gotAt < searchTicks) h.lastSeen = now; // (the first 20 seconds they're out looking for you anyway)
         // gone long enough: they give up
         if (now - h.lastSeen > (loseBase + losePerStar * h.stars) * 20L) {
             escapes++;
@@ -217,6 +220,7 @@ public final class Wanted {
             return;
         }
         // a bust: stopped with a police car right there
+        h.lastCd = cd;
         if (closest != null && cd < 5.5 && (car == null || Math.hypot(car.getX() - car.xo, car.getZ() - car.zo) < 0.04)) h.still += 2;
         else h.still = Math.max(0, h.still - 2);
         if (h.still >= 60) {
@@ -330,6 +334,13 @@ public final class Wanted {
         d.tx = you.getX();
         d.tz = you.getZ();
         return Traffic.drive(cop, d) ? d : null;
+    }
+
+    /** For tests and logs. */
+    public static String debug(ServerPlayer p) {
+        Heat h = HEAT.get(p.getUUID());
+        return h == null ? "none" : "stars" + h.stars + " still" + h.still + " cops" + h.cops.size() + String.format(java.util.Locale.ROOT, " cd%.2f", h.lastCd)
+            + " seenAgo" + (p.level().getGameTime() - h.lastSeen);
     }
 
     /** For tests: forget everyone's heat. */

@@ -2344,7 +2344,8 @@ public class SceneShots implements FabricClientGameTest {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         for (var c : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(200), com.beckytidus.girlfriendmod.entity.CarEntity::isPolice))
                             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF COP at {} {} dist={} {} stars={}", (int) c.getX(), (int) c.getZ(), (int) c.distanceTo(pl),
-                                c.trafficDriver() == null ? "nodriver" : c.trafficDriver().debug(), com.beckytidus.girlfriendmod.city.Wanted.stars(pl));
+                                c.trafficDriver() == null ? "nodriver" : c.trafficDriver().debug(), com.beckytidus.girlfriendmod.city.Wanted.debug(pl)
+                                + " carMoved=" + (pl.getVehicle() == null ? "nocar" : String.format(java.util.Locale.ROOT, "%.3f", Math.hypot(pl.getVehicle().getX() - pl.getVehicle().xo, pl.getVehicle().getZ() - pl.getVehicle().zo))));
                     });
                     if (!poShot && cd < 16) {
                         ctx.takeScreenshot("police_chase");
@@ -2386,6 +2387,7 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     com.beckytidus.girlfriendmod.city.Wanted.loseBase = 1;
                     com.beckytidus.girlfriendmod.city.Wanted.losePerStar = 1;
+                    com.beckytidus.girlfriendmod.city.Wanted.searchTicks = 20;
                     pl.stopRiding();
                     pl.teleportTo(server.overworld(), place.x0() - 260.5, place.ground() + 30, place.z0() - 260.5, java.util.Set.of(), 0, 0, true);
                     pl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
@@ -2395,6 +2397,7 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     com.beckytidus.girlfriendmod.city.Wanted.loseBase = 8;
                     com.beckytidus.girlfriendmod.city.Wanted.losePerStar = 4;
+                    com.beckytidus.girlfriendmod.city.Wanted.searchTicks = 400;
                     return "copsBefore=" + poCopsBefore + " escaped=" + (com.beckytidus.girlfriendmod.city.Wanted.escapes - poEsc0) + " left=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
                 });
                 int poHudAfter = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.wanted);
