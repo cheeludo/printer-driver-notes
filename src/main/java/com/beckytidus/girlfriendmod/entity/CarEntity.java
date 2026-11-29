@@ -42,6 +42,8 @@ public class CarEntity extends Mob {
     public static final String[] HORNS = {"Classic", "Bell", "Big rig", "Love tune"};
     /** Parked in front of a TV that's on: a drive-in movie (she snuggles over to your seat). */
     private static final EntityDataAccessor<Boolean> DRIVE_IN = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** She's driving (you're in the passenger seat): nobody's controls move it, the city driver does. */
+    private static final EntityDataAccessor<Boolean> CHAUFFEUR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     /** 0 = convertible, 1 = sports car, 2 = van (from the entity type). */
     public final int kind;
     private final double maxSpeed, reverse, accel;
@@ -85,6 +87,7 @@ public class CarEntity extends Mob {
         builder.define(COLOR, getType() == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? DyeColor.BLACK.getId() : DyeColor.PINK.getId());
         builder.define(DRIVE_IN, false);
         builder.define(UNDERGLOW, -1);
+        builder.define(CHAUFFEUR, false);
         builder.define(HORN, 0);
     }
 
@@ -263,6 +266,7 @@ public class CarEntity extends Mob {
     /** The driver is whoever got in first (if it's a player). */
     @Override
     public LivingEntity getControllingPassenger() {
+        if (entityData.get(CHAUFFEUR)) return null;
         return getFirstPassenger() instanceof Player p ? p : null;
     }
 
@@ -270,6 +274,7 @@ public class CarEntity extends Mob {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         int i = getPassengers().indexOf(passenger);
+        if (entityData.get(CHAUFFEUR) && getPassengers().size() > 1) i = 1 - Math.min(1, i); // she's at the wheel: swap seats
         double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 1 || kind == 3 ? 0.34 : 0.36); // +x is the car's left when it faces +z
         double up = kind == 2 ? 0.62 : kind == 1 ? 0.3 : kind == 3 ? 0.34 : 0.42, fwd = kind == 2 ? 0.45 : kind == 1 ? -0.15 : kind == 3 ? -0.25 : -0.05;
         return new Vec3(side, up, fwd).yRot(-getYRot() * ((float) Math.PI / 180F));
@@ -427,11 +432,17 @@ public class CarEntity extends Mob {
     public void makeTraffic(com.beckytidus.girlfriendmod.city.Traffic.Driver d) {
         traffic = d;
         setNoGravity(true);
+        entityData.set(CHAUFFEUR, d.chauffeur);
+    }
+
+    public boolean herDriving() {
+        return entityData.get(CHAUFFEUR);
     }
 
     /** Back to normal (she's done driving, or a traffic car gets taken). */
     public void clearTraffic() {
         traffic = null;
+        entityData.set(CHAUFFEUR, false);
         setNoGravity(false);
         speed = 0;
         vx = 0;

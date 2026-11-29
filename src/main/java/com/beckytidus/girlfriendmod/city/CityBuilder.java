@@ -222,6 +222,11 @@ public final class CityBuilder {
                 club = true;
             }
         }
+        // a gas station out toward the edge: the last garden or pair of houses
+        for (int i = kinds.length - 1; i >= 0; i--) if (kinds[i].equals("garden") || kinds[i].equals("houses")) {
+            kinds[i] = "gas";
+            break;
+        }
         // Pink Customs takes the first row of shops (or a pair of houses)
         boolean garage = false;
         for (String want : new String[]{"shops", "houses", "apartments", "garden"}) {
@@ -581,6 +586,7 @@ public final class CityBuilder {
             case "casino" -> casino(b, x0, z0, g);
             case "customs" -> Garage.build(b, x0, z0, g);
             case "club" -> Club.build(b, x0, z0, g);
+            case "gas" -> GasStation.build(b, x0, z0, g);
             case "plaza" -> plaza(b, x0, z0, g, r);
             case "parking" -> {
                 parking(b, x0, z0, g);

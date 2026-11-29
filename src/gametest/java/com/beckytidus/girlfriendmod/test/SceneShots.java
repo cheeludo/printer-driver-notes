@@ -1047,6 +1047,23 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(40);
                 ctx.takeScreenshot("city_cafe");
+                // the gas station and the club, from the street
+                for (String lotKind : new String[]{"gas", "club", "customs"}) {
+                    int li = com.beckytidus.girlfriendmod.city.CityBuilder.lastLots.indexOf(lotKind);
+                    if (li < 0) continue;
+                    var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
+                    int P = com.beckytidus.girlfriendmod.city.CityBuilder.P, R = com.beckytidus.girlfriendmod.city.CityBuilder.ROAD;
+                    int size = (com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan - R) / P;
+                    double lx = o.getX() + (li / size) * P + R + 13, lz = o.getZ() + (li % size) * P + R + (lotKind.equals("gas") ? -6 : 36);
+                    movePlayer(sp, lx, lz);
+                    ctx.runOnClient(mc -> {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(lx, o.getY() + 5, lz);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = lotKind.equals("gas") ? 0 : 180;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 12;
+                    });
+                    ctx.waitTicks(40);
+                    ctx.takeScreenshot("city_lot_" + lotKind);
+                }
                 movePlayer(sp, com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getX() + com.beckytidus.girlfriendmod.city.CityBuilder.P + 5.5,
                     com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan + 56);
                 // the Road Planner: an avenue from outside the city straight into one of its streets, then undo
@@ -2061,7 +2078,7 @@ public class SceneShots implements FabricClientGameTest {
                     String msg = com.beckytidus.girlfriendmod.city.Chauffeur.start(pl);
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHAUFFEUR gps: {} | start: {}", gpsMsg, msg);
                     var car = server.overworld().getEntity(java.util.UUID.fromString(chCarId));
-                    boolean herDriving = car instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.getFirstPassenger() instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity && c.isTraffic();
+                    boolean herDriving = car instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.herDriving() && c.isTraffic() && c.getControllingPassenger() == null;
                     return "started=" + (com.beckytidus.girlfriendmod.city.Chauffeur.trips - trips) + " herAtWheel=" + herDriving;
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });

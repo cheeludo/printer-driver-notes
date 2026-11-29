@@ -38,10 +38,8 @@ public final class Chauffeur {
         if (Traffic.grid(p.level().getServer()) == null) return "She only knows the city's streets: build a city first.";
         var d = Traffic.chauffeur(car, mark.x(), mark.z());
         if (d == null) return "Get onto one of the city's streets first.";
-        // swap seats: her at the wheel, you beside her
-        car.ejectPassengers();
-        g.startRiding(car, true, true);
-        p.startRiding(car, true, true);
+        // she slides over to the wheel (the seats swap), you ride beside her
+        if (g.getVehicle() != car) g.startRiding(car, true, true);
         car.makeTraffic(d);
         trips++;
         g.say(g.pick("Buckle up, I'm driving~", "Sit back, handsome. I know the way.", "Ooh, my turn! Hands where I can see them.", "Next stop: " + mark.label().replaceAll("^[^A-Za-z]+", "") + "!"));
@@ -59,9 +57,6 @@ public final class Chauffeur {
         car.clearTraffic();
         arrivals++;
         if (p != null) {
-            car.ejectPassengers();
-            p.startRiding(car, true, true);
-            if (g != null) g.startRiding(car, true, true);
             Travel.GPS.remove(p.getUUID());
             p.sendSystemMessage(Component.literal("📍 You're here. Back to you at the wheel.").withColor(0xFF7EB6), true);
         }
