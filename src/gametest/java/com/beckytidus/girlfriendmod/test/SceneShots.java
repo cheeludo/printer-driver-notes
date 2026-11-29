@@ -2023,6 +2023,83 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(SceneShots::restore);
                 ctx.waitTicks(20);
             }
+            // let her drive: GPS on the casino, she takes the wheel and drives you there through the streets, then hands it back
+            if (only == null || only.isBlank() || only.contains("chauffeur")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    if (place == null || place.span() <= 0 || place.casino() == null) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    lvl.setChunkForced(0, 0, true);
+                    // start at the far corner of the city, on a street
+                    var at = new net.minecraft.core.BlockPos(place.x0() + 3, place.ground() + 1, place.z0() + com.beckytidus.girlfriendmod.city.CityBuilder.ROAD + 10);
+                    pl.setHealth(pl.getMaxHealth());
+                    pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR, lvl);
+                    car.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    pl.startRiding(car);
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.setNoAi(false);
+                        g.setFollowingQuiet(false);
+                        g.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
+                        g.startRiding(car, true, true);
+                    }
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend gps casino");
+                    int trips = com.beckytidus.girlfriendmod.city.Chauffeur.trips;
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend letherdrive");
+                    boolean herDriving = car.getFirstPassenger() instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity && car.isTraffic();
+                    return "started=" + (com.beckytidus.girlfriendmod.city.Chauffeur.trips - trips) + " herAtWheel=" + herDriving + " " + car.getUUID();
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                int arrivals0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Chauffeur.arrivals);
+                double startD = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    return place == null || place.casino() == null ? 0 : Math.hypot(pl.getX() - place.casino().getX(), pl.getZ() - place.casino().getZ());
+                });
+                boolean shot = false;
+                int waited = 0;
+                for (; waited < 2400; waited += 100) {
+                    ctx.waitTicks(100);
+                    if (!shot && waited >= 200) {
+                        ctx.takeScreenshot("chauffeur_she_drives");
+                        shot = true;
+                    }
+                    int arr = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Chauffeur.arrivals);
+                    if (arr > arrivals0) break;
+                }
+                String end = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    double d = place == null || place.casino() == null ? 999 : Math.hypot(pl.getX() - place.casino().getX(), pl.getZ() - place.casino().getZ());
+                    boolean youDrive = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.getControllingPassenger() == pl && !c.isTraffic();
+                    return String.format(java.util.Locale.ROOT, "arrived=%d endDist=%.0f youDriveAgain=%s", com.beckytidus.girlfriendmod.city.Chauffeur.arrivals, d, youDrive);
+                });
+                ctx.takeScreenshot("chauffeur_arrived");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chauffeur {} startDist={} ticks={} {} {}", setup.replaceAll(" [0-9a-f-]{36}$", ""), (int) startD, waited, end,
+                    setup.startsWith("started=1 herAtWheel=true") && !end.startsWith("arrived=" + arrivals0) && end.contains("youDriveAgain=true")
+                        && Double.parseDouble(end.replaceAll(".*endDist=([0-9]+).*", "$1")) < 45 ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    var her = SceneStage.girl();
+                    pl.stopRiding();
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
+                    if (v != null) v.discard();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    server.overworld().setChunkForced(0, 0, false);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

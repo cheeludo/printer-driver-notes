@@ -126,6 +126,10 @@ public final class Traffic {
         public double speed, cruise;
         int stopped, honkCooldown;
         public String why = "";
+        /** Set when she's driving you somewhere: the junction to head for, the spot itself, and how it's going. */
+        public boolean chauffeur, arriving, done;
+        int destK = -1, destM = -1;
+        double tx, tz;
 
         Driver(int dir, int k, int m, double cruise) {
             this.dir = dir;
@@ -148,7 +152,11 @@ public final class Traffic {
                 List<Integer> weights = new ArrayList<>();
                 int right = (d.dir + 1) % 4, left = (d.dir + 3) % 4;
                 // right-hand traffic: "right" of north is east
-                for (int[] w : new int[][]{{d.dir, 6}, {right, 3}, {left, 2}}) if (street(level, gr, d.k, d.m, w[0])) {
+                int routed = d.chauffeur ? route(level, gr, d) : -1;
+                if (routed >= 0) {
+                    ways.add(routed);
+                    weights.add(1);
+                } else for (int[] w : new int[][]{{d.dir, 6}, {right, 3}, {left, 2}}) if (street(level, gr, d.k, d.m, w[0])) {
                     ways.add(w[0]);
                     weights.add(w[1]);
                 }
@@ -181,6 +189,15 @@ public final class Traffic {
                 }
                 d.dir = out;
                 d.inJunction = true;
+            } else if (d.arriving) {
+                d.done = true; // pulled up at the spot
+                d.speed = 0;
+                return true;
+            } else if (d.chauffeur && d.k == d.destK && d.m == d.destM) {
+                // through the last junction: pull up a little way down the street
+                Vec3 out = exit(d.dir, gr.jx(d.k), gr.jz(d.m), y);
+                d.path.add(out.add(DX[d.dir] * 9, 0, DZ[d.dir] * 9));
+                d.arriving = true;
             } else {
                 // out of the junction: straight down the street to the next one
                 d.k += DX[d.dir];
@@ -265,6 +282,107 @@ public final class Traffic {
         car.yBodyRot = yaw;
         car.setDeltaMovement(moved);
         return true;
+    }
+
+    /** Which way to leave junction (k, m) to get closer to her destination (a shortest path over the streets), or -1. */
+    static int route(ServerLevel level, Grid gr, Driver d) {
+        int n = gr.size() + 1;
+        if (d.k == d.destK && d.m == d.destM) {
+            // the last junction: leave by the street whose lane passes closest to the spot
+            int best = -1;
+            double bestD = Double.MAX_VALUE;
+            for (int dir = 0; dir < 4; dir++) {
+                if (!street(level, gr, d.k, d.m, dir)) continue;
+                Vec3 out = exit(dir, gr.jx(d.k), gr.jz(d.m), 0).add(DX[dir] * 9, 0, DZ[dir] * 9);
+                double dd = Math.hypot(out.x - d.tx, out.z - d.tz);
+                if (dd < bestD) {
+                    bestD = dd;
+                    best = dir;
+                }
+            }
+            return best;
+        }
+        // breadth-first from the destination back, then step to the neighbour one closer
+        int[] dist = new int[n * n];
+        java.util.Arrays.fill(dist, -1);
+        ArrayDeque<int[]> q = new ArrayDeque<>();
+        dist[d.destK * n + d.destM] = 0;
+        q.add(new int[]{d.destK, d.destM});
+        while (!q.isEmpty()) {
+            int[] c = q.poll();
+            for (int dir = 0; dir < 4; dir++) {
+                int nk = c[0] + DX[dir], nm = c[1] + DZ[dir];
+                if (nk < 0 || nm < 0 || nk >= n || nm >= n || dist[nk * n + nm] >= 0) continue;
+                if (!street(level, gr, nk, nm, (dir + 2) % 4)) continue; // a street from there back to here
+                dist[nk * n + nm] = dist[c[0] * n + c[1]] + 1;
+                q.add(new int[]{nk, nm});
+            }
+        }
+        int best = -1, bestD = Integer.MAX_VALUE;
+        for (int dir = 0; dir < 4; dir++) {
+            int nk = d.k + DX[dir], nm = d.m + DZ[dir];
+            if (nk < 0 || nm < 0 || nk >= n || nm >= n || !street(level, gr, d.k, d.m, dir)) continue;
+            int dd = dist[nk * n + nm];
+            if (dd >= 0 && dd < bestD) {
+                bestD = dd;
+                best = dir;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * She takes the wheel: puts the car on the nearest lane and plans a route to (tx, tz). Returns null if the car isn't
+     * on (or right next to) the city's streets.
+     */
+    public static Driver chauffeur(CarEntity car, double tx, double tz) {
+        if (!(car.level() instanceof ServerLevel level)) return null;
+        Grid gr = grid(level.getServer());
+        if (gr == null) return null;
+        double y = gr.g() + 1;
+        // the nearest lane
+        double best = Double.MAX_VALUE;
+        int bk = -1, bm = -1, bdir = -1;
+        Vec3 bp = null;
+        for (int k = 0; k <= gr.size(); k++) for (int m = 0; m <= gr.size(); m++) for (int dir = 0; dir < 4; dir++) {
+            if (!street(level, gr, k, m, dir)) continue;
+            Vec3 a = exit(dir, gr.jx(k), gr.jz(m), y), b = entry(dir, gr.jx(k + DX[dir]), gr.jz(m + DZ[dir]), y);
+            Vec3 ab = b.subtract(a);
+            double t = Math.clamp(car.position().subtract(a).dot(ab) / ab.lengthSqr(), 0.05, 0.85);
+            Vec3 p = a.add(ab.scale(t));
+            double dd = p.distanceToSqr(car.getX(), y, car.getZ());
+            // prefer the lane going roughly the way the car points
+            Vec3 face = Vec3.directionFromRotation(0, car.getYRot());
+            if (face.x * DX[dir] + face.z * DZ[dir] < -0.3) dd += 16;
+            if (dd < best) {
+                best = dd;
+                bk = k;
+                bm = m;
+                bdir = dir;
+                bp = p;
+            }
+        }
+        if (bp == null || best > 30 * 30) return null;
+        int nk = bk + DX[bdir], nm = bm + DZ[bdir];
+        Driver d = new Driver(bdir, nk, nm, 0.42);
+        d.chauffeur = true;
+        d.tx = tx;
+        d.tz = tz;
+        // the junction nearest the spot
+        double bd = Double.MAX_VALUE;
+        for (int k = 0; k <= gr.size(); k++) for (int m = 0; m <= gr.size(); m++) {
+            double dd = Math.hypot(gr.jx(k) + 5.5 - tx, gr.jz(m) + 5.5 - tz);
+            if (dd < bd) {
+                bd = dd;
+                d.destK = k;
+                d.destM = m;
+            }
+        }
+        d.path.add(entry(bdir, gr.jx(nk), gr.jz(nm), y));
+        float yaw = (float) Math.toDegrees(Math.atan2(-DX[bdir], DZ[bdir]));
+        car.snapTo(bp.x, y, bp.z, yaw, 0);
+        car.setYRot(yaw);
+        return d;
     }
 
     // ---------------------------------------------------------------- keeping the streets busy near you

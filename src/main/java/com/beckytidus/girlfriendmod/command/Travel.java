@@ -54,7 +54,7 @@ public final class Travel {
         } else out.add(new Spot("city", "🏙 The city", false, "build one here"));
         BlockPos ph = CityBuilder.loadPenthouse(server);
         if (ph != null) out.add(new Spot("penthouse", "🌇 Penthouse", true, far(p, ph.getX(), ph.getZ()), ph.getX() + 0.5, ph.getZ() + 0.5));
-        else out.add(new Spot("", "🌇 Penthouse", false, "comes with a city"));
+        else out.add(new Spot("", "🌇 Penthouse", false, "with a city"));
         if (place != null && place.casino() != null) out.add(new Spot("casino", "🎰 Casino & bar", true, far(p, place.casino().getX(), place.casino().getZ()), place.casino().getX() + 0.5, place.casino().getZ() + 0.5));
         else out.add(new Spot("casino", "🎰 Casino & bar", false, "build one here"));
         BlockPos club = com.beckytidus.girlfriendmod.city.Club.load(server);

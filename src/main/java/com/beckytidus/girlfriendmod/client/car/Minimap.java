@@ -156,6 +156,13 @@ public final class Minimap {
             sp += "  ·  📍 " + Gps.label + " " + (d < 1000 ? d + "m" : String.format(java.util.Locale.ROOT, "%.1fkm", d / 1000.0));
         }
         int tw = mc.font.width(sp);
+        // a hint: she can drive you there
+        boolean herIn = false;
+        for (Entity e : car.getPassengers()) if (e instanceof GirlFriendEntity) herIn = true;
+        if (Gps.active && herIn && car.getControllingPassenger() == mc.player) {
+            String hint = "N: let her drive";
+            g.text(mc.font, hint, x + N / 2 - mc.font.width(hint) / 2, y + N + 17, 0xFFFF9FCF, true);
+        }
         int tx = Math.min(x + N / 2 - tw / 2, w - tw - 6);
         g.fill(tx - 4, y + N + 2, tx + tw + 4, y + N + 14, 0x90000000);
         g.text(mc.font, sp, tx, y + N + 4, 0xFFFFFFFF, false);

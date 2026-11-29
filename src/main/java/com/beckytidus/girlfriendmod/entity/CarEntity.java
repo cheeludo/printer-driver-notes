@@ -429,15 +429,31 @@ public class CarEntity extends Mob {
         setNoGravity(true);
     }
 
+    /** Back to normal (she's done driving, or a traffic car gets taken). */
+    public void clearTraffic() {
+        traffic = null;
+        setNoGravity(false);
+        speed = 0;
+        vx = 0;
+        vz = 0;
+        setDeltaMovement(Vec3.ZERO);
+    }
+
     @Override
     public boolean shouldBeSaved() {
-        return traffic == null && super.shouldBeSaved();
+        return (traffic == null || traffic.chauffeur) && super.shouldBeSaved();
     }
 
     @Override
     public void tick() {
         if (!level().isClientSide() && traffic != null) {
-            if (!getPassengers().isEmpty()) {
+            boolean player = false;
+            for (Entity e : getPassengers()) if (e instanceof Player) player = true;
+            if (traffic.chauffeur) {
+                // she's driving you: stop if you got out, pull up when you're there
+                if (!player || !com.beckytidus.girlfriendmod.city.Traffic.drive(this, traffic)) com.beckytidus.girlfriendmod.city.Chauffeur.stop(this, !player);
+                else if (traffic.done) com.beckytidus.girlfriendmod.city.Chauffeur.arrive(this);
+            } else if (!getPassengers().isEmpty()) {
                 // someone got in: it's theirs now
                 traffic = null;
                 setNoGravity(false);

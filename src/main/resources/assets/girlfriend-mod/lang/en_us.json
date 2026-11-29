@@ -307,5 +307,6 @@
   "block.girlfriend-mod.customs_pad": "Pink Customs Pad",
   "key.girlfriend-mod.horn": "Car horn",
   "item.girlfriend-mod.helicopter": "Helicopter",
-  "entity.girlfriend-mod.helicopter": "Helicopter"
+  "entity.girlfriend-mod.helicopter": "Helicopter",
+  "key.girlfriend-mod.let_her_drive": "Let her drive (to your GPS mark)"
 }

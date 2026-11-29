@@ -204,7 +204,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | gps <place> | horn | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | gps <place> | letherdrive | horn | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -436,6 +436,11 @@ public class GirlFriendCommand {
                 p.sendSystemMessage(GirlfriendText.info(Travel.gps(p, StringArgumentType.getString(context, "place"))), true);
                 return 1;
             })))
+            .then(Commands.literal("letherdrive").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.Chauffeur.start(p)), true);
+                return 1;
+            }))
             .then(Commands.literal("horn").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 if (p.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.honk();

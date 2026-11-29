@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 /** Opens Pink Customs when you stop on its pad (once per visit), and the horn key (B) while you drive. */
 @Environment(EnvType.CLIENT)
 public final class CustomsClient {
-    public static KeyMapping HORN;
+    public static KeyMapping HORN, LET_HER_DRIVE;
     private static int still;
     private static boolean shownThisVisit;
     /** For tests. */
@@ -22,12 +22,15 @@ public final class CustomsClient {
     public static void register(KeyMapping.Category cat) {
         HORN = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.girlfriend-mod.horn", com.mojang.blaze3d.platform.InputConstants.KEY_B, cat));
+        LET_HER_DRIVE = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
+            new KeyMapping("key.girlfriend-mod.let_her_drive", com.mojang.blaze3d.platform.InputConstants.KEY_N, cat));
     }
 
     public static void tick(Minecraft mc) {
         if (mc.player == null || mc.level == null) return;
         boolean inCar = mc.player.getVehicle() instanceof CarEntity;
         while (HORN != null && HORN.consumeClick()) if (inCar) mc.player.connection.sendCommand("girlfriend horn");
+        while (LET_HER_DRIVE != null && LET_HER_DRIVE.consumeClick()) if (inCar) mc.player.connection.sendCommand("girlfriend letherdrive");
         if (!(mc.player.getVehicle() instanceof CarEntity car) || car.getControllingPassenger() != mc.player) {
             still = 0;
             shownThisVisit = false;
