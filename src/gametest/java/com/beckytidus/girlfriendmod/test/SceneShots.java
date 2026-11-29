@@ -1001,12 +1001,12 @@ public class SceneShots implements FabricClientGameTest {
                 var wall = com.beckytidus.girlfriendmod.city.Ads.lastWall;
                 var wallF = com.beckytidus.girlfriendmod.city.Ads.lastWallFacing;
                 if (wall != null) {
-                    double camX = wall.getX() + 0.5 + wallF.getStepX() * 30, camZ = wall.getZ() + 0.5 + wallF.getStepZ() * 30;
+                    double camX = wall.getX() + 0.5 + wallF.getStepX() * 8.5, camZ = wall.getZ() + 0.5 + wallF.getStepZ() * 8.5;
                     movePlayer(sp, camX, camZ);
                     ctx.runOnClient(mc -> {
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(camX, wall.getY() + 6, camZ);
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = wallF.getOpposite().toYRot();
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = -12;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = -14;
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                     });
                     ctx.waitTicks(60);
