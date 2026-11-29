@@ -119,6 +119,25 @@ public final class Minimap {
             g.fill(px - (her ? 2 : 1), py - (her ? 2 : 1), px + (her ? 2 : 2), py + (her ? 2 : 2), 0xFF000000);
             g.fill(px - 1, py - 1, px + (her ? 2 : 1), py + (her ? 2 : 1), col);
         }
+        // the GPS mark: a pink diamond (pinned to the rim while it's far) and its distance under the speed
+        if (Gps.active) {
+            double ox = Gps.x - car.getX(), oz = Gps.z - car.getZ();
+            double sx = ox * rx + oz * rz, sy = -(ox * fx + oz * fz);
+            double len = Math.sqrt(sx * sx + sy * sy), lim = N / 2.0 - 6;
+            if (len > lim) {
+                sx *= lim / len;
+                sy *= lim / len;
+            }
+            int px = cx + (int) Math.round(sx), py = cy + (int) Math.round(sy);
+            for (int k = 0; k <= 3; k++) {
+                g.fill(px - (3 - k) - 1, py - k - 1, px + (3 - k) + 2, py - k, 0xFF000000);
+                g.fill(px - (3 - k) - 1, py + k, px + (3 - k) + 2, py + k + 1, 0xFF000000);
+            }
+            for (int k = 0; k <= 2; k++) {
+                g.fill(px - (2 - k), py - k, px + (2 - k) + 1, py - k + 1, 0xFFFF4FA0);
+                g.fill(px - (2 - k), py + k, px + (2 - k) + 1, py + k + 1, 0xFFFF4FA0);
+            }
+        }
         // you: a white arrow in the middle, pointing up
         g.fill(cx, cy - 4, cx + 1, cy + 3, 0xFFFFFFFF);
         g.fill(cx - 1, cy - 2, cx + 2, cy + 2, 0xFFFFFFFF);
@@ -132,8 +151,13 @@ public final class Minimap {
         // speed underneath
         double bps = Math.sqrt(Math.pow(car.getX() - car.xo, 2) + Math.pow(car.getZ() - car.zo, 2)) * 20;
         String sp = (int) Math.round(bps * 3.6) + " km/h";
+        if (Gps.active) {
+            int d = (int) Gps.distance(mc);
+            sp += "  ·  📍 " + Gps.label + " " + (d < 1000 ? d + "m" : String.format(java.util.Locale.ROOT, "%.1fkm", d / 1000.0));
+        }
         int tw = mc.font.width(sp);
-        g.fill(x + N / 2 - tw / 2 - 4, y + N + 2, x + N / 2 + tw / 2 + 4, y + N + 14, 0x90000000);
-        g.text(mc.font, sp, x + N / 2 - tw / 2, y + N + 4, 0xFFFFFFFF, false);
+        int tx = Math.min(x + N / 2 - tw / 2, w - tw - 6);
+        g.fill(tx - 4, y + N + 2, tx + tw + 4, y + N + 14, 0x90000000);
+        g.text(mc.font, sp, tx, y + N + 4, 0xFFFFFFFF, false);
     }
 }

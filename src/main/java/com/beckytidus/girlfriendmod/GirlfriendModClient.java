@@ -48,6 +48,7 @@ public class GirlfriendModClient implements ClientModInitializer {
         com.beckytidus.girlfriendmod.client.jet.JetClient.register();
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "jet_hud"), com.beckytidus.girlfriendmod.client.jet.JetClient::extract);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "minimap"), com.beckytidus.girlfriendmod.client.car.Minimap::extract);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "gps"), com.beckytidus.girlfriendmod.client.car.Gps::extract);
         com.beckytidus.girlfriendmod.block.MusicBoxBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.music.MusicScreen(pos));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.MusicPlayer::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.StartupLock::tick);
@@ -77,6 +78,10 @@ public class GirlfriendModClient implements ClientModInitializer {
             }
             if (payload.from().equals("__places__")) {
                 com.beckytidus.girlfriendmod.client.extra.PlacesScreen.data = payload.clothes();
+                return;
+            }
+            if (payload.from().equals("__gps__")) {
+                com.beckytidus.girlfriendmod.client.car.Gps.set(payload.clothes());
                 return;
             }
             if (payload.from().equals("__travel__")) {
@@ -140,6 +145,7 @@ public class GirlfriendModClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.CameraClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.DreamHud::tick);
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.car.CustomsClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.car.Gps::tick);
         com.beckytidus.girlfriendmod.client.extra.ClipboardShot.register();
         com.beckytidus.girlfriendmod.client.extra.QuickKeys.register();
         com.beckytidus.girlfriendmod.client.screen.SettingsScreen.loadLocal();

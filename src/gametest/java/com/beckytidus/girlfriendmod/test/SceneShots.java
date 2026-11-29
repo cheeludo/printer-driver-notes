@@ -1840,6 +1840,86 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(20);
             }
+            // the helicopter: she sits beside you; Space climbs, W flies forward, let go and it hovers, Ctrl comes down
+            if (only == null || only.isBlank() || only.contains("heli_fly")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    int y = SceneStage.Y + 1;
+                    pl.teleportTo(lvl, 10000.5, y, 10000.5, java.util.Set.of(), 180, 0, true);
+                    for (int x = 9980; x <= 10020; x++) for (int z = 9900; z <= 10020; z++) {
+                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
+                        for (int yy = y; yy < y + 30; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                    var heli = new com.beckytidus.girlfriendmod.entity.HeliEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.HELI, lvl);
+                    heli.snapTo(10000.5, y, 9995.5, 180, 0);
+                    lvl.addFreshEntity(heli);
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.setNoAi(false);
+                        g.setFollowingQuiet(false);
+                        g.teleportTo(10002.5, y, 9997.5);
+                    }
+                    heli.interact(pl, net.minecraft.world.InteractionHand.MAIN_HAND, heli.position());
+                    return heli.getPassengers().size() + "";
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.player.setYRot(180); mc.player.setXRot(10); });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("heli_ground");
+                java.util.function.Supplier<double[]> where = () -> ctx.computeOnClient(mc -> mc.player.getVehicle() == null ? new double[]{0, 0, 0} : new double[]{mc.player.getVehicle().getX(), mc.player.getVehicle().getY(), mc.player.getVehicle().getZ()});
+                double[] p0 = where.get();
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                ctx.waitTicks(50);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+                double[] p1 = where.get();
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(50);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.takeScreenshot("heli_flying");
+                double[] p2 = where.get();
+                ctx.waitTicks(40);
+                double[] p3 = where.get();
+                ctx.waitTicks(20);
+                double[] p4 = where.get();
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL);
+                ctx.waitTicks(30);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL);
+                double[] p5 = where.get();
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = v.position().add(5, 1.5, 5);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 135;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 5;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    }
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("heli_side");
+                String r = String.format(java.util.Locale.ROOT, "seats=%s climb=%.1f forward=%.1f hoverDrift=%.2f down=%.1f", setup, p1[1] - p0[1],
+                    Math.hypot(p2[0] - p1[0], p2[2] - p1[2]), Math.abs(p4[1] - p3[1]) + Math.hypot(p4[0] - p3[0], p4[2] - p3[2]), p4[1] - p5[1]);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK heli_fly {} {}", r,
+                    setup.equals("2") && p1[1] - p0[1] > 5 && Math.hypot(p2[0] - p1[0], p2[2] - p1[2]) > 15 && Math.abs(p4[1] - p3[1]) + Math.hypot(p4[0] - p3[0], p4[2] - p3[2]) < 1.0
+                        && p4[1] - p5[1] > 3 ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    var her = SceneStage.girl();
+                    pl.stopRiding();
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
+                    if (v != null) v.discard();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

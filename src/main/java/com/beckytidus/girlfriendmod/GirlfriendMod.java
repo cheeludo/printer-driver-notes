@@ -39,6 +39,7 @@ public class GirlfriendMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(EntityRegistry.VAN, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.MUSCLE_CAR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.JET, com.beckytidus.girlfriendmod.entity.JetEntity.createJetAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.HELI, com.beckytidus.girlfriendmod.entity.HeliEntity.createHeliAttributes());
 		com.beckytidus.girlfriendmod.util.ModSettings.load();
 		com.beckytidus.girlfriendmod.interaction.OwnerEvents.register();
 		com.beckytidus.girlfriendmod.talk.Senses.init();
@@ -106,6 +107,7 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.SPORTS_CAR_KEYS);
 			output.accept(ItemRegistry.MUSCLE_CAR_KEYS);
 			output.accept(ItemRegistry.FIGHTER_JET);
+			output.accept(ItemRegistry.HELICOPTER);
 			for (var d : ItemRegistry.DRINKS) output.accept(d);
 			output.accept(ItemRegistry.VAN_KEYS);
 			output.accept(ItemRegistry.VAN_UPGRADE);

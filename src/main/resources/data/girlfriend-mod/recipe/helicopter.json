@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "transportation", "pattern": ["III", "PGP", "I I"], "key": {"I": "minecraft:iron_block", "P": "minecraft:pink_concrete", "G": "minecraft:glass"}, "result": {"id": "girlfriend-mod:helicopter", "count": 1}}

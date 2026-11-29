@@ -20,7 +20,14 @@ import java.util.List;
  */
 public final class Travel {
     /** One row: what to run, what it says, whether it exists yet, and a short note (distance or what clicking builds). */
-    public record Spot(String command, String label, boolean ready, String note) {
+    public record Spot(String command, String label, boolean ready, String note, double x, double z) {
+        Spot(String command, String label, boolean ready, String note) {
+            this(command, label, ready, note, Double.NaN, Double.NaN);
+        }
+
+        boolean placed() {
+            return ready && !Double.isNaN(x);
+        }
     }
 
     private Travel() {
@@ -38,23 +45,23 @@ public final class Travel {
         String h = GirlFriendCommand.HOMES.get(p.getUUID());
         if (h != null) {
             String[] f = h.split("\\|");
-            out.add(new Spot("home", "⌂ Home", true, far(p, Double.parseDouble(f[1]), Double.parseDouble(f[3]))));
+            out.add(new Spot("home", "⌂ Home", true, far(p, Double.parseDouble(f[1]), Double.parseDouble(f[3])), Double.parseDouble(f[1]), Double.parseDouble(f[3])));
         } else out.add(new Spot("sethome", "⌂ Home", false, "set it here"));
         var place = CityLife.place(server);
         if (place != null && place.span() > 0) {
             BlockPos c = cityStreet(place);
-            out.add(new Spot("gocity", "🏙 The city", true, far(p, c.getX(), c.getZ())));
+            out.add(new Spot("gocity", "🏙 The city", true, far(p, c.getX(), c.getZ()), c.getX() + 0.5, c.getZ() + 0.5));
         } else out.add(new Spot("city", "🏙 The city", false, "build one here"));
         BlockPos ph = CityBuilder.loadPenthouse(server);
-        if (ph != null) out.add(new Spot("penthouse", "🌇 Penthouse", true, far(p, ph.getX(), ph.getZ())));
+        if (ph != null) out.add(new Spot("penthouse", "🌇 Penthouse", true, far(p, ph.getX(), ph.getZ()), ph.getX() + 0.5, ph.getZ() + 0.5));
         else out.add(new Spot("", "🌇 Penthouse", false, "comes with a city"));
-        if (place != null && place.casino() != null) out.add(new Spot("casino", "🎰 Casino & bar", true, far(p, place.casino().getX(), place.casino().getZ())));
+        if (place != null && place.casino() != null) out.add(new Spot("casino", "🎰 Casino & bar", true, far(p, place.casino().getX(), place.casino().getZ()), place.casino().getX() + 0.5, place.casino().getZ() + 0.5));
         else out.add(new Spot("casino", "🎰 Casino & bar", false, "build one here"));
         BlockPos gar = com.beckytidus.girlfriendmod.city.Garage.load(server);
-        if (gar != null) out.add(new Spot("garage", "🔧 Pink Customs", true, far(p, gar.getX(), gar.getZ())));
+        if (gar != null) out.add(new Spot("garage", "🔧 Pink Customs", true, far(p, gar.getX(), gar.getZ()), gar.getX() + 0.5, gar.getZ() + 0.5));
         else out.add(new Spot("garage", "🔧 Pink Customs", false, "build one here"));
         BlockPos ap = AirportBuilder.load(server);
-        if (ap != null) out.add(new Spot("airport", "✈ Airport", true, far(p, ap.getX(), ap.getZ())));
+        if (ap != null) out.add(new Spot("airport", "✈ Airport", true, far(p, ap.getX(), ap.getZ()), ap.getX() + 0.5, ap.getZ() + 0.5));
         else out.add(new Spot("airport", "✈ Airport", false, place != null && place.span() > 0 ? "build one by the city" : "build one here"));
         var car = Valet.ride(p, "car");
         out.add(new Spot("car", "🚗 Bring my car", car != null, car == null ? "drive one first" : far(p, car.x(), car.z()) + " away"));
@@ -75,7 +82,7 @@ public final class Travel {
         StringBuilder b = new StringBuilder();
         for (Spot s : spots(p)) {
             if (b.length() > 0) b.append('\n');
-            b.append(s.command()).append('|').append(s.label()).append('|').append(s.ready() ? "1" : "0").append('|').append(s.note());
+            b.append(s.command()).append('|').append(s.label()).append('|').append(s.ready() ? "1" : "0").append('|').append(s.note()).append('|').append(s.placed() ? "1" : "0");
         }
         return b.toString();
     }
@@ -93,5 +100,30 @@ public final class Travel {
             }
             p.sendSystemMessage(line);
         }
+    }
+
+    /** Each player's GPS mark (x, z, label), for the minimap and for her when she drives. */
+    public static final java.util.Map<java.util.UUID, Spot> GPS = new java.util.HashMap<>();
+
+    /** Marks one of the travel spots on your GPS (or clears it with "clear"). Returns what to tell you. */
+    public static String gps(ServerPlayer p, String id) {
+        if (id.equals("clear")) {
+            GPS.remove(p.getUUID());
+            sendGps(p, null);
+            return "GPS cleared.";
+        }
+        for (Spot s : spots(p)) {
+            if (s.command().equals(id) && s.placed()) {
+                GPS.put(p.getUUID(), s);
+                sendGps(p, s);
+                return "GPS set: " + s.label().replaceAll("^[^A-Za-z]+", "") + " (" + s.note() + ").";
+            }
+        }
+        return "That place isn't built yet.";
+    }
+
+    static void sendGps(ServerPlayer p, Spot s) {
+        String data = s == null ? "" : s.x() + "|" + s.z() + "|" + s.label().replaceAll("^[^A-Za-z]+", "");
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__gps__", "", "", data));
     }
 }

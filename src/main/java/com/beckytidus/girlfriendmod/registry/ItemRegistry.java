@@ -48,7 +48,7 @@ public class ItemRegistry {
     /** Bar drinks (no alcohol): pink lemonade, cherry cola, strawberry milkshake, sparkling grape juice. */
     public static final java.util.List<Item> DRINKS = new java.util.ArrayList<>();
     public static Item PINK_LEMONADE, CHERRY_COLA, STRAWBERRY_SHAKE, GRAPE_FIZZ;
-    public static Item DIRTY_PLATES, SPEAKER_CABLE, CAR_KEYS, SPORTS_CAR_KEYS, VAN_KEYS, VAN_UPGRADE, REASONS_JAR, MUSCLE_CAR_KEYS, FIGHTER_JET;
+    public static Item DIRTY_PLATES, SPEAKER_CABLE, CAR_KEYS, SPORTS_CAR_KEYS, VAN_KEYS, VAN_UPGRADE, REASONS_JAR, MUSCLE_CAR_KEYS, FIGHTER_JET, HELICOPTER;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CasinoBlockEntity> CASINO_BLOCK_ENTITY;
     public static Block SLOT_MACHINE, ROULETTE_TABLE, POOL_LOUNGER, PHOTO_BOOTH;
     public static Block AMPLIFIER, SPEAKER, SUBWOOFER, WALL_TV;
@@ -169,6 +169,9 @@ public class ItemRegistry {
         CHERRY_COLA = drink("cherry_cola");
         STRAWBERRY_SHAKE = drink("strawberry_shake");
         GRAPE_FIZZ = drink("grape_fizz");
+        Identifier heliId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "helicopter");
+        HELICOPTER = Registry.register(BuiltInRegistries.ITEM, heliId, new com.beckytidus.girlfriendmod.item.HeliItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), heliId))));
         Identifier jarId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "jar_of_reasons");
         REASONS_JAR = Registry.register(BuiltInRegistries.ITEM, jarId, new com.beckytidus.girlfriendmod.item.ReasonsJarItem(new Item.Properties().stacksTo(1)
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), jarId))));

@@ -52,6 +52,14 @@ public class TravelScreen extends Screen {
             go.active = ready && !cmd.isEmpty();
             go.setTooltip(Tooltip.create(Component.literal(ready ? (vehicle ? "Call it over" : "Go there (she comes too)") : note)));
             addRenderableWidget(go);
+            if (f.length > 4 && f[4].equals("1")) {
+                Button pin = Button.builder(Component.literal("📍"), b -> {
+                    minecraft.player.connection.sendCommand("girlfriend gps " + cmd);
+                    minecraft.gui.setScreen(null);
+                }).bounds(left + W - 32, y, 22, 20).build();
+                pin.setTooltip(Tooltip.create(Component.literal("Mark it on your GPS instead (drive there yourself, or let her drive)")));
+                addRenderableWidget(pin);
+            }
             if (!ready && !cmd.isEmpty() && !vehicle) {
                 String build = cmd.equals("sethome") ? "Set home here" : "Build here";
                 Button b2 = Button.builder(Component.literal(build), b -> run(cmd)).bounds(left + 164, y, 86, 20).build();

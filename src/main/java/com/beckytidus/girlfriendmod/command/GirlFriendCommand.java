@@ -406,6 +406,11 @@ public class GirlFriendCommand {
                 reply(context, "Pink Customs." + (car ? " Your car's right here: drive it onto the pink pad and stop." : " Bring a car onto the pink pad and stop."));
                 return 1;
             }))
+            .then(Commands.literal("gps").then(Commands.argument("place", StringArgumentType.word()).executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                p.sendSystemMessage(GirlfriendText.info(Travel.gps(p, StringArgumentType.getString(context, "place"))), true);
+                return 1;
+            })))
             .then(Commands.literal("horn").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 if (p.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.honk();

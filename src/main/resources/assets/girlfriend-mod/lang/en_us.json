@@ -305,5 +305,7 @@
   "block.girlfriend-mod.video_wall": "Video Wall",
   "block.girlfriend-mod.vending_machine": "Drinks Machine",
   "block.girlfriend-mod.customs_pad": "Pink Customs Pad",
-  "key.girlfriend-mod.horn": "Car horn"
+  "key.girlfriend-mod.horn": "Car horn",
+  "item.girlfriend-mod.helicopter": "Helicopter",
+  "entity.girlfriend-mod.helicopter": "Helicopter"
 }

@@ -22,6 +22,7 @@ public final class PenthouseSuite {
     /** The suite's north-west corner on the floor slab, for furnishing it and finding the safe. */
     public static BlockPos lastOrigin;
     public static BlockPos lastSafe;
+    public static java.util.UUID lastHeli;
     static final int S = 24;
 
     private PenthouseSuite() {
@@ -201,6 +202,10 @@ public final class PenthouseSuite {
         add.accept(new int[]{15, 21, N}, "patio_set");
         int kinds = com.beckytidus.girlfriendmod.util.DreamHouse.placeLikePlayer(level, player, spots, ids);
         fillSafe(level);
+        // and a helicopter on the helipad
+        var heli = new com.beckytidus.girlfriendmod.entity.HeliEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.HELI, level);
+        heli.snapTo(o.getX() + 11.5, o.getY() + 9, o.getZ() + 8.5, 180f, 0f);
+        if (level.addFreshEntity(heli)) lastHeli = heli.getUUID();
         return kinds;
     }
 

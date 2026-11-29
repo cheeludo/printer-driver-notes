@@ -41,6 +41,7 @@ public final class JetClient {
     public static void register() {
         EntityRendererRegistry.register(EntityRegistry.JET, JetRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MISSILE, MissileRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.HELI, HeliRenderer::new);
         ClientTickEvents.START_CLIENT_TICK.register(JetClient::tick);
     }
 
@@ -53,18 +54,24 @@ public final class JetClient {
             if (cam != null) {
                 cam.removeModifier(CAMERA);
                 if (v instanceof JetEntity) cam.addTransientModifier(new AttributeModifier(CAMERA, 10, AttributeModifier.Operation.ADD_VALUE));
+                else if (v instanceof com.beckytidus.girlfriendmod.entity.HeliEntity) cam.addTransientModifier(new AttributeModifier(CAMERA, 6, AttributeModifier.Operation.ADD_VALUE));
                 else if (v instanceof CarEntity car && car.kind == 3) cam.addTransientModifier(new AttributeModifier(CAMERA, 2, AttributeModifier.Operation.ADD_VALUE));
             }
-            if (v instanceof JetEntity && !(lastVehicle instanceof JetEntity)) {
+            boolean air = v instanceof JetEntity || v instanceof com.beckytidus.girlfriendmod.entity.HeliEntity;
+            boolean wasAir = lastVehicle instanceof JetEntity || lastVehicle instanceof com.beckytidus.girlfriendmod.entity.HeliEntity;
+            if (air && !wasAir) {
                 before = mc.options.getCameraType();
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            } else if (!(v instanceof JetEntity) && lastVehicle instanceof JetEntity && before != null) {
+            } else if (!air && wasAir && before != null) {
                 mc.options.setCameraType(before);
                 before = null;
             }
             lastVehicle = v;
         }
         JetEntity.boostKey = v instanceof JetEntity && mc.options.keyJump.isDown();
+        boolean heli = v instanceof com.beckytidus.girlfriendmod.entity.HeliEntity && mc.gui.screen() == null;
+        com.beckytidus.girlfriendmod.entity.HeliEntity.upKey = heli && mc.options.keyJump.isDown();
+        com.beckytidus.girlfriendmod.entity.HeliEntity.downKey = heli && mc.options.keySprint.isDown();
         CarEntity.handbrakeKey = v instanceof CarEntity car && car.kind == 3 && mc.options.keyJump.isDown();
         if (!(v instanceof JetEntity jet) || jet.getControllingPassenger() != mc.player || mc.gui.screen() != null) {
             lock = null;
@@ -106,6 +113,20 @@ public final class JetClient {
     /** The flight HUD. */
     public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.HeliEntity h && !mc.gui.hud.isHidden()) {
+            int w = mc.getWindow().getGuiScaledWidth(), hh = mc.getWindow().getGuiScaledHeight();
+            int kmh = (int) Math.round(Math.hypot(h.vx, h.vz) * 20 * 3.6);
+            int alt = (int) Math.round(h.getY() - mc.level.getMinY());
+            String line = String.format(java.util.Locale.ROOT, "SPD %d km/h   ALT %d   %s", kmh, alt, h.vy > 0.05 ? "▲" : h.vy < -0.05 ? "▼" : "HOVER");
+            int tw = mc.font.width(line);
+            g.fill(w / 2 - tw / 2 - 5, hh - 66, w / 2 + tw / 2 + 5, hh - 53, 0x90000000);
+            g.text(mc.font, line, w / 2 - tw / 2, hh - 64, 0xFF8CF5A0, false);
+            if (h.onGround()) {
+                String tip = "Hold Space to lift off · Ctrl to come down · W/S/A/D to fly";
+                g.text(mc.font, tip, w / 2 - mc.font.width(tip) / 2, hh - 78, 0xFFFFFFFF, true);
+            }
+            return;
+        }
         if (mc.player == null || !(mc.player.getVehicle() instanceof JetEntity jet) || mc.gui.hud.isHidden()) return;
         int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
         int kmh = (int) Math.round(jet.speed * 20 * 3.6);
