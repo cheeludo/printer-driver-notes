@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  * Variants: "[topic.<id>.low]" / ".high" (how close you are) win when present.
  */
 public final class Topics {
-    public static final String[] FILES = {"topics_life", "topics_world", "topics_us", "topics_fun", "topics_feelings", "topics_more", "topics_extra2"};
+    public static final String[] FILES = {"topics_city", "topics_life", "topics_world", "topics_us", "topics_fun", "topics_feelings", "topics_more", "topics_extra2"};
     private static Map<String, List<Word>> words;
 
     private Topics() {

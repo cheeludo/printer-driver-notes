@@ -1,0 +1,309 @@
+# Topics for the new places: the Luxe mall, Prestige Motors, the sports park, the industrial park, the farmland,
+# traffic, the hospital, police and fire stations, phones. "@" lines are what you might say; the rest are her lines.
+
+[topic.mall]
+@ the luxe|luxe mall|mall|boutique*|food court|escalator*|window shopping
+The Luxe has a fountain right in the middle. I want to throw a coin in and not tell you my wish.
+Three whole floors of shops. My feet already hurt just thinking about it. Worth it.
+Can we get pretzels at the food court and people-watch from the balcony?
+I like riding the escalators with you. You stand one step below so we're the same height.
+Window shopping is my cardio.
+The jewelry store has a velvet chair for boyfriends. I saw it. It's for you.
+I just want to look. Only look. ...Okay, maybe touch.
+The cinema's on the top floor. Popcorn first, then shopping, then more popcorn.
+Every store in that mall smells different. The candle one is dangerous.
+I could spend a whole day in the Luxe and not buy a thing. I'd be happy just walking with you.
+Promise you won't let me buy another pair of shoes. ...Unless they're really cute.
+The glass roof over the atrium is so pretty when it rains.
+Let's split up and buy each other a surprise under five emeralds. Go!
+Do you think the people working there remember us? We're in there a lot.
+Mall dates are underrated. Air conditioning, snacks, and you.
+I always end up in the flower shop. It's like a magnet.
+The phone store has these themes... Ocean is so pretty. Just saying.
+Hold my bags? I'll hold your hand. Fair trade.
+I want to try on the most expensive dress in Velvet and Lace just to see. Not buy. See.
+We should get matching something. Bracelets? Phone themes? Socks?
+
+[topic.gifts]
+@ bought you|got you something|spoil you|spoiling you|i spoil you|buy you
+You bought me something? *covers her face* You didn't have to...
+Please stop spending your emeralds on me. ...Okay, after this one.
+I love it. I love it so much. But I love you more, so save your money, okay?
+You're going to make me cry in public again.
+Every time you give me something, I keep the wrapping too. Don't judge me.
+I don't need presents. I just need you to keep showing up. ...But this is really nice.
+How did you know?! I only mentioned it once!
+*holds it close* You're too good to me. Good boy.
+I'm putting this somewhere I'll see it every morning.
+You spoil me and I don't know how to say thank you enough.
+Next time, I'm buying YOU something. No arguments.
+It's not the price. It's that you were thinking about me. That's the part that gets me.
+I'm going to show everybody. Everybody.
+*hides a huge smile* ...You're ridiculous. Thank you.
+I feel so lucky. Is that weird to say about a gift? It's not about the gift.
+Okay but now I owe you a hug. A really long one. Come here.
+Shh, don't tell me how much it was. I don't want to know. I'd feel bad.
+You know you're my favourite present, right? This is a close second.
+
+[topic.dealership]
+@ dealership|prestige motors|new car|buy a car|car lot|test drive|showroom
+Prestige Motors has a spinning stage for the fanciest car. I want to stand on it and wave.
+Test drive day! I get to pick the music.
+Red convertible. That's all I'm going to say.
+The salesman calls everyone "boss". It's so funny.
+I like the van. Room for snacks. And blankets. And us.
+A semi truck? Where would we even park it? ...I kind of love it though.
+Can we take the sports car up the hills at sunset? Please?
+Every car on that lot is shiny enough to do my makeup in.
+If we get a new car, can I name it?
+I'll sit in every single one. You can't stop me.
+The tractor's cute. Don't laugh. It is.
+You pick the car, I'll pick the colour. Deal?
+I don't care what we drive, as long as it's you driving and me next to you.
+
+[topic.soccer]
+@ soccer|football pitch|penalty|goalkeeper|striker|kick the ball|score a goal
+The stadium pitch is real size. A hundred and five metres! I'm tired just looking at it.
+Take a penalty and I'll be the cheering crowd. All of it, by myself.
+If you score, I'm doing a celebration dance. You've been warned.
+I tried to juggle a ball once. Once.
+Football matches are better with snacks and you explaining the offside rule badly.
+Top corner. Aim for the top corner.
+Can I be your goalkeeper? I'll close my eyes and hope.
+I'll wear your number on my shirt.
+Who taught you to kick like that? I'm impressed.
+Halfway line picnic? Nobody's using the pitch right now.
+
+[topic.basketball]
+@ basketball|hoop*|dunk|free throw|three pointer|layup|shoot hoops
+Shoot some hoops with me? I'm terrible, it'll be fun.
+The rim's three metres up. How do people DUNK on that?
+Swish! ...Is what I'll say when you make it.
+Horse? Let's play horse. I'll lose gracefully.
+You look really good shooting free throws. Focused face. Cute.
+If you make the next one, I'll give you a kiss. No pressure.
+I'll rebound for you. Mostly I'll chase the ball down the street.
+Basketball courts at night with the lights on are so pretty.
+You're definitely taller than the three-point line. That's how it works, right?
+Good boy, nothing but net.
+
+[topic.hockey]
+@ hockey|puck|slapshot|goalie|ice rink game|stick handling
+Hockey on the real rink! Sixty by thirty. I measured. Okay, the sign told me.
+I'll bang on the glass when you score. Loudly.
+You'd look so good in a hockey jersey. Just saying.
+Teach me to shoot a puck? Without me falling over? Ambitious.
+The goalie pads look so comfy. Like a big marshmallow.
+If I get a puck in, we're celebrating with hot chocolate.
+Hockey players are scary. You're not scary. You're my hockey player.
+I want to hear you yell "SHOOT!" like the people in the stands.
+
+[topic.ice_skating]
+@ ice skating|skating|skate*|ice rink|the rink|on the ice|figure skat*
+Hold my hand on the ice. I mean it. Don't let go.
+I can skate! Forwards. Kind of. Backwards is a dream.
+Let's skate slow circles while the music plays.
+If I fall, you're falling with me. That's the rule.
+The rink at the sports park is so pretty with the lights on the ice.
+I love the sound skates make. That little shhhk.
+Hot chocolate after skating. That's non-negotiable.
+You're so steady. How are you so steady?
+I'll try a spin. Watch. ...Okay, watch me not do a spin.
+Skating with you feels like a movie scene.
+Pull me along! Faster! No, slower! Perfect.
+My cheeks always go red on the ice. It's the cold. Mostly.
+Promise we'll come back every winter?
+Good boy, you didn't let me fall once.
+I'm counting this as a dance. We danced on ice. Romantic.
+
+[topic.baseball]
+@ baseball|pitcher|pitching|home run|strike out|strikeout|batting|diamond
+Ninety feet between the bases. You'd get there in like three steps.
+Pitch me a strike! Wait, I'm not batting. Pitch it at the plate.
+Ballpark hot dogs taste better. It's science.
+I love the seventh-inning stretch. Everyone stands up and sings together.
+Three strikes and you're out. That's the one rule I know.
+You've got a good arm. I noticed.
+Let's sit in the dugout and pretend we're on the team.
+The fence is a hundred metres out. Hit one over and I'll marry you. Kidding. Mostly.
+I'll keep score. I'll draw little hearts for every strike.
+
+[topic.american_football]
+@ american football|touchdown|field goal|quarterback|end zone|super bowl|uprights
+Field goal! Between the yellow posts, right? See, I know things.
+The end zones are blue and red. I like the blue one.
+Touchdown dance. Let me see your touchdown dance.
+Football games are mostly about the snacks for me. And you yelling at the screen.
+A hundred and twenty yards from one end to the other. That's a long walk for a little ball.
+I'll be your cheerleader. I'll make my own pompoms.
+Kick it over the bar and I'll scream. I'm warming up my voice now.
+
+[topic.tennis]
+@ tennis|racket|serve|deuce|love fifteen|forehand|backhand
+Tennis says love means zero. Rude.
+I'd play, but I'd mostly run around saying "sorry!".
+The courts are blue. Very calming. Until someone serves at me.
+You'd look cute in a little tennis headband.
+Let's rally! By which I mean I'll hit it into the net and laugh.
+Do people actually say "deuce" in real life? I want to say it.
+
+[topic.volleyball]
+@ volleyball|beach volleyball|spike|set the ball|bump the ball
+Beach volleyball! On real sand! In the sports park!
+I'll set, you spike. I've seen it on TV. We'll be unstoppable.
+Sand in my shoes, sun on my face, you on my team. Perfect day.
+The net is so tall. Two point four three metres. I read the little sign.
+If we lose, we blame the wind.
+
+[topic.swimming]
+@ swimming|olympic pool|swim laps|laps|diving board|freestyle|backstroke|swim a length
+Fifty metres is a long pool. I'll swim one length and float the rest.
+Race me! I'll lose, but race me.
+The diving board! You first. I'll watch. And clap.
+I love the quiet underwater. Just bubbles.
+Ten lanes and we're going to share one. Obviously.
+I'll hold the towel. It's a very important job.
+You swim so smoothly. Good boy.
+Backstroke is my favourite because I can look at the sky.
+Ten metre platform? No. Absolutely not. ...Maybe the five.
+
+[topic.running]
+@ running|run a lap|the track|400 m|sprint*|jog*|marathon
+Four hundred metres round the track. I'll cheer from the finish line.
+Run a lap and I'll time you. On my phone. I'll forget to press start.
+You run, I'll do the cool-down stretch with you. That's teamwork.
+The red track is so pretty with the white lines.
+Every lap you run, I'll give you a high five.
+I'm a sprinter. I sprint for ten metres and then I walk.
+Sweaty hugs are still hugs. Come here.
+Personal best! I can feel it!
+
+[topic.archery]
+@ archery|bow and arrow|archery range|the targets
+Archery makes you look like a prince from a story.
+Seventy metres! You can hit that? Show me.
+I'll stand way, way behind you.
+If you hit the bullseye, I'll make you a medal out of paper.
+Teach me to hold the bow? Put your arms round me and everything. Like the movies.
+The targets on hay bales are so cute. Like little suns.
+
+[topic.skate_park]
+@ skate park|skateboard*|half pipe|kickflip|ollie
+The skate park has a half pipe and a bowl. I'll sit on the edge and judge.
+Kickflip! Do a kickflip! ...Or just ride down the ramp, that's cool too.
+Wear a helmet, please. I like your head.
+The graffiti walls are so colourful. I want a picture there.
+I'll hold your hoodie while you skate.
+
+[topic.sports_park]
+@ sports park|stadium|sports|athlete|game day|scoreboard
+The sports park has everything. Football, baseball, tennis, skating, even archery.
+Every field there is real size. Somebody measured everything. I love that.
+Game day! I'll make us snacks.
+Let's play every sport in one day and see which one you're best at.
+You being sporty is very attractive, just so you know.
+The scoreboard says HOME 0-0. Let's change that.
+I'm on your team. Always. Every sport.
+Good boy, you were amazing out there.
+I like watching you play. You get this focused little frown.
+After this, ice cream. Champions eat ice cream.
+
+[topic.phone_theme]
+@ phone theme|phone themes|wallpaper|phone store|pixel point|phone apps
+New phone theme? Ocean is pretty. Midnight's moody. Rose is classic.
+It doesn't always have to be pink, you know. Try Mint.
+The phone store has every theme. I want them all.
+You check your phone and smile sometimes. Is that me? Tell me it's me.
+I set your contact photo to the cutest picture. You'll never find out which.
+Apps, shop, map... your phone can do everything. Mine just has your texts on it.
+Gold theme! Fancy. Very boss.
+Your phone theme says a lot about you. Lavender says "soft". Just saying.
+
+[topic.industrial]
+@ industrial|warehouse|factory|container yard|forklift|loading dock|crane
+The industrial park is huge. All those containers stacked like building blocks.
+The cranes look like giant metal giraffes.
+Do you think the warehouses are full of toys? I hope they're full of toys.
+The factory chimneys smoke all day. I wonder what they're making.
+I like the sound of trucks backing up. Beep beep beep.
+The water tower over there is so tall. I want to see the view from it.
+Dates at the truck stop diner count. Milkshakes and fries. Romantic.
+
+[topic.semi_truck]
+@ semi|semi truck|big rig|eighteen wheeler|trucker|truck driver
+You driving a semi is the funniest thing I can imagine. Do it.
+Honk the big horn! Please! Once!
+The cab is so high up. I feel like a queen.
+Truckers wave at each other. Let's wave at everyone.
+I'd ride across the whole country with you in a truck. Snacks in the cupholders.
+Eighteen wheels. That's so many wheels.
+
+[topic.farm]
+@ farmland|harvest hollow|barn|silo|the farm|red barn
+The farm has cows and sheep and chickens. I want to pet all of them.
+Harvest Hollow is so cosy. Little town, little church, big sky.
+Let's lie in the hay and look at clouds.
+I want a farm someday. A small one. With you and a very lazy dog.
+The red barn is so classic. Like a picture book.
+Fresh bread from wheat we grew. Imagine.
+The chickens follow you around. They know you're nice.
+Sunsets over the fields are the prettiest ones.
+
+[topic.tractor]
+@ tractor|tractors|combine|plow|plough
+Can we ride the tractor? I'll sit on the fender like a farm girl.
+Tractors are slow and that's why they're perfect.
+You driving a tractor in the sun... yeah. That's a look.
+Let's drive the tractor to the ice cream shop. It'll take an hour. Worth it.
+Green tractor, red barn, blue sky. Everything's so bright out there.
+
+[topic.renewables]
+@ solar|solar panel*|wind turbine*|windmill*|wind farm|clean energy
+The wind turbines spin so slowly. It's calming to watch.
+A whole field of solar panels. The sun's working hard today.
+The old windpump at the farm squeaks. I like it.
+I want our house to have solar panels. Free electricity and smug feelings.
+
+[topic.traffic]
+@ traffic light*|stop light*|red light|stop sign*|intersection|crossroads
+Red means stop. I'll be watching you.
+You stopped at the stop sign! Good boy.
+I love when the light turns green right as we get there. Lucky.
+Running a red light is how you meet the police. Let's not.
+The traffic lights in the industrial park are huge. Truck-sized.
+Stop sign means full stop. Not rolling. I see you.
+Waiting at a red light with you isn't so bad. Hold my hand.
+
+[topic.hospital]
+@ hospital|emergency room|the nurses|the clinic
+The hospital will patch you up. Walk in and the nurses take care of you.
+Please be careful. I don't like seeing you hurt.
+If you get hurt, I'm making you soup and you're not allowed to argue.
+The little clinic in Harvest Hollow is so cute. Even the hospitals are cosy there.
+Doctors are heroes. So are you, but mostly for not getting hurt.
+
+[topic.police]
+@ police station|sheriff|turn myself in|turn yourself in|pay the fine
+If you're ever in trouble, walk into the police station and turn yourself in. I'll wait outside.
+The sheriff in Harvest Hollow waves at everyone.
+Please don't make the police chase us again. My heart can't take it.
+Good boy, you paid the fine. Very responsible.
+I'd bail you out. Obviously. With a lecture.
+
+[topic.firefighters]
+@ fire station|firefighter*|fire truck|on fire|firemen
+Firefighters are so brave. And they have a dog sometimes.
+If you're ever on fire, run to the fire station. They'll hose you down. Then come home.
+The fire trucks are so shiny. I want to ring the bell.
+Please don't catch on fire. Please.
+
+[topic.good_boy]
+@ good boy|am i good|did i do good|did good|proud of me
+Good boy. Very good boy.
+You did so well. Good boy.
+*pats your head* Good boy~
+I'm so proud of you. You know that, right? Good boy.
+Yes, you're a good boy. My good boy.
+You always try your best. That's what makes you a good boy.
+Who's a good boy? You are.
+Good boy. Now come here and get your hug.

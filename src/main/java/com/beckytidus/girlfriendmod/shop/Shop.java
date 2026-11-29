@@ -121,7 +121,7 @@ public final class Shop {
                     return s;
                 }
                 case "theme" -> {
-                    return new ItemStack(Items.PINK_DYE);
+                    return new ItemStack(Items.AMETHYST_SHARD);
                 }
                 default -> {
                     return ItemStack.EMPTY;

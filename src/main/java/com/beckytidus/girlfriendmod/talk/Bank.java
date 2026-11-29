@@ -17,7 +17,7 @@ import java.util.Map;
 public final class Bank {
     private static Map<String, List<String>> lines;
     public static final String[] FILES = {"replies", "her", "questions", "observe", "inner", "texting", "extra", "his", "more",
-        "topics_life", "topics_world", "topics_us", "topics_fun", "topics_feelings", "topics_more", "topics_extra1", "topics_extra2", "daily", "musings", "more_world"};
+        "topics_life", "topics_city", "topics_world", "topics_us", "topics_fun", "topics_feelings", "topics_more", "topics_extra1", "topics_extra2", "daily", "musings", "more_world"};
 
     private Bank() {
     }

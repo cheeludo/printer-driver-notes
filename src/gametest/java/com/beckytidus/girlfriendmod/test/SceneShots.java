@@ -3942,6 +3942,29 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the hospital heals you, the police station takes your stars (and a fine), the fire station puts you out
+            // what she talks about: the new places and sports (topics_city), and "good boy"
+            if (only == null || only.isBlank() || only.contains("city_talk")) {
+                String ctRes = sp.getServer().computeOnServer(server -> {
+                    String[][] cases = {{"wanna go ice skating", "ice_skating"}, {"lets go to the luxe mall", "mall"}, {"i scored a touchdown", "american_football"},
+                        {"the semi truck is huge", "semi_truck"}, {"i stopped at the stop sign", "traffic"}, {"am i a good boy", "good_boy"},
+                        {"i want to shoot hoops", "basketball"}, {"lets drive the tractor", "tractor"}, {"i hurt myself", "self_harm"}, {"my phone died", "phone_dead"}};
+                    StringBuilder sb = new StringBuilder();
+                    int bad = 0;
+                    for (String[] c : cases) {
+                        String got = com.beckytidus.girlfriendmod.talk.Topics.match(com.beckytidus.girlfriendmod.talk.Understand.normalise(c[0]));
+                        if (!got.equals(c[1])) {
+                            bad++;
+                            sb.append(c[0]).append("->").append(got).append(' ');
+                        }
+                    }
+                    int lines = 0;
+                    for (String k : new String[]{"mall", "gifts", "dealership", "soccer", "basketball", "hockey", "ice_skating", "baseball", "american_football", "tennis", "volleyball", "swimming",
+                        "running", "archery", "skate_park", "sports_park", "phone_theme", "industrial", "semi_truck", "farm", "tractor", "renewables", "traffic", "hospital", "police", "firefighters", "good_boy"})
+                        lines += com.beckytidus.girlfriendmod.talk.Bank.get("topic." + k).size();
+                    return "bad=" + bad + " " + sb + "lines=" + lines + " topics=" + com.beckytidus.girlfriendmod.talk.Topics.count();
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_talk {} {}", ctRes, ctRes.startsWith("bad=0 ") && Integer.parseInt(ctRes.replaceAll(".*lines=(\\d+).*", "$1")) >= 220 ? "PASS" : "FAIL");
+            }
             // the Luxe mall: boutiques with bells, buying for her (she's shy about it), the phone store's themes, the dealership
             if (only == null || only.isBlank() || only.contains("luxe_mall")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
