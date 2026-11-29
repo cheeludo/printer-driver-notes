@@ -30,6 +30,15 @@ public class GirlfriendMod implements ModInitializer {
 	public void onInitialize() {
 		GirlfriendConfig.load();
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> GirlfriendContent.load());
+		// jobs, dates, races and wanted stars belong to one world: none carry over to the next one you open
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			com.beckytidus.girlfriendmod.city.Courier.forgetAll();
+			com.beckytidus.girlfriendmod.city.DateNight.forgetAll();
+			com.beckytidus.girlfriendmod.city.Wanted.forgetAll();
+			com.beckytidus.girlfriendmod.city.Race.forgetAll();
+			com.beckytidus.girlfriendmod.city.Traffic.forgetAll();
+			com.beckytidus.girlfriendmod.command.Travel.GPS.clear();
+		});
 		EntityRegistry.register();
 		ItemRegistry.register();
 		FabricDefaultAttributeRegistry.register(EntityRegistry.GIRLFRIEND, GirlFriendEntity.createGirlfriendAttributes());

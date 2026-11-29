@@ -123,6 +123,10 @@ public final class Traffic {
 
     private static final java.util.Map<Long, Boolean> SEEN = new java.util.HashMap<>();
 
+    public static void forgetAll() {
+        SEEN.clear();
+    }
+
     // ---------------------------------------------------------------- one car's driver
 
     /** The brain in a traffic car: where it's going and how fast. */

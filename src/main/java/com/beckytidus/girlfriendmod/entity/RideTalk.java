@@ -17,6 +17,40 @@ public final class RideTalk {
         boolean airborne, burner, drifting, fast, high, seen;
         double x, y, z;
         int offGround;
+        /** Night driving, in 5-tick steps; and whether she's nodded off in the passenger seat (and since when stopped). */
+        int nightSteps, stoppedSteps;
+        boolean asleep;
+    }
+
+    /** How long a calm night drive takes before she dozes off (ticks). Tests shorten it. */
+    public static int dozeTicks = 2400;
+    /** For tests. */
+    public static int dozes, wakes;
+
+    public static boolean asleep(Entity vehicle) {
+        State s = STATES.get(vehicle);
+        return s != null && s.asleep;
+    }
+
+    /** Wakes her (a honk, a bump, stopping a while, getting out). */
+    static void wake(Entity v, State s, String... lines) {
+        if (!s.asleep) return;
+        s.asleep = false;
+        s.nightSteps = 0;
+        wakes++;
+        GirlFriendEntity g = her(v);
+        if (g == null) return;
+        g.setExpression(GirlFriendEntity.FACE_NONE, 1);
+        if (lines.length > 0) {
+            s.lastLine = v.level().getGameTime();
+            g.say(lines[v.getRandom().nextInt(lines.length)]);
+        }
+    }
+
+    /** The horn: wakes her up if she was sleeping. */
+    public static void honked(Entity v) {
+        State s = STATES.get(v);
+        if (s != null) wake(v, s, "Huh?! I'm up! I'm up... was that the horn? Meanie~", "*jolts awake* Wha- are we there?", "Hmph. I was having such a nice dream.");
     }
 
     private static final Map<Entity, State> STATES = new WeakHashMap<>();
@@ -45,6 +79,11 @@ public final class RideTalk {
         GirlFriendEntity g = her(vehicle);
         if (g == null || vehicle.getControllingPassenger() == null) return;
         State s = state(vehicle);
+        if (s.asleep) {
+            if (!what.equals("bump") && !what.equals("drift")) return; // sound asleep
+            wake(vehicle, s, "Eep! I'm awake! What happened?", "*wakes with a start* ...Were we sliding?!");
+            return;
+        }
         long now = vehicle.level().getGameTime();
         int gap = what.equals("hit") || what.equals("takeoff") || what.equals("land") ? 60 : 160;
         if (now - s.lastLine < gap) return;
@@ -101,7 +140,14 @@ public final class RideTalk {
 
     /** Called every 5 ticks by the car (server side). Sliding is read from how sideways it's moving compared to where it points. */
     public static void car(CarEntity car, float slip, boolean bumped) {
-        if (her(car) == null) return;
+        if (her(car) == null) {
+            State gone = STATES.get(car);
+            if (gone != null) {
+                gone.asleep = false; // she got out
+                gone.nightSteps = 0;
+            }
+            return;
+        }
         State s = state(car);
         double px = s.x, pz = s.z;
         boolean had = s.seen;
@@ -120,6 +166,33 @@ public final class RideTalk {
         if (fast && !s.fast) event(car, "fast");
         s.fast = fast;
         if (bumped && speed > 0.6) event(car, "bump");
+        // a long calm drive at night: she nods off in the passenger seat
+        long tod = car.level().getOverworldClockTime() % 24000L;
+        boolean night = tod > 13000 && tod < 23000;
+        if (s.asleep) {
+            GirlFriendEntity g = her(car);
+            if (g != null && car.tickCount % 40 == 0) g.setExpression(GirlFriendEntity.FACE_SLEEPY, 60);
+            if (g != null && car.level() instanceof net.minecraft.server.level.ServerLevel sl && car.tickCount % 60 == 0)
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, g.getX(), g.getEyeY() + 0.5, g.getZ(), 1, 0.05, 0.05, 0.05, 0.002);
+            s.stoppedSteps = speed < 0.02 ? s.stoppedSteps + 1 : 0;
+            if (s.stoppedSteps > 120 || !night) wake(car, s, "*stretches* Mm... are we home?", "*yawns* Did I fall asleep? Sorry~", "Mmh... five more minutes...");
+            else if (g != null && car.getRandom().nextInt(400) == 0) g.say(g.pick("*mumbles your name in her sleep*", "*snuggles into the seat* ...mm... warm...", "*sleepy giggle* ...no, you're cuter..."));
+            return;
+        }
+        if (night && speed > 0.2 && speed < 1.0 && !drifting) s.nightSteps++;
+        else if (!night || speed < 0.05) s.nightSteps = Math.max(0, s.nightSteps - 2);
+        if (s.nightSteps * 5 >= dozeTicks) {
+            GirlFriendEntity g = her(car);
+            s.asleep = true;
+            s.stoppedSteps = 0;
+            dozes++;
+            if (g != null) {
+                g.setExpression(GirlFriendEntity.FACE_SLEEPY, 60);
+                s.lastLine = car.level().getGameTime();
+                g.say(g.pick("*yawns* The road's so quiet... wake me when we're there~", "*leans her head on the window* Just resting my eyes...", "Mm... you drive, I'll... *falls asleep*"));
+            }
+            return;
+        }
         if (speed > 0.2) idle(car, s, "Windows down, music up~", "Where are we going? Anywhere's fine with you.", "I love road trips with you.",
             "Can we get milkshakes after?", "*rests her hand on yours on the gearshift*", "This car is SO you.");
     }

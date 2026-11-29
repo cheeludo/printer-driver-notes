@@ -134,6 +134,7 @@ public class CarEntity extends Mob {
             default -> 1.6f;
         };
         level().playSound(null, getX(), getY(), getZ(), hornSound, SoundSource.NEUTRAL, 1.2f, pitch);
+        RideTalk.honked(this);
         if (getHorn() == 3) { // a little three-note tune
             float[] notes = {1.26f, 1.5f, 2.0f};
             for (int i = 0; i < notes.length; i++) {

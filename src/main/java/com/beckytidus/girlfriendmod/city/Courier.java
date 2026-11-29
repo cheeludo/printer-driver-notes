@@ -46,6 +46,11 @@ public final class Courier {
     private Courier() {
     }
 
+    public static void forgetAll() {
+        JOBS.clear();
+        SHIFT.clear();
+    }
+
     public static boolean working(ServerPlayer p) {
         return JOBS.containsKey(p.getUUID()) || SHIFT.containsKey(p.getUUID());
     }

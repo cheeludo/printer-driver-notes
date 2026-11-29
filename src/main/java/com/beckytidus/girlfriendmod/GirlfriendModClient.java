@@ -172,7 +172,13 @@ public class GirlfriendModClient implements ClientModInitializer {
             });
         });
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) ->
-            mc.execute(() -> com.beckytidus.girlfriendmod.client.screen.SettingsScreen.maybeShowTips(mc)));
+            mc.execute(() -> {
+                // a fresh world: no leftover GPS mark, job timer or wanted stars from the last one
+                com.beckytidus.girlfriendmod.client.car.Gps.active = false;
+                com.beckytidus.girlfriendmod.client.car.Gps.timerEnd = 0;
+                com.beckytidus.girlfriendmod.client.car.Gps.wanted = 0;
+                com.beckytidus.girlfriendmod.client.screen.SettingsScreen.maybeShowTips(mc);
+            }));
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.QuickKeys::tick);
         // furniture tooltips: what it does with her, and how to restyle / turn it
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {

@@ -38,6 +38,11 @@ public final class Race {
     private Race() {
     }
 
+    public static void forgetAll() {
+        RUNS.clear();
+        BEST.clear();
+    }
+
     /** For tests: the checkpoints of your race (empty if you're not racing). */
     public static List<Vec3> checkpoints(ServerPlayer p) {
         Run r = RUNS.get(p.getUUID());

@@ -49,6 +49,10 @@ public final class DateNight {
     private DateNight() {
     }
 
+    public static void forgetAll() {
+        DATES.clear();
+    }
+
     public static boolean on(ServerPlayer p) {
         return DATES.containsKey(p.getUUID());
     }

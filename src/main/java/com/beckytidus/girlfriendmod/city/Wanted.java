@@ -354,6 +354,10 @@ public final class Wanted {
             + " seenAgo" + (p.level().getGameTime() - h.lastSeen) + String.format(java.util.Locale.ROOT, " v%.2f", h.lastV);
     }
 
+    public static void forgetAll() {
+        HEAT.clear();
+    }
+
     /** For tests: forget everyone's heat. */
     public static void reset() {
         for (Heat h : HEAT.values()) for (CarEntity c : h.cops) if (c.isAlive()) c.discard();

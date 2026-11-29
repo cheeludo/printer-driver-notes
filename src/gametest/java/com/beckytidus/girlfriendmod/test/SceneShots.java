@@ -2640,6 +2640,96 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_properties {} {}", prRes,
                     prRes.equals("club:ok left=5 again:no casino:poor bad:no gas:ok left=3 payday=13 saved=club,gas") ? "PASS" : "FAIL");
             }
+            // a calm night drive: she nods off in the passenger seat, and the horn wakes her
+            if (only == null || only.isBlank() || only.contains("night_drive")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String ndSetup = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    if (place == null || place.span() <= 0) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    lvl.setChunkForced(0, 0, true);
+                    com.beckytidus.girlfriendmod.util.ModSettings.cityPolice = false;
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000");
+                    com.beckytidus.girlfriendmod.entity.RideTalk.dozeTicks = 40;
+                    var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
+                    pl.setHealth(pl.getMaxHealth());
+                    pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR, lvl);
+                    car.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    pl.startRiding(car);
+                    var g = SceneStage.girl();
+                    if (g == null) return "no her";
+                    g.setNoAi(false);
+                    g.setFollowingQuiet(false);
+                    g.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
+                    g.startRiding(car, true, true);
+                    return "ok";
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(30);
+                int ndDoze0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.entity.RideTalk.dozes);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                int ndW = 0;
+                for (; ndW < 80; ndW += 5) {
+                    ctx.waitTicks(5);
+                    int dz = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.entity.RideTalk.dozes);
+                    if (dz > ndDoze0) break;
+                }
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+                ctx.waitTicks(15);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+                String ndAsleep = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    return "dozed=" + (com.beckytidus.girlfriendmod.entity.RideTalk.dozes - ndDoze0) + " asleep=" + (pl.getVehicle() != null && com.beckytidus.girlfriendmod.entity.RideTalk.asleep(pl.getVehicle()))
+                        + " face=" + (g == null ? -1 : g.getExpression());
+                });
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) {
+                        var side = Vec3.directionFromRotation(0, v.getYRot() - 90);
+                        Vec3 cam = v.position().add(side.scale(-2.6)).add(0, 1.5, 0), d = v.position().add(0, 0.9, 0).subtract(cam);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    }
+                });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("night_drive_asleep");
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                int ndWake0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.entity.RideTalk.wakes);
+                String ndAwake = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) c.honk();
+                    return "woke=" + (com.beckytidus.girlfriendmod.entity.RideTalk.wakes - ndWake0) + " asleep=" + (pl.getVehicle() != null && com.beckytidus.girlfriendmod.entity.RideTalk.asleep(pl.getVehicle()));
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK night_drive {} ticks={} {} {} {}", ndSetup, ndW, ndAsleep, ndAwake,
+                    ndSetup.equals("ok") && ndAsleep.startsWith("dozed=1 asleep=true face=3") && ndAwake.equals("woke=1 asleep=false") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    var her = SceneStage.girl();
+                    pl.stopRiding();
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
+                    if (v != null) v.discard();
+                    com.beckytidus.girlfriendmod.entity.RideTalk.dozeTicks = 2400;
+                    com.beckytidus.girlfriendmod.util.ModSettings.cityPolice = true;
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+                    server.overworld().setChunkForced(0, 0, false);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
