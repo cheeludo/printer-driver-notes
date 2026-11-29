@@ -64,7 +64,7 @@ public final class HighwayTraffic {
         for (ServerPlayer p : server.getPlayerList().getPlayers())
             if (p.level() == level && !p.isSpectator() && Math.abs(p.getX() - cx) < 250 && Math.abs(p.getZ() - cz) < 250) near.add(p);
         AABB area = new AABB(o.getX() - 30, o.getY() - 6, o.getZ() - 30, o.getX() + Interchange.W + 30, o.getY() + 40, o.getZ() + Interchange.D + 30);
-        List<CarEntity> cars = new ArrayList<>(level.getEntitiesOfClass(CarEntity.class, area, c -> c.isTraffic() && c.trafficDriver().route != null));
+        List<CarEntity> cars = new ArrayList<>(level.getEntitiesOfClass(CarEntity.class, area, c -> c.isTraffic() && c.trafficDriver().route != null && c.trafficDriver().stops == null));
         if (near.isEmpty()) {
             for (CarEntity c : cars) c.discard();
             return;

@@ -38,6 +38,17 @@ public final class Downtown {
         return STREET + i * (BLOCK + STREET);
     }
 
+    /** The street grid, for the traffic and its lights (see {@link StreetTraffic}). */
+    public static StreetTraffic.Net net(BlockPos o) {
+        List<StreetTraffic.Line> lines = new ArrayList<>();
+        for (int k = 0; k < 4; k++) {
+            int s = k * (BLOCK + STREET) + STREET / 2;
+            lines.add(new StreetTraffic.Line(true, o.getZ() + s, o.getX(), o.getX() + W - 1));
+            lines.add(new StreetTraffic.Line(false, o.getX() + s, o.getZ(), o.getZ() + D - 1));
+        }
+        return new StreetTraffic.Net("downtown", lines, 2.5, 5, o.getY(), true);
+    }
+
     public static void build(ServerLevel level, ServerPlayer p, BlockPos origin, Consumer<Integer> progress, Runnable done) {
         int x0 = origin.getX(), z0 = origin.getZ();
         int g = Districts.ground(level, origin, W, D);
@@ -46,6 +57,7 @@ public final class Downtown {
         List<Consumer<BuildQueue.Builder>> steps = new ArrayList<>();
         Districts.flatten(steps, level, x0, z0, W, D, g, 70, mc("smooth_stone"));
         steps.add(b -> streets(b, x0, z0, g));
+        steps.add(b -> StreetTraffic.hardware(b, net(new BlockPos(x0, g, z0))));
         steps.add(b -> police(b, x0 + bx(0), z0 + bx(0), g));
         steps.add(b -> hospital(b, x0 + bx(1), z0 + bx(0), g));
         steps.add(b -> fireStation(b, x0 + bx(2), z0 + bx(0), g));
@@ -637,7 +649,7 @@ public final class Downtown {
         // a few cars along the kerbs
         Random r = new Random(x0 * 7L + z0);
         for (int k = 0; k < 10; k++) {
-            int s = (k % 4) * (BLOCK + STREET) + 2;
+            int s = (k % 4) * (BLOCK + STREET) + 1;
             int along = STREET + 6 + r.nextInt(BLOCK - 12) + (k / 4) * (BLOCK + STREET);
             CarEntity car = new CarEntity(r.nextBoolean() ? com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, level);
             car.snapTo(x0 + s + 0.5, g + 1, z0 + Math.min(D - 2, along) + 0.5, 180, 0);

@@ -3743,6 +3743,147 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(20);
             }
+            // traffic lights and stop signs: the lamps change, cars wait at reds and stop at stop signs, you get caught running them
+            if (only == null || only.isBlank() || only.contains("street_signals")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int ssView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(12);
+                    return v;
+                });
+                String ssHw = sp.getServer().computeOnServer(server -> {
+                    var o = buildDistrict(server, "downtown");
+                    if (o == null) return "notsaved";
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.forgetAll();
+                    var lvl = server.overworld();
+                    int jx = o.getX() + 84, jz = o.getZ() + 84, g = o.getY();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(lvl, jx - 12.5, g + 1, jz - 12.5, java.util.Set.of(), -45, 0, true);
+                    return "pole=" + bid(lvl, jx - 6, g + 7, jz - 6) + " arm=" + bid(lvl, jx - 4, g + 7, jz - 6);
+                });
+                ctx.waitTicks(40);
+                String ssLamp = sp.getServer().computeOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "downtown");
+                    var lvl = server.overworld();
+                    int jx = o.getX() + 84, jz = o.getZ() + 84, g = o.getY();
+                    String head = bid(lvl, jx - 4, g + 6, jz - 6) + "," + bid(lvl, jx - 4, g + 5, jz - 6) + "," + bid(lvl, jx - 4, g + 4, jz - 6);
+                    int lit = 0;
+                    for (String b : head.split(",")) if (!b.equals("black_concrete")) lit++;
+                    return "head=" + head + " lit=" + lit;
+                });
+                var ssO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "downtown"));
+                if (ssO != null) shot(ctx, sp, ssO, new double[]{70, 3, 70, -45, -14, 70, 70}, "signals_downtown");
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                // cars on the streets: some of them wait at reds
+                sp.getServer().runOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "downtown");
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), o.getX() + 123.5, o.getY() + 1, o.getZ() + 123.5, java.util.Set.of(), 0, 0, true);
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.redStops = 0;
+                });
+                ctx.waitTicks(600);
+                String ssCars = sp.getServer().computeOnServer(server -> "spawned=" + com.beckytidus.girlfriendmod.city.StreetTraffic.spawned + " redStops=" + com.beckytidus.girlfriendmod.city.StreetTraffic.redStops);
+                ctx.takeScreenshot("signals_traffic");
+                // you run a red: find a junction where your way is red for a while yet, and drive through it
+                String ssRun = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "downtown");
+                    var net = com.beckytidus.girlfriendmod.city.Downtown.net(o);
+                    long now = lvl.getGameTime();
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.Junction pick = null;
+                    for (var j : net.junctions()) {
+                        if (j.x() - o.getX() < 50 || j.x() - o.getX() > 200) continue;
+                        boolean red = true;
+                        for (int dt = 0; dt <= 120; dt += 5) if (com.beckytidus.girlfriendmod.city.StreetTraffic.light(j, now + dt, 0) != 0) red = false;
+                        if (red) { pick = j; break; }
+                    }
+                    if (pick == null) return "nojunction";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    for (var c : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(300), c -> c.isTraffic())) c.discard();
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.enabled = false;
+                    double x = pick.x() - 22.5, z = pick.z() + 3.0;
+                    pl.teleportTo(lvl, x, o.getY() + 1, z, java.util.Set.of(), -90, 0, true);
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, lvl);
+                    car.snapTo(x, o.getY() + 1, z, -90, 0);
+                    lvl.addFreshEntity(car);
+                    MK_CAR = car;
+                    SS_REDS = com.beckytidus.girlfriendmod.city.StreetTraffic.ranReds;
+                    return "junction=" + (pick.x() - o.getX()) + "," + (pick.z() - o.getZ());
+                });
+                ctx.waitTicks(20);
+                sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).startRiding(MK_CAR));
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
+                ctx.waitTicks(10);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(45);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(10);
+                String ssRan = sp.getServer().computeOnServer(server -> "ranReds+" + (com.beckytidus.girlfriendmod.city.StreetTraffic.ranReds - SS_REDS) + " last=" + com.beckytidus.girlfriendmod.city.StreetTraffic.lastViolation);
+                // the suburbs: stop signs
+                String ssSub = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.stopRiding();
+                    if (MK_CAR != null) MK_CAR.discard();
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.enabled = true;
+                    com.beckytidus.girlfriendmod.city.Wanted.clear(pl, "test");
+                    var o = buildDistrict(server, "suburbs");
+                    if (o == null) return "notsaved";
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.forgetAll();
+                    var lvl = server.overworld();
+                    int jx = o.getX() + 76, jz = o.getZ() + 74, g = o.getY();
+                    pl.teleportTo(lvl, jx + 0.5, g + 1, jz + 20.5, java.util.Set.of(), 180, 0, true);
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.signStops = 0;
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.signGoes = 0;
+                    return "sign=" + bid(lvl, jx - 6, g + 3, jz - 6) + " line=" + bid(lvl, jx - 5, g, jz - 6);
+                });
+                ctx.waitTicks(600);
+                String ssSubCars = sp.getServer().computeOnServer(server -> "signStops=" + com.beckytidus.girlfriendmod.city.StreetTraffic.signStops + " signGoes=" + com.beckytidus.girlfriendmod.city.StreetTraffic.signGoes);
+                ctx.takeScreenshot("signals_stop_signs");
+                // you roll through a stop sign
+                sp.getServer().runOnServer(server -> {
+                    var lvl = server.overworld();
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "suburbs");
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    for (var c : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(300), c -> c.isTraffic())) c.discard();
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.enabled = false;
+                    double x = o.getX() + 76 - 24.5, z = o.getZ() + 74 + 3.0;
+                    pl.teleportTo(lvl, x, o.getY() + 1, z, java.util.Set.of(), -90, 0, true);
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, lvl);
+                    car.snapTo(x, o.getY() + 1, z, -90, 0);
+                    lvl.addFreshEntity(car);
+                    MK_CAR = car;
+                    SS_REDS = com.beckytidus.girlfriendmod.city.StreetTraffic.ranStops;
+                });
+                ctx.waitTicks(20);
+                sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).startRiding(MK_CAR));
+                ctx.waitTicks(10);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(45);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(10);
+                String ssRolled = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    String r = "ranStops+" + (com.beckytidus.girlfriendmod.city.StreetTraffic.ranStops - SS_REDS);
+                    pl.stopRiding();
+                    if (MK_CAR != null) MK_CAR.discard();
+                    com.beckytidus.girlfriendmod.city.StreetTraffic.enabled = true;
+                    com.beckytidus.girlfriendmod.city.Wanted.clear(pl, "test");
+                    return r;
+                });
+                boolean ssOk = ssHw.equals("pole=gray_concrete arm=gray_concrete") && ssLamp.endsWith("lit=1") && !ssCars.contains("spawned=0") && !ssCars.endsWith("redStops=0")
+                    && ssRan.startsWith("ranReds+1") && ssSub.equals("sign=red_concrete line=white_concrete") && !ssSubCars.contains("signStops=0") && !ssSubCars.contains("signGoes=0")
+                    && ssRolled.equals("ranStops+1");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK street_signals {} {} | {} | {} | {} {} | {} {}", ssHw, ssLamp, ssCars, ssRan, ssSub, ssSubCars, ssRolled, ssOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(ssView));
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
@@ -4429,6 +4570,9 @@ public class SceneShots implements FabricClientGameTest {
         });
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF STAGE after {}: {} | {}", after, srv, cli);
     }
+
+    /** The signals test's counter before you drive through. */
+    private static int SS_REDS;
 
     /** The car the make-out test sits in. */
     private static com.beckytidus.girlfriendmod.entity.CarEntity MK_CAR;

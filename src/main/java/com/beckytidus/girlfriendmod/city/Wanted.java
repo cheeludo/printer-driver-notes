@@ -204,6 +204,14 @@ public final class Wanted {
         }
     }
 
+    /** Outside the city (district streets): a police car nearby always sees it, a traffic camera sometimes does. */
+    public static boolean sawViolation(ServerLevel level, ServerPlayer p, Entity car, String why) {
+        if (!com.beckytidus.girlfriendmod.util.ModSettings.cityPolice) return false;
+        if (!copNear(level, car, 48) && R.nextDouble() >= redChance) return false;
+        add(p, 1, why);
+        return true;
+    }
+
     private static boolean copNear(ServerLevel level, Entity e, double r) {
         return !level.getEntitiesOfClass(CarEntity.class, e.getBoundingBox().inflate(r), CarEntity::isPolice).isEmpty();
     }

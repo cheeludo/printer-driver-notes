@@ -45,6 +45,14 @@ public final class Suburbs {
         return "house";
     }
 
+    /** The streets, for the traffic and its stop signs (see {@link StreetTraffic}). */
+    public static StreetTraffic.Net net(BlockPos o) {
+        List<StreetTraffic.Line> lines = new ArrayList<>();
+        for (int z : STREETS_Z) lines.add(new StreetTraffic.Line(true, o.getZ() + z + 6, o.getX(), o.getX() + W - 1));
+        for (int x : STREETS_X) lines.add(new StreetTraffic.Line(false, o.getX() + x + 6, o.getZ() + 8, o.getZ() + 139));
+        return new StreetTraffic.Net("suburbs", lines, 2.5, 5, o.getY(), false);
+    }
+
     public static void build(ServerLevel level, ServerPlayer p, BlockPos origin, Consumer<Integer> progress, Runnable done) {
         int x0 = origin.getX(), z0 = origin.getZ();
         int g = Districts.ground(level, origin, W, D);
@@ -70,6 +78,7 @@ public final class Suburbs {
                 }
             }
         }
+        steps.add(b -> StreetTraffic.hardware(b, net(new BlockPos(x0, g, z0))));
         BuildQueue.Job job = BuildQueue.submit(level, steps, progress, null);
         job.done = () -> {
             houses = homes.size();

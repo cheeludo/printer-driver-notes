@@ -2,7 +2,7 @@ package com.beckytidus.girlfriendmod.interaction;
 
 import com.beckytidus.girlfriendmod.content.GirlfriendContent;
 import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
-import com.beckytidus.girlfriendmod.entity.RelationshipTier;
+import com.beckytidus.girlfriendmod.util.RelationshipTier;
 import com.beckytidus.girlfriendmod.util.GirlfriendText;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;

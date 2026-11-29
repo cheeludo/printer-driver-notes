@@ -144,6 +144,9 @@ public final class Traffic {
         /** A car on a fixed route instead of the street grid (the highway interchange): its points and where it's got to. */
         public java.util.List<Vec3> route;
         public int ri;
+        /** District streets: the signals along the route, how long it's waited at a stop sign, the last one passed. */
+        public java.util.List<StreetTraffic.Stop> stops;
+        public int stopWait, stopCleared = -1;
         int stuck, directCool;
         public java.util.UUID chase;
         int destK = -1, destM = -1;
@@ -329,6 +332,8 @@ public final class Traffic {
         }
         double want = d.cruise;
         d.why = "";
+        double sig = StreetTraffic.limit(car, d, level);
+        if (sig >= 0) want = Math.min(want, sig);
         if (nearest < 8) {
             want = Math.min(want, nearest < 3.8 ? 0 : (nearest - 3.8) * 0.12);
             d.why = "blocked";
@@ -355,7 +360,7 @@ public final class Traffic {
             }
         }
         if (d.ri >= d.route.size()) {
-            HighwayTraffic.finished++;
+            if (d.stops == null) HighwayTraffic.finished++;
             return false;
         }
         Vec3 moved = p.subtract(pos);
