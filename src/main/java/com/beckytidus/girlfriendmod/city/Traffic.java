@@ -222,6 +222,7 @@ public final class Traffic {
             want = Math.min(want, nearest < 3.6 ? 0 : (nearest - 3.6) * 0.1);
             d.why = "blocked";
         }
+        if (want < 0.02) want = 0; // creeping up a hair at a time looks silly: just wait
         d.speed += Math.clamp(want - d.speed, -0.06, 0.02);
         if (d.speed < 0.003 && want == 0) d.speed = 0;
         if (d.speed == 0) {

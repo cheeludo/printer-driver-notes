@@ -9,6 +9,9 @@ import net.minecraft.resources.Identifier;
 /** Puts glowing billboards and skyscraper video walls into the city. */
 public final class Ads {
     public static int placed;
+    /** The last video wall put up: bottom middle, and which way it faces (for pictures). */
+    public static BlockPos lastWall;
+    public static Direction lastWallFacing;
 
     private Ads() {
     }
@@ -32,6 +35,10 @@ public final class Ads {
                 b.set(p.getX(), p.getY(), p.getZ(), a.tile(facing, x, h, ad));
             }
         placed++;
+        if (kind.equals("video_wall")) {
+            lastWall = new BlockPos(cx, y, cz);
+            lastWallFacing = facing;
+        }
         return true;
     }
 

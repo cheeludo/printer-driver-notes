@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["RGR", "RBR", "RIR"], "key": {"R": "minecraft:red_concrete", "G": "minecraft:glass", "B": "minecraft:glass_bottle", "I": "minecraft:iron_ingot"}, "result": {"id": "girlfriend-mod:vending_machine", "count": 1}}

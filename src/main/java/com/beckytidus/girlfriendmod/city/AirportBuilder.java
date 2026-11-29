@@ -219,6 +219,9 @@ public final class AirportBuilder {
             b.set(x, g + 1, tz0 + 16, mc("moss_block"));
             b.set(x, g + 2, tz0 + 16, mc("azalea"));
         }
+        // drinks machines along the back wall
+        BlockState vend = CityBuilder.mod("vending_machine");
+        if (vend != null) for (int x = tx0 + 20; x <= tx1 - 20; x += 40) b.set(x, g + 1, tz1 - 2, CityBuilder.facing(vend, Direction.SOUTH));
         // a little café in the middle, under a pink awning
         int cx = x0 + 245, cz = tz0 + 16;
         for (int x = cx - 4; x <= cx + 4; x++) {

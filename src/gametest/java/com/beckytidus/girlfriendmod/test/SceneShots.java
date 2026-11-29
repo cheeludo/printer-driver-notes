@@ -998,6 +998,20 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
                 ctx.waitTicks(30);
                 ctx.takeScreenshot("city_night_screens");
+                var wall = com.beckytidus.girlfriendmod.city.Ads.lastWall;
+                var wallF = com.beckytidus.girlfriendmod.city.Ads.lastWallFacing;
+                if (wall != null) {
+                    double camX = wall.getX() + 0.5 + wallF.getStepX() * 30, camZ = wall.getZ() + 0.5 + wallF.getStepZ() * 30;
+                    movePlayer(sp, camX, camZ);
+                    ctx.runOnClient(mc -> {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(camX, wall.getY() + 6, camZ);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = wallF.getOpposite().toYRot();
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = -12;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    });
+                    ctx.waitTicks(60);
+                    ctx.takeScreenshot("city_video_wall_night");
+                }
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
                 movePlayer(sp, com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getX() + com.beckytidus.girlfriendmod.city.CityBuilder.P + 5.5,
                     com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.P * 2 + 26);
@@ -1600,7 +1614,14 @@ public class SceneShots implements FabricClientGameTest {
                     int shared = com.beckytidus.girlfriendmod.interaction.Drinks.shared, clinks = com.beckytidus.girlfriendmod.interaction.Drinks.clinks;
                     // she's a gift-taker only when she's free: stop the stage's interaction first
                     com.beckytidus.girlfriendmod.interaction.EntityInteractionHandler.handleGirlFriendInteraction(pl, g);
-                    return "bartender=" + (bt != null) + " rounds=" + (com.beckytidus.girlfriendmod.entity.FriendEntity.rounds - before) + " drinks=" + drinks
+                    // and the drinks machine
+                    var vpos = new net.minecraft.core.BlockPos(-4, y, 1);
+                    var vblock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "vending_machine"));
+                    lvl.setBlockAndUpdate(vpos, vblock.defaultBlockState());
+                    int served0 = com.beckytidus.girlfriendmod.block.VendingBlock.served;
+                    lvl.getBlockState(vpos).useWithoutItem(lvl, pl, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(vpos), net.minecraft.core.Direction.SOUTH, vpos, false));
+                    int vended = com.beckytidus.girlfriendmod.block.VendingBlock.served - served0;
+                    return "vended=" + vended + " bartender=" + (bt != null) + " rounds=" + (com.beckytidus.girlfriendmod.entity.FriendEntity.rounds - before) + " drinks=" + drinks
                         + " shared=" + (com.beckytidus.girlfriendmod.interaction.Drinks.shared - shared) + " clink=" + (com.beckytidus.girlfriendmod.interaction.Drinks.clinks - clinks);
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
@@ -1616,10 +1637,12 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(SceneShots::restore);
                 int emote = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getEmoteType());
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK bar_drinks {} emote={} {}", res, emote,
-                    res.contains("bartender=true") && res.contains("rounds=1") && res.contains("drinks=2") && res.contains("shared=1") && res.contains("clink=1") ? "PASS" : "FAIL");
+                    res.contains("bartender=true") && res.contains("rounds=1") && res.contains("drinks=2") && res.contains("shared=1") && res.contains("clink=1")
+                        && res.contains("vended=1") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     for (var f : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.FriendEntity.class, new net.minecraft.world.phys.AABB(0, SceneStage.Y, 0, 1, SceneStage.Y + 2, 1).inflate(20),
                         f -> f.isStranger())) f.discard();
+                    server.overworld().setBlockAndUpdate(new net.minecraft.core.BlockPos(-4, SceneStage.Y + 1, 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     SceneStage.stop(server);
                 });
                 ctx.waitTicks(10);

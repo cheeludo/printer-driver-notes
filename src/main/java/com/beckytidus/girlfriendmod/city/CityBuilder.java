@@ -474,6 +474,13 @@ public final class CityBuilder {
         int mx = x0 + CELL / 2, mz = z0 + CELL / 2;
         fountain(b, mx, mz, g);
         lastSquares.add(new BlockPos(mx, g + 1, mz));
+        // a billboard at the back of the square and two drinks machines
+        Ads.billboardOnLegs(b, mx, g, z0 + 3, Direction.SOUTH, r.nextInt(4), 3);
+        BlockState vend = mod("vending_machine");
+        if (vend != null) {
+            b.set(x0 + 2, g + 1, mz, facing(vend, Direction.WEST));
+            b.set(x0 + CELL - 3, g + 1, mz, facing(vend, Direction.EAST));
+        }
         BlockState plant = mod("potted_plant");
         for (int[] c : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
             b.set(mx + c[0], g + 1, mz + c[1], plant != null ? plant : mc("potted_azalea_bush"));
@@ -746,14 +753,14 @@ public final class CityBuilder {
                 b.set(c[0], y, c[1], mc("pearlescent_froglight"));
         }
         // big video walls on two opposite faces of the first section (night-city style)
-        if (!round && counts[0] * 4 >= 14) {
+        if (!round && counts[0] * 4 >= 22) {
             int vy = starts[0] + 4, c = CELL / 2;
             if (r.nextBoolean()) {
-                Ads.board(b, "video_wall", x0 + c, vy, z0 + CELL - 3, Direction.SOUTH, r.nextInt(2));
-                Ads.board(b, "video_wall", x0 + c - 1, vy, z0 + 2, Direction.NORTH, r.nextInt(2));
+                Ads.board(b, "video_wall", x0 + c, vy, z0 + CELL - 3, Direction.SOUTH, r.nextInt(3));
+                Ads.board(b, "video_wall", x0 + c - 1, vy, z0 + 2, Direction.NORTH, r.nextInt(3));
             } else {
-                Ads.board(b, "video_wall", x0 + CELL - 3, vy, z0 + c - 1, Direction.EAST, r.nextInt(2));
-                Ads.board(b, "video_wall", x0 + 2, vy, z0 + c, Direction.WEST, r.nextInt(2));
+                Ads.board(b, "video_wall", x0 + CELL - 3, vy, z0 + c - 1, Direction.EAST, r.nextInt(3));
+                Ads.board(b, "video_wall", x0 + 2, vy, z0 + c, Direction.WEST, r.nextInt(3));
             }
         }
         // elevator pads in the same spot on the lobby floor and on the top floor of each section
