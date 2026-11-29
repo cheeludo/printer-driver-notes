@@ -168,6 +168,7 @@ public class GirlFriendCommand {
                 int furnished = com.beckytidus.girlfriendmod.city.CityBuilder.furnishPenthouse(context.getSource().getLevel(), p);
                 com.beckytidus.girlfriendmod.city.CityBuilder.savePenthouse(context.getSource().getLevel());
                 com.beckytidus.girlfriendmod.city.CityBuilder.furnishCasino(context.getSource().getLevel(), p);
+                int parked = com.beckytidus.girlfriendmod.city.CityBuilder.parkCars(context.getSource().getLevel());
                 var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                 com.beckytidus.girlfriendmod.city.CityLife.save(context.getSource().getLevel(), o.getX(), o.getZ(), com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan,
                     com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor(),
@@ -176,7 +177,10 @@ public class GirlFriendCommand {
                 if (com.beckytidus.girlfriendmod.city.CityBuilder.lastCasino != null) p.sendSystemMessage(GirlfriendText.info("The casino (with a bar) is just east of the park. Click ")
                     .append(net.minecraft.network.chat.Component.literal("[Go to the casino]").withStyle(st -> st.withColor(0xFF7EB6).withUnderlined(true)
                         .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/girlfriend casino")))));
-                if (furnished > 0) p.sendSystemMessage(GirlfriendText.info("There's a furnished penthouse near the top of the tallest tower. Ride the elevator pad in any tower lobby, or click ")
+                p.sendSystemMessage(GirlfriendText.info("Traffic drives the streets near you (the junction posts are traffic lights)" + (parked > 0 ? ", and " + parked
+                    + " cars are parked in the lots: get in any of them and they're yours" : "") + ". Press K for the travel menu."));
+                if (furnished > 0) p.sendSystemMessage(GirlfriendText.info("The penthouse is the glass suite on top of the tallest tower: pool, hot tub, helipad, and a wall safe in the bedroom. "
+                    + "Ride the elevator pad in that tower's lobby, or click ")
                     .append(net.minecraft.network.chat.Component.literal("[Go to the penthouse]").withStyle(st -> st.withColor(0xFF7EB6).withUnderlined(true)
                         .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/girlfriend penthouse")))));
                 if (!p.getInventory().contains(new ItemStack(ItemRegistry.ROAD_PLANNER))) p.getInventory().add(new ItemStack(ItemRegistry.ROAD_PLANNER));

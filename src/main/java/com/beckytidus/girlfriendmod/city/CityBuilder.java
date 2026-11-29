@@ -43,6 +43,8 @@ public final class CityBuilder {
     public static BlockPos lastPenthouse;
     /** The tallest square tower: lot corner x, z and its roof height (where the penthouse suite goes). */
     static int[] lastTopTower;
+    /** Parking lots (north-west corner, ground level), to park cars in once the city is up. */
+    public static final List<BlockPos> lastParking = new ArrayList<>();
     public static int penthouseSize;
     /** The casino lot's north-west corner at ground level (x0, ground, z0), or null. */
     public static BlockPos lastCasino;
@@ -113,6 +115,7 @@ public final class CityBuilder {
         lastPark = null;
         lastPenthouse = null;
         lastTopTower = null;
+        lastParking.clear();
         PenthouseSuite.lastOrigin = null;
         PenthouseSuite.lastSafe = null;
         lastCasino = null;
@@ -552,7 +555,10 @@ public final class CityBuilder {
             case "cafe" -> cafe(b, x0, z0, g);
             case "casino" -> casino(b, x0, z0, g);
             case "plaza" -> plaza(b, x0, z0, g, r);
-            case "parking" -> parking(b, x0, z0, g);
+            case "parking" -> {
+                parking(b, x0, z0, g);
+                lastParking.add(new BlockPos(x0, g, z0));
+            }
             case "garden" -> garden(b, x0, z0, g, r);
             case "sky" -> {
                 paveCore(b, x0, z0, g);
@@ -943,6 +949,29 @@ public final class CityBuilder {
         BuildQueue.Job job = BuildQueue.submit(level, steps, null, null);
         job.done = done;
         return job;
+    }
+
+    /** Fills the parking lots with parked cars (random makes and colours, some bays empty). Returns how many. */
+    public static int parkCars(ServerLevel level) {
+        Random r = new Random();
+        int n = 0;
+        for (BlockPos lot : lastParking) {
+            for (int k = 0; k <= 7; k++) {
+                for (int row = 0; row < 2; row++) {
+                    if (r.nextInt(10) < 4) continue;
+                    int roll = r.nextInt(10);
+                    var type = roll < 5 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR : roll < 7 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR
+                        : roll < 9 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN;
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(type, level);
+                    double x = lot.getX() + 3 * k + 2.0, z = row == 0 ? lot.getZ() + 3.5 : lot.getZ() + CELL - 3.5;
+                    car.snapTo(x, lot.getY() + 1, z, row == 0 ? 0f : 180f, 0f);
+                    car.setYHeadRot(row == 0 ? 0f : 180f);
+                    car.setColor(net.minecraft.world.item.DyeColor.values()[r.nextInt(16)]);
+                    if (level.addFreshEntity(car)) n++;
+                }
+            }
+        }
+        return n;
     }
 
     /** Remembers the penthouse in the world folder, so /girlfriend penthouse works after a restart. */

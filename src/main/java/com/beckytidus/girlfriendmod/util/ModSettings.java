@@ -29,6 +29,8 @@ public final class ModSettings {
     public static boolean autoScenes = false;
     /** With nothing saved in her Swimwear / Cold weather slots she still changes: a plain one-piece in water, a warm coat in the snow. */
     public static boolean autoOutfits = true;
+    /** Cars driving round the city near you, with traffic lights. */
+    public static boolean cityTraffic = true;
     private static long loadedAt;
 
     private ModSettings() {
@@ -48,6 +50,7 @@ public final class ModSettings {
                 if (j.has("live_video_call")) liveVideoCall = j.get("live_video_call").getAsBoolean();
                 if (j.has("auto_scenes")) autoScenes = j.get("auto_scenes").getAsBoolean();
                 if (j.has("auto_outfits")) autoOutfits = j.get("auto_outfits").getAsBoolean();
+                if (j.has("city_traffic")) cityTraffic = j.get("city_traffic").getAsBoolean();
             }
             writeOut(p);
         } catch (Exception ignored) {
@@ -66,6 +69,7 @@ public final class ModSettings {
         out.addProperty("live_video_call", liveVideoCall);
         out.addProperty("auto_scenes", autoScenes);
         out.addProperty("auto_outfits", autoOutfits);
+        out.addProperty("city_traffic", cityTraffic);
         Files.createDirectories(p.getParent());
         Files.writeString(p, GSON.toJson(out));
     }
@@ -80,6 +84,7 @@ public final class ModSettings {
             case "live_video_call" -> liveVideoCall = !liveVideoCall;
             case "auto_scenes" -> autoScenes = !autoScenes;
             case "auto_outfits" -> autoOutfits = !autoOutfits;
+            case "city_traffic" -> cityTraffic = !cityTraffic;
             default -> false;
         };
         try {

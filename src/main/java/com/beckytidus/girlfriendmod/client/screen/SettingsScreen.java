@@ -65,7 +65,11 @@ public class SettingsScreen extends Screen {
             rebuildWidgets();
         }).tooltip(Tooltip.create(Component.literal("\"Right-click: ...\" under the crosshair when you look at furniture you can use with her")))
             .bounds(left + 8, y, (W - 20) / 2, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("Gifts on / off"), b -> ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "gifts", "")))
+        addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.car.Minimap.enabled ? "✓ Minimap in cars" : "✗ Minimap in cars"), b -> {
+            com.beckytidus.girlfriendmod.client.car.Minimap.enabled = !com.beckytidus.girlfriendmod.client.car.Minimap.enabled;
+            saveLocal();
+            rebuildWidgets();
+        }).tooltip(Tooltip.create(Component.literal("A round map in the top-right corner while you drive, with your speed")))
             .bounds(left + 12 + (W - 20) / 2, y, (W - 20) / 2, 18).build());
         y += 32;
         // the world settings (config/girlfriend-mod/settings.json), two per row
@@ -76,7 +80,8 @@ public class SettingsScreen extends Screen {
             {"summer_heat", "Summer heat", "A little hungrier outdoors at midday in summer"},
             {"live_video_call", "Live video calls", "Video calls show the real room she's in"},
             {"starter_house", "New-world house", "Build the house with her inside when you start a new world"},
-            {"auto_outfits", "Dress for the weather", "With nothing in her Swimwear / Cold weather slots she still wears a one-piece in water and a coat in the snow"}};
+            {"auto_outfits", "Dress for the weather", "With nothing in her Swimwear / Cold weather slots she still wears a one-piece in water and a coat in the snow"},
+            {"city_traffic", "City traffic", "Cars driving round your city near you, stopping at the traffic lights"}};
         int cw = (W - 20) / 2;
         for (int i = 0; i < opts.length; i++) {
             String key = opts[i][0];
@@ -94,6 +99,7 @@ public class SettingsScreen extends Screen {
     private static boolean value(String key) {
         return switch (key) {
             case "auto_scenes" -> com.beckytidus.girlfriendmod.util.ModSettings.autoScenes;
+            case "city_traffic" -> com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic;
             case "show_date_hud" -> com.beckytidus.girlfriendmod.util.ModSettings.showDateHud;
             case "winter_snow" -> com.beckytidus.girlfriendmod.util.ModSettings.winterSnow;
             case "summer_heat" -> com.beckytidus.girlfriendmod.util.ModSettings.summerHeat;
@@ -143,6 +149,7 @@ public class SettingsScreen extends Screen {
             if (o.has("tipsVersion")) tipsVersion = o.get("tipsVersion").getAsInt();
             if (o.has("hints")) com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled = o.get("hints").getAsBoolean();
             if (o.has("where")) com.beckytidus.girlfriendmod.client.extra.WhereHud.enabled = o.get("where").getAsBoolean();
+            if (o.has("minimap")) com.beckytidus.girlfriendmod.client.car.Minimap.enabled = o.get("minimap").getAsBoolean();
             if (o.has("favorites")) for (var e : o.getAsJsonArray("favorites")) InteractionsScreen.FAVORITES.add(e.getAsString());
         } catch (Exception ignored) {
         }
@@ -150,15 +157,17 @@ public class SettingsScreen extends Screen {
 
     /** Once (per new batch of shortcuts): a short chat tip with the keys, when you join a world. */
     public static void maybeShowTips(net.minecraft.client.Minecraft mc) {
-        final int now = 2;
+        final int now = 3;
         if (tipsVersion >= now || mc.player == null) return;
-        boolean first = tipsVersion < 1;
+        boolean first = tipsVersion < 1, hadCity = tipsVersion >= 2;
         tipsVersion = now;
         saveLocal();
         if (first) mc.player.sendSystemMessage(Component.literal("♥ Girlfriend shortcuts: G her menu (from anywhere nearby) · H call her · J follow / wait · "
             + "1-9 answer in a scene · sneak + right-click furniture to turn it · ⚙ in her menu for settings").withColor(0xFFB6D9));
-        mc.player.sendSystemMessage(Component.literal("♥ New: /girlfriend city builds a town (best on a flat world) · the Road Planner lays roads between two clicks · "
+        if (!hadCity) mc.player.sendSystemMessage(Component.literal("♥ New: /girlfriend city builds a town (best on a flat world) · the Road Planner lays roads between two clicks · "
             + "Pics and ✦ in her menu for your album and memories · look at her to see what she's up to").withColor(0xFFB6D9));
+        mc.player.sendSystemMessage(Component.literal("♥ New: K opens the travel menu (home, city, penthouse, casino, airport, call your car or jet) · "
+            + "a minimap shows while you drive · the bartender pours free drinks: hand her one").withColor(0xFFB6D9));
     }
 
     public static void saveLocalPublic() {
@@ -173,6 +182,7 @@ public class SettingsScreen extends Screen {
             o.addProperty("tipsVersion", tipsVersion);
             o.addProperty("hints", com.beckytidus.girlfriendmod.client.extra.FurnitureHint.enabled);
             o.addProperty("where", com.beckytidus.girlfriendmod.client.extra.WhereHud.enabled);
+            o.addProperty("minimap", com.beckytidus.girlfriendmod.client.car.Minimap.enabled);
             var fav = new com.google.gson.JsonArray();
             for (String f : InteractionsScreen.FAVORITES) fav.add(f);
             o.add("favorites", fav);

@@ -100,7 +100,8 @@ public final class Traffic {
     }
 
     private static boolean isRoad(BlockState s) {
-        return s.is(Blocks.BLACK_CONCRETE) || s.is(Blocks.YELLOW_CONCRETE) || s.is(Blocks.WHITE_CONCRETE);
+        String n = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+        return n.equals("black_concrete") || n.equals("yellow_concrete") || n.equals("white_concrete");
     }
 
     /** Is there a drivable street from junction (k, m) going {@code dir}? */
@@ -269,7 +270,7 @@ public final class Traffic {
 
     /** Every second: spawn cars near players in the city, clear far ones, and switch the lights. */
     public static void tick(MinecraftServer server) {
-        if (!enabled || server.getTickCount() % 20 != 3) return;
+        if (!enabled || !com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic || server.getTickCount() % 20 != 3) return;
         Grid gr = grid(server);
         if (gr == null) return;
         ServerLevel level = server.overworld();

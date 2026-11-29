@@ -38,8 +38,9 @@ public final class Minimap {
 
     private static int roadOrColor(net.minecraft.client.multiplayer.ClientLevel level, BlockPos.MutableBlockPos p, int baseY) {
         BlockState st = level.getBlockState(p);
-        if (st.is(Blocks.BLACK_CONCRETE) || st.is(Blocks.POLISHED_BLACKSTONE) || st.is(Blocks.POLISHED_BLACKSTONE_SLAB)) return 0xFFB9BCC6; // streets and highways
-        if (st.is(Blocks.YELLOW_CONCRETE) || st.is(Blocks.WHITE_CONCRETE) && p.getY() <= baseY + 1) return 0xFFE8E2C0;  // road lines
+        String n = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+        if (n.equals("black_concrete") || n.equals("polished_blackstone") || n.equals("polished_blackstone_slab")) return 0xFFB9BCC6; // streets and highways
+        if ((n.equals("yellow_concrete") || n.equals("white_concrete")) && p.getY() <= baseY + 1) return 0xFFE8E2C0;  // road lines
         if (p.getY() > baseY + 3) return 0xFF39405A;                                                                      // buildings
         if (st.is(Blocks.WATER)) return 0xFF3A7BD5;
         MapColor mc = st.getMapColor(level, p);
