@@ -666,8 +666,11 @@ public class SceneShots implements FabricClientGameTest {
                 boolean rOk = placed == 30 && camTop && vivian && rf.length >= 9 && rf[2].equals("board") && after == expect;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK roulette_board placed={} topDown={} vivian={} result='{}' chips {} -> {} (expected {}) {}", placed, camTop, vivian, res, before, after, expect, rOk ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> { if (mc.gui.screen() != null) mc.gui.screen().onClose(); });
-                ctx.waitTicks(10);
-                boolean gone = sp.getServer().computeOnServer(server -> !com.beckytidus.girlfriendmod.interaction.Casino.croupierAt(wheel));
+                boolean gone = false;
+                for (int vw = 0; vw < 8 && !gone; vw++) { // (closing the board tells the server; give it a moment on a busy run)
+                    ctx.waitTicks(5);
+                    gone = sp.getServer().computeOnServer(server -> !com.beckytidus.girlfriendmod.interaction.Casino.croupierAt(wheel));
+                }
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK roulette_leave vivianGone={} {}", gone, gone ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(5);
