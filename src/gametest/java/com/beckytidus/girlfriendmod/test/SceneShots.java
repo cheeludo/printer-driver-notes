@@ -3680,7 +3680,7 @@ public class SceneShots implements FabricClientGameTest {
                         pl.teleportTo(lvl, brX + 0.5, y, 8000.5, java.util.Set.of(), 180, 0, true);
                         for (int x = brX - 20; x <= brX + 20; x++) for (int z = 7900; z <= 8020; z++) {
                             for (int yy = y; yy < y + 6; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                            lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.GRAY_CONCRETE.defaultBlockState());
+                            lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE.defaultBlockState());
                         }
                         var car = new com.beckytidus.girlfriendmod.entity.CarEntity(brKind.equals("semi") ? com.beckytidus.girlfriendmod.registry.EntityRegistry.SEMI : com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR, lvl);
                         car.snapTo(brX + 0.5, y, 8000.5, 180, 0);
@@ -3876,6 +3876,69 @@ public class SceneShots implements FabricClientGameTest {
                     && ssRolled.equals("ranStops+1");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK street_signals {} {} | {} | {} | {} {} | {} {}", ssHw, ssLamp, ssCars, ssRan, ssSub, ssSubCars, ssRolled, ssOk ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(ssView));
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(20);
+            }
+            // the industrial park and the farmland
+            if (only == null || only.isBlank() || only.contains("industry_farms")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int ifView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(12);
+                    return v;
+                });
+                String ifInd = sp.getServer().computeOnServer(server -> {
+                    var o = buildDistrict(server, "industrial");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    return "warehouse=" + bid(lvl, x0 + 17, g + 5, z0 + 40) + " rack=" + bid(lvl, x0 + 21, g + 3, z0 + 48) + " container=" + bid(lvl, x0 + 144, g + 1, z0 + 19)
+                        + " crane=" + bid(lvl, x0 + 160, g + 10, z0 + 16) + " chimneySmoke=" + bid(lvl, x0 + 349, g + 46, z0 + 25) + " tank=" + bid(lvl, x0 + 35 + 9, g + 5, z0 + 142)
+                        + " police=" + bid(lvl, x0 + 164, g + 1, z0 + 134) + " fire=" + bid(lvl, x0 + 287, g + 1, z0 + 138) + " hospitalPad=" + bid(lvl, x0 + 192 + 9, g + 28, z0 + 251)
+                        + " waterTower=" + bid(lvl, x0 + 43, g + 30, z0 + 260 - 7) + " diner=" + bid(lvl, x0 + 333, g + 1, z0 + 231) + " parked=" + com.beckytidus.girlfriendmod.city.Industrial.parked;
+                });
+                var ifO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "industrial"));
+                if (ifO != null) {
+                    shot(ctx, sp, ifO, new double[]{60, 6, 4, 180, 5, 60, 4}, "industrial_warehouse");
+                    shot(ctx, sp, ifO, new double[]{190, 8, 110, 180, 10, 190, 110}, "industrial_containers");
+                    shot(ctx, sp, ifO, new double[]{300, 6, 4, 180, -14, 300, 4}, "industrial_factory");
+                    shot(ctx, sp, ifO, new double[]{80, 5, 215, 180, -12, 80, 215}, "industrial_water_tower");
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                }
+                String ifFarm = sp.getServer().computeOnServer(server -> {
+                    var o = buildDistrict(server, "farmland");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    return "barn=" + bid(lvl, x0 + 14, g + 3, z0 + 14) + " silo=" + bid(lvl, x0 + 49, g + 10, z0 + 20) + " wheat=" + bid(lvl, x0 + 9, g + 1, z0 + 113)
+                        + " channel=" + bid(lvl, x0 + 12, g, z0 + 120) + " solar=" + bid(lvl, x0 + 178, g + 1, z0 + 120) + " turbine=" + bid(lvl, x0 + 372, g + 40, z0 + 28)
+                        + " stopSign=" + bid(lvl, x0 + 154, g + 3, z0 + 94) + " store=" + bid(lvl, x0 + 20, g + 1, z0 + 318) + " church=" + bid(lvl, x0 + 298, g + 34, z0 + 314)
+                        + " animals=" + com.beckytidus.girlfriendmod.city.Farmland.animals + " tractors=" + com.beckytidus.girlfriendmod.city.Farmland.tractors;
+                });
+                var ifF = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "farmland"));
+                if (ifF != null) {
+                    shot(ctx, sp, ifF, new double[]{60, 8, 104, 180, 8, 60, 104}, "farm_barn");
+                    shot(ctx, sp, ifF, new double[]{40, 6, 104, 0, 25, 40, 104}, "farm_fields");
+                    shot(ctx, sp, ifF, new double[]{250, 6, 104, 0, 20, 250, 104}, "farm_solar");
+                    shot(ctx, sp, ifF, new double[]{402, 6, 100, 180, -30, 402, 100}, "farm_wind");
+                    shot(ctx, sp, ifF, new double[]{100, 4, 306, 0, -6, 100, 306}, "farm_town");
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                }
+                boolean ifOk = ifInd.contains("warehouse=gray_concrete") && ifInd.contains("rack=orange_concrete") && ifInd.matches(".*container=[a-z_]+_(concrete|terracotta).*")
+                    && ifInd.contains("crane=yellow_concrete") && ifInd.contains("chimneySmoke=campfire") && ifInd.contains("tank=white_concrete") && ifInd.contains("police=white_concrete")
+                    && ifInd.contains("fire=bricks") && ifInd.contains("hospitalPad=yellow_concrete") && ifInd.contains("waterTower=light_blue_concrete") && ifInd.contains("diner=red_concrete")
+                    && !ifInd.matches(".*parked=[0-9]$")
+                    && ifFarm.contains("barn=white_concrete") && ifFarm.contains("silo=white_terracotta") && ifFarm.contains("wheat=wheat") && ifFarm.contains("channel=water")
+                    && ifFarm.contains("solar=daylight_detector") && ifFarm.contains("turbine=white_concrete") && ifFarm.contains("stopSign=red_concrete") && ifFarm.contains("store=bricks")
+                    && ifFarm.contains("church=gold_block") && !ifFarm.matches(".*animals=[0-9] .*") && ifFarm.endsWith("tractors=4");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK industry_farms {} | {} {}", ifInd, ifFarm, ifOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(ifView));
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);

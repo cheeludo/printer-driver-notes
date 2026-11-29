@@ -195,7 +195,7 @@ public final class Downtown {
     // ---------------------------------------------------------------- the buildings
 
     /** Police: a white and blue station with blue lamps by the door, cells at the back, and a car park. */
-    private static void police(BuildQueue.Builder b, int X, int Z, int g) {
+    static void police(BuildQueue.Builder b, int X, int Z, int g) {
         int ax = X + 4, az = Z + 4, bx = X + 46, bz = Z + 28;
         shell(b, ax, az, bx, bz, g, 3, 5, mc("white_concrete"), mc("light_blue_stained_glass"), mc("polished_andesite"));
         for (int x = ax; x <= bx; x++) for (int y : new int[]{g + 5, g + 10, g + 15}) b.set(x, y, bz, mc("blue_concrete"));
@@ -224,7 +224,7 @@ public final class Downtown {
     }
 
     /** The hospital: tall and white with a red cross, an ambulance bay, and a helipad on the roof. */
-    private static void hospital(BuildQueue.Builder b, int X, int Z, int g) {
+    static void hospital(BuildQueue.Builder b, int X, int Z, int g) {
         int ax = X + 6, az = Z + 4, bx = X + 58, bz = Z + 36;
         int top = shell(b, ax, az, bx, bz, g, 7, 4, mc("white_concrete"), mc("cyan_stained_glass"), mc("white_terracotta"));
         door(b, (ax + bx) / 2, bz, g, true);
@@ -257,7 +257,7 @@ public final class Downtown {
     }
 
     /** The fire station: red brick, three big doors, a hose tower, and the trucks in the bays. */
-    private static void fireStation(BuildQueue.Builder b, int X, int Z, int g) {
+    static void fireStation(BuildQueue.Builder b, int X, int Z, int g) {
         int ax = X + 6, az = Z + 6, bx = X + 46, bz = Z + 32;
         shell(b, ax, az, bx, bz, g, 2, 6, mc("bricks"), mc("glass_pane"), mc("polished_andesite"));
         // the bay doors (open), with white frames
