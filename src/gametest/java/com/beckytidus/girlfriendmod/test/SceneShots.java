@@ -3067,10 +3067,21 @@ public class SceneShots implements FabricClientGameTest {
                         com.beckytidus.girlfriendmod.client.render.HairPhysics.testLanding(g);
                     }
                 });
-                ctx.waitTicks(4);
-                ctx.runOnClient(mc -> around(mc, 90, 2.4));
-                ctx.takeScreenshot("ui_hair_swing_bounce");
-                ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g && g.getId() == stageId) st[1] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g); });
+                // the biggest swing in the next half second (it's a spring: one look can land as it swings back through the middle)
+                for (int hs = 0; hs < 10; hs++) {
+                    ctx.waitTicks(1);
+                    ctx.runOnClient(mc -> {
+                        for (var e : mc.level.entitiesForRendering())
+                            if (e instanceof GirlFriendEntity g && g.getId() == stageId) {
+                                float[] now = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g);
+                                if (now != null && (st[1] == null || Math.abs(now[0]) > Math.abs(st[1][0]))) st[1] = now;
+                            }
+                    });
+                    if (hs == 3) {
+                        ctx.runOnClient(mc -> around(mc, 90, 2.4));
+                        ctx.takeScreenshot("ui_hair_swing_bounce");
+                    }
+                }
                 ctx.waitTicks(100);
                 ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g && g.getId() == stageId) st[2] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g); });
                 ctx.runOnClient(mc -> around(mc, 150, 2.4));
