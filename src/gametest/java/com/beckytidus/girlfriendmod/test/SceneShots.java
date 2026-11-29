@@ -2303,22 +2303,30 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 String poTrafficF = poTraffic;
                 if (!poTraffic.isEmpty()) {
-                    for (int i = 0; i < 12; i++) {
-                        int step = i;
-                        sp.getServer().runOnServer(server -> {
+                    // line up behind it, then really drive into it (W held: the client drives your car)
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var o = server.overworld().getEntity(java.util.UUID.fromString(poTrafficF));
+                        if (o == null || !(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car)) return;
+                        var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, o.getYRot());
+                        car.teleportTo(server.overworld(), o.getX() - fwd.x * 7, o.getY(), o.getZ() - fwd.z * 7, java.util.Set.of(), o.getYRot(), 0, true);
+                        pl.setYRot(o.getYRot());
+                    });
+                    ctx.waitTicks(2);
+                    ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    for (int i = 0; i < 25; i++) {
+                        ctx.waitTicks(2);
+                        int cr = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.crashes);
+                        if (i % 5 == 0) sp.getServer().runOnServer(server -> {
                             var pl = server.getPlayerList().getPlayers().get(0);
                             var o = server.overworld().getEntity(java.util.UUID.fromString(poTrafficF));
-                            if (o == null || !(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car)) return;
-                            var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, o.getYRot());
-                            double back = Math.max(0, 5 - step * 0.7);
-                            car.teleportTo(o.getX() - fwd.x * back, o.getY(), o.getZ() - fwd.z * back);
-                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CRASH step{} car {} {} traffic {} {} gap={} {} overlap={}", step, String.format(java.util.Locale.ROOT, "%.2f", car.getX()),
-                                String.format(java.util.Locale.ROOT, "%.2f", car.getZ()), String.format(java.util.Locale.ROOT, "%.2f", o.getX()), String.format(java.util.Locale.ROOT, "%.2f", o.getZ()),
-                                String.format(java.util.Locale.ROOT, "%.2f", car.distanceTo(o)), com.beckytidus.girlfriendmod.city.Wanted.debug(pl), car.getBoundingBox().inflate(0.5).intersects(o.getBoundingBox()));
+                            if (o != null && pl.getVehicle() != null)
+                                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CRASH gap={} {}", String.format(java.util.Locale.ROOT, "%.2f", pl.getVehicle().distanceTo(o)), com.beckytidus.girlfriendmod.city.Wanted.debug(pl));
                         });
-                        ctx.waitTicks(1);
+                        if (cr > poCr0) break;
                     }
-                    ctx.waitTicks(4);
+                    ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    ctx.waitTicks(10);
                 }
                 String poCrash = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
