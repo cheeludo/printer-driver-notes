@@ -3204,6 +3204,12 @@ public class SceneShots implements FabricClientGameTest {
                     sp.getServer().runOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         var v = pl.getVehicle();
+                        // (she hopped in or followed you out here: back to the stage with her)
+                        var her = SceneStage.girl();
+                        if (her != null && !her.isRemoved()) {
+                            if (her.isPassenger()) her.stopRiding();
+                            her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                        }
                         pl.stopRiding();
                         if (v != null) v.discard();
                     });
