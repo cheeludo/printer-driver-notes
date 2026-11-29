@@ -26,6 +26,7 @@ public final class RideTalk {
     public static int dozeTicks = 2400;
     /** For tests. */
     public static int dozes, wakes;
+    public static String lastDebug = "";
 
     public static boolean asleep(Entity vehicle) {
         State s = STATES.get(vehicle);
@@ -179,6 +180,7 @@ public final class RideTalk {
             else if (g != null && car.getRandom().nextInt(400) == 0) g.say(g.pick("*mumbles your name in her sleep*", "*snuggles into the seat* ...mm... warm...", "*sleepy giggle* ...no, you're cuter..."));
             return;
         }
+        lastDebug = String.format(java.util.Locale.ROOT, "tod=%d v=%.2f steps=%d", tod, speed, s.nightSteps);
         if (night && speed > 0.2 && speed < 1.0 && !drifting) s.nightSteps++;
         else if (!night || speed < 0.05) s.nightSteps = Math.max(0, s.nightSteps - 2);
         if (s.nightSteps * 5 >= dozeTicks) {

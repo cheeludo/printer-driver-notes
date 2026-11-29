@@ -2680,7 +2680,10 @@ public class SceneShots implements FabricClientGameTest {
                 int ndW = 0;
                 for (; ndW < 80; ndW += 5) {
                     ctx.waitTicks(5);
-                    int dz = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.entity.RideTalk.dozes);
+                    int dz = sp.getServer().computeOnServer(server -> {
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF NIGHT {}", com.beckytidus.girlfriendmod.entity.RideTalk.lastDebug);
+                        return com.beckytidus.girlfriendmod.entity.RideTalk.dozes;
+                    });
                     if (dz > ndDoze0) break;
                 }
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
