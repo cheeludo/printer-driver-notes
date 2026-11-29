@@ -83,10 +83,10 @@ public final class DateNight {
         List<String> pick = new ArrayList<>();
         boolean sunset = t >= 11500 && t < 13500, night = t >= 13500 && t < 23000;
         if (sunset) pick.addAll(List.of("beach", "penthouse", "bridge", "hills"));
-        else if (night) pick.addAll(List.of("club", "penthouse", "casino", "vegas", "newyork"));
-        else pick.addAll(List.of("beach", "casino", "penthouse", "museum", "hills"));
+        else if (night) pick.addAll(List.of("club", "penthouse", "casino", "vegas", "newyork", "driftpark"));
+        else pick.addAll(List.of("beach", "casino", "penthouse", "museum", "hills", "downtown"));
         pick.removeIf(v -> !built.containsKey(v));
-        if (pick.isEmpty()) for (String v : List.of("beach", "club", "penthouse", "casino", "vegas", "museum", "hills", "newyork", "bridge")) if (built.containsKey(v)) pick.add(v);
+        if (pick.isEmpty()) for (String v : List.of("beach", "club", "penthouse", "casino", "vegas", "museum", "hills", "newyork", "bridge", "downtown", "driftpark")) if (built.containsKey(v)) pick.add(v);
         Date d;
         if (pick.isEmpty()) {
             d = new Date("stars", "Stargazing", p.position());
@@ -107,6 +107,8 @@ public final class DateNight {
             case "hills" -> g.pick("Let's go see the big sign! Movie stars, that's us.", "Walk of stars, then a movie? Perfect date.");
             case "newyork" -> g.pick("New York at night. All those screens! Let's go.", "The city that never sleeps... like me when I'm excited.");
             case "bridge" -> g.pick("The bridge at sunset. Trust me on this one.", "Let's walk out to the middle of the bridge and watch the sun go down.");
+            case "downtown" -> g.pick("Downtown date! The mall, then the hotel roof. I want to see the pool.", "Let's go shopping downtown. You're carrying the bags~");
+            case "driftpark" -> g.pick("Take me to the drift park! I want to see you slide under the lights.", "Drift park tonight. I'll be in the stands cheering. Loudly.");
             default -> g.pick("Date night... right here. Look up, the stars are out.", "Let's just lie back and look at the sky together.");
         });
         if (d.venue.equals("stars")) return "♥ Date night: stargazing right here. Stay close to her.";
@@ -139,6 +141,10 @@ public final class DateNight {
                 "Hail us a taxi, handsome~", "I could get used to big city life with you.");
             case "bridge" -> g.pick("Look at the water from up here...", "The cables go all the way up there. Wow.", "*leans on the railing* Best view in California.",
                 "Let's stay till the lamps come on.", "Hold my hand, it's windy up here~");
+            case "downtown" -> g.pick("The mall has a fountain inside! Toss a coin with me.", "Up on the hotel roof the whole city's lit up.", "Ooh, the stadium. Is there a game on?",
+                "The library's so pretty inside. Quiet date?", "Window shopping with you is my favourite thing.");
+            case "driftpark" -> g.pick("Do a slide round the skidpad for me!", "The tyre smoke! That was so cool.", "I'm cheering from the grandstand, did you hear me?",
+                "Go over the bridge bit fast! ...Not too fast.", "Okay, my turn to drive. Kidding. Maybe.");
             default -> g.pick("Look, a shooting star! Make a wish.", "Just you, me, and the sky.", "I could stay out here all night.", "That one's our star now.",
                 "*holds your hand* It's so quiet. I love it.");
         };
@@ -204,6 +210,8 @@ public final class DateNight {
                     case "hills" -> "Walk of stars 🌟 found mine (it's him)";
                     case "newyork" -> "Big city night 🗽";
                     case "bridge" -> "Sunset on the bridge 🌉";
+                    case "downtown" -> "Shopping and the rooftop pool downtown 🏙";
+                    case "driftpark" -> "He drifted the whole figure eight for me 🏁";
                     default -> "Stargazing date ✨ we found our star";
                 });
             }

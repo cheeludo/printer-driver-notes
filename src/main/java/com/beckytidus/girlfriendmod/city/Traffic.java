@@ -141,6 +141,9 @@ public final class Traffic {
         public boolean chauffeur, arriving, done;
         /** A police car chasing someone (see {@link Wanted}): routes towards them, ignores the lights, sirens on. */
         public boolean police, direct;
+        /** A car on a fixed route instead of the street grid (the highway interchange): its points and where it's got to. */
+        public java.util.List<Vec3> route;
+        public int ri;
         int stuck, directCool;
         public java.util.UUID chase;
         int destK = -1, destM = -1;
@@ -163,6 +166,7 @@ public final class Traffic {
     /** Moves a traffic car one tick. Returns false if it should be removed (lost its way). */
     public static boolean drive(CarEntity car, Driver d) {
         if (!(car.level() instanceof ServerLevel level)) return true;
+        if (d.route != null) return driveRoute(car, d, level);
         Grid gr = grid(level.getServer());
         if (gr == null) return false;
         double y = gr.g() + 1;
@@ -306,6 +310,68 @@ public final class Traffic {
         return true;
     }
 
+    /** Along a fixed route, keeping its distance from the car in front (up ramps and over bridges too). False at the end. */
+    static boolean driveRoute(CarEntity car, Driver d, ServerLevel level) {
+        if (d.ri >= d.route.size()) return false;
+        Vec3 pos = car.position();
+        Vec3 fwd = Vec3.directionFromRotation(0, car.getYRot());
+        double nearest = 99;
+        for (CarEntity o : level.getEntitiesOfClass(CarEntity.class, car.getBoundingBox().inflate(9, 2, 9), o -> o != car && o.isAlive())) {
+            Vec3 rel = o.position().subtract(pos);
+            if (Math.abs(rel.y) > 2.5) continue; // (on another level)
+            double ahead = rel.x * fwd.x + rel.z * fwd.z, side = Math.abs(rel.x * fwd.z - rel.z * fwd.x);
+            if (ahead > 0.5 && side < 1.7 && ahead < nearest) nearest = ahead;
+        }
+        for (var pl : level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, car.getBoundingBox().inflate(8, 2, 8), pl -> pl.getVehicle() == null && !pl.isSpectator())) {
+            Vec3 rel = pl.position().subtract(pos);
+            double ahead = rel.x * fwd.x + rel.z * fwd.z, side = Math.abs(rel.x * fwd.z - rel.z * fwd.x);
+            if (Math.abs(rel.y) < 2.5 && ahead > 0.5 && side < 1.5 && ahead < nearest) nearest = ahead;
+        }
+        double want = d.cruise;
+        d.why = "";
+        if (nearest < 8) {
+            want = Math.min(want, nearest < 3.8 ? 0 : (nearest - 3.8) * 0.12);
+            d.why = "blocked";
+        }
+        if (want < 0.02) want = 0;
+        d.speed += Math.clamp(want - d.speed, -0.06, 0.02);
+        if (d.speed < 0.003 && want == 0) d.speed = 0;
+        double step = d.speed;
+        Vec3 p = pos;
+        while (step > 0 && d.ri < d.route.size()) {
+            Vec3 t = d.route.get(d.ri);
+            Vec3 v = t.subtract(p);
+            double len = Math.hypot(v.x, v.z);
+            if (len <= step) {
+                p = t;
+                step -= len;
+                d.ri++;
+            } else {
+                p = p.add(new Vec3(v.x, 0, v.z).scale(step / len));
+                // (the height follows the road as it goes)
+                double done = 1 - (len - step) / Math.max(1e-6, len);
+                p = new Vec3(p.x, pos.y + (t.y - pos.y) * done, p.z);
+                step = 0;
+            }
+        }
+        if (d.ri >= d.route.size()) {
+            HighwayTraffic.finished++;
+            return false;
+        }
+        Vec3 moved = p.subtract(pos);
+        float yaw = car.getYRot();
+        if (moved.horizontalDistanceSqr() > 1e-6) {
+            float face = (float) Math.toDegrees(Math.atan2(-moved.x, moved.z));
+            yaw = yaw + net.minecraft.util.Mth.wrapDegrees(face - yaw) * 0.5f;
+        }
+        car.setPos(p.x, p.y, p.z);
+        car.setYRot(yaw);
+        car.setYHeadRot(yaw);
+        car.yBodyRot = yaw;
+        car.setDeltaMovement(moved);
+        return true;
+    }
+
     /** Which way to leave junction (k, m) to get closer to her destination (a shortest path over the streets), or -1. */
     static int route(ServerLevel level, Grid gr, Driver d) {
         int n = gr.size() + 1;
@@ -423,7 +489,7 @@ public final class Traffic {
                 inCity.add(p);
         List<CarEntity> cars = new ArrayList<>();
         for (CarEntity c : level.getEntitiesOfClass(CarEntity.class, new AABB(gr.x0() - 140, gr.g() - 8, gr.z0() - 140, gr.x0() + span + 140, gr.g() + 12, gr.z0() + span + 140),
-            c -> c.isTraffic())) {
+            c -> c.isTraffic() && c.trafficDriver().route == null)) {
             boolean near = false;
             for (ServerPlayer p : inCity) if (p.distanceToSqr(c) < 130 * 130) near = true;
             if (!near) c.discard();

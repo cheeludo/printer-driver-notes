@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Drift points in the muscle car: slide it and a counter climbs at the top of the screen (faster the harder and quicker
+ * Drift points in any car but the van (Space is the handbrake): slide it and a counter climbs at the top of the screen (faster the harder and quicker
  * you slide). Straighten out for a moment and the drift is banked; a big one and she cheers. Your best is remembered.
  */
 @Environment(EnvType.CLIENT)
@@ -22,7 +22,7 @@ public final class DriftScore {
     }
 
     public static void tick(Minecraft mc) {
-        if (mc.player == null || !(mc.player.getVehicle() instanceof CarEntity car) || car.kind != 3 || car.getControllingPassenger() != mc.player) {
+        if (mc.player == null || !(mc.player.getVehicle() instanceof CarEntity car) || !car.slides() || car.getControllingPassenger() != mc.player) {
             if (current > 0) bank(mc);
             if (showBanked > 0) showBanked--;
             return;

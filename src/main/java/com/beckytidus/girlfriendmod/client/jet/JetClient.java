@@ -42,6 +42,7 @@ public final class JetClient {
         EntityRendererRegistry.register(EntityRegistry.JET, JetRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MISSILE, MissileRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.HELI, HeliRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.SKY_PLANE, SkyPlaneRenderer::new);
         ClientTickEvents.START_CLIENT_TICK.register(JetClient::tick);
     }
 
@@ -72,7 +73,7 @@ public final class JetClient {
         boolean heli = v instanceof com.beckytidus.girlfriendmod.entity.HeliEntity && mc.gui.screen() == null;
         com.beckytidus.girlfriendmod.entity.HeliEntity.upKey = heli && mc.options.keyJump.isDown();
         com.beckytidus.girlfriendmod.entity.HeliEntity.downKey = heli && mc.options.keySprint.isDown();
-        CarEntity.handbrakeKey = v instanceof CarEntity car && car.kind == 3 && mc.options.keyJump.isDown();
+        CarEntity.handbrakeKey = v instanceof CarEntity car && car.slides() && mc.options.keyJump.isDown();
         if (!(v instanceof JetEntity jet) || jet.getControllingPassenger() != mc.player || mc.gui.screen() != null) {
             lock = null;
             return;

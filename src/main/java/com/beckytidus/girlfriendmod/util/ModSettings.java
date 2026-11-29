@@ -33,6 +33,8 @@ public final class ModSettings {
     public static boolean cityTraffic = true;
     /** Wanted stars and police chases in the city (crashes and red lights). */
     public static boolean cityPolice = true;
+    /** Planes flying over now and then (and landing and taking off at the airport). */
+    public static boolean planes = true;
     private static long loadedAt;
 
     private ModSettings() {
@@ -54,6 +56,7 @@ public final class ModSettings {
                 if (j.has("auto_outfits")) autoOutfits = j.get("auto_outfits").getAsBoolean();
                 if (j.has("city_traffic")) cityTraffic = j.get("city_traffic").getAsBoolean();
                 if (j.has("city_police")) cityPolice = j.get("city_police").getAsBoolean();
+                if (j.has("planes")) planes = j.get("planes").getAsBoolean();
             }
             writeOut(p);
         } catch (Exception ignored) {
@@ -74,6 +77,7 @@ public final class ModSettings {
         out.addProperty("auto_outfits", autoOutfits);
         out.addProperty("city_traffic", cityTraffic);
         out.addProperty("city_police", cityPolice);
+        out.addProperty("planes", planes);
         Files.createDirectories(p.getParent());
         Files.writeString(p, GSON.toJson(out));
     }
@@ -90,6 +94,7 @@ public final class ModSettings {
             case "auto_outfits" -> autoOutfits = !autoOutfits;
             case "city_traffic" -> cityTraffic = !cityTraffic;
             case "city_police" -> cityPolice = !cityPolice;
+            case "planes" -> planes = !planes;
             default -> false;
         };
         try {

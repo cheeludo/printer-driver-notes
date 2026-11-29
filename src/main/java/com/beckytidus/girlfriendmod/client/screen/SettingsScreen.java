@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 /** The mod's settings, in one small panel: how much she talks, gifts, and whether scenes change your camera view. */
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen {
-    private static final int W = 360, H = 226, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
+    private static final int W = 360, H = 238, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
     private static final String[] CHATTER = {"Quiet", "Less", "Normal", "Chatty"};
     /** Remembered on this computer (config/girlfriend-mod-client.json). */
     public static boolean keepMyCamera;
@@ -82,7 +82,8 @@ public class SettingsScreen extends Screen {
             {"starter_house", "New-world house", "Build the house with her inside when you start a new world"},
             {"auto_outfits", "Weather outfits", "With nothing in her Swimwear / Cold weather slots she still wears a one-piece in water and a coat in the snow"},
             {"city_traffic", "City traffic", "Cars driving round your city near you, stopping at the traffic lights"},
-            {"city_police", "Police chases", "Crash into traffic or run a red light and you get wanted stars; lose the cops or get a respray at Pink Customs"}};
+            {"city_police", "Police chases", "Crash into traffic or run a red light and you get wanted stars; lose the cops or get a respray at Pink Customs"},
+            {"planes", "Planes overhead", "Airliners and little planes flying over now and then, landing and taking off at your airport"}};
         int cw = (W - 24) / 3;
         for (int i = 0; i < opts.length; i++) {
             String key = opts[i][0];
@@ -92,7 +93,7 @@ public class SettingsScreen extends Screen {
                 if (minecraft.getSingleplayerServer() == null) com.beckytidus.girlfriendmod.util.ModSettings.toggle(key); // (on a server, just show it)
                 boolean was = b.getMessage().getString().startsWith("✓");
                 b.setMessage(Component.literal((was ? "✗ " : "✓ ") + b.getMessage().getString().substring(2)));
-            }).tooltip(Tooltip.create(Component.literal(opts[i][2]))).bounds(left + 8 + (i % 3) * (cw + 4), y + (i / 3) * 21, cw, 18).build());
+            }).tooltip(Tooltip.create(Component.literal(opts[i][2]))).bounds(left + 8 + (i % 3) * (cw + 4), y + (i / 3) * 20, cw, 18).build());
         }
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + W / 2 - 40, top + H - 24, 80, 18).build());
     }
@@ -102,6 +103,7 @@ public class SettingsScreen extends Screen {
             case "auto_scenes" -> com.beckytidus.girlfriendmod.util.ModSettings.autoScenes;
             case "city_traffic" -> com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic;
             case "city_police" -> com.beckytidus.girlfriendmod.util.ModSettings.cityPolice;
+            case "planes" -> com.beckytidus.girlfriendmod.util.ModSettings.planes;
             case "show_date_hud" -> com.beckytidus.girlfriendmod.util.ModSettings.showDateHud;
             case "winter_snow" -> com.beckytidus.girlfriendmod.util.ModSettings.winterSnow;
             case "summer_heat" -> com.beckytidus.girlfriendmod.util.ModSettings.summerHeat;

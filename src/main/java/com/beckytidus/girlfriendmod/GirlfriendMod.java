@@ -37,6 +37,8 @@ public class GirlfriendMod implements ModInitializer {
 			com.beckytidus.girlfriendmod.city.Wanted.forgetAll();
 			com.beckytidus.girlfriendmod.city.Race.forgetAll();
 			com.beckytidus.girlfriendmod.city.Traffic.forgetAll();
+			com.beckytidus.girlfriendmod.city.AirTraffic.forgetAll();
+			com.beckytidus.girlfriendmod.city.HighwayTraffic.forgetAll();
 			com.beckytidus.girlfriendmod.command.Travel.GPS.clear();
 		});
 		EntityRegistry.register();
@@ -65,6 +67,8 @@ public class GirlfriendMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Properties::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Vegas::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Museum::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.AirTraffic::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.HighwayTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Club::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Race::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.util.Later::tick);

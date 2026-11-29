@@ -332,20 +332,33 @@ public class CarEntity extends Mob {
     /** Client: how much it's sliding sideways right now (for smoke and the renderer). */
     public float slip;
 
+    /** Every car but the van slides: momentum, grip, the handbrake (Space) and drifting. The van just drives. */
+    public boolean slides() {
+        return kind != 2;
+    }
+
+    /** Top speed (blocks a tick) in the sliding model: the muscle car, the sports car, the convertible. */
+    private double slideTop() {
+        return kind == 3 ? 1.55 : kind == 1 ? 1.7 : 1.15;
+    }
+
     private void muscleTick(Player driver) {
         Vec3 f = Vec3.directionFromRotation(0, getYRot());
         double fx = f.x, fz = f.z, rx = -fz, rz = fx;            // forward, and to the car's left
         double vf = vx * fx + vz * fz, vs = vx * rx + vz * rz;    // speed along the nose, and sideways
         boolean handbrake = handbrakeKey && level().isClientSide();
-        // engine and brakes: lots of torque low down, a long pull to the top
-        if (driver.zza > 0) vf += (vf < 0.6 ? 0.07 : 0.035) * (1 - vf / maxSpeed);
+        double top = slideTop();
+        // engine and brakes: the muscle car has lots of torque low down; the sports car pulls hard; the convertible is gentle
+        double low = kind == 3 ? 0.07 : kind == 1 ? 0.06 : 0.045, high = kind == 3 ? 0.035 : kind == 1 ? 0.032 : 0.022;
+        if (driver.zza > 0) vf += (vf < 0.6 ? low : high) * (1 - vf / top);
         else if (driver.zza < 0) vf = vf > 0.05 ? vf - 0.09 : Math.max(-0.35, vf - 0.03);
         else vf *= 0.985;
         if (handbrake) vf *= 0.975;
         // grip: the tyres kill sideways motion, less so at speed, much less on the handbrake or with the throttle pinned mid-turn
-        double speedFrac = Math.min(1, Math.abs(vf) / maxSpeed);
-        double keep = handbrake ? 0.965 : 0.55 + 0.33 * speedFrac;
-        if (driver.zza > 0 && Math.abs(driver.xxa) > 0 && speedFrac > 0.35) keep = Math.max(keep, 0.9); // power oversteer
+        double speedFrac = Math.min(1, Math.abs(vf) / top);
+        // (the sports car grips hardest; the muscle car's back end steps out under power)
+        double keep = handbrake ? (kind == 1 ? 0.955 : 0.965) : (kind == 1 ? 0.45 : kind == 3 ? 0.55 : 0.5) + 0.33 * speedFrac;
+        if (kind == 3 && driver.zza > 0 && Math.abs(driver.xxa) > 0 && speedFrac > 0.35) keep = Math.max(keep, 0.9); // power oversteer
         vs *= keep;
         // steering: quick at low speed, calmer at high speed, sharper on the handbrake
         double rolling = Math.min(1, Math.abs(vf) / 0.15);
@@ -378,7 +391,7 @@ public class CarEntity extends Mob {
     @Override
     public void travel(Vec3 input) {
         if (traffic != null) return; // the traffic driver moves it
-        if (kind != 3 || getControllingPassenger() == null || !isLocalInstanceAuthoritative()) {
+        if (!slides() || getControllingPassenger() == null || !isLocalInstanceAuthoritative()) {
             super.travel(input);
             return;
         }
@@ -391,7 +404,7 @@ public class CarEntity extends Mob {
 
     @Override
     protected void tickRidden(Player driver, Vec3 input) {
-        if (kind == 3) {
+        if (slides()) {
             super.tickRidden(driver, input);
             muscleTick(driver);
             return;

@@ -556,3 +556,27 @@ The big red bridge over the bay. Drive across, or let's walk out to the middle a
 [topic.city_map]
 @ city map|the map|map of the city|where is everything|show me the map
 Press M for the city map. Click anywhere and it drops a pin on your GPS. Then I can drive us there!
+
+[topic.sky_planes]
+@ planes in the sky|plane overhead|planes overhead|banner plane|heart banner|look a plane|planes flying|plane flying|sky planes
+Planes go over all the time now! Big airliners way up high, little prop planes, and sometimes one pulls a banner of hearts.
+If we stand by the airport they come in to land with their wheels down. I love watching them.
+You can switch them off in my settings if they bother you. They don't bother me~
+
+[topic.interchange]
+@ interchange|highway interchange|overpass*|flyover road|ramps|on ramp|off ramp|parking garage|multi level garage|multi-level garage|car park|multi storey|multi-storey
+The interchange! Streets on the ground, a highway above them, and another highway above THAT, with ramps curving between.
+/girlfriend highway, or the travel menu. There's a parking garage in the corners, you can drive right up to the roof.
+Cars drive the highways and take the ramps. Merge carefully, babe.
+
+[topic.drift_park]
+@ drift park|driftpark|skidpad*|figure eight|figure 8|slalom|tyre wall*|tire wall*|drift track
+The drift park: a figure-eight with a bridge where it crosses, two skidpads and a cone slalom. And a grandstand for me.
+Hold space for the handbrake going into a turn. Every car slides now except the van.
+/girlfriend driftpark. I'll cheer for you. Loudly.
+
+[topic.downtown_district]
+@ fire station|police station|helipad|rooftop pool|train station|stadium|the bank|the church|downtown district|the hotel
+Downtown: the police and fire stations, the hospital with a helipad, the mall, the stadium, and a hotel with a pool on the roof.
+There's a train station, the bank with its vault, a school, a church and the library too. /girlfriend downtown.
+Take me up to the hotel roof? The pool's right at the top.

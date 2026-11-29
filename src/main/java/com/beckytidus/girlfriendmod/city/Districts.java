@@ -35,7 +35,13 @@ public final class Districts {
         "New York: the big square full of screens, the tall tower, the statue, and the taxis.", "New York");
     public static final Kind BRIDGE = new Kind("bridge", "🌉 Bay bridge", Bridge.W, Bridge.D,
         "The bay bridge: drive it, or walk out to the middle for the view.", "the bay bridge");
-    public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE};
+    public static final Kind HIGHWAY = new Kind("highway", "🛣 Highway interchange", Interchange.W, Interchange.D,
+        "The interchange: three levels of road. Streets on the ground, two highways stacked over them, ramps curving between, and parking garages in the corners.", "the highway interchange");
+    public static final Kind DRIFT = new Kind("driftpark", "🏁 Drift park", DriftPark.W, DriftPark.D,
+        "The drift park: a figure-eight with a bridge over the crossing, skidpads and a cone slalom. Hold the handbrake (space) into a turn.", "the drift park");
+    public static final Kind DOWNTOWN = new Kind("downtown", "🏙 Downtown", Downtown.W, Downtown.D,
+        "Downtown: police and fire stations, the hospital, a mall, the stadium, a hotel with a rooftop pool, the train station, the bank, a school, a church and the library.", "downtown");
+    public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE, HIGHWAY, DRIFT, DOWNTOWN};
 
     public static Kind kind(String id) {
         for (Kind k : ALL) if (k.id().equals(id)) return k;
@@ -53,11 +59,14 @@ public final class Districts {
         if (place != null && place.span() > 0 && p.level().dimension().toString().replace(' ', '_').equals(place.dim())) {
             int x0 = place.x0(), z0 = place.z0(), s = place.span(), g = place.ground();
             return switch (k.id()) {
-                case "vegas" -> new BlockPos(x0 - 10, g, z0 + s + 50);              // south of the city
+                case "vegas" -> new BlockPos(x0 - 10, g, z0 + s + 50 + AirportBuilder.D + 30); // south of the city (past the airport)
                 case "museum" -> new BlockPos(x0 + s + 40, g, z0 - Museum.D - 30);  // north-east, past the beach
                 case "hills" -> new BlockPos(x0 - 10, g, z0 - Hills.D - 40);        // north
                 case "newyork" -> new BlockPos(x0 - NewYork.W - 50, g, z0 + s / 2 - NewYork.D / 2); // west
-                default -> new BlockPos(x0 + s + 40, g, z0 + s + 60);               // the bridge: south-east
+                case "highway" -> new BlockPos(x0 - Interchange.W - 30, g, z0 - Interchange.D - 50); // north-west
+                case "driftpark" -> new BlockPos(x0 + s + 220, g, z0 - 40);         // east, past the beach and the museum
+                case "downtown" -> new BlockPos(x0 - NewYork.W - 130 - Downtown.W, g, z0 + s / 2 - Downtown.D / 2); // west, past New York
+                default -> new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
             };
         }
         // no city: in front of you (the way you're looking), the arrival spot near you
@@ -134,6 +143,9 @@ public final class Districts {
             case "museum" -> Museum.build(level, p, origin, progress, done);
             case "hills" -> Hills.build(level, p, origin, progress, done);
             case "newyork" -> NewYork.build(level, p, origin, progress, done);
+            case "highway" -> Interchange.build(level, p, origin, progress, done);
+            case "driftpark" -> DriftPark.build(level, p, origin, progress, done);
+            case "downtown" -> Downtown.build(level, p, origin, progress, done);
             default -> Bridge.build(level, p, origin, progress, done);
         }
     }
@@ -142,6 +154,24 @@ public final class Districts {
 
     static BlockState mc(String n) {
         return CityBuilder.mc(n);
+    }
+
+    /** A block with properties: "name[key=value,...]" (unknown keys or values are left as they are). */
+    static BlockState state(String spec) {
+        int i = spec.indexOf('[');
+        if (i < 0) return mc(spec);
+        BlockState s = mc(spec.substring(0, i));
+        for (String kv : spec.substring(i + 1, spec.length() - 1).split(",")) {
+            String[] p = kv.split("=");
+            if (p.length != 2) continue;
+            var prop = s.getBlock().getStateDefinition().getProperty(p[0]);
+            if (prop != null) s = withValue(s, prop, p[1]);
+        }
+        return s;
+    }
+
+    private static <T extends Comparable<T>> BlockState withValue(BlockState s, net.minecraft.world.level.block.state.properties.Property<T> prop, String v) {
+        return prop.getValue(v).map(x -> s.setValue(prop, x)).orElse(s);
     }
 
     static BlockState mod(String n) {
