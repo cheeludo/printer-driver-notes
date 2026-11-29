@@ -2372,14 +2372,14 @@ public class SceneShots implements FabricClientGameTest {
                         });
                         if (copPos != null) {
                             ctx.runOnClient(mc -> {
+                                // up behind the police car, looking past it at you
                                 var me = mc.player.position();
-                                var mid = copPos.add(me).scale(0.5);
-                                var side = new Vec3(-(me.z - copPos.z), 0, me.x - copPos.x).normalize();
-                                var cam = mid.add(side.scale(7)).add(0, 3.5, 0);
+                                var away = new Vec3(copPos.x - me.x, 0, copPos.z - me.z).normalize();
+                                var cam = copPos.add(away.scale(6)).add(0, 4.5, 0);
+                                var look = copPos.add(me).scale(0.5).subtract(cam);
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
-                                double dx = mid.x - cam.x, dz = mid.z - cam.z;
-                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 22;
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                             });
                             ctx.waitTicks(3);

@@ -347,7 +347,7 @@ public final class Wanted {
     /** For tests and logs. */
     public static String debug(ServerPlayer p) {
         Heat h = HEAT.get(p.getUUID());
-        return h == null ? "none" : "stars" + h.stars + " still" + h.still + " cops" + h.cops.size() + String.format(java.util.Locale.ROOT, " cd%.2f", h.lastCd)
+        return h == null ? "none" : "stars" + h.stars + " still" + h.still + " cops" + h.cops.size() + (h.lastCd > 1e6 ? " cd-" : String.format(java.util.Locale.ROOT, " cd%.2f", h.lastCd))
             + " seenAgo" + (p.level().getGameTime() - h.lastSeen) + String.format(java.util.Locale.ROOT, " v%.2f", h.lastV);
     }
 
