@@ -3433,19 +3433,23 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, tpO, new double[]{148, 6, 48, 180, 0, 148, 48}, "themepark_haunted");
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 }
-                // a ride: into a cart at the station and off it goes
+                // a ride: into a cart at the station and off it goes (the cart first, so your game knows it before you get in)
                 sp.getServer().runOnServer(server -> {
                     var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "themepark");
                     var lvl = server.overworld();
                     var pl = server.getPlayerList().getPlayers().get(0);
                     for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(o).inflate(260), e2 -> e2.getType() == net.minecraft.world.entity.EntityTypes.MINECART)) e.discard();
-                    pl.teleportTo(lvl, o.getX() + 34.5, o.getY() + 1.1, o.getZ() + 70.5, java.util.Set.of(), -90, 0, true);
+                    pl.teleportTo(lvl, o.getX() + 34.5, o.getY() + 1.1, o.getZ() + 72.5, java.util.Set.of(), -90, 0, true);
                     var cart = net.minecraft.world.entity.EntityTypes.MINECART.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                     cart.snapTo(o.getX() + 34.5, o.getY() + 1.1, o.getZ() + 70.5, -90, 0);
                     lvl.addFreshEntity(cart);
-                    pl.startRiding(cart);
-                    cart.setDeltaMovement(0.4, 0, 0);
                     TP_CART = cart;
+                });
+                ctx.waitTicks(60);
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.startRiding(TP_CART);
+                    TP_CART.setDeltaMovement(0.4, 0, 0);
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
                 double tpTop = -999, tpRun = 0;
@@ -3477,6 +3481,7 @@ public class SceneShots implements FabricClientGameTest {
                     pl.stopRiding();
                     if (TP_CART != null) TP_CART.discard();
                 });
+                ctx.waitTicks(20);
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 boolean tpOk = tpBuilt.contains("rails=246/246") && tpBuilt.matches(".*powered=([0-9]+)/\\1 .*") && tpBuilt.contains("top=21") && tpBuilt.contains("corner=north_west")
                     && tpBuilt.contains("carousel=gold_block") && tpBuilt.contains("tower=beacon") && tpBuilt.contains("pool=water") && tpBuilt.contains("haunted=deepslate_bricks")
@@ -3485,6 +3490,52 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK theme_park {} | ride top={} run={} stayedOn={} {}", tpBuilt, String.format(java.util.Locale.ROOT, "%.1f", tpTop),
                     String.format(java.util.Locale.ROOT, "%.0f", tpRun), tpRode, tpOk ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(tpView));
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
+                ctx.waitTicks(20);
+            }
+            // the suburbs: the houses, the park, the market and the gas station
+            if (only == null || only.isBlank() || only.contains("suburbs")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int suView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(12);
+                    return v;
+                });
+                String suBuilt = sp.getServer().computeOnServer(server -> {
+                    var o = buildDistrict(server, "suburbs");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    int doors = 0;
+                    for (int row = 0; row < 5; row++) for (int lx : new int[]{4, 26, 48, 84, 106, 152, 174, 196}) {
+                        boolean north = row % 2 == 0;
+                        int rz = new int[]{20, 44, 80, 104, 140}[row];
+                        int dz = north ? rz + 8 : rz + 24 - 1 - 8;
+                        if (bid(lvl, x0 + lx + 8, g + 1, z0 + dz).equals("oak_door")) doors++;
+                    }
+                    return "houses=" + com.beckytidus.girlfriendmod.city.Suburbs.houses + " doors=" + doors + " market=" + bid(lvl, x0 + 5, g + 4, z0 + 29)
+                        + " pump=" + bid(lvl, x0 + 33, g + 1, z0 + 28) + " pond=" + bid(lvl, x0 + 96, g, z0 + 89) + " street=" + bid(lvl, x0 + 30, g, z0 + 77)
+                        + " parked=" + com.beckytidus.girlfriendmod.city.Suburbs.parked + " furnished=" + com.beckytidus.girlfriendmod.city.Suburbs.furnished;
+                });
+                var suO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "suburbs"));
+                if (suO != null) {
+                    shot(ctx, sp, suO, new double[]{120, 4, 74, 90, 6, 120, 74}, "suburbs_main_street");
+                    shot(ctx, sp, suO, new double[]{59, 3, 13, 0, -4, 59, 13}, "suburbs_house");
+                    shot(ctx, sp, suO, new double[]{106, 7, 72, 0, 25, 106, 72}, "suburbs_park");
+                    shot(ctx, sp, suO, new double[]{15, 3, 12, 0, 0, 15, 12}, "suburbs_market");
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                }
+                boolean suOk = suBuilt.contains("houses=36") && suBuilt.contains("doors=36") && suBuilt.contains("market=red_concrete") && suBuilt.contains("pump=iron_block")
+                    && suBuilt.contains("pond=water") && suBuilt.contains("street=black_concrete") && !suBuilt.matches(".*parked=[0-9] .*") && !suBuilt.matches(".*furnished=[0-2]?[0-9]$");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK suburbs {} {}", suBuilt, suOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(suView));
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);

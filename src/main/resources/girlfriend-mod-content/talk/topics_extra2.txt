@@ -586,3 +586,8 @@ Take me up to the hotel roof? The pool's right at the top.
 The theme park! A real roller coaster (we ride it in a minecart), the carousel, the drop tower, a water slide and a haunted house.
 /girlfriend themepark, or the travel menu. Coaster first. I'm sitting in front.
 Bumper cars are on ice, so everything slides. I'm going to bump you SO much.
+
+[topic.suburbs]
+@ suburbs|suburb|neighbourhood|neighborhood|cul de sac|white picket fence|family house*|house with a yard|our street
+The suburbs: three streets of houses, all different, with driveways, back yards, pools and barbecues. And a park with a pond.
+/girlfriend suburbs. Pick one for us someday? I want the one with the pool.
