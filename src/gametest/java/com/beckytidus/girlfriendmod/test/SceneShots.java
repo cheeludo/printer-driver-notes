@@ -3392,6 +3392,108 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(20);
             }
+            // the theme park: the coaster track all the way round, then a ride on it
+            if (only == null || only.isBlank() || only.contains("theme_park")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int tpView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(12);
+                    return v;
+                });
+                String tpBuilt = sp.getServer().computeOnServer(server -> {
+                    var o = buildDistrict(server, "themepark");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    var t = com.beckytidus.girlfriendmod.city.ThemePark.track();
+                    int railsOk = 0, poweredOn = 0, top = 0;
+                    for (var c : t) {
+                        var st = lvl.getBlockState(new net.minecraft.core.BlockPos(x0 + c.x(), g + c.y(), z0 + c.z()));
+                        if (st.getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock) railsOk++;
+                        if (c.powered() && st.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
+                            && st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) poweredOn++;
+                        top = Math.max(top, c.y());
+                    }
+                    long powered = t.stream().filter(c -> c.powered()).count();
+                    var corner = lvl.getBlockState(new net.minecraft.core.BlockPos(x0 + 113, g + 3, z0 + 70));
+                    String cs = corner.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.RAIL_SHAPE)
+                        ? corner.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.RAIL_SHAPE).getSerializedName() : bid(lvl, x0 + 113, g + 3, z0 + 70);
+                    return "rails=" + railsOk + "/" + t.size() + " powered=" + poweredOn + "/" + powered + " top=" + top + " corner=" + cs
+                        + " carousel=" + bid(lvl, x0 + 55, g + 12, z0 + 125) + " tower=" + bid(lvl, x0 + 182, g + 46, z0 + 70) + " pool=" + bid(lvl, x0 + 150, g, z0 + 82)
+                        + " haunted=" + bid(lvl, x0 + 135, g + 1, z0 + 15) + " ice=" + bid(lvl, x0 + 130, g, z0 + 130) + " booth=" + bid(lvl, x0 + 9, g + 2, z0 + 110)
+                        + " gate=" + bid(lvl, x0 + 91, g + 17, z0 + 158) + " carts=" + com.beckytidus.girlfriendmod.city.ThemePark.carts;
+                });
+                var tpO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "themepark"));
+                if (tpO != null) {
+                    shot(ctx, sp, tpO, new double[]{100, 4, 152, 180, -8, 100, 150}, "themepark_gate");
+                    shot(ctx, sp, tpO, new double[]{40, 8, 92, 0, 8, 50, 100}, "themepark_carousel");
+                    shot(ctx, sp, tpO, new double[]{70, 6, 84, -150, -18, 70, 82}, "themepark_coaster");
+                    shot(ctx, sp, tpO, new double[]{140, 6, 60, -60, -12, 140, 60}, "themepark_slide_tower");
+                    shot(ctx, sp, tpO, new double[]{148, 6, 48, 180, 0, 148, 48}, "themepark_haunted");
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                }
+                // a ride: into a cart at the station and off it goes
+                sp.getServer().runOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "themepark");
+                    var lvl = server.overworld();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(o).inflate(260), e2 -> e2.getType() == net.minecraft.world.entity.EntityTypes.MINECART)) e.discard();
+                    pl.teleportTo(lvl, o.getX() + 34.5, o.getY() + 1.1, o.getZ() + 70.5, java.util.Set.of(), -90, 0, true);
+                    var cart = net.minecraft.world.entity.EntityTypes.MINECART.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    cart.snapTo(o.getX() + 34.5, o.getY() + 1.1, o.getZ() + 70.5, -90, 0);
+                    lvl.addFreshEntity(cart);
+                    pl.startRiding(cart);
+                    cart.setDeltaMovement(0.4, 0, 0);
+                    TP_CART = cart;
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                double tpTop = -999, tpRun = 0;
+                Vec3 tpLast = null;
+                boolean tpRode = true;
+                for (int i = 0; i < 40; i++) {
+                    ctx.waitTicks(20);
+                    String at = sp.getServer().computeOnServer(server -> {
+                        var c = TP_CART;
+                        var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "themepark");
+                        if (c == null || c.isRemoved()) return "gone";
+                        boolean onRail = c.level().getBlockState(c.blockPosition()).getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock
+                            || c.level().getBlockState(c.blockPosition().below()).getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock;
+                        boolean riding = !c.getPassengers().isEmpty();
+                        return String.format(java.util.Locale.ROOT, "%.2f %.2f %.2f %s %s", c.getX(), c.getY() - o.getY(), c.getZ(), onRail, riding);
+                    });
+                    if (at.equals("gone")) { tpRode = false; break; }
+                    String[] f = at.split(" ");
+                    Vec3 here = new Vec3(Double.parseDouble(f[0]), Double.parseDouble(f[1]), Double.parseDouble(f[2]));
+                    if (tpLast != null) tpRun += Math.hypot(here.x - tpLast.x, here.z - tpLast.z);
+                    tpLast = here;
+                    tpTop = Math.max(tpTop, here.y);
+                    if (!f[3].equals("true") || !f[4].equals("true")) tpRode = false;
+                    if (i == 5) ctx.takeScreenshot("themepark_ride_lift");
+                    if (i == 9) ctx.takeScreenshot("themepark_ride_drop");
+                }
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.stopRiding();
+                    if (TP_CART != null) TP_CART.discard();
+                });
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                boolean tpOk = tpBuilt.contains("rails=246/246") && tpBuilt.matches(".*powered=([0-9]+)/\\1 .*") && tpBuilt.contains("top=21") && tpBuilt.contains("corner=north_west")
+                    && tpBuilt.contains("carousel=gold_block") && tpBuilt.contains("tower=beacon") && tpBuilt.contains("pool=water") && tpBuilt.contains("haunted=deepslate_bricks")
+                    && tpBuilt.contains("ice=packed_ice") && tpBuilt.contains("booth=oak_planks") && tpBuilt.contains("gate=gold_block") && tpBuilt.contains("carts=2")
+                    && tpRode && tpTop > 19 && tpRun > 150;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK theme_park {} | ride top={} run={} stayedOn={} {}", tpBuilt, String.format(java.util.Locale.ROOT, "%.1f", tpTop),
+                    String.format(java.util.Locale.ROOT, "%.0f", tpRun), tpRode, tpOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(tpView));
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
@@ -4056,6 +4158,9 @@ public class SceneShots implements FabricClientGameTest {
         g.setOwner(pl);
         return g;
     }
+
+    /** The coaster cart the theme park test rides. */
+    private static net.minecraft.world.entity.Entity TP_CART;
 
     /** A plane the planes test is watching. */
     private static com.beckytidus.girlfriendmod.entity.SkyPlaneEntity SKY;

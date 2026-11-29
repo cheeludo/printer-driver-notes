@@ -580,3 +580,9 @@ Hold space for the handbrake going into a turn. Every car slides now except the 
 Downtown: the police and fire stations, the hospital with a helipad, the mall, the stadium, and a hotel with a pool on the roof.
 There's a train station, the bank with its vault, a school, a church and the library too. /girlfriend downtown.
 Take me up to the hotel roof? The pool's right at the top.
+
+[topic.theme_park]
+@ theme park|fun park|amusement park|roller coaster|rollercoaster|coaster|carousel|merry go round|drop tower|water slide|haunted house|bumper car*
+The theme park! A real roller coaster (we ride it in a minecart), the carousel, the drop tower, a water slide and a haunted house.
+/girlfriend themepark, or the travel menu. Coaster first. I'm sitting in front.
+Bumper cars are on ice, so everything slides. I'm going to bump you SO much.

@@ -41,7 +41,9 @@ public final class Districts {
         "The drift park: a figure-eight with a bridge over the crossing, skidpads and a cone slalom. Hold the handbrake (space) into a turn.", "the drift park");
     public static final Kind DOWNTOWN = new Kind("downtown", "🏙 Downtown", Downtown.W, Downtown.D,
         "Downtown: police and fire stations, the hospital, a mall, the stadium, a hotel with a rooftop pool, the train station, the bank, a school, a church and the library.", "downtown");
-    public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE, HIGHWAY, DRIFT, DOWNTOWN};
+    public static final Kind THEMEPARK = new Kind("themepark", "🎢 Theme park", ThemePark.W, ThemePark.D,
+        "The theme park: ride the roller coaster in a minecart, then the carousel, the drop tower, the water slide, the haunted house and the bumper cars.", "the theme park");
+    public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE, HIGHWAY, DRIFT, DOWNTOWN, THEMEPARK};
 
     public static Kind kind(String id) {
         for (Kind k : ALL) if (k.id().equals(id)) return k;
@@ -64,6 +66,7 @@ public final class Districts {
                 case "hills" -> new BlockPos(x0 - 10, g, z0 - Hills.D - 40);        // north
                 case "newyork" -> new BlockPos(x0 - NewYork.W - 50, g, z0 + s / 2 - NewYork.D / 2); // west
                 case "highway" -> new BlockPos(x0 - Interchange.W - 30, g, z0 - Interchange.D - 50); // north-west
+                case "themepark" -> new BlockPos(x0, g, z0 - Hills.D - 100 - ThemePark.D); // north, past the hills
                 case "driftpark" -> new BlockPos(x0 + s + 220, g, z0 - 40);         // east, past the beach and the museum
                 case "downtown" -> new BlockPos(x0 - NewYork.W - 130 - Downtown.W, g, z0 + s / 2 - Downtown.D / 2); // west, past New York
                 default -> new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
@@ -146,6 +149,7 @@ public final class Districts {
             case "highway" -> Interchange.build(level, p, origin, progress, done);
             case "driftpark" -> DriftPark.build(level, p, origin, progress, done);
             case "downtown" -> Downtown.build(level, p, origin, progress, done);
+            case "themepark" -> ThemePark.build(level, p, origin, progress, done);
             default -> Bridge.build(level, p, origin, progress, done);
         }
     }

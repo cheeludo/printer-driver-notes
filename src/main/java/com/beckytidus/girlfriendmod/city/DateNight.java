@@ -84,9 +84,9 @@ public final class DateNight {
         boolean sunset = t >= 11500 && t < 13500, night = t >= 13500 && t < 23000;
         if (sunset) pick.addAll(List.of("beach", "penthouse", "bridge", "hills"));
         else if (night) pick.addAll(List.of("club", "penthouse", "casino", "vegas", "newyork", "driftpark"));
-        else pick.addAll(List.of("beach", "casino", "penthouse", "museum", "hills", "downtown"));
+        else pick.addAll(List.of("beach", "casino", "penthouse", "museum", "hills", "downtown", "themepark"));
         pick.removeIf(v -> !built.containsKey(v));
-        if (pick.isEmpty()) for (String v : List.of("beach", "club", "penthouse", "casino", "vegas", "museum", "hills", "newyork", "bridge", "downtown", "driftpark")) if (built.containsKey(v)) pick.add(v);
+        if (pick.isEmpty()) for (String v : List.of("beach", "club", "penthouse", "casino", "vegas", "museum", "hills", "newyork", "bridge", "downtown", "driftpark", "themepark")) if (built.containsKey(v)) pick.add(v);
         Date d;
         if (pick.isEmpty()) {
             d = new Date("stars", "Stargazing", p.position());
@@ -108,6 +108,7 @@ public final class DateNight {
             case "newyork" -> g.pick("New York at night. All those screens! Let's go.", "The city that never sleeps... like me when I'm excited.");
             case "bridge" -> g.pick("The bridge at sunset. Trust me on this one.", "Let's walk out to the middle of the bridge and watch the sun go down.");
             case "downtown" -> g.pick("Downtown date! The mall, then the hotel roof. I want to see the pool.", "Let's go shopping downtown. You're carrying the bags~");
+            case "themepark" -> g.pick("Theme park date! Coaster first, then the carousel, then cotton candy. That's the rule.", "Let's go to the fun park! I want to scream on the big drop with you.");
             case "driftpark" -> g.pick("Take me to the drift park! I want to see you slide under the lights.", "Drift park tonight. I'll be in the stands cheering. Loudly.");
             default -> g.pick("Date night... right here. Look up, the stars are out.", "Let's just lie back and look at the sky together.");
         });
@@ -143,6 +144,8 @@ public final class DateNight {
                 "Let's stay till the lamps come on.", "Hold my hand, it's windy up here~");
             case "downtown" -> g.pick("The mall has a fountain inside! Toss a coin with me.", "Up on the hotel roof the whole city's lit up.", "Ooh, the stadium. Is there a game on?",
                 "The library's so pretty inside. Quiet date?", "Window shopping with you is my favourite thing.");
+            case "themepark" -> g.pick("Coaster! Hold my hand on the big drop!", "Win me something at the booths. The big one.", "The haunted house... you go first.",
+                "Carousel! I'm picking the pink horse.", "Splash me and you're going in the pool too.");
             case "driftpark" -> g.pick("Do a slide round the skidpad for me!", "The tyre smoke! That was so cool.", "I'm cheering from the grandstand, did you hear me?",
                 "Go over the bridge bit fast! ...Not too fast.", "Okay, my turn to drive. Kidding. Maybe.");
             default -> g.pick("Look, a shooting star! Make a wish.", "Just you, me, and the sky.", "I could stay out here all night.", "That one's our star now.",
@@ -211,6 +214,7 @@ public final class DateNight {
                     case "newyork" -> "Big city night 🗽";
                     case "bridge" -> "Sunset on the bridge 🌉";
                     case "downtown" -> "Shopping and the rooftop pool downtown 🏙";
+                    case "themepark" -> "Coaster, carousel, cotton candy 🎢🎠 best day";
                     case "driftpark" -> "He drifted the whole figure eight for me 🏁";
                     default -> "Stargazing date ✨ we found our star";
                 });
