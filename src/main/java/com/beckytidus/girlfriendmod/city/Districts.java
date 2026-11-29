@@ -297,8 +297,13 @@ public final class Districts {
 
     /** Places mod furniture like a player would (so it all works): {x, y, z, facing3D, on(0 floor / 1 top / 2 wall)} each. */
     static int furnish(ServerLevel level, ServerPlayer p, List<int[]> spots, List<String> ids) {
-        if (p == null || spots.isEmpty()) return 0;
-        return com.beckytidus.girlfriendmod.util.DreamHouse.placeLikePlayer(level, p, spots, ids);
+        if (p == null || p.isRemoved() || spots.isEmpty()) return 0; // (you left before it finished: it's built, just without the furniture)
+        try {
+            return com.beckytidus.girlfriendmod.util.DreamHouse.placeLikePlayer(level, p, spots, ids);
+        } catch (RuntimeException e) {
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("[districts] furnishing failed", e);
+            return 0;
+        }
     }
 
     static final class Kit {

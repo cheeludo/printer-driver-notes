@@ -2445,8 +2445,7 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.city.Wanted.losePerStar = 1;
                     com.beckytidus.girlfriendmod.city.Wanted.searchTicks = 20;
                     pl.stopRiding();
-                    pl.teleportTo(server.overworld(), place.x0() - 260.5, place.ground() + 30, place.z0() - 260.5, java.util.Set.of(), 0, 0, true);
-                    pl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                    pl.teleportTo(server.overworld(), place.x0() - 260.5, place.ground() + 1, place.z0() - 260.5, java.util.Set.of(), 0, 0, true);
                 });
                 ctx.waitTicks(100);
                 String poEsc = sp.getServer().computeOnServer(server -> {
@@ -2456,10 +2455,24 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.city.Wanted.searchTicks = 400;
                     return "copsBefore=" + poCopsBefore + " escaped=" + (com.beckytidus.girlfriendmod.city.Wanted.escapes - poEsc0) + " left=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
                 });
+                // switching police chases off in Settings ends a chase right away
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.city.Wanted.forgetAll();
+                    com.beckytidus.girlfriendmod.city.Wanted.add(pl, 1, "test");
+                    com.beckytidus.girlfriendmod.util.ModSettings.cityPolice = false;
+                });
+                ctx.waitTicks(6);
+                poEsc += sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.util.ModSettings.cityPolice = true;
+                    return " offClears=" + (com.beckytidus.girlfriendmod.city.Wanted.stars(pl) == 0);
+                });
+                ctx.waitTicks(4);
                 int poHudAfter = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.wanted);
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_police {} {} {} hud={}/{} {} {} {} {}", poSetup, poRed, poCrash, poHud, poHudAfter, poBust, poResp, poEsc,
                     poSetup.equals("ok") && (poRed.startsWith("red=1/stars1") || poRed.equals("nojunction")) && poCrash.startsWith("crash=1") && poHud >= 1 && poHudAfter == 0
-                        && poBust.contains("busted=1 after=0") && poResp.equals("respray=2->0/said") && poEsc.contains("escaped=1 left=0") && !poEsc.contains("copsBefore=0") ? "PASS" : "FAIL");
+                        && poBust.contains("busted=1 after=0") && poResp.equals("respray=2->0/said") && poEsc.contains("escaped=1 left=0") && !poEsc.contains("copsBefore=0") && poEsc.contains("offClears=true") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var v = pl.getVehicle();

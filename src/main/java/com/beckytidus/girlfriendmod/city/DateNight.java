@@ -150,7 +150,7 @@ public final class DateNight {
             Date d = DATES.get(p.getUUID());
             if (d == null || !(p.level() instanceof ServerLevel level)) continue;
             GirlFriendEntity g = GirlFriendCommand.findMine(p);
-            if (g == null || g.level() != level) continue;
+            if (g == null || g.level() != level || level != server.overworld() && !d.venue.equals("stars")) continue;
             long now = level.getGameTime();
             double you = Math.hypot(p.getX() - d.at.x, p.getZ() - d.at.z), herD = g.distanceTo(p);
             if (!d.there) {

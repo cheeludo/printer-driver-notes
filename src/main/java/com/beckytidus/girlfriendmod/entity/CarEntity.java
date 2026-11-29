@@ -176,6 +176,7 @@ public class CarEntity extends Mob {
         output.putInt("CarColor", entityData.get(COLOR));
         output.putInt("Underglow", getUnderglow());
         output.putInt("Horn", getHorn());
+        if (isPolice()) output.putBoolean("Police", true);
         if (kind == 2) {
             output.putInt("CargoRows", rows);
             net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);
@@ -190,6 +191,7 @@ public class CarEntity extends Mob {
         entityData.set(COLOR, input.getIntOr("CarColor", kind == 3 ? DyeColor.BLACK.getId() : DyeColor.PINK.getId()));
         setUnderglow(input.getIntOr("Underglow", -1));
         setHorn(input.getIntOr("Horn", 0));
+        setPolice(input.getBooleanOr("Police", false)); // (a police car you took stays one)
         if (kind == 2) {
             rows = Math.clamp(input.getIntOr("CargoRows", 3), 3, 6);
             net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);

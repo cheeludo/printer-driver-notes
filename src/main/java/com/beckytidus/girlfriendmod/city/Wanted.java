@@ -129,6 +129,11 @@ public final class Wanted {
         Traffic.Grid gr = Traffic.grid(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             Heat h = HEAT.get(p.getUUID());
+            // dead, gone to another dimension, or police switched off: the chase is over (quietly)
+            if (h != null && h.stars > 0 && (!p.isAlive() || p.isSpectator() || p.level() != server.overworld() || !ModSettings.cityPolice)) {
+                clear(p, "");
+                continue;
+            }
             CarEntity car = p.getVehicle() instanceof CarEntity c && c.getControllingPassenger() == p && !c.herDriving() ? c : null;
             if (car == null || gr == null || p.level() != server.overworld()) {
                 if (h != null) {

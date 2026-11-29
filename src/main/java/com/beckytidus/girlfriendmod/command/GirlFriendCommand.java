@@ -221,11 +221,18 @@ public class GirlFriendCommand {
             return 0;
         }
         net.minecraft.server.level.ServerLevel lvl = context.getSource().getLevel();
+        if (lvl != server.overworld()) {
+            reply(context, "Build " + k.building() + " in the overworld (go back through a portal first).");
+            return 0;
+        }
         BlockPos origin = com.beckytidus.girlfriendmod.city.Districts.originFor(p, k);
-        reply(context, "Building " + k.building() + ". It goes up a piece at a time (the progress shows above your hotbar).");
+        boolean byCity = com.beckytidus.girlfriendmod.city.CityLife.place(server) != null && com.beckytidus.girlfriendmod.city.CityLife.place(server).span() > 0;
+        reply(context, "Building " + k.building() + (byCity ? " beside the city" : " right here (it clears a " + k.w() + " by " + k.d() + " area in front of you)")
+            + ". It goes up a piece at a time (the progress shows above your hotbar).");
         com.beckytidus.girlfriendmod.city.Districts.build(lvl, p, k, origin,
             pct -> p.sendSystemMessage(GirlfriendText.info("Building " + k.building() + "... " + pct + "%"), true),
             () -> {
+                if (p.isRemoved() || p.hasDisconnected()) return; // (built while you were away: it'll be there next time)
                 BlockPos s2 = com.beckytidus.girlfriendmod.city.Districts.load(server, k.id());
                 if (s2 != null) {
                     GirlFriendEntity g = findMine(p);

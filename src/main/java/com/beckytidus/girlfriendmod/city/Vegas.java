@@ -59,7 +59,13 @@ public final class Vegas {
         BuildQueue.Job job = BuildQueue.submit(level, steps, progress, null);
         job.done = () -> {
             // the casinos' games and bars, the pyramid's slots, the chapel's arch
-            for (int i = 0; i < 6; i++) CityBuilder.furnishCasinoAt(level, p, new BlockPos(x0 + 4 + i * 34, g, z0 + 2));
+            if (p != null && !p.isRemoved()) for (int i = 0; i < 6; i++) {
+                try {
+                    CityBuilder.furnishCasinoAt(level, p, new BlockPos(x0 + 4 + i * 34, g, z0 + 2));
+                } catch (RuntimeException e) {
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("[vegas] casino furnishing failed", e);
+                }
+            }
             Districts.Kit kit = new Districts.Kit();
             for (int k = 0; k < 4; k++) {
                 kit.add(x0 + 16 + k * 3, g + 1, z0 + 68, Direction.SOUTH, "slot_machine");

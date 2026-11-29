@@ -122,9 +122,13 @@ public final class Courier {
             Job j = JOBS.get(p.getUUID());
             if (j == null || !(p.level() instanceof ServerLevel level)) continue;
             long now = level.getGameTime();
-            if (now % 20 == 0) level.sendParticles(ParticleTypes.HAPPY_VILLAGER, j.drop().x, j.drop().y + 1, j.drop().z, 3, 0.6, 0.8, 0.6, 0.01);
+            if (level != server.overworld()) {
+                // (the city's in the overworld: no deliveries from the Nether, but the clock still runs)
+                if (now <= j.deadline()) continue;
+            }
+            if (server.getTickCount() % 20 == 0) level.sendParticles(ParticleTypes.HAPPY_VILLAGER, j.drop().x, j.drop().y + 1, j.drop().z, 3, 0.6, 0.8, 0.6, 0.01);
             Entity you = p.getVehicle() != null ? p.getVehicle() : p;
-            if (Math.hypot(you.getX() - j.drop().x, you.getZ() - j.drop().z) < 7) {
+            if (level == server.overworld() && Math.hypot(you.getX() - j.drop().x, you.getZ() - j.drop().z) < 7) {
                 // delivered!
                 JOBS.remove(p.getUUID());
                 long left = Math.max(0, j.deadline() - now) / 20;
