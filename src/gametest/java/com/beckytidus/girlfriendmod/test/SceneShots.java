@@ -2811,7 +2811,7 @@ public class SceneShots implements FabricClientGameTest {
                             default -> "deck=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 130, g + 22, z0 + 70)) + " cable=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 130, g + 26, z0 + 64))
                                 + " water=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 100, g, z0 + 20)) + " sign=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 12, g + 4, z0 + 78));
                         };
-                        boolean there = pl.distanceToSqr(com.beckytidus.girlfriendmod.city.Districts.load(server, id).getCenter()) < 9;
+                        boolean there = pl.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(com.beckytidus.girlfriendmod.city.Districts.load(server, id))) < 9;
                         return id + ":" + c + " there=" + there + " ms=" + (System.currentTimeMillis() - t0);
                     });
                     boolean ok = switch (id) {
