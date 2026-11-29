@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["PPP", "IRI"], "key": {"P": "minecraft:pink_concrete", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, "result": {"id": "girlfriend-mod:customs_pad", "count": 2}}

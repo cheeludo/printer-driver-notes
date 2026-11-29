@@ -35,7 +35,8 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         float yaw, spin, steer;
         DyeColor color = DyeColor.PINK;
         boolean hasDriver;
-        int kind;
+        int kind, glow = -1;
+        float age;
     }
 
     public CarRenderer(EntityRendererProvider.Context ctx) {
@@ -57,10 +58,13 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         state.color = car.getColor();
         state.hasDriver = car.getControllingPassenger() != null;
         state.kind = car.kind;
+        state.glow = car.getUnderglow();
+        state.age = car.tickCount + pt;
     }
 
     @Override
     public void submit(State s, PoseStack pose, SubmitNodeCollector c, CameraRenderState camera) {
+        if (s.glow >= 0) underglow(s, pose, c);
         if (s.kind == 3) muscle(s, pose, c);
         else if (s.kind == 1) sports(s, pose, c);
         else if (s.kind == 2) van(s, pose, c);
@@ -137,6 +141,22 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(HEART), (p, vc) ->
             Quads.quad(p, vc, new float[]{-0.15f, 0.785f, 1.1f}, new float[]{-0.15f, 0.785f, 0.8f}, new float[]{0.15f, 0.785f, 0.8f}, new float[]{0.15f, 0.785f, 1.1f}, 0, 0, 1, 1, -1, light));
         wheels(s, pose, c, light, 0.8f, 0.95f, 0.24f);
+        pose.popPose();
+    }
+
+    /** Neon underglow: a bright strip under the body and a soft pool of colour on the road, gently pulsing. */
+    private static void underglow(State s, PoseStack pose, SubmitNodeCollector c) {
+        int rgb = DyeColor.byId(s.glow).getTextureDiffuseColor() & 0xFFFFFF;
+        float pulse = 0.75f + 0.25f * (float) Math.sin(s.age * 0.15f);
+        int strip = (0xE0 << 24) | rgb, pool = ((int) (0x70 * pulse) << 24) | rgb, halo = ((int) (0x34 * pulse) << 24) | rgb;
+        float hw = s.kind == 2 ? 0.95f : 0.85f, hl = s.kind == 2 ? 1.9f : 1.45f;
+        pose.pushPose();
+        pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+        c.submitCustomGeometry(pose, RenderTypes.entityTranslucent(LIGHT), (p, vc) -> {
+            Quads.box(p, vc, -hw + 0.05f, 0.14f, -hl + 0.1f, hw - 0.05f, 0.18f, hl - 0.1f, strip, GLOW);
+            Quads.box(p, vc, -hw - 0.25f, 0.015f, -hl - 0.3f, hw + 0.25f, 0.02f, hl + 0.3f, pool, GLOW);
+            Quads.box(p, vc, -hw - 0.7f, 0.01f, -hl - 0.75f, hw + 0.7f, 0.012f, hl + 0.75f, halo, GLOW);
+        });
         pose.popPose();
     }
 

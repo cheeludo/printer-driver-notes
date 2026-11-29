@@ -261,7 +261,7 @@ public class ItemRegistry {
         PHOTO_FRAME_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "photo_frame"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity::new, java.util.Set.of(PHOTO_FRAME)));
         ELEVATOR = home("elevator", com.beckytidus.girlfriendmod.block.ElevatorBlock::new, 2.0f, SoundType.METAL, st -> 7);
-        BILLBOARD = home("billboard", p -> com.beckytidus.girlfriendmod.block.AdPanelBlock.make(p, 6, 3, 4), 1.0f, SoundType.GLASS, st -> 12);
+        BILLBOARD = home("billboard", p -> com.beckytidus.girlfriendmod.block.AdPanelBlock.make(p, 6, 3, 5), 1.0f, SoundType.GLASS, st -> 12);
         VIDEO_WALL = home("video_wall", p -> com.beckytidus.girlfriendmod.block.AdPanelBlock.make(p, 8, 16, 3), 1.0f, SoundType.GLASS, st -> 12);
         BIG_SCREEN = home("big_screen", com.beckytidus.girlfriendmod.block.BigScreenBlock::new, 0.8f, SoundType.GLASS, st -> 0);
         BIG_SCREEN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "big_screen"),
@@ -289,6 +289,7 @@ public class ItemRegistry {
         PRESENT = home("present", p -> new com.beckytidus.girlfriendmod.block.PresentBlock(p, new double[]{3, 0, 3, 13, 9, 13}), 0.5f, SoundType.WOOL, st -> 0);
         WALL_SAFE = home("wall_safe", p -> new com.beckytidus.girlfriendmod.block.StorageBlock(p, 3, net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN, new double[]{0, 0, 0, 16, 16, 16}), 50f, SoundType.METAL, st -> 0);
         HOUSE_STORAGE.add(WALL_SAFE);
+        home("customs_pad", com.beckytidus.girlfriendmod.block.CustomsPadBlock::new, 1.5f, SoundType.METAL, st -> 12);
         home("vending_machine", p -> new com.beckytidus.girlfriendmod.block.VendingBlock(p, new double[]{1, 0, 1, 15, 16, 15}), 3f, SoundType.METAL, st -> 9);
         LOVE_LETTER_DRAWER = home("love_letter_drawer", p -> new com.beckytidus.girlfriendmod.block.StorageBlock(p, 1, net.minecraft.sounds.SoundEvents.CHISELED_BOOKSHELF_PICKUP, new double[]{1, 0, 1, 15, 14, 15}), 1.5f, SoundType.WOOD, st -> 0);
         registerHouse();

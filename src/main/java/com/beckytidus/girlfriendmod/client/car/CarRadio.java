@@ -42,6 +42,7 @@ public final class CarRadio {
     public static void register() {
         KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "car"));
         KEY = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(new KeyMapping("key.girlfriend-mod.car_radio", com.mojang.blaze3d.platform.InputConstants.KEY_R /* R */, cat));
+        CustomsClient.register(cat);
     }
 
     public static boolean isOn() {

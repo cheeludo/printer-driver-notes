@@ -1751,6 +1751,95 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(20);
             }
+            // Pink Customs: drive onto the pad, the menu opens; paint, neon underglow, horn; honk with B
+            if (only == null || only.isBlank() || only.contains("car_customs")) {
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    pl.teleportTo(lvl, 9000.5, SceneStage.Y + 1, 9000.5, java.util.Set.of(), 180, 0, true);
+                    for (int x = 8970; x <= 9030; x++) for (int z = 8960; z <= 9010; z++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, SceneStage.Y, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend garage");
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    var pad = com.beckytidus.girlfriendmod.city.Garage.lastPad;
+                    if (pad == null) return "no pad";
+                    pl.stopRiding();
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, lvl);
+                    car.snapTo(pad.getX() + 1.0, pad.getY() + 0.1, pad.getZ() + 2.0, 180, 0);
+                    lvl.addFreshEntity(car);
+                    pl.teleportTo(lvl, car.getX(), car.getY(), car.getZ(), java.util.Set.of(), 180, 10, true);
+                    pl.startRiding(car);
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.setNoAi(false);
+                        g.setFollowingQuiet(false);
+                        g.teleportTo(car.getX() + 1, car.getY(), car.getZ());
+                        g.startRiding(car, true, true);
+                    }
+                    return "ok " + car.getUUID();
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(40);
+                String menu = ctx.computeOnClient(mc -> (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.car.CustomsScreen ? "open" : "closed") + " opened=" + com.beckytidus.girlfriendmod.client.car.CustomsClient.opened);
+                ctx.takeScreenshot("customs_menu");
+                ctx.runOnClient(mc -> {
+                    mc.player.connection.sendCommand("girlfriend customs paint black");
+                    mc.player.connection.sendCommand("girlfriend customs underglow magenta");
+                    mc.player.connection.sendCommand("girlfriend customs horn 3");
+                    mc.gui.setScreen(null);
+                });
+                ctx.waitTicks(20);
+                int honks0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.entity.CarEntity.honks);
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_B);
+                ctx.waitTicks(10);
+                String applied = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c)) return "not in car";
+                    return "color=" + c.getColor().getSerializedName() + " glow=" + c.getUnderglow() + " horn=" + c.getHorn() + " honked=" + (com.beckytidus.girlfriendmod.entity.CarEntity.honks - honks0);
+                });
+                // a night picture of the underglow
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = v.position().add(4.5, 1.6, 4.5);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 135;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 16;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    }
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("customs_underglow_night");
+                // and the garage from the street
+                ctx.runOnClient(mc -> {
+                    var d = com.beckytidus.girlfriendmod.city.Garage.lastDriveway;
+                    if (d != null) {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(d.getX() + 0.5, d.getY() + 3, d.getZ() + 10);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 8;
+                    }
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("customs_garage_night");
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK car_customs {} menu={} {} {}", setup.split(" ")[0], menu, applied,
+                    setup.startsWith("ok") && menu.startsWith("open") && applied.contains("color=black") && applied.contains("glow=" + net.minecraft.world.item.DyeColor.MAGENTA.getId())
+                        && applied.contains("horn=3") && !applied.contains("honked=0") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    var her = SceneStage.girl();
+                    pl.stopRiding();
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
+                    if (v != null) v.discard();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

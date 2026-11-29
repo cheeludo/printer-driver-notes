@@ -139,6 +139,7 @@ public class GirlfriendModClient implements ClientModInitializer {
         com.beckytidus.girlfriendmod.block.FurnitureBlock.openDance = com.beckytidus.girlfriendmod.client.extra.DanceScreen::open;
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.CameraClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.DreamHud::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.car.CustomsClient::tick);
         com.beckytidus.girlfriendmod.client.extra.ClipboardShot.register();
         com.beckytidus.girlfriendmod.client.extra.QuickKeys.register();
         com.beckytidus.girlfriendmod.client.screen.SettingsScreen.loadLocal();

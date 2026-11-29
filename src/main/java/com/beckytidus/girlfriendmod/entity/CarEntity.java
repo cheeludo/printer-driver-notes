@@ -36,6 +36,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CarEntity extends Mob {
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    /** Neon underglow colour (a dye id), or -1 for none; and which horn it has (see {@link #HORNS}). */
+    private static final EntityDataAccessor<Integer> UNDERGLOW = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> HORN = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    public static final String[] HORNS = {"Classic", "Bell", "Big rig", "Love tune"};
     /** Parked in front of a TV that's on: a drive-in movie (she snuggles over to your seat). */
     private static final EntityDataAccessor<Boolean> DRIVE_IN = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     /** 0 = convertible, 1 = sports car, 2 = van (from the entity type). */
@@ -80,7 +84,54 @@ public class CarEntity extends Mob {
         super.defineSynchedData(builder);
         builder.define(COLOR, getType() == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? DyeColor.BLACK.getId() : DyeColor.PINK.getId());
         builder.define(DRIVE_IN, false);
+        builder.define(UNDERGLOW, -1);
+        builder.define(HORN, 0);
     }
+
+    public int getUnderglow() {
+        return entityData.get(UNDERGLOW);
+    }
+
+    public void setUnderglow(int dyeId) {
+        entityData.set(UNDERGLOW, dyeId);
+    }
+
+    public int getHorn() {
+        return entityData.get(HORN);
+    }
+
+    public void setHorn(int h) {
+        entityData.set(HORN, Math.floorMod(h, HORNS.length));
+    }
+
+    /** Beep beep (whichever horn it has). */
+    public void honk() {
+        if (level().isClientSide()) return;
+        var hornSound = switch (getHorn()) {
+            case 1 -> SoundEvents.NOTE_BLOCK_BELL.value();
+            case 2 -> SoundEvents.NOTE_BLOCK_BASS.value();
+            case 3 -> SoundEvents.NOTE_BLOCK_PLING.value();
+            default -> SoundEvents.NOTE_BLOCK_DIDGERIDOO.value();
+        };
+        float pitch = switch (getHorn()) {
+            case 1 -> 1.2f;
+            case 2 -> 0.5f;
+            case 3 -> 1.0f;
+            default -> 1.6f;
+        };
+        level().playSound(null, getX(), getY(), getZ(), hornSound, SoundSource.NEUTRAL, 1.2f, pitch);
+        if (getHorn() == 3) { // a little three-note tune
+            float[] notes = {1.26f, 1.5f, 2.0f};
+            for (int i = 0; i < notes.length; i++) {
+                float n = notes[i];
+                com.beckytidus.girlfriendmod.util.Later.run(4 * (i + 1), () -> level().playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.NEUTRAL, 1.2f, n));
+            }
+        }
+        honks++;
+    }
+
+    /** For tests. */
+    public static int honks;
 
     public boolean isDriveIn() {
         return entityData.get(DRIVE_IN);
@@ -108,6 +159,8 @@ public class CarEntity extends Mob {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("CarColor", entityData.get(COLOR));
+        output.putInt("Underglow", getUnderglow());
+        output.putInt("Horn", getHorn());
         if (kind == 2) {
             output.putInt("CargoRows", rows);
             net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);
@@ -120,6 +173,8 @@ public class CarEntity extends Mob {
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         entityData.set(COLOR, input.getIntOr("CarColor", kind == 3 ? DyeColor.BLACK.getId() : DyeColor.PINK.getId()));
+        setUnderglow(input.getIntOr("Underglow", -1));
+        setHorn(input.getIntOr("Horn", 0));
         if (kind == 2) {
             rows = Math.clamp(input.getIntOr("CargoRows", 3), 3, 6);
             net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);
@@ -192,7 +247,7 @@ public class CarEntity extends Mob {
         }
         if (player.isSecondaryUseActive()) {
             // honk!
-            if (!level().isClientSide()) level().playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.NEUTRAL, 1f, 1.6f);
+            honk();
             return InteractionResult.SUCCESS;
         }
         if (getPassengers().size() >= 2) return InteractionResult.PASS;

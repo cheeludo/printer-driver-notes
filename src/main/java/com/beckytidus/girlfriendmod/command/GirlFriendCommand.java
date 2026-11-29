@@ -169,6 +169,7 @@ public class GirlFriendCommand {
                 com.beckytidus.girlfriendmod.city.CityBuilder.savePenthouse(context.getSource().getLevel());
                 com.beckytidus.girlfriendmod.city.CityBuilder.furnishCasino(context.getSource().getLevel(), p);
                 int parked = com.beckytidus.girlfriendmod.city.CityBuilder.parkCars(context.getSource().getLevel());
+                com.beckytidus.girlfriendmod.city.Garage.save(context.getSource().getLevel());
                 var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                 com.beckytidus.girlfriendmod.city.CityLife.save(context.getSource().getLevel(), o.getX(), o.getZ(), com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan,
                     com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor(),
@@ -201,7 +202,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | horn | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -383,6 +384,38 @@ public class GirlFriendCommand {
                 reply(context, "Downtown.");
                 return 1;
             }))
+            .then(Commands.literal("garage").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                BlockPos spot = com.beckytidus.girlfriendmod.city.Garage.load(context.getSource().getServer());
+                if (spot == null) {
+                    if (com.beckytidus.girlfriendmod.city.BuildQueue.busy()) {
+                        reply(context, "Still building something. Give it a moment.");
+                        return 0;
+                    }
+                    reply(context, "No Pink Customs yet, so I'm building one right here (the bay opens to the south).");
+                    net.minecraft.server.level.ServerLevel lvl = context.getSource().getLevel();
+                    com.beckytidus.girlfriendmod.city.Garage.buildHere(lvl, p.blockPosition(), () ->
+                        p.sendSystemMessage(GirlfriendText.info("Pink Customs is open. Drive onto the pink pad and stop to paint your car, add neon underglow or change the horn.")));
+                    return 1;
+                }
+                GirlFriendEntity g = findMine(p);
+                p.stopRiding();
+                p.teleportTo(context.getSource().getServer().overworld(), spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
+                if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                boolean car = com.beckytidus.girlfriendmod.entity.Valet.recall(p, "car", line -> { });
+                reply(context, "Pink Customs." + (car ? " Your car's right here: drive it onto the pink pad and stop." : " Bring a car onto the pink pad and stop."));
+                return 1;
+            }))
+            .then(Commands.literal("horn").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                if (p.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.honk();
+                return 1;
+            }))
+            .then(Commands.literal("customs").then(Commands.argument("what", StringArgumentType.word()).then(Commands.argument("value", StringArgumentType.word()).executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.Customs.apply(p, StringArgumentType.getString(context, "what"), StringArgumentType.getString(context, "value"))), true);
+                return 1;
+            }))))
             .then(Commands.literal("car").executes(context -> vehicle(context, "car")))
             .then(Commands.literal("jet").executes(context -> vehicle(context, "jet")))
             .then(Commands.literal("penthouse").executes(context -> {

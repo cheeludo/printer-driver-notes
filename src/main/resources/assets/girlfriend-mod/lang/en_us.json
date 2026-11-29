@@ -303,5 +303,7 @@
   "block.girlfriend-mod.wall_safe": "Wall Safe",
   "block.girlfriend-mod.billboard": "Billboard",
   "block.girlfriend-mod.video_wall": "Video Wall",
-  "block.girlfriend-mod.vending_machine": "Drinks Machine"
+  "block.girlfriend-mod.vending_machine": "Drinks Machine",
+  "block.girlfriend-mod.customs_pad": "Pink Customs Pad",
+  "key.girlfriend-mod.horn": "Car horn"
 }

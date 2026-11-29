@@ -50,6 +50,9 @@ public final class Travel {
         else out.add(new Spot("", "🌇 Penthouse", false, "comes with a city"));
         if (place != null && place.casino() != null) out.add(new Spot("casino", "🎰 Casino & bar", true, far(p, place.casino().getX(), place.casino().getZ())));
         else out.add(new Spot("casino", "🎰 Casino & bar", false, "build one here"));
+        BlockPos gar = com.beckytidus.girlfriendmod.city.Garage.load(server);
+        if (gar != null) out.add(new Spot("garage", "🔧 Pink Customs", true, far(p, gar.getX(), gar.getZ())));
+        else out.add(new Spot("garage", "🔧 Pink Customs", false, "build one here"));
         BlockPos ap = AirportBuilder.load(server);
         if (ap != null) out.add(new Spot("airport", "✈ Airport", true, far(p, ap.getX(), ap.getZ())));
         else out.add(new Spot("airport", "✈ Airport", false, place != null && place.span() > 0 ? "build one by the city" : "build one here"));

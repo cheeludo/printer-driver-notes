@@ -79,7 +79,7 @@ public final class CityBuilder {
     static final BlockState AIR = Blocks.AIR.defaultBlockState();
     static BlockState ASPHALT, LINE_Y, LINE_W, WALK, CURB, POST, LAMP, DECK, DECK_SLAB, PILLAR, BARRIER;
 
-    private static void materials() {
+    static void materials() {
         ASPHALT = mc("black_concrete");
         LINE_Y = mc("yellow_concrete");
         LINE_W = mc("white_concrete");
@@ -116,6 +116,7 @@ public final class CityBuilder {
         lastPenthouse = null;
         lastTopTower = null;
         lastParking.clear();
+        Garage.lastDriveway = null;
         PenthouseSuite.lastOrigin = null;
         PenthouseSuite.lastSafe = null;
         lastCasino = null;
@@ -210,6 +211,14 @@ public final class CityBuilder {
                     kinds[i] = "plaza";
                     plaza = true;
                 }
+            }
+        }
+        // Pink Customs takes the first row of shops (or a pair of houses)
+        boolean garage = false;
+        for (String want : new String[]{"shops", "houses", "apartments", "garden"}) {
+            for (int i = 0; i < kinds.length && !garage; i++) if (kinds[i].equals(want)) {
+                kinds[i] = "customs";
+                garage = true;
             }
         }
         return kinds;
@@ -561,6 +570,7 @@ public final class CityBuilder {
         switch (kind) {
             case "cafe" -> cafe(b, x0, z0, g);
             case "casino" -> casino(b, x0, z0, g);
+            case "customs" -> Garage.build(b, x0, z0, g);
             case "plaza" -> plaza(b, x0, z0, g, r);
             case "parking" -> {
                 parking(b, x0, z0, g);
