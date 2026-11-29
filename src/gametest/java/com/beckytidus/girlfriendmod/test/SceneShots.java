@@ -4020,7 +4020,7 @@ public class SceneShots implements FabricClientGameTest {
                         var bell = new net.minecraft.core.BlockPos(lmO.getX() + 33, lmO.getY() + 2, lmO.getZ() + 28);
                         var r = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(pl, lvl, net.minecraft.world.InteractionHand.MAIN_HAND,
                             new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(bell), net.minecraft.core.Direction.SOUTH, bell, false));
-                        return "store=" + com.beckytidus.girlfriendmod.shop.ShopServer.storeAt(server, pl.blockPosition()) + " ring=" + r;
+                        return "store=" + com.beckytidus.girlfriendmod.shop.ShopServer.storeAt(server, pl.blockPosition()) + " ring=" + (r instanceof net.minecraft.world.InteractionResult.Success ? "SUCCESS" : r.toString());
                     });
                     ctx.waitTicks(15);
                     lmShop += ctx.computeOnClient(mc -> " screen=" + (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.phone.ShopScreen)
@@ -4168,8 +4168,8 @@ public class SceneShots implements FabricClientGameTest {
                                 ball.setPos(c.x, c.y + 2.5, c.z);
                                 ball.setDeltaMovement(0, -0.5, 0);
                             } else {
-                                ball.setPos(c.x + 5, c.y + 0.3, c.z);
-                                ball.setDeltaMovement(-0.9, 0.06, 0);
+                                ball.setPos(c.x + 5, Math.min(c.y + 0.3, t.box().maxY - 0.75), c.z);
+                                ball.setDeltaMovement(-0.9, 0.1, 0);
                             }
                             lvl.addFreshEntity(ball);
                         });
@@ -4197,7 +4197,9 @@ public class SceneShots implements FabricClientGameTest {
                     // a length of the pool
                     int pz = com.beckytidus.girlfriendmod.city.SportsPark.POOL_Z + 10, px = com.beckytidus.girlfriendmod.city.SportsPark.POOL_X;
                     sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), spO.getX() + px + 0.7, spO.getY() - 1, spO.getZ() + pz + 0.5, java.util.Set.of(), -90, 0, true));
-                    ctx.waitTicks(90);
+                    ctx.waitTicks(20);
+                    sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), spO.getX() + px + 25.5, spO.getY() - 1, spO.getZ() + pz + 0.5, java.util.Set.of(), -90, 0, true));
+                    ctx.waitTicks(80);
                     sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), spO.getX() + px + 49.3, spO.getY() - 1, spO.getZ() + pz + 0.5, java.util.Set.of(), -90, 0, true));
                     ctx.waitTicks(10);
                     spSwim = sp.getServer().computeOnServer(server -> "lengths=" + com.beckytidus.girlfriendmod.city.Sports.card(server.getPlayerList().getPlayers().get(0)).lengths);

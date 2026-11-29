@@ -420,12 +420,16 @@ public final class StreetTraffic {
             Vec3 at = car.position(), prev = POS.put(p.getUUID(), at);
             Vec3 v = prev == null || prev.distanceToSqr(at) > 16 ? Vec3.ZERO : at.subtract(prev);
             double speed = Math.max(v.horizontalDistance(), car.getDeltaMovement().horizontalDistance());
-            if (speed < 0.03) STOPPED.put(p.getUUID(), now);
             Junction in = null;
+            boolean near = false;
             for (Net n : nets) {
                 if (Math.abs(p.getY() - n.y) > 4) continue;
-                for (Junction j : n.junctions()) if (j.contains(car.getX(), car.getZ(), 0)) in = j;
+                for (Junction j : n.junctions()) {
+                    if (j.contains(car.getX(), car.getZ(), 0)) in = j;
+                    if (j.contains(car.getX(), car.getZ(), 9)) near = true;
+                }
             }
+            if (speed < 0.03 && near) STOPPED.put(p.getUUID(), now); // stopped at the line (not somewhere down the street)
             Long was = LAST.get(p.getUUID());
             if (in == null) {
                 LAST.remove(p.getUUID());

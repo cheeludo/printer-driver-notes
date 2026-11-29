@@ -286,7 +286,7 @@ public final class SportsPark {
             if (r > FENCE - 4.5) b.set(X, g, Z, mc("coarse_dirt")); // the warning track
             else if (mr < 2.7) b.set(X, g, Z, mc("packed_mud"));
             else if (basePath || infieldDirt) b.set(X, g, Z, mc("packed_mud"));
-            else b.set(X, g, Z, (((int) (r / 4)) & 1) == 0 ? mc("grass_block") : mc("moss_block"));
+            else b.set(X, g, Z, r > 40 && (((int) (r / 6)) & 1) == 0 ? mc("moss_block") : mc("grass_block"));
         }
         // the mound and the rubber, the bases, home plate
         int mx = HX + (int) Math.round(MOUND / Math.sqrt(2)), mz = HZ - (int) Math.round(MOUND / Math.sqrt(2));
@@ -357,7 +357,7 @@ public final class SportsPark {
                 if (ex <= 2 && Math.abs(Math.abs(z - cz) - 6.6) < 0.5) line = true;
             }
             boolean key = (x <= 5 || x >= 22) && Math.abs(z - cz) <= 2.45;
-            b.set(X + x, g, Z + z, line ? mc("white_concrete") : key ? mc("red_terracotta") : mc("blue_terracotta"));
+            b.set(X + x, g, Z + z, line ? mc("white_concrete") : key ? mc("orange_terracotta") : mc("blue_concrete"));
         }
         for (int s = 0; s < 2; s++) {
             int bx = s == 0 ? X : X + 27, dir = s == 0 ? 1 : -1;
@@ -498,6 +498,9 @@ public final class SportsPark {
             b.set(x, g - 1, z, mc(under));
             b.set(x, g, z, mc("ice"));
         }
+        // light: hidden lamps a few metres over the ice (not so close that it melts), and up under the roof
+        for (int x = rx0 + 3; x <= rx1 - 3; x += 6) for (int z = rz0 + 3; z <= rz1 - 3; z += 6) b.set(x, g + 6, z, mc("light[level=14]"));
+        for (int x = ax + 4; x <= bx - 4; x += 8) for (int z = az + 4; z <= bz - 4; z += 8) b.set(x, g + 12, z, mc("light[level=15]"));
         // the hockey goals on the goal lines: 1.83 m wide, 1.22 m high
         for (int s = 0; s < 2; s++) {
             int gx = s == 0 ? rx0 + 4 : rx1 - 4, back = s == 0 ? -1 : 1, cz = rz0 + 14;
