@@ -170,6 +170,8 @@ public class GirlFriendCommand {
                 com.beckytidus.girlfriendmod.city.CityBuilder.furnishCasino(context.getSource().getLevel(), p);
                 int parked = com.beckytidus.girlfriendmod.city.CityBuilder.parkCars(context.getSource().getLevel());
                 com.beckytidus.girlfriendmod.city.Garage.save(context.getSource().getLevel());
+                com.beckytidus.girlfriendmod.city.Club.save(context.getSource().getLevel());
+                com.beckytidus.girlfriendmod.city.Club.reload();
                 var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                 com.beckytidus.girlfriendmod.city.CityLife.save(context.getSource().getLevel(), o.getX(), o.getZ(), com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan,
                     com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor(),
@@ -202,7 +204,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | horn | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | gps <place> | horn | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -382,6 +384,29 @@ public class GirlFriendCommand {
                 p.teleportTo(context.getSource().getServer().overworld(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
                 if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
                 reply(context, "Downtown.");
+                return 1;
+            }))
+            .then(Commands.literal("club").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                BlockPos door = com.beckytidus.girlfriendmod.city.Club.load(context.getSource().getServer());
+                if (door == null) {
+                    if (com.beckytidus.girlfriendmod.city.BuildQueue.busy()) {
+                        reply(context, "Still building something. Give it a moment.");
+                        return 0;
+                    }
+                    reply(context, "No nightclub yet, so I'm building one right here (the door opens to the south).");
+                    net.minecraft.server.level.ServerLevel lvl = context.getSource().getLevel();
+                    com.beckytidus.girlfriendmod.city.Club.buildHere(lvl, p.blockPosition(), () -> {
+                        com.beckytidus.girlfriendmod.city.Club.reload();
+                        p.sendSystemMessage(GirlfriendText.info("The Night Heart Club is open. Step onto the dance floor and she'll come dance with you."));
+                    });
+                    return 1;
+                }
+                GirlFriendEntity g = findMine(p);
+                p.stopRiding();
+                p.teleportTo(context.getSource().getServer().overworld(), door.getX() + 0.5, door.getY(), door.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
+                if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                reply(context, "The Night Heart Club. Get on the dance floor~");
                 return 1;
             }))
             .then(Commands.literal("garage").executes(context -> {

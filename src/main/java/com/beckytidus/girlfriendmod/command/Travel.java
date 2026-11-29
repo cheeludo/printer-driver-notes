@@ -57,6 +57,9 @@ public final class Travel {
         else out.add(new Spot("", "🌇 Penthouse", false, "comes with a city"));
         if (place != null && place.casino() != null) out.add(new Spot("casino", "🎰 Casino & bar", true, far(p, place.casino().getX(), place.casino().getZ()), place.casino().getX() + 0.5, place.casino().getZ() + 0.5));
         else out.add(new Spot("casino", "🎰 Casino & bar", false, "build one here"));
+        BlockPos club = com.beckytidus.girlfriendmod.city.Club.load(server);
+        if (club != null) out.add(new Spot("club", "🪩 Nightclub", true, far(p, club.getX(), club.getZ()), club.getX() + 0.5, club.getZ() + 0.5));
+        else out.add(new Spot("club", "🪩 Nightclub", false, "build one here"));
         BlockPos gar = com.beckytidus.girlfriendmod.city.Garage.load(server);
         if (gar != null) out.add(new Spot("garage", "🔧 Pink Customs", true, far(p, gar.getX(), gar.getZ()), gar.getX() + 0.5, gar.getZ() + 0.5));
         else out.add(new Spot("garage", "🔧 Pink Customs", false, "build one here"));

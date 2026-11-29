@@ -117,6 +117,7 @@ public final class CityBuilder {
         lastTopTower = null;
         lastParking.clear();
         Garage.lastDriveway = null;
+        Club.lastFloor = null;
         PenthouseSuite.lastOrigin = null;
         PenthouseSuite.lastSafe = null;
         lastCasino = null;
@@ -211,6 +212,14 @@ public final class CityBuilder {
                     kinds[i] = "plaza";
                     plaza = true;
                 }
+            }
+        }
+        // the nightclub goes downtown-ish: the first office block (or shops)
+        boolean club = false;
+        for (String want : new String[]{"office", "shops", "apartments", "houses"}) {
+            for (int i = 0; i < kinds.length && !club; i++) if (kinds[i].equals(want)) {
+                kinds[i] = "club";
+                club = true;
             }
         }
         // Pink Customs takes the first row of shops (or a pair of houses)
@@ -571,6 +580,7 @@ public final class CityBuilder {
             case "cafe" -> cafe(b, x0, z0, g);
             case "casino" -> casino(b, x0, z0, g);
             case "customs" -> Garage.build(b, x0, z0, g);
+            case "club" -> Club.build(b, x0, z0, g);
             case "plaza" -> plaza(b, x0, z0, g, r);
             case "parking" -> {
                 parking(b, x0, z0, g);

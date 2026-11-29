@@ -264,7 +264,7 @@ public class ItemRegistry {
         PHOTO_FRAME_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "photo_frame"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity::new, java.util.Set.of(PHOTO_FRAME)));
         ELEVATOR = home("elevator", com.beckytidus.girlfriendmod.block.ElevatorBlock::new, 2.0f, SoundType.METAL, st -> 7);
-        BILLBOARD = home("billboard", p -> com.beckytidus.girlfriendmod.block.AdPanelBlock.make(p, 6, 3, 5), 1.0f, SoundType.GLASS, st -> 12);
+        BILLBOARD = home("billboard", p -> com.beckytidus.girlfriendmod.block.AdPanelBlock.make(p, 6, 3, 6), 1.0f, SoundType.GLASS, st -> 12);
         VIDEO_WALL = home("video_wall", p -> com.beckytidus.girlfriendmod.block.AdPanelBlock.make(p, 8, 16, 3), 1.0f, SoundType.GLASS, st -> 12);
         BIG_SCREEN = home("big_screen", com.beckytidus.girlfriendmod.block.BigScreenBlock::new, 0.8f, SoundType.GLASS, st -> 0);
         BIG_SCREEN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "big_screen"),
