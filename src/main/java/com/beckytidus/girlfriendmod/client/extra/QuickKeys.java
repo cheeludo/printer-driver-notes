@@ -10,11 +10,11 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Shortcuts (rebindable in Options > Controls): G opens her menu from anywhere nearby (no walking up and clicking),
- * H calls her to you (she pops up behind you if she's far away), J: follow me / wait here.
+ * H calls her to you (she pops up behind you if she's far away), J: follow me / wait here, K: the travel menu.
  */
 @Environment(EnvType.CLIENT)
 public final class QuickKeys {
-    public static KeyMapping MENU, CALL, FOLLOW;
+    public static KeyMapping MENU, CALL, FOLLOW, TRAVEL;
 
     private QuickKeys() {
     }
@@ -28,6 +28,8 @@ public final class QuickKeys {
             new KeyMapping("key.girlfriend-mod.call", com.mojang.blaze3d.platform.InputConstants.KEY_H, cat));
         FOLLOW = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.girlfriend-mod.follow", com.mojang.blaze3d.platform.InputConstants.KEY_J, cat));
+        TRAVEL = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
+            new KeyMapping("key.girlfriend-mod.travel", com.mojang.blaze3d.platform.InputConstants.KEY_K, cat));
     }
 
     /** Your girlfriend closest to you (that the game knows about), or null. */
@@ -60,6 +62,7 @@ public final class QuickKeys {
             if (g == null) mc.player.connection.sendCommand("girlfriend call"); // too far for this screen to see her: the server finds her
             else ClientPlayNetworking.send(new GirlfriendActionPayload(g.getId(), "call", ""));
         }
+        while (TRAVEL.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new TravelScreen(null));
         while (FOLLOW.consumeClick()) {
             GirlFriendEntity g = mine(mc);
             if (g != null) ClientPlayNetworking.send(new GirlfriendActionPayload(g.getId(), "follow_far", ""));

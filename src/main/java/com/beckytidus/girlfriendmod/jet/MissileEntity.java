@@ -106,13 +106,16 @@ public class MissileEntity extends Entity {
     /** The blast: it hurts and throws mobs nearby, makes a big bang, and leaves every block (and you and her) alone. */
     private void boom(ServerLevel level, Vec3 at) {
         Entity src = owner == null ? null : level.getEntity(owner);
+        int struck = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(4.5), e -> JetWeapons.fair(e, null))) {
             double d = e.position().distanceTo(at);
             float dmg = (float) Math.max(4, 24 * (1 - d / 5));
             e.hurtServer(level, level.damageSources().explosion(this, src), dmg);
             Vec3 push = e.position().subtract(at).normalize().scale(0.9);
             e.push(push.x, 0.4, push.z);
+            struck++;
         }
+        if (struck > 0 && src != null && src.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.JetEntity jet) com.beckytidus.girlfriendmod.entity.RideTalk.event(jet, "hit");
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 20, 1, 1, 1, 0.05);
         level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 16, 0.8, 0.8, 0.8, 0.1);

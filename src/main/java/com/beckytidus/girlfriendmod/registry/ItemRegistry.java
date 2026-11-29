@@ -45,6 +45,9 @@ public class ItemRegistry {
     public static Item CASINO_CHIP, GAME_CONTROLLER, POOL_CUE, BEACH_HOUSE_BLUEPRINT;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiBlockEntity> HIFI_BLOCK_ENTITY;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.HifiOutputBlockEntity> HIFI_OUTPUT_BLOCK_ENTITY;
+    /** Bar drinks (no alcohol): pink lemonade, cherry cola, strawberry milkshake, sparkling grape juice. */
+    public static final java.util.List<Item> DRINKS = new java.util.ArrayList<>();
+    public static Item PINK_LEMONADE, CHERRY_COLA, STRAWBERRY_SHAKE, GRAPE_FIZZ;
     public static Item DIRTY_PLATES, SPEAKER_CABLE, CAR_KEYS, SPORTS_CAR_KEYS, VAN_KEYS, VAN_UPGRADE, REASONS_JAR, MUSCLE_CAR_KEYS, FIGHTER_JET;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CasinoBlockEntity> CASINO_BLOCK_ENTITY;
     public static Block SLOT_MACHINE, ROULETTE_TABLE, POOL_LOUNGER, PHOTO_BOOTH;
@@ -162,6 +165,10 @@ public class ItemRegistry {
         Identifier jetId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "fighter_jet");
         FIGHTER_JET = Registry.register(BuiltInRegistries.ITEM, jetId, new com.beckytidus.girlfriendmod.item.JetItem(new Item.Properties().stacksTo(1)
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), jetId))));
+        PINK_LEMONADE = drink("pink_lemonade");
+        CHERRY_COLA = drink("cherry_cola");
+        STRAWBERRY_SHAKE = drink("strawberry_shake");
+        GRAPE_FIZZ = drink("grape_fizz");
         Identifier jarId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "jar_of_reasons");
         REASONS_JAR = Registry.register(BuiltInRegistries.ITEM, jarId, new com.beckytidus.girlfriendmod.item.ReasonsJarItem(new Item.Properties().stacksTo(1)
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), jarId))));
@@ -418,5 +425,16 @@ public class ItemRegistry {
             .strength(2.5f).sound(SoundType.WOOD).setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), tableId))));
         SEWING_TABLE_ITEM = Registry.register(BuiltInRegistries.ITEM, tableId,
             new BlockItem(SEWING_TABLE, new Item.Properties().setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), tableId))));
+    }
+
+    private static Item drink(String name) {
+        Identifier id = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, name);
+        Item item = Registry.register(BuiltInRegistries.ITEM, id, new Item(new Item.Properties().stacksTo(16)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), id))
+            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.4f).alwaysEdible().build(),
+                net.minecraft.world.item.component.Consumables.DEFAULT_DRINK)
+            .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE)));
+        DRINKS.add(item);
+        return item;
     }
 }

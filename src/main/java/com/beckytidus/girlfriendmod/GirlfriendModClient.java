@@ -78,6 +78,10 @@ public class GirlfriendModClient implements ClientModInitializer {
                 com.beckytidus.girlfriendmod.client.extra.PlacesScreen.data = payload.clothes();
                 return;
             }
+            if (payload.from().equals("__travel__")) {
+                com.beckytidus.girlfriendmod.client.extra.TravelScreen.data = payload.clothes();
+                return;
+            }
             if (payload.from().equals("__homes__")) {
                 com.beckytidus.girlfriendmod.client.extra.HomesScreen.data = payload.clothes();
                 return;

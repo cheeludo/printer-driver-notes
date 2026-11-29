@@ -1,0 +1,94 @@
+package com.beckytidus.girlfriendmod.command;
+
+import com.beckytidus.girlfriendmod.city.AirportBuilder;
+import com.beckytidus.girlfriendmod.city.CityBuilder;
+import com.beckytidus.girlfriendmod.city.CityLife;
+import com.beckytidus.girlfriendmod.entity.Valet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Everywhere you can go in one click (she comes along): your home, the city, the penthouse, the casino, the airport,
+ * plus calling your car or jet over. Shown in the travel menu (K) and as clickable chat links (/girlfriend travel).
+ */
+public final class Travel {
+    /** One row: what to run, what it says, whether it exists yet, and a short note (distance or what clicking builds). */
+    public record Spot(String command, String label, boolean ready, String note) {
+    }
+
+    private Travel() {
+    }
+
+    private static String far(ServerPlayer p, double x, double z) {
+        int d = (int) Math.hypot(x - p.getX(), z - p.getZ());
+        return d < 1000 ? d + "m" : String.format(java.util.Locale.ROOT, "%.1fkm", d / 1000.0);
+    }
+
+    public static List<Spot> spots(ServerPlayer p) {
+        var server = p.level().getServer();
+        List<Spot> out = new ArrayList<>();
+        GirlFriendCommand.loadHomes(server);
+        String h = GirlFriendCommand.HOMES.get(p.getUUID());
+        if (h != null) {
+            String[] f = h.split("\\|");
+            out.add(new Spot("home", "⌂ Home", true, far(p, Double.parseDouble(f[1]), Double.parseDouble(f[3]))));
+        } else out.add(new Spot("sethome", "⌂ Home", false, "set it here"));
+        var place = CityLife.place(server);
+        if (place != null && place.span() > 0) {
+            BlockPos c = cityStreet(place);
+            out.add(new Spot("gocity", "🏙 The city", true, far(p, c.getX(), c.getZ())));
+        } else out.add(new Spot("city", "🏙 The city", false, "build one here"));
+        BlockPos ph = CityBuilder.loadPenthouse(server);
+        if (ph != null) out.add(new Spot("penthouse", "🌇 Penthouse", true, far(p, ph.getX(), ph.getZ())));
+        else out.add(new Spot("", "🌇 Penthouse", false, "comes with a city"));
+        if (place != null && place.casino() != null) out.add(new Spot("casino", "🎰 Casino & bar", true, far(p, place.casino().getX(), place.casino().getZ())));
+        else out.add(new Spot("casino", "🎰 Casino & bar", false, "build one here"));
+        BlockPos ap = AirportBuilder.load(server);
+        if (ap != null) out.add(new Spot("airport", "✈ Airport", true, far(p, ap.getX(), ap.getZ())));
+        else out.add(new Spot("airport", "✈ Airport", false, place != null && place.span() > 0 ? "build one by the city" : "build one here"));
+        var car = Valet.ride(p, "car");
+        out.add(new Spot("car", "🚗 Bring my car", car != null, car == null ? "drive one first" : far(p, car.x(), car.z()) + " away"));
+        var jet = Valet.ride(p, "jet");
+        out.add(new Spot("jet", "🛩 Bring my jet", jet != null, jet == null ? "fly one first" : far(p, jet.x(), jet.z()) + " away"));
+        return out;
+    }
+
+    /** A spot on a street in the middle of the city (on the road, between two junctions). */
+    public static BlockPos cityStreet(CityLife.Place place) {
+        int size = Math.max(1, (place.span() - CityBuilder.ROAD) / CityBuilder.P);
+        int k = size / 2;
+        return new BlockPos(place.x0() + k * CityBuilder.P + 3, place.ground() + 1, place.z0() + k * CityBuilder.P + CityBuilder.ROAD + 13);
+    }
+
+    /** The menu's data: one "command|label|ready|note" line per spot. */
+    public static String data(ServerPlayer p) {
+        StringBuilder b = new StringBuilder();
+        for (Spot s : spots(p)) {
+            if (b.length() > 0) b.append('\n');
+            b.append(s.command()).append('|').append(s.label()).append('|').append(s.ready() ? "1" : "0").append('|').append(s.note());
+        }
+        return b.toString();
+    }
+
+    /** The same list in chat, every place a link. */
+    public static void chat(ServerPlayer p) {
+        p.sendSystemMessage(Component.literal("Where to? (click one, or press K for the travel menu)").withStyle(s -> s.withColor(0xFF7EB6)));
+        for (Spot s : spots(p)) {
+            MutableComponent line = Component.literal("  " + s.label()).withStyle(st -> st.withColor(s.ready() ? 0xFFFFFF : 0x9A8FA0));
+            line.append(Component.literal("  " + s.note()).withStyle(st -> st.withColor(0xA99BB0)));
+            if (!s.command().isEmpty() && (s.ready() || !s.command().equals("car") && !s.command().equals("jet"))) {
+                String cmd = "/girlfriend " + s.command();
+                line.withStyle(st -> st.withClickEvent(new ClickEvent.RunCommand(cmd))
+                    .withHoverEvent(new HoverEvent.ShowText(Component.literal(s.ready() ? "Go" : "Build it"))));
+            }
+            p.sendSystemMessage(line);
+        }
+    }
+}

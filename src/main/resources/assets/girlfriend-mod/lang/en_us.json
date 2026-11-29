@@ -288,11 +288,16 @@
   "key.girlfriend-mod.call": "Call her to you",
   "key.category.girlfriend-mod.her": "Girlfriend",
   "key.girlfriend-mod.follow": "Follow me / wait here",
+  "key.girlfriend-mod.travel": "Travel menu (home, city, casino, airport, car, jet)",
   "item.girlfriend-mod.road_planner": "Road Planner",
   "block.girlfriend-mod.elevator": "Elevator Pad",
   "item.girlfriend-mod.muscle_car_keys": "Muscle Car Keys",
   "item.girlfriend-mod.fighter_jet": "Fighter Jet",
   "entity.girlfriend-mod.muscle_car": "Muscle Car",
   "entity.girlfriend-mod.fighter_jet": "Fighter Jet",
-  "entity.girlfriend-mod.missile": "Heat-Seeking Missile"
+  "entity.girlfriend-mod.missile": "Heat-Seeking Missile",
+  "item.girlfriend-mod.pink_lemonade": "Pink Lemonade",
+  "item.girlfriend-mod.cherry_cola": "Cherry Cola",
+  "item.girlfriend-mod.strawberry_shake": "Strawberry Milkshake",
+  "item.girlfriend-mod.grape_fizz": "Sparkling Grape Juice"
 }

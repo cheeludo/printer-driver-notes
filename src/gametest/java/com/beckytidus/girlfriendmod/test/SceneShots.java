@@ -1294,6 +1294,7 @@ public class SceneShots implements FabricClientGameTest {
                         why = "sit=" + g.isSitting() + " int=" + g.getInteractionId() + " owner=" + pl.getUUID().equals(g.getOwnerUUID()) + " d=" + (int) g.distanceTo(jet);
                     }
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF JET her: {}", why);
+                    com.beckytidus.girlfriendmod.entity.RideTalk.HEARD.clear();
                     jet.interact(pl, net.minecraft.world.InteractionHand.MAIN_HAND, jet.position());
                     String target = "";
                     var husk = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("husk"))
@@ -1359,9 +1360,11 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("jet_side");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_jet seats={} hp {} -> {} missileHits={} targetDown={} wall={} {} {}", seats, hpBefore, hpAfterGuns,
-                    missileHits, huskGone, wall, flight,
-                    seats == 2 && hpAfterGuns < hpBefore && huskGone && wall == 36 && flight.startsWith("air=true") && !flight.contains("climb=-") ? "PASS" : "FAIL");
+                String heard = sp.getServer().computeOnServer(server -> String.join(",", new java.util.TreeSet<>(com.beckytidus.girlfriendmod.entity.RideTalk.HEARD)));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_jet seats={} hp {} -> {} missileHits={} targetDown={} wall={} {} she said: {} {}", seats, hpBefore, hpAfterGuns,
+                    missileHits, huskGone, wall, flight, heard,
+                    seats == 2 && hpAfterGuns < hpBefore && huskGone && wall == 36 && flight.startsWith("air=true") && !flight.contains("climb=-")
+                        && heard.contains("takeoff") && heard.contains("hit") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.stopRiding();
@@ -1392,6 +1395,14 @@ public class SceneShots implements FabricClientGameTest {
                     car.snapTo(5000.5, y, 5000.5, 180, 0);
                     lvl.addFreshEntity(car);
                     pl.startRiding(car);
+                    com.beckytidus.girlfriendmod.entity.RideTalk.HEARD.clear();
+                    var her = SceneStage.girl();
+                    if (her != null) {
+                        her.setNoAi(false);
+                        her.setFollowingQuiet(false);
+                        her.teleportTo(5001.5, y, 5001.5);
+                        her.startRiding(car, true, true);
+                    }
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
                 ctx.waitTicks(20);
@@ -1436,15 +1447,143 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("muscle_car");
                 float finalSlip = maxSlip;
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_muscle speed={} slip={} turned={} {}", fast, finalSlip, Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw1 - yaw0)),
-                    Double.parseDouble(fast) > 0.8 && finalSlip > 0.2 && Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw1 - yaw0)) > 30 ? "PASS" : "FAIL");
+                String carHeard = sp.getServer().computeOnServer(server -> String.join(",", new java.util.TreeSet<>(com.beckytidus.girlfriendmod.entity.RideTalk.HEARD)));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_muscle speed={} slip={} turned={} she said: {} {}", fast, finalSlip, Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw1 - yaw0)), carHeard,
+                    Double.parseDouble(fast) > 0.8 && finalSlip > 0.2 && Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw1 - yaw0)) > 30 && carHeard.contains("drift") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
+                    var her = SceneStage.girl();
                     pl.stopRiding();
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
                 });
                 ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(30);
+            }
+            // the travel menu (K) and the valet: your car and jet come to you, whether they're close by or parked out of reach
+            if (only == null || only.isBlank() || only.contains("qol_travel")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String ids = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    int y = SceneStage.Y + 1;
+                    // a car parked 40 blocks off, and a jet parked far away (it'll be unloaded by the time we call it)
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR, lvl);
+                    car.snapTo(40.5, y, 0.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    com.beckytidus.girlfriendmod.entity.Valet.remember(pl, car);
+                    for (int x = 7990; x <= 8010; x++) for (int z = 7990; z <= 8010; z++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
+                    var jet = new com.beckytidus.girlfriendmod.entity.JetEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.JET, lvl);
+                    jet.snapTo(8000.5, y, 8000.5, 0, 0);
+                    lvl.addFreshEntity(jet);
+                    com.beckytidus.girlfriendmod.entity.Valet.remember(pl, jet);
+                    return car.getUUID() + " " + jet.getUUID();
+                });
+                ctx.waitTicks(400); // long enough for the far-away spot to unload
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.TravelScreen(null)); });
+                ctx.waitTicks(20);
+                int rows = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.TravelScreen.data.isEmpty() ? 0 : com.beckytidus.girlfriendmod.client.extra.TravelScreen.data.split("\n").length);
+                String menu = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.TravelScreen ? "open" : "closed");
+                ctx.takeScreenshot("travel_menu");
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                String jetWasLoaded = sp.getServer().computeOnServer(server -> String.valueOf(server.overworld().getEntity(java.util.UUID.fromString(ids.split(" ")[1])) != null));
+                // the K key opens it too
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K);
+                ctx.waitTicks(10);
+                String byKey = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.TravelScreen ? "open" : "closed");
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend car"));
+                ctx.waitTicks(10);
+                String carRes = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.entity.Valet.lastResult);
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend jet"));
+                ctx.waitTicks(120);
+                String res = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    String[] u = ids.split(" ");
+                    var car = lvl.getEntity(java.util.UUID.fromString(u[0]));
+                    var jet = com.beckytidus.girlfriendmod.entity.Valet.ride(pl, "jet");
+                    var jetE = jet == null ? null : lvl.getEntity(jet.id());
+                    return "car=" + (car == null ? "gone" : String.format(java.util.Locale.ROOT, "%.1f", car.distanceTo(pl)))
+                        + " jet=" + (jetE == null ? "gone" : String.format(java.util.Locale.ROOT, "%.1f", jetE.distanceTo(pl))) + " jetHow=" + com.beckytidus.girlfriendmod.entity.Valet.lastResult
+                        + " sameJet=" + (jet != null && jet.id().toString().equals(u[1]));
+                });
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = mc.player.position().add(-9, 5, -9);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = -45;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 22;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("valet");
+                ctx.runOnClient(SceneShots::restore);
+                double carD = res.contains("car=gone") ? 99 : Double.parseDouble(res.replaceAll(".*car=([0-9.]+).*", "$1"));
+                double jetD = res.contains("jet=gone") ? 99 : Double.parseDouble(res.replaceAll(".*jet=([0-9.]+).*", "$1"));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK qol_travel rows={} menu={} key={} carHow={} jetLoadedBefore={} {} {}", rows, menu, byKey, carRes, jetWasLoaded, res,
+                    rows >= 7 && menu.equals("open") && byKey.equals("open") && carRes.equals("moved") && carD < 9 && jetD < 14 && !res.contains("jetHow=none") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var lvl = server.overworld();
+                    for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(0, SceneStage.Y - 5, 0, 1, SceneStage.Y + 5, 1).inflate(30),
+                        e -> e instanceof com.beckytidus.girlfriendmod.entity.CarEntity || e instanceof com.beckytidus.girlfriendmod.entity.JetEntity)) e.discard();
+                });
+                ctx.waitTicks(10);
+            }
+            // the bar: the bartender pours two drinks, you hand her one, you clink glasses and she sips
+            if (only == null || only.isBlank() || only.contains("bar_drinks")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String res = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    int y = SceneStage.Y + 1;
+                    int had = 0;
+                    for (int i = 0; i < pl.getInventory().getContainerSize(); i++)
+                        if (com.beckytidus.girlfriendmod.registry.ItemRegistry.DRINKS.contains(pl.getInventory().getItem(i).getItem())) had += pl.getInventory().getItem(i).getCount();
+                    var bt = com.beckytidus.girlfriendmod.entity.FriendEntity.stranger(lvl, new net.minecraft.core.BlockPos(-2, y, 1), new net.minecraft.core.BlockPos(-2, y, 1),
+                        com.beckytidus.girlfriendmod.entity.FriendEntity.BARTENDER, 0);
+                    int before = com.beckytidus.girlfriendmod.entity.FriendEntity.rounds;
+                    if (bt != null) bt.chatWith(pl);
+                    int drinks = -had;
+                    for (int i = 0; i < pl.getInventory().getContainerSize(); i++)
+                        if (com.beckytidus.girlfriendmod.registry.ItemRegistry.DRINKS.contains(pl.getInventory().getItem(i).getItem())) drinks += pl.getInventory().getItem(i).getCount();
+                    // hand her one (the first drink slot)
+                    for (int i = 0; i < 36; i++) if (com.beckytidus.girlfriendmod.registry.ItemRegistry.DRINKS.contains(pl.getInventory().getItem(i).getItem())) {
+                        pl.getInventory().setSelectedSlot(i);
+                        break;
+                    }
+                    var g = SceneStage.girl();
+                    g.setNoAi(false);
+                    int shared = com.beckytidus.girlfriendmod.interaction.Drinks.shared, clinks = com.beckytidus.girlfriendmod.interaction.Drinks.clinks;
+                    // she's a gift-taker only when she's free: stop the stage's interaction first
+                    com.beckytidus.girlfriendmod.interaction.EntityInteractionHandler.handleGirlFriendInteraction(pl, g);
+                    return "bartender=" + (bt != null) + " rounds=" + (com.beckytidus.girlfriendmod.entity.FriendEntity.rounds - before) + " drinks=" + drinks
+                        + " shared=" + (com.beckytidus.girlfriendmod.interaction.Drinks.shared - shared) + " clink=" + (com.beckytidus.girlfriendmod.interaction.Drinks.clinks - clinks);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
+                ctx.waitTicks(40);
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(0.5, SceneStage.Y + 2.6, 5.5);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 8;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("bar_sip");
+                ctx.runOnClient(SceneShots::restore);
+                int emote = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getEmoteType());
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK bar_drinks {} emote={} {}", res, emote,
+                    res.contains("bartender=true") && res.contains("rounds=1") && res.contains("drinks=2") && res.contains("shared=1") && res.contains("clink=1") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    for (var f : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.FriendEntity.class, new net.minecraft.world.phys.AABB(0, SceneStage.Y, 0, 1, SceneStage.Y + 2, 1).inflate(20),
+                        f -> f.isStranger())) f.discard();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(10);
             }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {

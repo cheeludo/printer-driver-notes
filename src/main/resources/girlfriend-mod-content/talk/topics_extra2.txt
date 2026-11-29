@@ -433,3 +433,19 @@ It's so loud! I love it. Floor it on the highway.
 Drift around the roundabout again. Again! Okay one more time.
 You drive, I'll do the music. Deal?
 Don't scratch it. Okay, scratch it a little, it looks cool.
+
+[topic.bar_drinks]
+@ drink*|lemonade|pink lemonade|cola|cherry cola|milkshake*|shake|soda|mocktail*|grape juice|bartender|the bar|cheers
+The bartender at the casino pours them on the house. Grab two and bring me one~
+Pink lemonade is my favorite. Strawberry milkshake is a very close second.
+Cheers! To us.
+If you hand me a drink while you've got one too, we clink glasses. It's the rule.
+You can make them too: a glass bottle, some sugar and berries. I'll teach you.
+Let's sit at the bar and people-watch. Well, girl-watch. Just don't watch too hard.
+
+[topic.travel_menu]
+@ travel|travel menu|fast travel|go somewhere|take me somewhere|where can we go|lets go somewhere|bring my car|bring my jet|my car|my jet|where's my car|where is my car
+Press K and pick a place: home, downtown, the penthouse, the casino, the airport. I'll come with you.
+Lost your car? Press K and hit "Bring my car". Same for the jet.
+Anywhere's fine as long as it's with you.
+The travel menu even builds the places we don't have yet. Fancy, right?

@@ -205,9 +205,43 @@ public class FriendEntity extends GirlFriendEntity {
         }
     }
 
-    /** You talked to her friend (right-click). */
+    private long lastServed = -10000;
+    /** For tests: how many rounds the bartender has poured. */
+    public static int rounds;
+
+    /** You talked to her friend (right-click). Strangers: the bartender pours you two drinks, anyone else just says hi. */
     public void chatWith(ServerPlayer player) {
         getLookControl().setLookAt(player);
+        if (role == BARTENDER) {
+            if (level().getGameTime() - lastServed < 200) {
+                say(pick("Still working on those? Come back for a refill~", "One round at a time, sweetie."));
+                return;
+            }
+            lastServed = level().getGameTime();
+            var drinks = com.beckytidus.girlfriendmod.registry.ItemRegistry.DRINKS;
+            net.minecraft.world.item.Item a = drinks.get(getRandom().nextInt(drinks.size())), b = drinks.get(getRandom().nextInt(drinks.size()));
+            for (net.minecraft.world.item.Item it : new net.minecraft.world.item.Item[]{a, b}) {
+                net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(it);
+                if (!player.getInventory().add(st)) player.drop(st, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            }
+            rounds++;
+            triggerEmote(Emotes.WAVE, 30);
+            String one = a.getName(new net.minecraft.world.item.ItemStack(a)).getString(), two = b.getName(new net.minecraft.world.item.ItemStack(b)).getString();
+            say(a == b ? "Two " + one.toLowerCase(java.util.Locale.ROOT) + "s, on the house. One for you, one for her~"
+                : "A " + one.toLowerCase(java.util.Locale.ROOT) + " and a " + two.toLowerCase(java.util.Locale.ROOT) + ", on the house. Give her one~");
+            level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.BOTTLE_FILL, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8f, 1.2f);
+            return;
+        }
+        if (isStranger()) {
+            say(pick("Oh! Hi.", "Nice night, huh?", "Good luck tonight.", "Love this place.", "Hey there."));
+            GirlFriendEntity mine = null;
+            for (GirlFriendEntity g : level().getEntitiesOfClass(GirlFriendEntity.class, getBoundingBox().inflate(16), g -> !(g instanceof FriendEntity) && g.isOwnedBy(player))) mine = g;
+            if (mine != null && getRandom().nextInt(3) == 0) {
+                mine.life().jealousy().bump(2, "talked to a girl " + (role == PATRON ? "at the casino" : "on the street"));
+                mine.say(mine.pick("Who's she?", "Mm-hm. Making friends?", "*slips her arm through yours* Hi. I'm with him.", "Don't get too chatty~"));
+            }
+            return;
+        }
         say(pick("Oh, hi! You must be the famous " + player.getName().getString() + "~", "She talks about you ALL the time, you know.", "Hehe, you're cuter than she said.",
             "Don't tell her I said this, but she's totally obsessed with you.", "*giggles* Hi again~"));
         triggerEmote(Emotes.WAVE, 30);

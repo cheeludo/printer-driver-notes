@@ -134,6 +134,8 @@ public class GirlfriendScreen extends Screen {
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Settings"))).bounds(left + PANEL_W - 24, top + 4, 20, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Pics"), b -> minecraft.gui.setScreen(new com.beckytidus.girlfriendmod.client.photo.PhotoAlbumScreen(this, girlfriend.getId())))
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Photo album"))).bounds(left + PANEL_W - 56, top + 4, 30, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("✈"), b -> minecraft.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.TravelScreen(this)))
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Travel (K): home, city, casino, airport, your car..."))).bounds(left + PANEL_W - 100, top + 4, 20, 18).build());
         addRenderableWidget(Button.builder(Component.literal("✦"), b -> send("timeline"))
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Our memories (timeline)"))).bounds(left + PANEL_W - 78, top + 4, 20, 18).build());
         int by = top + panelH - 28;

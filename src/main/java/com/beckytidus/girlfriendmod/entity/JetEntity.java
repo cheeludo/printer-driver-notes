@@ -215,8 +215,21 @@ public class JetEntity extends Mob {
         }
     }
 
+    private boolean valetChecked;
+
     @Override
     public void tick() {
+        if (!level().isClientSide()) {
+            if (!valetChecked) {
+                valetChecked = true;
+                if (Valet.retired(this)) { // replaced by a fresh one while it was parked out of reach
+                    discard();
+                    return;
+                }
+            }
+            if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver && tickCount % 20 == 0) Valet.remember(driver, this);
+            if (tickCount % 5 == 0) RideTalk.jet(this);
+        }
         super.tick();
         if (missileCooldown > 0) missileCooldown--;
         if (gunHeat > 0) gunHeat--;

@@ -126,13 +126,13 @@ public class GirlFriendCommand {
     }
 
     /** Where each player's /girlfriend home is: "dimension|x|y|z|yaw", saved in the world folder. */
-    private static final java.util.Map<java.util.UUID, String> HOMES = new java.util.HashMap<>();
+    public static final java.util.Map<java.util.UUID, String> HOMES = new java.util.HashMap<>();
 
     private static java.nio.file.Path homesFile(net.minecraft.server.MinecraftServer server) {
         return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_homes.txt");
     }
 
-    private static void saveHomes(net.minecraft.server.MinecraftServer server) {
+    public static void saveHomes(net.minecraft.server.MinecraftServer server) {
         StringBuilder b = new StringBuilder();
         for (var e : HOMES.entrySet()) b.append(e.getKey()).append('=').append(e.getValue()).append('\n');
         try {
@@ -141,7 +141,7 @@ public class GirlFriendCommand {
         }
     }
 
-    private static void loadHomes(net.minecraft.server.MinecraftServer server) {
+    public static void loadHomes(net.minecraft.server.MinecraftServer server) {
         HOMES.clear(); // this world's homes only
         try {
             for (String line : java.nio.file.Files.readAllLines(homesFile(server))) {
@@ -197,7 +197,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -357,6 +357,30 @@ public class GirlFriendCommand {
                     });
                 return 1;
             }))
+            .then(Commands.literal("travel").executes(context -> {
+                Travel.chat(context.getSource().getPlayerOrException());
+                return 1;
+            }).then(Commands.literal("screen").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__travel__", "", "", Travel.data(p)));
+                return 1;
+            })))
+            .then(Commands.literal("gocity").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                var place = com.beckytidus.girlfriendmod.city.CityLife.place(context.getSource().getServer());
+                if (place == null || place.span() <= 0) {
+                    reply(context, "No city yet. /girlfriend city builds one around you (best on a flat world).");
+                    return 0;
+                }
+                BlockPos at = Travel.cityStreet(place);
+                GirlFriendEntity g = findMine(p);
+                p.teleportTo(context.getSource().getServer().overworld(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
+                if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                reply(context, "Downtown.");
+                return 1;
+            }))
+            .then(Commands.literal("car").executes(context -> vehicle(context, "car")))
+            .then(Commands.literal("jet").executes(context -> vehicle(context, "jet")))
             .then(Commands.literal("penthouse").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 BlockPos ph = com.beckytidus.girlfriendmod.city.CityBuilder.loadPenthouse(context.getSource().getServer());
@@ -476,8 +500,17 @@ public class GirlFriendCommand {
         );
     }
 
+    /** /girlfriend car and /girlfriend jet: your last one comes to you. */
+    private static int vehicle(CommandContext<CommandSourceStack> context, String slot) throws CommandSyntaxException {
+        ServerPlayer p = context.getSource().getPlayerOrException();
+        boolean ok = com.beckytidus.girlfriendmod.entity.Valet.recall(p, slot, line -> p.sendSystemMessage(GirlfriendText.info(line)));
+        if (!ok) reply(context, slot.equals("jet") ? "Fly a jet once (the airport has some, or use a Fighter Jet item) and I'll remember it."
+            : "Drive a car once (park one with its keys) and I'll remember it.");
+        return ok ? 1 : 0;
+    }
+
     /** Your girlfriend anywhere the game has loaded (closest first, this world before others). */
-    private static GirlFriendEntity findMine(ServerPlayer p) {
+    public static GirlFriendEntity findMine(ServerPlayer p) {
         GirlFriendEntity best = null;
         double bestD = Double.MAX_VALUE;
         for (net.minecraft.server.level.ServerLevel l : p.level().getServer().getAllLevels()) {

@@ -356,8 +356,20 @@ public class CarEntity extends Mob {
         return false;
     }
 
+    private boolean valetChecked;
+
     @Override
     public void tick() {
+        if (!level().isClientSide()) {
+            if (!valetChecked) {
+                valetChecked = true;
+                if (Valet.retired(this)) { // replaced by a fresh one while it was parked out of reach
+                    discard();
+                    return;
+                }
+            }
+            if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver && tickCount % 20 == 0) Valet.remember(driver, this);
+        }
         for (Entity e : getPassengers()) e.resetFallDistance();
         super.tick();
         wheelSpinO = wheelSpin;
@@ -375,6 +387,7 @@ public class CarEntity extends Mob {
             vz *= 0.8;
             slip = 0;
         }
+        if (!level().isClientSide() && tickCount % 5 == 0) RideTalk.car(this, slip, horizontalCollision);
         if (!level().isClientSide() && moved > 0.08 && tickCount % 12 == 0)
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL, kind == 3 ? 0.14f : 0.08f, (kind == 3 ? 0.4f : 0.6f) + (float) moved * (kind == 3 ? 0.5f : 1f));
     }

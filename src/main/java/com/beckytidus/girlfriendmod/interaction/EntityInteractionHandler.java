@@ -65,6 +65,11 @@ public class EntityInteractionHandler {
             if (!client && player instanceof ServerPlayer sp) girlfriend.roleplay().toggle(sp, costume.role);
             return InteractionResult.SUCCESS;
         }
+        // a drink from the bar: she takes it, you clink glasses (if you've got one too) and she sips
+        if (com.beckytidus.girlfriendmod.registry.ItemRegistry.DRINKS.contains(stack.getItem()) && !player.isShiftKeyDown()) {
+            if (!client && player instanceof ServerPlayer sp) Drinks.share(girlfriend, sp, stack);
+            return InteractionResult.SUCCESS;
+        }
         // ingredients for her meals (wheat, eggs, pork, beef, milk): she keeps them to cook with
         if (Meals.isIngredient(stack) && !player.isShiftKeyDown()) {
             if (!client) {
