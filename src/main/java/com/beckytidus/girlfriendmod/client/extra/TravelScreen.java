@@ -64,9 +64,11 @@ public class TravelScreen extends Screen {
             String cmd = f[0], label = f[1], note = f[3];
             boolean ready = f[2].equals("1");
             boolean vehicle = cmd.equals("car") || cmd.equals("jet");
+            boolean activity = cmd.equals("date") || cmd.equals("job");
             Button go = Button.builder(Component.literal(label), b -> run(cmd)).bounds(cx, y, mainW, 20).build();
             go.active = ready && !cmd.isEmpty();
-            go.setTooltip(Tooltip.create(Component.literal(ready ? (vehicle ? "Call it over" : "Go there (she comes too)") : note)));
+            go.setTooltip(Tooltip.create(Component.literal(activity ? (cmd.equals("date") ? "She picks a place for the time of day and pins it on your map" : "Deliver packages round the city against the clock, for emeralds")
+                : ready ? (vehicle ? "Call it over" : "Go there (she comes too)") : note)));
             addRenderableWidget(go);
             int noteX = sideX;
             if (f.length > 4 && f[4].equals("1")) {
@@ -78,7 +80,7 @@ public class TravelScreen extends Screen {
                 addRenderableWidget(pin);
                 noteX = sideX + 24;
             }
-            if (!ready && !cmd.isEmpty() && !vehicle) {
+            if (!ready && !cmd.isEmpty() && !vehicle && !activity) {
                 String build = cmd.equals("sethome") ? "Set home" : "Build";
                 Button b2 = Button.builder(Component.literal(build), b -> run(cmd)).bounds(sideX, y, 76, 20).build();
                 b2.setTooltip(Tooltip.create(Component.literal(note)));

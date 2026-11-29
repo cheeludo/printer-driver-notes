@@ -485,6 +485,22 @@ public class GirlFriendCommand {
                         g.say(pts >= 5000 ? g.pick("FIVE THOUSAND?! Marry me. Wait.", "That was the best drift I've ever seen. EVER.") : g.pick("Ooh, " + pts + " points!", "Again! Again!", "Smooth~ I'm impressed."));
                 return 1;
             })))
+            .then(Commands.literal("job").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.Courier.start(p)));
+                return 1;
+            }))
+            .then(Commands.literal("date").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.DateNight.start(p)));
+                return 1;
+            }))
+            .then(Commands.literal("wanted").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                int st = com.beckytidus.girlfriendmod.city.Wanted.stars(p);
+                p.sendSystemMessage(GirlfriendText.info(st == 0 ? "Not wanted. Squeaky clean." : com.beckytidus.girlfriendmod.city.Wanted.starText(st) + " Wanted. Lose the cops, or get a respray at Pink Customs."));
+                return 1;
+            }))
             .then(Commands.literal("race").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.Race.start(p)));

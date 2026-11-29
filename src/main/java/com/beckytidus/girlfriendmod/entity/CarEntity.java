@@ -44,6 +44,8 @@ public class CarEntity extends Mob {
     private static final EntityDataAccessor<Boolean> DRIVE_IN = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     /** She's driving (you're in the passenger seat): nobody's controls move it, the city driver does. */
     private static final EntityDataAccessor<Boolean> CHAUFFEUR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** A police car (white, light bar, sirens: see {@link com.beckytidus.girlfriendmod.city.Wanted}). */
+    private static final EntityDataAccessor<Boolean> POLICE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     /** 0 = convertible, 1 = sports car, 2 = van (from the entity type). */
     public final int kind;
     private final double maxSpeed, reverse, accel;
@@ -89,6 +91,7 @@ public class CarEntity extends Mob {
         builder.define(UNDERGLOW, -1);
         builder.define(CHAUFFEUR, false);
         builder.define(HORN, 0);
+        builder.define(POLICE, false);
     }
 
     public int getUnderglow() {
@@ -97,6 +100,14 @@ public class CarEntity extends Mob {
 
     public void setUnderglow(int dyeId) {
         entityData.set(UNDERGLOW, dyeId);
+    }
+
+    public boolean isPolice() {
+        return entityData.get(POLICE);
+    }
+
+    public void setPolice(boolean on) {
+        entityData.set(POLICE, on);
     }
 
     public int getHorn() {
@@ -464,6 +475,20 @@ public class CarEntity extends Mob {
                 // she's driving you: stop if you got out, pull up when you're there
                 if (!player || !com.beckytidus.girlfriendmod.city.Traffic.drive(this, traffic)) com.beckytidus.girlfriendmod.city.Chauffeur.stop(this, !player);
                 else if (traffic.done) com.beckytidus.girlfriendmod.city.Chauffeur.arrive(this);
+            } else if (traffic.police && !getPassengers().isEmpty()) {
+                // you jumped in a police car. Bold.
+                traffic = null;
+                setNoGravity(false);
+                speed = 0;
+                for (Entity e : getPassengers())
+                    if (e instanceof net.minecraft.server.level.ServerPlayer sp) com.beckytidus.girlfriendmod.city.Wanted.add(sp, 2, "stole a police car");
+            } else if (traffic.police) {
+                var nd = com.beckytidus.girlfriendmod.city.Wanted.chase(this, traffic);
+                if (nd == null) {
+                    discard();
+                    return;
+                }
+                traffic = nd;
             } else if (!getPassengers().isEmpty()) {
                 // someone got in: it's theirs now
                 traffic = null;
@@ -593,7 +618,7 @@ public class CarEntity extends Mob {
     /** Punch it (when nobody's in it) to pick it up as car keys. Nothing else hurts it. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (source.getEntity() instanceof Player p && getPassengers().isEmpty()) {
+        if (source.getEntity() instanceof Player p && getPassengers().isEmpty() && !(isPolice() && isTraffic())) {
             ItemStack keys = new ItemStack(kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS : ItemRegistry.CAR_KEYS);
             if (kind == 2) {
                 keys.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(cargoTag()));

@@ -116,6 +116,7 @@ public final class Minimap {
             }
             int px = cx + (int) Math.round(sx), py = cy + (int) Math.round(sy);
             int col = her ? 0xFFFF5FA8 : 0xFFFFD54A;
+            if (e instanceof CarEntity pc && pc.isPolice()) col = (frames / 8) % 2 == 0 ? 0xFFFF3030 : 0xFF3A6BFF;
             g.fill(px - (her ? 2 : 1), py - (her ? 2 : 1), px + (her ? 2 : 2), py + (her ? 2 : 2), 0xFF000000);
             g.fill(px - 1, py - 1, px + (her ? 2 : 1), py + (her ? 2 : 1), col);
         }
@@ -153,7 +154,7 @@ public final class Minimap {
         String sp = (int) Math.round(bps * 3.6) + " km/h";
         if (Gps.active) {
             int d = (int) Gps.distance(mc);
-            sp += "  ·  📍 " + Gps.label + " " + (d < 1000 ? d + "m" : String.format(java.util.Locale.ROOT, "%.1fkm", d / 1000.0));
+            sp += "  ·  📍 " + Gps.shown(mc) + " " + (d < 1000 ? d + "m" : String.format(java.util.Locale.ROOT, "%.1fkm", d / 1000.0));
         }
         int tw = mc.font.width(sp);
         // a hint: she can drive you there
@@ -162,6 +163,13 @@ public final class Minimap {
         if (Gps.active && herIn && car.getControllingPassenger() == mc.player) {
             String hint = "N: let her drive";
             g.text(mc.font, hint, x + N / 2 - mc.font.width(hint) / 2, y + N + 17, 0xFFFF9FCF, true);
+        }
+        if (Gps.wanted > 0) {
+            // wanted stars along the top of the map
+            String st = com.beckytidus.girlfriendmod.city.Wanted.starText(Gps.wanted);
+            int sw = mc.font.width(st);
+            g.fill(x + N / 2 - sw / 2 - 3, y + 1, x + N / 2 + sw / 2 + 3, y + 12, 0xB0000000);
+            g.text(mc.font, st, x + N / 2 - sw / 2, y + 3, 0xFFFFD54A, false);
         }
         int tx = Math.min(x + N / 2 - tw / 2, w - tw - 6);
         g.fill(tx - 4, y + N + 2, tx + tw + 4, y + N + 14, 0x90000000);

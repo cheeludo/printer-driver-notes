@@ -90,7 +90,7 @@ public final class Traffic {
     }
 
     /** The light for a car going {@code dir} at junction (k, m): 2 green, 1 yellow, 0 red. */
-    static int light(long time, int k, int m, int dir) {
+    public static int light(long time, int k, int m, int dir) {
         int t = (int) Math.floorMod(time + k * 97L + m * 61L, CYCLE);
         boolean ns = t < CYCLE / 2;
         int inPhase = ns ? t : t - CYCLE / 2;
@@ -105,7 +105,7 @@ public final class Traffic {
     }
 
     /** Is there a drivable street from junction (k, m) going {@code dir}? */
-    static boolean street(ServerLevel level, Grid gr, int k, int m, int dir) {
+    public static boolean street(ServerLevel level, Grid gr, int k, int m, int dir) {
         int nk = k + DX[dir], nm = m + DZ[dir];
         if (nk < 0 || nm < 0 || nk > gr.size() || nm > gr.size()) return false;
         // look at the lane halfway along
@@ -135,6 +135,9 @@ public final class Traffic {
         public String why = "";
         /** Set when she's driving you somewhere: the junction to head for, the spot itself, and how it's going. */
         public boolean chauffeur, arriving, done;
+        /** A police car chasing someone (see {@link Wanted}): routes towards them, ignores the lights, sirens on. */
+        public boolean police, direct;
+        public java.util.UUID chase;
         int destK = -1, destM = -1;
         double tx, tz;
 
@@ -159,7 +162,7 @@ public final class Traffic {
                 List<Integer> weights = new ArrayList<>();
                 int right = (d.dir + 1) % 4, left = (d.dir + 3) % 4;
                 // right-hand traffic: "right" of north is east
-                int routed = d.chauffeur ? route(level, gr, d) : -1;
+                int routed = d.chauffeur || d.police ? route(level, gr, d) : -1;
                 if (routed >= 0) {
                     ways.add(routed);
                     weights.add(1);
@@ -218,9 +221,9 @@ public final class Traffic {
         Vec3 to = new Vec3(target.x - pos.x, 0, target.z - pos.z);
         double dist = to.length();
         // how fast it wants to go
-        double want = d.inJunction ? Math.min(d.cruise, 0.26) : d.cruise;
+        double want = d.inJunction ? Math.min(d.cruise, d.police ? 0.4 : 0.26) : d.cruise;
         d.why = "";
-        if (!d.inJunction && dist < 9) {
+        if (!d.inJunction && dist < 9 && !d.police) {
             int l = light(level.getGameTime(), d.k, d.m, d.dir);
             if (l == 0 || l == 1 && dist > 3) {
                 want = dist < 1.2 ? 0 : Math.min(want, (dist - 1) * 0.08);

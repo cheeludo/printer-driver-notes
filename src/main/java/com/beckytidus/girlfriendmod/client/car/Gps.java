@@ -19,6 +19,10 @@ public final class Gps {
     public static boolean race;
     /** For tests. */
     public static int arrivals;
+    /** Your wanted stars (0-5), from the server. */
+    public static int wanted;
+    /** A courier job's deadline (client game time), or 0. */
+    public static long timerEnd;
     private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
     private Gps() {
@@ -34,11 +38,27 @@ public final class Gps {
             x = Double.parseDouble(f[0]);
             z = Double.parseDouble(f[1]);
             label = f.length > 2 ? f[2] : "";
-            race = f.length > 3 && f[3].equals("race");
+            race = f.length > 3 && (f[3].equals("race") || f[3].startsWith("job"));
+            timerEnd = 0;
+            if (f.length > 3 && f[3].startsWith("job:") && Minecraft.getInstance().level != null)
+                timerEnd = Minecraft.getInstance().level.getGameTime() + Long.parseLong(f[3].substring(4)) * 20;
             active = true;
         } catch (NumberFormatException e) {
             active = false;
         }
+    }
+
+    /** "0:42" left on a courier job, or "" (no timer). */
+    public static String timeLeft(Minecraft mc) {
+        if (timerEnd == 0 || mc.level == null) return "";
+        long t = Math.max(0, timerEnd - mc.level.getGameTime()) / 20;
+        return String.format(java.util.Locale.ROOT, "⏱ %d:%02d", t / 60, t % 60);
+    }
+
+    /** The label as shown: with the time left on a job. */
+    public static String shown(Minecraft mc) {
+        String t = timeLeft(mc);
+        return t.isEmpty() ? label : label + " " + t;
     }
 
     public static double distance(Minecraft mc) {
@@ -58,14 +78,23 @@ public final class Gps {
     /** The on-foot line (top right). In a car the minimap shows the mark instead. */
     public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (!active || mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
+        if (mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         if (mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity && Minimap.enabled) return;
+        int w0 = mc.getWindow().getGuiScaledWidth(), y0 = 6 + (mc.player.getActiveEffects().isEmpty() ? 0 : 26);
+        if (wanted > 0) {
+            // the stars, under the GPS line (or in its place)
+            String st = com.beckytidus.girlfriendmod.city.Wanted.starText(wanted);
+            int sw = mc.font.width(st), sy = y0 + (active ? 14 : 0);
+            g.fill(w0 - sw - 12, sy - 2, w0 - 4, sy + 10, 0x90000000);
+            g.text(mc.font, st, w0 - sw - 8, sy, 0xFFFFD54A, false);
+        }
+        if (!active) return;
         double dx = x - mc.player.getX(), dz = z - mc.player.getZ();
         double world = Math.toDegrees(Math.atan2(-dx, dz));
         double rel = net.minecraft.util.Mth.wrapDegrees(world - mc.player.getYRot());
         int idx = (int) Math.floorMod(Math.round(rel / 45.0), 8L);
         int d = (int) Math.hypot(dx, dz);
-        String t = "📍 " + label + " · " + (d < 1000 ? d + "m" : String.format(java.util.Locale.ROOT, "%.1fkm", d / 1000.0)) + " " + ARROWS[idx];
+        String t = "📍 " + shown(mc) + " · " + (d < 1000 ? d + "m" : String.format(java.util.Locale.ROOT, "%.1fkm", d / 1000.0)) + " " + ARROWS[idx];
         int w = mc.getWindow().getGuiScaledWidth(), tw = mc.font.width(t);
         int y = 6 + (mc.player.getActiveEffects().isEmpty() ? 0 : 26);
         g.fill(w - tw - 12, y - 2, w - 4, y + 10, 0x90000000);

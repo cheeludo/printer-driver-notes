@@ -36,12 +36,12 @@ public final class Evenings {
         this.life = life;
     }
 
-    private long nightDay = -1, noteDay = -1, loveBackDay = -1, hiddenNoteDay = -1;
+    private long nightDay = -1, noteDay = -1, loveBackDay = -1, hiddenNoteDay = -1, dateDay = -1;
     private int notesWritten;
     private boolean hintedChest = true;
 
     public String save() {
-        return "ev.days=" + nightDay + "," + noteDay + "," + loveBackDay + "," + hiddenNoteDay + "\nev.notes=" + notesWritten + "\nev.hinted=" + hintedChest + "\n";
+        return "ev.days=" + nightDay + "," + noteDay + "," + loveBackDay + "," + hiddenNoteDay + "," + dateDay + "\nev.notes=" + notesWritten + "\nev.hinted=" + hintedChest + "\n";
     }
 
     public boolean load(String k, String v) {
@@ -49,12 +49,13 @@ public final class Evenings {
         switch (k) {
             case "ev.days" -> {
                 String[] p = v.split(",");
-                long[] d = new long[4];
+                long[] d = new long[5];
                 for (int i = 0; i < d.length; i++) d[i] = i < p.length ? num(p[i]) : -1;
                 nightDay = d[0];
                 noteDay = d[1];
                 loveBackDay = d[2];
                 hiddenNoteDay = d[3];
+                dateDay = d[4];
             }
             case "ev.notes" -> notesWritten = (int) num(v);
             case "ev.hinted" -> hintedChest = Boolean.parseBoolean(v);
@@ -108,6 +109,7 @@ public final class Evenings {
             pocketNote(owner, dist);
             hiddenNote(level, owner, dist);
             loveBack(owner, dist);
+            dateAsk(owner, dist);
         }
     }
 
@@ -293,6 +295,24 @@ public final class Evenings {
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Little Note ♥"), gf.getDisplayNameForChat(), 0,
             List.of(Filterable.passThrough(Component.literal(text))), true));
         return book;
+    }
+
+    // ================================================================ date night (she asks, some evenings)
+
+    /** For tests: ask now, whatever the odds. */
+    public static boolean forceDateAsk;
+
+    private void dateAsk(ServerPlayer owner, double dist) {
+        long t = timeOfDay();
+        if (!forceDateAsk && (today() == dateDay || t < 11000 || t > 13000 || gf.getRandom().nextInt(12) != 0)) return;
+        if (!dating() || !free() || dist > 10 * 10 || owner.isSleeping() || com.beckytidus.girlfriendmod.city.DateNight.on(owner)) return;
+        var place = com.beckytidus.girlfriendmod.city.CityLife.place(owner.level().getServer());
+        if (!forceDateAsk && (place == null || place.span() <= 0)) return; // a city to go out in
+        forceDateAsk = false;
+        dateDay = today();
+        gf.ask(gf.pick("Date night? I already know where I want to go~", "Take me out tonight? I'll pick the place!", "It's a pretty evening... date night?"),
+            () -> owner.sendSystemMessage(com.beckytidus.girlfriendmod.util.GirlfriendText.info(com.beckytidus.girlfriendmod.city.DateNight.start(owner))),
+            () -> gf.say(gf.pick("Okay, another night then~", "Hmph. Fine. Tomorrow!")));
     }
 
     // ================================================================ loving you back in your love language

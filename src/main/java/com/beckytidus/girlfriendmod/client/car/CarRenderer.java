@@ -37,6 +37,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         boolean hasDriver;
         int kind, glow = -1;
         float age;
+        boolean police;
     }
 
     public CarRenderer(EntityRendererProvider.Context ctx) {
@@ -60,6 +61,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         state.kind = car.kind;
         state.glow = car.getUnderglow();
         state.age = car.tickCount + pt;
+        state.police = car.isPolice();
     }
 
     @Override
@@ -69,6 +71,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         else if (s.kind == 1) sports(s, pose, c);
         else if (s.kind == 2) van(s, pose, c);
         else convertible(s, pose, c);
+        if (s.police) police(s, pose, c);
         super.submit(s, pose, c, camera);
     }
 
@@ -141,6 +144,26 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(HEART), (p, vc) ->
             Quads.quad(p, vc, new float[]{-0.15f, 0.785f, 1.1f}, new float[]{-0.15f, 0.785f, 0.8f}, new float[]{0.15f, 0.785f, 0.8f}, new float[]{0.15f, 0.785f, 1.1f}, 0, 0, 1, 1, -1, light));
         wheels(s, pose, c, light, 0.8f, 0.95f, 0.24f);
+        pose.popPose();
+    }
+
+    /** Police: a black band down the sides and a light bar on the roof, flashing red and blue. */
+    private static void police(State s, PoseStack pose, SubmitNodeCollector c) {
+        int light = s.lightCoords;
+        float roof = s.kind == 1 ? 1.0f : s.kind == 3 ? 1.14f : s.kind == 2 ? 2.3f : 1.2f, rz = s.kind == 1 ? -0.15f : s.kind == 3 ? -0.2f : s.kind == 2 ? 0.6f : 0.32f;
+        float hw = s.kind == 2 ? 0.96f : s.kind == 3 ? 0.91f : 0.85f, hl = s.kind == 3 ? 1.6f : s.kind == 2 ? 1.9f : 1.3f;
+        boolean flip = ((int) (s.age / 4)) % 2 == 0;
+        pose.pushPose();
+        pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(TIRE), (p, vc) -> {
+            Quads.box(p, vc, -hw - 0.005f, 0.22f, -hl, -hw + 0.01f, 0.4f, hl, -1, light);
+            Quads.box(p, vc, hw - 0.01f, 0.22f, -hl, hw + 0.005f, 0.4f, hl, -1, light);
+            Quads.box(p, vc, -0.5f, roof, rz - 0.09f, 0.5f, roof + 0.05f, rz + 0.09f, -1, light); // the bar's base
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(LIGHT), (p, vc) -> {
+            Quads.box(p, vc, -0.46f, roof + 0.05f, rz - 0.07f, -0.04f, roof + 0.15f, rz + 0.07f, flip ? 0xFFFF2A2A : 0xFF5A1010, flip ? GLOW : light);
+            Quads.box(p, vc, 0.04f, roof + 0.05f, rz - 0.07f, 0.46f, roof + 0.15f, rz + 0.07f, flip ? 0xFF10184A : 0xFF2A5CFF, flip ? light : GLOW);
+        });
         pose.popPose();
     }
 

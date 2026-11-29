@@ -27,6 +27,7 @@ public final class Customs {
                 if (c == null) return "Unknown colour.";
                 car.setColor(c);
                 done = "Fresh paint: " + c.getSerializedName().replace('_', ' ') + ".";
+                if (Wanted.respray(player)) done += " The cops have lost you.";
                 player.level().playSound(null, car.blockPosition(), SoundEvents.DYE_USE, SoundSource.NEUTRAL, 1f, 1f);
             }
             case "underglow" -> {

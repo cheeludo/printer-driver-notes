@@ -2229,6 +2229,325 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(SceneShots::restore);
                 ctx.waitTicks(20);
             }
+            // police: a red light and a crash get you stars, cops come along the streets, a bust, a respray, and losing them
+            if (only == null || only.isBlank() || only.contains("city_police")) {
+                String poSetup = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var gr = com.beckytidus.girlfriendmod.city.Traffic.grid(server);
+                    if (place == null || place.span() <= 0 || gr == null) return "no city";
+                    com.beckytidus.girlfriendmod.city.Wanted.reset();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    lvl.setChunkForced(0, 0, true);
+                    var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
+                    pl.setHealth(pl.getMaxHealth());
+                    pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, lvl);
+                    car.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    pl.startRiding(car);
+                    return "ok";
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(40);
+                // 1. a red light: roll south into a junction whose light is red that way (a camera always catches it here)
+                String poRed = "skip";
+                if (poSetup.equals("ok")) {
+                    int[] jm = sp.getServer().computeOnServer(server -> {
+                        var gr = com.beckytidus.girlfriendmod.city.Traffic.grid(server);
+                        long now = server.overworld().getGameTime();
+                        for (int k = 0; k <= gr.size(); k++) for (int m = 1; m <= gr.size(); m++)
+                            if (com.beckytidus.girlfriendmod.city.Traffic.street(server.overworld(), gr, k, m, 0)
+                                && com.beckytidus.girlfriendmod.city.Traffic.light(now, k, m, 2) == 0 && com.beckytidus.girlfriendmod.city.Traffic.light(now + 40, k, m, 2) == 0)
+                                return new int[]{k, m};
+                        return new int[]{-1, -1};
+                    });
+                    if (jm[0] >= 0) {
+                        int rc0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.redRuns);
+                        sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.redChance = 1);
+                        for (int i = 0; i < 14; i++) {
+                            int step = i;
+                            sp.getServer().runOnServer(server -> {
+                                var gr = com.beckytidus.girlfriendmod.city.Traffic.grid(server);
+                                var pl = server.getPlayerList().getPlayers().get(0);
+                                if (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car)
+                                    car.teleportTo(gr.jx(jm[0]) + 3.5, gr.g() + 1, gr.jz(jm[1]) - 5 + step * 0.7);
+                            });
+                            ctx.waitTicks(1);
+                        }
+                        ctx.waitTicks(4);
+                        poRed = sp.getServer().computeOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            return "red=" + (com.beckytidus.girlfriendmod.city.Wanted.redRuns - rc0) + "/stars" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
+                        });
+                        sp.getServer().runOnServer(server -> {
+                            com.beckytidus.girlfriendmod.city.Wanted.redChance = 0.4;
+                            com.beckytidus.girlfriendmod.city.Wanted.reset();
+                        });
+                    } else poRed = "nojunction";
+                }
+                ctx.waitTicks(10);
+                // 2. a crash: shunt into the nearest traffic car from behind
+                int poCr0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.crashes);
+                String poTraffic = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var list = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(120),
+                        c -> c.isTraffic() && !c.isPolice() && !c.herDriving());
+                    list.sort(java.util.Comparator.comparingDouble(c -> c.distanceToSqr(pl)));
+                    return list.isEmpty() ? "" : list.get(0).getUUID().toString();
+                });
+                if (!poTraffic.isEmpty()) {
+                    for (int i = 0; i < 12; i++) {
+                        int step = i;
+                        sp.getServer().runOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var o = server.overworld().getEntity(java.util.UUID.fromString(poTraffic));
+                            if (o == null || !(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car)) return;
+                            var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, o.getYRot());
+                            double back = Math.max(0, 5 - step * 0.7);
+                            car.teleportTo(o.getX() - fwd.x * back, o.getY(), o.getZ() - fwd.z * back);
+                        });
+                        ctx.waitTicks(1);
+                    }
+                    ctx.waitTicks(4);
+                }
+                String poCrash = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    return "crash=" + (com.beckytidus.girlfriendmod.city.Wanted.crashes - poCr0) + "/stars" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
+                });
+                // park on the street again and wait for the police to come
+                sp.getServer().runOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
+                    if (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                    // (a star even if the crash missed, so the rest still runs)
+                    if (com.beckytidus.girlfriendmod.city.Wanted.stars(pl) == 0) com.beckytidus.girlfriendmod.city.Wanted.add(pl, 1, "test");
+                });
+                int poHud = 0;
+                double poClosest = 999;
+                int poBusts0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.busts);
+                boolean poShot = false;
+                int poWaited = 0;
+                for (; poWaited < 1600; poWaited += 20) {
+                    ctx.waitTicks(20);
+                    if (poHud == 0) poHud = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.wanted);
+                    double cd = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        double best = 999;
+                        for (var c : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(200), com.beckytidus.girlfriendmod.entity.CarEntity::isPolice))
+                            best = Math.min(best, c.distanceTo(pl));
+                        return best;
+                    });
+                    poClosest = Math.min(poClosest, cd);
+                    if (!poShot && cd < 16) {
+                        ctx.takeScreenshot("police_chase");
+                        poShot = true;
+                    }
+                    int b = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.busts);
+                    if (b > poBusts0) break;
+                }
+                if (!poShot) ctx.takeScreenshot("police_chase");
+                String poBust = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    return "spawned=" + com.beckytidus.girlfriendmod.city.Wanted.copsSpawned + " closest=" + (int) Math.round(0) + " busted=" + (com.beckytidus.girlfriendmod.city.Wanted.busts - poBusts0)
+                        + " after=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
+                }).replace("closest=0", "closest=" + (int) poClosest);
+                // 3. a respray at Pink Customs clears it
+                ctx.waitTicks(110); // (the grace after a bust)
+                String poResp = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.city.Wanted.add(pl, 2, "test");
+                    int before = com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
+                    boolean ib = pl.getAbilities().instabuild;
+                    pl.getAbilities().instabuild = true;
+                    String r = com.beckytidus.girlfriendmod.city.Customs.apply(pl, "paint", "light_blue");
+                    pl.getAbilities().instabuild = ib;
+                    return "respray=" + before + "->" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl) + (r.contains("lost you") ? "/said" : "/silent");
+                });
+                ctx.waitTicks(110);
+                // 4. losing them: out of the city and out of sight
+                int poEsc0 = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.city.Wanted.add(pl, 1, "test");
+                    return com.beckytidus.girlfriendmod.city.Wanted.escapes;
+                });
+                ctx.waitTicks(60);
+                int poCopsBefore = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.cops(server.getPlayerList().getPlayers().get(0)));
+                boolean poWasCreative = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).isCreative());
+                sp.getServer().runOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.city.Wanted.loseBase = 1;
+                    com.beckytidus.girlfriendmod.city.Wanted.losePerStar = 1;
+                    pl.stopRiding();
+                    pl.teleportTo(server.overworld(), place.x0() - 260.5, place.ground() + 30, place.z0() - 260.5, java.util.Set.of(), 0, 0, true);
+                    pl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                });
+                ctx.waitTicks(100);
+                String poEsc = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.city.Wanted.loseBase = 8;
+                    com.beckytidus.girlfriendmod.city.Wanted.losePerStar = 4;
+                    return "copsBefore=" + poCopsBefore + " escaped=" + (com.beckytidus.girlfriendmod.city.Wanted.escapes - poEsc0) + " left=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
+                });
+                int poHudAfter = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.wanted);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_police {} {} {} hud={}/{} {} {} {}", poSetup, poRed, poCrash, poHud, poHudAfter, poBust, poResp, poEsc,
+                    poSetup.equals("ok") && (poRed.startsWith("red=1/stars1") || poRed.equals("nojunction")) && poCrash.startsWith("crash=1") && poHud >= 1 && poHudAfter == 0
+                        && poBust.contains("busted=1 after=0") && poResp.equals("respray=2->0/said") && poEsc.contains("escaped=1 left=0") && !poEsc.contains("copsBefore=0") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    pl.stopRiding();
+                    if (v != null) v.discard();
+                    com.beckytidus.girlfriendmod.city.Wanted.reset();
+                    pl.setGameMode(poWasCreative ? net.minecraft.world.level.GameType.CREATIVE : net.minecraft.world.level.GameType.SURVIVAL);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    for (var c : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(400),
+                        c -> c.isTraffic() && !c.herDriving())) c.discard();
+                    server.overworld().setChunkForced(0, 0, false);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
+            // courier jobs: a parcel, a pin with a timer, emeralds on delivery, the next job, a missed one, clocking off
+            if (only == null || only.isBlank() || only.contains("city_courier")) {
+                String coSetup = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    if (place == null || place.span() <= 0) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
+                    pl.setHealth(pl.getMaxHealth());
+                    pl.getInventory().clearContent();
+                    pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR, lvl);
+                    car.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    pl.startRiding(car);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend job");
+                    var d = com.beckytidus.girlfriendmod.city.Courier.drop(pl);
+                    return d == null ? "nojob" : "job dist=" + (int) Math.hypot(d.x - pl.getX(), d.z - pl.getZ());
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(30);
+                String coPin = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.active + "/" + com.beckytidus.girlfriendmod.client.car.Gps.label.startsWith("📦")
+                    + "/" + com.beckytidus.girlfriendmod.client.car.Gps.timeLeft(mc));
+                ctx.takeScreenshot("courier_job");
+                int coDel0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Courier.delivered);
+                var coFirst = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Courier.drop(server.getPlayerList().getPlayers().get(0)));
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var d = com.beckytidus.girlfriendmod.city.Courier.drop(pl);
+                    if (d != null && pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.teleportTo(d.x, d.y, d.z);
+                });
+                ctx.waitTicks(15);
+                String coPaid = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    int em = 0;
+                    for (int i = 0; i < pl.getInventory().getContainerSize(); i++)
+                        if (pl.getInventory().getItem(i).is(net.minecraft.world.item.Items.EMERALD)) em += pl.getInventory().getItem(i).getCount();
+                    return "delivered=" + (com.beckytidus.girlfriendmod.city.Courier.delivered - coDel0) + " emeralds=" + em + " pay=" + com.beckytidus.girlfriendmod.city.Courier.lastPay;
+                });
+                ctx.waitTicks(75); // the next job comes in
+                String coNext = sp.getServer().computeOnServer(server -> {
+                    var d = com.beckytidus.girlfriendmod.city.Courier.drop(server.getPlayerList().getPlayers().get(0));
+                    return "next=" + (d != null && coFirst != null && d.distanceTo(coFirst) > 1);
+                });
+                String coNextPin = ctx.computeOnClient(mc -> "pin=" + com.beckytidus.girlfriendmod.client.car.Gps.active);
+                // run out the clock
+                int coFail0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Courier.failed);
+                sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.Courier.rush(server.getPlayerList().getPlayers().get(0)));
+                ctx.waitTicks(10);
+                String coFail = sp.getServer().computeOnServer(server -> "failed=" + (com.beckytidus.girlfriendmod.city.Courier.failed - coFail0));
+                // a new shift, then clock off
+                String coOff = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    String a = com.beckytidus.girlfriendmod.city.Courier.start(pl);
+                    boolean on = com.beckytidus.girlfriendmod.city.Courier.working(pl);
+                    String b = com.beckytidus.girlfriendmod.city.Courier.start(pl);
+                    return "on=" + on + " off=" + !com.beckytidus.girlfriendmod.city.Courier.working(pl) + (b.startsWith("Clocked off") ? "/said" : "/" + b);
+                });
+                ctx.waitTicks(5);
+                String coPinOff = ctx.computeOnClient(mc -> "pinAfter=" + com.beckytidus.girlfriendmod.client.car.Gps.active);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_courier {} pin={} {} {} {} {} {} {}", coSetup, coPin, coPaid, coNext, coNextPin, coFail, coOff, coPinOff,
+                    coSetup.startsWith("job dist=") && coPin.startsWith("true/true/⏱ ") && coPaid.startsWith("delivered=1") && !coPaid.contains("emeralds=0")
+                        && coNext.equals("next=true") && coNextPin.equals("pin=true") && coFail.equals("failed=1") && coOff.equals("on=true off=true/said") && coPinOff.equals("pinAfter=false") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    pl.stopRiding();
+                    if (v != null) v.discard();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
+            // date night: she picks a place for the hour, it's pinned, you both go, the date runs, she's happy
+            if (only == null || only.isBlank() || only.contains("city_date")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String dtSetup = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    if (place == null || place.span() <= 0) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    if (g == null) return "no her";
+                    g.setNoAi(false);
+                    g.setFollowingQuiet(true);
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000");
+                    com.beckytidus.girlfriendmod.city.DateNight.length = 240;
+                    String r = com.beckytidus.girlfriendmod.city.DateNight.start(pl);
+                    return "venue=" + com.beckytidus.girlfriendmod.city.DateNight.lastVenue + " on=" + com.beckytidus.girlfriendmod.city.DateNight.on(pl) + " aff=" + g.getAffection()
+                        + (r.startsWith("♥ Date night") ? "/said" : "/" + r);
+                });
+                ctx.waitTicks(5);
+                String dtPin = ctx.computeOnClient(mc -> "pin=" + com.beckytidus.girlfriendmod.client.car.Gps.active + "/" + com.beckytidus.girlfriendmod.client.car.Gps.label);
+                String dtVenue = dtSetup.replaceAll("venue=(\\w+).*", "$1");
+                int dtStarted0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.DateNight.started);
+                int dtFin0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.DateNight.finished);
+                // go there the quick way (the travel command brings her along)
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend " + dtVenue);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
+                int dtW = 0;
+                for (; dtW < 300; dtW += 10) {
+                    ctx.waitTicks(10);
+                    int st = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.DateNight.started);
+                    if (st > dtStarted0) break;
+                }
+                ctx.waitTicks(40);
+                ctx.takeScreenshot("date_night");
+                String dtThere = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    return "there=" + com.beckytidus.girlfriendmod.city.DateNight.there(pl) + " herDist=" + (g == null ? -1 : (int) g.distanceTo(pl));
+                });
+                ctx.waitTicks(260);
+                String dtEnd = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    com.beckytidus.girlfriendmod.city.DateNight.length = 1800;
+                    return "finished=" + (com.beckytidus.girlfriendmod.city.DateNight.finished - dtFin0) + " on=" + com.beckytidus.girlfriendmod.city.DateNight.on(pl) + " aff=" + (g == null ? -1 : g.getAffection());
+                });
+                int dtAff0 = Integer.parseInt(dtSetup.replaceAll(".*aff=(-?[0-9]+).*", "$1").isEmpty() ? "0" : dtSetup.replaceAll(".*aff=(-?[0-9]+).*", "$1"));
+                int dtAff1 = Integer.parseInt(dtEnd.replaceAll(".*aff=(-?[0-9]+).*", "$1"));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_date {} {} {} {} {}", dtSetup, dtPin, dtThere, dtEnd,
+                    dtSetup.contains("/said") && java.util.Set.of("club", "penthouse", "casino").contains(dtVenue) && dtPin.startsWith("pin=true/♥ ") && dtThere.startsWith("there=true")
+                        && dtEnd.startsWith("finished=1 on=false") && (dtAff1 >= dtAff0 + 10 || dtAff1 >= 100) ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var her = SceneStage.girl();
+                    if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

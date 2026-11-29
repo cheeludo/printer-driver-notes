@@ -499,3 +499,23 @@ Get in the muscle car and say /girlfriend race. Eight checkpoints through the ci
 Follow the pin on the little map. The glowing columns are the checkpoints.
 Beat your best time and I'll... think of something~
 Drift around the corners! Points AND speed!
+
+[topic.police]
+@ police|cops|cop|wanted|stars on the map|wanted stars|busted|siren*|arrested|police chase|lose them
+Crash into someone or run a red light and the police come after us. The stars on the map are how much trouble we're in.
+Lose them! Stay out of sight long enough and they give up. Or leave the city.
+Pink Customs! A new paint job and they won't recognise the car.
+And if they catch us... let me do the talking~
+
+[topic.courier]
+@ courier|delivery job*|courier job*|deliveries|delivery work|make money|earn emeralds|any jobs|a job
+Courier jobs! Say /girlfriend job in a car in the city. I'll hold the package.
+Beat the timer and they pay in emeralds. Faster means more!
+Three in a row gets a bonus. We're a good team~
+Same command again when you want to clock off.
+
+[topic.date_night]
+@ date night|go on a date|take me out|date with me|our date|romantic evening
+Date night? I pick the place! The beach at sunset, dancing at the club, the penthouse at night...
+Say /girlfriend date, or find it in the travel menu. I'll pin it on your map.
+Bring me along and stay a while~ That's the whole date.

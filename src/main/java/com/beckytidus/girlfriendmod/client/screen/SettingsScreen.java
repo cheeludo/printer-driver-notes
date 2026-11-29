@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 /** The mod's settings, in one small panel: how much she talks, gifts, and whether scenes change your camera view. */
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen {
-    private static final int W = 290, H = 238, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
+    private static final int W = 290, H = 262, BG = 0xF0281C26, EDGE = 0xFFFF7EB6, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A8B8;
     private static final String[] CHATTER = {"Quiet", "Less", "Normal", "Chatty"};
     /** Remembered on this computer (config/girlfriend-mod-client.json). */
     public static boolean keepMyCamera;
@@ -81,7 +81,8 @@ public class SettingsScreen extends Screen {
             {"live_video_call", "Live video calls", "Video calls show the real room she's in"},
             {"starter_house", "New-world house", "Build the house with her inside when you start a new world"},
             {"auto_outfits", "Dress for the weather", "With nothing in her Swimwear / Cold weather slots she still wears a one-piece in water and a coat in the snow"},
-            {"city_traffic", "City traffic", "Cars driving round your city near you, stopping at the traffic lights"}};
+            {"city_traffic", "City traffic", "Cars driving round your city near you, stopping at the traffic lights"},
+            {"city_police", "Police chases", "Crash into traffic or run a red light and you get wanted stars; lose the cops or get a respray at Pink Customs"}};
         int cw = (W - 20) / 2;
         for (int i = 0; i < opts.length; i++) {
             String key = opts[i][0];
@@ -100,6 +101,7 @@ public class SettingsScreen extends Screen {
         return switch (key) {
             case "auto_scenes" -> com.beckytidus.girlfriendmod.util.ModSettings.autoScenes;
             case "city_traffic" -> com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic;
+            case "city_police" -> com.beckytidus.girlfriendmod.util.ModSettings.cityPolice;
             case "show_date_hud" -> com.beckytidus.girlfriendmod.util.ModSettings.showDateHud;
             case "winter_snow" -> com.beckytidus.girlfriendmod.util.ModSettings.winterSnow;
             case "summer_heat" -> com.beckytidus.girlfriendmod.util.ModSettings.summerHeat;

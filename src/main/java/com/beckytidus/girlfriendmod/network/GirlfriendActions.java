@@ -360,7 +360,7 @@ public final class GirlfriendActions {
             }
             case "modset" -> {
                 String key = payload.argument();
-                if (java.util.Set.of("show_date_hud", "winter_snow", "summer_heat", "starter_house", "live_video_call", "auto_scenes", "auto_outfits").contains(key))
+                if (java.util.Set.of("show_date_hud", "winter_snow", "summer_heat", "starter_house", "live_video_call", "auto_scenes", "auto_outfits", "city_traffic", "city_police").contains(key))
                     com.beckytidus.girlfriendmod.util.ModSettings.toggle(key);
             }
             case "chatter" -> {
