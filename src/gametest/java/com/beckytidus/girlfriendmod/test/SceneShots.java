@@ -2813,7 +2813,9 @@ public class SceneShots implements FabricClientGameTest {
                         String c = switch (id) {
                             case "vegas" -> "beacon=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 25, g + 22, z0 + 77)) + " hub=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 142, g + 27, z0 + 82))
                                 + " arch=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 181, g + 1, z0 + 77)) + " slots=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 6, g + 1, z0 + 7))
-                                + " pyramidSlot=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 16, g + 1, z0 + 68)) + " sign=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 2, g + 6, z0 + 52));
+                                + " pyramidSlot=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 16, g + 1, z0 + 68)) + " sign=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 2, g + 6, z0 + 52))
+                                + " towers=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 7, g + 20, z0 + 5)) + "," + bid.apply(new net.minecraft.core.BlockPos(x0 + 4 + 34 * 3 + 3, g + 30, z0 + 5))
+                                + "," + bid.apply(new net.minecraft.core.BlockPos(x0 + 4 + 34 * 5 + 3, g + 40, z0 + 5));
                             case "museum" -> "dome=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 32, g + 28, z0 + 22)) + " bone=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 30, g + 9, z0 + 14))
                                 + " paintings=" + com.beckytidus.girlfriendmod.city.Museum.paintings + " gem=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 7, g + 2, z0 + 12))
                                 + " scope=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 50, g + 1, z0 + 30));
@@ -2873,6 +2875,7 @@ public class SceneShots implements FabricClientGameTest {
                     }
                 }
                 // the fountains dance while you're near, and she talks about the dinosaur when you walk her past it
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); }); // (no question from her on screen: that would pause the game)
                 String diLife = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var vo = com.beckytidus.girlfriendmod.city.Districts.origin(server, "vegas");
@@ -2880,6 +2883,7 @@ public class SceneShots implements FabricClientGameTest {
                     return "jets0=" + com.beckytidus.girlfriendmod.city.Vegas.jetsShown;
                 });
                 ctx.waitTicks(40);
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 diLife += sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     String r = " jets1=" + com.beckytidus.girlfriendmod.city.Vegas.jetsShown;
@@ -2892,7 +2896,10 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     return r;
                 });
-                ctx.waitTicks(60);
+                for (int w = 0; w < 6; w++) {
+                    ctx.waitTicks(10);
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                }
                 diLife += sp.getServer().computeOnServer(server -> " talked=" + String.join(",", com.beckytidus.girlfriendmod.city.Museum.TALKED)
                     + " spots=" + com.beckytidus.girlfriendmod.command.Travel.spots(server.getPlayerList().getPlayers().get(0)).stream().filter(s -> s.ready() && java.util.Set.of("vegas", "museum", "hills", "newyork", "bridge").contains(s.command())).count());
                 int j0 = Integer.parseInt(diLife.replaceAll(".*jets0=([0-9]+).*", "$1")), j1 = Integer.parseInt(diLife.replaceAll(".*jets1=([0-9]+).*", "$1"));
