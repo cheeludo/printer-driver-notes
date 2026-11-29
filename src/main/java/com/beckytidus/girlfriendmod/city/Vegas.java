@@ -217,9 +217,7 @@ public final class Vegas {
         for (int x = bx; x < bx + w; x += 3) b.set(x, g + h + 2, bz, mc("sea_lantern"));
         // a lobby door on the fountain side
         for (int x = bx + w / 2 - 2; x <= bx + w / 2 + 1; x++) for (int y = g + 1; y <= g + 3; y++) b.set(x, y, bz, CityBuilder.AIR);
-        String name = "BELLA LUNA";
-        int tw = Districts.textWidth(name, 1);
-        Districts.text(b, name, bx + w / 2 - tw / 2, g + h - 2, bz - 1, Direction.EAST, 1, mc("ochre_froglight"));
+        Districts.sign(b, "BELLA LUNA", bx + w / 2, g + h - 2, bz - 1, Direction.NORTH, 1, mc("ochre_froglight"));
     }
 
     /** The big observation wheel (facing the strip), on an A-frame, with cabins round the rim. */
@@ -300,8 +298,8 @@ public final class Vegas {
         // the sign out front
         String t = "LOVE CHAPEL";
         int tw = Districts.textWidth(t, 1);
-        for (int x = sx - tw / 2 - 1; x <= sx - tw / 2 + tw; x++) for (int y = g + 1; y <= g + 7; y++) b.set(x, y, cz - 6, y <= g + 1 ? mc("white_concrete") : mc("pink_concrete"));
-        Districts.text(b, t, sx - tw / 2, g + 7, cz - 7, Direction.EAST, 1, mc("pearlescent_froglight"));
+        for (int x = sx - tw / 2 - 2; x <= sx + tw / 2 + 2; x++) for (int y = g + 1; y <= g + 7; y++) b.set(x, y, cz - 6, y <= g + 1 ? mc("white_concrete") : mc("pink_concrete"));
+        Districts.sign(b, t, sx, g + 7, cz - 7, Direction.NORTH, 1, mc("pearlescent_froglight"));
     }
 
     /** The famous welcome sign at the west end: a white board with a red border and bulbs, on a post. */
@@ -316,8 +314,8 @@ public final class Vegas {
             b.set(wx + 10, y, wz, mc("white_concrete"));
             b.set(wx + w - 11, y, wz, mc("white_concrete"));
         }
-        Districts.text(b, "WELCOME TO", wx + 2, top - 2, wz - 1, Direction.EAST, 1, mc("red_concrete"));
-        Districts.text(b, "LAS VEGAS", wx + 4, top - 8, wz - 1, Direction.EAST, 1, mc("blue_concrete"));
+        Districts.sign(b, "WELCOME TO", wx + w / 2, top - 2, wz - 1, Direction.NORTH, 1, mc("red_concrete"));
+        Districts.sign(b, "LAS VEGAS", wx + w / 2, top - 8, wz - 1, Direction.NORTH, 1, mc("blue_concrete"));
         b.set(wx + w / 2, top + 1, wz, mc("red_concrete"));
         b.set(wx + w / 2, top + 2, wz, mc("ochre_froglight"));
     }

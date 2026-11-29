@@ -181,7 +181,7 @@ public final class RideTalk {
             return;
         }
         lastDebug = String.format(java.util.Locale.ROOT, "tod=%d v=%.2f steps=%d", tod, speed, s.nightSteps);
-        if (night && speed > 0.2 && speed < 1.0 && !drifting) s.nightSteps++;
+        if (night && speed > 0.2 && !drifting) s.nightSteps++;
         else if (!night || speed < 0.05) s.nightSteps = Math.max(0, s.nightSteps - 2);
         if (s.nightSteps * 5 >= dozeTicks) {
             GirlFriendEntity g = her(car);

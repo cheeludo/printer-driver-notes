@@ -2842,11 +2842,11 @@ public class SceneShots implements FabricClientGameTest {
                     var o = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, id));
                     if (o != null) {
                         double[][] views = switch (id) {
-                            case "vegas" -> new double[][]{{-6, 22, 40, -90, 12, 24, 40}, {110, 26, 32, 0, 20, 110, 44}};
+                            case "vegas" -> new double[][]{{100, 45, 74, 180, 14, 100, 60}, {110, 26, 32, 0, 20, 110, 44}, {-8, 18, 42, -90, 8, 6, 42}};
                             case "museum" -> new double[][]{{32, 22, 76, 180, 15, 32, 46}, {32, 9, 37, 180, 18, 32, 36}};
-                            case "hills" -> new double[][]{{100, 12, 98, 180, -16, 100, 86}, {100, 9, 66, 0, -4, 100, 76}};
+                            case "hills" -> new double[][]{{100, 14, 88, 180, -16, 100, 86}, {100, 9, 66, 0, -4, 100, 76}};
                             case "newyork" -> new double[][]{{97, 8, 97, 135, -20, 95, 95}, {24, 32, 164, 180, 8, 24, 160}};
-                            default -> new double[][]{{130, 30, 128, 180, 8, 130, 128}, {6, 26, 70, -90, 10, 10, 70}};
+                            default -> new double[][]{{130, 34, 152, 180, 8, 130, 136}, {-12, 26, 60, -90, 8, 4, 60}};
                         };
                         for (int vi = 0; vi < views.length; vi++) {
                             double[] v = views[vi];
@@ -2860,7 +2860,7 @@ public class SceneShots implements FabricClientGameTest {
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) v[4];
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                             });
-                            ctx.waitTicks(vi == 0 ? 80 : 50);
+                            ctx.waitTicks(vi == 0 ? 90 : 70);
                             ctx.takeScreenshot("district_" + id + "_" + (vi + 1));
                             if (vi == 0 && (id.equals("vegas") || id.equals("newyork") || id.equals("hills"))) {
                                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));

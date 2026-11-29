@@ -139,13 +139,13 @@ public final class Hills {
             for (int y = g + 6; y <= g + 12; y++) b.set(x, y, tz - 2, y == g + 6 || y == g + 12 || x == mx0 || x == mx1 ? ((x + y) % 2 == 0 ? mc("ochre_froglight") : gold) : mc("white_concrete"));
             for (int z = tz - 1; z < tz; z++) b.set(x, g + 6, z, gold);
         }
-        Districts.text(b, t, mid - tw / 2, g + 11, tz - 3, Direction.EAST, 1, mc("black_concrete"));
+        Districts.sign(b, t, mid, g + 11, tz - 3, Direction.NORTH, 1, mc("black_concrete"));
         // the tall neon sign up the front, one letter above the next
         String v = "THEATRE";
         for (int i = 0; i < v.length(); i++) {
             int top = g + h + 32 - i * 6;
             for (int y = top - 5; y <= top + 1; y++) for (int x = mid - 3; x <= mid + 3; x++) b.set(x, y, tz + 1, mc("black_concrete"));
-            Districts.text(b, String.valueOf(v.charAt(i)), mid - 1, top, tz, Direction.EAST, 1, mc("pearlescent_froglight"));
+            Districts.sign(b, String.valueOf(v.charAt(i)), mid, top, tz, Direction.NORTH, 1, mc("pearlescent_froglight"));
         }
         // searchlights either side of the forecourt (beacons on iron)
         for (int x : new int[]{tx + 6, tx + w - 7}) {

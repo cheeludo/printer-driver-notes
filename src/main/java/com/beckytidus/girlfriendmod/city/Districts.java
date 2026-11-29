@@ -255,6 +255,20 @@ public final class Districts {
         }
     }
 
+    /**
+     * Text on a sign that faces {@code facing} (so it reads left to right for someone looking at it), centred on
+     * {@code centre} along the sign, its top row at {@code top}, standing on the plane {@code plane} (a z for signs facing
+     * north or south, an x for east or west).
+     */
+    static void sign(BuildQueue.Builder b, String text, int centre, int top, int plane, Direction facing, int scale, BlockState st) {
+        Direction right = facing.getCounterClockWise();
+        int half = textWidth(text, scale) / 2;
+        boolean ns = facing.getAxis() == Direction.Axis.Z;
+        int start = centre - half * (ns ? right.getStepX() : right.getStepZ());
+        if (ns) text(b, text, start, top, plane, right, scale, st);
+        else text(b, text, plane, top, start, right, scale, st);
+    }
+
     /** Text lying flat on the ground (read from the south), top-left at (x, y, z). */
     static void textFlat(BuildQueue.Builder b, String text, int x, int y, int z, int scale, BlockState st) {
         int col = 0;
