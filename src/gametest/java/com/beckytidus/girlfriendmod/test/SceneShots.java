@@ -3067,11 +3067,12 @@ public class SceneShots implements FabricClientGameTest {
                 for (int i = 0; i < 12; i++) {
                     ctx.waitTicks(5);
                     crTop = Math.max(crTop, ctx.computeOnClient(mc -> mc.player.getVehicle() != null ? mc.player.getVehicle().getY() : -999.0));
-                    crPath.append(ctx.<String>computeOnClient(mc -> {
+                    String crAt = ctx.computeOnClient(mc -> {
                         var v = mc.player.getVehicle();
                         var go = crO;
                         return v == null || go == null ? "-" : String.format(java.util.Locale.ROOT, "(%.1f,%.1f,%.1f)", v.getX() - go.getX() - 8, v.getY() - go.getY(), v.getZ() - go.getZ() - 8);
-                    })).append(' ');
+                    });
+                    crPath.append(crAt).append(' ');
                 }
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                 ctx.waitTicks(10);
