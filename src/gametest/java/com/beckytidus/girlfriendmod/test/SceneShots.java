@@ -2842,7 +2842,7 @@ public class SceneShots implements FabricClientGameTest {
                     var o = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, id));
                     if (o != null) {
                         double[][] views = switch (id) {
-                            case "vegas" -> new double[][]{{100, 45, 74, 180, 14, 100, 60}, {110, 26, 32, 0, 20, 110, 44}, {-8, 18, 42, -90, 8, 6, 42}};
+                            case "vegas" -> new double[][]{{100, 45, 74, 180, 14, 100, 44}, {110, 26, 32, 0, 20, 110, 44}, {-8, 18, 42, -90, 8, 6, 42}};
                             case "museum" -> new double[][]{{32, 22, 76, 180, 15, 32, 46}, {32, 9, 37, 180, 18, 32, 36}};
                             case "hills" -> new double[][]{{100, 14, 88, 180, -16, 100, 86}, {100, 9, 66, 0, -4, 100, 76}};
                             case "newyork" -> new double[][]{{97, 8, 97, 135, -20, 95, 95}, {24, 32, 164, 180, 8, 24, 160}};

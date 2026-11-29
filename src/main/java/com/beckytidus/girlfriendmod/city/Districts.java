@@ -216,9 +216,9 @@ public final class Districts {
     private static final String[] FONT = {
         "A111101111101101", "B110101110101110", "C111100100100111", "D110101101101110", "E111100110100111", "F111100110100100",
         "G111100101101111", "H101101111101101", "I111010010010111", "J001001001101111", "K101101110101101", "L100100100100111",
-        "M101111101101101", "N110101101101101", "O111101101101111", "P111101111100100", "Q111101101111001", "R111101110101101",
-        "S111100111001111", "T111010010010010", "U101101101101111", "V101101101101010", "W101101101111101", "X101101010101101",
-        "Y101101010010010", "Z111001010100111", "0111101101101111", "1010110010010111", "2111001111100111", "3111001111001111",
+        "M1000111011101011000110001", "N110101101101101", "O111101101101111", "P111101111100100", "Q111101101111001", "R111101110101101",
+        "S111100111001111", "T111010010010010", "U101101101101111", "V101101101101010", "W1000110001101011101110001", "X101101010101101",
+        "Y1000101010001000010000100", "Z111001010100111", "0111101101101111", "1010110010010111", "2111001111100111", "3111001111001111",
         "4101101111001001", "5111100111001111", "6111100111101111", "7111001001001001", "8111101111101111", "9111101111001111",
         "!010010010000010", "&010101010101011", "'010010000000000", "-000000111000000", ".000000000000010", "♥000101111111010"};
 
@@ -228,9 +228,17 @@ public final class Districts {
         return null;
     }
 
+    /** Letters are 3 wide (M and W are 5), 5 high. */
+    private static int glyphW(String gl) {
+        return gl == null ? 3 : gl.length() / 5;
+    }
+
     /** How many blocks wide some text is at a scale. */
     static int textWidth(String text, int scale) {
-        return text.isEmpty() ? 0 : text.length() * 4 * scale - scale;
+        if (text.isEmpty()) return 0;
+        int cols = 0;
+        for (char ch : text.toCharArray()) cols += glyphW(glyph(ch)) + 1;
+        return cols * scale - scale;
     }
 
     /**
@@ -241,17 +249,18 @@ public final class Districts {
         int col = 0;
         for (char ch : text.toCharArray()) {
             String gl = glyph(ch);
+            int gw = glyphW(gl);
             if (gl != null) {
                 for (int row = 0; row < 5; row++)
-                    for (int c = 0; c < 3; c++)
-                        if (gl.charAt(row * 3 + c) == '1')
+                    for (int c = 0; c < gw; c++)
+                        if (gl.charAt(row * gw + c) == '1')
                             for (int sx = 0; sx < scale; sx++)
                                 for (int sy = 0; sy < scale; sy++) {
                                     int along = (col + c) * scale + sx;
                                     b.set(x + right.getStepX() * along, top - row * scale - sy, z + right.getStepZ() * along, st);
                                 }
             }
-            col += 4;
+            col += gw + 1;
         }
     }
 
@@ -274,14 +283,15 @@ public final class Districts {
         int col = 0;
         for (char ch : text.toCharArray()) {
             String gl = glyph(ch);
+            int gw = glyphW(gl);
             if (gl != null) {
                 for (int row = 0; row < 5; row++)
-                    for (int c = 0; c < 3; c++)
-                        if (gl.charAt(row * 3 + c) == '1')
+                    for (int c = 0; c < gw; c++)
+                        if (gl.charAt(row * gw + c) == '1')
                             for (int sx = 0; sx < scale; sx++)
                                 for (int sz = 0; sz < scale; sz++) b.set(x + (col + c) * scale + sx, y, z + row * scale + sz, st);
             }
-            col += 4;
+            col += gw + 1;
         }
     }
 

@@ -77,14 +77,16 @@ public final class Hills {
     private static void sign(BuildQueue.Builder b, int x0, int z0, int g) {
         int scale = 3, lz = 34;
         int w = Districts.textWidth(SIGN, scale), start = W / 2 - w / 2;
+        int lx = start;
         for (int i = 0; i < SIGN.length(); i++) {
-            int lx = start + i * 4 * scale;
-            int ground = height(lx + 4, lz);
+            int lw = Districts.textWidth(String.valueOf(SIGN.charAt(i)), scale);
+            int ground = Math.min(height(lx + 1, lz), height(lx + lw - 2, lz));
             int top = g + ground + 15;
             Districts.text(b, String.valueOf(SIGN.charAt(i)), x0 + lx, top, z0 + lz, Direction.EAST, scale, mc("white_concrete"));
             // legs behind, down into the hill
-            for (int k : new int[]{1, 7}) for (int y = g + ground - 2; y <= top - 3; y++) b.set(x0 + lx + k, y, z0 + lz - 1, mc("spruce_fence"));
+            for (int k : new int[]{1, lw - 2}) for (int y = g + ground - 2; y <= top - 3; y++) b.set(x0 + lx + k, y, z0 + lz - 1, mc("spruce_fence"));
             if (i == 0) lastLetter = new BlockPos(x0 + lx + 4, top - 7, z0 + lz);
+            lx += lw + scale;
         }
     }
 
