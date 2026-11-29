@@ -204,7 +204,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | gps <place> | letherdrive | race | horn | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | beach | gps <place> | letherdrive | race | horn | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -384,6 +384,41 @@ public class GirlFriendCommand {
                 p.teleportTo(context.getSource().getServer().overworld(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 180f, 0f, true);
                 if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
                 reply(context, "Downtown.");
+                return 1;
+            }))
+            .then(Commands.literal("beach").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                BlockPos spot = com.beckytidus.girlfriendmod.city.Marina.load(context.getSource().getServer());
+                if (spot != null) {
+                    GirlFriendEntity g = findMine(p);
+                    p.stopRiding();
+                    p.teleportTo(context.getSource().getServer().overworld(), spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, java.util.Set.of(), 0f, 0f, true);
+                    if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                    reply(context, "The beach. The yacht's at the middle pier, and there are boats by the others.");
+                    return 1;
+                }
+                if (com.beckytidus.girlfriendmod.city.BuildQueue.busy()) {
+                    reply(context, "Still building something. Give it a moment.");
+                    return 0;
+                }
+                net.minecraft.server.level.ServerLevel lvl = context.getSource().getLevel();
+                BlockPos origin = com.beckytidus.girlfriendmod.city.Marina.originFor(p.blockPosition());
+                var place = com.beckytidus.girlfriendmod.city.CityLife.place(context.getSource().getServer());
+                if (place != null && place.span() > 0 && lvl.dimension().toString().replace(' ', '_').equals(place.dim()))
+                    origin = new BlockPos(place.x0() + place.span() + 40, place.ground(), place.z0() + place.span() / 2 - 20); // just east of the city
+                reply(context, "Building the beach and marina: sand, palm trees, piers, boats and a yacht. Takes a moment.");
+                com.beckytidus.girlfriendmod.city.Marina.build(lvl, origin,
+                    pct -> p.sendSystemMessage(GirlfriendText.info("Building the beach... " + pct + "%"), true),
+                    () -> {
+                        BlockPos s2 = com.beckytidus.girlfriendmod.city.Marina.lastSpawn;
+                        p.teleportTo(lvl, s2.getX() + 0.5, s2.getY(), s2.getZ() + 0.5, java.util.Set.of(), 0f, 0f, true);
+                        GirlFriendEntity g = findMine(p);
+                        if (g != null) {
+                            com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                            g.say(g.pick("The beach!! Race you to the water!", "Is that a YACHT? Is it ours?", "Palm trees and you. Perfect day."));
+                        }
+                        p.sendSystemMessage(GirlfriendText.info("Your beach is ready: boardwalk, beach bar, piers, boats and a yacht with a hot tub. /girlfriend beach brings you back."));
+                    });
                 return 1;
             }))
             .then(Commands.literal("club").executes(context -> {

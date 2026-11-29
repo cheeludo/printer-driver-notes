@@ -2182,6 +2182,53 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(20);
             }
+            // the beach and marina: sand, palm trees, piers, boats, and the yacht
+            if (only == null || only.isBlank() || only.contains("city_beach")) {
+                String res = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    lvl.setChunkForced(0, 0, true);
+                    pl.teleportTo(lvl, 12000.5, SceneStage.Y + 1, 12000.5, java.util.Set.of(), 0, 0, true);
+                    try { java.nio.file.Files.deleteIfExists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_marina.txt")); } catch (Exception ignored) { }
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend beach");
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    var o = com.beckytidus.girlfriendmod.city.Marina.lastOrigin;
+                    if (o == null) return "no beach";
+                    java.util.function.Function<net.minecraft.core.BlockPos, String> id = q -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(q).getBlock()).getPath();
+                    var y = com.beckytidus.girlfriendmod.city.Marina.lastYacht;
+                    int boats = lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(o).inflate(160),
+                        e -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().endsWith("_boat")).size();
+                    return "sand=" + id.apply(o.offset(10, 0, 12)) + " water=" + id.apply(o.offset(10, 0, 60)) + " yacht=" + (y == null ? "none" : id.apply(y.below(2).west(4)))
+                        + " deck=" + (y == null ? "none" : id.apply(y.below())) + " boats=" + boats + " saved=" + (com.beckytidus.girlfriendmod.city.Marina.load(server) != null);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+                var mo = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Marina.lastOrigin);
+                if (mo != null) {
+                    double[][] views = {{70, 6, 2, 0, 18}, {52, 5, 50, -60, 8}, {70, 40, -30, 0, 45}};
+                    String[] names = {"beach_boardwalk", "beach_yacht", "beach_aerial"};
+                    for (int v = 0; v < views.length; v++) {
+                        double[] vw = views[v];
+                        movePlayer(sp, mo.getX() + vw[0], mo.getZ() + Math.max(2, vw[2]));
+                        ctx.runOnClient(mc -> {
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(mo.getX() + vw[0], mo.getY() + vw[1], mo.getZ() + vw[2]);
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) vw[3];
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) vw[4];
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                        });
+                        ctx.waitTicks(v == 0 ? 80 : 40);
+                        ctx.takeScreenshot(names[v]);
+                    }
+                }
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_beach {} {}", res,
+                    res.contains("sand=sand") && res.contains("water=water") && res.contains("yacht=white_concrete") && res.contains("deck=birch_planks")
+                        && !res.contains("boats=0") && res.contains("saved=true") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    server.overworld().setChunkForced(0, 0, false);
+                });
+                ctx.runOnClient(SceneShots::restore);
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

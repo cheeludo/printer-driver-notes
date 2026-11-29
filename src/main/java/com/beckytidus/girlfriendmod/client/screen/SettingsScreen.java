@@ -157,17 +157,19 @@ public class SettingsScreen extends Screen {
 
     /** Once (per new batch of shortcuts): a short chat tip with the keys, when you join a world. */
     public static void maybeShowTips(net.minecraft.client.Minecraft mc) {
-        final int now = 3;
+        final int now = 4;
         if (tipsVersion >= now || mc.player == null) return;
-        boolean first = tipsVersion < 1, hadCity = tipsVersion >= 2;
+        boolean first = tipsVersion < 1, hadCity = tipsVersion >= 2, hadTravel = tipsVersion >= 3;
         tipsVersion = now;
         saveLocal();
         if (first) mc.player.sendSystemMessage(Component.literal("♥ Girlfriend shortcuts: G her menu (from anywhere nearby) · H call her · J follow / wait · "
             + "1-9 answer in a scene · sneak + right-click furniture to turn it · ⚙ in her menu for settings").withColor(0xFFB6D9));
         if (!hadCity) mc.player.sendSystemMessage(Component.literal("♥ New: /girlfriend city builds a town (best on a flat world) · the Road Planner lays roads between two clicks · "
             + "Pics and ✦ in her menu for your album and memories · look at her to see what she's up to").withColor(0xFFB6D9));
-        mc.player.sendSystemMessage(Component.literal("♥ New: K opens the travel menu (home, city, penthouse, casino, airport, call your car or jet) · "
+        if (!hadTravel) mc.player.sendSystemMessage(Component.literal("♥ New: K opens the travel menu (home, city, penthouse, casino, airport, call your car or jet) · "
             + "a minimap shows while you drive · the bartender pours free drinks: hand her one").withColor(0xFFB6D9));
+        mc.player.sendSystemMessage(Component.literal("♥ New: 📍 in the travel menu marks your GPS, then N in the car lets her drive you there · B honks · "
+            + "Pink Customs (paint, neon underglow, horns) · the Night Heart Club · a helicopter on the penthouse · /girlfriend race for street races").withColor(0xFFB6D9));
     }
 
     public static void saveLocalPublic() {
