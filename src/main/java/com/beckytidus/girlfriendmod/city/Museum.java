@@ -209,7 +209,7 @@ public final class Museum {
                 BlockPos at = new BlockPos(w[0], g + 4, z);
                 try {
                     var pt = net.minecraft.world.entity.decoration.painting.Painting.create(level, at, face);
-                    if (pt.isPresent() && level.addFreshEntity(pt.get())) n++;
+                    if (pt.isPresent() && Spawns.add(level, pt.get())) n++;
                 } catch (Throwable ignored) {
                 }
             }
@@ -228,7 +228,7 @@ public final class Museum {
             stand.setItemSlot(EquipmentSlot.CHEST, new ItemStack(gold ? Items.GOLDEN_CHESTPLATE : Items.IRON_CHESTPLATE));
             stand.setItemSlot(EquipmentSlot.LEGS, new ItemStack(gold ? Items.GOLDEN_LEGGINGS : Items.IRON_LEGGINGS));
             stand.setItemSlot(EquipmentSlot.FEET, new ItemStack(gold ? Items.GOLDEN_BOOTS : Items.IRON_BOOTS));
-            level.addFreshEntity(stand);
+            Spawns.add(level, stand);
         }
     }
 

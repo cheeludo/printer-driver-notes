@@ -401,7 +401,7 @@ public final class Industrial {
             car.snapTo(x0 + BX[1] + 26.5 + k * 5, g + 1, z0 + BZ[1] + 48.5, 180, 0);
             car.setColor(DyeColor.WHITE);
             car.setPolice(true);
-            if (level.addFreshEntity(car)) n++;
+            if (Spawns.add(level, car)) n++;
         }
         for (int k = 0; k < 3; k++) n += put(level, com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN, x0 + BX[2] + 16 + 13 + k * 12, g + 1, z0 + BZ[1] + 12 + 20.5, 0, DyeColor.RED) ? 1 : 0;
         n += put(level, com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN, x0 + BX[1] + 20 + 51.5, g + 1, z0 + BZ[2] + 6 + 41.5, 0, DyeColor.WHITE) ? 1 : 0;
@@ -412,6 +412,6 @@ public final class Industrial {
         CarEntity car = new CarEntity(type, level);
         car.snapTo(x, y, z, yaw, 0);
         car.setColor(c);
-        return level.addFreshEntity(car);
+        return Spawns.add(level, car);
     }
 }

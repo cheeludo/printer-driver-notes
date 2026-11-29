@@ -1024,7 +1024,7 @@ public final class CityBuilder {
                     car.snapTo(x, lot.getY() + 1, z, row == 0 ? 0f : 180f, 0f);
                     car.setYHeadRot(row == 0 ? 0f : 180f);
                     car.setColor(net.minecraft.world.item.DyeColor.values()[r.nextInt(16)]);
-                    if (level.addFreshEntity(car)) n++;
+                    if (Spawns.add(level, car)) n++;
                 }
             }
         }

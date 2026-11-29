@@ -122,7 +122,7 @@ public final class ThemePark {
                 var cart = net.minecraft.world.entity.EntityTypes.MINECART.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                 if (cart == null) continue;
                 cart.snapTo(x0 + 32.5 + k * 4, g + 1.1, z0 + 70.5, -90, 0);
-                if (level.addFreshEntity(cart)) carts++;
+                if (Spawns.add(level, cart)) carts++;
             }
             bumperCarsIn(level, x0 + 120, z0 + 120, g);
             BlockPos spawn = new BlockPos(x0 + 100, g + 1, z0 + 150);
@@ -367,7 +367,7 @@ public final class ThemePark {
             CarEntity car = new CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR, level);
             car.snapTo(x + 5.5 + (k % 3) * 10, g + 1, z + 6.5 + (k / 3) * 9, k * 60, 0);
             car.setColor(cols[k]);
-            level.addFreshEntity(car);
+            Spawns.add(level, car);
         }
     }
 
