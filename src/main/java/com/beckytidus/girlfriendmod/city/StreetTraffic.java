@@ -302,7 +302,6 @@ public final class StreetTraffic {
 
     /** Every second: cars on the district streets near players; every tick: the lamps (every 10) and red-light runners. */
     public static void tick(MinecraftServer server) {
-        if (!enabled) return;
         ServerLevel level = server.overworld();
         List<ServerPlayer> players = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (p.level() == level && !p.isSpectator()) players.add(p);
@@ -312,7 +311,7 @@ public final class StreetTraffic {
         long t = server.getTickCount();
         if (t % 10 == 3) lamps(level, nets, players);
         violations(level, nets, players);
-        if (t % 20 != 13 || !com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic) return;
+        if (!enabled || t % 20 != 13 || !com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic) return;
         for (Net n : nets) {
             // the players near this network
             List<ServerPlayer> near = new ArrayList<>();
@@ -354,6 +353,7 @@ public final class StreetTraffic {
         cacheAt = -1000;
         LAST.clear();
         STOPPED.clear();
+        POS.clear();
     }
 
     /** A car somewhere on a street of this network, 24 to 120 blocks from you, not on top of another. */
@@ -404,6 +404,7 @@ public final class StreetTraffic {
     /** The junction each player was last in (to see when they drive into a new one), and when they last stopped. */
     private static final Map<UUID, Long> LAST = new HashMap<>();
     private static final Map<UUID, Long> STOPPED = new HashMap<>();
+    private static final Map<UUID, Vec3> POS = new HashMap<>();
     public static int ranReds, ranStops;
     public static String lastViolation = "";
 
@@ -412,10 +413,13 @@ public final class StreetTraffic {
         for (ServerPlayer p : players) {
             if (!(p.getVehicle() instanceof CarEntity car) || car.getControllingPassenger() != p) {
                 LAST.remove(p.getUUID());
+                POS.remove(p.getUUID());
                 continue;
             }
-            Vec3 v = car.getDeltaMovement();
-            double speed = v.horizontalDistance();
+            // (you steer your car on your side, so the server sees where it is, not how fast: measure it)
+            Vec3 at = car.position(), prev = POS.put(p.getUUID(), at);
+            Vec3 v = prev == null || prev.distanceToSqr(at) > 16 ? Vec3.ZERO : at.subtract(prev);
+            double speed = Math.max(v.horizontalDistance(), car.getDeltaMovement().horizontalDistance());
             if (speed < 0.03) STOPPED.put(p.getUUID(), now);
             Junction in = null;
             for (Net n : nets) {
@@ -430,7 +434,8 @@ public final class StreetTraffic {
             if (was != null && was == in.key()) continue;
             LAST.put(p.getUUID(), in.key());
             if (speed < 0.08) continue; // (crawling in counts as stopping)
-            int axis = Math.abs(v.x) > Math.abs(v.z) ? 0 : 1;
+            Vec3 dir = v.lengthSqr() > 1.0E-6 ? v : Vec3.directionFromRotation(0, car.getYRot());
+            int axis = Math.abs(dir.x) > Math.abs(dir.z) ? 0 : 1;
             if (in.net.lights) {
                 if (light(in, now, axis) == 0) {
                     ranReds++;

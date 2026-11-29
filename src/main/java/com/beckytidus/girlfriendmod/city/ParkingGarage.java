@@ -144,7 +144,7 @@ public final class ParkingGarage {
                     double x = x0 + (side == 0 ? 10.5 : 15.5), z = z0 + lz + 0.5;
                     car.snapTo(x, g + k * STOREY + 1, z, side == 0 ? 90 : -90, 0);
                     car.setColor(DyeColor.values()[r.nextInt(DyeColor.values().length)]);
-                    if (level.addFreshEntity(car)) n++;
+                    if (Spawns.add(level, car)) n++;
                 }
             }
         }

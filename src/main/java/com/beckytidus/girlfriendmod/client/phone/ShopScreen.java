@@ -145,6 +145,12 @@ public class ShopScreen extends Screen {
         graphics.fill(left, top, left + W, top + H, BG);
         graphics.fill(left, top, left + W, top + 40, 0xFF221F2A);
         graphics.fill(left, top + 40, left + W, top + 41, colour);
+        // the striped rows (under the buttons)
+        for (int i = 0; i < ROWS && scroll + i < rows.size(); i++) {
+            int y = top + 50 + i * ROW;
+            if ((i & 1) == 0) graphics.fill(left + 6, y, left + W - 6, y + ROW - 2, 0xFF1F1C26);
+        }
+        graphics.fill(left, top + H - 32, left + W, top + H - 31, 0xFF2C2834);
     }
 
     @Override
@@ -155,14 +161,15 @@ public class ShopScreen extends Screen {
             return;
         }
         graphics.text(font, name, left + 10, top + 8, colour, true);
-        graphics.text(font, font.plainSubstrByWidth(blurb, W - 20), left + 10, top + 24, MUTED, false);
+        String delivered = !id.equals("*") && online ? "delivered +2 ◆" : "";
+        graphics.text(font, font.plainSubstrByWidth(blurb, W - 26 - font.width(delivered)), left + 10, top + 24, MUTED, false);
+        if (!delivered.isEmpty()) graphics.text(font, delivered, left + W - 10 - font.width(delivered), top + 24, MUTED, false);
         String em = emeralds < 0 ? "Creative" : emeralds + " ◆";
         graphics.text(font, em, left + W - 10 - font.width(em), top + 8, 0xFF7EE8A0, true);
         boolean directory = id.equals("*");
         for (int i = 0; i < ROWS && scroll + i < rows.size(); i++) {
             String[] r = rows.get(scroll + i);
             int y = top + 50 + i * ROW;
-            if ((i & 1) == 0) graphics.fill(left + 6, y, left + W - 6, y + ROW - 2, 0xFF1F1C26);
             if (directory) {
                 com.beckytidus.girlfriendmod.shop.Shop.Store s = com.beckytidus.girlfriendmod.shop.Shop.store(r[0].substring(6));
                 int c = s == null ? TEXT : s.colour();
@@ -175,10 +182,11 @@ public class ShopScreen extends Screen {
             }
         }
         if (rows.size() > ROWS) {
-            String pg = (scroll + 1) + "–" + Math.min(rows.size(), scroll + ROWS) + " of " + rows.size() + "  (scroll)";
-            graphics.text(font, pg, left + W - 10 - font.width(pg), top + H - 40, MUTED, false);
+            // where you are in the list, between the buttons along the bottom
+            String pg = (scroll + 1) + "–" + Math.min(rows.size(), scroll + ROWS) + " of " + rows.size();
+            int px = directory ? left + 10 : left + 172;
+            graphics.text(font, pg, px, top + H - 21, MUTED, false);
         }
-        if (!directory && online) graphics.text(font, "Delivered (+2 ◆)", left + 10, top + H - 40, MUTED, false);
     }
 
     @Override

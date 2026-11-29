@@ -526,14 +526,14 @@ public final class AirportBuilder {
         if (lastOrigin != null) {
             var heli = new com.beckytidus.girlfriendmod.entity.HeliEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.HELI, level);
             heli.snapTo(lastOrigin.getX() + 365.5, lastOrigin.getY() + 1, lastOrigin.getZ() + 85.5, 180f, 0f);
-            if (level.addFreshEntity(heli)) n++;
+            if (Spawns.add(level, heli)) n++;
         }
         for (BlockPos p : spots) {
             var jet = new com.beckytidus.girlfriendmod.entity.JetEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.JET, level);
             jet.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 180f, 0f);
             jet.setYBodyRot(180f);
             jet.setYHeadRot(180f);
-            if (level.addFreshEntity(jet)) n++;
+            if (Spawns.add(level, jet)) n++;
         }
         return n;
     }

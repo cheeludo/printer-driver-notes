@@ -253,7 +253,7 @@ public final class NewYork {
             CarEntity car = new CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR, level);
             car.snapTo(x0 + s[0] + 0.5, g + 1, z0 + s[1] + 0.5, s[2], 0);
             car.setColor(DyeColor.YELLOW);
-            if (level.addFreshEntity(car)) taxis++;
+            if (Spawns.add(level, car)) taxis++;
         }
     }
 }

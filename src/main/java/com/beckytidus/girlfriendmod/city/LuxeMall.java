@@ -197,7 +197,7 @@ public final class LuxeMall {
             b.set(bx + 1, top, z, mc("gold_block"));
         }
         // the galleria ends: big glass doors east and west
-        int mz = (z0 + AZ0 + z0 + AZ1) / 2;
+        int mz = z0 + (AZ0 + AZ1) / 2;
         for (int z = mz - 4; z <= mz + 4; z++) for (int y = g + 1; y <= g + 6; y++) {
             b.set(ax, y, z, y <= g + 4 ? CityBuilder.AIR : mc("glass"));
             b.set(bx, y, z, y <= g + 4 ? CityBuilder.AIR : mc("glass"));
@@ -237,7 +237,7 @@ public final class LuxeMall {
         int za = z0 + Math.min(u.z0(), u.z1()), zb = z0 + Math.max(u.z0(), u.z1());
         int dir = u.side == 0 ? 1 : -1; // from the back toward the front
         String[] lk = look(u.store);
-        int cx = (ax + bx) / 2;
+        int cx = x0 + (u.x0() + u.x1()) / 2;
         // walls between units
         for (int y = base + 1; y < base + STOREY - 1; y++) for (int z = za; z <= zb; z++) {
             b.set(ax - 1, y, z, mc("quartz_bricks"));
@@ -264,7 +264,7 @@ public final class LuxeMall {
             for (int y = base + 1; y <= base + 2; y++) b.set(x, y, front, Math.abs(x - cx) <= 2 ? CityBuilder.AIR : mc("glass"));
             for (int y = base + 3; y <= base + STOREY - 1; y++) b.set(x, y, front, mc(lk[3]));
         }
-        Districts.sign(b, lk[0], cx, base + STOREY - 2, front + dir, u.side == 0 ? Direction.SOUTH : Direction.NORTH, 1, mc(lk[1] + "_concrete"));
+        Districts.sign(b, lk[0], cx, base + STOREY - 1, front + dir, u.side == 0 ? Direction.SOUTH : Direction.NORTH, 1, mc(lk[1] + "_concrete"));
         // the back wall, in the shop's colour
         int wall = u.side == 0 ? za : zb;
         for (int x = ax; x <= bx; x++) for (int y = base + 1; y < base + STOREY - 1; y++) b.set(x, y, wall, mc(lk[2]));
@@ -397,7 +397,7 @@ public final class LuxeMall {
             }
         }
         // the fountain in the middle: a big round basin, a pillar, water spilling down
-        int fx = (ax + bx) / 2, fz = (az + bz) / 2;
+        int fx = x0 + (AX0 + AX1) / 2, fz = z0 + (AZ0 + AZ1) / 2;
         for (int dx = -9; dx <= 9; dx++) for (int dz = -9; dz <= 9; dz++) {
             double r = Math.hypot(dx, dz);
             if (r > 9.4) continue;
@@ -489,7 +489,7 @@ public final class LuxeMall {
         for (int x = bx - 10; x <= bx - 3; x += 7) b.set(x, g + 2, az + 4, mc("lantern"));
         // the name on the roof
         for (int x = ax + 3; x <= bx - 3; x++) for (int y = g + h + 1; y <= g + h + 7; y++) b.set(x, y, az + 1, mc("black_concrete"));
-        Districts.sign(b, "PRESTIGE", (ax + bx) / 2, g + h + 6, az, Direction.NORTH, 1, mc("white_concrete"));
+        Districts.sign(b, "PRESTIGE", x0 + 273, g + h + 6, az, Direction.NORTH, 1, mc("white_concrete"));
         // the lot: rows of bays, flags on poles, a little office for test drives
         for (int x = ax - 2; x <= bx + 2; x++) for (int z = bz + 2; z <= z0 + D - 8; z++) {
             int lx = x - ax, lz = z - bz - 2;
@@ -537,6 +537,6 @@ public final class LuxeMall {
         CarEntity car = new CarEntity(type, level);
         car.snapTo(x, y, z, yaw, 0);
         car.setColor(c);
-        return level.addFreshEntity(car);
+        return Spawns.add(level, car);
     }
 }

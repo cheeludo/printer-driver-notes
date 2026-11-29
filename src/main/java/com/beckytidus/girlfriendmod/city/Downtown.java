@@ -632,20 +632,20 @@ public final class Downtown {
             car.snapTo(x0 + bx(0) + 6.5 + k * 5, g + 1, z0 + bx(0) + 38.5, 180, 0);
             car.setColor(DyeColor.WHITE);
             car.setPolice(true);
-            if (level.addFreshEntity(car)) n++;
+            if (Spawns.add(level, car)) n++;
         }
         // red vans in the fire station's bays
         for (int k = 0; k < 3; k++) {
             CarEntity car = new CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN, level);
             car.snapTo(x0 + bx(2) + 13 + k * 12, g + 1, z0 + bx(0) + 26.5, 0, 0);
             car.setColor(DyeColor.RED);
-            if (level.addFreshEntity(car)) n++;
+            if (Spawns.add(level, car)) n++;
         }
         // a white van at the hospital's ambulance bay
         CarEntity amb = new CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN, level);
         amb.snapTo(x0 + bx(1) + 51.5, g + 1, z0 + bx(0) + 41.5, 0, 0);
         amb.setColor(DyeColor.WHITE);
-        if (level.addFreshEntity(amb)) n++;
+        if (Spawns.add(level, amb)) n++;
         // a few cars along the kerbs
         Random r = new Random(x0 * 7L + z0);
         for (int k = 0; k < 10; k++) {
@@ -654,7 +654,7 @@ public final class Downtown {
             CarEntity car = new CarEntity(r.nextBoolean() ? com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, level);
             car.snapTo(x0 + s + 0.5, g + 1, z0 + Math.min(D - 2, along) + 0.5, 180, 0);
             car.setColor(DyeColor.values()[r.nextInt(DyeColor.values().length)]);
-            if (level.addFreshEntity(car)) n++;
+            if (Spawns.add(level, car)) n++;
         }
         return n;
     }

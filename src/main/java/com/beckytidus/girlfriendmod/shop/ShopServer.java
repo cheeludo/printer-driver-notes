@@ -89,12 +89,13 @@ public final class ShopServer {
             sb.append('\n').append(l.key()).append('\t').append(l.name()).append('\t').append(l.price() + (online ? ONLINE_FEE : 0)).append('\t').append(l.note())
                 .append('\t').append(herCan(l) ? 1 : 0);
         }
-        ServerPlayNetworking.send(p, new PhonePayloads.Message("__shop__", "", "", sb.toString()));
+        String out = sb.length() > 31000 ? sb.substring(0, sb.lastIndexOf("\n", 31000)) : sb.toString();
+        ServerPlayNetworking.send(p, new PhonePayloads.Message("__shop__", "", "", out));
     }
 
     /** The list of stores (the phone's Shop app). */
     public static void directory(ServerPlayer p) {
-        StringBuilder sb = new StringBuilder("*\tThe Shops\tEverything delivers (+" + ONLINE_FEE + " emeralds), or shop in person at the Luxe mall.\tffffff\t" + (p.isCreative() ? -1 : emeralds(p)) + "\t1");
+        StringBuilder sb = new StringBuilder("*\tThe Shops\tOrder here (+" + ONLINE_FEE + " ◆ delivery) or ring a bell at the Luxe.\tffffff\t" + (p.isCreative() ? -1 : emeralds(p)) + "\t1");
         for (Shop.Store s : Shop.STORES) sb.append('\n').append("store:").append(s.id()).append('\t').append(s.name()).append('\t').append(0).append('\t').append(s.blurb()).append('\t').append(0);
         ServerPlayNetworking.send(p, new PhonePayloads.Message("__shop__", "", "", sb.toString()));
     }

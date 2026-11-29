@@ -259,7 +259,7 @@ public final class Marina {
             var boat = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             if (boat == null) continue;
             boat.snapTo(x0 + s[0] + 0.5, g + 0.5, z0 + s[1] + 0.5, 180f, 0f);
-            level.addFreshEntity(boat);
+            Spawns.add(level, boat);
         }
     }
 

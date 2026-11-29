@@ -30,7 +30,7 @@ public final class PhonePayloads {
             ByteBufCodecs.stringUtf8(64), Message::from,
             ByteBufCodecs.stringUtf8(300), Message::text,
             ByteBufCodecs.stringUtf8(128), Message::skin,
-            ByteBufCodecs.stringUtf8(2000), Message::clothes,
+            ByteBufCodecs.stringUtf8(32000), Message::clothes, // (big enough for a shop's whole list, or the travel menu with every place)
             Message::new);
 
         @Override

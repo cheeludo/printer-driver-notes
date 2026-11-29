@@ -473,9 +473,9 @@ public final class SportsPark {
             for (int z = az; z <= bz; z++) for (int x : new int[]{ax, bx}) b.set(x, y, z, y > g + 10 && (z - az) % 6 < 3 ? mc("light_blue_stained_glass") : mc("light_gray_concrete"));
         }
         // doors on the west side (toward the road) and the north
-        for (int z = (az + bz) / 2 - 2; z <= (az + bz) / 2 + 2; z++) for (int y = g + 1; y <= g + 4; y++) b.set(ax, y, z, CityBuilder.AIR);
-        for (int x = (ax + bx) / 2 - 2; x <= (ax + bx) / 2 + 2; x++) for (int y = g + 1; y <= g + 4; y++) b.set(x, y, az, CityBuilder.AIR);
-        Districts.sign(b, "ICE", (az + bz) / 2, g + h - 2, ax - 1, Direction.WEST, 2, mc("light_blue_concrete"));
+        for (int z = (z0 + (ARENA_Z0 + ARENA_Z1) / 2) - 2; z <= (z0 + (ARENA_Z0 + ARENA_Z1) / 2) + 2; z++) for (int y = g + 1; y <= g + 4; y++) b.set(ax, y, z, CityBuilder.AIR);
+        for (int x = (x0 + (ARENA_X0 + ARENA_X1) / 2) - 2; x <= (x0 + (ARENA_X0 + ARENA_X1) / 2) + 2; x++) for (int y = g + 1; y <= g + 4; y++) b.set(x, y, az, CityBuilder.AIR);
+        Districts.sign(b, "ICE", (z0 + (ARENA_Z0 + ARENA_Z1) / 2), g + h - 2, ax - 1, Direction.WEST, 2, mc("light_blue_concrete"));
         // the rink: 60 x 30 with 8.5 m corners, boards round it, the lines under clear ice
         int rx0 = x0 + RINK_X0, rx1 = x0 + RINK_X1, rz0 = z0 + RINK_Z0, rz1 = z0 + RINK_Z1;
         for (int x = rx0 - 1; x <= rx1 + 1; x++) for (int z = rz0 - 1; z <= rz1 + 1; z++) {
@@ -524,8 +524,8 @@ public final class SportsPark {
             b.set(x, g + 1 + r, z, (x & 1) == 0 ? mc("red_concrete") : mc("white_concrete"));
         }
         // a skate rental counter by the door, with its bell
-        for (int z = (az + bz) / 2 + 5; z <= (az + bz) / 2 + 10; z++) b.set(ax + 4, g + 1, z, mc("spruce_planks"));
-        b.set(ax + 4, g + 2, (az + bz) / 2 + 7, mc("bell[attachment=floor,facing=east]"));
+        for (int z = (z0 + (ARENA_Z0 + ARENA_Z1) / 2) + 5; z <= (z0 + (ARENA_Z0 + ARENA_Z1) / 2) + 10; z++) b.set(ax + 4, g + 1, z, mc("spruce_planks"));
+        b.set(ax + 4, g + 2, (z0 + (ARENA_Z0 + ARENA_Z1) / 2) + 7, mc("bell[attachment=floor,facing=east]"));
     }
 
     /** How far a rink spot is outside the rounded corners (positive: outside the ice; -0.5..0.5: the boards). */

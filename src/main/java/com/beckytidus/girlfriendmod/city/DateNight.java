@@ -82,11 +82,11 @@ public final class DateNight {
         for (Travel.Spot s : Travel.spots(p)) if (s.ready() && !Double.isNaN(s.x())) built.put(s.command(), s);
         List<String> pick = new ArrayList<>();
         boolean sunset = t >= 11500 && t < 13500, night = t >= 13500 && t < 23000;
-        if (sunset) pick.addAll(List.of("beach", "penthouse", "bridge", "hills"));
-        else if (night) pick.addAll(List.of("club", "penthouse", "casino", "vegas", "newyork", "driftpark"));
-        else pick.addAll(List.of("beach", "casino", "penthouse", "museum", "hills", "downtown", "themepark"));
+        if (sunset) pick.addAll(List.of("beach", "penthouse", "bridge", "hills", "farmland"));
+        else if (night) pick.addAll(List.of("club", "penthouse", "casino", "vegas", "newyork", "driftpark", "sports"));
+        else pick.addAll(List.of("beach", "casino", "penthouse", "museum", "hills", "downtown", "themepark", "mall", "sports"));
         pick.removeIf(v -> !built.containsKey(v));
-        if (pick.isEmpty()) for (String v : List.of("beach", "club", "penthouse", "casino", "vegas", "museum", "hills", "newyork", "bridge", "downtown", "driftpark", "themepark")) if (built.containsKey(v)) pick.add(v);
+        if (pick.isEmpty()) for (String v : List.of("beach", "club", "penthouse", "casino", "vegas", "museum", "hills", "newyork", "bridge", "downtown", "driftpark", "themepark", "mall", "sports", "farmland")) if (built.containsKey(v)) pick.add(v);
         Date d;
         if (pick.isEmpty()) {
             d = new Date("stars", "Stargazing", p.position());
@@ -110,6 +110,9 @@ public final class DateNight {
             case "downtown" -> g.pick("Downtown date! The mall, then the hotel roof. I want to see the pool.", "Let's go shopping downtown. You're carrying the bags~");
             case "themepark" -> g.pick("Theme park date! Coaster first, then the carousel, then cotton candy. That's the rule.", "Let's go to the fun park! I want to scream on the big drop with you.");
             case "driftpark" -> g.pick("Take me to the drift park! I want to see you slide under the lights.", "Drift park tonight. I'll be in the stands cheering. Loudly.");
+            case "mall" -> g.pick("Date at the Luxe! Just looking, okay? No buying me things. ...Okay, one thing.", "Mall date: the fountain, the food court, and the cinema on the top floor.");
+            case "sports" -> g.pick("Sports park date! Ice skating, then you show off on the court.", "Let's go to the sports park. Hold my hand on the ice?");
+            case "farmland" -> g.pick("Sunset at the farm. Hay bales, cows, a big orange sky.", "Let's drive out to Harvest Hollow and watch the sun go down over the fields.");
             default -> g.pick("Date night... right here. Look up, the stars are out.", "Let's just lie back and look at the sky together.");
         });
         if (d.venue.equals("stars")) return "♥ Date night: stargazing right here. Stay close to her.";
@@ -148,6 +151,12 @@ public final class DateNight {
                 "Carousel! I'm picking the pink horse.", "Splash me and you're going in the pool too.");
             case "driftpark" -> g.pick("Do a slide round the skidpad for me!", "The tyre smoke! That was so cool.", "I'm cheering from the grandstand, did you hear me?",
                 "Go over the bridge bit fast! ...Not too fast.", "Okay, my turn to drive. Kidding. Maybe.");
+            case "mall" -> g.pick("Toss a coin in the fountain with me.", "Pretzels on the balcony? We can watch everyone go up the escalators.", "The flower shop smells so good...",
+                "Don't look at the jewellery store. Don't. ...Okay, look.", "Movie at the top? I'll get the popcorn.", "*swings your hand* Mall dates are the best dates.");
+            case "sports" -> g.pick("Skate with me! Slowly!", "Shoot a hoop for me. Then another one.", "I'll cheer from the stands. Very loudly.",
+                "Race you round the track! ...You win. I'm walking.", "Pool? The water's so blue.", "You're so sporty. I like it.");
+            case "farmland" -> g.pick("Listen. Nothing but the wind and the cows.", "The fields are gold in this light.", "Let's sit on the fence and watch the tractor go by.",
+                "I want a little house out here someday.", "The windmills look like they're waving at us.");
             default -> g.pick("Look, a shooting star! Make a wish.", "Just you, me, and the sky.", "I could stay out here all night.", "That one's our star now.",
                 "*holds your hand* It's so quiet. I love it.");
         };
@@ -216,6 +225,9 @@ public final class DateNight {
                     case "downtown" -> "Shopping and the rooftop pool downtown 🏙";
                     case "themepark" -> "Coaster, carousel, cotton candy 🎢🎠 best day";
                     case "driftpark" -> "He drifted the whole figure eight for me 🏁";
+                    case "mall" -> "Mall date at the Luxe 🛍 I said no presents. He did not listen.";
+                    case "sports" -> "Ice skating date ⛸ he didn't let me fall once";
+                    case "farmland" -> "Sunset over the fields 🌾";
                     default -> "Stargazing date ✨ we found our star";
                 });
             }
