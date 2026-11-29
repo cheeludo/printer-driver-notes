@@ -95,7 +95,7 @@ public final class Suburbs {
                         ? com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, level);
                     car.snapTo(h[0] + 18.5, g + 1, front + in * 3 + 0.5, north ? 180 : 0, 0);
                     car.setColor(DyeColor.values()[r.nextInt(DyeColor.values().length)]);
-                    if (Spawns.add(level, car)) parked++;
+                    if (level.addFreshEntity(car)) parked++;
                 }
                 // a barbecue or loungers out the back
                 int back = north ? h[1] + 20 : h[1] + 3;

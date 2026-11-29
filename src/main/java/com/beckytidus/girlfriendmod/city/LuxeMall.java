@@ -537,6 +537,6 @@ public final class LuxeMall {
         CarEntity car = new CarEntity(type, level);
         car.snapTo(x, y, z, yaw, 0);
         car.setColor(c);
-        return Spawns.add(level, car);
+        return level.addFreshEntity(car);
     }
 }

@@ -291,7 +291,7 @@ public final class DriftPark {
             CarEntity car = new CarEntity(type, level);
             car.snapTo(x0 + (int) c[0] + 0.5, g + 1, z0 + (int) c[1] + 0.5, ((Integer) c[2]).floatValue(), 0);
             car.setColor((DyeColor) c[4]);
-            if (Spawns.add(level, car)) n++;
+            if (level.addFreshEntity(car)) n++;
         }
         return n;
     }
