@@ -41,6 +41,8 @@ public final class CityBuilder {
     public static BlockPos lastPark;
     /** The penthouse at the top of the tallest square tower: its floor's north-west inside corner, and how wide it is inside. */
     public static BlockPos lastPenthouse;
+    /** The tallest square tower: lot corner x, z and its roof height (where the penthouse suite goes). */
+    static int[] lastTopTower;
     public static int penthouseSize;
     /** The casino lot's north-west corner at ground level (x0, ground, z0), or null. */
     public static BlockPos lastCasino;
@@ -110,6 +112,9 @@ public final class CityBuilder {
         lastSquares.clear();
         lastPark = null;
         lastPenthouse = null;
+        lastTopTower = null;
+        PenthouseSuite.lastOrigin = null;
+        PenthouseSuite.lastSafe = null;
         lastCasino = null;
         lastElevators.clear();
         lastTallest = 0;
@@ -146,6 +151,12 @@ public final class CityBuilder {
                 highway(b, x0, z0 + size * P, g, span, f, f + 48);
             });
         }
+        // last of all: the penthouse suite across the top of the tallest tower
+        steps.add(b -> {
+            if (lastTopTower == null) return;
+            PenthouseSuite.build(b, lastTopTower[0], lastTopTower[1], lastTopTower[2] - 1);
+            lastPenthouse = PenthouseSuite.lastOrigin.offset(9, 1, 2); // the saved spot is +3, +6 from this: the living room
+        });
         for (String k : kinds) lastLots.add(k);
         final int cells = size * size;
         BuildQueue.Job job = BuildQueue.submit(level, steps, progress, null);
@@ -728,6 +739,17 @@ public final class CityBuilder {
             if (k < 2 && !round) for (int[] c : new int[][]{{x0 + in, z0 + in}, {x0 + CELL - in - 1, z0 + in}, {x0 + in, z0 + CELL - in - 1}, {x0 + CELL - in - 1, z0 + CELL - in - 1}})
                 b.set(c[0], y, c[1], mc("pearlescent_froglight"));
         }
+        // big video walls on two opposite faces of the first section (night-city style)
+        if (!round && counts[0] * 4 >= 14) {
+            int vy = starts[0] + 4, c = CELL / 2;
+            if (r.nextBoolean()) {
+                Ads.board(b, "video_wall", x0 + c, vy, z0 + CELL - 3, Direction.SOUTH, r.nextInt(2));
+                Ads.board(b, "video_wall", x0 + c - 1, vy, z0 + 2, Direction.NORTH, r.nextInt(2));
+            } else {
+                Ads.board(b, "video_wall", x0 + CELL - 3, vy, z0 + c - 1, Direction.EAST, r.nextInt(2));
+                Ads.board(b, "video_wall", x0 + 2, vy, z0 + c, Direction.WEST, r.nextInt(2));
+            }
+        }
         // elevator pads in the same spot on the lobby floor and on the top floor of each section
         BlockState pad = mod("elevator");
         if (pad != null) {
@@ -746,6 +768,8 @@ public final class CityBuilder {
             lastPenthouse = new BlockPos(x0 + 6, penthouseFloor, z0 + 6);
             penthouseSize = CELL - 12;
         }
+        // the tallest square tower gets the penthouse suite on top (built once the whole city is up)
+        if (!round && (lastTopTower == null || y > lastTopTower[2])) lastTopTower = new int[]{x0, z0, y};
         // the crown: a lit ring and a spire, or a helipad
         int mx = x0 + CELL / 2, mz = z0 + CELL / 2;
         if (r.nextInt(3) == 0) {
@@ -783,6 +807,12 @@ public final class CityBuilder {
         lounge(b, x0 + 3, z0 + 3, g);
         b.set(x0 + 6, y, z0 + 6, mc("iron_block"));
         b.set(x0 + 7, y, z0 + 6, mc("iron_block"));
+        Direction[] ways = {Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST};
+        Direction way = ways[r.nextInt(4)];
+        int c = CELL / 2, edge = CELL - 7;
+        int bx = way == Direction.EAST ? x0 + edge : way == Direction.WEST ? x0 + 6 : x0 + c;
+        int bz = way == Direction.SOUTH ? z0 + edge : way == Direction.NORTH ? z0 + 6 : z0 + c;
+        Ads.billboardOnLegs(b, bx, y, bz, way, r.nextInt(4), 2);
         trees(b, x0, z0, g, r, 4);
         lastTallest = Math.max(lastTallest, y - g);
     }
@@ -938,6 +968,7 @@ public final class CityBuilder {
 
     /** Furnishes the penthouse (like a player placing each piece) and returns how many kinds went in. */
     public static int furnishPenthouse(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        if (PenthouseSuite.lastOrigin != null) return PenthouseSuite.furnish(level, player);
         BlockPos o = lastPenthouse;
         if (o == null) return 0;
         List<int[]> spots = new ArrayList<>();

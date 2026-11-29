@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["GGG", "LDL", "CCC"], "key": {"G": "minecraft:glass", "L": "minecraft:glowstone", "D": "minecraft:redstone", "C": "minecraft:black_concrete"}, "result": {"id": "girlfriend-mod:billboard", "count": 1}}

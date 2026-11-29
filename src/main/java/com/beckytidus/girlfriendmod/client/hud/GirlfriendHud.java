@@ -34,6 +34,8 @@ public final class GirlfriendHud {
 
         int width = Math.max(minecraft.font.width(title), Math.max(minecraft.font.width(hearts), minecraft.font.width(hint))) + 10;
         int x0 = (w - width) / 2;
+        // keep clear of the date (top left) and the where-she-is line (top middle)
+        if (com.beckytidus.girlfriendmod.client.extra.WhereHud.showing || com.beckytidus.girlfriendmod.client.extra.CalendarHud.rightEdge > x0 - 4) y = 34;
         graphics.fill(x0, y - 3, x0 + width, y + 31, 0x90180F1C);
         graphics.text(minecraft.font, title, (w - minecraft.font.width(title)) / 2, y, 0xFFFFFFFF, true);
         graphics.text(minecraft.font, hearts, (w - minecraft.font.width(hearts)) / 2, y + 10, 0xFFFFFFFF, true);

@@ -51,11 +51,16 @@ public final class WhereHud {
         return "♥ " + name + " · " + dist + " blocks " + ARROWS[idx] + (status.isEmpty() ? "" : " · " + status);
     }
 
+    /** True while the line is on screen (the card over her head moves below it). */
+    public static boolean showing;
+
     public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
+        showing = false;
         if (mc.gui.screen() != null || mc.gui.hud.isHidden()) return;
         String t = text(mc);
         if (t.isEmpty()) return;
+        showing = true;
         int w = mc.getWindow().getGuiScaledWidth();
         int tw = mc.font.width(t);
         // under the date line, so they never overlap on a narrow window

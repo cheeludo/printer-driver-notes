@@ -35,7 +35,7 @@ public class ItemRegistry {
     public static Block PLATE, DINNER_TABLE, PHOTO_FRAME;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity> PHOTO_FRAME_BLOCK_ENTITY;
     public static Block BIG_SCREEN;
-    public static Block ELEVATOR;
+    public static Block ELEVATOR, BILLBOARD, VIDEO_WALL, WALL_SAFE;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.BigScreenBlockEntity> BIG_SCREEN_BLOCK_ENTITY;
     public static Block BLACKJACK_TABLE, HAMMOCK, POOL_TABLE, LOVE_LOCK, CARVED_INITIALS;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CarvedInitialsBlockEntity> CARVED_INITIALS_BLOCK_ENTITY;
@@ -261,6 +261,8 @@ public class ItemRegistry {
         PHOTO_FRAME_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "photo_frame"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.PhotoFrameBlockEntity::new, java.util.Set.of(PHOTO_FRAME)));
         ELEVATOR = home("elevator", com.beckytidus.girlfriendmod.block.ElevatorBlock::new, 2.0f, SoundType.METAL, st -> 7);
+        BILLBOARD = home("billboard", p -> com.beckytidus.girlfriendmod.block.AdPanelBlock.make(p, 6, 3, 4), 1.0f, SoundType.GLASS, st -> 12);
+        VIDEO_WALL = home("video_wall", p -> com.beckytidus.girlfriendmod.block.AdPanelBlock.make(p, 4, 8, 2), 1.0f, SoundType.GLASS, st -> 12);
         BIG_SCREEN = home("big_screen", com.beckytidus.girlfriendmod.block.BigScreenBlock::new, 0.8f, SoundType.GLASS, st -> 0);
         BIG_SCREEN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "big_screen"),
             new net.minecraft.world.level.block.entity.BlockEntityType<>(com.beckytidus.girlfriendmod.block.BigScreenBlockEntity::new, java.util.Set.of(BIG_SCREEN)));
@@ -285,6 +287,8 @@ public class ItemRegistry {
         furnitureLit("fairy_lights", 11, true, false, null, 0.2f, SoundType.GLASS, new double[]{0, 6, 0, 16, 10, 2});
         CHRISTMAS_TREE = home("christmas_tree", p -> new com.beckytidus.girlfriendmod.block.ChristmasTreeBlock(p, new double[]{2, 0, 2, 14, 16, 14}), 1.0f, SoundType.GRASS, st -> 12);
         PRESENT = home("present", p -> new com.beckytidus.girlfriendmod.block.PresentBlock(p, new double[]{3, 0, 3, 13, 9, 13}), 0.5f, SoundType.WOOL, st -> 0);
+        WALL_SAFE = home("wall_safe", p -> new com.beckytidus.girlfriendmod.block.StorageBlock(p, 3, net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN, new double[]{0, 0, 0, 16, 16, 16}), 50f, SoundType.METAL, st -> 0);
+        HOUSE_STORAGE.add(WALL_SAFE);
         LOVE_LETTER_DRAWER = home("love_letter_drawer", p -> new com.beckytidus.girlfriendmod.block.StorageBlock(p, 1, net.minecraft.sounds.SoundEvents.CHISELED_BOOKSHELF_PICKUP, new double[]{1, 0, 1, 15, 14, 15}), 1.5f, SoundType.WOOD, st -> 0);
         registerHouse();
         java.util.Set<Block> storage = new java.util.HashSet<>(java.util.List.of(FRIDGE, LOVE_LETTER_DRAWER, PRESENT));

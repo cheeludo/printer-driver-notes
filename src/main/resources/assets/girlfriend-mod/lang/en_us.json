@@ -299,5 +299,8 @@
   "item.girlfriend-mod.pink_lemonade": "Pink Lemonade",
   "item.girlfriend-mod.cherry_cola": "Cherry Cola",
   "item.girlfriend-mod.strawberry_shake": "Strawberry Milkshake",
-  "item.girlfriend-mod.grape_fizz": "Sparkling Grape Juice"
+  "item.girlfriend-mod.grape_fizz": "Sparkling Grape Juice",
+  "block.girlfriend-mod.wall_safe": "Wall Safe",
+  "block.girlfriend-mod.billboard": "Billboard",
+  "block.girlfriend-mod.video_wall": "Video Wall"
 }

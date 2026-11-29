@@ -906,8 +906,17 @@ public class SceneShots implements FabricClientGameTest {
                     boolean up = com.beckytidus.girlfriendmod.block.ElevatorBlock.ride(lvl, pl, lobby, true);
                     double rose = pl.getY() - lobby.getY();
                     var ph = com.beckytidus.girlfriendmod.city.CityBuilder.lastPenthouse;
-                    String couch = ph == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ph.offset(6, 0, 1)).getBlock()).getPath();
-                    String bed = ph == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ph.offset(11, 0, 1)).getBlock()).getPath();
+                    String couch = ph == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ph.offset(3, 0, 5)).getBlock()).getPath();
+                    String bed = ph == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ph.offset(-4, 0, 1)).getBlock()).getPath();
+                    var safePos = com.beckytidus.girlfriendmod.city.PenthouseSuite.lastSafe;
+                    int chips = 0, emeralds = 0;
+                    if (safePos != null && lvl.getBlockEntity(safePos) instanceof com.beckytidus.girlfriendmod.block.StorageBlockEntity box)
+                        for (int i = 0; i < box.getContainerSize(); i++) {
+                            var st = box.getItem(i);
+                            if (st.is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CASINO_CHIP)) chips += st.getCount();
+                            if (st.is(net.minecraft.world.item.Items.EMERALD) || st.is(net.minecraft.world.item.Items.EMERALD_BLOCK)) emeralds += st.getCount();
+                        }
+                    String safeInfo = " safe=" + chips + "chips/" + emeralds + "emeralds ads=" + com.beckytidus.girlfriendmod.city.Ads.placed;
                     server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend penthouse");
                     double phDist = ph == null ? -1 : Math.sqrt(pl.distanceToSqr(ph.getX() + 3.5, ph.getY(), ph.getZ() + 6.5));
                     // /girlfriend penthouse brought her along: send her back to the stage so the other tests find her
@@ -916,10 +925,11 @@ public class SceneShots implements FabricClientGameTest {
                         her.setFollowingQuiet(false);
                         her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
                     }
-                    return "pads=" + pads.size() + " up=" + up + " rose=" + (int) rose + " couch=" + couch + " bed=" + bed + " phDist=" + (int) phDist;
+                    return "pads=" + pads.size() + " up=" + up + " rose=" + (int) rose + " couch=" + couch + " bed=" + bed + " phDist=" + (int) phDist + safeInfo;
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_elevator {} {}", liftRes,
-                    liftRes.contains("up=true") && !liftRes.contains("rose=0") && liftRes.contains("couch=couch") && liftRes.contains("bed=double_bed") && liftRes.contains("phDist=0") ? "PASS" : "FAIL");
+                    liftRes.contains("up=true") && !liftRes.contains("rose=0") && liftRes.contains("couch=couch") && liftRes.contains("bed=double_bed") && liftRes.contains("phDist=0")
+                        && liftRes.contains("safe=891chips/") && !liftRes.contains("/0emeralds") && !liftRes.contains("ads=0") ? "PASS" : "FAIL");
                 // a picture inside the penthouse
                 ctx.runOnClient(mc -> {
                     mc.gui.setScreen(null);
@@ -935,6 +945,31 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(60);
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 ctx.takeScreenshot("city_penthouse");
+                // the bedroom wall with the safe, the terrace with the pool, then the lit-up suite from outside at night
+                double[][] phViews = {{4.5, 1.2, 8.5, 180, 8}, {12.5, 1.6, 22.5, 180, 4}, {30, 4, 30, 135, 2}};
+                String[] phNames = {"penthouse_bedroom_safe", "penthouse_terrace", "penthouse_outside_night"};
+                for (int v = 0; v < phViews.length; v++) {
+                    double[] vw = phViews[v];
+                    int vi = v;
+                    sp.getServer().runOnServer(server -> {
+                        var o2 = com.beckytidus.girlfriendmod.city.PenthouseSuite.lastOrigin;
+                        if (vi == 2) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000");
+                        if (o2 != null) server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), o2.getX() + vw[0], o2.getY() + vw[1], o2.getZ() + vw[2],
+                            java.util.Set.of(), (float) vw[3], (float) vw[4], true);
+                    });
+                    if (vi == 2) ctx.runOnClient(mc -> {
+                        var o2 = com.beckytidus.girlfriendmod.city.PenthouseSuite.lastOrigin;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o2.getX() + 34, o2.getY() + 6, o2.getZ() + 36);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 135;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 4;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    });
+                    ctx.waitTicks(50);
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    ctx.takeScreenshot(phNames[v]);
+                }
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_build {} {}", cityRes,
                     cityRes.contains(" black_concrete/") && !cityRes.startsWith("sky=0 ") && com.beckytidus.girlfriendmod.city.CityBuilder.lastTallest >= 80 && cityRes.contains("/smooth_stone/polished_blackstone/stone_bricks/stone_bricks/coffee=true") && cityRes.contains("park")
                         && cityRes.contains("cafe") ? "PASS" : "FAIL");
@@ -960,6 +995,10 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(100);
                 ctx.takeScreenshot("city_aerial");
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("city_night_screens");
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
                 movePlayer(sp, com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getX() + com.beckytidus.girlfriendmod.city.CityBuilder.P + 5.5,
                     com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin.getZ() + com.beckytidus.girlfriendmod.city.CityBuilder.P * 2 + 26);
                 ctx.runOnClient(mc -> {
