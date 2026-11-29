@@ -3041,7 +3041,7 @@ public class SceneShots implements FabricClientGameTest {
                 var crO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "highway"));
                 if (crO != null) {
                     shot(ctx, sp, crO, new double[]{84, 3, 172, -140, -16, 84, 172}, "highway_stack");
-                    shot(ctx, sp, crO, new double[]{40, 48, 220, -135, 30, 60, 200}, "highway_above");
+                    shot(ctx, sp, crO, new double[]{70, 30, 190, -135, 25, 75, 185}, "highway_above");
                     shot(ctx, sp, crO, new double[]{130, 26, 60, 0, 6, 120, 60}, "highway_upper_deck");
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 }
@@ -3112,15 +3112,15 @@ public class SceneShots implements FabricClientGameTest {
                     int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
                     int air = 0, orange = 0;
                     for (int y = g + 1; y <= g + 5; y++) if (lvl.getBlockState(new net.minecraft.core.BlockPos(x0 + 90, y, z0 + 72)).isAir()) air++;
-                    for (int x = x0 + 38; x <= x0 + 122; x++) for (int y = g + 16; y <= g + 29; y++) if (bid(lvl, x, y, z0 + 25).equals("orange_concrete")) orange++;
+                    for (int x = x0 + 38; x <= x0 + 122; x++) for (int y = g + 16; y <= g + 29; y++) if (bid(lvl, x, y, z0 + 27).equals("orange_concrete")) orange++;
                     return "bridge=" + bid(lvl, x0 + 90, g + 8, z0 + 72) + " under=" + bid(lvl, x0 + 90, g, z0 + 72) + " clear=" + air + " island=" + bid(lvl, x0 + 142, g, z0 + 60)
                         + " light=" + bid(lvl, x0 + 142, g + 17, z0 + 72) + " sign=" + orange + " pad=" + bid(lvl, x0 + 41, g, z0 + 124) + " cone=" + bid(lvl, x0 + 106, g + 1, z0 + 124)
                         + " parked=" + com.beckytidus.girlfriendmod.city.DriftPark.parked;
                 });
                 var dpO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "driftpark"));
                 if (dpO != null) {
-                    shot(ctx, sp, dpO, new double[]{90, 40, -20, 0, 32, 90, 36}, "driftpark_above");
-                    shot(ctx, sp, dpO, new double[]{60, 4, 72, -90, -6, 60, 72}, "driftpark_bridge");
+                    shot(ctx, sp, dpO, new double[]{90, 25, 40, 0, 30, 90, 40}, "driftpark_above");
+                    shot(ctx, sp, dpO, new double[]{90, 3, 92, 180, -10, 90, 92}, "driftpark_bridge");
                     shot(ctx, sp, dpO, new double[]{90, 6, 50, 180, 10, 90, 45}, "driftpark_grandstand");
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 }
@@ -3235,10 +3235,10 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 var dtO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "downtown"));
                 if (dtO != null) {
-                    shot(ctx, sp, dtO, new double[]{123, 80, 290, 180, 30, 123, 240}, "downtown_above");
+                    shot(ctx, sp, dtO, new double[]{123, 40, 236, 180, 35, 123, 238}, "downtown_above");
                     shot(ctx, sp, dtO, new double[]{84, 3, 60, 135, -10, 84, 60}, "downtown_police");
                     shot(ctx, sp, dtO, new double[]{122, 3, 72, 180, -30, 122, 72}, "downtown_hospital");
-                    shot(ctx, sp, dtO, new double[]{216, 66, 150, 157, 16, 212, 140}, "downtown_hotel_pool");
+                    shot(ctx, sp, dtO, new double[]{214, 62, 136, 150, 25, 212, 136}, "downtown_hotel_pool");
                     shot(ctx, sp, dtO, new double[]{123, 25, 160, 180, 35, 123, 160}, "downtown_stadium");
                     shot(ctx, sp, dtO, new double[]{183, 5, 244, 180, -35, 183, 240}, "downtown_church");
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
@@ -3271,7 +3271,34 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(60);
                 spFly += sp.getServer().computeOnServer(server -> SKY == null ? "" : String.format(java.util.Locale.ROOT, " flown=%.1f live=%d", SKY.flown, com.beckytidus.girlfriendmod.city.AirTraffic.live()));
-                // the banner plane right overhead, for a picture
+                // each model up close (hanging still in the air next to you), then the banner plane right overhead
+                for (int mk = 0; mk < 3; mk++) {
+                    int kindM = mk;
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        if (SKY != null) SKY.discard();
+                        var plane = new com.beckytidus.girlfriendmod.entity.SkyPlaneEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SKY_PLANE, server.overworld());
+                        plane.setKind(kindM, kindM + 1);
+                        plane.setGear(kindM == 0);
+                        Vec3 a = pl.position().add(-3, 8, 14), b2 = pl.position().add(30, 8, 14);
+                        plane.route(java.util.List.of(a, b2), java.util.List.of(0.001, 0.001));
+                        server.overworld().addFreshEntity(plane);
+                        SKY = plane;
+                    });
+                    ctx.waitTicks(30);
+                    ctx.runOnClient(mc -> {
+                        mc.gui.setScreen(null);
+                        restore(mc);
+                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                        Vec3 at = mc.player.position().add(-3, 9, 14), cam = mc.player.position().add(-20, 6, -12), d = at.subtract(cam);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    });
+                    ctx.waitTicks(4);
+                    ctx.takeScreenshot("plane_model_" + new String[]{"airliner", "prop", "banner"}[mk]);
+                }
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     if (SKY != null) SKY.discard();
@@ -3313,6 +3340,9 @@ public class SceneShots implements FabricClientGameTest {
                     String r = String.format(java.util.Locale.ROOT, "land lowest=%.2f wheels=%.2f gear=%s x=%.0f", land.lowest, wheels, land.gearDown(), land.getX() - rw.x);
                     boolean landOk = Math.abs(land.lowest - wheels) < 0.05 && land.gearDown() && land.getX() - rw.x > 45;
                     SKY = land;
+                    // (for its picture: rolled up next to you, wheels on the ground)
+                    Vec3 here = new Vec3(pl.getX() + 2, land.getY(), pl.getZ() + 16);
+                    land.route(java.util.List.of(here, here.add(30, 0, 0)), java.util.List.of(0.001, 0.001));
                     var off = com.beckytidus.girlfriendmod.city.AirTraffic.takeoff(lvl, rw);
                     if (off == null) return r + " notakeoff";
                     off.flySteps(700);
@@ -3321,7 +3351,7 @@ public class SceneShots implements FabricClientGameTest {
                     off.discard();
                     return r + " landOk=" + landOk + " offOk=" + offOk;
                 });
-                ctx.waitTicks(10);
+                ctx.waitTicks(60);
                 ctx.runOnClient(mc -> {
                     net.minecraft.world.entity.Entity seen = null;
                     for (var e : mc.level.entitiesForRendering()) if (e instanceof com.beckytidus.girlfriendmod.entity.SkyPlaneEntity) seen = e;

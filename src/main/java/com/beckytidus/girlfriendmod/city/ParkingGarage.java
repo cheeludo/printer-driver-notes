@@ -67,8 +67,9 @@ public final class ParkingGarage {
                     boolean edge = lx == 0 || lx == SIZE - 1 || lz == 0 || lz == SIZE - 1;
                     boolean wayIn = k == 0 && lz == SIZE - 1 && eastLane(lx);
                     if (edge && !wayIn) {
+                        // two high, so a car can't hop it (they step up a block)
                         b.set(x, y + 1, z, wall);
-                        if (k > 0 || (lx + lz) % 2 == 0) b.set(x, y + 2, z, k == decks ? mc("iron_bars") : CityBuilder.AIR);
+                        b.set(x, y + 2, z, mc("iron_bars"));
                     }
                 }
             }
@@ -81,6 +82,26 @@ public final class ParkingGarage {
                         b.set(x0 + lx, y + rise, z0 + lz, (lz + rise) % 4 == 0 ? yellow : slab);
                         // (the ramp hangs from the deck above: nothing under it but air, and the deck below)
                     }
+                    // walls along both sides of the ramp, so you can't drive off it: solid on the outside, a rail on the inside once it's up off the deck
+                    int outer = k % 2 == 0 ? SIZE - 1 : 0, inner = k % 2 == 0 ? 18 : 7;
+                    for (int yy = y + 1; yy <= y + rise + 1; yy++) b.set(x0 + outer, yy, z0 + lz, wall);
+                    b.set(x0 + outer, y + rise + 2, z0 + lz, mc("iron_bars"));
+                    if (rise >= 2) {
+                        b.set(x0 + inner, y + rise + 1, z0 + lz, wall);
+                        b.set(x0 + inner, y + rise + 2, z0 + lz, mc("iron_bars"));
+                    }
+                    // and round the hole it comes up through on the deck above
+                    int up = y + STOREY;
+                    if (rise < STOREY) {
+                        b.set(x0 + inner, up + 1, z0 + lz, wall);
+                        b.set(x0 + inner, up + 2, z0 + lz, mc("iron_bars"));
+                    }
+                }
+                int up = y + STOREY, end = k % 2 == 0 ? 20 : 3;
+                for (int lx = 0; lx < SIZE; lx++) {
+                    if (k % 2 == 0 ? !eastLane(lx) : !westLane(lx)) continue;
+                    b.set(x0 + lx, up + 1, z0 + end, wall);
+                    b.set(x0 + lx, up + 2, z0 + end, mc("iron_bars"));
                 }
             }
             // pillars between the lanes and the bays, and lights under the deck above

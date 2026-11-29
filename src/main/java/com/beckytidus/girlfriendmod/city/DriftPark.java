@@ -183,33 +183,33 @@ public final class DriftPark {
         b.set(x, g + 2, z, i % 4 == 0 ? mc("red_wool") : mc("black_wool"));
     }
 
-    /** Seats in rows climbing away from the track, a roof, and the big sign on top. */
+    /** Seats in rows climbing away from the track (the front row nearest it), a roof, and the big sign on top facing the track. */
     private static void grandstand(BuildQueue.Builder b, int x0, int z0, int g) {
         int ax = x0 + 30, bx = x0 + 130;
         for (int row = 0; row < 8; row++) {
-            int z = z0 + 18 + row * 2;
+            int z = z0 + 32 - row * 2; // (row 0 at z 32-33, the top row at 18-19)
             for (int x = ax; x <= bx; x++) {
                 for (int y = g + 1; y <= g + row + 1; y++) {
                     b.set(x, y, z, mc("light_gray_concrete"));
                     b.set(x, y, z + 1, mc("light_gray_concrete"));
                 }
-                // a bench along the front of each step
-                b.set(x, g + row + 2, z + 1, (x / 5) % 2 == 0 ? mc("red_concrete") : mc("white_concrete"));
+                // a bench along the back of each step (you sit facing the track)
+                b.set(x, g + row + 2, z, (x / 5) % 2 == 0 ? mc("red_concrete") : mc("white_concrete"));
             }
         }
         // stairs up at both ends and the middle (gaps in the benches)
-        for (int x : new int[]{ax + 1, (ax + bx) / 2, bx - 1}) for (int row = 0; row < 8; row++) b.set(x, g + row + 2, z0 + 19 + row * 2, CityBuilder.AIR);
-        // the back wall and the roof
+        for (int x : new int[]{ax + 1, (ax + bx) / 2, bx - 1}) for (int row = 0; row < 8; row++) b.set(x, g + row + 2, z0 + 32 - row * 2, CityBuilder.AIR);
+        // the back wall (north) and the roof
         for (int x = ax - 1; x <= bx + 1; x++) {
-            for (int y = g + 1; y <= g + 15; y++) b.set(x, y, z0 + 34, mc("gray_concrete"));
-            for (int z = z0 + 16; z <= z0 + 34; z++) b.set(x, g + 15, z, mc("white_concrete"));
+            for (int y = g + 1; y <= g + 15; y++) b.set(x, y, z0 + 16, mc("gray_concrete"));
+            for (int z = z0 + 16; z <= z0 + 35; z++) b.set(x, g + 15, z, mc("white_concrete"));
         }
-        for (int x = ax - 1; x <= bx + 1; x += 10) for (int y = g + 1; y < g + 15; y++) b.set(x, y, z0 + 16, mc("polished_andesite_wall"));
-        for (int x = ax - 1; x <= bx + 1; x++) b.set(x, g + 14, z0 + 16, x % 2 == 0 ? mc("red_concrete") : mc("white_concrete"));
-        // the sign: a billboard on the roof, facing the track
+        for (int x = ax - 1; x <= bx + 1; x += 10) for (int y = g + 1; y < g + 15; y++) b.set(x, y, z0 + 35, mc("polished_andesite_wall"));
+        for (int x = ax - 1; x <= bx + 1; x++) b.set(x, g + 14, z0 + 35, x % 2 == 0 ? mc("red_concrete") : mc("white_concrete"));
+        // the sign: a billboard on the roof, its face to the track (south)
         for (int x = x0 + 38; x <= x0 + 122; x++) for (int y = g + 16; y <= g + 29; y++) b.set(x, y, z0 + 26, mc("black_concrete"));
-        for (int x = x0 + 40; x <= x0 + 120; x += 16) for (int y = g + 16; y <= g + 29; y++) b.set(x, y, z0 + 27, mc("iron_bars"));
-        Districts.sign(b, "DRIFT PARK", x0 + 80, g + 27, z0 + 25, Direction.SOUTH, 2, mc("orange_concrete"));
+        for (int x = x0 + 40; x <= x0 + 120; x += 16) for (int y = g + 16; y <= g + 29; y++) b.set(x, y, z0 + 25, mc("iron_bars"));
+        Districts.sign(b, "DRIFT PARK", x0 + 80, g + 27, z0 + 27, Direction.SOUTH, 2, mc("orange_concrete"));
     }
 
     /** Three open garages for the cars, with a lit sign and tools. */

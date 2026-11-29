@@ -35,7 +35,7 @@ public final class Districts {
         "New York: the big square full of screens, the tall tower, the statue, and the taxis.", "New York");
     public static final Kind BRIDGE = new Kind("bridge", "🌉 Bay bridge", Bridge.W, Bridge.D,
         "The bay bridge: drive it, or walk out to the middle for the view.", "the bay bridge");
-    public static final Kind HIGHWAY = new Kind("highway", "🛣 Highway interchange", Interchange.W, Interchange.D,
+    public static final Kind HIGHWAY = new Kind("highway", "🛣 Interchange", Interchange.W, Interchange.D,
         "The interchange: three levels of road. Streets on the ground, two highways stacked over them, ramps curving between, and parking garages in the corners.", "the highway interchange");
     public static final Kind DRIFT = new Kind("driftpark", "🏁 Drift park", DriftPark.W, DriftPark.D,
         "The drift park: a figure-eight with a bridge over the crossing, skidpads and a cone slalom. Hold the handbrake (space) into a turn.", "the drift park");

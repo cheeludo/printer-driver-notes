@@ -145,8 +145,8 @@ public final class Interchange {
         st.lampEvery = 14;
         st.edge = Districts.mc("smooth_stone");
         for (int s : new int[]{C - 40, C + 40}) {
-            Roads.lay(b, Roads.line(s, 0, s, D - 1, d -> g), 11, st);
-            Roads.lay(b, Roads.line(0, s, W - 1, s, d -> g), 11, st);
+            Roads.lay(b, Roads.line(x0 + s, z0, x0 + s, z0 + D - 1, d -> g), 11, st);
+            Roads.lay(b, Roads.line(x0, z0 + s, x0 + W - 1, z0 + s, d -> g), 11, st);
         }
     }
 
@@ -178,11 +178,12 @@ public final class Interchange {
         // open the rails where an exit lane leaves a highway or an entry lane joins one
         for (int q = 0; q < 4; q++) {
             boolean srcA = q % 2 == 0;
-            for (double[] rect : new double[][]{{-R - EXIT - SHIFT - 2, 8.5, -R + 1, 12}, {-12, R - 1, -8.5, R + EXIT + SHIFT + 2}}) {
+            // (from the highway's outer lane out to the lane beside it: the lane change crosses all of that)
+            for (double[] rect : new double[][]{{-R - EXIT - SHIFT - 2, 5, -R + 1, 12}, {-12, R - 1, -5, R + EXIT + SHIFT + 2}}) {
                 double[] c1 = rot(rect[0], rect[1], q), c2 = rot(rect[2], rect[3], q);
                 int xa = (int) Math.floor(Math.min(c1[0], c2[0])), xb = (int) Math.ceil(Math.max(c1[0], c2[0]));
                 int za = (int) Math.floor(Math.min(c1[1], c2[1])), zb = (int) Math.ceil(Math.max(c1[1], c2[1]));
-                boolean firstIsSrc = rect[1] == 8.5;
+                boolean firstIsSrc = rect[1] == 5;
                 boolean isA = firstIsSrc ? srcA : !srcA;
                 for (int x = xa; x <= xb; x++) for (int z = za; z <= zb; z++) {
                     int y = g + (int) Math.floor(hwY(isA, x, z) + 0.5);
