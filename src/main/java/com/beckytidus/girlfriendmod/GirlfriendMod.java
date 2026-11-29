@@ -41,6 +41,8 @@ public class GirlfriendMod implements ModInitializer {
 			com.beckytidus.girlfriendmod.city.HighwayTraffic.forgetAll();
 			com.beckytidus.girlfriendmod.city.StreetTraffic.forgetAll();
 			com.beckytidus.girlfriendmod.city.Civic.forgetAll();
+			com.beckytidus.girlfriendmod.city.Sports.forgetAll();
+			com.beckytidus.girlfriendmod.shop.ShopServer.forgetAll();
 			com.beckytidus.girlfriendmod.command.Travel.GPS.clear();
 		});
 		EntityRegistry.register();
@@ -75,6 +77,19 @@ public class GirlfriendMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.HighwayTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.StreetTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Civic::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Sports::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.shop.ShopServer::tick);
+		// bells: the counters at the mall's shops and the dealership, and the kit stands at the sports park
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp) || hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResult.PASS;
+			if (!level.getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.BELL)) return net.minecraft.world.InteractionResult.PASS;
+			if (com.beckytidus.girlfriendmod.city.Sports.bell(sp, hit.getBlockPos())) return net.minecraft.world.InteractionResult.SUCCESS;
+			String store = com.beckytidus.girlfriendmod.shop.ShopServer.storeAt(sp.level().getServer(), hit.getBlockPos());
+			if (store == null) return net.minecraft.world.InteractionResult.PASS;
+			level.playSound(null, hit.getBlockPos(), net.minecraft.sounds.SoundEvents.BELL_BLOCK, net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.6f);
+			com.beckytidus.girlfriendmod.shop.ShopServer.open(sp, store, false);
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Club::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Race::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.util.Later::tick);

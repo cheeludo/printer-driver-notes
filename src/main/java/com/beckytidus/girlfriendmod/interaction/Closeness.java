@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
  * a princess carry (in your arms) or a piggyback ride. Sneak to let go / put her down.
  */
 public final class Closeness {
-    public static final int NONE = 0, HAND = 1, PRINCESS = 2, PIGGYBACK = 3;
+    public static final int NONE = 0, HAND = 1, PRINCESS = 2, PIGGYBACK = 3, SKATE = 4;
 
     private Closeness() {
     }
@@ -19,6 +19,7 @@ public final class Closeness {
     public static String animGirl(int mode) {
         return switch (mode) {
             case HAND -> "romance_hand_gf";
+            case SKATE -> "skate_hand_gf";
             case PRINCESS -> "carry_princess_gf";
             case PIGGYBACK -> "carry_piggy_gf";
             default -> null;
@@ -28,6 +29,7 @@ public final class Closeness {
     public static String animPlayer(int mode) {
         return switch (mode) {
             case HAND -> "romance_hand_player";
+            case SKATE -> "skate_hand_player";
             case PRINCESS -> "carry_princess_player";
             case PIGGYBACK -> "carry_piggy_player";
             default -> null;
@@ -39,7 +41,7 @@ public final class Closeness {
         if (!gf.isOwnedBy(you)) return null;
         if (gf.isInInteraction() || gf.isSulking()) return gf.getDisplayNameForChat() + " is busy right now~";
         if (gf.distanceToSqr(you) > 6 * 6) return gf.getDisplayNameForChat() + " needs to be next to you~";
-        if (mode != HAND && (you.isInWater() || you.isFallFlying() || you.isPassenger() || you.isSleeping() || gf.isPassenger())) return "Not right now~";
+        if (mode != HAND && mode != SKATE && (you.isInWater() || you.isFallFlying() || you.isPassenger() || you.isSleeping() || gf.isPassenger())) return "Not right now~";
         stop(gf, you, false);
         gf.getNavigation().stop();
         if (gf.isSitting()) gf.toggleSit();
@@ -47,6 +49,8 @@ public final class Closeness {
         if (mode == PRINCESS || mode == PIGGYBACK) gf.setNoGravity(true); // held up in your arms / on your back
         gf.say(switch (mode) {
             case HAND -> gf.pick("*laces her fingers with yours* ♥", "*takes your hand and swings it a little* Lead the way~", "*holds your hand tight* Don't let go, okay?");
+            case SKATE -> gf.pick("*grabs your hand on the ice* Don't let me fall! ...Okay, maybe a little.", "*wobbles, then laces her fingers through yours* Skate with me~",
+                "*glides up beside you and takes your hand* Race you- no wait, slow, SLOW-");
             case PRINCESS -> gf.pick("*squeals as you scoop her up* Eee! My prince~ 💕", "*wraps her arms around your neck* Carry me forever?", "*kicks her feet happily* I'm a princess now~");
             case PIGGYBACK -> gf.pick("*hops onto your back* Giddy up~!", "*hugs your neck from behind* Piggyback!! Yay~", "*rests her chin on your shoulder* Comfy... onward!");
             default -> "";
@@ -70,6 +74,7 @@ public final class Closeness {
         }
         if (say) gf.say(switch (mode) {
             case HAND -> gf.pick("*lets go... then grabs your pinky* Hehe~", "*squeezes your hand once before letting go*");
+            case SKATE -> gf.pick("*lets go and spins once* Ta-da~", "*glides to the boards, laughing* That was so fun.");
             default -> gf.pick("*hops down and kisses your cheek* My hero~", "*slides down* Thank you for the ride, baby~", "Aww, over already? ...okay~");
         });
     }
@@ -86,7 +91,7 @@ public final class Closeness {
             stop(gf, you, true);
             return;
         }
-        if (mode == HAND) {
+        if (mode == HAND || mode == SKATE) {
             if (gf.distanceToSqr(you) > 7 * 7 || you.isPassenger() || you.isFallFlying() || you.level() != gf.level()) {
                 stop(gf, you, false);
                 return;

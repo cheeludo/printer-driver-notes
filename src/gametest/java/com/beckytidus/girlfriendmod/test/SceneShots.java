@@ -3682,13 +3682,8 @@ public class SceneShots implements FabricClientGameTest {
                             for (int yy = y; yy < y + 6; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                             lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE.defaultBlockState());
                         }
-                        var car = new com.beckytidus.girlfriendmod.entity.CarEntity(brKind.equals("semi") ? com.beckytidus.girlfriendmod.registry.EntityRegistry.SEMI : com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR, lvl);
-                        car.snapTo(brX + 0.5, y, 8000.5, 180, 0);
-                        lvl.addFreshEntity(car);
-                        MK_CAR = car;
                     });
-                    ctx.waitTicks(20);
-                    sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).startRiding(MK_CAR));
+                    rideNew(ctx, sp, brKind.equals("semi") ? com.beckytidus.girlfriendmod.registry.EntityRegistry.SEMI : com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR, 180);
                     ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
                     ctx.waitTicks(10);
                     double brZ0 = ctx.computeOnClient(mc -> mc.player.getVehicle() != null ? mc.player.getVehicle().getZ() : 0.0);
@@ -3794,9 +3789,8 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.city.StreetTraffic.Junction pick = null;
                     for (var j : net.junctions()) {
                         if (j.x() - o.getX() < 50 || j.x() - o.getX() > 200) continue;
-                        boolean red = true;
-                        for (int dt = 0; dt <= 120; dt += 5) if (com.beckytidus.girlfriendmod.city.StreetTraffic.light(j, now + dt, 0) != 0) red = false;
-                        if (red) { pick = j; break; }
+                        pick = j;
+                        break;
                     }
                     if (pick == null) return "nojunction";
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -3804,17 +3798,23 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.city.StreetTraffic.enabled = false;
                     double x = pick.x() - 22.5, z = pick.z() + 3.0;
                     pl.teleportTo(lvl, x, o.getY() + 1, z, java.util.Set.of(), -90, 0, true);
-                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, lvl);
-                    car.snapTo(x, o.getY() + 1, z, -90, 0);
-                    lvl.addFreshEntity(car);
-                    MK_CAR = car;
                     SS_REDS = com.beckytidus.girlfriendmod.city.StreetTraffic.ranReds;
+                    SS_J = pick;
                     return "junction=" + (pick.x() - o.getX()) + "," + (pick.z() - o.getZ());
                 });
-                ctx.waitTicks(20);
-                sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).startRiding(MK_CAR));
+                rideNew(ctx, sp, com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, -90);
+                // wait for your way to turn red (and stay red while you drive through)
+                for (int i = 0; i < 50 && SS_J != null; i++) {
+                    boolean ssRed = sp.getServer().computeOnServer(server -> {
+                        long now = server.overworld().getGameTime();
+                        for (int dt = 0; dt <= 70; dt += 5) if (com.beckytidus.girlfriendmod.city.StreetTraffic.light(SS_J, now + dt, 0) != 0) return false;
+                        return true;
+                    });
+                    if (ssRed) break;
+                    ctx.waitTicks(10);
+                }
+                sp.getServer().runOnServer(server -> SS_REDS = com.beckytidus.girlfriendmod.city.StreetTraffic.ranReds);
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
-                ctx.waitTicks(10);
                 ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                 ctx.waitTicks(45);
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
@@ -3849,15 +3849,9 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.city.StreetTraffic.enabled = false;
                     double x = o.getX() + 76 - 24.5, z = o.getZ() + 74 + 3.0;
                     pl.teleportTo(lvl, x, o.getY() + 1, z, java.util.Set.of(), -90, 0, true);
-                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, lvl);
-                    car.snapTo(x, o.getY() + 1, z, -90, 0);
-                    lvl.addFreshEntity(car);
-                    MK_CAR = car;
-                    SS_REDS = com.beckytidus.girlfriendmod.city.StreetTraffic.ranStops;
                 });
-                ctx.waitTicks(20);
-                sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).startRiding(MK_CAR));
-                ctx.waitTicks(10);
+                rideNew(ctx, sp, com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, -90);
+                sp.getServer().runOnServer(server -> SS_REDS = com.beckytidus.girlfriendmod.city.StreetTraffic.ranStops);
                 ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                 ctx.waitTicks(45);
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
@@ -3948,6 +3942,304 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the hospital heals you, the police station takes your stars (and a fine), the fire station puts you out
+            // the Luxe mall: boutiques with bells, buying for her (she's shy about it), the phone store's themes, the dealership
+            if (only == null || only.isBlank() || only.contains("luxe_mall")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int lmView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(12);
+                    return v;
+                });
+                String lmBuilt = sp.getServer().computeOnServer(server -> {
+                    var o = buildDistrict(server, "mall");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    com.beckytidus.girlfriendmod.shop.ShopServer.forgetAll();
+                    return "bell=" + bid(lvl, x0 + 33, g + 2, z0 + 28) + " fountain=" + bid(lvl, x0 + 132, g + 1, z0 + 77) + " escalator=" + bid(lvl, x0 + 99, g + 1, z0 + 62)
+                        + " deskBell=" + bid(lvl, x0 + 290, g + 2, z0 + 28) + " counters=" + com.beckytidus.girlfriendmod.shop.ShopServer.counters(server).size()
+                        + " cars=" + com.beckytidus.girlfriendmod.city.LuxeMall.parked;
+                });
+                var lmO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "mall"));
+                String lmShop = "", lmBuy = "", lmOnline = "";
+                if (lmO != null) {
+                    shot(ctx, sp, lmO, new double[]{141, 5, 4, 0, -6, 141, 4}, "mall_outside");
+                    shot(ctx, sp, lmO, new double[]{62, 12, 60, -78, 22, 70, 62}, "mall_atrium");
+                    shot(ctx, sp, lmO, new double[]{40, 3, 53, 180, 4, 40, 53}, "mall_shopfronts");
+                    shot(ctx, sp, lmO, new double[]{240, 12, 150, -147, 14, 240, 150}, "mall_dealership_lot");
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                    // into the jeweller's: ring the bell, the shop opens
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var lvl = server.overworld();
+                        pl.teleportTo(lvl, lmO.getX() + 33.5, lmO.getY() + 1, lmO.getZ() + 31.5, java.util.Set.of(), 180, 20, true);
+                        for (int i = 0; i < pl.getInventory().getContainerSize(); i++) if (pl.getInventory().getItem(i).is(net.minecraft.world.item.Items.EMERALD)) pl.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+                        pl.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 64));
+                        pl.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 36));
+                    });
+                    ctx.waitTicks(30);
+                    lmShop = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var lvl = server.overworld();
+                        var bell = new net.minecraft.core.BlockPos(lmO.getX() + 33, lmO.getY() + 2, lmO.getZ() + 28);
+                        var r = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(pl, lvl, net.minecraft.world.InteractionHand.MAIN_HAND,
+                            new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(bell), net.minecraft.core.Direction.SOUTH, bell, false));
+                        return "store=" + com.beckytidus.girlfriendmod.shop.ShopServer.storeAt(server, pl.blockPosition()) + " ring=" + r;
+                    });
+                    ctx.waitTicks(15);
+                    lmShop += ctx.computeOnClient(mc -> " screen=" + (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.phone.ShopScreen)
+                        + " lumiere=" + com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.contains("Lumière"));
+                    ctx.takeScreenshot("mall_shop_screen");
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    // for her: a necklace, then a dress; she's flustered, then wears it
+                    lmBuy = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = liveGirl(server, pl);
+                        g.teleportTo(pl.getX() + 1.5, pl.getY(), pl.getZ());
+                        String before = g.getClothesSignature();
+                        String r1 = com.beckytidus.girlfriendmod.shop.ShopServer.buy(pl, "jewelry", "item:girlfriend-mod:gold_necklace:1", true, false);
+                        String shy = com.beckytidus.girlfriendmod.shop.ShopServer.lastShy;
+                        var dress = com.beckytidus.girlfriendmod.shop.Shop.catalog("fashion").stream().filter(l -> {
+                            var d = com.beckytidus.girlfriendmod.content.GirlfriendContent.clothes().get(l.key().split(":")[1]);
+                            return d != null && !d.hasTag("sleep") && !d.hasTag("swim");
+                        }).findFirst().orElseThrow();
+                        String r2 = com.beckytidus.girlfriendmod.shop.ShopServer.buy(pl, "fashion", dress.key(), true, true);
+                        String tmpl = dress.key().split(":")[1];
+                        String r3 = com.beckytidus.girlfriendmod.shop.ShopServer.buy(pl, "cars", "keys:girlfriend-mod:sports_car_keys:red", false, false);
+                        return "r1=" + r1.startsWith("🎁") + " shy=" + !shy.isEmpty() + " r2=" + r2.startsWith("🎁") + " wearing=" + g.getClothesSignature().contains(tmpl)
+                            + " changed=" + !before.equals(g.getClothesSignature()) + " notAtDealer=" + r3.startsWith("You're not at") + " emeralds=" + com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(pl)
+                            + " price=" + (11 + dress.price() + com.beckytidus.girlfriendmod.shop.ShopServer.ONLINE_FEE);
+                    });
+                    ctx.waitTicks(40);
+                    ctx.takeScreenshot("mall_gift_reaction");
+                    // online: a phone theme (it reaches your phone), and too dear
+                    lmOnline = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        String t = com.beckytidus.girlfriendmod.shop.ShopServer.buy(pl, "phones", "theme:Ocean", false, true);
+                        String poor = com.beckytidus.girlfriendmod.shop.ShopServer.buy(pl, "jewelry", "item:girlfriend-mod:gold_diamond_ring:1", false, true);
+                        return "theme=" + t.contains("Ocean") + " poor=" + poor.startsWith("You need");
+                    });
+                    ctx.waitTicks(10);
+                    lmOnline += ctx.computeOnClient(mc -> " phoneTheme=" + com.beckytidus.girlfriendmod.client.phone.PhoneData.theme()
+                        + " accent=" + Integer.toHexString(com.beckytidus.girlfriendmod.client.phone.PhoneData.accent()));
+                }
+                boolean lmOk = lmBuilt.matches("bell=bell fountain=water escalator=quartz_stairs deskBell=bell counters=39 cars=\\d+") && !lmBuilt.matches(".*cars=[0-3]?\\d$")
+                    && lmShop.equals("store=jewelry ring=SUCCESS screen=true lumiere=true")
+                    && lmBuy.matches("r1=true shy=true r2=true wearing=true changed=true notAtDealer=true emeralds=(\\d+) price=(\\d+)")
+                    && Integer.parseInt(lmBuy.replaceAll(".*emeralds=(\\d+).*", "$1")) == 100 - Integer.parseInt(lmBuy.replaceAll(".*price=(\\d+).*", "$1"))
+                    && lmOnline.equals("theme=true poor=true phoneTheme=Ocean accent=ff58c8f0");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK luxe_mall {} | {} | {} | {} {}", lmBuilt, lmShop, lmBuy, lmOnline, lmOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(lmView));
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(20);
+            }
+            // the phone: the Apps page, the Themes app, the Shop app's list of stores
+            if (only == null || only.isBlank() || only.contains("phone_apps")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.phone.PhoneData.setTheme("Rose");
+                    mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.phone.PhoneAppsScreen(new com.beckytidus.girlfriendmod.client.phone.PhoneScreen()));
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("phone_apps");
+                ctx.runOnClient(mc -> {
+                    com.beckytidus.girlfriendmod.client.phone.PhoneData.setTheme("Midnight");
+                    mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.phone.PhoneAppsScreen(null, "Themes"));
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("phone_themes_midnight");
+                String paTheme = ctx.computeOnClient(mc -> "midnight=" + Integer.toHexString(com.beckytidus.girlfriendmod.client.phone.PhoneData.accent()) + " owns=" + com.beckytidus.girlfriendmod.client.phone.PhoneData.ownsTheme("Midnight"));
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    com.beckytidus.girlfriendmod.client.phone.ShopScreen.data = "";
+                    mc.player.connection.sendCommand("girlfriend shop");
+                });
+                ctx.waitTicks(20);
+                String paShop = ctx.computeOnClient(mc -> "screen=" + (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.phone.ShopScreen)
+                    + " stores=" + (com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.split("\n").length - 1));
+                ctx.takeScreenshot("phone_shop_app");
+                ctx.runOnClient(mc -> mc.player.connection.sendCommand("girlfriend shop open fashion"));
+                ctx.waitTicks(20);
+                String paFashion = ctx.computeOnClient(mc -> "fashion=" + com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("fashion\t") + " online=" + com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.split("\n")[0].endsWith("\t1"));
+                ctx.takeScreenshot("phone_shop_fashion");
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    com.beckytidus.girlfriendmod.client.phone.PhoneData.setTheme("Rose");
+                });
+                boolean paOk = paTheme.equals("midnight=ff8a9bff owns=true") && paShop.equals("screen=true stores=8") && paFashion.equals("fashion=true online=true");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK phone_apps {} | {} | {} {}", paTheme, paShop, paFashion, paOk ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> SceneStage.stop(server));
+                ctx.waitTicks(10);
+            }
+            // the sports park: real-size fields, scoring in every sport, a lap, a length, archery, skating with her
+            if (only == null || only.isBlank() || only.contains("sports_park")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int spView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(12);
+                    return v;
+                });
+                String spBuilt = sp.getServer().computeOnServer(server -> {
+                    var o = buildDistrict(server, "sports");
+                    if (o == null) return "notsaved";
+                    com.beckytidus.girlfriendmod.city.Sports.forgetAll();
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    return "line=" + bid(lvl, x0 + 68, g, z0 + 80) + " bar=" + bid(lvl, x0 + 68, g + 3, z0 + 80) + " track=" + bid(lvl, x0 + 120, g, z0 + 120)
+                        + " ice=" + bid(lvl, x0 + 200, g, z0 + 190) + " pool=" + bid(lvl, x0 + 50, g, z0 + 185) + " endzone=" + bid(lvl, x0 + 243, g, z0 + 34)
+                        + " rim=" + bid(lvl, x0 + 498, g + 3, z0 + 31) + " target=" + bid(lvl, x0 + 422, g + 2, z0 + 180) + " targets=" + com.beckytidus.girlfriendmod.city.SportsPark.targets(o).size();
+                });
+                var spO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "sports"));
+                StringBuilder spScores = new StringBuilder();
+                String spLap = "", spSwim = "", spArch = "", spSkate = "";
+                if (spO != null) {
+                    shot(ctx, sp, spO, new double[]{120, 40, 172, 180, 32, 120, 150}, "sports_stadium");
+                    shot(ctx, sp, spO, new double[]{294, 16, 96, 180, 24, 294, 92}, "sports_football");
+                    shot(ctx, sp, spO, new double[]{362, 12, 140, -135, 14, 366, 136}, "sports_baseball");
+                    shot(ctx, sp, spO, new double[]{520, 16, 74, 180, 30, 520, 70}, "sports_courts");
+                    shot(ctx, sp, spO, new double[]{80, 10, 210, 180, 25, 80, 206}, "sports_pools");
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                    // one ball into each kind of goal
+                    int[] spPick = {0, 2, 10, 12, 14};
+                    for (int pi : spPick) {
+                        sp.getServer().runOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var t = com.beckytidus.girlfriendmod.city.SportsPark.targets(spO).get(pi);
+                            var c = t.box().getCenter();
+                            pl.teleportTo(server.overworld(), c.x + (t.downward() ? 4 : 10), spO.getY() + 1, c.z + 3, java.util.Set.of(), 90, 0, true);
+                        });
+                        ctx.waitTicks(25);
+                        int spBefore = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals);
+                        sp.getServer().runOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var lvl = server.overworld();
+                            var t = com.beckytidus.girlfriendmod.city.SportsPark.targets(spO).get(pi);
+                            var c = t.box().getCenter();
+                            var ball = net.minecraft.world.entity.EntityTypes.SNOWBALL.create(lvl, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+                            ball.setOwner(pl);
+                            if (t.downward()) {
+                                ball.setPos(c.x, c.y + 2.5, c.z);
+                                ball.setDeltaMovement(0, -0.5, 0);
+                            } else {
+                                ball.setPos(c.x + 5, c.y + 0.3, c.z);
+                                ball.setDeltaMovement(-0.9, 0.06, 0);
+                            }
+                            lvl.addFreshEntity(ball);
+                        });
+                        ctx.waitTicks(20);
+                        String got = sp.getServer().computeOnServer(server -> {
+                            var t = com.beckytidus.girlfriendmod.city.SportsPark.targets(spO).get(pi);
+                            return t.sport() + "=" + (com.beckytidus.girlfriendmod.city.Sports.goals - spBefore);
+                        });
+                        spScores.append(got).append(' ');
+                    }
+                    // a lap of the track (start, the far straight, the line again, a little over 10 seconds later)
+                    double fxL = com.beckytidus.girlfriendmod.city.SportsPark.SCX + Math.floor(com.beckytidus.girlfriendmod.city.SportsPark.TRACK_L) + 0.5;
+                    double[][] spRun = {{fxL - 1.5, 121}, {fxL + 1.0, 121}, {121.5, 39}, {119.5, 39}};
+                    for (int k = 0; k < spRun.length; k++) {
+                        double[] at = spRun[k];
+                        sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), spO.getX() + at[0], spO.getY() + 1, spO.getZ() + at[1], java.util.Set.of(), -90, 0, true));
+                        ctx.waitTicks(k == 1 ? 120 : 8);
+                    }
+                    ctx.waitTicks(120);
+                    for (double[] at : new double[][]{{fxL - 1.5, 121}, {fxL + 1.0, 121}}) {
+                        sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), spO.getX() + at[0], spO.getY() + 1, spO.getZ() + at[1], java.util.Set.of(), -90, 0, true));
+                        ctx.waitTicks(8);
+                    }
+                    spLap = sp.getServer().computeOnServer(server -> "laps=" + com.beckytidus.girlfriendmod.city.Sports.card(server.getPlayerList().getPlayers().get(0)).laps);
+                    // a length of the pool
+                    int pz = com.beckytidus.girlfriendmod.city.SportsPark.POOL_Z + 10, px = com.beckytidus.girlfriendmod.city.SportsPark.POOL_X;
+                    sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), spO.getX() + px + 0.7, spO.getY() - 1, spO.getZ() + pz + 0.5, java.util.Set.of(), -90, 0, true));
+                    ctx.waitTicks(90);
+                    sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), spO.getX() + px + 49.3, spO.getY() - 1, spO.getZ() + pz + 0.5, java.util.Set.of(), -90, 0, true));
+                    ctx.waitTicks(10);
+                    spSwim = sp.getServer().computeOnServer(server -> "lengths=" + com.beckytidus.girlfriendmod.city.Sports.card(server.getPlayerList().getPlayers().get(0)).lengths);
+                    // archery: the bell for a bow, an arrow into the 18 m target
+                    int ax = com.beckytidus.girlfriendmod.city.SportsPark.ARCH_X, az = com.beckytidus.girlfriendmod.city.SportsPark.ARCH_Z0;
+                    sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), spO.getX() + ax - 1.5, spO.getY() + 1, spO.getZ() + az + 4.5, java.util.Set.of(), -90, 0, true));
+                    ctx.waitTicks(25);
+                    spArch = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var lvl = server.overworld();
+                        boolean kit = com.beckytidus.girlfriendmod.city.Sports.bell(pl, new net.minecraft.core.BlockPos(spO.getX() + ax - 3, spO.getY() + 2, spO.getZ() + az + 23));
+                        var arrow = net.minecraft.world.entity.EntityTypes.ARROW.create(lvl, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+                        arrow.setOwner(pl);
+                        arrow.setPos(spO.getX() + ax + 14.5, spO.getY() + 2.5, spO.getZ() + az + 4.5);
+                        arrow.setDeltaMovement(1.2, 0.02, 0);
+                        lvl.addFreshEntity(arrow);
+                        return "kit=" + kit + " bow=" + pl.getInventory().contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
+                    });
+                    ctx.waitTicks(40);
+                    spArch += sp.getServer().computeOnServer(server -> " archery=" + com.beckytidus.girlfriendmod.city.Sports.card(server.getPlayerList().getPlayers().get(0)).archery);
+                    // skating: onto the ice, and she takes your hand
+                    int rx = com.beckytidus.girlfriendmod.city.SportsPark.RINK_X0, rz = com.beckytidus.girlfriendmod.city.SportsPark.RINK_Z0;
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        pl.teleportTo(server.overworld(), spO.getX() + rx + 30.5, spO.getY() + 1, spO.getZ() + rz + 15.5, java.util.Set.of(), -90, 0, true);
+                    });
+                    ctx.waitTicks(20);
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = liveGirl(server, pl);
+                        com.beckytidus.girlfriendmod.interaction.Closeness.stop(g, pl, false);
+                        g.teleportTo(pl.getX(), pl.getY(), pl.getZ() + 1.5);
+                        com.beckytidus.girlfriendmod.city.Sports.card(pl).onIce = false;
+                    });
+                    ctx.waitTicks(20);
+                    spSkate = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = liveGirl(server, pl);
+                        return "onIce=" + g.getCloseness();
+                    });
+                    ctx.runOnClient(mc -> {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(spO.getX() + rx + 24, spO.getY() + 4, spO.getZ() + rz + 22);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = -130;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 18;
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    });
+                    ctx.waitTicks(30);
+                    ctx.takeScreenshot("sports_skating");
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        pl.teleportTo(server.overworld(), spO.getX() + rx + 30.5, spO.getY() + 1, spO.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.RINK_Z1 + 2.5, java.util.Set.of(), -90, 0, true);
+                        liveGirl(server, pl).teleportTo(pl.getX() + 1, pl.getY(), pl.getZ());
+                    });
+                    ctx.waitTicks(10);
+                    spSkate += sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = liveGirl(server, pl);
+                        String r = " offIce=" + g.getCloseness();
+                        com.beckytidus.girlfriendmod.interaction.Closeness.stop(g, pl, false);
+                        return r;
+                    });
+                }
+                String spOut = spScores.toString().trim();
+                boolean spOk = spBuilt.equals("line=white_concrete bar=white_concrete track=red_terracotta ice=ice pool=water endzone=blue_concrete rim=acacia_slab target=target targets=15")
+                    && spOut.equals("soccer=1 basketball=1 hockey=1 football=1 baseball=1") && spLap.equals("laps=1") && spSwim.equals("lengths=1")
+                    && spArch.equals("kit=true bow=true archery=5") && spSkate.equals("onIce=4 offIce=1");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK sports_park {} | {} | {} {} | {} | {} {}", spBuilt, spOut, spLap, spSwim, spArch, spSkate, spOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(spView));
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(20);
+            }
             if (only == null || only.isBlank() || only.contains("civic_help")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
@@ -4746,6 +5038,33 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /** One picture: you stand at (v[5], v[6]) from the corner, the camera at (v[0], v[1], v[2]) looking yaw v[3], pitch v[4]. */
+    /**
+     * Puts you in a fresh vehicle where you're standing (after a teleport, the spot's entities need a moment to load:
+     * spawning in the same tick as the teleport leaves an entity you can't get into). Waits, gets in, and checks
+     * the client sees you riding; tries once more if not.
+     */
+    private static boolean rideNew(ClientGameTestContext ctx, TestSingleplayerContext sp, net.minecraft.world.entity.EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> type, float yaw) {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            ctx.waitTicks(20);
+            sp.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var lvl = server.overworld();
+                if (MK_CAR != null && !MK_CAR.isRemoved()) MK_CAR.discard();
+                var car = new com.beckytidus.girlfriendmod.entity.CarEntity(type, lvl);
+                car.snapTo(pl.getX(), pl.getY(), pl.getZ(), yaw, 0);
+                lvl.addFreshEntity(car);
+                MK_CAR = car;
+            });
+            ctx.waitTicks(20);
+            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).startRiding(MK_CAR));
+            ctx.waitTicks(10);
+            if (ctx.computeOnClient(mc -> mc.player.getVehicle() != null)) return true;
+        }
+        return false;
+    }
+
+    private static com.beckytidus.girlfriendmod.city.StreetTraffic.Junction SS_J;
+
     private static void shot(ClientGameTestContext ctx, TestSingleplayerContext sp, net.minecraft.core.BlockPos o, double[] v, String name) {
         sp.getServer().runOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);

@@ -191,6 +191,29 @@ public final class GirlfriendChatHandler {
             sender.level().getServer().execute(() -> gf.sayUrgent(gf.life().photoshoot().start(sender)));
             return;
         }
+        // skating together at the rink
+        if (content.matches(".*\\b(skate with me|let'?s (go )?skat\\w*|ice ?skat\\w*|go skating|wanna skate)\\b.*")) {
+            sender.level().getServer().execute(() -> {
+                var o = com.beckytidus.girlfriendmod.city.Districts.origin(sender.level().getServer(), "sports");
+                boolean there = o != null && com.beckytidus.girlfriendmod.city.SportsPark.rink(o).inflate(6).contains(sender.position());
+                if (!there) {
+                    gf.sayUrgent(gf.pick("Ice skating?! Yes! Take me to the rink at the sports park~", "I've always wanted to skate with you. The ice arena at the sports park, let's go!"));
+                    return;
+                }
+                String why = com.beckytidus.girlfriendmod.interaction.Closeness.start(gf, sender, com.beckytidus.girlfriendmod.interaction.Closeness.SKATE);
+                if (why != null) gf.sayUrgent(why);
+            });
+            return;
+        }
+        // shopping: the list of shops (and she gets a little flustered)
+        if (content.matches(".*\\b(let'?s go shopping|take you shopping|go shopping|wanna go shopping|buy you something|shopping spree|spoil you)\\b.*")) {
+            sender.level().getServer().execute(() -> {
+                gf.sayUrgent(gf.pick("Shopping? With you? *tries not to look too excited* ...You don't have to buy me anything, okay? Just looking.",
+                    "Hmm, okay, but I'm paying for my own things. ...Probably.", "*eyes light up, then she shakes her head* No spoiling me. ...Maybe a little."));
+                com.beckytidus.girlfriendmod.shop.ShopServer.directory(sender);
+            });
+            return;
+        }
         // holding hands, carrying her, piggyback rides
         {
             int close = -1;

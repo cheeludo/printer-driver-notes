@@ -49,7 +49,11 @@ public final class Districts {
         "The industrial park: the warehouse and its loading docks, the container yard, the factory, tanks and trains, a police station, fire station and hospital, and the truck stop. Traffic lights on every corner.", "the industrial park");
     public static final Kind FARMLAND = new Kind("farmland", "🌾 Farmland", Farmland.W, Farmland.D,
         "The farmland: the red barn farm, the horse ranch, crop fields, the solar farm, the wind farm, and the little town of Harvest Hollow. Stop signs at the crossroads.", "the farmland");
-    public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE, HIGHWAY, DRIFT, DOWNTOWN, THEMEPARK, SUBURBS, INDUSTRIAL, FARMLAND};
+    public static final Kind MALL = new Kind("mall", "🛍 The Luxe mall", LuxeMall.W, LuxeMall.D,
+        "The Luxe: three floors of boutiques round a fountain (ring the bell at any counter to shop, for you or for her), a food court and a cinema, and Prestige Motors next door with a lot full of cars.", "the Luxe");
+    public static final Kind SPORTS = new Kind("sports", "🏟 Sports park", SportsPark.W, SportsPark.D,
+        "The sports park, every field at its real size: the stadium (football pitch and running track), American football, baseball, basketball, tennis, beach volleyball, the 50 m pool and the ice rink.", "the sports park");
+    public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE, HIGHWAY, DRIFT, DOWNTOWN, THEMEPARK, SUBURBS, INDUSTRIAL, FARMLAND, MALL, SPORTS};
 
     public static Kind kind(String id) {
         for (Kind k : ALL) if (k.id().equals(id)) return k;
@@ -74,6 +78,8 @@ public final class Districts {
                 case "highway" -> new BlockPos(x0 - Interchange.W - 30, g, z0 - Interchange.D - 50); // north-west
                 case "industrial" -> new BlockPos(x0 + s + 440, g, z0 - 200);       // far east
                 case "farmland" -> new BlockPos(x0 + s + 440, g, z0 + 160);          // far east, south of the industrial park
+                case "mall" -> new BlockPos(x0 + s + 440, g, z0 + 160 + Farmland.D + 40); // far east, south of the farmland
+                case "sports" -> new BlockPos(x0 + s + 440 + Industrial.W + 60, g, z0 - 200); // far east, past the industrial park
                 case "suburbs" -> new BlockPos(x0 - NewYork.W - 130 - Suburbs.W, g, z0 + s / 2 + Downtown.D / 2 + 40); // south-west, past downtown
                 case "themepark" -> new BlockPos(x0, g, z0 - Hills.D - 100 - ThemePark.D); // north, past the hills
                 case "driftpark" -> new BlockPos(x0 + s + 220, g, z0 - 40);         // east, past the beach and the museum
@@ -162,6 +168,8 @@ public final class Districts {
             case "suburbs" -> Suburbs.build(level, p, origin, progress, done);
             case "industrial" -> Industrial.build(level, p, origin, progress, done);
             case "farmland" -> Farmland.build(level, p, origin, progress, done);
+            case "mall" -> LuxeMall.build(level, p, origin, progress, done);
+            case "sports" -> SportsPark.build(level, p, origin, progress, done);
             default -> Bridge.build(level, p, origin, progress, done);
         }
     }

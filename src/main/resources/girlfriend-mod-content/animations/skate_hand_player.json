@@ -1,0 +1,192 @@
+{
+ "_comment": "Ice skating hand in hand: your strides, your right hand holding hers, the other arm out for balance.",
+ "length": 40,
+ "loop": true,
+ "hold": true,
+ "blend_in": 6,
+ "blend_out": 6,
+ "bones": {
+  "body": {
+   "rotation": {
+    "0": [
+     8,
+     0,
+     -4
+    ],
+    "20": {
+     "value": [
+      8,
+      0,
+      4
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      8,
+      0,
+      -4
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_leg": {
+   "rotation": {
+    "0": [
+     -6,
+     0,
+     -14
+    ],
+    "10": {
+     "value": [
+      4,
+      0,
+      -4
+     ],
+     "ease": "in_out_sine"
+    },
+    "20": {
+     "value": [
+      2,
+      0,
+      -2
+     ],
+     "ease": "in_out_sine"
+    },
+    "30": {
+     "value": [
+      -2,
+      0,
+      -6
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      -6,
+      0,
+      -14
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_leg": {
+   "rotation": {
+    "0": [
+     2,
+     0,
+     2
+    ],
+    "10": {
+     "value": [
+      -2,
+      0,
+      6
+     ],
+     "ease": "in_out_sine"
+    },
+    "20": {
+     "value": [
+      -6,
+      0,
+      14
+     ],
+     "ease": "in_out_sine"
+    },
+    "30": {
+     "value": [
+      4,
+      0,
+      4
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      2,
+      0,
+      2
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     -6,
+     0,
+     3
+    ],
+    "20": {
+     "value": [
+      -6,
+      0,
+      -3
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      -6,
+      0,
+      3
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -12,
+     0,
+     18
+    ],
+    "20": {
+     "value": [
+      -16,
+      0,
+      20.7
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      -12,
+      0,
+      18
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -20,
+     0,
+     -30
+    ],
+    "20": {
+     "value": [
+      10,
+      0,
+      -24.0
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      -20,
+      0,
+      -30
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

@@ -412,6 +412,32 @@ public class GirlFriendCommand {
                     });
                 return 1;
             }))
+            .then(Commands.literal("scores").executes(context -> {
+                com.beckytidus.girlfriendmod.city.Sports.summary(context.getSource().getPlayerOrException());
+                return 1;
+            }))
+            .then(Commands.literal("shop").executes(context -> {
+                com.beckytidus.girlfriendmod.shop.ShopServer.directory(context.getSource().getPlayerOrException());
+                return 1;
+            }).then(Commands.literal("open").then(Commands.argument("store", StringArgumentType.word()).suggests((c, sb) -> {
+                for (var st : com.beckytidus.girlfriendmod.shop.Shop.STORES) sb.suggest(st.id());
+                return sb.buildFuture();
+            }).executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                String st = StringArgumentType.getString(context, "store");
+                com.beckytidus.girlfriendmod.shop.ShopServer.open(p, st, !com.beckytidus.girlfriendmod.shop.ShopServer.atCounterPublic(p, st));
+                return 1;
+            }))).then(Commands.literal("buy").then(Commands.argument("store", StringArgumentType.word()).then(Commands.argument("who", StringArgumentType.word())
+                .then(Commands.argument("how", StringArgumentType.word()).then(Commands.argument("item", StringArgumentType.greedyString()).executes(context -> {
+                    ServerPlayer p = context.getSource().getPlayerOrException();
+                    String st = StringArgumentType.getString(context, "store");
+                    boolean online = !StringArgumentType.getString(context, "how").equals("here");
+                    String r = com.beckytidus.girlfriendmod.shop.ShopServer.buy(p, st, StringArgumentType.getString(context, "item"),
+                        StringArgumentType.getString(context, "who").equals("her"), online);
+                    p.sendSystemMessage(GirlfriendText.info(r));
+                    com.beckytidus.girlfriendmod.shop.ShopServer.open(p, st, online); // (the emerald count on the screen)
+                    return 1;
+                })))))))
             .then(Commands.literal("travel").executes(context -> {
                 Travel.chat(context.getSource().getPlayerOrException());
                 return 1;

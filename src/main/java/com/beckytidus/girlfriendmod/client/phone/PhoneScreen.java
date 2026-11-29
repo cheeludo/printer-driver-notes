@@ -20,7 +20,9 @@ import java.util.List;
 @Environment(EnvType.CLIENT)
 public class PhoneScreen extends Screen {
     private static final int W = 176, H = 250;
-    private static final int PINK = 0xFFF5A9F2, TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A9BE;
+    private static final int TEXT = 0xFFF3E8F5, MUTED = 0xFFB8A9BE;
+    /** (the accent follows the theme you bought) */
+    private static int PINK = 0xFFF5A9F2;
     private boolean photosTab;
     private boolean calendarTab;
     private boolean feedTab;
@@ -40,7 +42,8 @@ public class PhoneScreen extends Screen {
         left = (width - W) / 2;
         top = (height - H) / 2;
         PhoneData.unread = 0;
-        int tw = (W - 16) / 4;
+        PINK = PhoneData.accent();
+        int tw = (W - 16) / 5;
         addRenderableWidget(Button.builder(Component.literal("Texts"), b -> { photosTab = false; calendarTab = false; feedTab = false; rebuild(); }).bounds(left + 8, top + 18, tw - 1, 14).build());
         addRenderableWidget(Button.builder(Component.literal("Pics"), b -> { photosTab = true; calendarTab = false; feedTab = false; photo = Math.max(0, PhoneData.photos().size() - 1); rebuild(); }).bounds(left + 8 + tw, top + 18, tw - 1, 14).build());
         addRenderableWidget(Button.builder(Component.literal("Feed"), b -> { feedTab = true; photosTab = false; calendarTab = false; feedIndex = PhoneData.posts().size() - 1; rebuild(); }).bounds(left + 8 + tw * 2, top + 18, tw - 1, 14).build());
@@ -51,6 +54,7 @@ public class PhoneScreen extends Screen {
             ClientPlayNetworking.send(new PhonePayloads.Text("__calendar__"));
             rebuild();
         }).bounds(left + 8 + tw * 3, top + 18, tw - 1, 14).build());
+        addRenderableWidget(Button.builder(Component.literal("Apps"), b -> minecraft.gui.setScreen(new PhoneAppsScreen(this))).bounds(left + 8 + tw * 4, top + 18, tw - 1, 14).build());
         addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.extra.VideoCallHud.active ? "End📹" : "📹"), b -> {
             if (com.beckytidus.girlfriendmod.client.extra.VideoCallHud.active) com.beckytidus.girlfriendmod.client.extra.VideoCallHud.hangUp();
             else {
@@ -168,7 +172,7 @@ public class PhoneScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractBackground(graphics, mouseX, mouseY, a);
         graphics.fill(left - 4, top - 4, left + W + 4, top + H + 4, 0xFF1A1418);
-        graphics.fill(left - 2, top - 2, left + W + 2, top + H + 2, 0xFF3A2E3E);
+        graphics.fill(left - 2, top - 2, left + W + 2, top + H + 2, PhoneData.frame());
         graphics.fill(left, top, left + W, top + H, 0xFF201820);
     }
 

@@ -77,6 +77,15 @@ public class GirlfriendModClient implements ClientModInitializer {
                 com.beckytidus.girlfriendmod.client.phone.PhoneData.calendar = payload.clothes();
                 return;
             }
+            if (payload.from().equals("__shop__")) {
+                com.beckytidus.girlfriendmod.client.phone.ShopScreen.accept(payload.clothes());
+                return;
+            }
+            if (payload.from().equals("__theme__")) {
+                com.beckytidus.girlfriendmod.client.phone.PhoneData.setTheme(payload.text());
+                if (Minecraft.getInstance().player != null) Minecraft.getInstance().player.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.4f);
+                return;
+            }
             if (payload.from().equals("__places__")) {
                 com.beckytidus.girlfriendmod.client.extra.PlacesScreen.data = payload.clothes();
                 return;

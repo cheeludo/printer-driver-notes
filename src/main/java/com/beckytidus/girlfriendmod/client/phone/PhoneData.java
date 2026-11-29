@@ -46,6 +46,64 @@ public final class PhoneData {
 
     private static List<Post> posts;
 
+    // ---------------------------------------------------------------- the theme you bought at Pixel Point
+
+    private static String theme;
+    private static final java.util.Set<String> OWNED = new java.util.LinkedHashSet<>();
+
+    private static Path themeFile() {
+        return FabricLoader.getInstance().getConfigDir().resolve(GirlfriendMod.MOD_ID).resolve("phone_theme.txt");
+    }
+
+    /** The theme in use; the file holds it on line 1 and the themes you own on line 2. */
+    public static String theme() {
+        if (theme == null) {
+            theme = "Rose";
+            OWNED.add("Rose");
+            OWNED.add("Classic");
+            try {
+                if (Files.isRegularFile(themeFile())) {
+                    List<String> l = Files.readAllLines(themeFile(), StandardCharsets.UTF_8);
+                    if (!l.isEmpty() && !l.get(0).isBlank()) theme = l.get(0).strip();
+                    if (l.size() > 1) for (String t : l.get(1).split(",")) if (!t.isBlank()) OWNED.add(t.strip());
+                }
+            } catch (Exception ignored) {
+            }
+            OWNED.add(theme);
+        }
+        return theme;
+    }
+
+    public static boolean ownsTheme(String name) {
+        theme();
+        return OWNED.contains(name);
+    }
+
+    /** Puts a theme on (and keeps it: bought themes stay yours). */
+    public static void setTheme(String name) {
+        theme();
+        theme = name;
+        OWNED.add(name);
+        try {
+            Files.createDirectories(themeFile().getParent());
+            Files.writeString(themeFile(), name + "\n" + String.join(",", OWNED), StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** The accent colour for the current theme. */
+    public static int accent() {
+        for (String[] t : com.beckytidus.girlfriendmod.shop.Shop.THEMES) if (t[0].equals(theme())) return 0xFF000000 | Integer.parseInt(t[1], 16);
+        return 0xFFF5A9F2;
+    }
+
+    /** The phone's frame: a dark shade of the accent. */
+    public static int frame() {
+        int a = accent();
+        int r = (a >> 16 & 255) / 5, g = (a >> 8 & 255) / 5, b = (a & 255) / 5;
+        return 0xFF000000 | (r + 20) << 16 | (g + 16) << 8 | (b + 22);
+    }
+
     private static Path feedFile() {
         return FabricLoader.getInstance().getConfigDir().resolve(GirlfriendMod.MOD_ID).resolve("feed.json");
     }
