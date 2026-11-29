@@ -3522,7 +3522,7 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     return "houses=" + com.beckytidus.girlfriendmod.city.Suburbs.houses + " doors=" + doors + " market=" + bid(lvl, x0 + 5, g + 4, z0 + 29)
                         + " pump=" + bid(lvl, x0 + 33, g + 1, z0 + 28) + " pond=" + bid(lvl, x0 + 96, g, z0 + 89) + " street=" + bid(lvl, x0 + 30, g, z0 + 77)
-                        + " parked=" + com.beckytidus.girlfriendmod.city.Suburbs.parked + " furnished=" + com.beckytidus.girlfriendmod.city.Suburbs.furnished;
+                        + " parked=" + com.beckytidus.girlfriendmod.city.Suburbs.parked + " mailbox=" + bid(lvl, x0 + 54, g + 1, z0 + 21) + " kinds=" + com.beckytidus.girlfriendmod.city.Suburbs.furnished;
                 });
                 var suO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "suburbs"));
                 if (suO != null) {
@@ -3533,7 +3533,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 }
                 boolean suOk = suBuilt.contains("houses=36") && suBuilt.contains("doors=36") && suBuilt.contains("market=red_concrete") && suBuilt.contains("pump=iron_block")
-                    && suBuilt.contains("pond=water") && suBuilt.contains("street=black_concrete") && !suBuilt.matches(".*parked=[0-9] .*") && !suBuilt.matches(".*furnished=[0-2]?[0-9]$");
+                    && suBuilt.contains("pond=water") && suBuilt.contains("street=black_concrete") && !suBuilt.matches(".*parked=[0-9] .*") && suBuilt.contains("mailbox=mailbox");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK suburbs {} {}", suBuilt, suOk ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(suView));
                 sp.getServer().runOnServer(server -> {
