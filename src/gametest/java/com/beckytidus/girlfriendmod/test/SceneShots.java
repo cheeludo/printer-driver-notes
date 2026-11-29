@@ -2312,6 +2312,9 @@ public class SceneShots implements FabricClientGameTest {
                             var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, o.getYRot());
                             double back = Math.max(0, 5 - step * 0.7);
                             car.teleportTo(o.getX() - fwd.x * back, o.getY(), o.getZ() - fwd.z * back);
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CRASH step{} car {} {} traffic {} {} gap={} {} overlap={}", step, String.format(java.util.Locale.ROOT, "%.2f", car.getX()),
+                                String.format(java.util.Locale.ROOT, "%.2f", car.getZ()), String.format(java.util.Locale.ROOT, "%.2f", o.getX()), String.format(java.util.Locale.ROOT, "%.2f", o.getZ()),
+                                String.format(java.util.Locale.ROOT, "%.2f", car.distanceTo(o)), com.beckytidus.girlfriendmod.city.Wanted.debug(pl), car.getBoundingBox().inflate(0.5).intersects(o.getBoundingBox()));
                         });
                         ctx.waitTicks(1);
                     }
@@ -2354,7 +2357,27 @@ public class SceneShots implements FabricClientGameTest {
                                 + " carMoved=" + (pl.getVehicle() == null ? "nocar" : String.format(java.util.Locale.ROOT, "%.3f", Math.hypot(pl.getVehicle().getX() - pl.getVehicle().xo, pl.getVehicle().getZ() - pl.getVehicle().zo))));
                     });
                     if (!poShot && cd < 16) {
+                        var copPos = sp.getServer().computeOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var list = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(40), com.beckytidus.girlfriendmod.entity.CarEntity::isPolice);
+                            return list.isEmpty() ? null : list.get(0).position();
+                        });
+                        if (copPos != null) {
+                            ctx.runOnClient(mc -> {
+                                var me = mc.player.position();
+                                var mid = copPos.add(me).scale(0.5);
+                                var side = new Vec3(-(me.z - copPos.z), 0, me.x - copPos.x).normalize();
+                                var cam = mid.add(side.scale(7)).add(0, 3.5, 0);
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
+                                double dx = mid.x - cam.x, dz = mid.z - cam.z;
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 22;
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                            });
+                            ctx.waitTicks(3);
+                        }
                         ctx.takeScreenshot("police_chase");
+                        ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                         poShot = true;
                     }
                     int b = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.busts);

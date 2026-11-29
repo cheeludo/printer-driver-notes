@@ -37,7 +37,7 @@ public final class Wanted {
         int stars;
         long lastSeen, quietUntil, crashCool, gotAt;
         int still;
-        double lastCd;
+        double lastCd, lastV;
         double lastX = Double.NaN, lastZ;
         int lastJunction = -1;
         final List<CarEntity> cops = new ArrayList<>();
@@ -141,6 +141,7 @@ public final class Wanted {
             ServerLevel level = (ServerLevel) p.level();
             double v = Double.isNaN(h.lastX) ? 0 : Math.hypot(car.getX() - h.lastX, car.getZ() - h.lastZ) / 2;
             double mx = car.getX() - h.lastX, mz = car.getZ() - h.lastZ;
+            h.lastV = v;
             h.lastX = car.getX();
             h.lastZ = car.getZ();
             long now = level.getGameTime();
@@ -347,7 +348,7 @@ public final class Wanted {
     public static String debug(ServerPlayer p) {
         Heat h = HEAT.get(p.getUUID());
         return h == null ? "none" : "stars" + h.stars + " still" + h.still + " cops" + h.cops.size() + String.format(java.util.Locale.ROOT, " cd%.2f", h.lastCd)
-            + " seenAgo" + (p.level().getGameTime() - h.lastSeen);
+            + " seenAgo" + (p.level().getGameTime() - h.lastSeen) + String.format(java.util.Locale.ROOT, " v%.2f", h.lastV);
     }
 
     /** For tests: forget everyone's heat. */
