@@ -40,6 +40,7 @@ public class GirlfriendMod implements ModInitializer {
 			com.beckytidus.girlfriendmod.city.AirTraffic.forgetAll();
 			com.beckytidus.girlfriendmod.city.HighwayTraffic.forgetAll();
 			com.beckytidus.girlfriendmod.city.StreetTraffic.forgetAll();
+			com.beckytidus.girlfriendmod.city.Civic.forgetAll();
 			com.beckytidus.girlfriendmod.command.Travel.GPS.clear();
 		});
 		EntityRegistry.register();
@@ -50,6 +51,8 @@ public class GirlfriendMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(EntityRegistry.SPORTS_CAR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.VAN, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.MUSCLE_CAR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.SEMI, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.TRACTOR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.JET, com.beckytidus.girlfriendmod.entity.JetEntity.createJetAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.HELI, com.beckytidus.girlfriendmod.entity.HeliEntity.createHeliAttributes());
 		com.beckytidus.girlfriendmod.util.ModSettings.load();
@@ -71,6 +74,7 @@ public class GirlfriendMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.AirTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.HighwayTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.StreetTraffic::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Civic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Club::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Race::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.util.Later::tick);

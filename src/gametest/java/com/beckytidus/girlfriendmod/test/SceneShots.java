@@ -3947,6 +3947,69 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(20);
             }
+            // the hospital heals you, the police station takes your stars (and a fine), the fire station puts you out
+            if (only == null || only.isBlank() || only.contains("civic_help")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String cvSetup = sp.getServer().computeOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "downtown");
+                    if (o == null) o = buildDistrict(server, "downtown");
+                    if (o == null) return "notsaved";
+                    com.beckytidus.girlfriendmod.city.Civic.forgetAll();
+                    var zones = com.beckytidus.girlfriendmod.city.Civic.zones(server);
+                    return "zones=" + zones.size();
+                });
+                String[] cvKinds = {"HOSPITAL", "POLICE", "FIRE"};
+                StringBuilder cvRes = new StringBuilder();
+                for (String cvKind : cvKinds) {
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var lvl = server.overworld();
+                        var z = com.beckytidus.girlfriendmod.city.Civic.zones(server).stream().filter(q -> q.kind().name().equals(cvKind)).findFirst().orElse(null);
+                        if (z == null) return;
+                        // set up the trouble, then walk in
+                        pl.teleportTo(lvl, 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                        switch (cvKind) {
+                            case "HOSPITAL" -> {
+                                pl.setHealth(5);
+                                pl.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 600, 0));
+                            }
+                            case "POLICE" -> {
+                                com.beckytidus.girlfriendmod.util.ModSettings.cityPolice = true;
+                                for (int i = 0; i < pl.getInventory().getContainerSize(); i++) if (pl.getInventory().getItem(i).is(net.minecraft.world.item.Items.EMERALD)) pl.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+                                pl.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 20));
+                                com.beckytidus.girlfriendmod.city.Wanted.add(pl, 2, "test");
+                            }
+                            default -> pl.setRemainingFireTicks(400);
+                        }
+                        var c = z.box().getCenter();
+                        pl.teleportTo(lvl, c.x, z.box().minY + 1, c.z, java.util.Set.of(), 0, 0, true);
+                    });
+                    ctx.waitTicks(45);
+                    String r = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        int em = 0;
+                        for (int i = 0; i < pl.getInventory().getContainerSize(); i++) if (pl.getInventory().getItem(i).is(net.minecraft.world.item.Items.EMERALD)) em += pl.getInventory().getItem(i).getCount();
+                        return switch (cvKind) {
+                            case "HOSPITAL" -> String.format(java.util.Locale.ROOT, "health=%.0f poison=%s healed=%d", pl.getHealth(), pl.hasEffect(net.minecraft.world.effect.MobEffects.POISON), com.beckytidus.girlfriendmod.city.Civic.healed);
+                            case "POLICE" -> "stars=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl) + " emeralds=" + em + " surrendered=" + com.beckytidus.girlfriendmod.city.Civic.surrendered;
+                            default -> "burning=" + pl.isOnFire() + " hosed=" + com.beckytidus.girlfriendmod.city.Civic.hosed;
+                        };
+                    });
+                    cvRes.append(cvKind).append(": ").append(r).append(" | ");
+                }
+                ctx.takeScreenshot("civic_fire_station");
+                String cvOut = cvRes.toString();
+                boolean cvOk = cvSetup.matches("zones=[3-9]") && cvOut.contains("health=20 poison=false healed=1") && cvOut.contains("stars=0 emeralds=12 surrendered=1") && cvOut.contains("burning=false hosed=1");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK civic_help {} | {} {}", cvSetup, cvOut, cvOk ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

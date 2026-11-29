@@ -1334,10 +1334,10 @@ public final class LifeEvents {
                 "You made this for me?! *tears up* " + what + "... I love it. I love YOU.", "*holds it to her chest* " + what + "... this is the best gift anyone's ever given me ♥"));
         } else if (id.contains("diamond") || id.contains("emerald") || id.contains("gold") || id.contains("netherite") || id.contains("amethyst")) {
             love = 10;
-            gf.say(gf.pick("*eyes sparkle* For ME? " + what + "! You spoil me~", "Oh my gosh, " + what + "! *jumps into your arms*"));
+            gf.say(gf.pick("*eyes sparkle* For ME? " + what + "! You spoil me~", "Oh my gosh, " + what + "! *jumps into your arms*", what + "?! ...good boy. *blushes*"));
         } else if (id.contains("flower") || id.contains("orchid") || id.contains("allium") || id.contains("daisy") || id.contains("dandelion") || id.contains("lily") || id.contains("tulip") || id.contains("rose") || id.contains("poppy")) {
             love = 7;
-            gf.say(gf.pick("Flowers! *smells them* They're beautiful... like you said I am~", "*tucks one behind her ear* How do I look?"));
+            gf.say(gf.pick("Flowers! *smells them* They're beautiful... like you said I am~", "*tucks one behind her ear* How do I look?", "You picked me flowers? Good boy~ *smells them*"));
         } else if (gift.has(net.minecraft.core.component.DataComponents.FOOD) || id.contains("cake") || id.contains("cookie") || id.contains("pie")) {
             love = 5;
             gf.say(gf.pick("Yummy! Let's share it~", "*takes a bite* Mmm! You know the way to my heart."));

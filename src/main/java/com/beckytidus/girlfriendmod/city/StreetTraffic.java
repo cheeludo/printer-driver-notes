@@ -439,6 +439,10 @@ public final class StreetTraffic {
                 }
             } else {
                 Long stopped = STOPPED.get(p.getUUID());
+                if (stopped != null && now - stopped <= 80 && R.nextInt(4) == 0) {
+                    var gf = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(p);
+                    if (gf != null && gf.getVehicle() == car) gf.say(gf.pick("Full stop at the sign. Good boy~", "Look at you, stopping properly. Good boy.", "*pats your knee* Safe driver. Good boy~"));
+                }
                 if (stopped == null || now - stopped > 80) {
                     ranStops++;
                     lastViolation = "stop";

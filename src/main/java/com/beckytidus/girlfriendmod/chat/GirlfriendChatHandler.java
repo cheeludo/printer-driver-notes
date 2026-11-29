@@ -127,6 +127,15 @@ public final class GirlfriendChatHandler {
                 return;
             }
         }
+        // "call me a good boy"
+        if (content.matches(".*\\b(call me (a |your )?good boy|am i (a |your )?good boy|say (i'?m|im) (a |your )?good boy|good boy\\?|who'?s (a |your )?good boy)\\b.*")) {
+            sender.level().getServer().execute(() -> {
+                gf.say(gf.pick("You're a good boy~ *pats your head*", "Who's my good boy? You are~", "Such a good boy. *smiles up at you*", "Good boy. ...why are you grinning like that? Hehe.",
+                    "*boops your nose* Good boy~", "The best boy. My good boy.", "Mhm. Good boy. Now come here.", "*ruffles your hair* Gooood boy~"));
+                gf.setExpression(com.beckytidus.girlfriendmod.entity.GirlFriendEntity.FACE_BLUSH, 80);
+            });
+            return;
+        }
         // making out: standing anywhere, or leaning over the seats when you're sitting together
         if (content.matches(".*\\b(make ?out|making out|makeout|kiss me (properly|for real|like you mean it|the way i like it|how i like it)|come (here and )?kiss me|let'?s kiss)\\b.*")) {
             sender.level().getServer().execute(() -> com.beckytidus.girlfriendmod.interaction.Makeout.start(gf, sender));

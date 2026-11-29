@@ -193,7 +193,7 @@ public final class DateNight {
                 g.addAffection(8);
                 g.setExpression(GirlFriendEntity.FACE_BLUSH, 100);
                 g.say(g.pick("Best. Date. Ever. Thank you for tonight.", "That was perfect. Same time next week?", "*kisses your cheek* I had the best time with you.",
-                    "I'm going to remember tonight. Thank you."));
+                    "I'm going to remember tonight. Thank you.", "You planned all that for me? ...good boy. *kisses you*", "Perfect date. You're such a good boy~"));
                 p.sendSystemMessage(Component.literal("♥ Date night over: she loved it (+affection).").withColor(0xFF7EB6), true);
                 level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.5f);
                 level.sendParticles(ParticleTypes.HEART, g.getX(), g.getY() + 2, g.getZ(), 8, 0.6, 0.4, 0.6, 0);
