@@ -2690,8 +2690,11 @@ public class SceneShots implements FabricClientGameTest {
                     var lvl = server.overworld();
                     lvl.setChunkForced(0, 0, true);
                     com.beckytidus.girlfriendmod.util.ModSettings.cityPolice = false;
+                    // an empty road (no traffic to run into)
+                    com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic = false;
+                    for (var c : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(300), c -> c.isTraffic())) c.discard();
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000");
-                    com.beckytidus.girlfriendmod.entity.RideTalk.dozeTicks = 40;
+                    com.beckytidus.girlfriendmod.entity.RideTalk.dozeTicks = 30;
                     var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
                     pl.setHealth(pl.getMaxHealth());
                     pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
@@ -2770,6 +2773,7 @@ public class SceneShots implements FabricClientGameTest {
                     if (v != null) v.discard();
                     com.beckytidus.girlfriendmod.entity.RideTalk.dozeTicks = 2400;
                     com.beckytidus.girlfriendmod.util.ModSettings.cityPolice = true;
+                    com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic = true;
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
                     server.overworld().setChunkForced(0, 0, false);
@@ -3003,12 +3007,17 @@ public class SceneShots implements FabricClientGameTest {
                     return ok + " " + g.getRoutineStatus();
                 });
                 ctx.waitTicks(170);
-                String during = sp.getServer().computeOnServer(server -> {
-                    var g = SceneStage.girl();
-                    return g == null ? "no girl" : g.getRoutineStatus() + " emote=" + com.beckytidus.girlfriendmod.anim.Emotes.name(g.getEmoteType())
-                        + " near=" + (g.distanceToSqr(g.blockPosition().getX(), g.getY(), g.blockPosition().getZ()) >= 0
-                        && server.overworld().getBlockState(g.blockPosition().offset(0, 0, 0)).isAir());
-                });
+                // (a line she says now and then can play its own little gesture over it for a moment: look a few times)
+                String during = "";
+                for (int lr = 0; lr < 8 && !during.contains("emote=water_plants"); lr++) {
+                    if (lr > 0) ctx.waitTicks(8);
+                    during = sp.getServer().computeOnServer(server -> {
+                        var g = SceneStage.girl();
+                        return g == null ? "no girl" : g.getRoutineStatus() + " emote=" + com.beckytidus.girlfriendmod.anim.Emotes.name(g.getEmoteType())
+                            + " near=" + (g.distanceToSqr(g.blockPosition().getX(), g.getY(), g.blockPosition().getZ()) >= 0
+                            && server.overworld().getBlockState(g.blockPosition().offset(0, 0, 0)).isAir());
+                    });
+                }
                 ctx.runOnClient(mc -> around(mc, 60, 3.2));
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("life_routine_plants");
@@ -3040,13 +3049,14 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setHairDirect("straight=342C30"); });
                 ctx.waitTicks(30);
+                int stageId = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getId());
                 ctx.runOnClient(mc -> around(mc, 90, 2.4));
                 ctx.waitTicks(3);
                 ctx.runOnClient(mc -> around(mc, 90, 2.4));
                 ctx.takeScreenshot("ui_hair_swing_rest");
                 float[][] st = new float[3][];
                 ctx.runOnClient(mc -> {
-                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g) {
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g && g.getId() == stageId) {
                         st[0] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g);
                         com.beckytidus.girlfriendmod.client.render.HairPhysics.testLanding(g);
                     }
@@ -3054,9 +3064,9 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(4);
                 ctx.runOnClient(mc -> around(mc, 90, 2.4));
                 ctx.takeScreenshot("ui_hair_swing_bounce");
-                ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g) st[1] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g); });
+                ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g && g.getId() == stageId) st[1] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g); });
                 ctx.waitTicks(100);
-                ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g) st[2] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g); });
+                ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g && g.getId() == stageId) st[2] = com.beckytidus.girlfriendmod.client.render.HairPhysics.testState(g); });
                 ctx.runOnClient(mc -> around(mc, 150, 2.4));
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("ui_hair_swing_back");
@@ -3072,12 +3082,13 @@ public class SceneShots implements FabricClientGameTest {
             if (only == null || only.isBlank() || only.contains("ui_figure_round")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
+                int figId = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getId());
                 float[][] vals = new float[3][];
                 ctx.runOnClient(mc -> {
                     com.beckytidus.girlfriendmod.client.parts.FigureLook.round = false;
                     com.beckytidus.girlfriendmod.client.parts.FigureLook.saved = null;
                     GirlFriendEntity g = null;
-                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg && gg.getId() == figId) g = gg;
                     if (g == null) return;
                     var fs = new com.beckytidus.girlfriendmod.client.screen.FigureScreen(g, null);
                     mc.gui.setScreen(fs);
@@ -3107,7 +3118,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> {
                     restore(mc);
                     GirlFriendEntity g = null;
-                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) g = gg;
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg && gg.getId() == figId) g = gg;
                     if (g == null) return;
                     var fs = new com.beckytidus.girlfriendmod.client.screen.FigureScreen(g, null);
                     mc.gui.setScreen(fs);
