@@ -112,9 +112,16 @@ public final class Traffic {
         double X = gr.jx(k), Z = gr.jz(m);
         Vec3 a = exit(dir, X, Z, gr.g()), b = entry(dir, gr.jx(nk), gr.jz(nm), gr.g());
         BlockPos mid = BlockPos.containing((a.x + b.x) / 2, gr.g(), (a.z + b.z) / 2);
-        if (!level.hasChunkAt(mid)) return false;
-        return isRoad(level.getBlockState(mid));
+        long key = mid.asLong();
+        // far-off streets aren't loaded: remember what we saw, and assume a street where we haven't looked yet
+        // (the grid has one everywhere except inside the park, and it's checked again up close)
+        if (!level.hasChunkAt(mid)) return SEEN.getOrDefault(key, true);
+        boolean road = isRoad(level.getBlockState(mid));
+        SEEN.put(key, road);
+        return road;
     }
+
+    private static final java.util.Map<Long, Boolean> SEEN = new java.util.HashMap<>();
 
     // ---------------------------------------------------------------- one car's driver
 

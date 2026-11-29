@@ -2049,12 +2049,20 @@ public class SceneShots implements FabricClientGameTest {
                         g.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
                         g.startRiding(car, true, true);
                     }
+                    return car.getUUID().toString();
+                });
+                ctx.waitTicks(40); // let the streets around load
+                String chCarId = setup;
+                setup = sp.getServer().computeOnServer(server -> {
+                    if (chCarId.equals("no city")) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
                     String gpsMsg = com.beckytidus.girlfriendmod.command.Travel.gps(pl, "casino");
                     int trips = com.beckytidus.girlfriendmod.city.Chauffeur.trips;
                     String msg = com.beckytidus.girlfriendmod.city.Chauffeur.start(pl);
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHAUFFEUR gps: {} | start: {}", gpsMsg, msg);
-                    boolean herDriving = car.getFirstPassenger() instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity && car.isTraffic();
-                    return "started=" + (com.beckytidus.girlfriendmod.city.Chauffeur.trips - trips) + " herAtWheel=" + herDriving + " " + car.getUUID();
+                    var car = server.overworld().getEntity(java.util.UUID.fromString(chCarId));
+                    boolean herDriving = car instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.getFirstPassenger() instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity && c.isTraffic();
+                    return "started=" + (com.beckytidus.girlfriendmod.city.Chauffeur.trips - trips) + " herAtWheel=" + herDriving;
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
                 int chArrivals0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Chauffeur.arrivals);
@@ -2082,7 +2090,7 @@ public class SceneShots implements FabricClientGameTest {
                     return String.format(java.util.Locale.ROOT, "arrived=%d endDist=%.0f youDriveAgain=%s", com.beckytidus.girlfriendmod.city.Chauffeur.arrivals, d, youDrive);
                 });
                 ctx.takeScreenshot("chauffeur_arrived");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chauffeur {} startDist={} ticks={} {} {}", setup.replaceAll(" [0-9a-f-]{36}$", ""), (int) chStartD, chWaited, chEnd,
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chauffeur {} startDist={} ticks={} {} {}", setup, (int) chStartD, chWaited, chEnd,
                     setup.startsWith("started=1 herAtWheel=true") && !chEnd.startsWith("arrived=" + chArrivals0) && chEnd.contains("youDriveAgain=true")
                         && Double.parseDouble(chEnd.replaceAll(".*endDist=([0-9]+).*", "$1")) < 45 ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
@@ -2116,6 +2124,11 @@ public class SceneShots implements FabricClientGameTest {
                     car.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
                     lvl.addFreshEntity(car);
                     pl.startRiding(car);
+                    return "ok";
+                });
+                ctx.waitTicks(40);
+                if (setup.equals("ok")) setup = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
                     server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend race");
                     return "cps=" + com.beckytidus.girlfriendmod.city.Race.checkpoints(pl).size();
                 });
