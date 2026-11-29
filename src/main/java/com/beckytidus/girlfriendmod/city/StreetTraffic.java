@@ -172,9 +172,11 @@ public final class StreetTraffic {
         BlockPos p = new BlockPos(x, y, z);
         if (!level.hasChunkAt(p)) return;
         BlockState was = level.getBlockState(p);
+        if (was == s) return;
         // (only our lamps: never paint over something else that's there now)
-        if (was == s || !(was.is(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE) || was.is(net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK)
-            || was.is(net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT) || was.is(net.minecraft.world.level.block.Blocks.VERDANT_FROGLIGHT))) return;
+        var b = was.getBlock();
+        if (b != Districts.mc("black_concrete").getBlock() && b != Districts.mc("redstone_block").getBlock() && b != Districts.mc("ochre_froglight").getBlock()
+            && b != Districts.mc("verdant_froglight").getBlock()) return;
         level.setBlock(p, s, 2);
     }
 
