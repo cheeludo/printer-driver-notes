@@ -1575,6 +1575,22 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(5);
                 ctx.takeScreenshot("valet");
                 ctx.runOnClient(SceneShots::restore);
+                // GPS: set home here, walk away, mark it, then come back: it says you've arrived
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend sethome");
+                    pl.teleportTo(server.overworld(), 120.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 90, 0, true);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend gps home");
+                });
+                ctx.waitTicks(10);
+                String gps = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.active + "/" + com.beckytidus.girlfriendmod.client.car.Gps.label + "/"
+                    + (int) com.beckytidus.girlfriendmod.client.car.Gps.distance(mc));
+                ctx.takeScreenshot("gps_on_foot");
+                int arrived0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.arrivals);
+                sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 4.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true));
+                ctx.waitTicks(10);
+                String gps2 = ctx.computeOnClient(mc -> "after=" + com.beckytidus.girlfriendmod.client.car.Gps.active + " arrived=" + (com.beckytidus.girlfriendmod.client.car.Gps.arrivals - arrived0));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gps {} {} {}", gps, gps2, gps.startsWith("true/Home/") && gps2.equals("after=false arrived=1") ? "PASS" : "FAIL");
                 double carD = res.contains("car=gone") ? 99 : Double.parseDouble(res.replaceAll(".*car=([0-9.]+).*", "$1"));
                 double jetD = res.contains("jet=gone") ? 99 : Double.parseDouble(res.replaceAll(".*jet=([0-9.]+).*", "$1"));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK qol_travel rows={} menu={} key={} carHow={} jetLoadedBefore={} {} {}", rows, menu, byKey, carRes, jetWasLoaded, res,
@@ -1918,6 +1934,93 @@ public class SceneShots implements FabricClientGameTest {
                     SceneStage.stop(server);
                 });
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
+            // the nightclub: music, the floor lights up, girls dance, the bartender's there, and she dances with you
+            if (only == null || only.isBlank() || only.contains("city_club")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    lvl.setChunkForced(0, 0, true);
+                    pl.teleportTo(lvl, 11000.5, SceneStage.Y + 1, 11000.5, java.util.Set.of(), 180, 0, true);
+                    for (int x = 10970; x <= 11030; x++) for (int z = 10950; z <= 11010; z++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, SceneStage.Y, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend club");
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    com.beckytidus.girlfriendmod.city.Club.reload();
+                    var door = com.beckytidus.girlfriendmod.city.Club.load(server);
+                    var f = com.beckytidus.girlfriendmod.city.Club.lastFloor;
+                    if (door == null || f == null) return "no club";
+                    pl.teleportTo(lvl, f.getX() + 5.5, f.getY() + 1, f.getZ() + 6.5, java.util.Set.of(), 180, 0, true);
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.setNoAi(false);
+                        g.setFollowingQuiet(false);
+                        g.teleportTo(f.getX() + 3.5, f.getY() + 1, f.getZ() + 9.5);
+                    }
+                    return "ok";
+                });
+                int beats0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Club.beats);
+                int dances0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Club.herDances);
+                int patterns0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Club.patternChanges);
+                String floor0 = sp.getServer().computeOnServer(server -> {
+                    var f = com.beckytidus.girlfriendmod.city.Club.lastFloor;
+                    return f == null ? "" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(server.overworld().getBlockState(f.offset(2, 0, 3)).getBlock()).getPath();
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(160);
+                String res = sp.getServer().computeOnServer(server -> {
+                    var f = com.beckytidus.girlfriendmod.city.Club.lastFloor;
+                    var lvl = server.overworld();
+                    String floor1 = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(f.offset(2, 0, 3)).getBlock()).getPath();
+                    var room = new net.minecraft.world.phys.AABB(f).inflate(20);
+                    int dancers = lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.FriendEntity.class, room, e -> e.isStranger() && e.role() == com.beckytidus.girlfriendmod.entity.FriendEntity.PATRON).size();
+                    int bar = lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.FriendEntity.class, room, e -> e.isStranger() && e.role() == com.beckytidus.girlfriendmod.entity.FriendEntity.BARTENDER).size();
+                    return "floor=" + floor1 + " dancers=" + dancers + " bartender=" + bar;
+                });
+                int beats = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Club.beats) - beats0;
+                int dances = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Club.herDances) - dances0;
+                int patterns = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Club.patternChanges) - patterns0;
+                ctx.runOnClient(mc -> {
+                    var f = com.beckytidus.girlfriendmod.city.Club.lastFloor;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(f.getX() + 12.5, f.getY() + 5, f.getZ() + 13.5);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 135;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 22;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("club_dance_floor");
+                ctx.runOnClient(mc -> {
+                    var f = com.beckytidus.girlfriendmod.city.Club.lastFloor;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(f.getX() + 5.5, f.getY() + 3, f.getZ() + 3.5);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 0;
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("club_dj_booth");
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
+                ctx.runOnClient(mc -> {
+                    var d = com.beckytidus.girlfriendmod.city.Club.lastDoor;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(d.getX() + 1, d.getY() + 3, d.getZ() + 14);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 10;
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("club_outside_night");
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_club {} {} was={} beats={} floorChanges={} herDances={} {}", setup, res, floor0, beats, patterns, dances,
+                    setup.equals("ok") && beats > 10 && patterns > 3 && !res.contains("dancers=0") && res.contains("bartender=1") && dances > 0 ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var her = SceneStage.girl();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    server.overworld().setChunkForced(0, 0, false);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(SceneShots::restore);
                 ctx.waitTicks(20);
             }
             // the new everyday emotes, one picture each from the front (a little way into each move)
