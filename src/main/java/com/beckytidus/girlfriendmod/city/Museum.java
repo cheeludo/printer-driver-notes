@@ -50,8 +50,8 @@ public final class Museum {
         List<Consumer<BuildQueue.Builder>> steps = new ArrayList<>();
         Districts.flatten(steps, level, x0, z0, W, D, g, 40, mc("grass_block"));
         steps.add(b -> shell(b, x0, z0, g));
-        steps.add(b -> dome(b, x0 + 32, z0 + 22, g + 14));
-        steps.add(b -> dinosaur(b, x0 + 22, z0 + 14, g + 1));
+        steps.add(b -> dome(b, x0 + 32, z0 + 22, g + 17));
+        steps.add(b -> dinosaur(b, x0 + 20, z0 + 14, g + 1));
         steps.add(b -> gems(b, x0, z0, g));
         steps.add(b -> space(b, x0, z0, g));
         steps.add(b -> ancient(b, x0, z0, g));
@@ -72,7 +72,7 @@ public final class Museum {
 
     /** The building: a quartz hall with a colonnade and steps on the south side, skylights, the name on the frieze. */
     private static void shell(BuildQueue.Builder b, int x0, int z0, int g) {
-        int ax = x0 + 3, bx = x0 + 60, az = z0 + 3, bz = z0 + 40, h = 13;
+        int ax = x0 + 3, bx = x0 + 60, az = z0 + 3, bz = z0 + 40, h = 16;
         BlockState wall = mc("smooth_quartz"), floor = mc("polished_diorite"), trim = mc("chiseled_quartz_block");
         for (int x = ax; x <= bx; x++) for (int z = az; z <= bz; z++) b.set(x, g, z, (x + z) % 2 == 0 ? floor : mc("smooth_quartz"));
         for (int y = g + 1; y <= g + h; y++) Districts.walls(b, ax, y, az, bx, y, bz, y == g + h || y == g + 1 ? trim : wall);
@@ -124,30 +124,29 @@ public final class Museum {
 
     /** A big two-legged dinosaur skeleton in bone blocks, mid-stride, on a low stone plinth (side view, along x). */
     private static void dinosaur(BuildQueue.Builder b, int x, int z, int y) {
-        Districts.box(b, x - 1, y, z - 2, x + 21, y, z + 3, mc("polished_andesite"));
+        Districts.box(b, x, y, z - 2, x + 23, y, z + 3, mc("polished_andesite"));
         BlockState bone = mc("bone_block");
         String[] art = {
-            "......................",
-            "..................###.",
-            ".................#####",
-            "................##.#.#",
-            "...............####...",
-            "..............##......",
-            "#.....######.##.......",
-            ".###############......",
-            "..#############.......",
-            "....##########........",
-            ".......#.##.#.........",
-            ".......#...#..........",
-            "......##...##.........",
-            "......#.....#.........",
-            ".....##.....##........"};
+            "..................####..",
+            ".................######.",
+            ".................#.#####",
+            "................######..",
+            "...............###.#.#..",
+            "#.............###.......",
+            ".##.......#######.......",
+            "..###.###########.......",
+            "....##############......",
+            "......##############.#..",
+            ".......#.#.#.#.##..#....",
+            "........###..###........",
+            "........#......#........",
+            ".......##.....##........"};
         int h = art.length;
         for (int row = 0; row < h; row++)
             for (int c = 0; c < art[row].length(); c++)
                 if (art[row].charAt(c) == '#') {
                     b.set(x + c, y + h - row, z, bone);
-                    if (row >= 6 && row <= 9) b.set(x + c, y + h - row, z + 1, bone); // a bit of depth on the ribs
+                    if (row >= 6 && row <= 9) b.set(x + c, y + h - row, z + 1, bone); // a bit of depth on the body
                 }
     }
 
@@ -183,7 +182,7 @@ public final class Museum {
             b.set(x0 + 50 + (int) Math.round(Math.cos(t) * 4), g + 10, z0 + 34 + (int) Math.round(Math.sin(t) * 4), mc("yellow_stained_glass"));
         }
         // stars on the ceiling
-        for (int x = x0 + 45; x <= x0 + 59; x += 3) for (int z = z0 + 5; z <= z0 + 39; z += 4) b.set(x, g + 13, z, mc("end_rod"));
+        for (int x = x0 + 45; x <= x0 + 59; x += 3) for (int z = z0 + 5; z <= z0 + 39; z += 4) b.set(x, g + 15, z, mc("end_rod"));
     }
 
     private static void sphere(BuildQueue.Builder b, int cx, int cy, int cz, int r, BlockState st) {

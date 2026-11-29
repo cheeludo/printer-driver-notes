@@ -83,7 +83,7 @@ public final class Hills {
             int top = g + ground + 15;
             Districts.text(b, String.valueOf(SIGN.charAt(i)), x0 + lx, top, z0 + lz, Direction.EAST, scale, mc("white_concrete"));
             // legs behind, down into the hill
-            for (int k : new int[]{1, 7}) for (int y = g + ground - 2; y <= top - 3; y++) b.set(x0 + lx + k, y, z0 + lz + 1, mc("spruce_fence"));
+            for (int k : new int[]{1, 7}) for (int y = g + ground - 2; y <= top - 3; y++) b.set(x0 + lx + k, y, z0 + lz - 1, mc("spruce_fence"));
             if (i == 0) lastLetter = new BlockPos(x0 + lx + 4, top - 7, z0 + lz);
         }
     }

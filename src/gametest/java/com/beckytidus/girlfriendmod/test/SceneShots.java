@@ -2814,7 +2814,7 @@ public class SceneShots implements FabricClientGameTest {
                             case "vegas" -> "beacon=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 25, g + 22, z0 + 77)) + " hub=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 142, g + 27, z0 + 82))
                                 + " arch=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 181, g + 1, z0 + 77)) + " slots=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 6, g + 1, z0 + 7))
                                 + " pyramidSlot=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 16, g + 1, z0 + 68)) + " sign=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 2, g + 6, z0 + 52));
-                            case "museum" -> "dome=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 32, g + 25, z0 + 22)) + " bone=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 30, g + 9, z0 + 14))
+                            case "museum" -> "dome=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 32, g + 28, z0 + 22)) + " bone=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 30, g + 9, z0 + 14))
                                 + " paintings=" + com.beckytidus.girlfriendmod.city.Museum.paintings + " gem=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 7, g + 2, z0 + 12))
                                 + " scope=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 50, g + 1, z0 + 30));
                             case "hills" -> "letter=" + bid.apply(com.beckytidus.girlfriendmod.city.Hills.lastLetter) + " beacon=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 78, g, z0 + 88))
@@ -2860,7 +2860,7 @@ public class SceneShots implements FabricClientGameTest {
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) v[4];
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                             });
-                            ctx.waitTicks(vi == 0 ? 90 : 70);
+                            ctx.waitTicks(vi == 0 ? 160 : 70);
                             ctx.takeScreenshot("district_" + id + "_" + (vi + 1));
                             if (vi == 0 && (id.equals("vegas") || id.equals("newyork") || id.equals("hills"))) {
                                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
