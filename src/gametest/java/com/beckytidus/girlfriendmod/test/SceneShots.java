@@ -3421,8 +3421,8 @@ public class SceneShots implements FabricClientGameTest {
                         ? corner.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.RAIL_SHAPE).getSerializedName() : bid(lvl, x0 + 113, g + 3, z0 + 70);
                     return "rails=" + railsOk + "/" + t.size() + " powered=" + poweredOn + "/" + powered + " top=" + top + " corner=" + cs
                         + " carousel=" + bid(lvl, x0 + 55, g + 12, z0 + 125) + " tower=" + bid(lvl, x0 + 182, g + 46, z0 + 70) + " pool=" + bid(lvl, x0 + 150, g, z0 + 82)
-                        + " haunted=" + bid(lvl, x0 + 135, g + 1, z0 + 15) + " ice=" + bid(lvl, x0 + 130, g, z0 + 130) + " booth=" + bid(lvl, x0 + 9, g + 2, z0 + 110)
-                        + " gate=" + bid(lvl, x0 + 91, g + 17, z0 + 158) + " carts=" + com.beckytidus.girlfriendmod.city.ThemePark.carts;
+                        + " haunted=" + bid(lvl, x0 + 135, g + 1, z0 + 15) + " ice=" + bid(lvl, x0 + 130, g, z0 + 130) + " booth=" + bid(lvl, x0 + 9, g, z0 + 108)
+                        + " gate=" + bid(lvl, x0 + 91, g + 17, z0 + 157) + " carts=" + com.beckytidus.girlfriendmod.city.ThemePark.carts;
                 });
                 var tpO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "themepark"));
                 if (tpO != null) {

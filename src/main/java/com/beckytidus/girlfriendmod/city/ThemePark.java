@@ -215,6 +215,12 @@ public final class ThemePark {
             if (r > 8.4) b.set(cx + dx, g + 6, cz + dz, mc("glowstone"));
         }
         for (int y = g + 2; y <= g + 12; y++) b.set(cx, y, cz, mc("gold_block"));
+        // brass posts round the edge holding up the roof
+        for (int k = 0; k < 8; k++) {
+            double a = Math.toRadians(k * 45 + 22.5);
+            int px = cx + (int) Math.round(Math.cos(a) * 8.6), pz = cz + (int) Math.round(Math.sin(a) * 8.6);
+            for (int y = g + 2; y <= g + 7; y++) b.set(px, y, pz, mc("gold_block"));
+        }
         b.set(cx, g + 13, cz, mc("lightning_rod"));
         // horses: a pole, the body, a head, round the ring
         for (int k = 0; k < 8; k++) {
@@ -293,7 +299,18 @@ public final class ThemePark {
     /** The haunted house: a crooked dark manor with cobwebs, pumpkins and soul lanterns. */
     private static void hauntedHouse(BuildQueue.Builder b, int x, int z, int g) {
         int x1 = x + 28, z1 = z + 22;
-        for (int yy = g + 1; yy <= g + 12; yy++) Districts.walls(b, x, yy, z, x1, yy, z1, (yy - g) % 4 == 2 && (yy + x) % 3 == 0 ? mc("purple_stained_glass") : mc("deepslate_bricks"));
+        for (int yy = g + 1; yy <= g + 12; yy++) Districts.walls(b, x, yy, z, x1, yy, z1, mc("deepslate_bricks"));
+        // narrow windows, two floors of them, purple glass
+        for (int yy : new int[]{g + 3, g + 4, g + 9, g + 10}) {
+            for (int xx = x + 3; xx < x1 - 1; xx += 5) {
+                b.set(xx, yy, z, mc("purple_stained_glass"));
+                if (Math.abs(xx - (x + 14)) > 3) b.set(xx, yy, z1, mc("purple_stained_glass"));
+            }
+            for (int zz = z + 3; zz < z1 - 1; zz += 5) {
+                b.set(x, yy, zz, mc("purple_stained_glass"));
+                b.set(x1, yy, zz, mc("purple_stained_glass"));
+            }
+        }
         for (int xx = x + 1; xx < x1; xx++) for (int zz = z + 1; zz < z1; zz++) {
             b.set(xx, g, zz, mc("dark_oak_planks"));
             b.set(xx, g + 6, zz, mc("dark_oak_planks"));
