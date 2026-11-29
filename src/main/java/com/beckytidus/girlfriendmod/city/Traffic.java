@@ -249,6 +249,7 @@ public final class Traffic {
         for (Entity e : level.getEntities(car, look, e -> e.isAlive() && !e.isSpectator() && !car.hasPassenger(e)
             && (e instanceof net.minecraft.world.entity.LivingEntity || e instanceof CarEntity))) {
             if (e.getVehicle() != null && e.getVehicle() != car) continue; // count the car, not the people in it
+            if (d.police && !(e instanceof ServerPlayer) && !(e instanceof CarEntity c2 && c2.getControllingPassenger() instanceof ServerPlayer)) continue; // sirens on: traffic makes way
             Vec3 rel = e.position().subtract(pos);
             double ahead = rel.x * fwd.x + rel.z * fwd.z, side = Math.abs(rel.x * fwd.z - rel.z * fwd.x);
             if (ahead > 0.5 && side < 1.8 && ahead < nearest) {

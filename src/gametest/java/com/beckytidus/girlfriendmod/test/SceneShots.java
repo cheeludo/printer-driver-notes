@@ -2400,7 +2400,7 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     int b = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.busts);
                     if (b > poBusts0) break;
-                    if (poWaited == 800) sp.getServer().runOnServer(server -> {
+                    if (poWaited > 0 && poWaited % 400 == 0) sp.getServer().runOnServer(server -> {
                         // a cop that can't find a way through (other tests reshape the streets): bring it round the corner
                         var pl = server.getPlayerList().getPlayers().get(0);
                         var list = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(200), com.beckytidus.girlfriendmod.entity.CarEntity::isPolice);
@@ -2607,9 +2607,14 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var her = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
-                    if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    if (her != null) {
+                        her.setFollowingQuiet(false);
+                        her.getNavigation().stop();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+                    dropTestGirl();
                     SceneStage.stop(server);
                 });
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
@@ -2755,6 +2760,7 @@ public class SceneShots implements FabricClientGameTest {
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
                     server.overworld().setChunkForced(0, 0, false);
+                    dropTestGirl();
                     SceneStage.stop(server);
                 });
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
@@ -2940,6 +2946,7 @@ public class SceneShots implements FabricClientGameTest {
                     var her = SceneStage.girl();
                     if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    dropTestGirl();
                     SceneStage.stop(server);
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
@@ -3554,6 +3561,16 @@ public class SceneShots implements FabricClientGameTest {
         });
     }
 
+    /** A girlfriend {@link #liveGirl} had to make (taken away again when the test is done). */
+    private static com.beckytidus.girlfriendmod.entity.GirlFriendEntity testSpawned;
+
+    private static void dropTestGirl() {
+        if (testSpawned != null) {
+            testSpawned.discard();
+            testSpawned = null;
+        }
+    }
+
     /** Her, alive and his: the stage girl if she's still about, else his own, else a fresh one next to him. */
     private static com.beckytidus.girlfriendmod.entity.GirlFriendEntity liveGirl(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.ServerPlayer pl) {
         var g = SceneStage.girl();
@@ -3565,6 +3582,7 @@ public class SceneShots implements FabricClientGameTest {
             g.setPlayerCustomName("Sally");
             pl.level().addFreshEntity(g);
             g.setRelationshipLevel(100);
+            testSpawned = g;
         }
         g.setOwner(pl);
         return g;
