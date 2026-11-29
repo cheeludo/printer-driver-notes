@@ -173,6 +173,26 @@ public final class CityBuilder {
         return job;
     }
 
+    /** What each block of the city is (for the city map), saved beside the world. */
+    public static void saveLots(ServerLevel level) {
+        if (lastLots.isEmpty()) return;
+        try {
+            java.nio.file.Files.writeString(level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_city_lots.txt"),
+                String.join(",", lastLots));
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** The saved lots, in build order (x-major), or empty if this city was built before they were saved. */
+    public static List<String> loadLots(net.minecraft.server.MinecraftServer server) {
+        try {
+            String s = java.nio.file.Files.readString(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_city_lots.txt")).trim();
+            return s.isEmpty() ? List.of() : List.of(s.split(","));
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
     /** How far a block is from the middle of the city: 0 in the centre, 1 at the edge. */
     static double distance(int n, int a, int c) {
         double m = n / 2.0;
@@ -916,7 +936,11 @@ public final class CityBuilder {
 
     /** Puts the games and the bar in (like a player placing each piece). Returns how many kinds went in. */
     public static int furnishCasino(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
-        BlockPos c = lastCasino;
+        return furnishCasinoAt(level, player, lastCasino);
+    }
+
+    /** The same, for a casino built at lot {@code c} (the Vegas strip has several). */
+    public static int furnishCasinoAt(ServerLevel level, net.minecraft.server.level.ServerPlayer player, BlockPos c) {
         if (c == null) return 0;
         int ix = c.getX() + 2, iy = c.getY() + 1, iz = c.getZ() + 2; // inside corner
         List<int[]> spots = new ArrayList<>();

@@ -2047,7 +2047,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
                 String setup = sp.getServer().computeOnServer(server -> {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
-                    if (place == null || place.span() <= 0 || place.casino() == null) return "no city";
+                    if (place == null || place.span() <= 0 || com.beckytidus.girlfriendmod.city.Club.load(server) == null) return "no city";
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
                     lvl.setChunkForced(0, 0, true);
@@ -2073,7 +2073,7 @@ public class SceneShots implements FabricClientGameTest {
                 setup = sp.getServer().computeOnServer(server -> {
                     if (chCarId.equals("no city")) return "no city";
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    String gpsMsg = com.beckytidus.girlfriendmod.command.Travel.gps(pl, "casino");
+                    String gpsMsg = com.beckytidus.girlfriendmod.command.Travel.gps(pl, "club");
                     int trips = com.beckytidus.girlfriendmod.city.Chauffeur.trips;
                     String msg = com.beckytidus.girlfriendmod.city.Chauffeur.start(pl);
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHAUFFEUR gps: {} | start: {}", gpsMsg, msg);
@@ -2084,9 +2084,9 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
                 int chArrivals0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Chauffeur.arrivals);
                 double chStartD = sp.getServer().computeOnServer(server -> {
-                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var club = com.beckytidus.girlfriendmod.city.Club.load(server);
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    return place == null || place.casino() == null ? 0 : Math.hypot(pl.getX() - place.casino().getX(), pl.getZ() - place.casino().getZ());
+                    return club == null ? 0 : Math.hypot(pl.getX() - club.getX(), pl.getZ() - club.getZ());
                 });
                 boolean chShot = false;
                 int chWaited = 0;
@@ -2100,9 +2100,9 @@ public class SceneShots implements FabricClientGameTest {
                     if (arr > chArrivals0) break;
                 }
                 String chEnd = sp.getServer().computeOnServer(server -> {
-                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var club = com.beckytidus.girlfriendmod.city.Club.load(server);
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    double d = place == null || place.casino() == null ? 999 : Math.hypot(pl.getX() - place.casino().getX(), pl.getZ() - place.casino().getZ());
+                    double d = club == null ? 999 : Math.hypot(pl.getX() - club.getX(), pl.getZ() - club.getZ());
                     boolean youDrive = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.getControllingPassenger() == pl && !c.isTraffic();
                     return String.format(java.util.Locale.ROOT, "arrived=%d endDist=%.0f youDriveAgain=%s", com.beckytidus.girlfriendmod.city.Chauffeur.arrivals, d, youDrive);
                 });
@@ -2539,8 +2539,11 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = SceneStage.girl();
                     if (g == null) return "no her";
+                    g.stopRiding();
+                    g.setOwner(pl);
                     g.setNoAi(false);
                     g.setFollowingQuiet(true);
+                    g.teleportTo(pl.getX() + 1, pl.getY(), pl.getZ());
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000");
                     com.beckytidus.girlfriendmod.city.DateNight.length = 240;
                     String r = com.beckytidus.girlfriendmod.city.DateNight.start(pl);
@@ -2662,11 +2665,13 @@ public class SceneShots implements FabricClientGameTest {
                     pl.startRiding(car);
                     var g = SceneStage.girl();
                     if (g == null) return "no her";
+                    g.stopRiding();
+                    g.setOwner(pl);
                     g.setNoAi(false);
                     g.setFollowingQuiet(false);
                     g.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
                     g.startRiding(car, true, true);
-                    return "ok";
+                    return g.getVehicle() == car ? "ok" : "notInCar";
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
                 ctx.waitTicks(30);
@@ -2728,6 +2733,170 @@ public class SceneShots implements FabricClientGameTest {
                     SceneStage.stop(server);
                 });
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
+            // the city map: the whole city from above, and a click drops a GPS pin with the block's name
+            if (only == null || only.isBlank() || only.contains("city_map")) {
+                sp.getServer().runOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (place != null && place.span() > 0) {
+                        var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
+                        pl.teleportTo(server.overworld(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+                    }
+                    com.beckytidus.girlfriendmod.command.Travel.GPS.remove(pl.getUUID());
+                });
+                ctx.waitTicks(20);
+                ctx.runOnClient(mc -> { restore(mc); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.CityMapScreen(null)); });
+                ctx.waitTicks(20);
+                String cmState = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.CityMapScreen s ? s.state() : "closed");
+                ctx.takeScreenshot("city_map");
+                String cmClick = ctx.computeOnClient(mc -> {
+                    if (!(mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.CityMapScreen s)) return "closed";
+                    double[] c = s.lotCentre("club");
+                    if (c == null) return "noclub";
+                    int[] at = s.screenPos(c[0], c[1]);
+                    return "clicked=" + s.clickAt(at[0] + 0.5, at[1] + 0.5);
+                });
+                ctx.waitTicks(10);
+                String cmPin = ctx.computeOnClient(mc -> "pin=" + com.beckytidus.girlfriendmod.client.car.Gps.active + "/" + com.beckytidus.girlfriendmod.client.car.Gps.label
+                    + " closed=" + (mc.gui.screen() == null));
+                String cmServer = sp.getServer().computeOnServer(server -> {
+                    var s = com.beckytidus.girlfriendmod.command.Travel.GPS.get(server.getPlayerList().getPlayers().get(0).getUUID());
+                    return s == null ? "server=none" : "server=" + s.label();
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_map {} {} {} {} {}", cmState, cmClick, cmPin, cmServer,
+                    cmState.startsWith("city=true lots=") && !cmState.contains("lots=0 ") && cmClick.equals("clicked=true") && cmPin.startsWith("pin=true/Night Heart Club")
+                        && cmPin.endsWith("closed=true") && cmServer.contains("Night Heart Club") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend gps clear");
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.runOnClient(SceneShots::restore);
+                ctx.waitTicks(10);
+            }
+            // the districts round the city: the Vegas strip, the museum, the Hollywood hills, New York and the bay bridge
+            if (only == null || only.isBlank() || only.contains("city_districts")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                StringBuilder diRes = new StringBuilder();
+                boolean diAll = true;
+                for (var kind : com.beckytidus.girlfriendmod.city.Districts.ALL) {
+                    String id = kind.id();
+                    String built = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        try { java.nio.file.Files.deleteIfExists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_" + id + ".txt")); } catch (Exception ignored) { }
+                        com.beckytidus.girlfriendmod.city.Districts.reload();
+                        pl.setHealth(pl.getMaxHealth());
+                        server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend " + id);
+                        long t0 = System.currentTimeMillis();
+                        com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                        var lvl = server.overworld();
+                        java.util.function.Function<net.minecraft.core.BlockPos, String> bid = q -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(q).getBlock()).getPath();
+                        var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, id);
+                        if (o == null) return id + ":notsaved";
+                        int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                        String c = switch (id) {
+                            case "vegas" -> "beacon=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 25, g + 22, z0 + 77)) + " hub=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 142, g + 27, z0 + 82))
+                                + " arch=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 181, g + 1, z0 + 77)) + " slots=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 6, g + 1, z0 + 7))
+                                + " pyramidSlot=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 16, g + 1, z0 + 68)) + " sign=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 2, g + 6, z0 + 52));
+                            case "museum" -> "dome=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 32, g + 25, z0 + 22)) + " bone=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 30, g + 9, z0 + 14))
+                                + " paintings=" + com.beckytidus.girlfriendmod.city.Museum.paintings + " gem=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 7, g + 2, z0 + 12))
+                                + " scope=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 50, g + 1, z0 + 30));
+                            case "hills" -> "letter=" + bid.apply(com.beckytidus.girlfriendmod.city.Hills.lastLetter) + " beacon=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 78, g, z0 + 88))
+                                + " star=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 4, g, z0 + 85)) + " hill=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 100, g + 44, z0 + 4));
+                            case "newyork" -> "screens=" + com.beckytidus.girlfriendmod.city.NewYork.screens + " spire=" + bid.apply(com.beckytidus.girlfriendmod.city.NewYork.lastTowerTop)
+                                + " torch=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 27, g + 41, z0 + 136)) + " taxis=" + com.beckytidus.girlfriendmod.city.NewYork.taxis;
+                            default -> "deck=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 130, g + 22, z0 + 70)) + " cable=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 130, g + 26, z0 + 64))
+                                + " water=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 100, g, z0 + 20)) + " sign=" + bid.apply(new net.minecraft.core.BlockPos(x0 + 12, g + 4, z0 + 78));
+                        };
+                        boolean there = pl.distanceToSqr(com.beckytidus.girlfriendmod.city.Districts.load(server, id).getCenter()) < 9;
+                        return id + ":" + c + " there=" + there + " ms=" + (System.currentTimeMillis() - t0);
+                    });
+                    boolean ok = switch (id) {
+                        case "vegas" -> built.contains("beacon=beacon") && built.contains("hub=iron_block") && built.contains("arch=wedding_arch") && built.contains("slots=slot_machine")
+                            && built.contains("pyramidSlot=slot_machine") && !built.contains("sign=air");
+                        case "museum" -> built.contains("dome=gold_block") && built.contains("bone=bone_block") && !built.contains("paintings=0") && built.contains("gem=diamond_block")
+                            && built.contains("scope=telescope");
+                        case "hills" -> built.contains("letter=white_concrete") && built.contains("beacon=beacon") && built.contains("star=gold_block") && built.contains("hill=grass_block");
+                        case "newyork" -> !built.contains("screens=0 ") && built.contains("spire=end_rod") && built.contains("torch=shroomlight") && built.contains("taxis=10");
+                        default -> built.contains("deck=yellow_concrete") && built.contains("cable=red_concrete") && built.contains("water=water") && built.contains("sign=white_concrete");
+                    } && built.contains("there=true");
+                    diAll &= ok;
+                    diRes.append(built).append(ok ? " ok" : " BAD").append(" | ");
+                    // a picture from up high
+                    var o = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, id));
+                    if (o != null) {
+                        double[] v = switch (id) {
+                            case "vegas" -> new double[]{105, 55, 170, 180, 22};
+                            case "museum" -> new double[]{32, 22, 80, 180, 15};
+                            case "hills" -> new double[]{100, 40, 150, 180, 12};
+                            case "newyork" -> new double[]{140, 70, 175, 150, 18};
+                            default -> new double[]{-30, 45, 150, -125, 14};
+                        };
+                        movePlayer(sp, o.getX() + v[0], o.getZ() + Math.min(v[2], kind.d() - 2));
+                        ctx.runOnClient(mc -> {
+                            mc.gui.setScreen(null);
+                            restore(mc);
+                            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(o.getX() + v[0], o.getY() + v[1], o.getZ() + v[2]);
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) v[3];
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) v[4];
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                        });
+                        ctx.waitTicks(id.equals("vegas") ? 60 : 50);
+                        ctx.takeScreenshot("district_" + id);
+                        if (id.equals("vegas") || id.equals("newyork")) {
+                            sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
+                            ctx.waitTicks(30);
+                            ctx.takeScreenshot("district_" + id + "_night");
+                            sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000"));
+                        }
+                        ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                    }
+                }
+                // the fountains dance while you're near, and she talks about the dinosaur when you walk her past it
+                String diLife = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var vo = com.beckytidus.girlfriendmod.city.Districts.origin(server, "vegas");
+                    pl.teleportTo(server.overworld(), vo.getX() + 81.5, vo.getY() + 1, vo.getZ() + 50.5, java.util.Set.of(), 0, 0, true);
+                    return "jets0=" + com.beckytidus.girlfriendmod.city.Vegas.jetsShown;
+                });
+                ctx.waitTicks(40);
+                diLife += sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    String r = " jets1=" + com.beckytidus.girlfriendmod.city.Vegas.jetsShown;
+                    var mo = com.beckytidus.girlfriendmod.city.Districts.origin(server, "museum");
+                    var g = SceneStage.girl();
+                    pl.teleportTo(server.overworld(), mo.getX() + 33.5, mo.getY() + 1, mo.getZ() + 18.5, java.util.Set.of(), 0, 0, true);
+                    if (g != null) {
+                        g.setNoAi(false);
+                        g.teleportTo(mo.getX() + 34.5, mo.getY() + 1, mo.getZ() + 18.5);
+                    }
+                    return r;
+                });
+                ctx.waitTicks(60);
+                diLife += sp.getServer().computeOnServer(server -> " talked=" + String.join(",", com.beckytidus.girlfriendmod.city.Museum.TALKED)
+                    + " spots=" + com.beckytidus.girlfriendmod.command.Travel.spots(server.getPlayerList().getPlayers().get(0)).stream().filter(s -> s.ready() && java.util.Set.of("vegas", "museum", "hills", "newyork", "bridge").contains(s.command())).count());
+                int j0 = Integer.parseInt(diLife.replaceAll(".*jets0=([0-9]+).*", "$1")), j1 = Integer.parseInt(diLife.replaceAll(".*jets1=([0-9]+).*", "$1"));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_districts {} {} {}", diRes, diLife,
+                    diAll && j1 > j0 && diLife.contains("dino") && diLife.contains("spots=5") ? "PASS" : "FAIL");
+                // the travel menu with them all in it (three columns now)
+                ctx.runOnClient(mc -> { restore(mc); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.TravelScreen(null)); });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("travel_menu_districts");
+                ctx.runOnClient(mc -> mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.CityMapScreen(null)));
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("city_map_districts");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var her = SceneStage.girl();
+                    if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
                 ctx.waitTicks(20);
             }
             // the new everyday emotes, one picture each from the front (a little way into each move)

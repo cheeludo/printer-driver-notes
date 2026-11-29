@@ -82,11 +82,11 @@ public final class DateNight {
         for (Travel.Spot s : Travel.spots(p)) if (s.ready() && !Double.isNaN(s.x())) built.put(s.command(), s);
         List<String> pick = new ArrayList<>();
         boolean sunset = t >= 11500 && t < 13500, night = t >= 13500 && t < 23000;
-        if (sunset) pick.addAll(List.of("beach", "penthouse"));
-        else if (night) pick.addAll(List.of("club", "penthouse", "casino"));
-        else pick.addAll(List.of("beach", "casino", "penthouse"));
+        if (sunset) pick.addAll(List.of("beach", "penthouse", "bridge", "hills"));
+        else if (night) pick.addAll(List.of("club", "penthouse", "casino", "vegas", "newyork"));
+        else pick.addAll(List.of("beach", "casino", "penthouse", "museum", "hills"));
         pick.removeIf(v -> !built.containsKey(v));
-        if (pick.isEmpty()) for (String v : List.of("beach", "club", "penthouse", "casino")) if (built.containsKey(v)) pick.add(v);
+        if (pick.isEmpty()) for (String v : List.of("beach", "club", "penthouse", "casino", "vegas", "museum", "hills", "newyork", "bridge")) if (built.containsKey(v)) pick.add(v);
         Date d;
         if (pick.isEmpty()) {
             d = new Date("stars", "Stargazing", p.position());
@@ -102,6 +102,11 @@ public final class DateNight {
             case "club" -> g.pick("Date night! We're going dancing. Wear something nice~", "The club! I've been practising my moves.");
             case "penthouse" -> g.pick("Date night at the penthouse. City lights, just us~", "Let's go up to the penthouse and look at the city.");
             case "casino" -> g.pick("Date night at the casino! Feeling lucky?", "Casino date! You can buy me a fancy drink at the bar~");
+            case "vegas" -> g.pick("Vegas, baby! Lights, fountains... and a little chapel. Just saying~", "Let's hit the strip tonight!");
+            case "museum" -> g.pick("Museum date! I want to see the dinosaur.", "Let's go be cultured. You can explain the art to me~");
+            case "hills" -> g.pick("Let's go see the big sign! Movie stars, that's us.", "Walk of stars, then a movie? Perfect date.");
+            case "newyork" -> g.pick("New York at night. All those screens! Let's go.", "The city that never sleeps... like me when I'm excited.");
+            case "bridge" -> g.pick("The bridge at sunset. Trust me on this one.", "Let's walk out to the middle of the bridge and watch the sun go down.");
             default -> g.pick("Date night... right here. Look up, the stars are out.", "Let's just lie back and look at the sky together.");
         });
         if (d.venue.equals("stars")) return "♥ Date night: stargazing right here. Stay close to her.";
@@ -124,6 +129,16 @@ public final class DateNight {
                 "*rests her head on you* I'm happy. Really happy.");
             case "casino" -> g.pick("Blow on my dice for luck~", "One more hand, then dessert?", "We're a lucky couple, I can feel it.", "If we win big, I'm buying shoes.",
                 "*clinks glasses* To us.");
+            case "vegas" -> g.pick("Look at the fountains dance!", "Spin the big wheel with me? I mean ride it. Whatever.", "The chapel's open 24 hours... *coughs* I'm just reading the sign.",
+                "Everything glows here. Like me around you.", "What happens in Vegas... I'm telling everyone anyway.");
+            case "museum" -> g.pick("The dinosaur! Take a picture of me with it.", "Which gem would you get me?", "I want to go to space with you.",
+                "Shh, it's a museum. *whispers* You're cute.", "The art in here's nice, but I've got the best view.");
+            case "hills" -> g.pick("Find my star on the walk! ...I don't have one yet. You can give me one.", "The sign looks so big from here!",
+                "Popcorn and a movie with you. Perfect.", "Act natural, the cameras love us.", "Searchlights! It's a premiere. Our premiere.");
+            case "newyork" -> g.pick("All the screens! It's like daytime at midnight.", "Let's sit on the red steps and people-watch.", "Look how tall that tower is!",
+                "Hail us a taxi, handsome~", "I could get used to big city life with you.");
+            case "bridge" -> g.pick("Look at the water from up here...", "The cables go all the way up there. Wow.", "*leans on the railing* Best view in California.",
+                "Let's stay till the lamps come on.", "Hold my hand, it's windy up here~");
             default -> g.pick("Look, a shooting star! Make a wish.", "Just you, me, and the sky.", "I could stay out here all night.", "That one's our star now.",
                 "*holds your hand* It's so quiet. I love it.");
         };
@@ -175,7 +190,7 @@ public final class DateNight {
                 level.sendParticles(ParticleTypes.HEART, g.getX(), g.getY() + 2, g.getZ(), 8, 0.6, 0.4, 0.6, 0);
                 // under the night sky: a little fireworks show to finish
                 long tod = level.getOverworldClockTime() % 24000L;
-                if (tod > 13000 && tod < 23000 && !d.venue.equals("club") && !d.venue.equals("casino") && level.canSeeSky(p.blockPosition().above())) {
+                if (tod > 13000 && tod < 23000 && !d.venue.equals("club") && !d.venue.equals("casino") && !d.venue.equals("museum") && level.canSeeSky(p.blockPosition().above())) {
                     com.beckytidus.girlfriendmod.util.Fireworks.show(level, p);
                     fireworks++;
                 }
@@ -184,6 +199,11 @@ public final class DateNight {
                     case "club" -> "Danced all night 💃 my feet hurt and I don't care";
                     case "penthouse" -> "City lights, just us 🌃";
                     case "casino" -> "Lucky night at the casino 🎰 (the luck is him)";
+                    case "vegas" -> "Vegas lights with my favourite person ✨🎲";
+                    case "museum" -> "Museum date 🦖 he let me pose with the dinosaur";
+                    case "hills" -> "Walk of stars 🌟 found mine (it's him)";
+                    case "newyork" -> "Big city night 🗽";
+                    case "bridge" -> "Sunset on the bridge 🌉";
                     default -> "Stargazing date ✨ we found our star";
                 });
             }

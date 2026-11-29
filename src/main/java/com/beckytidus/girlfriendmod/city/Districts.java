@@ -1,0 +1,294 @@
+package com.beckytidus.girlfriendmod.city;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * The bigger places around the city, each built the first time you go (from the travel menu or its command), next to
+ * the city if you have one (or right where you are if not): the Vegas strip, the museum, the Hollywood hills, the New
+ * York square and the bay bridge. This holds what they share: where each goes, saving where you arrive, block letters
+ * for the signs, and building helpers.
+ */
+public final class Districts {
+    /** One district: its id (the command), menu label, size (x by z), and what to say when you arrive. */
+    public record Kind(String id, String label, int w, int d, String arrive, String building) {
+    }
+
+    public static final Kind VEGAS = new Kind("vegas", "🎲 Vegas strip", Vegas.W, Vegas.D,
+        "The strip: casinos all the way down, the fountains, the pyramid, the big wheel, and a little wedding chapel.", "the Vegas strip");
+    public static final Kind MUSEUM = new Kind("museum", "🏛 Museum", Museum.W, Museum.D,
+        "The museum: dinosaurs, gems, the space hall, art and the ancient treasures. Walk her round, she loves this.", "the museum");
+    public static final Kind HILLS = new Kind("hills", "🎬 Hollywood hills", Hills.W, Hills.D,
+        "The hills: the big sign, the walk of stars, and the movie palace with its spotlights.", "the Hollywood hills");
+    public static final Kind NEWYORK = new Kind("newyork", "🗽 New York", NewYork.W, NewYork.D,
+        "New York: the big square full of screens, the tall tower, the statue, and the taxis.", "New York");
+    public static final Kind BRIDGE = new Kind("bridge", "🌉 Bay bridge", Bridge.W, Bridge.D,
+        "The bay bridge: drive it, or walk out to the middle for the view.", "the bay bridge");
+    public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE};
+
+    public static Kind kind(String id) {
+        for (Kind k : ALL) if (k.id().equals(id)) return k;
+        return null;
+    }
+
+    private Districts() {
+    }
+
+    // ---------------------------------------------------------------- where they go
+
+    /** The north-west corner for a district: a fixed spot round the city, or in front of you. */
+    public static BlockPos originFor(ServerPlayer p, Kind k) {
+        var place = CityLife.place(p.level().getServer());
+        if (place != null && place.span() > 0 && p.level().dimension().toString().replace(' ', '_').equals(place.dim())) {
+            int x0 = place.x0(), z0 = place.z0(), s = place.span(), g = place.ground();
+            return switch (k.id()) {
+                case "vegas" -> new BlockPos(x0 - 10, g, z0 + s + 50);              // south of the city
+                case "museum" -> new BlockPos(x0 + s + 40, g, z0 - Museum.D - 30);  // north-east, past the beach
+                case "hills" -> new BlockPos(x0 - 10, g, z0 - Hills.D - 40);        // north
+                case "newyork" -> new BlockPos(x0 - NewYork.W - 50, g, z0 + s / 2 - NewYork.D / 2); // west
+                default -> new BlockPos(x0 + s + 40, g, z0 + s + 60);               // the bridge: south-east
+            };
+        }
+        // no city: in front of you (the way you're looking), the arrival spot near you
+        BlockPos at = p.blockPosition();
+        return new BlockPos(at.getX() - k.w() / 2, at.getY(), at.getZ() + 4);
+    }
+
+    // ---------------------------------------------------------------- saving the arrival spot
+
+    private static Path file(MinecraftServer server, String id) {
+        return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_" + id + ".txt");
+    }
+
+    /** Saves where you arrive (x y z yaw) and the district's corner. */
+    static void save(ServerLevel level, String id, BlockPos spawn, float yaw, BlockPos origin) {
+        try {
+            CACHE.remove(id);
+            Files.writeString(file(level.getServer(), id), spawn.getX() + " " + spawn.getY() + " " + spawn.getZ() + " " + yaw + " "
+                + origin.getX() + " " + origin.getY() + " " + origin.getZ());
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Where you arrive, or null if it isn't built. */
+    public static BlockPos load(MinecraftServer server, String id) {
+        float[] v = raw(server, id);
+        return v == null ? null : new BlockPos((int) v[0], (int) v[1], (int) v[2]);
+    }
+
+    public static float yaw(MinecraftServer server, String id) {
+        float[] v = raw(server, id);
+        return v == null ? 0 : v[3];
+    }
+
+    /** The district's corner (ground level), or null. */
+    public static BlockPos origin(MinecraftServer server, String id) {
+        float[] v = raw(server, id);
+        return v == null || v.length < 7 ? null : new BlockPos((int) v[4], (int) v[5], (int) v[6]);
+    }
+
+    /** Read once per world (the server asks often: the fountains, the museum, the travel menu). */
+    private static final java.util.Map<String, float[]> CACHE = new java.util.HashMap<>();
+    private static Path cacheRoot;
+
+    private static float[] raw(MinecraftServer server, String id) {
+        Path root = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+        if (!root.equals(cacheRoot)) {
+            cacheRoot = root;
+            CACHE.clear();
+        }
+        float[] c = CACHE.get(id);
+        if (c != null) return c.length == 0 ? null : c;
+        float[] v;
+        try {
+            String[] p = Files.readString(file(server, id)).trim().split("\\s+");
+            v = new float[p.length];
+            for (int i = 0; i < p.length; i++) v[i] = Float.parseFloat(p[i]);
+        } catch (Exception e) {
+            v = new float[0];
+        }
+        CACHE.put(id, v);
+        return v.length == 0 ? null : v;
+    }
+
+    /** Forget what was read (after a file changes underneath, e.g. in tests). */
+    public static void reload() {
+        CACHE.clear();
+    }
+
+    /** Builds one (progress to you, then it takes you there). */
+    public static void build(ServerLevel level, ServerPlayer p, Kind k, BlockPos origin, Consumer<Integer> progress, Runnable done) {
+        switch (k.id()) {
+            case "vegas" -> Vegas.build(level, p, origin, progress, done);
+            case "museum" -> Museum.build(level, p, origin, progress, done);
+            case "hills" -> Hills.build(level, p, origin, progress, done);
+            case "newyork" -> NewYork.build(level, p, origin, progress, done);
+            default -> Bridge.build(level, p, origin, progress, done);
+        }
+    }
+
+    // ---------------------------------------------------------------- building helpers
+
+    static BlockState mc(String n) {
+        return CityBuilder.mc(n);
+    }
+
+    static BlockState mod(String n) {
+        return CityBuilder.mod(n);
+    }
+
+    /** The ground level for a district: the city's, or the surface in the middle of where it goes. */
+    static int ground(ServerLevel level, BlockPos origin, int w, int d) {
+        var place = CityLife.place(level.getServer());
+        if (place != null && place.span() > 0 && Math.abs(origin.getY() - place.ground()) < 2) return place.ground();
+        level.getChunk((origin.getX() + w / 2) >> 4, (origin.getZ() + d / 2) >> 4);
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.getX() + w / 2, origin.getZ() + d / 2) - 1;
+    }
+
+    /** Steps that flatten the whole footprint: clear the air above (up to {@code clear} high) and lay {@code top} at ground level, in 16-wide stripes. */
+    static void flatten(List<Consumer<BuildQueue.Builder>> steps, ServerLevel level, int x0, int z0, int w, int d, int g, int clear, BlockState top) {
+        for (int sx = 0; sx < w; sx += 16) {
+            int a = sx;
+            steps.add(b -> {
+                for (int x = x0 + a; x < x0 + Math.min(w, a + 16); x++) {
+                    for (int z = z0; z < z0 + d; z++) {
+                        level.getChunk(x >> 4, z >> 4);
+                        int topY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                        for (int y = g + 1; y <= Math.min(g + clear, Math.max(topY, g + 1)); y++) if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) b.set(x, y, z, CityBuilder.AIR);
+                        b.set(x, g, z, top);
+                        for (int y = g - 3; y < g; y++) if (level.getBlockState(new BlockPos(x, y, z)).isAir() || !level.getFluidState(new BlockPos(x, y, z)).isEmpty())
+                            b.set(x, y, z, mc("dirt"));
+                    }
+                }
+            });
+        }
+    }
+
+    static void box(BuildQueue.Builder b, int x0, int y0, int z0, int x1, int y1, int z1, BlockState st) {
+        for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++)
+            for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
+                for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) b.set(x, y, z, st);
+    }
+
+    /** A hollow shell: walls only (floor and roof left to the caller). */
+    static void walls(BuildQueue.Builder b, int x0, int y0, int z0, int x1, int y1, int z1, BlockState st) {
+        for (int y = y0; y <= y1; y++) {
+            for (int x = x0; x <= x1; x++) {
+                b.set(x, y, z0, st);
+                b.set(x, y, z1, st);
+            }
+            for (int z = z0; z <= z1; z++) {
+                b.set(x0, y, z, st);
+                b.set(x1, y, z, st);
+            }
+        }
+    }
+
+    /** A palm tree: a slightly leaning trunk and a crown of drooping leaves. */
+    static void palm(BuildQueue.Builder b, int x, int g, int z, int h) {
+        BlockState trunk = mc("stripped_jungle_log"), leaf = CityBuilder.leaves("jungle_leaves");
+        for (int y = 1; y <= h; y++) b.set(x + (y > h - 2 ? 1 : 0), g + y, z, trunk);
+        int tx = x + 1, ty = g + h + 1;
+        b.set(tx, ty, z, leaf);
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            for (int k = 1; k <= 3; k++) b.set(tx + d[0] * k, ty - (k == 3 ? 1 : 0), z + d[1] * k, leaf);
+        }
+        for (int[] d : new int[][]{{1, 1}, {-1, 1}, {1, -1}, {-1, -1}}) {
+            b.set(tx + d[0], ty, z + d[1], leaf);
+            b.set(tx + d[0] * 2, ty - 1, z + d[1] * 2, leaf);
+        }
+    }
+
+    // ---------------------------------------------------------------- block letters for signs
+
+    /** 3 wide, 5 high. */
+    private static final String[] FONT = {
+        "A111101111101101", "B110101110101110", "C111100100100111", "D110101101101110", "E111100110100111", "F111100110100100",
+        "G111100101101111", "H101101111101101", "I111010010010111", "J001001001101111", "K101101110101101", "L100100100100111",
+        "M101111111101101", "N110101101101101", "O111101101101111", "P111101111100100", "Q111101101111001", "R111101110101101",
+        "S111100111001111", "T111010010010010", "U101101101101111", "V101101101101010", "W101101111111101", "X101101010101101",
+        "Y101101010010010", "Z111001010100111", "0111101101101111", "1010110010010111", "2111001111100111", "3111001111001111",
+        "4101101111001001", "5111100111001111", "6111100111101111", "7111001001001001", "8111101111101111", "9111101111001111",
+        "!010010010000010", "&010101010101011", "'010010000000000", "-000000111000000", ".000000000000010", "♥000101111111010"};
+
+    private static String glyph(char c) {
+        c = Character.toUpperCase(c);
+        for (String f : FONT) if (f.charAt(0) == c) return f.substring(1);
+        return null;
+    }
+
+    /** How many blocks wide some text is at a scale. */
+    static int textWidth(String text, int scale) {
+        return text.isEmpty() ? 0 : text.length() * 4 * scale - scale;
+    }
+
+    /**
+     * Text in blocks on a wall: the top-left of the first letter at (x, top, z), reading toward {@code right}, each pixel
+     * {@code scale} blocks. Spaces are a letter wide.
+     */
+    static void text(BuildQueue.Builder b, String text, int x, int top, int z, Direction right, int scale, BlockState st) {
+        int col = 0;
+        for (char ch : text.toCharArray()) {
+            String gl = glyph(ch);
+            if (gl != null) {
+                for (int row = 0; row < 5; row++)
+                    for (int c = 0; c < 3; c++)
+                        if (gl.charAt(row * 3 + c) == '1')
+                            for (int sx = 0; sx < scale; sx++)
+                                for (int sy = 0; sy < scale; sy++) {
+                                    int along = (col + c) * scale + sx;
+                                    b.set(x + right.getStepX() * along, top - row * scale - sy, z + right.getStepZ() * along, st);
+                                }
+            }
+            col += 4;
+        }
+    }
+
+    /** Text lying flat on the ground (read from the south), top-left at (x, y, z). */
+    static void textFlat(BuildQueue.Builder b, String text, int x, int y, int z, int scale, BlockState st) {
+        int col = 0;
+        for (char ch : text.toCharArray()) {
+            String gl = glyph(ch);
+            if (gl != null) {
+                for (int row = 0; row < 5; row++)
+                    for (int c = 0; c < 3; c++)
+                        if (gl.charAt(row * 3 + c) == '1')
+                            for (int sx = 0; sx < scale; sx++)
+                                for (int sz = 0; sz < scale; sz++) b.set(x + (col + c) * scale + sx, y, z + row * scale + sz, st);
+            }
+            col += 4;
+        }
+    }
+
+    /** Places mod furniture like a player would (so it all works): {x, y, z, facing3D, on(0 floor / 1 top / 2 wall)} each. */
+    static int furnish(ServerLevel level, ServerPlayer p, List<int[]> spots, List<String> ids) {
+        if (p == null || spots.isEmpty()) return 0;
+        return com.beckytidus.girlfriendmod.util.DreamHouse.placeLikePlayer(level, p, spots, ids);
+    }
+
+    static final class Kit {
+        final List<int[]> spots = new ArrayList<>();
+        final List<String> ids = new ArrayList<>();
+
+        void add(int x, int y, int z, Direction face, String id) {
+            spots.add(new int[]{x, y, z, face.get3DDataValue(), 0});
+            ids.add(id);
+        }
+
+        void wall(int x, int y, int z, Direction face, String id) {
+            spots.add(new int[]{x, y, z, face.get3DDataValue(), 2});
+            ids.add(id);
+        }
+    }
+}

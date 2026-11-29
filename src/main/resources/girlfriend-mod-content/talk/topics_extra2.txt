@@ -481,7 +481,7 @@ Sit back and hold my hand. I know the city by heart.
 When we get there I'll pull over and give you the wheel back.
 
 [topic.minimap]
-@ minimap|mini map|the map
+@ minimap|mini map|little map
 The little map in the corner shows the streets, the other cars, and me. I'm the pink dot.
 If you're lost, press K and put a pin on the GPS. It shows up on the map.
 
@@ -526,3 +526,33 @@ We can buy the businesses in the city! Say /girlfriend properties, or the button
 The gas station's cheap. The casino... we'd need a LOT of deliveries.
 Every morning they pay us. Passive income, babe~
 Imagine owning the club. VIP booth, every night. For me.
+
+[topic.vegas]
+@ vegas|las vegas|the strip|wedding chapel|love chapel|fountains|big wheel|ferris wheel|pyramid
+Vegas! Six casinos, the dancing fountains, a pyramid with a light beam... and a little chapel. Just saying~
+Say /girlfriend vegas or find it in the travel menu. The first time, it builds it for us.
+Let's ride the big wheel. Or at least stand under it and look romantic.
+
+[topic.museum]
+@ museum|dinosaur|dino|exhibit*|gallery|fossil*|gem hall|space hall
+The museum! Dinosaurs, gems, a rocket, paintings... walk me round, I'll tell you what I think of everything.
+/girlfriend museum, or the travel menu. I want a picture with the dinosaur.
+
+[topic.hills]
+@ hollywood|hollywood sign|the sign|walk of fame|walk of stars|movie palace|premiere|movie star*
+The big letters on the hill! And the walk of stars, and the movie palace with the searchlights.
+/girlfriend hills takes us there. Red carpet, babe. We're the stars.
+
+[topic.newyork]
+@ new york|visit new york|nyc|times square|big apple|statue|taxi|taxis|subway|the square
+New York! The square's covered in screens, and there's a tower SO tall, and the green statue with her torch.
+/girlfriend newyork. The yellow taxis are real cars, you can drive one!
+
+[topic.bridge]
+@ bridge|golden gate|bay bridge|california|san francisco
+The big red bridge over the bay. Drive across, or let's walk out to the middle at sunset.
+/girlfriend bridge. Welcome to California~
+
+[topic.city_map]
+@ city map|the map|map of the city|where is everything|show me the map
+Press M for the city map. Click anywhere and it drops a pin on your GPS. Then I can drive us there!

@@ -29,7 +29,12 @@ public class GirlFriendCommand {
     private static final SimpleCommandExceptionType NONE_NEARBY = new SimpleCommandExceptionType(Component.literal("You don't have a girlfriend nearby. Use /girlfriend summon or a Girlfriend Summoner!"));
 
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> registerGirlFriendCommand(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            registerGirlFriendCommand(dispatcher);
+            // the districts round the city: /girlfriend vegas, museum, hills, newyork, bridge
+            for (var k : com.beckytidus.girlfriendmod.city.Districts.ALL)
+                dispatcher.register(Commands.literal("girlfriend").then(Commands.literal(k.id()).executes(context -> district(context, k))));
+        });
     }
 
     private static List<GirlFriendEntity> owned(ServerPlayer player) {
@@ -172,6 +177,7 @@ public class GirlFriendCommand {
                 com.beckytidus.girlfriendmod.city.Garage.save(context.getSource().getLevel());
                 com.beckytidus.girlfriendmod.city.Club.save(context.getSource().getLevel());
                 com.beckytidus.girlfriendmod.city.Club.reload();
+                com.beckytidus.girlfriendmod.city.CityBuilder.saveLots(context.getSource().getLevel());
                 var o = com.beckytidus.girlfriendmod.city.CityBuilder.lastOrigin;
                 com.beckytidus.girlfriendmod.city.CityLife.save(context.getSource().getLevel(), o.getX(), o.getZ(), com.beckytidus.girlfriendmod.city.CityBuilder.lastSpan,
                     com.beckytidus.girlfriendmod.city.CityBuilder.lastGround, com.beckytidus.girlfriendmod.city.CityBuilder.casinoFloor(),
@@ -197,6 +203,41 @@ public class GirlFriendCommand {
         return 1;
     }
 
+    /** Takes you (and her) to a district, building it first if it isn't there yet. */
+    private static int district(CommandContext<CommandSourceStack> context, com.beckytidus.girlfriendmod.city.Districts.Kind k) throws CommandSyntaxException {
+        ServerPlayer p = context.getSource().getPlayerOrException();
+        var server = context.getSource().getServer();
+        BlockPos spot = com.beckytidus.girlfriendmod.city.Districts.load(server, k.id());
+        if (spot != null) {
+            GirlFriendEntity g = findMine(p);
+            p.stopRiding();
+            p.teleportTo(server.overworld(), spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, java.util.Set.of(), com.beckytidus.girlfriendmod.city.Districts.yaw(server, k.id()), 0f, true);
+            if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+            reply(context, k.arrive());
+            return 1;
+        }
+        if (com.beckytidus.girlfriendmod.city.BuildQueue.busy()) {
+            reply(context, "Still building something. Give it a moment.");
+            return 0;
+        }
+        net.minecraft.server.level.ServerLevel lvl = context.getSource().getLevel();
+        BlockPos origin = com.beckytidus.girlfriendmod.city.Districts.originFor(p, k);
+        reply(context, "Building " + k.building() + ". It goes up a piece at a time (the progress shows above your hotbar).");
+        com.beckytidus.girlfriendmod.city.Districts.build(lvl, p, k, origin,
+            pct -> p.sendSystemMessage(GirlfriendText.info("Building " + k.building() + "... " + pct + "%"), true),
+            () -> {
+                BlockPos s2 = com.beckytidus.girlfriendmod.city.Districts.load(server, k.id());
+                if (s2 != null) {
+                    GirlFriendEntity g = findMine(p);
+                    p.stopRiding();
+                    p.teleportTo(lvl, s2.getX() + 0.5, s2.getY(), s2.getZ() + 0.5, java.util.Set.of(), com.beckytidus.girlfriendmod.city.Districts.yaw(server, k.id()), 0f, true);
+                    if (g != null) com.beckytidus.girlfriendmod.network.GirlfriendActions.call(g, p);
+                }
+                p.sendSystemMessage(GirlfriendText.info(k.arrive()));
+            });
+        return 1;
+    }
+
     private static void reply(CommandContext<CommandSourceStack> context, String message) {
         context.getSource().sendSuccess(() -> GirlfriendText.info(message), false);
     }
@@ -204,7 +245,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | beach | gps <place> | letherdrive | race | horn | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | beach | vegas | museum | hills | newyork | bridge | map | job | date | properties | gps <place> | letherdrive | race | horn | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -372,6 +413,19 @@ public class GirlFriendCommand {
                 net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__travel__", "", "", Travel.data(p)));
                 return 1;
             })))
+            .then(Commands.literal("map").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__citymap__", "", "", Travel.mapData(p)));
+                return 1;
+            }))
+            .then(Commands.literal("gpsat").then(Commands.argument("x", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                .then(Commands.argument("z", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                    .then(Commands.argument("label", StringArgumentType.greedyString()).executes(context -> {
+                        ServerPlayer p = context.getSource().getPlayerOrException();
+                        p.sendSystemMessage(GirlfriendText.info(Travel.gpsAt(p, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "x"),
+                            com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "z"), StringArgumentType.getString(context, "label"))), true);
+                        return 1;
+                    })))))
             .then(Commands.literal("gocity").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 var place = com.beckytidus.girlfriendmod.city.CityLife.place(context.getSource().getServer());

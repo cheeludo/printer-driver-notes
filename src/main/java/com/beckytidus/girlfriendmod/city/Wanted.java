@@ -148,7 +148,14 @@ public final class Wanted {
             long now = level.getGameTime();
             // a crash: you went into a traffic car at speed
             if (impact > 0.28 && now > h.crashCool) {
-                for (CarEntity o : level.getEntitiesOfClass(CarEntity.class, car.getBoundingBox().inflate(0.6), o -> o != car && o.isTraffic() && !o.herDriving())) {
+                // (the cars are longer than their hit boxes: count it as a hit when the bodies meet, nose to tail or side by side)
+                Vec3 face = Vec3.directionFromRotation(0, car.getYRot());
+                for (CarEntity o : level.getEntitiesOfClass(CarEntity.class, car.getBoundingBox().inflate(3), o -> {
+                    if (o == car || !o.isTraffic() || o.herDriving()) return false;
+                    double rx = o.getX() - car.getX(), rz = o.getZ() - car.getZ();
+                    double along = Math.abs(rx * face.x + rz * face.z), side = Math.abs(rx * face.z - rz * face.x);
+                    return along < 3.7 && side < 1.9;
+                })) {
                     var d = o.trafficDriver();
                     if (d != null) d.speed = 0;
                     level.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.5f, 1.4f);

@@ -66,6 +66,11 @@ public final class Travel {
         BlockPos gar = com.beckytidus.girlfriendmod.city.Garage.load(server);
         if (gar != null) out.add(new Spot("garage", "🔧 Pink Customs", true, far(p, gar.getX(), gar.getZ()), gar.getX() + 0.5, gar.getZ() + 0.5));
         else out.add(new Spot("garage", "🔧 Pink Customs", false, "build one here"));
+        for (var k : com.beckytidus.girlfriendmod.city.Districts.ALL) {
+            BlockPos d = com.beckytidus.girlfriendmod.city.Districts.load(server, k.id());
+            if (d != null) out.add(new Spot(k.id(), k.label(), true, far(p, d.getX(), d.getZ()), d.getX() + 0.5, d.getZ() + 0.5));
+            else out.add(new Spot(k.id(), k.label(), false, "build one"));
+        }
         BlockPos ap = AirportBuilder.load(server);
         if (ap != null) out.add(new Spot("airport", "✈ Airport", true, far(p, ap.getX(), ap.getZ()), ap.getX() + 0.5, ap.getZ() + 0.5));
         else out.add(new Spot("airport", "✈ Airport", false, place != null && place.span() > 0 ? "build one by the city" : "build one here"));
@@ -129,6 +134,34 @@ public final class Travel {
             }
         }
         return "That place isn't built yet.";
+    }
+
+    /** A pin anywhere (dropped on the city map). */
+    public static String gpsAt(ServerPlayer p, double x, double z, String label) {
+        String l = label.length() > 28 ? label.substring(0, 28) : label;
+        Spot s = new Spot("pin", "📍 " + l, true, "", x + 0.5, z + 0.5);
+        GPS.put(p.getUUID(), s);
+        sendGps(p, s);
+        return "GPS set: " + l + " (" + far(p, x, z) + ").";
+    }
+
+    /** The city map's data: the grid, what's on each block, and the places with where they are. */
+    public static String mapData(ServerPlayer p) {
+        var server = p.level().getServer();
+        StringBuilder b = new StringBuilder();
+        var place = CityLife.place(server);
+        if (place != null && place.span() > 0) {
+            int size = (place.span() - CityBuilder.ROAD) / CityBuilder.P;
+            b.append("city|").append(place.x0()).append('|').append(place.z0()).append('|').append(size).append('|').append(CityBuilder.P).append('|')
+                .append(CityBuilder.ROAD).append('|').append(CityBuilder.CELL).append('\n');
+            var lots = CityBuilder.loadLots(server);
+            if (lots.size() == size * size) b.append("lots|").append(String.join(",", lots)).append('\n');
+        }
+        for (Spot s : spots(p)) {
+            if (!s.placed()) continue;
+            b.append("spot|").append(s.command()).append('|').append(s.label()).append('|').append((int) s.x()).append('|').append((int) s.z()).append('\n');
+        }
+        return b.toString();
     }
 
     static void sendGps(ServerPlayer p, Spot s) {

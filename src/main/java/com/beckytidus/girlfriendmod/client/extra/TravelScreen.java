@@ -33,6 +33,7 @@ public class TravelScreen extends Screen {
     }
 
     private int cols = 1, colW = 240, perCol = 1, panelW = W;
+    private boolean compact;
     private final java.util.List<Object[]> notes = new java.util.ArrayList<>(); // x, y, text, colour
 
     private int panelH() {
@@ -48,10 +49,18 @@ public class TravelScreen extends Screen {
         cols = 1;
         perCol = Math.max(1, all.length);
         colW = 240;
+        compact = false;
         if (40 + perCol * ROW + 30 > height - 8 && all.length > 1) {
             cols = 2;
             perCol = (all.length + 1) / 2;
             colW = Math.min(240, (width - 34) / 2);
+        }
+        if (40 + perCol * ROW + 30 > height - 8 && all.length > 2) {
+            // three narrower columns: no notes beside the buttons (they're in the tooltips), unbuilt places build from the button itself
+            cols = 3;
+            perCol = (all.length + 2) / 3;
+            colW = Math.min(170, (width - 44) / 3);
+            compact = true;
         }
         panelW = cols * colW + (cols - 1) * 10 + 20;
         left = (width - panelW) / 2;
@@ -60,14 +69,17 @@ public class TravelScreen extends Screen {
             String[] f = all[i].split("\\|", -1);
             if (f.length < 4) continue;
             int cx = left + 10 + (i / perCol) * (colW + 10), y = top + 30 + (i % perCol) * ROW;
-            int mainW = colW - 80, sideX = cx + mainW + 4;
+            int mainW = compact ? colW - 24 : colW - 80, sideX = cx + mainW + 4;
             String cmd = f[0], label = f[1], note = f[3];
             boolean ready = f[2].equals("1");
             boolean vehicle = cmd.equals("car") || cmd.equals("jet");
             boolean activity = cmd.equals("date") || cmd.equals("job");
-            Button go = Button.builder(Component.literal(label), b -> run(cmd)).bounds(cx, y, mainW, 20).build();
-            go.active = ready && !cmd.isEmpty();
-            go.setTooltip(Tooltip.create(Component.literal(activity ? (cmd.equals("date") ? "She picks a place for the time of day and pins it on your map" : "Deliver packages round the city against the clock, for emeralds")
+            boolean buildHere = compact && !ready && !cmd.isEmpty() && !vehicle && !activity;
+            Button go = Button.builder(Component.literal(buildHere ? "+ " + label.replaceAll("^[^A-Za-z]+", "") : label), b -> run(cmd)).bounds(cx, y, mainW, 20).build();
+            go.active = (ready || buildHere) && !cmd.isEmpty();
+            if (compact) go.setTooltip(Tooltip.create(Component.literal(buildHere ? "Build it (" + note + ")" : activity ? note
+                : ready ? (vehicle ? "Call it over · " : "Go there (she comes too) · ") + note : note)));
+            else go.setTooltip(Tooltip.create(Component.literal(activity ? (cmd.equals("date") ? "She picks a place for the time of day and pins it on your map" : "Deliver packages round the city against the clock, for emeralds")
                 : ready ? (vehicle ? "Call it over" : "Go there (she comes too)") : note)));
             addRenderableWidget(go);
             int noteX = sideX;
@@ -80,7 +92,9 @@ public class TravelScreen extends Screen {
                 addRenderableWidget(pin);
                 noteX = sideX + 24;
             }
-            if (!ready && !cmd.isEmpty() && !vehicle && !activity) {
+            if (compact) {
+                // (no notes or build buttons in three columns)
+            } else if (!ready && !cmd.isEmpty() && !vehicle && !activity) {
                 String build = cmd.equals("sethome") ? "Set home" : "Build";
                 Button b2 = Button.builder(Component.literal(build), b -> run(cmd)).bounds(sideX, y, 76, 20).build();
                 b2.setTooltip(Tooltip.create(Component.literal(note)));
@@ -93,6 +107,9 @@ public class TravelScreen extends Screen {
         Button props = Button.builder(Component.literal("🏢 Properties"), b -> run("properties")).bounds(left + panelW / 2 - 45, top + panelH() - 26, 90, 18).build();
         props.setTooltip(Tooltip.create(Component.literal("Buy the city's businesses with emeralds: each pays you every morning")));
         addRenderableWidget(props);
+        Button map = Button.builder(Component.literal("🗺 Map"), b -> minecraft.gui.setScreen(new CityMapScreen(this))).bounds(left + panelW / 2 - 45 - 74, top + panelH() - 26, 70, 18).build();
+        map.setTooltip(Tooltip.create(Component.literal("The city from above (M): click anywhere to drop a GPS pin")));
+        addRenderableWidget(map);
         if (parent != null) addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.gui.setScreen(parent)).bounds(left + 10, top + panelH() - 26, 60, 18).build());
     }
 

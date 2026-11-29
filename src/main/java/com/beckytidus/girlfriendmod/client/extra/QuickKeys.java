@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
  */
 @Environment(EnvType.CLIENT)
 public final class QuickKeys {
-    public static KeyMapping MENU, CALL, FOLLOW, TRAVEL;
+    public static KeyMapping MENU, CALL, FOLLOW, TRAVEL, MAP;
 
     private QuickKeys() {
     }
@@ -30,6 +30,8 @@ public final class QuickKeys {
             new KeyMapping("key.girlfriend-mod.follow", com.mojang.blaze3d.platform.InputConstants.KEY_J, cat));
         TRAVEL = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.girlfriend-mod.travel", com.mojang.blaze3d.platform.InputConstants.KEY_K, cat));
+        MAP = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
+            new KeyMapping("key.girlfriend-mod.map", com.mojang.blaze3d.platform.InputConstants.KEY_M, cat));
     }
 
     /** Your girlfriend closest to you (that the game knows about), or null. */
@@ -63,6 +65,7 @@ public final class QuickKeys {
             else ClientPlayNetworking.send(new GirlfriendActionPayload(g.getId(), "call", ""));
         }
         while (TRAVEL.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new TravelScreen(null));
+        while (MAP.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new CityMapScreen(null));
         while (FOLLOW.consumeClick()) {
             GirlFriendEntity g = mine(mc);
             if (g != null) ClientPlayNetworking.send(new GirlfriendActionPayload(g.getId(), "follow_far", ""));
