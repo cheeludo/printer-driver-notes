@@ -2164,7 +2164,7 @@ public class SceneShots implements FabricClientGameTest {
                         int idx = com.beckytidus.girlfriendmod.city.Race.index(pl);
                         if (idx < 0) return;
                         var c = cps.get(idx);
-                        car.snapTo(c.x, c.y, c.z, car.getYRot(), 0);
+                        car.teleportTo(c.x, c.y, c.z); // (the client drives a car you're in: a proper teleport so it agrees)
                     });
                     ctx.waitTicks(6);
                 }
@@ -2198,7 +2198,7 @@ public class SceneShots implements FabricClientGameTest {
                     var y = com.beckytidus.girlfriendmod.city.Marina.lastYacht;
                     int boats = lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(o).inflate(160),
                         e -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().endsWith("_boat")).size();
-                    return "sand=" + id.apply(o.offset(10, 0, 12)) + " water=" + id.apply(o.offset(10, 0, 60)) + " yacht=" + (y == null ? "none" : id.apply(y.below(2).west(4)))
+                    return "sand=" + id.apply(o.offset(10, 0, 12)) + " water=" + id.apply(o.offset(10, 0, 60)) + " yacht=" + (y == null ? "none" : id.apply(y.below(2).west(5)))
                         + " deck=" + (y == null ? "none" : id.apply(y.below())) + " boats=" + boats + " saved=" + (com.beckytidus.girlfriendmod.city.Marina.load(server) != null);
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });

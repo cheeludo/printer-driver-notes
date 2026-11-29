@@ -484,3 +484,18 @@ When we get there I'll pull over and give you the wheel back.
 @ minimap|mini map|the map
 The little map in the corner shows the streets, the other cars, and me. I'm the pink dot.
 If you're lost, press K and put a pin on the GPS. It shows up on the map.
+
+[topic.beach]
+@ beach|the beach|ocean|sea|yacht|boat*|swim*|sunbathe|palm tree*|marina|pier|surf*
+The beach! /girlfriend beach and we're there. Race you to the water~
+The yacht at the middle pier has a hot tub on the top deck. Just saying.
+Rowing boats by the other piers. You row, I'll sit pretty.
+Sunset on the boardwalk, then drinks at the beach bar? Perfect date.
+Put sunscreen on my back? ...Just my back, mister.
+
+[topic.street_race]
+@ race|racing|street race|checkpoint*|lap|fastest|best time|race me
+Get in the muscle car and say /girlfriend race. Eight checkpoints through the city. I'll count them!
+Follow the pin on the little map. The glowing columns are the checkpoints.
+Beat your best time and I'll... think of something~
+Drift around the corners! Points AND speed!
