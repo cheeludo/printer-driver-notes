@@ -140,15 +140,20 @@ public final class Race {
 
     public static void tick(MinecraftServer server) {
         if (RUNS.isEmpty() || server.getTickCount() % 2 != 0) return;
-        for (ServerPlayer p : new ArrayList<>(server.getPlayerList().getPlayers())) {
+        for (ServerPlayer p : new ArrayList<>(server.getPlayerList().getPlayers())) step(server, p);
+    }
+
+    /** One look at how your race is going (public for tests: right after moving the car). */
+    public static void step(MinecraftServer server, ServerPlayer p) {
+        {
             Run run = RUNS.get(p.getUUID());
-            if (run == null) continue;
+            if (run == null) return;
             ServerLevel level = (ServerLevel) p.level();
             if (!(p.getVehicle() instanceof CarEntity)) {
                 RUNS.remove(p.getUUID());
                 send(p, null, 0, 0);
                 p.sendSystemMessage(Component.literal("Race over: you got out.").withColor(0xFF7EB6), true);
-                continue;
+                return;
             }
             Vec3 cp = run.cps().get(run.index());
             // the glowing column at the next checkpoint (and a faint one at the one after)
@@ -160,7 +165,7 @@ public final class Race {
                 }
             }
             long now = level.getGameTime();
-            if (now < run.start()) continue;
+            if (now < run.start()) return;
             if (p.getVehicle().position().distanceTo(cp) < 7) {
                 checkpointsHit++;
                 int next = run.index() + 1;

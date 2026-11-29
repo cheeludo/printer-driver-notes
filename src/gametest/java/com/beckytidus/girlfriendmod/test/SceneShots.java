@@ -2165,6 +2165,7 @@ public class SceneShots implements FabricClientGameTest {
                         if (idx < 0) return;
                         var c = cps.get(idx);
                         car.teleportTo(c.x, c.y, c.z); // (the client drives a car you're in: a proper teleport so it agrees)
+                        com.beckytidus.girlfriendmod.city.Race.step(server, pl); // (look now, before the client's next move packet lands)
                     });
                     // wait until it counts (or give up after a second)
                     int raceIdx0 = i;
