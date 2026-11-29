@@ -73,9 +73,9 @@ public final class Travel {
         out.add(new Spot("car", "🚗 Bring my car", car != null, car == null ? "drive one first" : far(p, car.x(), car.z()) + " away"));
         var jet = Valet.ride(p, "jet");
         out.add(new Spot("jet", "🛩 Bring my jet", jet != null, jet == null ? "fly one first" : far(p, jet.x(), jet.z()) + " away"));
-        out.add(new Spot("date", "♥ Date night", true, com.beckytidus.girlfriendmod.city.DateNight.on(p) ? "on (click to call off)" : "she picks the place"));
+        out.add(new Spot("date", "♥ Date night", true, com.beckytidus.girlfriendmod.city.DateNight.on(p) ? "on (stop)" : "her pick"));
         boolean city = place != null && place.span() > 0;
-        out.add(new Spot("job", "📦 Courier job", city, !city ? "needs the city" : com.beckytidus.girlfriendmod.city.Courier.working(p) ? "on shift (click to stop)" : "in a car: emeralds"));
+        out.add(new Spot("job", "📦 Courier job", city, !city ? "needs a city" : com.beckytidus.girlfriendmod.city.Courier.working(p) ? "on (stop)" : "emeralds"));
         return out;
     }
 

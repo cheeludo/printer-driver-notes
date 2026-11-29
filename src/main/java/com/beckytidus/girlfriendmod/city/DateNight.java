@@ -43,7 +43,7 @@ public final class DateNight {
     /** How long a date lasts once you're there (ticks). Tests shorten it. */
     public static int length = 1800;
     /** For tests. */
-    public static int started, finished;
+    public static int started, finished, fireworks;
     public static String lastVenue = "";
 
     private DateNight() {
@@ -169,6 +169,19 @@ public final class DateNight {
                 p.sendSystemMessage(Component.literal("♥ Date night over: she loved it (+affection).").withColor(0xFF7EB6), true);
                 level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.5f);
                 level.sendParticles(ParticleTypes.HEART, g.getX(), g.getY() + 2, g.getZ(), 8, 0.6, 0.4, 0.6, 0);
+                // under the night sky: a little fireworks show to finish
+                long tod = level.getOverworldClockTime() % 24000L;
+                if (tod > 13000 && tod < 23000 && !d.venue.equals("club") && !d.venue.equals("casino") && level.canSeeSky(p.blockPosition().above())) {
+                    com.beckytidus.girlfriendmod.util.Fireworks.show(level, p);
+                    fireworks++;
+                }
+                com.beckytidus.girlfriendmod.phone.PhoneServer.postFromHer(g, p, switch (d.venue) {
+                    case "beach" -> "Sunset at the beach with my favourite person 🌅";
+                    case "club" -> "Danced all night 💃 my feet hurt and I don't care";
+                    case "penthouse" -> "City lights, just us 🌃";
+                    case "casino" -> "Lucky night at the casino 🎰 (the luck is him)";
+                    default -> "Stargazing date ✨ we found our star";
+                });
             }
         }
     }

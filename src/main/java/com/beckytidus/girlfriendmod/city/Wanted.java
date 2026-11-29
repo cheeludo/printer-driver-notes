@@ -141,13 +141,14 @@ public final class Wanted {
             ServerLevel level = (ServerLevel) p.level();
             double v = Double.isNaN(h.lastX) ? 0 : Math.hypot(car.getX() - h.lastX, car.getZ() - h.lastZ) / 2;
             double mx = car.getX() - h.lastX, mz = car.getZ() - h.lastZ;
+            double impact = Math.max(v, h.lastV); // (you stop dead when you hit something: count how fast you were going just before)
             h.lastV = v;
             h.lastX = car.getX();
             h.lastZ = car.getZ();
             long now = level.getGameTime();
             // a crash: you went into a traffic car at speed
-            if (v > 0.28 && now > h.crashCool) {
-                for (CarEntity o : level.getEntitiesOfClass(CarEntity.class, car.getBoundingBox().inflate(0.5), o -> o != car && o.isTraffic() && !o.herDriving())) {
+            if (impact > 0.28 && now > h.crashCool) {
+                for (CarEntity o : level.getEntitiesOfClass(CarEntity.class, car.getBoundingBox().inflate(0.6), o -> o != car && o.isTraffic() && !o.herDriving())) {
                     var d = o.trafficDriver();
                     if (d != null) d.speed = 0;
                     level.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.5f, 1.4f);
@@ -217,6 +218,8 @@ public final class Wanted {
         if (now - h.lastSeen > (loseBase + losePerStar * h.stars) * 20L) {
             escapes++;
             her(p, "We lost them! Ha! You're amazing.", "Bye, officers~", "*laughing* My heart is pounding. That was so fun.");
+            GirlFriendEntity g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(p);
+            if (g != null && g.distanceTo(p) < 24) com.beckytidus.girlfriendmod.phone.PhoneServer.postFromHer(g, p, h.stars >= 3 ? "We just outran half the city's police 😎🚓" : "Lost the cops. My getaway driver is the best 😎");
             clear(p, "☆☆☆☆☆  You lost them.");
             return;
         }

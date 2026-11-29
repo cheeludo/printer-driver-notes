@@ -133,6 +133,7 @@ public final class Properties {
             case "customs" -> g.pick("Pink Customs is OURS? It's literally pink. I love it.", "Free paint jobs forever~");
             default -> g.pick("A gas station! ...Okay, it's a start. Slushies for life!", "Business owner! I'm so proud of you.");
         });
+        if (g != null) com.beckytidus.girlfriendmod.phone.PhoneServer.postFromHer(g, p, "Guess who owns the " + b.name() + " now? 🏢✨");
         return "🏢 You bought the " + b.name() + " for " + b.price() + " emeralds. It pays " + b.income() + " emeralds every morning.";
     }
 
