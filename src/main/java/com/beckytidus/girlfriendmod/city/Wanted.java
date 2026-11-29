@@ -221,7 +221,7 @@ public final class Wanted {
         }
         // a bust: stopped with a police car right there
         h.lastCd = cd;
-        if (closest != null && cd < 5.5 && (car == null || Math.hypot(car.getX() - car.xo, car.getZ() - car.zo) < 0.04)) h.still += 2;
+        if (closest != null && cd < 7.5 && (car == null || Math.hypot(car.getX() - car.xo, car.getZ() - car.zo) < 0.04)) h.still += 2;
         else h.still = Math.max(0, h.still - 2);
         if (h.still >= 60) {
             busts++;
@@ -287,10 +287,11 @@ public final class Wanted {
         if (cop.tickCount % 12 == 0)
             level.playSound(null, cop.getX(), cop.getY(), cop.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.NEUTRAL, 0.7f, cop.tickCount % 24 == 0 ? 1.4f : 1.0f);
         double y = gr.g() + 1;
-        if (dist < 14 || d.direct && dist < 22) {
+        if (d.directCool > 0) d.directCool--;
+        if (d.directCool == 0 && (dist < 14 || d.direct && dist < 22)) {
             // close: straight at you, stopping just behind
             d.direct = true;
-            double want = dist < 5 ? 0 : Math.min(d.cruise, (dist - 5) * 0.09);
+            double want = dist < 4.5 ? 0 : Math.min(d.cruise, (dist - 4.5) * 0.09);
             d.speed += Math.clamp(want - d.speed, -0.08, 0.03);
             if (d.speed < 0.01 && want == 0) d.speed = 0;
             double dx = you.getX() - cop.getX(), dz = you.getZ() - cop.getZ(), len = Math.max(0.001, Math.hypot(dx, dz));
@@ -299,7 +300,12 @@ public final class Wanted {
             if (!level.getBlockState(at).getCollisionShape(level, at).isEmpty() || !level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()) {
                 d.speed = 0; // a wall in the way
                 next = cop.position();
-            }
+                if (++d.stuck > 30 && dist > 7) {
+                    // stuck on a lamp post or a tree: back to the streets for a bit
+                    d.stuck = 0;
+                    d.directCool = 80;
+                }
+            } else d.stuck = 0;
             float face = (float) Math.toDegrees(Math.atan2(-dx, dz));
             float yaw = cop.getYRot() + net.minecraft.util.Mth.wrapDegrees(face - cop.getYRot()) * 0.3f;
             Vec3 moved = next.subtract(cop.position());
@@ -310,8 +316,8 @@ public final class Wanted {
             cop.setDeltaMovement(new Vec3(moved.x, 0, moved.z));
             return d;
         }
-        if (d.direct) {
-            // fell behind: back onto the nearest lane and the street map
+        if (d.direct && (dist >= 14 || d.directCool > 0)) {
+            // fell behind (or got stuck): back onto the nearest lane and the street map
             Traffic.Driver nd = Traffic.chauffeur(cop, you.getX(), you.getZ());
             if (nd == null) return null;
             nd.chauffeur = false;
@@ -319,6 +325,7 @@ public final class Wanted {
             nd.chase = d.chase;
             nd.cruise = d.cruise;
             nd.speed = d.speed;
+            nd.directCool = d.directCool;
             d = nd;
         }
         // far: along the streets, re-aiming at the junction nearest you each time it picks a turn

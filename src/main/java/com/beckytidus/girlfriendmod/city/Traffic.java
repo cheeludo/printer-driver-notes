@@ -137,6 +137,7 @@ public final class Traffic {
         public boolean chauffeur, arriving, done;
         /** A police car chasing someone (see {@link Wanted}): routes towards them, ignores the lights, sirens on. */
         public boolean police, direct;
+        int stuck, directCool;
         public java.util.UUID chase;
         int destK = -1, destM = -1;
         double tx, tz;

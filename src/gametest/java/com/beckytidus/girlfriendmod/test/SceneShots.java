@@ -2289,19 +2289,25 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
                 // 2. a crash: shunt into the nearest traffic car from behind
                 int poCr0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.crashes);
-                String poTraffic = sp.getServer().computeOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    var list = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(120),
-                        c -> c.isTraffic() && !c.isPolice() && !c.herDriving());
-                    list.sort(java.util.Comparator.comparingDouble(c -> c.distanceToSqr(pl)));
-                    return list.isEmpty() ? "" : list.get(0).getUUID().toString();
-                });
+                String poTraffic = "";
+                for (int poTry = 0; poTry < 15 && poTraffic.isEmpty(); poTry++) {
+                    if (poTry > 0) ctx.waitTicks(20);
+                    poTraffic = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        // one going straight down a street (not turning in a junction)
+                        var list = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(120),
+                            c -> c.isTraffic() && !c.isPolice() && !c.herDriving() && c.trafficDriver() != null && !c.trafficDriver().inJunction && c.trafficDriver().speed > 0.1);
+                        list.sort(java.util.Comparator.comparingDouble(c -> c.distanceToSqr(pl)));
+                        return list.isEmpty() ? "" : list.get(0).getUUID().toString();
+                    });
+                }
+                String poTrafficF = poTraffic;
                 if (!poTraffic.isEmpty()) {
                     for (int i = 0; i < 12; i++) {
                         int step = i;
                         sp.getServer().runOnServer(server -> {
                             var pl = server.getPlayerList().getPlayers().get(0);
-                            var o = server.overworld().getEntity(java.util.UUID.fromString(poTraffic));
+                            var o = server.overworld().getEntity(java.util.UUID.fromString(poTrafficF));
                             if (o == null || !(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car)) return;
                             var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, o.getYRot());
                             double back = Math.max(0, 5 - step * 0.7);
@@ -2313,7 +2319,7 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 String poCrash = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    return "crash=" + (com.beckytidus.girlfriendmod.city.Wanted.crashes - poCr0) + "/stars" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
+                    return (poTrafficF.isEmpty() ? "notraffic " : "") + "crash=" + (com.beckytidus.girlfriendmod.city.Wanted.crashes - poCr0) + "/stars" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
                 });
                 // park on the street again and wait for the police to come
                 sp.getServer().runOnServer(server -> {
