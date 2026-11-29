@@ -2049,9 +2049,10 @@ public class SceneShots implements FabricClientGameTest {
                         g.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
                         g.startRiding(car, true, true);
                     }
-                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend gps casino");
+                    String gpsMsg = com.beckytidus.girlfriendmod.command.Travel.gps(pl, "casino");
                     int trips = com.beckytidus.girlfriendmod.city.Chauffeur.trips;
-                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend letherdrive");
+                    String msg = com.beckytidus.girlfriendmod.city.Chauffeur.start(pl);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHAUFFEUR gps: {} | start: {}", gpsMsg, msg);
                     boolean herDriving = car.getFirstPassenger() instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity && car.isTraffic();
                     return "started=" + (com.beckytidus.girlfriendmod.city.Chauffeur.trips - trips) + " herAtWheel=" + herDriving + " " + car.getUUID();
                 });
@@ -2097,6 +2098,56 @@ public class SceneShots implements FabricClientGameTest {
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     server.overworld().setChunkForced(0, 0, false);
                     SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
+            // a street race: countdown, checkpoints pinned on the map one after another, a time at the end
+            if (only == null || only.isBlank() || only.contains("street_race")) {
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    if (place == null || place.span() <= 0) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
+                    pl.setHealth(pl.getMaxHealth());
+                    pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR, lvl);
+                    car.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    pl.startRiding(car);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend race");
+                    return "cps=" + com.beckytidus.girlfriendmod.city.Race.checkpoints(pl).size();
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(70); // the countdown
+                String pin = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.active + "/" + com.beckytidus.girlfriendmod.client.car.Gps.label);
+                ctx.takeScreenshot("race_start");
+                int fin0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Race.finished);
+                int n = setup.startsWith("cps=") ? Integer.parseInt(setup.substring(4)) : 0;
+                for (int i = 0; i < n; i++) {
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var cps = com.beckytidus.girlfriendmod.city.Race.checkpoints(pl);
+                        if (cps.isEmpty() || !(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car)) return;
+                        // drive there (well, hop there): the next one is whichever is pinned now
+                        int idx = com.beckytidus.girlfriendmod.city.Race.index(pl);
+                        if (idx < 0) return;
+                        var c = cps.get(idx);
+                        car.snapTo(c.x, c.y, c.z, car.getYRot(), 0);
+                    });
+                    ctx.waitTicks(6);
+                }
+                String result = sp.getServer().computeOnServer(server -> "finished=" + (com.beckytidus.girlfriendmod.city.Race.finished - fin0) + " time=" + com.beckytidus.girlfriendmod.city.Race.lastTime);
+                ctx.takeScreenshot("race_finish");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK street_race {} pin={} {} {}", setup, pin, result,
+                    setup.startsWith("cps=") && n >= 3 && pin.startsWith("true/Checkpoint 1/") && result.startsWith("finished=1") ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    pl.stopRiding();
+                    if (v != null) v.discard();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                 });
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(20);

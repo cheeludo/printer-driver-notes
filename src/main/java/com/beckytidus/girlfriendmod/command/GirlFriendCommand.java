@@ -204,7 +204,7 @@ public class GirlFriendCommand {
     private static void registerGirlFriendCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("girlfriend")
             .executes(context -> {
-                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | gps <place> | letherdrive | horn | fireworks | undo | undoroad | dreamhouse | testworld");
+                reply(context, "/girlfriend summon | stats | list | name <name> | skin <username|reset> | interact <name> | where | call | home | sethome | city [2-14] | penthouse | casino | airport | travel | car | jet | garage | club | gps <place> | letherdrive | race | horn | fireworks | undo | undoroad | dreamhouse | testworld");
                 reply(context, "Keys: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer a scene · F6 screenshot");
                 reply(context, "Sneak + right-click her for the menu, sneak + right-click furniture to turn it. Talk to her in chat!");
                 return 1;
@@ -450,6 +450,11 @@ public class GirlFriendCommand {
                         g.say(pts >= 5000 ? g.pick("FIVE THOUSAND?! Marry me. Wait.", "That was the best drift I've ever seen. EVER.") : g.pick("Ooh, " + pts + " points!", "Again! Again!", "Smooth~ I'm impressed."));
                 return 1;
             })))
+            .then(Commands.literal("race").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                p.sendSystemMessage(GirlfriendText.info(com.beckytidus.girlfriendmod.city.Race.start(p)));
+                return 1;
+            }))
             .then(Commands.literal("horn").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 if (p.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.honk();

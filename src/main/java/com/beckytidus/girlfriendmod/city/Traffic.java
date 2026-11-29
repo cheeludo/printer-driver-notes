@@ -37,17 +37,17 @@ public final class Traffic {
     }
 
     /** The grid a car drives on (from the saved city). */
-    record Grid(int x0, int z0, int size, int g) {
-        int jx(int k) {
+    public record Grid(int x0, int z0, int size, int g) {
+        public int jx(int k) {
             return x0 + k * CityBuilder.P;
         }
 
-        int jz(int m) {
+        public int jz(int m) {
             return z0 + m * CityBuilder.P;
         }
     }
 
-    static Grid grid(MinecraftServer server) {
+    public static Grid grid(MinecraftServer server) {
         var p = CityLife.place(server);
         if (p == null || p.span() <= 0) return null;
         int size = (p.span() - CityBuilder.ROAD) / CityBuilder.P;

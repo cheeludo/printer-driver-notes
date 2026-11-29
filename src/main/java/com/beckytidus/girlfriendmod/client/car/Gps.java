@@ -15,6 +15,8 @@ public final class Gps {
     public static boolean active;
     public static double x, z;
     public static String label = "";
+    /** A race checkpoint rather than a place: no "you've arrived" (the server moves it on). */
+    public static boolean race;
     /** For tests. */
     public static int arrivals;
     private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
@@ -27,11 +29,12 @@ public final class Gps {
             active = false;
             return;
         }
-        String[] f = data.split("\\|", 3);
+        String[] f = data.split("\\|", 4);
         try {
             x = Double.parseDouble(f[0]);
             z = Double.parseDouble(f[1]);
             label = f.length > 2 ? f[2] : "";
+            race = f.length > 3 && f[3].equals("race");
             active = true;
         } catch (NumberFormatException e) {
             active = false;
@@ -43,7 +46,7 @@ public final class Gps {
     }
 
     public static void tick(Minecraft mc) {
-        if (!active || mc.player == null) return;
+        if (!active || mc.player == null || race) return;
         if (distance(mc) < 14) {
             active = false;
             arrivals++;
