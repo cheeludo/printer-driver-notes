@@ -303,6 +303,7 @@ public class CarEntity extends Mob {
 
     @Override
     public void travel(Vec3 input) {
+        if (traffic != null) return; // the traffic driver moves it
         if (kind != 3 || getControllingPassenger() == null || !isLocalInstanceAuthoritative()) {
             super.travel(input);
             return;
@@ -357,9 +358,40 @@ public class CarEntity extends Mob {
     }
 
     private boolean valetChecked;
+    /** Set while it's a city traffic car (driving itself); cleared the moment someone gets in. Never saved. */
+    private com.beckytidus.girlfriendmod.city.Traffic.Driver traffic;
+
+    public boolean isTraffic() {
+        return traffic != null;
+    }
+
+    public com.beckytidus.girlfriendmod.city.Traffic.Driver trafficDriver() {
+        return traffic;
+    }
+
+    public void makeTraffic(com.beckytidus.girlfriendmod.city.Traffic.Driver d) {
+        traffic = d;
+        setNoGravity(true);
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return traffic == null && super.shouldBeSaved();
+    }
 
     @Override
     public void tick() {
+        if (!level().isClientSide() && traffic != null) {
+            if (!getPassengers().isEmpty()) {
+                // someone got in: it's theirs now
+                traffic = null;
+                setNoGravity(false);
+                speed = 0;
+            } else if (!com.beckytidus.girlfriendmod.city.Traffic.drive(this, traffic)) {
+                discard();
+                return;
+            }
+        }
         if (!level().isClientSide()) {
             if (!valetChecked) {
                 valetChecked = true;

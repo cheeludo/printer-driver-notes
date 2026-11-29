@@ -946,7 +946,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 ctx.takeScreenshot("city_penthouse");
                 // the bedroom wall with the safe, the terrace with the pool, then the lit-up suite from outside at night
-                double[][] phViews = {{4.5, 1.2, 8.5, 180, 8}, {12.5, 1.6, 22.5, 180, 4}, {30, 4, 30, 135, 2}};
+                double[][] phViews = {{4.5, 1.2, 8.5, 180, 8}, {12.5, 1.6, 22.5, 180, 4}, {12.5, 1.2, 20.5, 180, 4}};
                 String[] phNames = {"penthouse_bedroom_safe", "penthouse_terrace", "penthouse_outside_night"};
                 for (int v = 0; v < phViews.length; v++) {
                     double[] vw = phViews[v];
@@ -1623,6 +1623,110 @@ public class SceneShots implements FabricClientGameTest {
                     SceneStage.stop(server);
                 });
                 ctx.waitTicks(10);
+            }
+            // city traffic: cars drive the streets, stop at red lights and for you, honk; get in one and the minimap shows up
+            if (only == null || only.isBlank() || only.contains("city_traffic")) {
+                String start = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    if (place == null || place.span() <= 0) return "no city";
+                    var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.setHealth(pl.getMaxHealth());
+                    // stand on the sidewalk, out of the cars' way
+                    pl.teleportTo(server.overworld(), at.getX() - 2.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 180f, 10f, true);
+                    return "ok";
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                int spawned0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Traffic.spawned);
+                ctx.waitTicks(200);
+                String moving = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var cars = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(130), c -> c.isTraffic());
+                    StringBuilder sb = new StringBuilder();
+                    for (var c : cars) sb.append(c.getUUID()).append(',').append(c.getX()).append(',').append(c.getZ()).append(';');
+                    return cars.size() + "|" + sb;
+                });
+                ctx.waitTicks(80);
+                String moved = sp.getServer().computeOnServer(server -> {
+                    String[] parts = moving.split("\\|", 2);
+                    int far = 0;
+                    if (parts.length > 1) for (String c : parts[1].split(";")) {
+                        if (c.isEmpty()) continue;
+                        String[] f = c.split(",");
+                        var e = server.overworld().getEntity(java.util.UUID.fromString(f[0]));
+                        if (e != null && Math.hypot(e.getX() - Double.parseDouble(f[1]), e.getZ() - Double.parseDouble(f[2])) > 4) far++;
+                    }
+                    return String.valueOf(far);
+                });
+                ctx.takeScreenshot("traffic_street");
+                // lights at the junctions round here
+                String lights = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    int red = 0, green = 0, yellow = 0;
+                    var base = pl.blockPosition();
+                    for (int dx = -48; dx <= 48; dx++) for (int dz = -48; dz <= 48; dz++) {
+                        var st = server.overworld().getBlockState(new net.minecraft.core.BlockPos(base.getX() + dx, com.beckytidus.girlfriendmod.city.CityLife.place(server).ground() + 3, base.getZ() + dz));
+                        if (st.is(net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK)) red++;
+                        if (st.is(net.minecraft.world.level.block.Blocks.VERDANT_FROGLIGHT)) green++;
+                        if (st.is(net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT)) yellow++;
+                    }
+                    return "red=" + red + " green=" + green + " yellow=" + yellow;
+                });
+                ctx.waitTicks(300);
+                // stand in front of a car: it stops, then honks
+                int honks0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Traffic.honks);
+                String blockTest = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var cars = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, pl.getBoundingBox().inflate(100),
+                        c -> c.isTraffic() && c.trafficDriver().speed > 0.15 && !c.trafficDriver().inJunction);
+                    if (cars.isEmpty()) return "none";
+                    var c = cars.get(0);
+                    var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, c.getYRot());
+                    pl.teleportTo(server.overworld(), c.getX() + fwd.x * 6, c.getY(), c.getZ() + fwd.z * 6, java.util.Set.of(), c.getYRot() + 180, 10f, true);
+                    return c.getUUID().toString();
+                });
+                ctx.waitTicks(110);
+                String stopRes = sp.getServer().computeOnServer(server -> {
+                    if (blockTest.equals("none")) return "noCar";
+                    var e = server.overworld().getEntity(java.util.UUID.fromString(blockTest));
+                    if (!(e instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) || !c.isTraffic()) return "gone";
+                    return String.format(java.util.Locale.ROOT, "speed=%.2f dist=%.1f honks=%d", c.trafficDriver().speed, c.distanceTo(server.getPlayerList().getPlayers().get(0)),
+                        com.beckytidus.girlfriendmod.city.Traffic.honks - honks0);
+                });
+                ctx.takeScreenshot("traffic_stopped_for_you");
+                // hop in: it's ours now, and the minimap shows
+                String hop = sp.getServer().computeOnServer(server -> {
+                    if (blockTest.equals("none")) return "noCar";
+                    var e = server.overworld().getEntity(java.util.UUID.fromString(blockTest));
+                    if (!(e instanceof com.beckytidus.girlfriendmod.entity.CarEntity c)) return "gone";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.startRiding(c);
+                    return "riding=" + (pl.getVehicle() == c);
+                });
+                ctx.waitTicks(10);
+                String mine = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    return pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? "traffic=" + c.isTraffic() : "notInCar";
+                });
+                ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+                ctx.waitTicks(30);
+                int frames = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Minimap.frames);
+                ctx.takeScreenshot("minimap_in_car");
+                int spawned = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Traffic.spawned) - spawned0;
+                int reds = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Traffic.redStops);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_traffic {} spawned={} cars={} moved={} {} redStops={} stop: {} {} {} minimapFrames={} {}", start, spawned,
+                    moving.split("\\|")[0], moved, lights, reds, stopRes, hop, mine, frames,
+                    start.equals("ok") && spawned >= 4 && Integer.parseInt(moved) >= 2 && !lights.contains("red=0 green=0") && reds > 0
+                        && stopRes.startsWith("speed=0.00") && !stopRes.contains("honks=0") && mine.equals("traffic=false") && frames > 0 ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    pl.stopRiding();
+                    if (v != null) v.discard();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
             }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {

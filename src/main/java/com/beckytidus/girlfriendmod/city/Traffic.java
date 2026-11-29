@@ -1,0 +1,348 @@
+package com.beckytidus.girlfriendmod.city;
+
+import com.beckytidus.girlfriendmod.entity.CarEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * City traffic: cars that drive the street grid on their own. They keep to the right-hand lane, stop at red lights
+ * (the junction poles show red / yellow / green), slow down behind each other and for anyone standing in the road
+ * (and honk if you don't move), and pick a way to go at each junction. Only near you, so it costs nothing elsewhere;
+ * they aren't saved. Get into one and it's yours.
+ */
+public final class Traffic {
+    /** Signal cycle at each junction: north-south green, yellow, then east-west green, yellow. */
+    static final int CYCLE = 400, GREEN = 170, YELLOW = 30;
+    private static final Random R = new Random();
+    /** For tests and the minimap. */
+    public static int spawned, redStops, honks;
+    public static boolean enabled = true;
+
+    private Traffic() {
+    }
+
+    /** The grid a car drives on (from the saved city). */
+    record Grid(int x0, int z0, int size, int g) {
+        int jx(int k) {
+            return x0 + k * CityBuilder.P;
+        }
+
+        int jz(int m) {
+            return z0 + m * CityBuilder.P;
+        }
+    }
+
+    static Grid grid(MinecraftServer server) {
+        var p = CityLife.place(server);
+        if (p == null || p.span() <= 0) return null;
+        int size = (p.span() - CityBuilder.ROAD) / CityBuilder.P;
+        return size < 1 ? null : new Grid(p.x0(), p.z0(), size, p.ground());
+    }
+
+    // directions: 0 north (-z), 1 east (+x), 2 south (+z), 3 west (-x)
+    static final int[] DX = {0, 1, 0, -1}, DZ = {-1, 0, 1, 0};
+
+    static double laneX(int dir, double X) {
+        return dir == 2 ? X + 3.5 : X + 7.5;
+    }
+
+    static double laneZ(int dir, double Z) {
+        return dir == 1 ? Z + 7.5 : Z + 3.5;
+    }
+
+    static boolean vertical(int dir) {
+        return dir == 0 || dir == 2;
+    }
+
+    /** Where a car going {@code dir} enters junction (X, Z). */
+    static Vec3 entry(int dir, double X, double Z, double y) {
+        return switch (dir) {
+            case 2 -> new Vec3(X + 3.5, y, Z);
+            case 0 -> new Vec3(X + 7.5, y, Z + 11);
+            case 1 -> new Vec3(X, y, Z + 7.5);
+            default -> new Vec3(X + 11, y, Z + 3.5);
+        };
+    }
+
+    /** Where a car going {@code dir} leaves junction (X, Z). */
+    static Vec3 exit(int dir, double X, double Z, double y) {
+        return switch (dir) {
+            case 2 -> new Vec3(X + 3.5, y, Z + 11);
+            case 0 -> new Vec3(X + 7.5, y, Z);
+            case 1 -> new Vec3(X + 11, y, Z + 7.5);
+            default -> new Vec3(X, y, Z + 3.5);
+        };
+    }
+
+    /** The light for a car going {@code dir} at junction (k, m): 2 green, 1 yellow, 0 red. */
+    static int light(long time, int k, int m, int dir) {
+        int t = (int) Math.floorMod(time + k * 97L + m * 61L, CYCLE);
+        boolean ns = t < CYCLE / 2;
+        int inPhase = ns ? t : t - CYCLE / 2;
+        boolean mine = vertical(dir) == ns;
+        if (!mine) return 0;
+        return inPhase < GREEN ? 2 : 1;
+    }
+
+    private static boolean isRoad(BlockState s) {
+        return s.is(Blocks.BLACK_CONCRETE) || s.is(Blocks.YELLOW_CONCRETE) || s.is(Blocks.WHITE_CONCRETE);
+    }
+
+    /** Is there a drivable street from junction (k, m) going {@code dir}? */
+    static boolean street(ServerLevel level, Grid gr, int k, int m, int dir) {
+        int nk = k + DX[dir], nm = m + DZ[dir];
+        if (nk < 0 || nm < 0 || nk > gr.size() || nm > gr.size()) return false;
+        // look at the lane halfway along
+        double X = gr.jx(k), Z = gr.jz(m);
+        Vec3 a = exit(dir, X, Z, gr.g()), b = entry(dir, gr.jx(nk), gr.jz(nm), gr.g());
+        BlockPos mid = BlockPos.containing((a.x + b.x) / 2, gr.g(), (a.z + b.z) / 2);
+        if (!level.hasChunkAt(mid)) return false;
+        return isRoad(level.getBlockState(mid));
+    }
+
+    // ---------------------------------------------------------------- one car's driver
+
+    /** The brain in a traffic car: where it's going and how fast. */
+    public static final class Driver {
+        int dir, k, m;           // heading, and the junction it's driving towards (or through)
+        public boolean inJunction;
+        final Deque<Vec3> path = new ArrayDeque<>();
+        public double speed, cruise;
+        int stopped, honkCooldown;
+        public String why = "";
+
+        Driver(int dir, int k, int m, double cruise) {
+            this.dir = dir;
+            this.k = k;
+            this.m = m;
+            this.cruise = cruise;
+        }
+    }
+
+    /** Moves a traffic car one tick. Returns false if it should be removed (lost its way). */
+    public static boolean drive(CarEntity car, Driver d) {
+        if (!(car.level() instanceof ServerLevel level)) return true;
+        Grid gr = grid(level.getServer());
+        if (gr == null) return false;
+        double y = gr.g() + 1;
+        if (d.path.isEmpty()) {
+            if (!d.inJunction) {
+                // at the junction's edge: choose where to go and plan the curve through it
+                List<Integer> ways = new ArrayList<>();
+                List<Integer> weights = new ArrayList<>();
+                int right = (d.dir + 1) % 4, left = (d.dir + 3) % 4;
+                // right-hand traffic: "right" of north is east
+                for (int[] w : new int[][]{{d.dir, 6}, {right, 3}, {left, 2}}) if (street(level, gr, d.k, d.m, w[0])) {
+                    ways.add(w[0]);
+                    weights.add(w[1]);
+                }
+                if (ways.isEmpty()) {
+                    int back = (d.dir + 2) % 4;
+                    if (!street(level, gr, d.k, d.m, back)) return false;
+                    ways.add(back);
+                    weights.add(1);
+                }
+                int total = 0;
+                for (int w : weights) total += w;
+                int roll = R.nextInt(total), out = ways.get(0);
+                for (int i = 0; i < ways.size(); i++) {
+                    roll -= weights.get(i);
+                    if (roll < 0) {
+                        out = ways.get(i);
+                        break;
+                    }
+                }
+                double X = gr.jx(d.k), Z = gr.jz(d.m);
+                Vec3 a = entry(d.dir, X, Z, y), c = exit(out, X, Z, y);
+                Vec3 ctrl;
+                if (out == d.dir) ctrl = a.add(c).scale(0.5);
+                else if (out == (d.dir + 2) % 4) ctrl = new Vec3(X + 5.5, y, Z + 5.5); // a U-turn round the middle
+                else if (vertical(d.dir)) ctrl = new Vec3(laneX(d.dir, X), y, laneZ(out, Z));
+                else ctrl = new Vec3(laneX(out, X), y, laneZ(d.dir, Z));
+                for (int i = 1; i <= 8; i++) {
+                    double t = i / 8.0;
+                    d.path.add(a.scale((1 - t) * (1 - t)).add(ctrl.scale(2 * t * (1 - t))).add(c.scale(t * t)));
+                }
+                d.dir = out;
+                d.inJunction = true;
+            } else {
+                // out of the junction: straight down the street to the next one
+                d.k += DX[d.dir];
+                d.m += DZ[d.dir];
+                d.inJunction = false;
+                d.path.add(entry(d.dir, gr.jx(d.k), gr.jz(d.m), y));
+            }
+        }
+        Vec3 pos = car.position();
+        Vec3 target = d.path.peekFirst();
+        Vec3 to = new Vec3(target.x - pos.x, 0, target.z - pos.z);
+        double dist = to.length();
+        // how fast it wants to go
+        double want = d.inJunction ? Math.min(d.cruise, 0.26) : d.cruise;
+        d.why = "";
+        if (!d.inJunction && dist < 9) {
+            int l = light(level.getGameTime(), d.k, d.m, d.dir);
+            if (l == 0 || l == 1 && dist > 3) {
+                want = dist < 1.2 ? 0 : Math.min(want, (dist - 1) * 0.08);
+                d.why = "light";
+            }
+        }
+        // anything in front of it: another car, a person, her, you
+        Vec3 fwd = Vec3.directionFromRotation(0, car.getYRot());
+        AABB look = car.getBoundingBox().inflate(7, 1, 7);
+        double nearest = 99;
+        Entity blocker = null;
+        for (Entity e : level.getEntities(car, look, e -> e.isAlive() && !e.isSpectator() && !car.hasPassenger(e)
+            && (e instanceof net.minecraft.world.entity.LivingEntity || e instanceof CarEntity))) {
+            if (e.getVehicle() != null && e.getVehicle() != car) continue; // count the car, not the people in it
+            Vec3 rel = e.position().subtract(pos);
+            double ahead = rel.x * fwd.x + rel.z * fwd.z, side = Math.abs(rel.x * fwd.z - rel.z * fwd.x);
+            if (ahead > 0.5 && side < 1.8 && ahead < nearest) {
+                nearest = ahead;
+                blocker = e;
+            }
+        }
+        if (nearest < 7) {
+            want = Math.min(want, nearest < 3.6 ? 0 : (nearest - 3.6) * 0.1);
+            d.why = "blocked";
+        }
+        d.speed += Math.clamp(want - d.speed, -0.06, 0.02);
+        if (d.speed < 0.003 && want == 0) d.speed = 0;
+        if (d.speed == 0) {
+            d.stopped++;
+            if (d.why.equals("light") && d.stopped == 1) redStops++;
+            // someone standing in the road: a polite honk, then a less polite one
+            if (blocker instanceof ServerPlayer && d.stopped > 40 && d.honkCooldown <= 0) {
+                level.playSound(null, car.getX(), car.getY(), car.getZ(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 1f, 1.6f);
+                d.honkCooldown = 60;
+                honks++;
+            }
+        } else d.stopped = 0;
+        if (d.honkCooldown > 0) d.honkCooldown--;
+        // move along the path
+        double step = d.speed;
+        Vec3 p = pos;
+        while (step > 0 && !d.path.isEmpty()) {
+            Vec3 t = d.path.peekFirst();
+            Vec3 v = new Vec3(t.x - p.x, 0, t.z - p.z);
+            double len = v.length();
+            if (len <= step) {
+                p = new Vec3(t.x, y, t.z);
+                step -= len;
+                d.path.pollFirst();
+                if (d.path.isEmpty()) break;
+            } else {
+                p = p.add(v.scale(step / len));
+                step = 0;
+            }
+        }
+        Vec3 moved = new Vec3(p.x - pos.x, 0, p.z - pos.z);
+        float yaw = car.getYRot();
+        if (moved.lengthSqr() > 1e-6) {
+            float face = (float) Math.toDegrees(Math.atan2(-moved.x, moved.z));
+            yaw = yaw + net.minecraft.util.Mth.wrapDegrees(face - yaw) * 0.5f;
+        }
+        car.setPos(p.x, y, p.z);
+        car.setYRot(yaw);
+        car.setYHeadRot(yaw);
+        car.yBodyRot = yaw;
+        car.setDeltaMovement(moved);
+        return true;
+    }
+
+    // ---------------------------------------------------------------- keeping the streets busy near you
+
+    /** Every second: spawn cars near players in the city, clear far ones, and switch the lights. */
+    public static void tick(MinecraftServer server) {
+        if (!enabled || server.getTickCount() % 20 != 3) return;
+        Grid gr = grid(server);
+        if (gr == null) return;
+        ServerLevel level = server.overworld();
+        int span = gr.size() * CityBuilder.P + CityBuilder.ROAD;
+        int target = Math.min(40, 8 + gr.size() * 3);
+        List<ServerPlayer> inCity = new ArrayList<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers())
+            if (p.level() == level && !p.isSpectator() && p.getX() > gr.x0() - 80 && p.getX() < gr.x0() + span + 80 && p.getZ() > gr.z0() - 80 && p.getZ() < gr.z0() + span + 80)
+                inCity.add(p);
+        List<CarEntity> cars = new ArrayList<>();
+        for (CarEntity c : level.getEntitiesOfClass(CarEntity.class, new AABB(gr.x0() - 140, gr.g() - 8, gr.z0() - 140, gr.x0() + span + 140, gr.g() + 12, gr.z0() + span + 140),
+            c -> c.isTraffic())) {
+            boolean near = false;
+            for (ServerPlayer p : inCity) if (p.distanceToSqr(c) < 130 * 130) near = true;
+            if (!near) c.discard();
+            else cars.add(c);
+        }
+        for (ServerPlayer p : inCity) lights(level, gr, p);
+        if (inCity.isEmpty()) return;
+        for (int tries = 0; tries < 6 && cars.size() < target; tries++) {
+            ServerPlayer p = inCity.get(R.nextInt(inCity.size()));
+            CarEntity c = spawnNear(level, gr, p, cars);
+            if (c != null) cars.add(c);
+        }
+    }
+
+    private static CarEntity spawnNear(ServerLevel level, Grid gr, ServerPlayer p, List<CarEntity> cars) {
+        int k = R.nextInt(gr.size() + 1), m = R.nextInt(gr.size() + 1), dir = R.nextInt(4);
+        if (!street(level, gr, k, m, dir)) return null;
+        double y = gr.g() + 1;
+        Vec3 a = exit(dir, gr.jx(k), gr.jz(m), y), b = entry(dir, gr.jx(k + DX[dir]), gr.jz(m + DZ[dir]), y);
+        Vec3 at = a.add(b.subtract(a).scale(0.15 + R.nextDouble() * 0.6));
+        double dist = Math.sqrt(p.distanceToSqr(at));
+        if (dist < 28 || dist > 100) return null;
+        if (!level.hasChunkAt(BlockPos.containing(at))) return null;
+        for (CarEntity o : cars) if (o.distanceToSqr(at) < 14 * 14) return null;
+        int roll = R.nextInt(10);
+        EntityType<CarEntity> type = roll < 5 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR : roll < 7 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR
+            : roll < 9 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN;
+        CarEntity car = new CarEntity(type, level);
+        float yaw = (float) Math.toDegrees(Math.atan2(-DX[dir], DZ[dir]));
+        car.snapTo(at.x, y, at.z, yaw, 0);
+        car.setColor(DyeColor.values()[R.nextInt(DyeColor.values().length)]);
+        Driver d = new Driver(dir, k + DX[dir], m + DZ[dir], 0.32 + R.nextDouble() * 0.14);
+        d.path.add(b);
+        car.makeTraffic(d);
+        if (!level.addFreshEntity(car)) return null;
+        spawned++;
+        return car;
+    }
+
+    /** The signals at the junctions around you: the post just under each corner lamp turns red, yellow or green. */
+    private static void lights(ServerLevel level, Grid gr, ServerPlayer p) {
+        long time = level.getGameTime();
+        BlockState red = Blocks.REDSTONE_BLOCK.defaultBlockState(), yellow = Blocks.OCHRE_FROGLIGHT.defaultBlockState(), green = Blocks.VERDANT_FROGLIGHT.defaultBlockState();
+        for (int k = 0; k <= gr.size(); k++) {
+            for (int m = 0; m <= gr.size(); m++) {
+                int X = gr.jx(k), Z = gr.jz(m);
+                if (Math.abs(X + 5 - p.getX()) > 96 || Math.abs(Z + 5 - p.getZ()) > 96) continue;
+                // north-west and south-east corners show north-south traffic; the other two, east-west
+                int[][] corners = {{0, 0, 2}, {10, 10, 0}, {10, 0, 3}, {0, 10, 1}};
+                for (int[] c : corners) {
+                    BlockPos at = new BlockPos(X + c[0], gr.g() + 3, Z + c[1]);
+                    if (!level.hasChunkAt(at)) continue;
+                    BlockState now = level.getBlockState(at);
+                    if (!(now.is(Blocks.ANDESITE_WALL) || now.is(Blocks.REDSTONE_BLOCK) || now.is(Blocks.OCHRE_FROGLIGHT) || now.is(Blocks.VERDANT_FROGLIGHT))) continue;
+                    // only where there's a real lamp post (not a tree or the park)
+                    if (!level.getBlockState(at.above()).is(Blocks.LANTERN)) continue;
+                    int l = light(time, k, m, c[2]);
+                    BlockState want = l == 2 ? green : l == 1 ? yellow : red;
+                    if (now != want) level.setBlock(at, want, 2);
+                }
+            }
+        }
+    }
+}

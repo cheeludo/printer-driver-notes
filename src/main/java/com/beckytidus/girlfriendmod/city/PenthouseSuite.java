@@ -35,7 +35,7 @@ public final class PenthouseSuite {
     static void build(BuildQueue.Builder b, int lotX, int lotZ, int F) {
         int ox = lotX + 1, oz = lotZ + 1;
         lastOrigin = new BlockPos(ox, F, oz);
-        BlockState air = CityBuilder.AIR, glass = mc("gray_stained_glass"), frame = mc("black_concrete"), white = mc("white_concrete"),
+        BlockState air = CityBuilder.AIR, glass = mc("glass"), frame = mc("black_concrete"), white = mc("white_concrete"),
             quartz = mc("smooth_quartz"), dark = mc("polished_blackstone"), wood = mc("dark_oak_planks"), light = mc("sea_lantern"),
             deck = mc("stripped_birch_wood"), pink = mc("pink_concrete"), neon = mc("pearlescent_froglight");
         // clear the crown (spire or helipad) and anything above
@@ -188,6 +188,12 @@ public final class PenthouseSuite {
         add.accept(new int[]{2, 12, E}, "jewelry_box");
         add.accept(new int[]{5, 13, N}, "laundry_hamper");
         add.accept(new int[]{2, 14, E}, "big_plant");
+        // finishing touches: a fireplace in the bedroom, art and plants, a telescope at the window
+        add.accept(new int[]{8, 5, W}, "fireplace");
+        add.accept(new int[]{19, 2, Sd}, "wall_art");
+        add.accept(new int[]{20, 13, N}, "big_plant");
+        add.accept(new int[]{21, 14, N}, "telescope");
+        add.accept(new int[]{11, 9, N}, "side_table");
         // the terrace: loungers by the pool, the hot tub, a fire pit
         for (int lx = 3; lx <= 11; lx += 2) add.accept(new int[]{lx, 17, Sd}, "pool_lounger");
         add.accept(new int[]{17, 19, N}, "hot_tub");
