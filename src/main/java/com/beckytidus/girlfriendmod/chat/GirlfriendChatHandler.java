@@ -127,6 +127,11 @@ public final class GirlfriendChatHandler {
                 return;
             }
         }
+        // making out: standing anywhere, or leaning over the seats when you're sitting together
+        if (content.matches(".*\\b(make ?out|making out|makeout|kiss me (properly|for real|like you mean it|the way i like it|how i like it)|come (here and )?kiss me|let'?s kiss)\\b.*")) {
+            sender.level().getServer().execute(() -> com.beckytidus.girlfriendmod.interaction.Makeout.start(gf, sender));
+            return;
+        }
         // big days: our love tree, her birthday, the scrapbook, fireworks
         if (content.matches(".*\\bplant\\b.*\\btree\\b.*|.*\\blove tree\\b.*")) {
             sender.level().getServer().execute(() -> gf.sayUrgent(gf.life().bigDays().plantTree(sender)));

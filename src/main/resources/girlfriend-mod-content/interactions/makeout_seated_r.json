@@ -1,0 +1,75 @@
+{
+  "name": "Make out (seats)",
+  "description": "Leaning over the seats to kiss (she's on your right).",
+  "show_in_menu": false,
+  "menu_order": 4,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 40,
+  "in_place": true,
+  "move_player": false,
+  "lock_movement": true,
+  "camera": "third_person_front",
+  "stages": [
+    {
+      "id": "kiss",
+      "girlfriend_animation": "makeout_seat_r_gf",
+      "player_animation": "makeout_seat_r_player",
+      "duration": 160,
+      "choice_prompt": "She leans over the seat and doesn't let go.",
+      "choices": [
+        {
+          "label": "Keep kissing",
+          "next": "kiss"
+        },
+        {
+          "label": "Pull back",
+          "next": "end"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "face": "blush",
+          "say": [
+            "*leans across and kisses you*",
+            "*grabs your collar and pulls you over to her* C'mere~",
+            "*cups your cheek and kisses you slow*"
+          ]
+        },
+        {
+          "t": 70,
+          "say": [
+            "*breaks for half a second* ...hi. *kisses you again*",
+            "*tugs you closer by your collar*",
+            "*giggles into the kiss*",
+            "*runs her fingers through your hair*"
+          ]
+        },
+        {
+          "t": 40,
+          "particle": "heart",
+          "count": 3,
+          "mood": 2
+        },
+        {
+          "t": 120,
+          "particle": "heart",
+          "count": 2,
+          "affection": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 4,
+    "relationship": 2,
+    "mood": 10
+  },
+  "finish_lines": [
+    "*sits back, flushed* ...the windows are all fogged up now. Hehe.",
+    "*fixes her hair* Okay. Okay. Where were we going?",
+    "*grins at you* Best seat in the house."
+  ]
+}

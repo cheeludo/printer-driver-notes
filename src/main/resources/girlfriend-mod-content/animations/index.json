@@ -266,6 +266,16 @@
     "whisper_gf",
     "whisper_player",
     "workbench_fix_player",
-    "workbench_sit_gf"
+    "workbench_sit_gf",
+    "makeout_gf",
+    "makeout_player",
+    "makeout_face_gf",
+    "makeout_face_player",
+    "makeout_seat_r_gf",
+    "makeout_seat_r_player",
+    "makeout_seat_l_gf",
+    "makeout_seat_l_player",
+    "makeout_couch_gf",
+    "makeout_couch_player"
   ]
 }

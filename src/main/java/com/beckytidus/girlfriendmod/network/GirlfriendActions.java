@@ -184,6 +184,7 @@ public final class GirlfriendActions {
             case "hug" -> {
                 if (affection(gf, HugAndHitResponses.pickHug(gf), 2)) paired(gf, player, "hug", Emotes.HUG);
             }
+            case "makeout" -> com.beckytidus.girlfriendmod.interaction.Makeout.start(gf, player);
             case "headpat" -> {
                 if (affection(gf, HugAndHitResponses.pickHeadpat(gf), 1)) paired(gf, player, "headpat", Emotes.HEADPAT);
             }
@@ -211,6 +212,10 @@ public final class GirlfriendActions {
                 paired(gf, player, "dance", Emotes.DANCE);
             }
             case "interact" -> {
+                if (payload.argument().equals("makeout")) {
+                    com.beckytidus.girlfriendmod.interaction.Makeout.start(gf, player);
+                    return;
+                }
                 InteractionDef def = GirlfriendContent.interaction(payload.argument());
                 if (def == null) return;
                 String problem = gf.startInteraction(player, def, false);

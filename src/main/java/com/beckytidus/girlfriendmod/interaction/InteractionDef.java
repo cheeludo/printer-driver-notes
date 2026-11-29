@@ -39,6 +39,8 @@ public final class InteractionDef {
     // player handling
     /** false = the player isn't moved, turned or animated (e.g. they're asleep in bed). */
     public final boolean movePlayer;
+    /** Nobody moves: you both stay where you are (sitting in a car, say) and just play the animations. */
+    public final boolean inPlace;
     /** Ends (with rewards) when the player stops sleeping. */
     public final boolean untilOwnerWakes;
     public final boolean lockMovement;
@@ -89,7 +91,8 @@ public final class InteractionDef {
         this.girlfriendYawOffset = flt(pos, "girlfriend_yaw_offset", 0f);
         this.playerYawOffset = flt(pos, "player_yaw_offset", 0f);
 
-        this.movePlayer = bool(j, "move_player", true);
+        this.inPlace = bool(j, "in_place", false);
+        this.movePlayer = !inPlace && bool(j, "move_player", true);
         this.untilOwnerWakes = bool(j, "until_owner_wakes", false);
         this.lockMovement = bool(j, "lock_movement", true);
         this.cancelOnSneak = bool(j, "cancel_on_sneak", true);

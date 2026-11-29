@@ -3588,6 +3588,81 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
                 stageCheck(ctx, sp, "suburbs");
             }
+            // making out: standing, then leaning over the seats in the car, not while it's moving, and the couch choice
+            if (only == null || only.isBlank() || only.contains("makeout")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String mkStand = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = liveGirl(server, pl);
+                    g.setRelationshipLevel(100);
+                    g.teleportTo(pl.getX() + 1.2, pl.getY(), pl.getZ() + 0.5);
+                    String why = com.beckytidus.girlfriendmod.interaction.Makeout.start(g, pl);
+                    return "why=" + why + " scene=" + g.getInteractionId();
+                });
+                ctx.waitTicks(50);
+                ctx.takeScreenshot("makeout_standing");
+                String mkMid = sp.getServer().computeOnServer(server -> {
+                    var g = liveGirl(server, server.getPlayerList().getPlayers().get(0));
+                    String r = "still=" + g.getInteractionId();
+                    if (g.getSession() != null) g.getSession().stop(server.getPlayerList().getPlayers().get(0));
+                    return r;
+                });
+                ctx.waitTicks(20);
+                // in the car: you driving, her in the passenger seat
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var g = liveGirl(server, pl);
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR, lvl);
+                    car.snapTo(pl.getX() + 3.5, pl.getY(), pl.getZ() + 3.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    MK_CAR = car;
+                });
+                ctx.waitTicks(20);
+                String mkMoving = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = liveGirl(server, pl);
+                    pl.startRiding(MK_CAR);
+                    g.startRiding(MK_CAR, true, true);
+                    MK_CAR.setDeltaMovement(0.4, 0, 0);
+                    String why = com.beckytidus.girlfriendmod.interaction.Makeout.start(g, pl);
+                    MK_CAR.setDeltaMovement(0, 0, 0);
+                    return "riding=" + (g.getVehicle() == MK_CAR && pl.getVehicle() == MK_CAR) + " why=" + why;
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
+                ctx.waitTicks(20);
+                String mkSeat = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = liveGirl(server, pl);
+                    MK_CAR.setDeltaMovement(0, 0, 0);
+                    String why = com.beckytidus.girlfriendmod.interaction.Makeout.start(g, pl);
+                    return "why=" + why + " scene=" + g.getInteractionId();
+                });
+                ctx.waitTicks(50);
+                ctx.takeScreenshot("makeout_car");
+                String mkSeat2 = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = liveGirl(server, pl);
+                    String r = "still=" + g.getInteractionId() + " seated=" + (g.getVehicle() == MK_CAR && pl.getVehicle() == MK_CAR);
+                    if (g.getSession() != null) g.getSession().stop(pl);
+                    g.stopRiding();
+                    pl.stopRiding();
+                    MK_CAR.discard();
+                    var couch = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("couch_cuddle");
+                    boolean choice = couch != null && couch.stage("makeout") != null;
+                    return r + " couchChoice=" + choice;
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
+                boolean mkOk = mkStand.equals("why=null scene=makeout") && mkMid.equals("still=makeout") && mkMoving.equals("riding=true why=Stop first.")
+                    && mkSeat.matches("why=null scene=makeout_seated_[lr]") && mkSeat2.startsWith("still=makeout_seated_") && mkSeat2.contains("seated=true") && mkSeat2.endsWith("couchChoice=true");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK makeout {} | {} | {} | {} | {} {}", mkStand, mkMid, mkMoving, mkSeat, mkSeat2, mkOk ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(20);
+            }
             // the new everyday emotes, one picture each from the front (a little way into each move)
             if (only == null || only.isBlank() || only.contains("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
@@ -4274,6 +4349,9 @@ public class SceneShots implements FabricClientGameTest {
         });
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF STAGE after {}: {} | {}", after, srv, cli);
     }
+
+    /** The car the make-out test sits in. */
+    private static com.beckytidus.girlfriendmod.entity.CarEntity MK_CAR;
 
     /** The coaster cart the theme park test rides. */
     private static net.minecraft.world.entity.Entity TP_CART;

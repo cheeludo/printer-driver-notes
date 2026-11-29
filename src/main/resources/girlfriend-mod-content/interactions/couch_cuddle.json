@@ -49,6 +49,10 @@
           "next": "cuddle"
         },
         {
+          "label": "Make out",
+          "next": "makeout"
+        },
+        {
           "label": "Get up",
           "next": "end",
           "say": "Aww... okay. Best couch ever~"
@@ -76,6 +80,53 @@
             "Can we just live on this couch?",
             "You're warmer than any blanket."
           ]
+        }
+      ]
+    },
+    {
+      "id": "makeout",
+      "girlfriend_animation": "makeout_couch_gf",
+      "player_animation": "makeout_couch_player",
+      "duration": 160,
+      "choice_prompt": "*turns into you on the couch*",
+      "choices": [
+        {
+          "label": "Keep kissing",
+          "next": "makeout"
+        },
+        {
+          "label": "Cuddle again",
+          "next": "cuddle"
+        },
+        {
+          "label": "Get up",
+          "next": "end"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "face": "blush",
+          "say": [
+            "*turns and kisses you, her hand on your cheek*",
+            "*scoots closer and kisses you* ...hi~",
+            "*kisses you slow* Movie's not even on yet."
+          ]
+        },
+        {
+          "t": 70,
+          "say": [
+            "*breaks for half a second* ...hi. *kisses you again*",
+            "*tugs you closer by your collar*",
+            "*giggles into the kiss*",
+            "*runs her fingers through your hair*"
+          ]
+        },
+        {
+          "t": 40,
+          "particle": "heart",
+          "count": 3,
+          "mood": 2
         }
       ]
     }

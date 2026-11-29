@@ -513,6 +513,12 @@ public final class InteractionSession {
     }
 
     private void placeGirlfriend(boolean force) {
+        if (def.inPlace) {
+            // (she stays in her seat: just keep her still)
+            gf.getNavigation().stop();
+            gf.setTarget(null);
+            return;
+        }
         if (force || gf.distanceToSqr(gfX, gfY, gfZ) > 0.0025) gf.teleportTo(gfX, gfY, gfZ);
         gf.getNavigation().stop();
         gf.setDeltaMovement(gf.getDeltaMovement().multiply(0, 1, 0));
