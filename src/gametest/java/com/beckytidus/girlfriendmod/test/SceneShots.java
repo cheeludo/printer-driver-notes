@@ -3063,9 +3063,15 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
                 ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                 double crTop = crY0;
+                StringBuilder crPath = new StringBuilder();
                 for (int i = 0; i < 12; i++) {
                     ctx.waitTicks(5);
                     crTop = Math.max(crTop, ctx.computeOnClient(mc -> mc.player.getVehicle() != null ? mc.player.getVehicle().getY() : -999.0));
+                    crPath.append(ctx.computeOnClient(mc -> {
+                        var v = mc.player.getVehicle();
+                        var go = crO;
+                        return v == null || go == null ? "-" : String.format(java.util.Locale.ROOT, "(%.1f,%.1f,%.1f)", v.getX() - go.getX() - 8, v.getY() - go.getY(), v.getZ() - go.getZ() - 8);
+                    })).append(' ');
                 }
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                 ctx.waitTicks(10);
@@ -3085,7 +3091,7 @@ public class SceneShots implements FabricClientGameTest {
                     && crBuilt.contains("sign=white_concrete")
                     && crTurn.matches(".*r2 steps=[0-9]+ rise=2[1-3]\\..*") && crTurn.matches(".*r4 steps=[0-9]+ rise=2[1-3]\\..*") && crTurn.matches(".*r5 steps=[0-9]+ rise=2[1-3]\\..*")
                     && crN0 > 0 && crMoved > 5 && crClimb > 3.5;
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_roads {} | turns:{} | {} | {} | garage climb={} {}", crBuilt, crTurn, crCars0, crCars1, String.format(java.util.Locale.ROOT, "%.1f", crClimb), crOk ? "PASS" : "FAIL");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_roads {} | turns:{} | {} | {} | garage climb={} path {} {}", crBuilt, crTurn, crCars0, crCars1, String.format(java.util.Locale.ROOT, "%.1f", crClimb), crPath, crOk ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(crView));
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -3280,7 +3286,7 @@ public class SceneShots implements FabricClientGameTest {
                         var plane = new com.beckytidus.girlfriendmod.entity.SkyPlaneEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SKY_PLANE, server.overworld());
                         plane.setKind(kindM, kindM + 1);
                         plane.setGear(kindM == 0);
-                        Vec3 a = pl.position().add(-3, 8, 14), b2 = pl.position().add(30, 8, 14);
+                        Vec3 a = pl.position().add(-3, 1, 12), b2 = pl.position().add(30, 1, 12);
                         plane.route(java.util.List.of(a, b2), java.util.List.of(0.001, 0.001));
                         server.overworld().addFreshEntity(plane);
                         SKY = plane;
@@ -3290,7 +3296,7 @@ public class SceneShots implements FabricClientGameTest {
                         mc.gui.setScreen(null);
                         restore(mc);
                         if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                        Vec3 at = mc.player.position().add(-3, 9, 14), cam = mc.player.position().add(-20, 6, -12), d = at.subtract(cam);
+                        Vec3 at = mc.player.position().add(-3, 2, 12), cam = mc.player.position().add(-14, 5, -6), d = at.subtract(cam);
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
                         com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
@@ -3354,7 +3360,8 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(60);
                 ctx.runOnClient(mc -> {
                     net.minecraft.world.entity.Entity seen = null;
-                    for (var e : mc.level.entitiesForRendering()) if (e instanceof com.beckytidus.girlfriendmod.entity.SkyPlaneEntity) seen = e;
+                    for (var e : mc.level.entitiesForRendering())
+                        if (e instanceof com.beckytidus.girlfriendmod.entity.SkyPlaneEntity && (seen == null || e.distanceToSqr(mc.player) < seen.distanceToSqr(mc.player))) seen = e;
                     if (seen == null) return;
                     Vec3 cam = seen.position().add(-18, 5, 22), d = seen.position().subtract(cam);
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
