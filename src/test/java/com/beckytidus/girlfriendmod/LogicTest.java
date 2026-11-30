@@ -645,7 +645,7 @@ class LogicTest {
     void stationNameBoardsFitOnTheirPlatforms() {
         // (a board wider than the platform stood on the roof like a black wall)
         String[] names = {"Central Station", "Coral Bay", "Snowpeak", "Neon City", "Old Town", "Maplewood Heights Village", "Supercalifragilisticexpialidocious",
-            "  Twin   Pines  ", "A", "Lakeside Marina and Boardwalk"};
+            "  Twin   Pines  ", "  Old   Town  ", "A", "Lakeside Marina and Boardwalk"};
         for (String n : names) {
             String t = com.beckytidus.girlfriendmod.city.Railway.boardText(n);
             assertFalse(t.isBlank(), n);
@@ -657,7 +657,13 @@ class LogicTest {
         assertEquals("Central", com.beckytidus.girlfriendmod.city.Railway.boardText("Central Station"));
         assertEquals("Coral Bay", com.beckytidus.girlfriendmod.city.Railway.boardText("Coral Bay"));
         assertEquals("Snowpeak", com.beckytidus.girlfriendmod.city.Railway.boardText("Snowpeak"));
-        assertEquals("Twin Pines", com.beckytidus.girlfriendmod.city.Railway.boardText("  Twin   Pines  "));
+        assertEquals("Old Town", com.beckytidus.girlfriendmod.city.Railway.boardText("  Old   Town  "));
+        // a name that fits stays whole
+        for (String n : names) {
+            String whole = n.trim().replaceAll("\\s+", " ");
+            if (com.beckytidus.girlfriendmod.city.Districts.textWidthForTests(whole) + 4 <= com.beckytidus.girlfriendmod.city.Railway.BOARD_MAX)
+                assertEquals(whole, com.beckytidus.girlfriendmod.city.Railway.boardText(n));
+        }
         // whole words are dropped before any word is cut
         String m = com.beckytidus.girlfriendmod.city.Railway.boardText("Lakeside Marina and Boardwalk");
         assertTrue("Lakeside Marina and Boardwalk".startsWith(m) && (m.length() == 29 || "Lakeside Marina and Boardwalk".charAt(m.length()) == ' '), m);

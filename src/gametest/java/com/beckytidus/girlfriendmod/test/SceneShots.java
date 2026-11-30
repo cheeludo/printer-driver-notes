@@ -2702,11 +2702,11 @@ public class SceneShots implements FabricClientGameTest {
                         int[] f = com.beckytidus.girlfriendmod.city.Railway.boardFront(p, s0);
                         int letters = 0, backing = 0;
                         for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) for (int y = f[4]; y <= f[5]; y++)
-                            if (lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).is(net.minecraft.world.level.block.Blocks.WHITE_CONCRETE)) letters++;
+                            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).getBlock()).getPath().equals("white_concrete")) letters++;
                         var dir = net.minecraft.core.Direction.from2DDataValue(f[6]);
                         boolean ns = dir.getAxis() == net.minecraft.core.Direction.Axis.Z;
                         for (int t = -60; t <= 60; t++)
-                            if (lvl.getBlockState(new net.minecraft.core.BlockPos(ns ? f[7] + t : f[7], f[4] + 3, ns ? f[8] : f[8] + t)).is(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE)) backing++;
+                            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(ns ? f[7] + t : f[7], f[4] + 3, ns ? f[8] : f[8] + t)).getBlock()).getPath().equals("black_concrete")) backing++;
                         widest = Math.max(widest, backing);
                         if (letters >= 20) boardsReadable++;
                     }
