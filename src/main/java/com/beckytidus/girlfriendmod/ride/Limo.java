@@ -179,23 +179,44 @@ public final class Limo {
         com.beckytidus.girlfriendmod.network.FadePayload.send(p, 10, 16, 16);
         p.sendSystemMessage(Component.literal("🥂 \"Downtown, sir.\"").withColor(0xE8D9B0), true);
         com.beckytidus.girlfriendmod.util.Later.run(12, () -> {
-            if (car.isRemoved() || p.hasDisconnected()) return;
+            if (car.isRemoved() || p.hasDisconnected()) { lastDowntown = "gone before the move"; return; }
             car.ejectPassengers();
             double cx = grid.jx(grid.size() / 2) + 5.5, cz = grid.jz(grid.size() / 2) + 5.5;
-            p.teleportTo(level, cx, grid.g() + 1, cz, java.util.Set.of(), p.getYRot(), p.getXRot(), false);
+            // keep downtown loaded while everyone arrives (a car moved into an unloaded chunk gets put away)
+            int chx = net.minecraft.util.Mth.floor(cx) >> 4, chz = net.minecraft.util.Mth.floor(cz) >> 4;
+            level.setChunkForced(chx, chz, true);
+            level.getChunk(chx, chz);
             car.snapTo(cx, grid.g() + 1, cz, car.getYRot(), 0);
             var nd = Traffic.chauffeur(car, cx, cz, 1e9);
-            if (nd == null) return;
+            if (nd == null) { level.setChunkForced(chx, chz, false); lastDowntown = "no street downtown"; return; }
             nd.cruise = 0.34;
             nd.wander = true;
             if (g != null) g.teleportTo(car.getX(), car.getY(), car.getZ());
             p.teleportTo(level, car.getX(), car.getY(), car.getZ(), java.util.Set.of(), p.getYRot(), p.getXRot(), false);
-            com.beckytidus.girlfriendmod.util.Later.run(6, () -> {
-                if (car.isRemoved()) return;
+            boardDowntown(car, p, g, nd, level, chx, chz, 0);
+        });
+    }
+
+    /** Last downtown transfer, for the tests: "ok" or what went wrong. */
+    public static String lastDowntown = "";
+
+    /** Back in after the move (tries again for a few seconds if the car or you aren't there yet). */
+    private static void boardDowntown(CarEntity car, ServerPlayer p, GirlFriendEntity g, Traffic.Driver nd, ServerLevel level, int chx, int chz, int tries) {
+        com.beckytidus.girlfriendmod.util.Later.run(6, () -> {
+            if (car.isRemoved() || p.hasDisconnected()) { level.setChunkForced(chx, chz, false); lastDowntown = "gone after the move"; return; }
+            if (p.getVehicle() != car) {
+                if (p.distanceToSqr(car) > 16) p.teleportTo(level, car.getX(), car.getY(), car.getZ(), java.util.Set.of(), p.getYRot(), p.getXRot(), false);
                 p.startRiding(car, true, true);
-                if (g != null && g.isAlive()) g.startRiding(car, true, true);
-                car.makeTraffic(nd);
-            });
+            }
+            if (g != null && g.isAlive() && g.getVehicle() != car) {
+                if (g.distanceToSqr(car) > 16) g.teleportTo(car.getX(), car.getY(), car.getZ());
+                g.startRiding(car, true, true);
+            }
+            boolean in = p.getVehicle() == car && (g == null || !g.isAlive() || g.getVehicle() == car);
+            if (!in && tries < 10) { boardDowntown(car, p, g, nd, level, chx, chz, tries + 1); return; }
+            level.setChunkForced(chx, chz, false);
+            if (p.getVehicle() == car) car.makeTraffic(nd);
+            lastDowntown = in ? "ok" : "couldn't get back in (you=" + (p.getVehicle() == car) + ")";
         });
     }
 

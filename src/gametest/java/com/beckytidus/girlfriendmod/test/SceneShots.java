@@ -2466,7 +2466,8 @@ public class SceneShots implements FabricClientGameTest {
                     boolean inCity = place != null && pl.getX() > place.x0() - 40 && pl.getX() < place.x0() + place.span() + 40 && pl.getZ() > place.z0() - 40 && pl.getZ() < place.z0() + place.span() + 40;
                     boolean driving = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.isLimo() && c.isTraffic();
                     var g = SceneStage.girl();
-                    return "downtown=" + (com.beckytidus.girlfriendmod.ride.Limo.downtown - down0) + " inCity=" + inCity + " driving=" + driving + " herIn=" + (g != null && g.getVehicle() == pl.getVehicle() && g.getVehicle() != null);
+                    return "downtown=" + (com.beckytidus.girlfriendmod.ride.Limo.downtown - down0) + " inCity=" + inCity + " driving=" + driving + " herIn=" + (g != null && g.getVehicle() == pl.getVehicle() && g.getVehicle() != null)
+                        + " move=" + com.beckytidus.girlfriendmod.ride.Limo.lastDowntown;
                 });
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 ctx.waitTicks(40);
@@ -2475,7 +2476,7 @@ public class SceneShots implements FabricClientGameTest {
                     && Integer.parseInt(cabin.replaceAll("cabins=(\\d+).*", "$1")) > 0 && Integer.parseInt(cabin.replaceAll(".*parts=(\\d+).*", "$1")) >= 90 && outsideHidden && acrossFrames > 0
                     && date.equals("started") && flutes.equals("herFlute=true yourFlute=true") && path.toString().equals("talk>tipsy>dare>beside>kiss>cuddle>ended")
                     && up.contains("sunroof=true") && beside.equals("beside=true sunroof=false") && after.equals("session=false flutesLeft=false") && offered >= 1 && gone
-                    && downtown.equals("downtown=1 inCity=true driving=true herIn=true");
+                    && downtown.equals("downtown=1 inCity=true driving=true herIn=true move=ok");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK limo {} | {} | {} outsideHidden={} acrossFrames=" + acrossFrames + " | date={} {} path={} up={} {} | {} offered={} gone={} | {} {}", called, cruising, cabin, outsideHidden,
                     date, flutes, path, up, beside, after, offered, gone, downtown, ok ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
@@ -4336,7 +4337,7 @@ public class SceneShots implements FabricClientGameTest {
                     int pkx = com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, plz = com.beckytidus.girlfriendmod.city.Snowpeak.PLAZA_Z;
                     shot(ctx, sp, sO, look(pkx + 110, 45, plz + 60, pkx, 18, plz - 60), "snowpeak_overview");
                     shot(ctx, sp, sO, look(pkx + 24, 6, plz + 26, pkx, 14, plz), "snowpeak_plaza_tree");
-                    shot(ctx, sp, sO, look(pkx - 75, 22, 225, pkx - 25, 28, 165), "snowpeak_chairlift");
+                    shot(ctx, sp, sO, look(pkx + 40, 26, 215, pkx - 28, 32, 172), "snowpeak_chairlift");
                     shot(ctx, sp, sO, look(305, 7, 285, 280, 1, 260), "snowpeak_hot_springs");
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
                     shot(ctx, sp, sO, look(pkx + 30, 8, plz + 30, pkx, 12, plz), "snowpeak_night");
