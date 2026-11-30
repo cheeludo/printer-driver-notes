@@ -113,8 +113,7 @@ public class GirlfriendModClient implements ClientModInitializer {
                 var mc = net.minecraft.client.Minecraft.getInstance();
                 if (b.length == 4 && mc.level != null) {
                     int x0 = Integer.parseInt(b[0]), z0 = Integer.parseInt(b[1]), x1 = Integer.parseInt(b[2]), z1 = Integer.parseInt(b[3]);
-                    mc.levelRenderer.setBlocksDirty(x0 * 16, mc.level.getMinY(), z0 * 16, x1 * 16 + 15, mc.level.getMaxY(), z1 * 16 + 15);
-                    com.beckytidus.girlfriendmod.client.extra.RenderReady.redraws++;
+                    com.beckytidus.girlfriendmod.client.extra.RenderReady.redraw(mc, x0, z0, x1, z1);
                 }
                 return;
             }

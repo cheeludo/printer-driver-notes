@@ -14,6 +14,52 @@ import net.minecraft.client.Minecraft;
 public final class RenderReady {
     /** For tests: times a finished build asked your game to draw its chunks again. */
     public static volatile int redraws;
+    private static java.lang.reflect.Method dirty;
+    private static boolean dirtyLooked;
+    /** For tests: what the renderer offers for marking sections to draw again. */
+    public static volatile String dirtyMethod = "";
+
+    /**
+     * Has the chunks from (cx0, cz0) to (cx1, cz1) drawn again (only those near you: the rest are drawn fresh when you
+     * get there). Uses the renderer's own "this section changed" (looked up by its shape, as names move between versions).
+     */
+    public static void redraw(net.minecraft.client.Minecraft mc, int cx0, int cz0, int cx1, int cz1) {
+        if (mc.level == null || mc.player == null) return;
+        if (!dirtyLooked) {
+            dirtyLooked = true;
+            java.lang.reflect.Method best = null;
+            StringBuilder seen = new StringBuilder();
+            for (Class<?> c = mc.levelRenderer.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+                for (var m : c.getDeclaredMethods()) {
+                    var ps = m.getParameterTypes();
+                    if (ps.length != 3 || ps[0] != int.class || ps[1] != int.class || ps[2] != int.class || m.getReturnType() != void.class) continue;
+                    String n = m.getName().toLowerCase(java.util.Locale.ROOT);
+                    if (!n.contains("dirty")) continue;
+                    seen.append(m.getName()).append(' ');
+                    // the plain one (not "with neighbours"), else any
+                    if (best == null || !n.contains("neighbo")) best = m;
+                }
+            if (best != null) {
+                best.setAccessible(true);
+                dirty = best;
+            }
+            dirtyMethod = (best == null ? "none" : best.getName()) + " of [" + seen.toString().trim() + "]";
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[render] section redraw: {}", dirtyMethod);
+        }
+        if (dirty == null) return;
+        int pcx = mc.player.blockPosition().getX() >> 4, pcz = mc.player.blockPosition().getZ() >> 4, r = mc.options.getEffectiveRenderDistance() + 1;
+        int sy0 = mc.level.getMinY() >> 4, sy1 = (mc.level.getMaxY() - 1) >> 4;
+        try {
+            for (int cx = Math.max(cx0, pcx - r); cx <= Math.min(cx1, pcx + r); cx++)
+                for (int cz = Math.max(cz0, pcz - r); cz <= Math.min(cz1, pcz + r); cz++)
+                    for (int sy = sy0; sy <= sy1; sy++) dirty.invoke(mc.levelRenderer, cx, sy, cz);
+            redraws++;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            dirty = null;
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("[render] section redraw failed", e);
+        }
+    }
+
 
     private static java.lang.reflect.Field visible;
     private static boolean looked;
