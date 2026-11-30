@@ -60,9 +60,11 @@ public class SceneShots implements FabricClientGameTest {
             ctx.waitTicks(100);
             List<String> ids = sp.getServer().computeOnServer(SceneStage::prepare);
             String only = System.getenv("GF_SCENES");
-            if (only != null && !only.isBlank()) {
-                List<String> keep = new ArrayList<>(Arrays.stream(only.split(",")).map(String::trim).toList());
-                ids = ids.stream().filter(keep::contains).toList();
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF PLAN {}", TestPlan.describe());
+            {
+                List<String> all = ids, keep = new ArrayList<>();
+                for (int i = 0; i < all.size(); i++) if (TestPlan.wantStage(all.get(i), i)) keep.add(all.get(i));
+                ids = keep;
             }
             ctx.waitTicks(60);
             // a real picture for the Photo Frame check
@@ -167,7 +169,7 @@ public class SceneShots implements FabricClientGameTest {
             }
             // quality of life: G opens her menu, H calls her from far away, sneak + right-click turns furniture,
             // number keys answer a scene, furniture tooltips say what it does
-            if (only == null || only.isBlank() || only.contains("ui_qol")) {
+            if (TestPlan.want("ui_qol")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_front"));
                 ctx.waitTicks(20);
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.gui.setScreen(null); });
@@ -617,7 +619,7 @@ public class SceneShots implements FabricClientGameTest {
             }
             // the roulette felt: top-down camera, drag a chip onto RED and click one onto 17 with the real mouse, spin,
             // Vivian runs the wheel, she bets too, and you get paid what the board says
-            if (only == null || only.isBlank() || only.contains("ui_roulette")) {
+            if (TestPlan.want("ui_roulette")) {
                 ctx.waitTicks(140); // let the casino scene's own payout check finish first
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_casino"));
                 ctx.waitTicks(120); // the scene's own spins finish
@@ -676,7 +678,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(5);
             }
             // cooking together with the real keyboard: Space chops, the arrow keys stir, holding Space heats
-            if (only == null || only.isBlank() || only.contains("ui_cooking")) {
+            if (TestPlan.want("ui_cooking")) {
                 ctx.runOnClient(mc -> {
                     var cs = new com.beckytidus.girlfriendmod.client.extra.CookingScreen(net.minecraft.core.BlockPos.ZERO, -1);
                     mc.gui.setScreen(cs);
@@ -719,7 +721,7 @@ public class SceneShots implements FabricClientGameTest {
             }
             // the start-up lock, through real key/char input: dots show, a wrong Enter starts over, Backspace fixes a slip,
             // caps don't matter, and key codes alone also work (uses a throwaway test secret, never the real one)
-            if (only == null || only.isBlank() || only.contains("ui_startup_lock")) {
+            if (TestPlan.want("ui_startup_lock")) {
                 final String th = "8c386bba9b616bd0816c2bf26509d25dd304bd9656c5e1df63b4abea459ad4ae"; // "testpassword1"
                 boolean[] r = new boolean[7];
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.StartupLock.testLock(th); mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.StartupLock.Fake()); });
@@ -781,7 +783,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(5);
             }
             // the Cuddle Animation Studio: an export on the clipboard is imported (in two packets), shows under Mine, plays right away, and can be removed
-            if (only == null || only.isBlank() || only.contains("ui_studio")) {
+            if (TestPlan.want("ui_studio")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "toy_sweet"));
                 ctx.waitTicks(20);
                 String text;
@@ -872,7 +874,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
             }
             // /girlfriend city far from everything else, then the Road Planner across one of its streets
-            if (only == null || only.isBlank() || only.contains("city_build")) {
+            if (TestPlan.want("city_build")) {
                 String cityRes = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
@@ -1162,7 +1164,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(40);
             }
             // the casino: built on its own far away, games and the bar placed, girls on the floor, one flirts and she shuts it down
-            if (only == null || only.isBlank() || only.contains("city_casino")) {
+            if (TestPlan.want("city_casino")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String casinoRes = sp.getServer().computeOnServer(server -> {
@@ -1256,7 +1258,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(40);
             }
             // the airport: /girlfriend airport builds runway, taxiway, apron, terminal with jet bridges, tower, hangars, airliners and a jumbo, and parks fighters
-            if (only == null || only.isBlank() || only.contains("city_airport")) {
+            if (TestPlan.want("city_airport")) {
                 String res = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
@@ -1340,7 +1342,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the fighter jet: she climbs in the back, the cannon and a heat-seeker hit a target (and not the wall behind it), then it takes off and climbs
-            if (only == null || only.isBlank() || only.contains("vehicle_jet")) {
+            if (TestPlan.want("vehicle_jet")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String setup = sp.getServer().computeOnServer(server -> {
@@ -1453,7 +1455,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(30);
             }
             // the muscle car: full throttle, then the handbrake and a hard turn kicks the back out (tyre smoke, sliding)
-            if (only == null || only.isBlank() || only.contains("vehicle_muscle")) {
+            if (TestPlan.want("vehicle_muscle")) {
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
@@ -1538,7 +1540,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(30);
             }
             // the travel menu (K) and the valet: your car and jet come to you, whether they're close by or parked out of reach
-            if (only == null || only.isBlank() || only.contains("qol_travel")) {
+            if (TestPlan.want("qol_travel")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String valetIds = sp.getServer().computeOnServer(server -> {
@@ -1624,7 +1626,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
             }
             // the bar: the bartender pours two drinks, you hand her one, you clink glasses and she sips
-            if (only == null || only.isBlank() || only.contains("bar_drinks")) {
+            if (TestPlan.want("bar_drinks")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String res = sp.getServer().computeOnServer(server -> {
@@ -1685,7 +1687,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
             }
             // city traffic: cars drive the streets, stop at red lights and for you, honk; get in one and the minimap shows up
-            if (only == null || only.isBlank() || only.contains("city_traffic")) {
+            if (TestPlan.want("city_traffic")) {
                 String start = sp.getServer().computeOnServer(server -> {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     if (place == null || place.span() <= 0) return "no city";
@@ -1789,7 +1791,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // Pink Customs: drive onto the pad, the menu opens; paint, neon underglow, horn; honk with B
-            if (only == null || only.isBlank() || only.contains("car_customs")) {
+            if (TestPlan.want("car_customs")) {
                 String setup = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
@@ -1878,7 +1880,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the helicopter: she sits beside you; Space climbs, W flies forward, let go and it hovers, Ctrl comes down
-            if (only == null || only.isBlank() || only.contains("heli_fly")) {
+            if (TestPlan.want("heli_fly")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String setup = sp.getServer().computeOnServer(server -> {
@@ -1958,7 +1960,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the nightclub: music, the floor lights up, girls dance, the bartender's there, and she dances with you
-            if (only == null || only.isBlank() || only.contains("city_club")) {
+            if (TestPlan.want("city_club")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String setup = sp.getServer().computeOnServer(server -> {
@@ -2045,7 +2047,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // let her drive: GPS on the casino, she takes the wheel and drives you there through the streets, then hands it back
-            if (only == null || only.isBlank() || only.contains("chauffeur")) {
+            if (TestPlan.want("chauffeur")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String setup = sp.getServer().computeOnServer(server -> {
@@ -2131,7 +2133,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // a street race: countdown, checkpoints pinned on the map one after another, a time at the end
-            if (only == null || only.isBlank() || only.contains("street_race")) {
+            if (TestPlan.want("street_race")) {
                 String setup = sp.getServer().computeOnServer(server -> {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     if (place == null || place.span() <= 0) return "no city";
@@ -2196,7 +2198,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the beach and marina: sand, palm trees, piers, boats, and the yacht
-            if (only == null || only.isBlank() || only.contains("city_beach")) {
+            if (TestPlan.want("city_beach")) {
                 String res = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var lvl = server.overworld();
@@ -2243,7 +2245,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // police: a red light and a crash get you stars, cops come along the streets, a bust, a respray, and losing them
-            if (only == null || only.isBlank() || only.contains("city_police")) {
+            if (TestPlan.want("city_police")) {
                 String poSetup = sp.getServer().computeOnServer(server -> {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     var gr = com.beckytidus.girlfriendmod.city.Traffic.grid(server);
@@ -2492,7 +2494,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // courier jobs: a parcel, a pin with a timer, emeralds on delivery, the next job, a missed one, clocking off
-            if (only == null || only.isBlank() || only.contains("city_courier")) {
+            if (TestPlan.want("city_courier")) {
                 String coSetup = sp.getServer().computeOnServer(server -> {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     if (place == null || place.span() <= 0) return "no city";
@@ -2565,7 +2567,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // date night: she picks a place for the hour, it's pinned, you both go, the date runs, she's happy
-            if (only == null || only.isBlank() || only.contains("city_date")) {
+            if (TestPlan.want("city_date")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String dtSetup = sp.getServer().computeOnServer(server -> {
@@ -2637,7 +2639,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // properties: buy businesses with emeralds (change from emerald blocks), a payday, and it's all still there after a reload
-            if (only == null || only.isBlank() || only.contains("city_properties")) {
+            if (TestPlan.want("city_properties")) {
                 String prRes = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     try { java.nio.file.Files.deleteIfExists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_properties.txt")); } catch (Exception ignored) { }
@@ -2683,7 +2685,7 @@ public class SceneShots implements FabricClientGameTest {
                     prRes.equals("club:ok left=5 again:no casino:poor bad:no gas:ok left=3 payday=13 saved=club,gas") ? "PASS" : "FAIL");
             }
             // a calm night drive: she nods off in the passenger seat, and the horn wakes her
-            if (only == null || only.isBlank() || only.contains("night_drive")) {
+            if (TestPlan.want("night_drive")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String ndSetup = sp.getServer().computeOnServer(server -> {
@@ -2787,7 +2789,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the city map: the whole city from above, and a click drops a GPS pin with the block's name
-            if (only == null || only.isBlank() || only.contains("city_map")) {
+            if (TestPlan.want("city_map")) {
                 sp.getServer().runOnServer(server -> {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -2828,7 +2830,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
             }
             // the districts round the city: the Vegas strip, the museum, the Hollywood hills, New York and the bay bridge
-            if (only == null || only.isBlank() || only.contains("city_districts")) {
+            if (TestPlan.want("city_districts")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int diView = ctx.computeOnClient(mc -> {
@@ -2976,7 +2978,7 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "city_districts");
             }
             // the highway interchange: three levels of road, ramps between, cars on all of them; and driving up a parking garage
-            if (only == null || only.isBlank() || only.contains("city_roads")) {
+            if (TestPlan.want("city_roads")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int crView = ctx.computeOnClient(mc -> {
@@ -3112,7 +3114,7 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "city_roads");
             }
             // the drift park, and drifting in every car but the van
-            if (only == null || only.isBlank() || only.contains("drift_park")) {
+            if (TestPlan.want("drift_park")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int dpView = ctx.computeOnClient(mc -> {
@@ -3240,7 +3242,7 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "drift_park");
             }
             // downtown: the civic buildings
-            if (only == null || only.isBlank() || only.contains("downtown")) {
+            if (TestPlan.want("downtown")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int dtView = ctx.computeOnClient(mc -> {
@@ -3294,7 +3296,7 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "downtown");
             }
             // planes: one crosses over you (it keeps flying out where nothing ticks), airliners land with their wheels down and take off
-            if (only == null || only.isBlank() || only.contains("sky_planes")) {
+            if (TestPlan.want("sky_planes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String spFly = sp.getServer().computeOnServer(server -> {
@@ -3422,7 +3424,7 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "sky_planes");
             }
             // the theme park: the coaster track all the way round, then a ride on it
-            if (only == null || only.isBlank() || only.contains("theme_park")) {
+            if (TestPlan.want("theme_park")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int tpView = ctx.computeOnClient(mc -> {
@@ -3536,7 +3538,7 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "theme_park");
             }
             // the suburbs: the houses, the park, the market and the gas station
-            if (only == null || only.isBlank() || only.contains("suburbs")) {
+            if (TestPlan.want("suburbs")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int suView = ctx.computeOnClient(mc -> {
@@ -3589,7 +3591,7 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "suburbs");
             }
             // making out: standing, then leaning over the seats in the car, not while it's moving, and the couch choice
-            if (only == null || only.isBlank() || only.contains("makeout")) {
+            if (TestPlan.want("makeout")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String mkStand = sp.getServer().computeOnServer(server -> {
@@ -3664,7 +3666,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the semi and the tractor: they drive (no sliding), you sit up in the cab, she rides along
-            if (only == null || only.isBlank() || only.contains("big_rigs")) {
+            if (TestPlan.want("big_rigs")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 StringBuilder brRes = new StringBuilder();
@@ -3746,7 +3748,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // traffic lights and stop signs: the lamps change, cars wait at reds and stop at stop signs, you get caught running them
-            if (only == null || only.isBlank() || only.contains("street_signals")) {
+            if (TestPlan.want("street_signals")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int ssView = ctx.computeOnClient(mc -> {
@@ -3886,7 +3888,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the industrial park and the farmland
-            if (only == null || only.isBlank() || only.contains("industry_farms")) {
+            if (TestPlan.want("industry_farms")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int ifView = ctx.computeOnClient(mc -> {
@@ -3950,7 +3952,7 @@ public class SceneShots implements FabricClientGameTest {
             }
             // the hospital heals you, the police station takes your stars (and a fine), the fire station puts you out
             // what she talks about: the new places and sports (topics_city), and "good boy"
-            if (only == null || only.isBlank() || only.contains("city_talk")) {
+            if (TestPlan.want("city_talk")) {
                 String ctRes = sp.getServer().computeOnServer(server -> {
                     String[][] cases = {{"wanna go ice skating", "ice_skating"}, {"lets go to the luxe mall", "mall"}, {"i scored a touchdown", "american_football"},
                         {"the semi truck is huge", "semi_truck"}, {"i stopped at the stop sign", "traffic"}, {"am i a good boy", "good_boy"},
@@ -3973,7 +3975,7 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_talk {} {}", ctRes, ctRes.startsWith("bad=0 ") && Integer.parseInt(ctRes.replaceAll(".*lines=(\\d+).*", "$1")) >= 220 ? "PASS" : "FAIL");
             }
             // the Luxe mall: boutiques with bells, buying for her (she's shy about it), the phone store's themes, the dealership
-            if (only == null || only.isBlank() || only.contains("luxe_mall")) {
+            if (TestPlan.want("luxe_mall")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int lmView = ctx.computeOnClient(mc -> {
@@ -4084,7 +4086,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the phone: the Apps page, the Themes app, the Shop app's list of stores
-            if (only == null || only.isBlank() || only.contains("phone_apps")) {
+            if (TestPlan.want("phone_apps")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 ctx.runOnClient(mc -> {
@@ -4123,7 +4125,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
             }
             // the sports park: real-size fields, scoring in every sport, a lap, a length, archery, skating with her
-            if (only == null || only.isBlank() || only.contains("sports_park")) {
+            if (TestPlan.want("sports_park")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int spView = ctx.computeOnClient(mc -> {
@@ -4284,7 +4286,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(20);
             }
-            if (only == null || only.isBlank() || only.contains("civic_help")) {
+            if (TestPlan.want("civic_help")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String cvSetup = sp.getServer().computeOnServer(server -> {
@@ -4347,7 +4349,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
             }
             // the new everyday emotes, one picture each from the front (a little way into each move)
-            if (only == null || only.isBlank() || only.contains("life_emotes")) {
+            if (TestPlan.want("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(30);
                 String[] names = {"sip", "phone_check", "phone_call", "water_plants", "read_book", "sweep", "yoga", "jumping_jacks", "air_guitar", "heart_hands",
@@ -4370,7 +4372,7 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "life_emotes");
             }
             // her routine at home: a flower pot nearby, so she walks over and waters the plants, and the hint shows what she's doing
-            if (only == null || only.isBlank() || only.contains("life_routine")) {
+            if (TestPlan.want("life_routine")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String started = sp.getServer().computeOnServer(server -> {
@@ -4423,7 +4425,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
             }
             // her hair swings: a hard landing makes it bounce back and her squash a little, then it settles
-            if (only == null || only.isBlank() || only.contains("ui_hair_swing")) {
+            if (TestPlan.want("ui_hair_swing")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setHairDirect("straight=342C30"); });
                 ctx.waitTicks(30);
@@ -4474,7 +4476,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
             }
             // the round figure toggle: on = fuller curves and a round 3D front, off = her old sliders come back exactly
-            if (only == null || only.isBlank() || only.contains("ui_figure_round")) {
+            if (TestPlan.want("ui_figure_round")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int figId = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getId());
@@ -4534,7 +4536,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10);
             }
             // her menus: the 3D preview (turned by dragging) in the figure sliders, the wardrobe, hair and the main menu
-            if (only == null || only.isBlank() || only.contains("ui_menus")) {
+            if (TestPlan.want("ui_menus")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_front"));
                 ctx.waitTicks(20);
                 String[] menus = {"figure", "wardrobe", "hair", "main"};
@@ -5124,9 +5126,53 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) v[4];
             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
         });
-        ctx.waitTicks(120);
+        settle(ctx, 40, 400);
         ctx.runOnClient(mc -> mc.gui.setScreen(null));
+        long cars0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn);
+        ctx.waitTicks(4);
+        long carsDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn) - cars0;
+        String sections = ctx.computeOnClient(SceneShots::renderStatus);
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={}", name, sections, carsDrawn);
         ctx.takeScreenshot(name);
+    }
+
+    /**
+     * Waits for the picture to be ready: at least {@code min} ticks, then until the world around the camera has
+     * finished drawing (every chunk section built), up to {@code max} ticks. The game's own "all sections rendered"
+     * check is looked up by name, so a rename in a new Minecraft just falls back to the plain wait.
+     */
+    static void settle(ClientGameTestContext ctx, int min, int max) {
+        ctx.waitTicks(min);
+        for (int t = min; t < max; t += 10) {
+            Boolean done = ctx.computeOnClient(mc -> {
+                try {
+                    var m = mc.levelRenderer.getClass().getMethod("hasRenderedAllSections");
+                    return (Boolean) m.invoke(mc.levelRenderer);
+                } catch (ReflectiveOperationException e) {
+                    return null;
+                }
+            });
+            if (done == null) {
+                ctx.waitTicks(Math.max(0, 120 - min));
+                return;
+            }
+            if (done) {
+                ctx.waitTicks(10); // (a few frames more for entities and particles)
+                return;
+            }
+            ctx.waitTicks(10);
+        }
+    }
+
+    /** How much of the world is drawn: the renderer's own section count, or "?" if the name has changed. */
+    static String renderStatus(Minecraft mc) {
+        try {
+            Object all = mc.levelRenderer.getClass().getMethod("hasRenderedAllSections").invoke(mc.levelRenderer);
+            Object n = mc.levelRenderer.getClass().getMethod("countRenderedSections").invoke(mc.levelRenderer);
+            return "allDrawn=" + all + " sections=" + n;
+        } catch (ReflectiveOperationException e) {
+            return "allDrawn=?";
+        }
     }
 
     private static void restore(Minecraft mc) {

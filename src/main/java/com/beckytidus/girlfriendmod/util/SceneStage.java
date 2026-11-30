@@ -174,7 +174,10 @@ public final class SceneStage {
                 GirlfriendMod.LOGGER.info("GF CHECK {} -> {} (riding={})", cid, why == null ? "started" : why, gf.isPassenger());
             });
             check = () -> {
-                GirlfriendMod.LOGGER.info("GF CHECK {} closeness={} riding={} her={} you={}", cid, gf.getCloseness(), gf.isPassenger(), gf.position(), p.position());
+                // holding hands: beside you (within 1.5); carried or on your back: right with you (within 1)
+                double d = gf.position().subtract(p.position()).horizontalDistance();
+                boolean ok = gf.getCloseness() == mode && d <= (mode == com.beckytidus.girlfriendmod.interaction.Closeness.HAND ? 1.5 : 1.0);
+                GirlfriendMod.LOGGER.info("GF CHECK {} closeness={} riding={} dist={} {}", cid, gf.getCloseness(), gf.isPassenger(), String.format(java.util.Locale.ROOT, "%.2f", d), ok ? "PASS" : "FAIL");
                 com.beckytidus.girlfriendmod.interaction.Closeness.stop(gf, p, false);
             };
             return null;

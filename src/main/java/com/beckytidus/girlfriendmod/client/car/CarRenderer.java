@@ -64,8 +64,12 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         state.police = car.isPolice();
     }
 
+    /** How many cars have actually been drawn (the tests read this to know a car is really on screen). */
+    public static volatile long drawn;
+
     @Override
     public void submit(State s, PoseStack pose, SubmitNodeCollector c, CameraRenderState camera) {
+        drawn++;
         if (s.glow >= 0) underglow(s, pose, c);
         if (s.kind == 3) muscle(s, pose, c);
         else if (s.kind == 1) sports(s, pose, c);
