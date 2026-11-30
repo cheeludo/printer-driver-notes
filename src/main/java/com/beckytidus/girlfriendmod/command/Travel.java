@@ -80,6 +80,11 @@ public final class Travel {
         out.add(new Spot("car", "🚗 Bring my car", car != null, car == null ? "drive one first" : far(p, car.x(), car.z()) + " away"));
         var jet = Valet.ride(p, "jet");
         out.add(new Spot("jet", "🛩 Bring my jet", jet != null, jet == null ? "fly one first" : far(p, jet.x(), jet.z()) + " away"));
+        // the rides: a limo with a driver, a chartered jet, the train (one click, no items needed)
+        out.add(new Spot("limo", "🥂 Call a limo", true, "a driver, champagne"));
+        out.add(new Spot("privatejet", "✈ Charter a private jet", true, "fly to any place"));
+        boolean rails = com.beckytidus.girlfriendmod.city.Railway.built(p.level().getServer()) != null;
+        out.add(new Spot("train", "🚆 Take the train", rails, rails ? "the nearest train" : "/girlfriend rails lays the railway"));
         out.add(new Spot("date", "♥ Date night", true, com.beckytidus.girlfriendmod.city.DateNight.on(p) ? "on (stop)" : "her pick"));
         boolean city = place != null && place.span() > 0;
         out.add(new Spot("job", "📦 Courier job", city, !city ? "needs a city" : com.beckytidus.girlfriendmod.city.Courier.working(p) ? "on (stop)" : "emeralds"));
