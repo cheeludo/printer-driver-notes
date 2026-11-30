@@ -4352,7 +4352,7 @@ public class SceneShots implements FabricClientGameTest {
                     int pkx = com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, plz = com.beckytidus.girlfriendmod.city.Snowpeak.PLAZA_Z;
                     shot(ctx, sp, sO, look(pkx + 110, 45, plz + 60, pkx, 18, plz - 60), "snowpeak_overview");
                     shot(ctx, sp, sO, look(pkx + 24, 6, plz + 26, pkx, 14, plz), "snowpeak_plaza_tree");
-                    shot(ctx, sp, sO, look(pkx + 40, 26, 215, pkx - 28, 32, 172), "snowpeak_chairlift");
+                    shot(ctx, sp, sO, look(pkx - 32, 5, 232, pkx - 30, 20, 178), "snowpeak_chairlift");
                     shot(ctx, sp, sO, look(305, 7, 285, 280, 1, 260), "snowpeak_hot_springs");
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
                     shot(ctx, sp, sO, look(pkx + 30, 8, plz + 30, pkx, 12, plz), "snowpeak_night");

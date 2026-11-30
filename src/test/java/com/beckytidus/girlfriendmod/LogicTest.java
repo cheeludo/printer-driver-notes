@@ -654,7 +654,9 @@ class LogicTest {
             assertTrue(com.beckytidus.girlfriendmod.city.Railway.BOARD_MAX < 2 * com.beckytidus.girlfriendmod.city.Railway.PLATFORM);
             assertFalse(t.endsWith(" "), n);
         }
-        assertEquals("Central Station", com.beckytidus.girlfriendmod.city.Railway.boardText("Central Station"));
+        assertEquals("Central", com.beckytidus.girlfriendmod.city.Railway.boardText("Central Station"));
+        assertEquals("Coral Bay", com.beckytidus.girlfriendmod.city.Railway.boardText("Coral Bay"));
+        assertEquals("Snowpeak", com.beckytidus.girlfriendmod.city.Railway.boardText("Snowpeak"));
         assertEquals("Twin Pines", com.beckytidus.girlfriendmod.city.Railway.boardText("  Twin   Pines  "));
         // whole words are dropped before any word is cut
         String m = com.beckytidus.girlfriendmod.city.Railway.boardText("Lakeside Marina and Boardwalk");

@@ -347,12 +347,12 @@ public final class Districts {
         return gl == null ? 3 : gl.length() / 5;
     }
 
-    /** How many blocks wide some text is at a scale. */
     /** For the tests: how wide text is in blocks at scale 1. */
     public static int textWidthForTests(String text) {
         return textWidth(text, 1);
     }
 
+    /** How many blocks wide some text is at a scale. */
     static int textWidth(String text, int scale) {
         if (text.isEmpty()) return 0;
         int cols = 0;
