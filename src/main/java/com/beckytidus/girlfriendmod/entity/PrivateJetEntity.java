@@ -213,10 +213,10 @@ public class PrivateJetEntity extends Mob implements Rides.Seated {
         return false; // a chartered jet isn't yours to break
     }
 
-    /** It's much bigger than its hitbox: drawn whenever any of it could be on screen. */
+    /** Seen from far off (it's big, and in the sky). */
     @Override
-    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(7, 3, 7);
+    public boolean shouldRenderAtSqrDistance(double d) {
+        return d < 400 * 400;
     }
 
     @Override
