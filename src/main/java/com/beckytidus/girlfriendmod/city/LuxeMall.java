@@ -324,7 +324,7 @@ public final class LuxeMall {
                 String[] col = {"pink", "white", "black", "red", "light_blue", "purple", "yellow"};
                 for (int z = back + dir * 6; z != front - dir * 2; z += dir * 4) {
                     for (int x = ax + 2; x <= bx - 2; x++) {
-                        b.set(x, base + 4, z, mc("chain[axis=x]"));
+                        b.set(x, base + 4, z, mc("iron_chain[axis=x]"));
                         if ((x & 1) == 0) {
                             String c = col[r.nextInt(col.length)];
                             b.set(x, base + 3, z, mc(c + "_wool"));

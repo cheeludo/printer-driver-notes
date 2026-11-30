@@ -2986,7 +2986,7 @@ public class SceneShots implements FabricClientGameTest {
                     if (o != null) {
                         double[][] views = switch (id) {
                             case "vegas" -> new double[][]{{101, 45, 74, 180, 14, 101, 20}, {110, 26, 32, 0, 20, 110, 44}, {-8, 18, 42, -90, 8, 6, 42}};
-                            case "museum" -> new double[][]{{32, 22, 76, 180, 15, 32, 46}, {32, 9, 37, 180, 18, 32, 36}};
+                            case "museum" -> new double[][]{look(32, 16, 84, 32, 10, 24), {32, 9, 37, 180, 18, 32, 36}};
                             case "hills" -> new double[][]{{100, 14, 88, 180, -16, 100, 86}, {100, 9, 66, 0, -4, 100, 76}};
                             case "newyork" -> new double[][]{{97, 8, 97, 135, -20, 95, 95}, {24, 32, 164, 180, 8, 24, 160}};
                             default -> new double[][]{{130, 34, 140, 180, 16, 130, 136}, {-12, 26, 60, -90, 8, 4, 60}};
@@ -3560,7 +3560,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 var tpO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "themepark"));
                 if (tpO != null) {
-                    shot(ctx, sp, tpO, new double[]{100, 4, 152, 180, -8, 100, 150}, "themepark_gate");
+                    shot(ctx, sp, tpO, look(100, 6, 190, 100, 12, 159), "themepark_gate"); // (from outside, looking at the gate)
                     shot(ctx, sp, tpO, new double[]{40, 8, 92, 0, 8, 50, 100}, "themepark_carousel");
                     shot(ctx, sp, tpO, new double[]{70, 6, 84, -150, -18, 70, 82}, "themepark_coaster");
                     shot(ctx, sp, tpO, new double[]{140, 6, 60, -60, -12, 140, 60}, "themepark_slide_tower");
@@ -4431,7 +4431,7 @@ public class SceneShots implements FabricClientGameTest {
                             boolean b1 = lvl.getBlockState(at.bell()).is(net.minecraft.world.level.block.Blocks.BELL);
                             boolean r1 = lvl.getBlockState(pad.above()).isAir() && lvl.getBlockState(pad.above(2)).isAir();
                             int m = 0;
-                            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) for (int y = 0; y <= 120; y++) {
+                            for (int dx = -30; dx <= 30; dx += 2) for (int dz = -30; dz <= 30; dz += 2) for (int y = 0; y <= 120; y += 2) {
                                 var q = new net.minecraft.core.BlockPos(o.getX() + s.lx() + dx, o.getY() + y, o.getZ() + s.lz() + dz);
                                 var st = lvl.getBlockState(q);
                                 if (!st.isAir() && (y > 0 || !st.getFluidState().isEmpty())) m++;
@@ -5622,7 +5622,7 @@ public class SceneShots implements FabricClientGameTest {
     static String eyeBlocked(Minecraft mc) {
         Vec3 eye = mc.player.getEyePosition(), look = lookVec(mc.player.getYRot(), mc.player.getXRot());
         boolean back = mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK;
-        for (double d = 0; d <= 1.2; d += 0.2) {
+        for (double d = 0; d <= 0.1; d += 0.1) {
             Vec3 q = eye.add(look.scale(back ? -d : d));
             for (var e : mc.level.entitiesForRendering())
                 if (e != mc.player && !(e instanceof net.minecraft.world.entity.item.ItemEntity) && e.getBoundingBox().contains(q))

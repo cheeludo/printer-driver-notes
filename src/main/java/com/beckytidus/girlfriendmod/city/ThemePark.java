@@ -175,7 +175,7 @@ public final class ThemePark {
             Cell c = t.get(i);
             int x = x0 + c.x(), z = z0 + c.z(), y = g + c.y();
             b.set(x, y - 1, z, c.powered() ? mc("redstone_block") : mc("white_concrete"));
-            if (c.y() >= 3 && i % 3 == 0) for (int yy = g + 1; yy < y - 1; yy++) b.set(x, yy, z, mc("polished_diorite_wall"));
+            if (c.y() >= 3 && i % 3 == 0) for (int yy = g + 1; yy < y - 1; yy++) b.set(x, yy, z, mc("diorite_wall"));
             // clear the space the cart and its rider need
             for (int yy = y + 1; yy <= y + 3; yy++) b.set(x, yy, z, CityBuilder.AIR);
         }
