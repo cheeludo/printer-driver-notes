@@ -156,7 +156,7 @@ public final class Snowpeak {
             for (int dx = -rr; dx <= rr; dx++) for (int dz = -rr; dz <= rr; dz++) {
                 if (dx * dx + dz * dz > rr * rr + 1) continue;
                 boolean rim = dx * dx + dz * dz > (rr - 1) * (rr - 1);
-                String what = rim && ((dx * 7 + dz * 3 + y) % 5 == 0) ? baubles[(dx + dz + y + 50) % baubles.length] : rim && (dx + dz + y) % 4 == 0 ? "glowstone" : "spruce_leaves";
+                String what = rim && ((dx * 7 + dz * 3 + y) % 5 == 0) ? baubles[Math.floorMod(dx + dz + y, baubles.length)] : rim && (dx + dz + y) % 4 == 0 ? "glowstone" : "spruce_leaves";
                 b.set(cx + dx, g + y, cz + dz, what.equals("spruce_leaves") ? CityBuilder.leaves("spruce_leaves") : mc(what));
             }
         }

@@ -84,6 +84,12 @@ past the tests, a test that would have caught it is added in the same change.
      through every place and in to Central Station, every station inside its place, the track one block a step and
      never turning sharply, climbing gently over tall things and never past its cap, trains keeping a smooth
      timetable that stops at every station, the dining car's table for two.
+   - Coral Bay (`coral_bay`, DISTRICTS): eight overwater bungalows (glass floors over the water), 40+ umbrellas,
+     the pastel shops, a lagoon two deep that doesn't spill out, the beach, the pier, the lighthouse lamp, the Ferris
+     wheel's hub; pictures from above, the pier, the bungalows, the beach and the wheel at sunset.
+   - Snowpeak Village (`snowpeak`, DISTRICTS): the mountain 60+ high with snow on the peak, 11+ chalets, 12+ chairs
+     on the chairlift, the plaza tree's star, the ice rink, the hot springs; pictures of the village, the tree, the
+     chairlift, the springs and the village at night.
    - The world map (`.github/workflows/world-map.yml`, by hand): builds everything into one superflat world with the
      real game, checks every place, every street, a lane of every highway every 300 blocks (at its height), the room
      under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a

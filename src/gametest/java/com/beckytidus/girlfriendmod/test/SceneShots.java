@@ -4306,6 +4306,71 @@ public class SceneShots implements FabricClientGameTest {
                     && nBuilt.contains("kerb=pearlescent_froglight") && nBuilt.contains("rail=polished_blackstone") && nBuilt.contains("unknown=[]");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK neon_city {} built in {}s {}", nBuilt, secs, nOk ? "PASS" : "FAIL");
             }
+            // Coral Bay: the lagoon (water, a pier out over it, eight overwater bungalows with glass floors), the beach with its
+            // umbrellas, pastel shops, the lighthouse and the Ferris wheel; pictures by day and night
+            if (TestPlan.want("coral_bay")) {
+                var cO = sp.getServer().computeOnServer(server -> buildDistrict(server, "coralbay"));
+                String cBuilt = sp.getServer().computeOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "coralbay");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ(), px = com.beckytidus.girlfriendmod.city.CoralBay.PIER_X;
+                    return "bungalows=" + com.beckytidus.girlfriendmod.city.CoralBay.bungalows + " umbrellas=" + com.beckytidus.girlfriendmod.city.CoralBay.umbrellas
+                        + " houses=" + com.beckytidus.girlfriendmod.city.CoralBay.houses + " lagoon=" + bid(lvl, x0 + 100, g, z0 + 200) + " lagoonDeep=" + bid(lvl, x0 + 100, g - 1, z0 + 200)
+                        + " beach=" + bid(lvl, x0 + 100, g, z0 + 90) + " pier=" + bid(lvl, x0 + px, g + 2, z0 + 200) + " glassFloor=" + bid(lvl, x0 + px - 30 + 5, g + 2, z0 + 175 + 4)
+                        + " lamp=" + bid(lvl, x0 + com.beckytidus.girlfriendmod.city.CoralBay.W - 30, g + 35, z0 + com.beckytidus.girlfriendmod.city.CoralBay.D - 34)
+                        + " hub=" + bid(lvl, x0 + px + 3, g + 2 + 19, z0 + com.beckytidus.girlfriendmod.city.CoralBay.D - 26)
+                        + " spill=" + bid(lvl, x0 + 100, g, z0 + com.beckytidus.girlfriendmod.city.CoralBay.D + 2) + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
+                });
+                if (cO != null) {
+                    int px = com.beckytidus.girlfriendmod.city.CoralBay.PIER_X;
+                    shot(ctx, sp, cO, look(px + 3, 70, -60, px, 0, 180), "coral_bay_overview");
+                    shot(ctx, sp, cO, look(px + 3, 6, 140, px + 3, 4, 300), "coral_bay_pier");
+                    shot(ctx, sp, cO, look(px - 60, 14, 160, px - 24, 4, 230), "coral_bay_bungalows");
+                    shot(ctx, sp, cO, look(60, 5, 70, 150, 3, 100), "coral_bay_beach");
+                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 13500"));
+                    shot(ctx, sp, cO, look(px + 3, 12, 150, px + 3, 18, 300), "coral_bay_sunset_wheel");
+                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
+                }
+                boolean cOk = cO != null && cBuilt.contains("bungalows=8 ") && Integer.parseInt(cBuilt.replaceAll(".*umbrellas=(\\d+).*", "$1")) >= 40
+                    && Integer.parseInt(cBuilt.replaceAll(".*houses=(\\d+).*", "$1")) >= 9 && cBuilt.contains("lagoon=water") && cBuilt.contains("lagoonDeep=water")
+                    && cBuilt.contains("beach=sand") && cBuilt.contains("pier=spruce_planks") && cBuilt.contains("glassFloor=glass") && cBuilt.contains("lamp=sea_lantern")
+                    && cBuilt.contains("hub=iron_block") && !cBuilt.contains("spill=water") && cBuilt.contains("unknown=[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK coral_bay {} {}", cBuilt, cOk ? "PASS" : "FAIL");
+            }
+            // Snowpeak Village: the snowy mountain (snow on the peak, pines), chalets, the plaza's lit tree, the ice rink, the hot
+            // springs, the lodge, and a chairlift with chairs up to the hut at the top; pictures by day and night
+            if (TestPlan.want("snowpeak")) {
+                var sO = sp.getServer().computeOnServer(server -> buildDistrict(server, "snowpeak"));
+                String sBuilt = sp.getServer().computeOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "snowpeak");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    int peakH = com.beckytidus.girlfriendmod.city.Snowpeak.mountain(com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_Z);
+                    int top = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x0 + com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, z0 + com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_Z) - 1 - g;
+                    return "chalets=" + com.beckytidus.girlfriendmod.city.Snowpeak.chalets + " chairs=" + com.beckytidus.girlfriendmod.city.Snowpeak.liftChairs + " peak=" + top + "/" + peakH
+                        + " peakTop=" + bid(lvl, x0 + com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, g + peakH, z0 + com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_Z)
+                        + " star=" + bid(lvl, x0 + com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, g + 27, z0 + com.beckytidus.girlfriendmod.city.Snowpeak.PLAZA_Z)
+                        + " rink=" + bid(lvl, x0 + 50, g, z0 + 270) + " spring=" + bid(lvl, x0 + 280, g + 1, z0 + 260) + " village=" + bid(lvl, x0 + 180, g + 1, z0 + 340)
+                        + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
+                });
+                if (sO != null) {
+                    int pkx = com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, plz = com.beckytidus.girlfriendmod.city.Snowpeak.PLAZA_Z;
+                    shot(ctx, sp, sO, look(pkx, 40, plz + 110, pkx, 40, 110), "snowpeak_overview");
+                    shot(ctx, sp, sO, look(pkx + 24, 6, plz + 26, pkx, 14, plz), "snowpeak_plaza_tree");
+                    shot(ctx, sp, sO, look(pkx - 70, 20, 230, pkx - 20, 50, 130), "snowpeak_chairlift");
+                    shot(ctx, sp, sO, look(305, 7, 285, 280, 1, 260), "snowpeak_hot_springs");
+                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
+                    shot(ctx, sp, sO, look(pkx + 30, 8, plz + 30, pkx, 12, plz), "snowpeak_night");
+                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
+                }
+                int peak = sBuilt.contains("peak=") ? Integer.parseInt(sBuilt.replaceAll(".*peak=(-?\\d+)/.*", "$1")) : 0;
+                boolean sOk = sO != null && Integer.parseInt(sBuilt.replaceAll(".*chalets=(\\d+).*", "$1")) >= 11 && Integer.parseInt(sBuilt.replaceAll(".*chairs=(\\d+).*", "$1")) >= 12
+                    && peak >= 60 && sBuilt.contains("peakTop=snow_block") && sBuilt.contains("star=gold_block") && sBuilt.contains("rink=packed_ice") && sBuilt.contains("spring=water")
+                    && sBuilt.contains("unknown=[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK snowpeak {} {}", sBuilt, sOk ? "PASS" : "FAIL");
+            }
             if (TestPlan.want("suburbs")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
