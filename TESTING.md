@@ -90,6 +90,8 @@ past the tests, a test that would have caught it is added in the same change.
    - Snowpeak Village (`snowpeak`, DISTRICTS): the mountain 60+ high with snow on the peak, 11+ chalets, 12+ chairs
      on the chairlift, the plaza tree's star, the ice rink, the hot springs; pictures of the village, the tree, the
      chairlift, the springs and the village at night.
+   - The night and evening clothes (satin pajamas, a lace babydoll, a silk kimono robe, a cozy knit lounge set, a
+     midnight slip dress, a sequin mini, a cut-out bodycon, a lace bodysuit) each have a `look_wear_` picture.
    - Her shapes (`figure_shapes`): the Figure menu's bust and rear pickers change her shapes and not her sliders,
      the painted bust changes with the shape (and not without it), with the round figure on clothes wrap over her
      bust (a shell for each shape), `/girlfriend figure shape` sets them and they're exported for the editor.

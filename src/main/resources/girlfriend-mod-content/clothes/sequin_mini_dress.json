@@ -1,0 +1,11 @@
+{
+  "name": "Sequin Mini Dress",
+  "slot": "outfit",
+  "cost": 6,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#B8B8C8",
+  "category": "Full Body/Evening",
+  "texture": "sequin_mini_dress"
+}

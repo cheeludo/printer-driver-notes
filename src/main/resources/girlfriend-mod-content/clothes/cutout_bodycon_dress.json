@@ -1,0 +1,11 @@
+{
+  "name": "Cut-Out Bodycon Dress",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#141418",
+  "category": "Full Body/Evening",
+  "texture": "cutout_bodycon_dress"
+}

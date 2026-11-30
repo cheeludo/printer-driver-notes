@@ -1,0 +1,12 @@
+{
+  "name": "Cozy Knit Lounge Set",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "sleep",
+    "cold"
+  ],
+  "default_color": "#EDE3D6",
+  "category": "Full Body/Nightwear",
+  "texture": "cozy_knit_lounge_set"
+}

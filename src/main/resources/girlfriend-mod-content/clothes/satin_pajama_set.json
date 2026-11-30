@@ -1,0 +1,12 @@
+{
+  "name": "Satin Pajama Set",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "sleep",
+    "light"
+  ],
+  "default_color": "#C9B6E8",
+  "category": "Full Body/Nightwear",
+  "texture": "satin_pajama_set"
+}

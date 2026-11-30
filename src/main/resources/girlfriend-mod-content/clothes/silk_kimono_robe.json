@@ -1,0 +1,12 @@
+{
+  "name": "Silk Kimono Robe",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#7A2240",
+  "category": "Full Body/Nightwear",
+  "flow": 0.8,
+  "texture": "silk_kimono_robe"
+}

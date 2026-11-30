@@ -1,0 +1,13 @@
+{
+  "name": "Lace Babydoll",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "sleep",
+    "light"
+  ],
+  "default_color": "#F4C2D7",
+  "category": "Full Body/Nightwear",
+  "flow": 1.0,
+  "texture": "lace_babydoll"
+}

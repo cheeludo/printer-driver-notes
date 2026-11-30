@@ -1,0 +1,11 @@
+{
+  "name": "Lace Bodysuit",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#2A1E2E",
+  "category": "Full Body/Lingerie",
+  "texture": "lace_bodysuit"
+}

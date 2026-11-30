@@ -1,0 +1,12 @@
+{
+  "name": "Midnight Satin Slip Dress",
+  "slot": "outfit",
+  "cost": 6,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#1F2A4A",
+  "category": "Full Body/Evening",
+  "flow": 1.4,
+  "texture": "midnight_slip_dress"
+}
