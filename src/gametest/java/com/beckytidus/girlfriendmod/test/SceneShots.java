@@ -4367,7 +4367,7 @@ public class SceneShots implements FabricClientGameTest {
                         aim(ctx, bell[0], bell[1], bell[2]);
                         ctx.getInput().pressMouse(1);
                         ctx.waitTicks(15);
-                        riOut.append("bellOpens=").append(ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.phone.ShopScreen s && com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("jewelry"))).append(' ');
+                        riOut.append("bellOpens=").append((Object) ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.phone.ShopScreen s && com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("jewelry"))).append(' ');
                         // 2. click the first Buy button with the mouse
                         int emBefore = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(server.getPlayerList().getPlayers().get(0)));
                         double[] btn = ctx.computeOnClient(mc -> buttonCentre(mc, "◆"));
@@ -4398,7 +4398,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.waitTicks(2);
                     ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
                     ctx.waitTicks(60);
-                    riOut.append("chatShops=").append(ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("*\t"))).append(' ');
+                    riOut.append("chatShops=").append((Object) ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("*\t"))).append(' ');
                     ctx.runOnClient(mc -> mc.gui.setScreen(null));
                     // 3b. walk up the escalator from the fountain to the first floor, holding W
                     sp.getServer().runOnServer(server -> {
@@ -4415,7 +4415,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.waitTicks(70);
                     ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     ctx.waitTicks(5);
-                    riOut.append("escalator=").append(sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getY() >= riMall.getY() + 8.9)).append(' ');
+                    riOut.append("escalator=").append((Object) sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getY() >= riMall.getY() + 8.9)).append(' ');
                     // 4. a penalty: stand on the spot, aim, right-click a ball into the goal (up to 3 tries)
                     int before = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals);
                     boolean scored = false;
@@ -4471,7 +4471,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.waitTicks(40);
                     ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     ctx.waitTicks(10);
-                    riOut.append("skate=").append(sp.getServer().computeOnServer(server -> {
+                    riOut.append("skate=").append((Object) sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         int c = liveGirl(server, pl).getCloseness();
                         com.beckytidus.girlfriendmod.interaction.Closeness.stop(liveGirl(server, pl), pl, false);
