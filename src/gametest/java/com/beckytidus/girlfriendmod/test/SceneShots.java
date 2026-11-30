@@ -28,6 +28,10 @@ public class SceneShots implements FabricClientGameTest {
         // when the world loads, so a later change left pictures drawing only the nearest few chunks (far landmarks
         // vanished into the sky)
         ctx.runOnClient(mc -> mc.options.renderDistance().set(12));
+        if (TestPlan.exportOnly()) {
+            exportWorld(ctx);
+            return;
+        }
         TestSingleplayerContext sp = ctx.worldBuilder().create();
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF render distance after the world opened: {} ({})", ctx.computeOnClient(mc -> mc.options.renderDistance().get()),
             ctx.computeOnClient(com.beckytidus.girlfriendmod.client.extra.RenderReady::viewArea));
@@ -5870,6 +5874,109 @@ public class SceneShots implements FabricClientGameTest {
         for (int dx = -16; dx <= 16; dx++) for (int dz = -16; dz <= 16; dz++) for (int y = 1; y <= 120; y++)
             if (!lvl.getBlockState(q.set(x + dx, g + y, z + dz)).isAir()) n++;
         return n;
+    }
+
+    /**
+     * The world map: a fresh superflat world with the city, the airport, the beach, every district and every World
+     * Tour city, joined by roads; checked, photographed from the air, saved and zipped (girlfriend-world.zip).
+     */
+    static void exportWorld(ClientGameTestContext ctx) {
+        TestSingleplayerContext sp = ctx.worldBuilder().create();
+        ctx.waitTicks(40);
+        java.nio.file.Path dir = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var lvl = server.overworld();
+            int g = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
+            pl.teleportTo(lvl, 0.5, g, 0.5, java.util.Set.of(), 0, 0, true);
+            pl.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            pl.getInventory().clearContent();
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamerule doDaylightCycle false");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF world map: {}", com.beckytidus.girlfriendmod.city.WorldMap.start(pl));
+            return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize();
+        });
+        // one place at a time, with a pause between so the game saves and lets go of the ground it just built
+        for (int guard = 0; guard < 80; guard++) {
+            String next = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.WorldMap.nextStep());
+            if (next.isEmpty()) break;
+            long t0 = System.currentTimeMillis();
+            int left = sp.getServer().computeOnServer(com.beckytidus.girlfriendmod.city.WorldMap::stepNow);
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF world map built {} in {}s, {} to go", next, (System.currentTimeMillis() - t0) / 1000, left);
+            ctx.waitTicks(60);
+        }
+        // what's there: every place, and the roads
+        String summary = sp.getServer().computeOnServer(server -> {
+            var boxes = com.beckytidus.girlfriendmod.city.WorldMap.boxes(server);
+            StringBuilder missing = new StringBuilder();
+            for (var k : com.beckytidus.girlfriendmod.city.Districts.everything()) if (com.beckytidus.girlfriendmod.city.Districts.origin(server, k.id()) == null) missing.append(' ').append(k.id());
+            if (com.beckytidus.girlfriendmod.city.AirportBuilder.load(server) == null) missing.append(" airport");
+            if (com.beckytidus.girlfriendmod.city.Marina.load(server) == null) missing.append(" beach");
+            if (com.beckytidus.girlfriendmod.city.Club.load(server) == null) missing.append(" club");
+            if (com.beckytidus.girlfriendmod.city.Garage.load(server) == null) missing.append(" garage");
+            // every road really laid: its middle line is road surface at ground level
+            var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+            int g = place == null ? 0 : place.ground(), bad = 0, n = 0;
+            for (var l : com.beckytidus.girlfriendmod.city.WorldMap.lastLines) {
+                int mid = (l.a() + l.b()) / 2;
+                int x = l.alongX() ? mid : l.fixed(), z = l.alongX() ? l.fixed() : mid;
+                var st = server.overworld().getBlockState(new net.minecraft.core.BlockPos(x, g, z));
+                n++;
+                String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+                if (!java.util.Set.of("black_concrete", "yellow_concrete", "white_concrete").contains(name)) bad++;
+            }
+            return "places=" + boxes.size() + " missing=[" + missing.toString().trim() + "] roads=" + n + " roadsNotLaid=" + bad + " | " + com.beckytidus.girlfriendmod.city.WorldMap.lastResult;
+        });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_export {} {}", summary, summary.contains("missing=[]") && summary.contains("roadsNotLaid=0") ? "PASS" : "FAIL");
+        // pictures from the air: over the city, the districts, the World Tour
+        java.util.List<double[]> views = sp.getServer().computeOnServer(server -> {
+            java.util.List<double[]> v = new java.util.ArrayList<>();
+            for (var b : com.beckytidus.girlfriendmod.city.WorldMap.boxes(server)) {
+                if (!(b.id().equals("city") || b.id().equals("sports") || b.id().equals("paris") || b.id().equals("tokyo") || b.id().equals("vegas") || b.id().equals("egypt"))) continue;
+                v.add(new double[]{(b.x0() + b.x1()) / 2.0, (b.z0() + b.z1()) / 2.0});
+            }
+            return v;
+        });
+        int gy = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.CityLife.place(server) == null ? 0 : com.beckytidus.girlfriendmod.city.CityLife.place(server).ground());
+        for (double[] v : views) {
+            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], gy + 1, v[1] + 120, java.util.Set.of(), 180, 0, true));
+            ctx.runOnClient(mc -> {
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(v[0], gy + 150, v[1] + 230);
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 40;
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            });
+            settle(ctx, 40, 400);
+            ctx.takeScreenshot(String.format(java.util.Locale.ROOT, "map_%.0f_%.0f", v[0], v[1]));
+        }
+        ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+        // you start in front of the city, in creative
+        sp.getServer().runOnServer(server -> {
+            var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (place != null) {
+                pl.teleportTo(server.overworld(), place.x0() + place.span() / 2.0, place.ground() + 1, place.z0() - 6, java.util.Set.of(), 180, 0, true);
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                    "setworldspawn " + (place.x0() + place.span() / 2) + " " + (place.ground() + 1) + " " + (place.z0() - 6));
+            }
+        });
+        ctx.waitTicks(40);
+        sp.close();
+        // zipped up for download
+        java.nio.file.Path zip = java.nio.file.Path.of("girlfriend-world.zip").toAbsolutePath();
+        try (var out = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(zip)); var files = java.nio.file.Files.walk(dir)) {
+            String top = "Girlfriend World/";
+            for (var f : (Iterable<java.nio.file.Path>) files::iterator) {
+                if (java.nio.file.Files.isDirectory(f) || f.getFileName().toString().equals("session.lock")) continue;
+                out.putNextEntry(new java.util.zip.ZipEntry(top + dir.relativize(f).toString().replace('\\', '/')));
+                java.nio.file.Files.copy(f, out);
+                out.closeEntry();
+            }
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF world map saved: {} ({} MB) from {}", zip, java.nio.file.Files.size(zip) / (1024 * 1024), dir);
+        } catch (java.io.IOException e) {
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_zip {} FAIL", e.toString());
+        }
     }
 
     /** A World Tour mark: a block of its kind within its reach of where it should be (on either side). */

@@ -1,0 +1,46 @@
+# The world map: a superflat world with everything the mod builds (the city, the airport, the beach, every district
+# and every World Tour city) joined by roads, built by the real game, checked, photographed from the air, and
+# published as girlfriend-world.zip on the "world-map" release.
+name: world-map
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-world:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: virtual display and software graphics
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 > /dev/null
+      - name: build every place into one world
+        env:
+          GF_SCENES: world_export
+          CI: "true"
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon help > /dev/null 2>&1 || ./gradlew --no-daemon help > /dev/null 2>&1 || true
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 6600 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
+          grep -E "GF CHECK|GF world map|What went wrong" shots.log | sed -E 's/^.*(GF )/\1/' | cut -c1-400 || true
+          ls -la build/run/clientGameTest/girlfriend-world.zip || true
+      - name: publish the world and its pictures
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          cp build/run/clientGameTest/screenshots/*.png out/ 2>/dev/null || true
+          cp shots.log out/ || true
+          (cd out && zip -q ../world-map-pictures.zip *) || true
+          gh release view world-map > /dev/null 2>&1 || gh release create world-map --title "World map" --notes "A superflat world with everything the mod builds, joined by roads. Needs the mod to open."
+          if [ -f build/run/clientGameTest/girlfriend-world.zip ]; then gh release upload world-map build/run/clientGameTest/girlfriend-world.zip --clobber; fi
+          gh release upload world-map world-map-pictures.zip --clobber || true
+          grep -q "GF CHECK world_export .* PASS" shots.log

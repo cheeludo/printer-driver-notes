@@ -5,6 +5,7 @@ import com.beckytidus.girlfriendmod.city.Sports;
 import com.beckytidus.girlfriendmod.city.SportsPark;
 import com.beckytidus.girlfriendmod.city.StreetTraffic;
 import com.beckytidus.girlfriendmod.city.WorldTour;
+import com.beckytidus.girlfriendmod.city.WorldMap;
 import com.beckytidus.girlfriendmod.city.Districts;
 import com.beckytidus.girlfriendmod.shop.Shop;
 import com.beckytidus.girlfriendmod.shop.ShopServer;
@@ -221,6 +222,49 @@ class LogicTest {
                 BlockPos pb = WorldTour.slotFor(0, 0, span, 64, b.id());
                 boolean clash = pa.getX() < pb.getX() + b.w() + 40 && pb.getX() < pa.getX() + a.w() + 40 && pa.getZ() < pb.getZ() + b.d() + 40 && pb.getZ() < pa.getZ() + a.d() + 40;
                 assertFalse(clash, a.id() + " and " + b.id() + " overlap");
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- the world map's roads
+
+    @Test
+    void everyPlaceGetsARoadThatCrossesNothingElse() {
+        // a city with places round it like the real slots, and the World Tour's grid to the east
+        List<WorldMap.Box> all = new java.util.ArrayList<>();
+        all.add(new WorldMap.Box("city", 0, 0, 300, 300));
+        all.add(new WorldMap.Box("airport", -50, 350, 350, 502));
+        all.add(new WorldMap.Box("vegas", -10, 532, 290, 832));
+        all.add(new WorldMap.Box("hills", -10, -260, 290, -40));
+        all.add(new WorldMap.Box("newyork", -250, 50, -50, 250));
+        all.add(new WorldMap.Box("museum", 340, -78, 404, -30));
+        all.add(new WorldMap.Box("industrial", 740, -200, 1120, 120));
+        all.add(new WorldMap.Box("sports", 1180, -200, 1800, 150));
+        for (int i = 0; i < WorldTour.CITIES.size(); i++) {
+            var c = WorldTour.CITIES.get(i);
+            BlockPos at = WorldTour.slotFor(0, 0, 300, 64, c.id());
+            all.add(new WorldMap.Box(c.id(), at.getX(), at.getZ(), at.getX() + c.w(), at.getZ() + c.d()));
+        }
+        List<WorldMap.Line> lines = WorldMap.plan(all);
+        for (WorldMap.Box b : all) {
+            boolean reached = false;
+            for (WorldMap.Line l : lines) {
+                // a road that starts just inside this place's edge, at the middle of a side
+                int mid = l.alongX() ? (b.z0() + b.z1()) / 2 : (b.x0() + b.x1()) / 2;
+                if (l.fixed() != mid) continue;
+                int start = l.a();
+                if (l.alongX() ? (start == b.x0() + 2 || start == b.x1() - 2) : (start == b.z0() + 2 || start == b.z1() - 2)) reached = true;
+            }
+            assertTrue(reached, b.id() + " has no road out");
+        }
+        // no road runs through a place it doesn't belong to (a road's first few blocks are inside its own place)
+        for (WorldMap.Line l : lines) {
+            for (WorldMap.Box b : all) {
+                int lo = l.lo() + 4, hi = l.hi() - 4;
+                if (hi <= lo) continue;
+                boolean inside = l.alongX() ? (l.fixed() > b.z0() && l.fixed() < b.z1() && lo < b.x1() && hi > b.x0())
+                    : (l.fixed() > b.x0() && l.fixed() < b.x1() && lo < b.z1() && hi > b.z0());
+                assertFalse(inside, "a road " + l + " runs through " + b.id());
             }
         }
     }

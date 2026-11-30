@@ -412,6 +412,10 @@ public class GirlFriendCommand {
                     });
                 return 1;
             }))
+            .then(Commands.literal("everything").executes(context -> {
+                reply(context, com.beckytidus.girlfriendmod.city.WorldMap.start(context.getSource().getPlayerOrException()));
+                return 1;
+            }))
             .then(Commands.literal("passport").executes(context -> {
                 com.beckytidus.girlfriendmod.city.Sightseeing.passport(context.getSource().getPlayerOrException());
                 return 1;

@@ -91,6 +91,11 @@ final class TestPlan {
         return ONLY.contains("debug_render");
     }
 
+    /** "world_export" alone: build everything into one world and save it as a zip (the world-map workflow), nothing else. */
+    static boolean exportOnly() {
+        return ONLY.equals(Set.of("world_export"));
+    }
+
     static int part() {
         return K;
     }
