@@ -24,7 +24,13 @@ public class SceneShots implements FabricClientGameTest {
     public void runTest(ClientGameTestContext ctx) {
         // every look painted right away, so each picture shows the right clothes (in play they're painted on a helper thread)
         ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.syncPaint = true);
+        // see as far as a player normally would, set before the world opens: the renderer sizes its view of the world
+        // when the world loads, so a later change left pictures drawing only the nearest few chunks (far landmarks
+        // vanished into the sky)
+        ctx.runOnClient(mc -> mc.options.renderDistance().set(12));
         TestSingleplayerContext sp = ctx.worldBuilder().create();
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF render distance after the world opened: {} ({})", ctx.computeOnClient(mc -> mc.options.renderDistance().get()),
+            ctx.computeOnClient(com.beckytidus.girlfriendmod.client.extra.RenderReady::viewArea));
         try {
             runAll(ctx, sp);
             // the helper-thread painting: a new look shows up within a few frames, the old one stays until then
@@ -104,8 +110,8 @@ public class SceneShots implements FabricClientGameTest {
         SP = sp;
         // see as far as a player normally would, so pictures of the big places show them (the test default is tiny)
         ctx.runOnClient(mc -> {
-            if (mc.options.renderDistance().get() < 10) mc.options.renderDistance().set(10);
-            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF render distance {} chunks", mc.options.renderDistance().get());
+            if (mc.options.renderDistance().get() < 12) mc.options.renderDistance().set(12);
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF render distance {} chunks, {}", mc.options.renderDistance().get(), com.beckytidus.girlfriendmod.client.extra.RenderReady.viewArea(mc));
         });
         {
             ctx.waitTicks(100);

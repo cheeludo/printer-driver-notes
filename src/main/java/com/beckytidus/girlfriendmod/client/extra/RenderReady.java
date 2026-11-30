@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 public final class RenderReady {
     private static java.lang.reflect.Field visible;
     private static boolean looked;
-    private static int lastCount = -2;
+    private static int lastCount = -2, lastChunks = -2;
     private static long stableSinceFrame;
 
     private RenderReady() {
@@ -57,8 +57,11 @@ public final class RenderReady {
     public static boolean ready(Minecraft mc, long fromFrame, int minFrames) {
         long now = ShotCamera.frames;
         int n = visibleSections(mc);
-        if (n != lastCount) {
+        // (and the chunks round you have all arrived: their number has stopped growing)
+        int chunks = mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount();
+        if (n != lastCount || chunks != lastChunks) {
             lastCount = n;
+            lastChunks = chunks;
             stableSinceFrame = now;
         }
         if (now - fromFrame < minFrames) return false;
@@ -91,6 +94,29 @@ public final class RenderReady {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return true;
         }
+    }
+
+    /** How big the renderer's view of the world is (sections across), for the test log. */
+    public static String viewArea(Minecraft mc) {
+        try {
+            for (Class<?> c = mc.levelRenderer.getClass(); c != null; c = c.getSuperclass())
+                for (var f : c.getDeclaredFields()) {
+                    if (!f.getType().getSimpleName().equals("ViewArea")) continue;
+                    f.setAccessible(true);
+                    Object va = f.get(mc.levelRenderer);
+                    if (va == null) return "viewArea=none";
+                    StringBuilder sb = new StringBuilder("viewArea");
+                    for (var g : va.getClass().getDeclaredFields()) {
+                        if (g.getType() != int.class) continue;
+                        g.setAccessible(true);
+                        sb.append(' ').append(g.getName()).append('=').append(g.getInt(va));
+                    }
+                    return sb.toString();
+                }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return "viewArea=? " + e;
+        }
+        return "viewArea=?";
     }
 
     public static String describe(Minecraft mc) {
