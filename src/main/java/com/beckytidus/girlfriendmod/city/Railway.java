@@ -550,17 +550,51 @@ public final class Railway {
                 if (Math.abs(o - (HALF + 3)) < 0.3 && Math.abs(s) % 6 == 0) b.set(bx, y + 4, bz, light);
             }
         }
-        // the name, on a board at the back of the platform, facing the track
+        // the name, on a board along the back of the platform roof, facing the track: no wider than the platform,
+        // dark with the line's colour round its edge, white letters on the track side
+        int[] f = boardFront(p, i);
+        Direction facing = Direction.from2DDataValue(f[6]);
+        boolean ns = facing.getAxis() == Direction.Axis.Z;
+        String text = boardText(title);
+        int half = Districts.textWidth(text, 1) / 2 + 2;
+        int cx = f[7], cz = f[8];
+        lastBoardWidth = 2 * half + 1;
+        for (int t = -half; t <= half; t++)
+            for (int h = y + 6; h <= y + 12; h++) {
+                boolean edge = h == y + 6 || h == y + 12 || Math.abs(t) == half;
+                b.set(ns ? cx + t : cx, h, ns ? cz : cz + t, edge ? stripe : mc("black_concrete"));
+            }
+        Districts.sign(b, text, ns ? cx : cz, y + 11, ns ? cz + facing.getStepZ() : cx + facing.getStepX(), facing, 1, mc("white_concrete"));
+    }
+
+    /** The widest a station's name board gets (blocks): well inside the platform. */
+    public static final int BOARD_MAX = 2 * PLATFORM - 8;
+    public static int lastBoardWidth;
+
+    /** A station's name as it fits on its board: whole words while they fit, cut short only if one word is too long. */
+    public static String boardText(String title) {
+        String text = title == null ? "" : title.trim().replaceAll("\\s+", " ");
+        while (Districts.textWidth(text, 1) + 4 > BOARD_MAX && text.contains(" ")) text = text.substring(0, text.lastIndexOf(' '));
+        while (Districts.textWidth(text, 1) + 4 > BOARD_MAX && text.length() > 1) text = text.substring(0, text.length() - 1);
+        return text;
+    }
+
+    /**
+     * Where the name board's letters are, for station i of a path: {x0, z0, x1, z1, yLow, yHigh, facing (2D value), boardX, boardZ}.
+     * The letters sit one block in front of the board, toward the track.
+     */
+    public static int[] boardFront(Path p, int i) {
+        double[] at = p.at(i), ahead = p.at(i + 1);
+        double tx = ahead[0] - at[0], tz = ahead[2] - at[2], l = Math.max(1e-6, Math.hypot(tx, tz));
+        double nx = -tz / l, nz = tx / l;
+        int y = (int) p.y[Math.floorMod(i, p.n)];
         double ox = at[0] + nx * (HALF + 7), oz = at[2] + nz * (HALF + 7);
         Direction facing = Math.abs(nx) >= Math.abs(nz) ? (nx > 0 ? Direction.WEST : Direction.EAST) : (nz > 0 ? Direction.NORTH : Direction.SOUTH);
         boolean ns = facing.getAxis() == Direction.Axis.Z;
-        String text = title.length() > 18 ? title.substring(0, 18) : title;
-        int tw = Districts.textWidth(text, 1), half = tw / 2 + 2;
         int cx = (int) Math.floor(ox), cz = (int) Math.floor(oz);
-        for (int t = -half; t <= half; t++)
-            for (int h = y + 6; h <= y + 12; h++) b.set(ns ? cx + t : cx, h, ns ? cz : cz + t, mc("black_concrete"));
-        for (int t = -half; t <= half; t++) b.set(ns ? cx + t : cx, y + 6, ns ? cz : cz + t, stripe);
-        Districts.sign(b, text, ns ? cx : cz, y + 11, ns ? cz + facing.getStepZ() : cx + facing.getStepX(), facing, 1, mc("white_concrete"));
+        int fx = cx + facing.getStepX(), fz = cz + facing.getStepZ();
+        int r = BOARD_MAX / 2 + 1;
+        return new int[]{ns ? fx - r : fx, ns ? fz : fz - r, ns ? fx + r : fx, ns ? fz : fz + r, y + 6, y + 12, facing.get2DDataValue(), cx, cz};
     }
 
     static String stripeBlock(int colour) {

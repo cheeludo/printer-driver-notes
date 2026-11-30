@@ -77,13 +77,15 @@ past the tests, a test that would have caught it is added in the same change.
      above, there are windows at eye height.
    - The train (`train`, CITY): a loop laid between four places, with a tower on the track that the viaduct
      climbs over and leaves standing; the track is there all the way round, on pillars, with a platform at every
-     station; a train standing at a station takes you and her into its dining car, pulls away (four carriages,
+     station, and every station's name board readable from the track (white letters on its track side) and no wider
+     than the platform (one once stood on the roof like a black wall); a train standing at a station takes you and her into its dining car, pulls away (four carriages,
      evenly spaced), the dining car is drawn round you, dinner on the train goes wine > talk > dinner > feeding her >
      tipsy > beside > kiss > cuddle > end, and you get off onto the walkway with her. Pictures: at the station, inside
      (the table, the window, the bar), the night, the train passing, from above. Logic tests: a loop for every ring
      through every place and in to Central Station, every station inside its place, the track one block a step and
      never turning sharply, climbing gently over tall things and never past its cap, trains keeping a smooth
-     timetable that stops at every station, the dining car's table for two.
+     timetable that stops at every station, the dining car's table for two, station names that fit their boards
+     (whole words dropped before any word is cut).
    - Coral Bay (`coral_bay`, DISTRICTS): eight overwater bungalows (glass floors over the water), 40+ umbrellas,
      the pastel shops, a lagoon two deep that doesn't spill out, the beach, the pier, the lighthouse lamp, the Ferris
      wheel's hub; pictures from above, the pier, the bungalows, the beach and the wheel at sunset.
@@ -138,3 +140,5 @@ past the tests, a test that would have caught it is added in the same change.
 - A check has to fail when the feature is broken. Don't loosen a check to make it pass; fix the cause.
 - Before a jar is delivered: the data check, the logic tests and a full game-test run all pass, and the pictures of
   anything new have been looked at.
+   - The limo's trip downtown (in `limo`) also logs `move=`: "ok" only if the car, you and her all made it there and
+     back in; the downtown chunk is held loaded while you arrive (a car moved into an unloaded chunk was put away).

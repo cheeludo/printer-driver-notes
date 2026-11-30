@@ -2696,8 +2696,22 @@ public class SceneShots implements FabricClientGameTest {
                         int px = (int) Math.floor(at[0] - ddz / l * 6), pz = (int) Math.floor(at[2] + ddx / l * 6);
                         if (lvl.getBlockState(new net.minecraft.core.BlockPos(px, (int) at[1], pz)).is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)) platforms++;
                     }
+                    // every station's name board: letters really on the track side, the board no wider than the platform
+                    int boardsReadable = 0, widest = 0;
+                    for (int s0 : p.stopAt) {
+                        int[] f = com.beckytidus.girlfriendmod.city.Railway.boardFront(p, s0);
+                        int letters = 0, backing = 0;
+                        for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) for (int y = f[4]; y <= f[5]; y++)
+                            if (lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).is(net.minecraft.world.level.block.Blocks.WHITE_CONCRETE)) letters++;
+                        var dir = net.minecraft.core.Direction.from2DDataValue(f[6]);
+                        boolean ns = dir.getAxis() == net.minecraft.core.Direction.Axis.Z;
+                        for (int t = -60; t <= 60; t++)
+                            if (lvl.getBlockState(new net.minecraft.core.BlockPos(ns ? f[7] + t : f[7], f[4] + 3, ns ? f[8] : f[8] + t)).is(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE)) backing++;
+                        widest = Math.max(widest, backing);
+                        if (letters >= 20) boardsReadable++;
+                    }
                     return "g=" + g + " lines=" + rail.lines().size() + " length=" + p.n + " deck=" + deck + "/" + n + " pillars=" + pillars + " overTower=" + (overTower - g) + " towerStands=" + towerStands
-                        + " platforms=" + platforms + "/" + p.stopAt.length;
+                        + " platforms=" + platforms + "/" + p.stopAt.length + " boards=" + boardsReadable + "/" + p.stopAt.length + " widestBoard=" + widest;
                 });
                 // a train standing at the second station, you on the platform beside it
                 String boarding = sp.getServer().computeOnServer(server -> {
@@ -2795,7 +2809,8 @@ public class SceneShots implements FabricClientGameTest {
                 int deckOk = Integer.parseInt(built.replaceAll(".*deck=(\\d+)/.*", "$1")), deckN = Integer.parseInt(built.replaceAll(".*deck=\\d+/(\\d+).*", "$1"));
                 boolean ok = built.contains("lines=1") && deckOk >= deckN * 0.95 && Integer.parseInt(built.replaceAll(".*pillars=(\\d+).*", "$1")) > 20
                     && Integer.parseInt(built.replaceAll(".*overTower=(-?\\d+).*", "$1")) >= 40 + com.beckytidus.girlfriendmod.city.Railway.CLEAR - 1 && built.contains("towerStands=true")
-                    && built.contains("platforms=4/4") && onBoard.equals("why=null you=true her=true stopped=1")
+                    && built.contains("platforms=4/4") && built.contains("boards=4/4")
+                    && Integer.parseInt(built.replaceAll(".*widestBoard=(\\d+).*", "$1")) <= com.beckytidus.girlfriendmod.city.Railway.BOARD_MAX && onBoard.equals("why=null you=true her=true stopped=1")
                     && Double.parseDouble(moving.replaceAll(".*moved=([0-9]+).*", "$1")) > 60 && moving.contains("cars=4") && cabinDrawn && date.equals("started")
                     && path.toString().equals("talk>dinner>feed>tipsy>beside>kiss>cuddle>ended") && outsideDrawn > 0 && off.startsWith("riding=false") && Math.abs(offH - 1) < 1.2 && offD < 4 && off.endsWith("herOff=true");
                 for (String sp2 : moving.replaceAll(".*spacing=", "").split(",")) if (!sp2.isBlank()) ok &= Math.abs(Double.parseDouble(sp2) - com.beckytidus.girlfriendmod.ride.Trains.CAR) < 1.5;

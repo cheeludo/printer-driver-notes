@@ -642,6 +642,26 @@ class LogicTest {
     }
 
     @Test
+    void stationNameBoardsFitOnTheirPlatforms() {
+        // (a board wider than the platform stood on the roof like a black wall)
+        String[] names = {"Central Station", "Coral Bay", "Snowpeak", "Neon City", "Old Town", "Maplewood Heights Village", "Supercalifragilisticexpialidocious",
+            "  Twin   Pines  ", "A", "Lakeside Marina and Boardwalk"};
+        for (String n : names) {
+            String t = com.beckytidus.girlfriendmod.city.Railway.boardText(n);
+            assertFalse(t.isBlank(), n);
+            int w = com.beckytidus.girlfriendmod.city.Districts.textWidthForTests(t) + 5;
+            assertTrue(w <= com.beckytidus.girlfriendmod.city.Railway.BOARD_MAX + 1, n + " -> " + t + " is " + w + " wide");
+            assertTrue(com.beckytidus.girlfriendmod.city.Railway.BOARD_MAX < 2 * com.beckytidus.girlfriendmod.city.Railway.PLATFORM);
+            assertFalse(t.endsWith(" "), n);
+        }
+        assertEquals("Central Station", com.beckytidus.girlfriendmod.city.Railway.boardText("Central Station"));
+        assertEquals("Twin Pines", com.beckytidus.girlfriendmod.city.Railway.boardText("  Twin   Pines  "));
+        // whole words are dropped before any word is cut
+        String m = com.beckytidus.girlfriendmod.city.Railway.boardText("Lakeside Marina and Boardwalk");
+        assertTrue("Lakeside Marina and Boardwalk".startsWith(m) && (m.length() == 29 || "Lakeside Marina and Boardwalk".charAt(m.length()) == ' '), m);
+    }
+
+    @Test
     void theRailwayLoopsThroughEveryPlaceAndMeetsAtCentralStation() {
         var plan = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces());
         assertTrue(plan.lines().size() >= 3, "a loop for each ring: " + plan.lines().size());

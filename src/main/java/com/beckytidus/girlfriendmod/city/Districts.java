@@ -348,6 +348,11 @@ public final class Districts {
     }
 
     /** How many blocks wide some text is at a scale. */
+    /** For the tests: how wide text is in blocks at scale 1. */
+    public static int textWidthForTests(String text) {
+        return textWidth(text, 1);
+    }
+
     static int textWidth(String text, int scale) {
         if (text.isEmpty()) return 0;
         int cols = 0;
