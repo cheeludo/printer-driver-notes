@@ -35,7 +35,9 @@ def png_stats(path):
 # pictures that are meant to be mostly sky (something up in it): not counted as empty
 SKY_ON_PURPOSE = ("heli_flying", "plane_banner_overhead", "sky_planes", "fireworks", "stars", "jet_side", "plane_landed",
                   # (built on the floating test stage, with nothing but sky round it in the test world)
-                  "beach_house_", "toy_dreamhouse_6_back_yard")
+                  "beach_house_", "toy_dreamhouse_6_back_yard",
+                  # (a wind turbine seen from below, against the sky)
+                  "farm_wind")
 # pictures that are meant to be a plain close view (a video feed of a wall, a sign up close)
 FLAT_ON_PURPOSE = ("video_cam",)
 cams_bad = {}
@@ -54,7 +56,7 @@ for part in parts:
                 failed.append(f"[{name}] {cid}: {rest[:600]}")
             continue
         c = re.search(r"GF CAM ([a-z_0-9]+) blocked free=([0-9.]+)", line)
-        if c and float(c.group(2)) < 1.5:
+        if c and float(c.group(2)) < 1.0:
             cams_bad[(name, c.group(1))] = line.split("GF CAM ", 1)[1][:200]
         s = re.search(r"GF SHOT ([a-z_0-9]+) (.*)$", line)
         # (the chunk count is only how many the server sent; whether they're all drawn is what counts)

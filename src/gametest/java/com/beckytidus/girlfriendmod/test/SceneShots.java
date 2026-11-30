@@ -2987,7 +2987,7 @@ public class SceneShots implements FabricClientGameTest {
                         double[][] views = switch (id) {
                             case "vegas" -> new double[][]{{101, 45, 74, 180, 14, 101, 20}, {110, 26, 32, 0, 20, 110, 44}, {-8, 18, 42, -90, 8, 6, 42}};
                             case "museum" -> new double[][]{look(32, 16, 84, 32, 10, 24), {32, 9, 37, 180, 18, 32, 36}};
-                            case "hills" -> new double[][]{{100, 14, 88, 180, -16, 100, 86}, {100, 9, 66, 0, -4, 100, 76}};
+                            case "hills" -> new double[][]{look(100, 30, 135, 100, 30, 34), {100, 9, 66, 0, -4, 100, 76}};
                             case "newyork" -> new double[][]{{97, 8, 97, 135, -20, 95, 95}, {24, 32, 164, 180, 8, 24, 160}};
                             default -> new double[][]{{130, 34, 140, 180, 16, 130, 136}, {-12, 26, 60, -90, 8, 4, 60}};
                         };

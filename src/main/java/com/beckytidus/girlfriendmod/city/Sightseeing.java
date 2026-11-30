@@ -171,7 +171,7 @@ public final class Sightseeing {
     private static GirlFriendEntity herNear(ServerLevel level, ServerPlayer p) {
         // (every one of yours in the world, not just a box round you: one that was just moved here isn't always in the box's lists yet)
         GirlFriendEntity best = null;
-        for (GirlFriendEntity g : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(GirlFriendEntity.class),
+        for (GirlFriendEntity g : level.getEntitiesOfClass(GirlFriendEntity.class, p.getBoundingBox().inflate(256),
             g -> !(g instanceof FriendEntity) && !g.isRemoved() && p.getUUID().equals(g.getOwnerUUID())))
             if (g.distanceToSqr(p) < 256 * 256 && (best == null || g.distanceToSqr(p) < best.distanceToSqr(p))) best = g;
         return best;
