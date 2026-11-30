@@ -6459,7 +6459,11 @@ public class SceneShots implements FabricClientGameTest {
         if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying")) return;
         retakes++;
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} ({}): redrawing everything and taking it again", name, why);
-        ctx.runOnClient(mc -> mc.levelRenderer.allChanged());
+        ctx.runOnClient(mc -> {
+            var cam = com.beckytidus.girlfriendmod.client.extra.ShotCamera.active ? com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos : mc.player.position();
+            int cx = net.minecraft.util.Mth.floor(cam.x) >> 4, cz = net.minecraft.util.Mth.floor(cam.z) >> 4;
+            com.beckytidus.girlfriendmod.client.extra.RenderReady.redraw(mc, cx - 12, cz - 12, cx + 12, cz + 12);
+        });
         settle(ctx, 120, 600);
         f = ctx.takeScreenshot(name);
         String still = emptyPicture(f);
