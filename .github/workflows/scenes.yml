@@ -19,7 +19,8 @@ on:
         default: ""
 
 concurrency:
-  group: scenes-${{ github.ref }}
+  # (a push that runs nothing never cancels a run that was started by hand)
+  group: scenes-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -86,7 +87,7 @@ jobs:
 
   report:
     needs: shots
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.shots.result != 'skipped' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
