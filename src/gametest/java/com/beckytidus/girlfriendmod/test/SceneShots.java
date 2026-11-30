@@ -4523,7 +4523,7 @@ public class SceneShots implements FabricClientGameTest {
                         java.nio.file.Path card = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
                         String rung = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sightseeing.lastRung());
                         boolean herIn = rung.contains("her=true");
-                        if (!herIn) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour where is she: {}", sp.getServer().computeOnServer(server -> {
+                        if (!herIn) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour where is she: {}", (Object) sp.getServer().computeOnServer(server -> {
                             var her = SceneStage.girl();
                             var pl = server.getPlayerList().getPlayers().get(0);
                             if (her == null) return "no girl at all";
