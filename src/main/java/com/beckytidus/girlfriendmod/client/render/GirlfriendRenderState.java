@@ -22,6 +22,12 @@ public class GirlfriendRenderState extends AvatarRenderState {
     public float squish;
     /** Hair swing (radians, + = the ends swing back), sideways swing, and the land/jump squash (+ = squashed). */
     public float hairSwingX, hairSwingZ, landSquash;
+    /** Her flowing skirt: how long (pixels, 0 = none), which layer it's painted on, how full, its flare round the hem and its twist. */
+    public int skirtLength, skirtLayer;
+    /** What she's wearing this frame (for the skirt). */
+    public String skirtLook = "";
+    public float skirtFullness, skirtTwist;
+    public final float[] skirtFlare = new float[com.beckytidus.girlfriendmod.anim.SkirtMotion.SPOKES];
     /** Current interaction stage (for body parts it shows/hides), or null. */
     public InteractionDef.Stage stage;
     /** Her figure sliders, 0..2. */

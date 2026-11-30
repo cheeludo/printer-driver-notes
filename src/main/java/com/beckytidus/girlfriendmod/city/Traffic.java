@@ -136,6 +136,10 @@ public final class Traffic {
         final Deque<Vec3> path = new ArrayDeque<>();
         public double speed, cruise;
         int stopped, honkCooldown;
+        /** Stuck behind something that isn't moving (a parked car, someone standing still) for long: edging past it for a while. */
+        int edgePast;
+        /** For tests: times a driver edged past something stuck in the way. */
+        public static int edged;
         public String why = "";
         /** Set when she's driving you somewhere: the junction to head for, the spot itself, and how it's going. */
         public boolean chauffeur, arriving, done;
@@ -256,6 +260,7 @@ public final class Traffic {
         for (Entity e : level.getEntities(car, look, e -> e.isAlive() && !e.isSpectator() && !car.hasPassenger(e)
             && (e instanceof net.minecraft.world.entity.LivingEntity || e instanceof CarEntity))) {
             if (e.getVehicle() != null && e.getVehicle() != car) continue; // count the car, not the people in it
+            if (d.edgePast > 0 && !(e instanceof ServerPlayer) && !(e instanceof CarEntity c3 && c3.getControllingPassenger() instanceof ServerPlayer)) continue; // edging past
             if (d.police && !(e instanceof ServerPlayer) && !(e instanceof CarEntity c2 && c2.getControllingPassenger() instanceof ServerPlayer)) continue; // sirens on: traffic makes way
             Vec3 rel = e.position().subtract(pos);
             double ahead = rel.x * fwd.x + rel.z * fwd.z, side = Math.abs(rel.x * fwd.z - rel.z * fwd.x);
@@ -282,6 +287,14 @@ public final class Traffic {
             }
         } else d.stopped = 0;
         if (d.honkCooldown > 0) d.honkCooldown--;
+        // held up for ages by something that never moves (not you): ease past it rather than wait for ever
+        if (d.edgePast > 0) d.edgePast--;
+        else if (d.speed == 0 && d.why.equals("blocked") && d.stopped > 160 && !(blocker instanceof ServerPlayer)
+            && !(blocker instanceof CarEntity c4 && c4.getControllingPassenger() instanceof ServerPlayer)) {
+            d.edgePast = 80;
+            d.stopped = 0;
+            Driver.edged++;
+        }
         // move along the path
         double step = d.speed;
         Vec3 p = pos;

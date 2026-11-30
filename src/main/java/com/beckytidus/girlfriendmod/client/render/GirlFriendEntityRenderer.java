@@ -97,6 +97,7 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
             float beat = (entity.tickCount + partialTick) * (entity.isLoveHeld() ? 0.45f : 0.2f);
             state.heartPulse = (float) (0.5 + 0.5 * Math.sin(beat)) * (entity.isLoveHeld() ? 1f : 0.5f);
         }
+        state.skirtLook = clothes;
         if ((!clothes.isEmpty() || face != 0) && state.skin != null) {
             Identifier plain = state.skin.body().texturePath();
             Identifier dressed = com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.clothed(plain, clothes, face);
@@ -171,6 +172,7 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
         float sq = state.stage == null ? 0f : state.stage.bustSquish;
         state.squish = Math.min(1f, sq + 0.65f * entity.clientSquish);
         HairPhysics.update(entity, state, now, partialTick);
+        SkirtPhysics.update(entity, state, state.skirtLook, now, partialTick);
     }
 
     /**

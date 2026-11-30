@@ -4,5 +4,6 @@
   "texture": "cafe_uniform",
   "cost": 5,
   "tags": [],
-  "default_color": "#1E1E24"
+  "default_color": "#1E1E24",
+  "flow": 0.9
 }

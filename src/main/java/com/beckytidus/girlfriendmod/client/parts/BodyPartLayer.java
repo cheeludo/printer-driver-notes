@@ -135,6 +135,14 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             float sx = g.hairSwingX, sz = g.hairSwingZ;
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, true, true, light, overlay));
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.hairPanel(pose, vc, shape, sx, sz, light, overlay));
+            // a skirt that flows: real cloth round her hips
+            if (g.skirtLength > 0) {
+                int len = g.skirtLength, layer = g.skirtLayer;
+                float full = g.skirtFullness, twist = g.skirtTwist, legR = m.rightLeg.xRot, legL = m.leftLeg.xRot;
+                float[] flare = g.skirtFlare.clone();
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture),
+                    (pose, vc) -> SkirtModel.draw(pose, vc, shape, len, layer, full, flare, twist, legR, legL, light, overlay));
+            }
             poseStack.popPose();
         }
         ModelPart[] legs = {m.rightLeg, m.leftLeg};

@@ -394,4 +394,48 @@ class LogicTest {
         assertEquals("MINI GREECE", Highways.signName("🇬🇷 Mini Greece"));
         assertEquals("CITY CENTRE", Highways.signName("City centre"));
     }
+
+    // ---------------------------------------------------------------- the flowing skirt
+
+    @Test
+    void aFlowingSkirtHangsTwirlsSettlesAndBlowsInTheWind() {
+        var m = new com.beckytidus.girlfriendmod.anim.SkirtMotion();
+        float full = 1.5f, t = 0;
+        m.settle(full);
+        for (int i = 0; i < 200; i++) m.step(full, 0, 0, 0, 0, t++, 1);
+        assertTrue(m.max() < 0.3f && m.min() > 0.02f, "at rest it hangs as a soft A-line: " + m.min() + ".." + m.max());
+        // a twirl (as fast as her spin emote): out all round, never past the cap
+        float most = 0;
+        for (int i = 0; i < 14; i++) {
+            m.step(full, 25.7f, 0, 0, 0, t++, 1);
+            most = Math.max(most, m.min());
+        }
+        assertTrue(most > 0.8f, "a twirl flares it out all round: " + most);
+        assertTrue(m.max() <= com.beckytidus.girlfriendmod.anim.SkirtMotion.MAX_FLARE + 1e-6f, "it never flips up");
+        assertTrue(Math.abs(m.twist) > 10, "it lags behind as she turns");
+        for (int i = 0; i < 80; i++) m.step(full, 0, 0, 0, 0, t++, 1);
+        assertTrue(m.max() < 0.3f, "it settles when she stops: " + m.max());
+        // the wind from her right: blown out on her left (spoke 4), pressed in on her right (spoke 12)
+        for (int i = 0; i < 80; i++) m.step(full, 0, 0.9f, 0, 0, t++, 1);
+        assertTrue(m.flare[4] - m.flare[12] > 0.3f, "the wind blows it out on one side: " + m.flare[4] + " vs " + m.flare[12]);
+        assertTrue(m.flare[4] < 0.9f, "a wind alone doesn't lift it like a twirl: " + m.flare[4]);
+        // walking forward through still air: it trails behind, the front pressed to her legs
+        for (int i = 0; i < 80; i++) m.step(full, 0, 0, -0.25f, 0, t++, 1);
+        assertTrue(m.flare[8] > m.flare[0] + 0.1f, "walking, it trails behind her");
+        // big or uneven time steps never blow it up
+        for (int i = 0; i < 50; i++) m.step(full, (i % 2) * 60f, 3f, -3f, 2f, t += 6, 6);
+        for (float f : m.flare) assertTrue(!Float.isNaN(f) && f >= -0.05f && f <= com.beckytidus.girlfriendmod.anim.SkirtMotion.MAX_FLARE + 1e-6f, "flare " + f);
+    }
+
+    @Test
+    void theTwirlSkirtFlowsAndIsOnTheSpecialTab() {
+        var j = com.google.gson.JsonParser.parseString("{\"name\":\"Twirl Skirt\",\"slot\":\"bottom\",\"texture\":\"twirl_skirt\",\"category\":\"Special/Special Clothing\",\"flow\":1.5}").getAsJsonObject();
+        var d = com.beckytidus.girlfriendmod.content.ClothingDef.parse("twirl_skirt", j);
+        assertEquals(1.5f, d.flow, 1e-6);
+        assertEquals("Special", d.group());
+        assertTrue(com.beckytidus.girlfriendmod.content.ClothingDef.GROUPS.contains("Special"));
+        // only skirts and dresses can flow
+        var shoe = com.google.gson.JsonParser.parseString("{\"name\":\"x\",\"slot\":\"shoes\",\"flow\":1}").getAsJsonObject();
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> com.beckytidus.girlfriendmod.content.ClothingDef.parse("x", shoe));
+    }
 }

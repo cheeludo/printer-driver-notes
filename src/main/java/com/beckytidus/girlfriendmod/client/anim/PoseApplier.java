@@ -58,6 +58,19 @@ public final class PoseApplier {
         }
     }
 
+    /** How far the animations are turning her whole body round right now (degrees), without drawing anything. */
+    public static float rootYaw(AnimChannel.Layer... layers) {
+        int r = Bone.ROOT.ordinal();
+        float[] c = new float[6], f = new float[6], t = new float[6];
+        for (AnimChannel.Layer layer : layers) {
+            if (layer == null || !layer.isActive()) continue;
+            compose(c, layer.hasFrom ? layer.fromSample : null, r, f, 1f);
+            compose(c, layer.hasTo ? layer.toSample : null, r, t, 1f);
+            lerp(f, t, layer.weight, c);
+        }
+        return c[1];
+    }
+
     /** Moves/rotates the whole body. Call with the pose stack in model space (inside LivingEntityRenderer#scale). */
     public static void applyRoot(PoseStack poseStack, AnimChannel.Layer... layers) {
         int r = Bone.ROOT.ordinal();

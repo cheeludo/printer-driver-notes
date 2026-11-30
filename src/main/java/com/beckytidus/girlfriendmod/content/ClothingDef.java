@@ -26,6 +26,8 @@ public final class ClothingDef {
     public final boolean overHair;
     /** Wardrobe shelf, Sims-style: "Tops/Sweaters &amp; Hoodies". Set with "category" or worked out from the slot, tags and name. */
     public final String category;
+    /** A real skirt that flows (it flares when she twirls and blows in the wind): how full it is, 0 = painted on only. */
+    public final float flow;
 
     private ClothingDef(String id, JsonObject j) {
         this.id = id;
@@ -38,12 +40,14 @@ public final class ClothingDef {
         this.tags = InteractionDef.strings(j, "tags");
         this.defaultColor = j.has("default_color") ? parseColor(j.get("default_color").getAsString()) : 0xFFFFFF;
         this.overHair = j.has("over_hair") && j.get("over_hair").getAsBoolean();
+        this.flow = j.has("flow") ? Math.clamp(j.get("flow").getAsFloat(), 0f, 2f) : 0f;
+        if (flow > 0 && !slot.equals("bottom") && !slot.equals("outfit")) throw new IllegalArgumentException("only bottoms and outfits can flow");
         String cat = j.has("category") ? j.get("category").getAsString().trim() : "";
         this.category = cat.contains("/") ? cat : group(slot) + "/" + (cat.isEmpty() ? autoShelf(slot, tags, (id + " " + name).toLowerCase(Locale.ROOT)) : cat);
     }
 
-    /** The wardrobe's main tabs, in order. */
-    public static final List<String> GROUPS = List.of("Tops", "Bottoms", "Full Body", "Socks", "Shoes", "Accessories");
+    /** The wardrobe's main tabs, in order: the last, Special, is for pieces with something extra (a skirt that really flows). */
+    public static final List<String> GROUPS = List.of("Tops", "Bottoms", "Full Body", "Socks", "Shoes", "Accessories", "Special");
 
     public static String group(String slot) {
         return switch (slot) {

@@ -36,7 +36,9 @@ public class DressUpScreen extends Screen {
     private static final Identifier MANNEQUIN = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "textures/entity/girlfriend_base.png");
     private static final String[] OUTFITS = {"Everyday", "Sleep", "Cold", "Swim"};
     /** Wardrobe slot each tab edits in the Everyday outfit. */
-    private static final int[] GROUP_SLOT = {0, 1, 5, 2, 3, 4};
+    private static final int[] GROUP_SLOT = {0, 1, 5, 2, 3, 4, -1};
+    /** On the Special tab: the slot of the special piece picked last (a skirt is a bottom, a dress is full body). */
+    private static int specialSlot = 1;
 
     // remembered between openings
     private static int outfitTab = 0, groupTab = 0, page = 0;
@@ -138,11 +140,17 @@ public class DressUpScreen extends Screen {
 
         // clothing tabs
         int y = top + 22;
-        int tw = (midW - 5 * 2) / 6;
-        for (int i = 0; i < 6; i++) {
+        int tabs = ClothingDef.GROUPS.size();
+        int tw = (midW - (tabs - 1) * 2) / tabs;
+        for (int i = 0; i < tabs; i++) {
             int idx = i;
             String tabLabel = ClothingDef.GROUPS.get(i);
-            if (font.width(tabLabel) > tw - 6) tabLabel = tabLabel.equals("Accessories") ? "Extras" : font.plainSubstrByWidth(tabLabel, tw - 6);
+            if (font.width(tabLabel) > tw - 6) tabLabel = switch (tabLabel) {
+                case "Accessories" -> "Extras";
+                case "Full Body" -> "Dresses";
+                default -> tabLabel;
+            };
+            if (font.width(tabLabel) > tw - 6) tabLabel = font.plainSubstrByWidth(tabLabel, tw - 6);
             Button b = Button.builder(Component.literal(tabLabel), x -> {
                 groupTab = idx;
                 shelf = "";
@@ -266,7 +274,8 @@ public class DressUpScreen extends Screen {
 
     /** The slot being edited: in Everyday it follows the tab; Sleep, Cold and Swim are one piece each. */
     private int editSlot() {
-        return outfitTab == 0 ? GROUP_SLOT[groupTab] : 5 + outfitTab;
+        if (outfitTab != 0) return 5 + outfitTab;
+        return GROUP_SLOT[groupTab] >= 0 ? GROUP_SLOT[groupTab] : specialSlot;
     }
 
     private void pick(ClothingDef d) {
@@ -274,6 +283,7 @@ public class DressUpScreen extends Screen {
         if (slot < 0) return;
         int g = ClothingDef.GROUPS.indexOf(d.group());
         if (g >= 0 && g != groupTab) groupTab = g; // colours and "Take off" follow what you just picked
+        if (GROUP_SLOT[Math.max(0, g)] < 0) specialSlot = slot;
         Clothing.Piece old = pieces[slot];
         if (old != null && old.template().equals(d.id)) {
             set(slot, null); // clicking what she's wearing takes it off
@@ -319,6 +329,17 @@ public class DressUpScreen extends Screen {
         List<String> out = new ArrayList<>();
         for (ClothingDef d : shown) out.add(d.id);
         return out;
+    }
+
+    /** Test hook: open a wardrobe tab by name ("Special"). */
+    public void testTab(String group) {
+        int i = ClothingDef.GROUPS.indexOf(group);
+        if (i < 0) return;
+        groupTab = i;
+        shelf = "";
+        search = "";
+        page = 0;
+        rebuildWidgets();
     }
 
     public void testPick(String id) {

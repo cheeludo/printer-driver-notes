@@ -4,5 +4,6 @@
   "texture": "maid_outfit",
   "cost": 5,
   "tags": [],
-  "default_color": "#1F2024"
+  "default_color": "#1F2024",
+  "flow": 1.1
 }

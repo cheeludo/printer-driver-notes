@@ -187,6 +187,8 @@ public final class BuildQueue {
             if (server.getTickCount() < r.at()) continue;
             it.remove();
             var map = r.level().getChunkSource().chunkMap;
+            // (and then each player's game told to draw those chunks again: a chunk it had already drawn empty can otherwise stay that way)
+            java.util.Map<net.minecraft.server.level.ServerPlayer, int[]> drawn = new java.util.HashMap<>();
             for (long c : r.chunks()) {
                 int cx = (int) c, cz = (int) (c >>> 32);
                 var players = map.getPlayers(new net.minecraft.world.level.ChunkPos(cx, cz), false);
@@ -194,8 +196,20 @@ public final class BuildQueue {
                 var chunk = r.level().getChunkSource().getChunkNow(cx, cz);
                 if (chunk == null) continue;
                 var packet = new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, r.level().getLightEngine(), null, null);
-                for (var pl : players) pl.connection.send(packet);
+                for (var pl : players) {
+                    pl.connection.send(packet);
+                    int[] b = drawn.computeIfAbsent(pl, k -> new int[]{cx, cz, cx, cz});
+                    b[0] = Math.min(b[0], cx);
+                    b[1] = Math.min(b[1], cz);
+                    b[2] = Math.max(b[2], cx);
+                    b[3] = Math.max(b[3], cz);
+                }
                 resent++;
+            }
+            for (var e : drawn.entrySet()) {
+                int[] b = e.getValue();
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(e.getKey(),
+                    new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__redraw__", b[0] + " " + b[1] + " " + b[2] + " " + b[3], "", ""));
             }
         }
     }

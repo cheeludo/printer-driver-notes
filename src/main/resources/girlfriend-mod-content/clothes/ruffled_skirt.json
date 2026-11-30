@@ -4,5 +4,6 @@
   "texture": "ruffled_skirt",
   "cost": 3,
   "tags": [],
-  "default_color": "#FFFFFF"
+  "default_color": "#FFFFFF",
+  "flow": 1.2
 }

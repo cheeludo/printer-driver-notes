@@ -107,6 +107,17 @@ public class GirlfriendModClient implements ClientModInitializer {
                 com.beckytidus.girlfriendmod.client.extra.CityMapScreen.data = payload.clothes();
                 return;
             }
+            if (payload.from().equals("__redraw__")) {
+                // a build just finished here: draw these chunks again from what the game now has
+                String[] b = payload.text().split(" ");
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                if (b.length == 4 && mc.level != null) {
+                    int x0 = Integer.parseInt(b[0]), z0 = Integer.parseInt(b[1]), x1 = Integer.parseInt(b[2]), z1 = Integer.parseInt(b[3]);
+                    mc.levelRenderer.setBlocksDirty(x0 * 16, mc.level.getMinY(), z0 * 16, x1 * 16 + 15, mc.level.getMaxY(), z1 * 16 + 15);
+                    com.beckytidus.girlfriendmod.client.extra.RenderReady.redraws++;
+                }
+                return;
+            }
             if (payload.from().equals("__scenic__")) {
                 com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.request(payload.text(), payload.skin(), payload.clothes());
                 return;

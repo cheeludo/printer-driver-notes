@@ -2200,7 +2200,9 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     double d = club == null ? 999 : Math.hypot(pl.getX() - club.getX(), pl.getZ() - club.getZ());
                     boolean youDrive = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.getControllingPassenger() == pl && !c.isTraffic();
-                    return String.format(java.util.Locale.ROOT, "arrived=%d endDist=%.0f youDriveAgain=%s", com.beckytidus.girlfriendmod.city.Chauffeur.arrivals, d, youDrive);
+                    String why = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.isTraffic() ? c.trafficDriver().why : "-";
+                    return String.format(java.util.Locale.ROOT, "arrived=%d endDist=%.0f youDriveAgain=%s why=%s edged=%d", com.beckytidus.girlfriendmod.city.Chauffeur.arrivals, d, youDrive,
+                        why, com.beckytidus.girlfriendmod.city.Traffic.Driver.edged);
                 });
                 ctx.takeScreenshot("chauffeur_arrived");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK chauffeur {} startDist={} ticks={} {} {}", setup, (int) chStartD, chWaited, chEnd,
@@ -4523,12 +4525,42 @@ public class SceneShots implements FabricClientGameTest {
                             double far = Math.hypot(spot.x() - spot.lx(), spot.z() - spot.lz());
                             if (far < 140 && onClient < onServer * 95 / 100) seenBad.add(spot.name() + " (yours " + onClient + " of " + onServer + " blocks)");
                         }
-                        // (her too, now the ground here is loaded: she'd be lost in an unloaded chunk)
-                        sp.getServer().runOnServer(server -> {
-                            var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
-                            var her = SceneStage.girl();
-                            if (her != null) her.teleportTo(at.stand().x + 1, at.stand().y, at.stand().z);
-                        });
+                        // (her too, now the ground here is loaded: she'd be lost in an unloaded chunk. Whichever girl of yours is
+                        // here and really in the world: one moved in the same moment as you can be stored away with the ground and
+                        // come back a little later, so wait for her, and if she doesn't, one comes as from a Summoner)
+                        for (int tries = 0; tries < 3; tries++) {
+                            String here = sp.getServer().computeOnServer(server -> {
+                                var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
+                                var pl = server.getPlayerList().getPlayers().get(0);
+                                GirlFriendEntity her = null;
+                                for (var g : server.overworld().getEntitiesOfClass(GirlFriendEntity.class, pl.getBoundingBox().inflate(256),
+                                    g -> !(g instanceof com.beckytidus.girlfriendmod.entity.FriendEntity) && !g.isRemoved() && pl.getUUID().equals(g.getOwnerUUID())))
+                                    if (her == null || g.distanceToSqr(pl) < her.distanceToSqr(pl)) her = g;
+                                if (her == null) return "none";
+                                her.stopRiding();
+                                her.teleportTo(at.stand().x + 1, at.stand().y, at.stand().z);
+                                return "ok";
+                            });
+                            if (here.equals("ok")) {
+                                // (and still here a moment later)
+                                ctx.waitTicks(10);
+                                boolean stays = sp.getServer().computeOnServer(server -> {
+                                    var pl = server.getPlayerList().getPlayers().get(0);
+                                    return !server.overworld().getEntitiesOfClass(GirlFriendEntity.class, pl.getBoundingBox().inflate(32),
+                                        g -> !(g instanceof com.beckytidus.girlfriendmod.entity.FriendEntity) && !g.isRemoved() && pl.getUUID().equals(g.getOwnerUUID())).isEmpty();
+                                });
+                                if (stays) break;
+                            }
+                            ctx.waitTicks(40);
+                            if (tries == 1) {
+                                String came2 = sp.getServer().computeOnServer(server -> {
+                                    var g = com.beckytidus.girlfriendmod.item.GirlFriendSummonerItem.summon(server.overworld(), server.getPlayerList().getPlayers().get(0));
+                                    return g == null ? "summon failed" : "summoned a new one";
+                                });
+                                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour her (at the spot): {}", came2);
+                                ctx.waitTicks(30);
+                            }
+                        }
                         ctx.waitTicks(3);
                         java.nio.file.Path before = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
                         boolean real = !realDone;
@@ -5126,6 +5158,87 @@ public class SceneShots implements FabricClientGameTest {
                     java.util.Arrays.toString(st[1]), java.util.Arrays.toString(st[2]), ok ? "PASS" : "FAIL");
                 ctx.runOnClient(SceneShots::restore);
                 sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setHairDirect(""); });
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
+            // her twirl skirt: real cloth that hangs softly, flares out when she twirls, settles again, and blows in the wind;
+            // and it's on the wardrobe's Special tab
+            if (TestPlan.want("skirt_flow")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g == null) return;
+                    g.dress(5, null);
+                    g.dress(1, new com.beckytidus.girlfriendmod.item.Clothing.Piece("twirl_skirt", 0xF4A6C8, 0xFFFFFF, "solid"));
+                });
+                com.beckytidus.girlfriendmod.client.render.SkirtPhysics.windOverride = new float[]{0, 0};
+                ctx.waitTicks(60);
+                int skId = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getId());
+                java.util.function.Supplier<float[]> skirt = () -> ctx.computeOnClient(mc -> {
+                    for (var e : mc.level.entitiesForRendering())
+                        if (e instanceof GirlFriendEntity g && g.getId() == skId) return com.beckytidus.girlfriendmod.client.render.SkirtPhysics.testState(g);
+                    return null;
+                });
+                ctx.runOnClient(mc -> around(mc, 150, 2.6));
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> around(mc, 150, 2.6));
+                float[] rest = skirt.get();
+                ctx.takeScreenshot("skirt_flow_rest");
+                // a twirl: the biggest flare while she spins
+                sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.SPIN, 24); });
+                float spinMax = 0;
+                for (int t = 0; t < 22; t++) {
+                    ctx.waitTicks(1);
+                    float[] now = skirt.get();
+                    if (now != null) spinMax = Math.max(spinMax, now[1]);
+                    if (t == 7) {
+                        ctx.runOnClient(mc -> around(mc, 150, 2.6));
+                        ctx.takeScreenshot("skirt_flow_twirl");
+                    }
+                }
+                ctx.waitTicks(70);
+                float[] settled = skirt.get();
+                // the wind from her right: blown out on her left, pressed in on her right
+                com.beckytidus.girlfriendmod.client.render.SkirtPhysics.windOverride = null;
+                float yaw = ctx.computeOnClient(mc -> {
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g && g.getId() == skId) return g.yBodyRot;
+                    return 0f;
+                });
+                double ry = Math.toRadians(yaw);
+                com.beckytidus.girlfriendmod.client.render.SkirtPhysics.windOverride = new float[]{(float) Math.cos(ry) * 0.9f, (float) Math.sin(ry) * 0.9f};
+                ctx.waitTicks(60);
+                float[] wind = skirt.get();
+                ctx.runOnClient(mc -> around(mc, 150, 2.6));
+                ctx.waitTicks(2);
+                ctx.takeScreenshot("skirt_flow_wind");
+                com.beckytidus.girlfriendmod.client.render.SkirtPhysics.windOverride = null;
+                ctx.runOnClient(SceneShots::restore);
+                // the Special tab of the wardrobe has it
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    for (var e : mc.level.entitiesForRendering())
+                        if (e instanceof GirlFriendEntity g && g.getId() == skId) mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.DressUpScreen(g, null));
+                });
+                ctx.waitTicks(3);
+                String special = ctx.computeOnClient(mc -> {
+                    if (!(mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.DressUpScreen ds)) return "no wardrobe";
+                    ds.testTab("Special");
+                    return String.join(",", ds.testListed());
+                });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("skirt_flow_wardrobe_special");
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                boolean ok = rest != null && rest[1] < 0.3f && rest[0] > 0.02f && spinMax > 0.8f && settled != null && settled[1] < 0.35f
+                    && wind != null && wind[4] - wind[6] > 0.3f && wind[4] <= com.beckytidus.girlfriendmod.anim.SkirtMotion.MAX_FLARE && special.contains("twirl_skirt");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK skirt_flow rest={} twirlMax={} settled={} wind={} special=[{}] {}", java.util.Arrays.toString(rest), spinMax,
+                    java.util.Arrays.toString(settled), java.util.Arrays.toString(wind), special, ok ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g != null) g.dress(1, null);
+                });
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }

@@ -4,5 +4,6 @@
   "texture": "halter_wrap_dress",
   "cost": 4,
   "tags": [],
-  "default_color": "#E07A5F"
+  "default_color": "#E07A5F",
+  "flow": 0.9
 }

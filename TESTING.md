@@ -25,6 +25,10 @@ past the tests, a test that would have caught it is added in the same change.
    - the world map's roads: every place gets a road out, and no road runs through another place;
    - the spread-out world: every district and World Tour city at least 150 from every other and far from the city,
      the furthest more than 5500 out;
+   - the flowing skirt: a soft A-line at rest, flared out all round in a twirl (never past its cap), settled again
+     after, blown out on the side the wind blows toward and pressed in on the other, trailing behind when she walks,
+     and steady with big or uneven time steps; the Twirl Skirt flows and sits on the wardrobe's Special tab, and only
+     bottoms and dresses can flow;
    - the highways: every place reached, more links than a bare tree (loops, at least 10 extra links), at least one
      bridge, the city with 4 or more highways out, no main run through a place, flat at the ends, never steeper than
      0.15, slip roads never crossed, and every crossing a bridge (the later highway up at full height, the one under it

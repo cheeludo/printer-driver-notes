@@ -12,6 +12,9 @@ import net.minecraft.client.Minecraft;
  */
 @Environment(EnvType.CLIENT)
 public final class RenderReady {
+    /** For tests: times a finished build asked your game to draw its chunks again. */
+    public static volatile int redraws;
+
     private static java.lang.reflect.Field visible;
     private static boolean looked;
     private static int lastCount = -2, lastChunks = -2;

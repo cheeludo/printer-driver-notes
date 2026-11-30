@@ -4,5 +4,6 @@
   "texture": "pleated_skirt",
   "cost": 3,
   "tags": [],
-  "default_color": "#2E3440"
+  "default_color": "#2E3440",
+  "flow": 1.0
 }

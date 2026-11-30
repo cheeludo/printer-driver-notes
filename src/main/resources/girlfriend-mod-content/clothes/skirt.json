@@ -6,5 +6,6 @@
   "tags": [
     "light"
   ],
-  "default_color": "#3A3F6B"
+  "default_color": "#3A3F6B",
+  "flow": 1.0
 }

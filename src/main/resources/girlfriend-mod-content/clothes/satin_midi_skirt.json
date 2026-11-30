@@ -4,5 +4,6 @@
   "texture": "satin_midi_skirt",
   "cost": 3,
   "tags": [],
-  "default_color": "#C9ADA7"
+  "default_color": "#C9ADA7",
+  "flow": 0.9
 }

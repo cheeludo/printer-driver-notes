@@ -46,10 +46,17 @@ public class StartFromScreen extends Screen {
         left = (width - W) / 2;
         top = (height - H) / 2;
         int y = top + 22;
-        int tw = (W - 16 - 5 * 2) / 6;
-        for (int i = 0; i < 6; i++) {
+        int tabs = ClothingDef.GROUPS.size();
+        int tw = (W - 16 - (tabs - 1) * 2) / tabs;
+        for (int i = 0; i < tabs; i++) {
             int idx = i;
-            Button b = Button.builder(Component.literal(ClothingDef.GROUPS.get(i)), x -> {
+            String label = ClothingDef.GROUPS.get(i);
+            if (font.width(label) > tw - 6) label = switch (label) {
+                case "Accessories" -> "Extras";
+                case "Full Body" -> "Dresses";
+                default -> font.plainSubstrByWidth(label, tw - 6);
+            };
+            Button b = Button.builder(Component.literal(label), x -> {
                 groupTab = idx;
                 shelf = "";
                 page = 0;

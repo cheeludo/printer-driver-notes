@@ -4,5 +4,6 @@
   "texture": "floral_sundress",
   "cost": 4,
   "tags": [],
-  "default_color": "#F6BD60"
+  "default_color": "#F6BD60",
+  "flow": 1.1
 }

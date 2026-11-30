@@ -1,0 +1,12 @@
+{
+  "name": "Twirl Skirt",
+  "slot": "bottom",
+  "texture": "twirl_skirt",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#E8A0B8",
+  "category": "Special/Special Clothing",
+  "flow": 1.5
+}
