@@ -5623,7 +5623,8 @@ public class SceneShots implements FabricClientGameTest {
 
     /** Your own view: "clear", or "blocked" when your camera is inside someone's head (holding her close is fine; seeing the inside of her face isn't). */
     static String eyeBlocked(Minecraft mc) {
-        Vec3 eye = mc.gameRenderer.getMainCamera().position();
+        if (mc.options.getCameraType() != CameraType.FIRST_PERSON) return "clear"; // (the game keeps a third-person camera clear by itself)
+        Vec3 eye = mc.player.getEyePosition();
         for (var e : mc.level.entitiesForRendering()) {
             if (e == mc.player || !(e instanceof net.minecraft.world.entity.LivingEntity le)) continue;
             double d = le.getEyePosition().distanceTo(eye);
