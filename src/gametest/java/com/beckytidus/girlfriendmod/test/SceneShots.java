@@ -4523,6 +4523,13 @@ public class SceneShots implements FabricClientGameTest {
                         java.nio.file.Path card = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
                         String rung = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sightseeing.lastRung());
                         boolean herIn = rung.contains("her=true");
+                        if (!herIn) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour where is she: {}", sp.getServer().computeOnServer(server -> {
+                            var her = SceneStage.girl();
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            if (her == null) return "no girl at all";
+                            return String.format(java.util.Locale.ROOT, "removed=%s reason=%s at=%s you=%s dist=%.0f owner=%s mine=%s", her.isRemoved(), her.getRemovalReason(),
+                                her.blockPosition().toShortString(), pl.blockPosition().toShortString(), Math.sqrt(her.distanceToSqr(pl)), her.getOwnerUUID(), pl.getUUID().equals(her.getOwnerUUID()));
+                        }));
                         boolean saved = card != null && !card.equals(before) && java.nio.file.Files.exists(card)
                             && com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastCaption.contains(spot.name());
                         String slug = cid + "_" + (si + 1) + "_" + spot.name().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_");

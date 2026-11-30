@@ -66,7 +66,34 @@ public final class RenderReady {
         return allCompiled(mc);
     }
 
+    private static java.lang.reflect.Field smartCull;
+    private static boolean cullLooked;
+
+    /**
+     * Turns the game's "only draw what can be seen through gaps" shortcut off (for pictures from a camera that isn't
+     * where you are: it hides far landmarks) or back on. Returns what it was.
+     */
+    public static boolean smartCull(Minecraft mc, boolean on) {
+        if (!cullLooked) {
+            cullLooked = true;
+            try {
+                smartCull = Minecraft.class.getDeclaredField("smartCull");
+                smartCull.setAccessible(true);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                smartCull = null;
+            }
+        }
+        if (smartCull == null) return true;
+        try {
+            boolean was = smartCull.getBoolean(mc);
+            smartCull.setBoolean(mc, on);
+            return was;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return true;
+        }
+    }
+
     public static String describe(Minecraft mc) {
-        return "visible=" + visibleSections(mc) + " field=" + (visible == null ? "?" : visible.getName()) + " frames=" + ShotCamera.frames + " allCompiled=" + allCompiled(mc);
+        return "visible=" + visibleSections(mc) + " field=" + (visible == null ? "?" : visible.getName()) + " frames=" + ShotCamera.frames + " allCompiled=" + allCompiled(mc) + " smartCullField=" + (smartCull != null);
     }
 }
