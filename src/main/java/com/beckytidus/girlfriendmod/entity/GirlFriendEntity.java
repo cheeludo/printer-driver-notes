@@ -437,6 +437,10 @@ public class GirlFriendEntity extends PathfinderMob {
         builder.define(GATHER_MODE, 0);
     }
 
+    /** Mommy mode (from the mommy potion): she's 3 blocks tall and looks after you, until the game time mommyUntil. */
+    public boolean mommy;
+    public long mommyUntil;
+
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
@@ -474,6 +478,8 @@ public class GirlFriendEntity extends PathfinderMob {
         for (int i = 0; i < backpack.getContainerSize(); i++) bagItems.add(backpack.getItem(i));
         output.store("Backpack", ItemStack.OPTIONAL_CODEC.listOf(), bagItems);
         output.putBoolean("HasBackpack", hasBackpack);
+        output.putBoolean("Mommy", mommy);
+        output.putLong("MommyUntil", mommyUntil);
         output.putString("Outfits", entityData.get(OUTFITS));
         output.putString("Hair", hair);
         output.putString("Roleplay", roleplay.save());
@@ -580,6 +586,8 @@ public class GirlFriendEntity extends PathfinderMob {
             for (int i = 0; i < Math.min(list.size(), wardrobe.getContainerSize()); i++) wardrobe.setItem(i, list.get(i));
         });
         hasBackpack = input.getBooleanOr("HasBackpack", false);
+        mommy = input.getBooleanOr("Mommy", false);
+        mommyUntil = input.getLongOr("MommyUntil", 0);
         input.read("Backpack", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> {
             for (int i = 0; i < list.size() && i < backpack.getContainerSize(); i++) backpack.setItem(i, list.get(i));
         });
@@ -1082,6 +1090,7 @@ public class GirlFriendEntity extends PathfinderMob {
         try {
             tickInner();
             com.beckytidus.girlfriendmod.util.LookExport.tick(this);
+            com.beckytidus.girlfriendmod.interaction.MommyMode.tick(this);
         } finally {
             long d = System.nanoTime() - t0;
             perfNanos += d;

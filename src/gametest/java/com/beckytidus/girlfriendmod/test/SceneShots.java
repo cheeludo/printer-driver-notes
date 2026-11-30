@@ -5461,6 +5461,47 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK handheld playingScore={} state={} after={} best={} saved={} {}", mid[0], mid[1], end[1], end[2], saved, ok ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
             }
+            // the mommy potion: she grows to 3 blocks tall, looks after you (heals you when you're hurt and close), and a second one changes her back
+            if (TestPlan.want("mommy_mode")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(10);
+                String before = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g == null) return "no girl";
+                    g.setNoAi(true);
+                    pl.teleportTo(server.overworld(), g.getX() + 2.2, g.getY(), g.getZ() + 1.2, java.util.Set.of(), 120, 0, true);
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend mommy");
+                    return String.format(java.util.Locale.ROOT, "h=%.2f", g.getBbHeight());
+                });
+                ctx.waitTicks(90);
+                int heals0 = com.beckytidus.girlfriendmod.interaction.MommyMode.heals;
+                String tall = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.setHealth(8);
+                    return String.format(java.util.Locale.ROOT, "h=%.2f mommy=%s", g.getBbHeight(), g.mommy);
+                });
+                ctx.runOnClient(mc -> around(mc, 50, 6.5));
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> around(mc, 50, 6.5));
+                ctx.takeScreenshot("mommy_mode_tall");
+                ctx.runOnClient(SceneShots::restore);
+                ctx.waitTicks(220);
+                int heals1 = com.beckytidus.girlfriendmod.interaction.MommyMode.heals;
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend mommy"));
+                ctx.waitTicks(120);
+                String after = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    g.setNoAi(false);
+                    return String.format(java.util.Locale.ROOT, "h=%.2f mommy=%s", g.getBbHeight(), g.mommy);
+                });
+                double hb = Double.parseDouble(before.replaceAll("h=([0-9.]+).*", "$1")), ht = Double.parseDouble(tall.replaceAll("h=([0-9.]+).*", "$1")), ha = Double.parseDouble(after.replaceAll("h=([0-9.]+).*", "$1"));
+                boolean ok = hb < 2.0 && ht >= 2.9 && ht <= 3.3 && tall.contains("mommy=true") && heals1 > heals0 && Math.abs(ha - hb) < 0.05 && after.contains("mommy=false");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK mommy_mode before={} tall={} healed={} after={} {}", before, tall, heals1 - heals0, after, ok ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
             // the round figure toggle: on = fuller curves and a round 3D front, off = her old sliders come back exactly
             if (TestPlan.want("ui_figure_round")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

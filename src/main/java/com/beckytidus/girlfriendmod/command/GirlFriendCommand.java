@@ -437,6 +437,16 @@ public class GirlFriendCommand {
                     reply(context, "Her figure's set.");
                     return 1;
                 }))))))))
+            .then(Commands.literal("mommy").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                GirlFriendEntity g = findMine(p);
+                if (g == null) {
+                    reply(context, "She needs to be nearby.");
+                    return 0;
+                }
+                reply(context, com.beckytidus.girlfriendmod.interaction.MommyMode.drink(g, p));
+                return 1;
+            }))
             .then(Commands.literal("fasttravel").executes(context -> {
                 com.beckytidus.girlfriendmod.city.FastTravel.open(context.getSource().getPlayerOrException());
                 return 1;

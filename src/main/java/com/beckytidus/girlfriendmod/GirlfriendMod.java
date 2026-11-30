@@ -137,6 +137,7 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.PHONE);
 			output.accept(ItemRegistry.TRAVEL_MAP);
 			output.accept(ItemRegistry.HANDHELD);
+			output.accept(ItemRegistry.MOMMY_POTION);
 			output.accept(ItemRegistry.CAMERA);
 			output.accept(ItemRegistry.SCRAPBOOK);
 			output.accept(ItemRegistry.GUIDE);
