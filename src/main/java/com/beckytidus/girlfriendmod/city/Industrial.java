@@ -260,7 +260,7 @@ public final class Industrial {
             }
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) b.set(sx + dx - k * 9, g + 21, sz + dz, mc("iron_block"));
         }
-        for (int xx = hx1 + 1; xx <= hx1 + 12; xx++) b.set(xx, g + 10, hz0 + 40, mc("polished_andesite_wall"));
+        for (int xx = hx1 + 1; xx <= hx1 + 12; xx++) b.set(xx, g + 10, hz0 + 40, mc("andesite_wall"));
     }
 
     // ---------------------------------------------------------------- tanks and the railway
@@ -285,7 +285,7 @@ public final class Industrial {
             for (int y = g + 1; y <= g + 13; y++) b.set(cx, y, cz + 9, mc("white_concrete"));
         }
         // pipes between the tanks
-        for (int xx = x + 30; xx <= x + 40; xx++) for (int zz : new int[]{z + 22, z + 60}) b.set(xx, g + 3, zz, mc("polished_andesite_wall"));
+        for (int xx = x + 30; xx <= x + 40; xx++) for (int zz : new int[]{z + 22, z + 60}) b.set(xx, g + 3, zz, mc("andesite_wall"));
         // the rail spur: a track along the east side with freight wagons
         for (int zz = z; zz < z + 90; zz++) {
             for (int xx = x + 80; xx <= x + 82; xx++) b.set(xx, g, zz, mc("gravel"));

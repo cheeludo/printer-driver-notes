@@ -19,7 +19,7 @@ final class Roads {
     /** How a road looks. */
     static final class Style {
         BlockState surface = Districts.mc("black_concrete"), centre = Districts.mc("yellow_concrete"), lane = Districts.mc("white_concrete"),
-            edge = Districts.mc("polished_andesite"), rail = Districts.mc("polished_andesite_wall"), under = Districts.mc("smooth_stone"),
+            edge = Districts.mc("polished_andesite"), rail = Districts.mc("andesite_wall"), under = Districts.mc("smooth_stone"),
             pillar = Districts.mc("stone_bricks"), lamp = Districts.mc("sea_lantern");
         /** Lanes each way (the lines go between them), and whether there's a median barrier instead of a yellow line. */
         int lanesEachWay = 1;

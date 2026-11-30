@@ -204,7 +204,7 @@ public final class DriftPark {
             for (int y = g + 1; y <= g + 15; y++) b.set(x, y, z0 + 16, mc("gray_concrete"));
             for (int z = z0 + 16; z <= z0 + 35; z++) b.set(x, g + 15, z, mc("white_concrete"));
         }
-        for (int x = ax - 1; x <= bx + 1; x += 10) for (int y = g + 1; y < g + 15; y++) b.set(x, y, z0 + 35, mc("polished_andesite_wall"));
+        for (int x = ax - 1; x <= bx + 1; x += 10) for (int y = g + 1; y < g + 15; y++) b.set(x, y, z0 + 35, mc("andesite_wall"));
         for (int x = ax - 1; x <= bx + 1; x++) b.set(x, g + 14, z0 + 35, x % 2 == 0 ? mc("red_concrete") : mc("white_concrete"));
         // the sign: a billboard on the roof, its face to the track (south)
         for (int x = x0 + 38; x <= x0 + 122; x++) for (int y = g + 16; y <= g + 29; y++) b.set(x, y, z0 + 26, mc("black_concrete"));

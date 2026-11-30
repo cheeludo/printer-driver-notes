@@ -140,7 +140,7 @@ public final class Sightseeing {
             gf.setYRot(face);
             gf.setYHeadRot(face);
             gf.setYBodyRot(face);
-            HOLDS.put(p.getUUID(), new Hold(gf.getUUID(), her, face, new int[]{70}));
+            HOLDS.put(p.getUUID(), new Hold(gf.getUUID(), her, face, new int[]{210}));
             int[] poses = {Emotes.HAPPY, Emotes.LEAN, Emotes.KISS, Emotes.CHEER, Emotes.WAVE, Emotes.GIGGLE};
             gf.triggerEmote(poses[gf.getRandom().nextInt(poses.length)], 60);
             gf.setExpression(gf.getRandom().nextBoolean() ? GirlFriendEntity.FACE_WINK : GirlFriendEntity.FACE_BLUSH, 80);

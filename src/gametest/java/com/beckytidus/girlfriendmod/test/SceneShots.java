@@ -4390,6 +4390,13 @@ public class SceneShots implements FabricClientGameTest {
                     String cid = city.id();
                     if (!TestPlan.tourOnly().isEmpty() && !TestPlan.tourOnly().contains(cid)) continue;
                     long t0 = System.currentTimeMillis();
+                    // she waits on the stage (always loaded) while the next city goes up: if she were called along to a
+                    // place that isn't loaded yet, she'd be stored away in it and out of reach
+                    sp.getServer().runOnServer(server -> {
+                        var her = SceneStage.girl();
+                        if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    });
+                    ctx.waitTicks(5);
                     var o = sp.getServer().computeOnServer(server -> {
                         var have = com.beckytidus.girlfriendmod.city.Districts.origin(server, cid);
                         return have != null ? have : buildDistrict(server, cid);
@@ -4507,7 +4514,12 @@ public class SceneShots implements FabricClientGameTest {
                             double free = freeTo(mc, l, near), len = l.distanceTo(near);
                             return free >= len - 0.3 ? "clear" : String.format(java.util.Locale.ROOT, "blocked free=%.1f/%.1f", free, len);
                         });
-                        ctx.waitTicks(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.SNAP_AT + 6);
+                        // the picture is taken once everything in view is drawn: wait for it (and the file)
+                        for (int w = 0; w < com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.MAX_WAIT + 20 && ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()); w += 5)
+                            ctx.waitTicks(5);
+                        ctx.waitTicks(6);
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour postcard waited {} ticks for the view ({})", com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastWait,
+                            ctx.computeOnClient(com.beckytidus.girlfriendmod.client.extra.RenderReady::describe));
                         java.nio.file.Path card = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
                         String rung = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sightseeing.lastRung());
                         boolean herIn = rung.contains("her=true");
@@ -5779,18 +5791,10 @@ public class SceneShots implements FabricClientGameTest {
             });
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF settle methods: context=[{}] levelRenderer=[{}]", names, lr);
         }
-        for (int t = min; t < max; t += 10) {
-            Boolean done = ctx.computeOnClient(mc -> {
-                try {
-                    var m = mc.levelRenderer.getClass().getMethod("hasRenderedAllSections");
-                    // ...and the world around you has arrived (most of the chunks in view distance), not just what's built so far
-                    int r = mc.options.renderDistance().get();
-                    boolean arrived = mc.level.getChunkSource().getLoadedChunksCount() >= (2 * r + 1) * (2 * r + 1) * 7 / 10;
-                    return arrived && (Boolean) m.invoke(mc.levelRenderer);
-                } catch (ReflectiveOperationException e) {
-                    return null;
-                }
-            });
+        long frame0 = com.beckytidus.girlfriendmod.client.extra.ShotCamera.frames;
+        for (int t = min; t < max; t += 2) {
+            // everything in view found (the list of sections in view has stopped growing) and built, after 40 frames at least
+            Boolean done = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.RenderReady.ready(mc, frame0, 40));
             if (done == null) {
                 ctx.waitTicks(Math.max(0, 120 - min));
                 return;
@@ -5799,8 +5803,9 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(10); // (a few frames more for entities and particles)
                 return;
             }
-            ctx.waitTicks(10);
+            ctx.waitTicks(2);
         }
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF settle gave up after {} ticks: {}", max, ctx.computeOnClient(com.beckytidus.girlfriendmod.client.extra.RenderReady::describe));
     }
 
     /** A World Tour mark: a block of its kind within its reach of where it should be (on either side). */
@@ -5882,7 +5887,7 @@ public class SceneShots implements FabricClientGameTest {
         try {
             Object all = mc.levelRenderer.getClass().getMethod("hasRenderedAllSections").invoke(mc.levelRenderer);
             int r = mc.options.renderDistance().get();
-            return "allDrawn=" + all + " chunks=" + mc.level.getChunkSource().getLoadedChunksCount() + "/" + (2 * r + 1) * (2 * r + 1);
+            return "allDrawn=" + all + " chunks=" + mc.level.getChunkSource().getLoadedChunksCount() + "/" + (2 * r + 1) * (2 * r + 1) + " inView=" + com.beckytidus.girlfriendmod.client.extra.RenderReady.visibleSections(mc);
         } catch (ReflectiveOperationException e) {
             return "allDrawn=?";
         }

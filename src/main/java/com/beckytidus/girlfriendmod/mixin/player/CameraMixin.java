@@ -32,6 +32,7 @@ public abstract class CameraMixin {
 
     @Inject(method = "update(Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"), require = 0)
     private void girlfriendMod$interactionEye(DeltaTracker deltaTracker, CallbackInfo ci) {
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.frames++;
         if (com.beckytidus.girlfriendmod.client.extra.ShotCamera.active) {
             setRotation(com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw, com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch);
             setPosition(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos);

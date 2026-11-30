@@ -201,8 +201,8 @@ public final class Downtown {
         for (int x = ax; x <= bx; x++) for (int y : new int[]{g + 5, g + 10, g + 15}) b.set(x, y, bz, mc("blue_concrete"));
         door(b, (ax + bx) / 2, bz, g, true);
         for (int dx : new int[]{-2, 3}) {
-            b.set((ax + bx) / 2 + dx, g + 1, bz + 1, mc("polished_andesite_wall"));
-            b.set((ax + bx) / 2 + dx, g + 2, bz + 1, mc("polished_andesite_wall"));
+            b.set((ax + bx) / 2 + dx, g + 1, bz + 1, mc("andesite_wall"));
+            b.set((ax + bx) / 2 + dx, g + 2, bz + 1, mc("andesite_wall"));
             b.set((ax + bx) / 2 + dx, g + 3, bz + 1, mc("blue_stained_glass"));
             b.set((ax + bx) / 2 + dx, g + 4, bz + 1, mc("sea_lantern"));
         }
@@ -232,8 +232,8 @@ public final class Downtown {
         // the ambulance bay: a red canopy over the second door
         for (int x = bx - 12; x <= bx - 3; x++) for (int z = bz + 1; z <= bz + 7; z++) b.set(x, g + 5, z, mc("red_concrete"));
         for (int y = g + 1; y <= g + 4; y++) {
-            b.set(bx - 12, y, bz + 7, mc("polished_andesite_wall"));
-            b.set(bx - 3, y, bz + 7, mc("polished_andesite_wall"));
+            b.set(bx - 12, y, bz + 7, mc("andesite_wall"));
+            b.set(bx - 3, y, bz + 7, mc("andesite_wall"));
         }
         // the red cross on the front, high up
         int cx = (ax + bx) / 2, cy = g + 22;

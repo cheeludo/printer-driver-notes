@@ -561,7 +561,7 @@ public final class SportsPark {
             b.set(x, g + 1, z, edge ? mc("smooth_stone_slab[type=bottom]") : mc("smooth_stone"));
         }
         for (int x = X + 10; x <= X + 30; x++) b.set(x, g + 1, Z + 44, mc("iron_bars"));
-        for (int x = X + 40; x <= X + 60; x++) b.set(x, g + 1, Z + 14, mc("polished_andesite_wall"));
+        for (int x = X + 40; x <= X + 60; x++) b.set(x, g + 1, Z + 14, mc("andesite_wall"));
         // bowl: a dip ringed with slabs
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
             double r = Math.hypot(dx, dz);

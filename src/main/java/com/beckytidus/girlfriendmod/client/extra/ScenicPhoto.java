@@ -29,6 +29,9 @@ public final class ScenicPhoto {
     private static String caption, from;
     private static Vec3 lens, aim;
     private static int ticks = -1;
+    private static long frame0;
+    /** Never wait longer than this for the world to be drawn (ticks). */
+    public static final int MAX_WAIT = 200;
     private static CameraType typeWas;
     private static boolean hudWas;
     /** The last postcard saved (tests). */
@@ -63,7 +66,13 @@ public final class ScenicPhoto {
             hudWas = mc.gui.hud.isHidden();
         }
         ticks = 0;
+        frame0 = ShotCamera.frames;
+        snapped = -1;
     }
+
+    private static int snapped = -1;
+    /** For tests: how many ticks the last picture waited for the world to be drawn. */
+    public static volatile int lastWait;
 
     public static boolean busy() {
         return ticks >= 0;
@@ -85,7 +94,10 @@ public final class ScenicPhoto {
         if (mc.gui.screen() != null) mc.gui.setScreen(null);
         if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
         ticks++;
-        if (ticks == SNAP_AT) {
+        // she's in her pose by SNAP_AT; then wait until everything in view is drawn (far landmarks come in last)
+        if (snapped < 0 && ticks >= SNAP_AT && (RenderReady.ready(mc, frame0, 40) || ticks >= MAX_WAIT)) {
+            snapped = ticks;
+            lastWait = ticks;
             String cap = caption, who = from;
             Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
                 try {
@@ -97,7 +109,7 @@ public final class ScenicPhoto {
             });
             mc.player.playSound(net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 0.8f, 1.6f);
         }
-        if (ticks >= SNAP_AT + 2) {
+        if (snapped >= 0 && ticks >= snapped + 2) {
             ticks = -1;
             ShotCamera.active = false;
             if (typeWas != null) mc.options.setCameraType(typeWas);
