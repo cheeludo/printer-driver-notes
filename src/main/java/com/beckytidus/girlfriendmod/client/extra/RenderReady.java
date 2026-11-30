@@ -119,7 +119,27 @@ public final class RenderReady {
         return "viewArea=?";
     }
 
+    /** The renderer's distances (render distance, fog...), for the test log. */
+    public static String distances(Minecraft mc) {
+        StringBuilder sb = new StringBuilder("effective=" + mc.options.getEffectiveRenderDistance());
+        for (Object o : new Object[]{mc.gameRenderer, mc.levelRenderer}) {
+            for (Class<?> c = o.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+                for (var f : c.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                    if (f.getType() != float.class && f.getType() != int.class && f.getType() != double.class) continue;
+                    String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+                    if (!(n.contains("dist") || n.contains("fog") || n.contains("depth") || n.contains("far"))) continue;
+                    try {
+                        f.setAccessible(true);
+                        sb.append(' ').append(c.getSimpleName()).append('.').append(f.getName()).append('=').append(f.get(o));
+                    } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    }
+                }
+        }
+        return sb.toString();
+    }
+
     public static String describe(Minecraft mc) {
-        return "visible=" + visibleSections(mc) + " field=" + (visible == null ? "?" : visible.getName()) + " frames=" + ShotCamera.frames + " allCompiled=" + allCompiled(mc) + " smartCullField=" + (smartCull != null);
+        return "visible=" + visibleSections(mc) + " field=" + (visible == null ? "?" : visible.getName()) + " frames=" + ShotCamera.frames + " allCompiled=" + allCompiled(mc) + " smartCullField=" + (smartCull != null) + " " + distances(mc);
     }
 }
