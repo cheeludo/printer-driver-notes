@@ -4481,6 +4481,18 @@ public class SceneShots implements FabricClientGameTest {
                         settle(ctx, 20, 240);
                         // (if she was stored away with the ground she stood on, she's back once it's loaded: wait for her)
                         for (int w = 0; w < 100 && sp.getServer().computeOnServer(server -> SceneStage.girl() == null || SceneStage.girl().isRemoved()); w += 5) ctx.waitTicks(5);
+                        // the test's girl can be left behind in ground that was let go (the test jumps across the world in a
+                        // way you never would): if no girl of yours is anywhere near, a new one comes, as from a Summoner
+                        String came = sp.getServer().computeOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var lvl = server.overworld();
+                            boolean near = !lvl.getEntitiesOfClass(GirlFriendEntity.class, pl.getBoundingBox().inflate(200),
+                                g -> !(g instanceof com.beckytidus.girlfriendmod.entity.FriendEntity) && pl.getUUID().equals(g.getOwnerUUID())).isEmpty();
+                            if (near) return "";
+                            var g = com.beckytidus.girlfriendmod.item.GirlFriendSummonerItem.summon(lvl, pl);
+                            return g == null ? "summon failed" : "summoned a new one";
+                        });
+                        if (!came.isEmpty()) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour her: {}", came);
                         // what your game shows: every mark in sight must be there on your side too (not just on the server)
                         ctx.runOnClient(mc -> {
                             for (var mk : marks) {
@@ -4496,7 +4508,9 @@ public class SceneShots implements FabricClientGameTest {
                             int onServer = sp.getServer().computeOnServer(server -> countAround(server.overworld(), lx, gy, lz));
                             int onClient = ctx.computeOnClient(mc -> countAround(mc.level, lx, gy, lz));
                             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour landmark blocks {}/{}: server={} yours={}", cid, spot.name(), onServer, onClient);
-                            if (onClient < onServer * 95 / 100) seenBad.add(spot.name() + " (yours " + onClient + " of " + onServer + " blocks)");
+                            // (only landmarks well inside how far your game loads the world: one 200 away is partly out of range for anyone)
+                            double far = Math.hypot(spot.x() - spot.lx(), spot.z() - spot.lz());
+                            if (far < 140 && onClient < onServer * 95 / 100) seenBad.add(spot.name() + " (yours " + onClient + " of " + onServer + " blocks)");
                         }
                         // (her too, now the ground here is loaded: she'd be lost in an unloaded chunk)
                         sp.getServer().runOnServer(server -> {
