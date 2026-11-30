@@ -30,7 +30,7 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build (and the fast logic tests)
-        run: ./gradlew build compileGametestJava   # (the game tests must compile too, so a broken one is caught here, not 20 minutes into a run)
+        run: (./gradlew help > /dev/null 2>&1 || sleep 20; ./gradlew help > /dev/null 2>&1 || true) && ./gradlew build compileGametestJava   # (one retry of the plugin download, which sometimes flakes); (the game tests must compile too, so a broken one is caught here, not 20 minutes into a run)
       - name: show what's in the jar
         run: |
           JAR=$(ls build/libs/*.jar | grep -v -- -sources)
