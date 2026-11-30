@@ -220,6 +220,29 @@ public final class BuildQueue {
         }
     }
 
+    /**
+     * Sends a player every chunk they can see within r chunks of (x, z) again, as the server has it now, and has
+     * their game draw that area again. (After a lot of building at once, their game can still have the old ground.)
+     * Returns how many chunks were sent.
+     */
+    public static int resendAround(net.minecraft.server.level.ServerPlayer pl, double x, double z, int r) {
+        if (!(pl.level() instanceof ServerLevel level)) return 0;
+        var map = level.getChunkSource().chunkMap;
+        int cx0 = net.minecraft.util.Mth.floor(x) >> 4, cz0 = net.minecraft.util.Mth.floor(z) >> 4, sent = 0;
+        for (int cx = cx0 - r; cx <= cx0 + r; cx++)
+            for (int cz = cz0 - r; cz <= cz0 + r; cz++) {
+                if (!map.getPlayers(new net.minecraft.world.level.ChunkPos(cx, cz), false).contains(pl)) continue;
+                var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) continue;
+                pl.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null));
+                sent++;
+            }
+        if (sent > 0) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(pl,
+            new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__redraw__", (cx0 - r) + " " + (cz0 - r) + " " + (cx0 + r) + " " + (cz0 + r), "", ""));
+        resent += sent;
+        return sent;
+    }
+
     /** Test hook: finishes every job right now. */
     public static void finishAll(MinecraftServer server) {
         while (!JOBS.isEmpty()) tick(server);

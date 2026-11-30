@@ -2739,6 +2739,16 @@ public class SceneShots implements FabricClientGameTest {
                     return "ok";
                 });
                 ctx.waitTicks(30);
+                String herBefore = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                    if (g == null) return "notYours";
+                    String was = "session=" + (g.getSession() == null ? "none" : g.getSession().def().id) + " riding=" + (g.getVehicle() != null) + String.format(java.util.Locale.ROOT, " dist=%.1f", g.distanceTo(pl));
+                    // (she's free to come along: nothing left over from an earlier scene)
+                    if (g.getSession() != null) g.getSession().stop(pl);
+                    if (g.getVehicle() != null) g.stopRiding();
+                    return was;
+                });
                 String onBoard = sp.getServer().computeOnServer(server -> {
                     com.beckytidus.girlfriendmod.ride.Trains.forceTick(server);
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -2821,7 +2831,7 @@ public class SceneShots implements FabricClientGameTest {
                     && Double.parseDouble(moving.replaceAll(".*moved=([0-9]+).*", "$1")) > 60 && moving.contains("cars=4") && cabinDrawn && date.equals("started")
                     && path.toString().equals("talk>dinner>feed>tipsy>beside>kiss>cuddle>ended") && outsideDrawn > 0 && off.startsWith("riding=false") && Math.abs(offH - 1) < 1.2 && offD < 4 && off.endsWith("herOff=true");
                 for (String sp2 : moving.replaceAll(".*spacing=", "").split(",")) if (!sp2.isBlank()) ok &= Math.abs(Double.parseDouble(sp2) - com.beckytidus.girlfriendmod.ride.Trains.CAR) < 1.5;
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK train {} | board: {} | {} | cabin={} date={} path={} outside={} | off: {} {}", built, onBoard, moving, cabinDrawn, date, path, outsideDrawn, off, ok ? "PASS" : "FAIL");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK train {} | herBefore: " + herBefore + " | board: {} | {} | cabin={} date={} path={} outside={} | off: {} {}", built, onBoard, moving, cabinDrawn, date, path, outsideDrawn, off, ok ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.stopRiding();
@@ -3628,6 +3638,9 @@ public class SceneShots implements FabricClientGameTest {
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                             });
                             ctx.waitTicks(vi == 0 ? 160 : 70);
+                            sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), o.getX() + v[0], o.getZ() + v[2], 10));
+                            ctx.waitTicks(10);
+                            settle(ctx, 5, 200);
                             checkedShot(ctx, "district_" + id + "_" + (vi + 1));
                             if (vi == 0 && (id.equals("vegas") || id.equals("newyork") || id.equals("hills"))) {
                                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
@@ -6142,45 +6155,6 @@ public class SceneShots implements FabricClientGameTest {
             // her shapes: the Figure menu's shape pickers change her bust and rear shape (and not her sliders), the painted
             // bust changes with the shape, the round 3D bust and her rear take each shape, clothes wrap over a round bust,
             // and the shapes are written out for the editor; a picture of every shape
-            // a picture taken while your own eyes are inside a block: the camera is elsewhere, so the "inside a block"
-            // overlay must not cover the picture (it once turned a whole downtown picture black)
-            if (TestPlan.want("shot_overlay")) {
-                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
-                ctx.waitTicks(20);
-                sp.getServer().runOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    var lvl = server.overworld();
-                    pl.teleportTo(lvl, 4.5, SceneStage.Y + 1, 4.5, java.util.Set.of(), 0, 0, true);
-                    for (int dy = 0; dy <= 2; dy++) lvl.setBlock(new net.minecraft.core.BlockPos(4, SceneStage.Y + 1 + dy, 4), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
-                });
-                ctx.waitTicks(10);
-                String eyesIn = ctx.computeOnClient(mc -> mc.player == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
-                    mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition())).getBlock()).getPath());
-                long skipped0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.overlaysSkipped);
-                ctx.runOnClient(mc -> {
-                    mc.gui.setScreen(null);
-                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(0.5, SceneStage.Y + 2.6, 6.5);
-                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
-                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 12;
-                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
-                });
-                ctx.waitTicks(10);
-                long skipped = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.overlaysSkipped) - skipped0;
-                checkedShot(ctx, "shot_overlay_eyes_in_stone");
-                ctx.runOnClient(SceneShots::restore);
-                sp.getServer().runOnServer(server -> {
-                    var lvl = server.overworld();
-                    for (int dy = 0; dy <= 2; dy++) lvl.setBlock(new net.minecraft.core.BlockPos(4, SceneStage.Y + 1 + dy, 4), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    pl.teleportTo(lvl, 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
-                    pl.setHealth(pl.getMaxHealth());
-                    SceneStage.stop(server);
-                });
-                ctx.waitTicks(10);
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK shot_overlay eyesIn={} overlaysSkipped={} {}", eyesIn, skipped,
-                    eyesIn.equals("stone") && skipped > 0 ? "PASS" : "FAIL");
-            }
             if (TestPlan.want("figure_shapes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
@@ -7017,6 +6991,11 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
         });
         settle(ctx, 40, 400);
+        // your game gets the world round the camera again as the server has it (after a big build it could still
+        // have the old ground: districts half drawn, you "inside" a hill that's gone)
+        sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), o.getX() + v[0], o.getZ() + v[2], 10));
+        ctx.waitTicks(10);
+        settle(ctx, 5, 200);
         ctx.runOnClient(mc -> mc.gui.setScreen(null));
         long cars0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn);
         ctx.waitTicks(4);
@@ -7028,13 +7007,10 @@ public class SceneShots implements FabricClientGameTest {
             mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition())).getBlock()).getPath()));
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={} screen={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck, onScreen);
         // your eyes in a block paint it over the whole picture
-        // (your eyes in a block would paint it over the whole picture: that overlay must be left out)
+        // your eyes in a block paint it over the whole picture (your game and the server must agree it's air)
         String eyes = onScreen.replaceAll(".*eyesIn=", "");
-        long skipped0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.overlaysSkipped);
-        ctx.waitTicks(2);
-        boolean overlayOff = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.overlaysSkipped) > skipped0;
-        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?") && !overlayOff)
-            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK eyes_clear {} eyesIn={} overlay drawn FAIL", name, eyes);
+        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?"))
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK eyes_clear {} eyesIn={} FAIL", name, eyes);
         checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
     }
@@ -7087,9 +7063,12 @@ public class SceneShots implements FabricClientGameTest {
         if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying") || name.equals("jet_takeoff") || name.equals("jet_flying")) return;
         retakes++;
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} ({}): redrawing everything and taking it again", name, why);
+        Vec3 camNow = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active ? com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos : mc.player.position());
+        // the world round the camera sent again as the server has it, then drawn again
+        if (SP != null) SP.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), camNow.x, camNow.z, 12));
+        ctx.waitTicks(10);
         ctx.runOnClient(mc -> {
-            var cam = com.beckytidus.girlfriendmod.client.extra.ShotCamera.active ? com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos : mc.player.position();
-            int cx = net.minecraft.util.Mth.floor(cam.x) >> 4, cz = net.minecraft.util.Mth.floor(cam.z) >> 4;
+            int cx = net.minecraft.util.Mth.floor(camNow.x) >> 4, cz = net.minecraft.util.Mth.floor(camNow.z) >> 4;
             com.beckytidus.girlfriendmod.client.extra.RenderReady.redraw(mc, cx - 12, cz - 12, cx + 12, cz + 12);
         });
         settle(ctx, 120, 600);

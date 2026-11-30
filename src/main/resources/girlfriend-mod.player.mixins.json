@@ -9,8 +9,7 @@
     "AvatarRendererMixin",
     "PlayerModelMixin",
     "LivingEntityRendererMixin",
-    "CameraMixin",
-    "ScreenEffectMixin"
+    "CameraMixin"
   ],
   "injectors": {
     "defaultRequire": 0

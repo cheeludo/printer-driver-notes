@@ -12,13 +12,16 @@ checks, failed, unjudged, crashes, shots_bad, pictures_bad, pictures_dark = {}, 
 parts = sorted({os.path.dirname(p) for p in glob.glob(os.path.join(root, "**", "shots.log"), recursive=True)})
 
 
-def png_stats(path):
-    """(share of sky-coloured pixels, number of distinct colours) from a sample of the picture (needs Pillow)."""
+def png_stats(path, stretch=False):
+    """(share of sky-coloured pixels, number of distinct colours) from a sample of the picture (needs Pillow).
+    stretch: judge it with its contrast stretched first (a picture the game dims on purpose)."""
     try:
-        from PIL import Image
+        from PIL import Image, ImageOps
     except ImportError:
         return None
     im = Image.open(path).convert("RGB")
+    if stretch:
+        im = ImageOps.autocontrast(im)
     im = im.resize((im.width // 6, im.height // 6))
     px = list(im.get_flattened_data()) if hasattr(im, 'get_flattened_data') else list(im.getdata())
     sky = sum(1 for r, g, b in px if b > 200 and b > r + 25 and g > 120 and r > 90)
@@ -26,7 +29,7 @@ def png_stats(path):
     bright = sum(r + g + b for r, g, b in px) / (3 * max(1, len(px)))
     # detail: how often neighbouring pixels differ clearly (at 480 wide). A camera inside a wall, a tree trunk or
     # her head sees a few huge texels: almost no detail at all.
-    g = Image.open(path).convert("L").resize((480, 270))
+    g = (ImageOps.autocontrast(Image.open(path).convert("RGB")) if stretch else Image.open(path)).convert("L").resize((480, 270))
     gp = list(g.get_flattened_data()) if hasattr(g, 'get_flattened_data') else list(g.getdata())
     edges = sum(1 for i in range(len(gp) - 1) if (i + 1) % 480 and abs(gp[i] - gp[i + 1]) > 12)
     return (sky / max(1, len(px)), len(colours), bright, edges / len(gp))
@@ -38,6 +41,8 @@ SKY_ON_PURPOSE = ("heli_flying", "jet_takeoff", "jet_flying", "plane_banner_over
                   "beach_house_", "toy_dreamhouse_6_back_yard",
                   # (a wind turbine seen from below, against the sky)
                   "farm_wind")
+# pictures the game dims on purpose (asleep: the whole screen fades): judged with their contrast stretched
+DIM_ON_PURPOSE = ("dream_together_",)
 # pictures that are meant to be a plain close view (a video feed of a wall, a sign up close)
 FLAT_ON_PURPOSE = ("video_cam",)
 cams_bad = {}
@@ -70,7 +75,7 @@ for part in parts:
     if "BUILD FAILED" in log or "Exception in thread" in log:
         crashes.append(f"[{name}] the run stopped early: " + (re.findall(r"(?m)^.*(?:Exception|error:).*$", log) or ["(see shots.log)"])[0][:300])
     for png in sorted(glob.glob(os.path.join(part, "*.png"))):
-        st = png_stats(png)
+        st = png_stats(png, stretch=any(k in os.path.basename(png) for k in DIM_ON_PURPOSE))
         if st is None:
             continue
         skyshare, ncol, bright, detail = st
