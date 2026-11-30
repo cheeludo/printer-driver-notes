@@ -5831,7 +5831,22 @@ public class SceneShots implements FabricClientGameTest {
     /** Debugging what's drawn: the renderer's own numbers, then everything rebuilt from what your game has, and the picture again. */
     static void rebuiltShot(ClientGameTestContext ctx, String name) {
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} before: {}", name, ctx.computeOnClient(SceneShots::renderStats));
-        ctx.runOnClient(mc -> mc.levelRenderer.allChanged());
+        // (the "rebuild everything" the F3+A key does, found by name: it has been renamed between versions)
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} rebuild: {}", name, ctx.computeOnClient(mc -> {
+            StringBuilder all = new StringBuilder();
+            for (var m : mc.levelRenderer.getClass().getMethods()) {
+                if (m.getParameterCount() != 0 || m.getReturnType() != void.class) continue;
+                all.append(m.getName()).append(' ');
+            }
+            for (String want : new String[]{"allChanged", "reload", "resetSections", "rebuildAllSections"}) {
+                try {
+                    mc.levelRenderer.getClass().getMethod(want).invoke(mc.levelRenderer);
+                    return "called " + want;
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                }
+            }
+            return "none of the names; void methods: " + all;
+        }));
         settle(ctx, 20, 400);
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} rebuilt: {}", name, ctx.computeOnClient(SceneShots::renderStats));
         ctx.takeScreenshot(name + "_rebuilt");
