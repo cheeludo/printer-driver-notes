@@ -466,7 +466,7 @@ class LogicTest {
         // a tap right away doesn't skip the game-over screen; a moment later it plays again from 0
         g.flap();
         assertEquals(com.beckytidus.girlfriendmod.game.FlutterGame.State.OVER, g.state);
-        g.step(1.0);
+        for (int i = 0; i < 4; i++) g.step(0.25);
         g.flap();
         assertEquals(com.beckytidus.girlfriendmod.game.FlutterGame.State.PLAYING, g.state);
         assertEquals(0, g.score);
