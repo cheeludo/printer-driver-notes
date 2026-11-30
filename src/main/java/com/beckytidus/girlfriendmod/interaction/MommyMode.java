@@ -94,7 +94,7 @@ public final class MommyMode {
         // and a snack every couple of minutes
         if (t % 2400 == 1200 && d < 6) {
             ItemStack snack = new ItemStack(g.getRandom().nextBoolean() ? Items.COOKIE : Items.SWEET_BERRIES, 2);
-            if (!you.getInventory().add(snack)) you.drop(snack, false);
+            if (!you.getInventory().add(snack)) you.drop(snack, false, net.minecraft.util.Prediction.SERVER_ONLY);
             g.say(g.pick("Here, I packed you a snack~", "Open up! ...okay, okay, you can hold it yourself.", "Snack time, sweetheart."));
             snacks++;
         }
