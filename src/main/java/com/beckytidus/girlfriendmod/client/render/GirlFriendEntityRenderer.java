@@ -119,10 +119,10 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
         // sitting across from you in a limo, a jet or a train: she faces back down the cabin at you (the game would
         // otherwise turn every rider the way the vehicle faces)
         if (com.beckytidus.girlfriendmod.ride.Rides.across(entity)) {
-            float face = net.minecraft.util.Mth.rotLerp(partialTick, entity.getVehicle().yRotO, entity.getVehicle().getYRot()) + 180;
+            float facing = net.minecraft.util.Mth.rotLerp(partialTick, entity.getVehicle().yRotO, entity.getVehicle().getYRot()) + 180;
             float head = net.minecraft.util.Mth.rotLerp(partialTick, entity.yHeadRotO, entity.getYHeadRot());
-            state.bodyRot = face;
-            state.yRot = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(head - face), -70, 70);
+            state.bodyRot = facing;
+            state.yRot = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(head - facing), -70, 70);
             acrossDrawn++;
         }
         state.emote = entity.getEmoteTicks() > 0 ? entity.getEmoteType() : GirlFriendEntity.EMOTE_NONE;
