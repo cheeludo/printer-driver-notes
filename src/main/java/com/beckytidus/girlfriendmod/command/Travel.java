@@ -66,7 +66,9 @@ public final class Travel {
         BlockPos gar = com.beckytidus.girlfriendmod.city.Garage.load(server);
         if (gar != null) out.add(new Spot("garage", "🔧 Pink Customs", true, far(p, gar.getX(), gar.getZ()), gar.getX() + 0.5, gar.getZ() + 0.5));
         else out.add(new Spot("garage", "🔧 Pink Customs", false, "build one here"));
-        for (var k : com.beckytidus.girlfriendmod.city.Districts.ALL) {
+        var listed = new java.util.ArrayList<>(java.util.List.of(com.beckytidus.girlfriendmod.city.Districts.ALL));
+        listed.addAll(java.util.List.of(com.beckytidus.girlfriendmod.city.Districts.FAR));
+        for (var k : listed) {
             BlockPos d = com.beckytidus.girlfriendmod.city.Districts.load(server, k.id());
             if (d != null) out.add(new Spot(k.id(), k.label(), true, far(p, d.getX(), d.getZ()), d.getX() + 0.5, d.getZ() + 0.5));
             else out.add(new Spot(k.id(), k.label(), false, "build one"));

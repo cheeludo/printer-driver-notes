@@ -31,6 +31,8 @@ public final class Highways {
     public static final int R_DISTRICTS = 1600, R_INNER = 3600, R_OUTER = 6000, INNER_COUNT = 8;
     /** Where Neon City sits on the outer ring (degrees, 0 = east, 90 = south). */
     public static final double NEON_ANGLE = 100;
+    /** Coral Bay and Snowpeak, out on the far ring too (each in a gap between World Tour cities). */
+    public static final double CORAL_ANGLE = 20, SNOW_ANGLE = 220;
     /** Extra links on top of the ones that reach everything. */
     public static final int MAX_EXTRAS = 24, MAX_EXPRESS = 6;
     /** Places this close to the city's middle are part of it (joined by its own streets, not highways). */
@@ -114,6 +116,11 @@ public final class Highways {
         // Neon City, huge, out on the outer ring in the gap between two World Tour cities
         double a = Math.toRadians(NEON_ANGLE);
         out.put(Districts.NEON.id(), new int[]{(int) Math.round(cx + Math.cos(a) * R_OUTER) - Districts.NEON.w() / 2, (int) Math.round(cz + Math.sin(a) * R_OUTER) - Districts.NEON.d() / 2});
+        for (Object[] f : new Object[][]{{Districts.CORAL, CORAL_ANGLE}, {Districts.SNOW, SNOW_ANGLE}}) {
+            Districts.Kind k = (Districts.Kind) f[0];
+            double fa = Math.toRadians((Double) f[1]);
+            out.put(k.id(), new int[]{(int) Math.round(cx + Math.cos(fa) * R_OUTER) - k.w() / 2, (int) Math.round(cz + Math.sin(fa) * R_OUTER) - k.d() / 2});
+        }
         return out;
     }
 

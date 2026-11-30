@@ -2646,11 +2646,11 @@ public class SceneShots implements FabricClientGameTest {
                     int g = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
                     pl.teleportTo(lvl, cx + 0.5, g, cz + 0.5, java.util.Set.of(), 0, 0, true);
                     List<com.beckytidus.girlfriendmod.city.WorldMap.Box> boxes = new ArrayList<>();
-                    String[] ids = {"rail_a", "rail_b", "rail_c", "rail_d"};
+                    String[] railIds = {"rail_a", "rail_b", "rail_c", "rail_d"};
                     for (int i = 0; i < 4; i++) {
                         double a = Math.toRadians(45 + i * 90);
                         int bx = cx + (int) (Math.cos(a) * 450), bz = cz + (int) (Math.sin(a) * 450);
-                        boxes.add(new com.beckytidus.girlfriendmod.city.WorldMap.Box(ids[i], bx - 60, bz - 60, bx + 60, bz + 60));
+                        boxes.add(new com.beckytidus.girlfriendmod.city.WorldMap.Box(railIds[i], bx - 60, bz - 60, bx + 60, bz + 60));
                     }
                     // a tower in the first place, right where the track will run
                     var b0 = boxes.get(0);
