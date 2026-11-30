@@ -95,6 +95,11 @@ public class SceneShots implements FabricClientGameTest {
 
     private void runAll(ClientGameTestContext ctx, TestSingleplayerContext sp) {
         SP = sp;
+        // see as far as a player normally would, so pictures of the big places show them (the test default is tiny)
+        ctx.runOnClient(mc -> {
+            if (mc.options.renderDistance().get() < 10) mc.options.renderDistance().set(10);
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF render distance {} chunks", mc.options.renderDistance().get());
+        });
         {
             ctx.waitTicks(100);
             List<String> ids = sp.getServer().computeOnServer(SceneStage::prepare);
@@ -4377,7 +4382,14 @@ public class SceneShots implements FabricClientGameTest {
                         double[] btn = ctx.computeOnClient(mc -> buttonCentre(mc, "◆"));
                         if (btn != null) {
                             ctx.getInput().setCursorPos(btn[0], btn[1]);
-                            ctx.waitTicks(1);
+                            ctx.waitTicks(2);
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input before buy click: mouse=({}, {}) grabbed={} hovered={} window={}x{} scale={}",
+                                ctx.computeOnClient(mc -> mc.mouseHandler.xpos()), ctx.computeOnClient(mc -> mc.mouseHandler.ypos()), ctx.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed()),
+                                ctx.computeOnClient(mc -> {
+                                    if (mc.gui.screen() == null) return "noscreen";
+                                    for (var w : mc.gui.screen().children()) if (w instanceof net.minecraft.client.gui.components.AbstractWidget b2 && b2.getMessage().getString().contains("◆")) return String.valueOf(b2.isHovered());
+                                    return "nobutton";
+                                }), ctx.computeOnClient(mc -> mc.getWindow().getWidth()), ctx.computeOnClient(mc -> mc.getWindow().getHeight()), ctx.computeOnClient(mc -> mc.getWindow().getGuiScale()));
                             ctx.getInput().pressMouse(0);
                             ctx.waitTicks(20);
                         }
@@ -4397,7 +4409,10 @@ public class SceneShots implements FabricClientGameTest {
                         dark = sp.getServer().computeOnServer(server -> {
                         var lvl = server.overworld();
                         StringBuilder d = new StringBuilder();
+                        var me = server.getPlayerList().getPlayers().get(0).blockPosition();
                         for (var c : com.beckytidus.girlfriendmod.shop.ShopServer.counters(server)) {
+                            // (light is worked out where the world is loaded around you: shops further away are checked from nearer)
+                            if (Math.abs(c.min().getX() - me.getX()) > 150 || Math.abs(c.min().getZ() - me.getZ()) > 150) continue;
                             // where you'd stand: every open spot of floor in the shop, and how many of them are lit
                             int open = 0, lit = 0;
                             for (int x = c.min().getX() + 1; x < c.max().getX(); x++) for (int z = c.min().getZ() + 1; z < c.max().getZ(); z++) {
@@ -4412,6 +4427,26 @@ public class SceneShots implements FabricClientGameTest {
                         });
                         if (dark.isEmpty()) break;
                     }
+                    // the dealership's showroom, from inside it
+                    sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), riMall.getX() + 273.5, riMall.getY() + 1, riMall.getZ() + 50.5, java.util.Set.of(), 0, 0, true));
+                    ctx.waitTicks(60);
+                    String showroom = "";
+                    for (int lt = 0; lt < 10; lt++) {
+                        if (lt > 0) ctx.waitTicks(20);
+                        showroom = sp.getServer().computeOnServer(server -> {
+                            var lvl = server.overworld();
+                            int open = 0, lit = 0;
+                            for (int x = riMall.getX() + 251; x < riMall.getX() + 296; x++) for (int z = riMall.getZ() + 25; z < riMall.getZ() + 66; z++) {
+                                var q = new net.minecraft.core.BlockPos(x, riMall.getY() + 1, z);
+                                if (!lvl.getBlockState(q).isAir()) continue;
+                                open++;
+                                if (lvl.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, q) >= 8) lit++;
+                            }
+                            return lit * 10 >= open * 9 ? "" : "cars=" + lit + "/" + open;
+                        });
+                        if (showroom.isEmpty()) break;
+                    }
+                    if (!showroom.isEmpty()) dark = (dark + " " + showroom).trim();
                     riOut.append("shopsLit=").append(dark.isEmpty()).append(' ');
                     if (!dark.isEmpty()) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input dark shops: {}", dark);
                     // 3. typing in chat: "let's go shopping" opens the list of shops
