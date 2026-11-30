@@ -224,8 +224,8 @@ public final class Railway {
             double a0 = Math.atan2(sz - cz, sx - cx);
             int k = Math.max(2, (int) Math.ceil(r * theta));
             for (int q = 0; q <= k; q++) {
-                double a = a0 + turnSign * theta * q / k;
-                pts.add(new double[]{cx + Math.cos(a) * r, cz + Math.sin(a) * r});
+                double ang = a0 + turnSign * theta * q / k;
+                pts.add(new double[]{cx + Math.cos(ang) * r, cz + Math.sin(ang) * r});
             }
         }
         // measure it out a block at a time (round the loop)
