@@ -101,6 +101,8 @@ public final class SceneStage {
                 : y == Y ? Blocks.GRASS_BLOCK.defaultBlockState()
                 : y < Y ? Blocks.DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
+        // (the beach house picture's glass spot up in the air)
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) level.setBlock(new BlockPos(dx, Y + 15, 30 + dz), Blocks.AIR.defaultBlockState(), 2);
     }
 
     /** Starts one scene on fresh furniture. Returns what happened (null if it started). */
@@ -937,6 +939,8 @@ public final class SceneStage {
                 tp(server, p, in.getX() + 0.5, in.getY(), in.getZ() + 0.5, 0, 5);
                 gf.teleportTo(in.getX() + 2.5, in.getY(), in.getZ() + 1.5);
             } else {
+                // a glass spot to stand on up there (the stage floats: without it you'd fall out of the picture)
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) level.setBlock(new BlockPos(dx, Y + 15, 30 + dz), Blocks.GLASS.defaultBlockState(), 3);
                 tp(server, p, 0.5, Y + 16, 30.5, 180, 32);
                 gf.teleportTo(0.5, Y + 1, 18.5);
             }

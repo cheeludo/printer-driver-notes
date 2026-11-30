@@ -149,7 +149,8 @@ public class SceneShots implements FabricClientGameTest {
                         return n;
                     });
                     String cam = ctx.computeOnClient(mc -> mc.player.blockPosition().toShortString());
-                    boolean ok = counts[0] > 500 && Math.abs(counts[0] - counts[1]) < counts[0] / 20;
+                    boolean up = ctx.computeOnClient(mc -> mc.player.getY() > SceneStage.Y + 10); // (still up where the picture is taken, not fallen)
+                    boolean ok = counts[0] > 500 && Math.abs(counts[0] - counts[1]) < counts[0] / 20 && up;
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK beach_house_seen server={} client={} you={} {}", counts[0], counts[1], cam, ok ? "PASS" : "FAIL");
                 }
                 if (java.util.Set.of("kiss", "couch_lap_lie", "cuddle", "slow_dance", "hug").contains(id)) {
@@ -5492,7 +5493,10 @@ public class SceneShots implements FabricClientGameTest {
             Boolean done = ctx.computeOnClient(mc -> {
                 try {
                     var m = mc.levelRenderer.getClass().getMethod("hasRenderedAllSections");
-                    return (Boolean) m.invoke(mc.levelRenderer);
+                    // ...and the world around you has arrived (most of the chunks in view distance), not just what's built so far
+                    int r = mc.options.renderDistance().get();
+                    boolean arrived = mc.level.getChunkSource().getLoadedChunksCount() >= (2 * r + 1) * (2 * r + 1) * 7 / 10;
+                    return arrived && (Boolean) m.invoke(mc.levelRenderer);
                 } catch (ReflectiveOperationException e) {
                     return null;
                 }
@@ -5513,7 +5517,8 @@ public class SceneShots implements FabricClientGameTest {
     static String renderStatus(Minecraft mc) {
         try {
             Object all = mc.levelRenderer.getClass().getMethod("hasRenderedAllSections").invoke(mc.levelRenderer);
-            return "allDrawn=" + all;
+            int r = mc.options.renderDistance().get();
+            return "allDrawn=" + all + " chunks=" + mc.level.getChunkSource().getLoadedChunksCount() + "/" + (2 * r + 1) * (2 * r + 1);
         } catch (ReflectiveOperationException e) {
             return "allDrawn=?";
         }

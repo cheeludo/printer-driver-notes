@@ -44,7 +44,8 @@ for part in parts:
                 failed.append(f"[{name}] {cid}: {rest[:600]}")
             continue
         s = re.search(r"GF SHOT ([a-z_0-9]+) (.*)$", line)
-        if s and "allDrawn=false" in s.group(2):
+        cm = re.search(r"chunks=(\d+)/(\d+)", s.group(2)) if s else None
+        if s and ("allDrawn=false" in s.group(2) or (cm and int(cm.group(1)) * 10 < int(cm.group(2)) * 7)):
             shots_bad.append(f"[{name}] {s.group(1)}: the world hadn't finished drawing ({s.group(2)})")
     for m in re.finditer(r"GF CHECK ([a-z_0-9]+)", log):
         if m.group(1) not in checks:
@@ -75,4 +76,4 @@ for title, items in (("Failed", failed), ("Stopped early", crashes), ("Checks wi
 text = "\n".join(out)
 open(os.path.join(root, "REPORT.md"), "w").write(text)
 print(text)
-sys.exit(1 if failed or crashes or unjudged or pictures_bad or not checks else 0)
+sys.exit(1 if failed or crashes or unjudged or pictures_bad or shots_bad or not checks else 0)
