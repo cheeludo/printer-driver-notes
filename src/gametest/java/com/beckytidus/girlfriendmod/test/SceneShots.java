@@ -6939,7 +6939,7 @@ public class SceneShots implements FabricClientGameTest {
         long carsDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn) - cars0;
         String sections = ctx.computeOnClient(SceneShots::renderStatus);
         String unstuck = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.unstuck + "/" + String.format(java.util.Locale.ROOT, "%.1f", com.beckytidus.girlfriendmod.client.extra.ShotCamera.lastUnstuck));
-        String onScreen = ctx.computeOnClient(mc -> (mc.screen == null ? "world" : mc.screen.getClass().getSimpleName()) + " camAt=" + (mc.level == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+        String onScreen = ctx.computeOnClient(mc -> (mc.gui.screen() == null ? "world" : mc.gui.screen().getClass().getSimpleName()) + " camAt=" + (mc.level == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
             mc.level.getBlockState(net.minecraft.core.BlockPos.containing(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos)).getBlock()).getPath()));
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={} screen={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck, onScreen);
         checkedShot(ctx, name);
