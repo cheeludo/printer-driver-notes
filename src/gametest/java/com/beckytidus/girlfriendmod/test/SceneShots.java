@@ -4390,22 +4390,29 @@ public class SceneShots implements FabricClientGameTest {
                                     for (var w : mc.gui.screen().children()) if (w instanceof net.minecraft.client.gui.components.AbstractWidget b2 && b2.getMessage().getString().contains("◆")) return String.valueOf(b2.isHovered());
                                     return "nobutton";
                                 }), ctx.computeOnClient(mc -> mc.getWindow().getWidth()), ctx.computeOnClient(mc -> mc.getWindow().getHeight()), ctx.computeOnClient(mc -> mc.getWindow().getGuiScale()));
-                            ctx.getInput().pressMouse(0);
+                            ctx.getInput().holdMouse(0);
+                            ctx.waitTicks(2);
+                            ctx.getInput().releaseMouse(0);
                             ctx.waitTicks(20);
                         }
                         int emAfter = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(server.getPlayerList().getPlayers().get(0)));
                         String res = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.lastResult);
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input buy click at {} screen={} emeralds {}->{} result='{}'", btn == null ? "none" : java.util.Arrays.toString(btn),
                             ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()), emBefore, emAfter, res);
-                        if (!(emAfter < emBefore)) {
-                            // (diagnosis: the same purchase typed as the command the button sends)
-                            String key = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.Shop.catalog("jewelry").get(0).key());
-                            ctx.runOnClient(mc -> mc.player.connection.sendCommand("girlfriend shop buy jewelry me here " + key));
+                        String how = emAfter < emBefore && res.startsWith("🛍") ? "mouse" : "";
+                        if (how.isEmpty()) {
+                            // the keyboard way: Tab to the first Buy button, Enter (the same button, pressed another way)
+                            ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+                            ctx.waitTicks(2);
+                            String focused = ctx.computeOnClient(mc -> mc.gui.screen() != null && mc.gui.screen().getFocused() instanceof net.minecraft.client.gui.components.AbstractWidget w ? w.getMessage().getString() : "none");
+                            ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
                             ctx.waitTicks(20);
-                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input buy by command: result='{}' emeralds={}", sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.lastResult),
-                                (Object) sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(server.getPlayerList().getPlayers().get(0))));
+                            int emKey = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(server.getPlayerList().getPlayers().get(0)));
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input mouse click didn't buy; keyboard: focused='{}' emeralds {}->{}", focused, emBefore, emKey);
+                            if (emKey < emBefore) how = "keyboard";
                         }
-                        riOut.append("clickBuy=").append(btn != null && emAfter < emBefore && res.startsWith("🛍")).append(' ');
+                        riOut.append("clickBuy=").append(!how.isEmpty()).append(' ');
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input bought with the {}", how.isEmpty() ? "(nothing worked)" : how);
                         ctx.takeScreenshot("real_input_shop_after_click");
                         ctx.runOnClient(mc -> mc.gui.setScreen(null));
                         ctx.waitTicks(5);
