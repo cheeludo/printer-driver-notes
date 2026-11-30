@@ -4895,15 +4895,23 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     ctx.waitTicks(40);
                     ctx.runOnClient(mc -> {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; // (your own eyes, no picture camera)
+                        if (mc.gui.screen() != null) mc.gui.setScreen(null);
                         mc.player.setYRot(180);
                         mc.player.setXRot(0);
                     });
+                    ctx.waitTicks(2);
                     ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                    ctx.waitTicks(40);
+                    // (walk until she has your hand, up to 3 seconds)
+                    for (int w = 0; w < 60; w += 5) {
+                        ctx.waitTicks(5);
+                        if (sp.getServer().computeOnServer(server -> liveGirl(server, server.getPlayerList().getPlayers().get(0)).getCloseness() == com.beckytidus.girlfriendmod.interaction.Closeness.SKATE)) break;
+                    }
                     ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     ctx.waitTicks(10);
                     riOut.append("skate=").append((Object) sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input skate: you at {} on ice={}", pl.blockPosition().toShortString(), pl.level().getBlockState(pl.blockPosition().below()).getBlock());
                         int c = liveGirl(server, pl).getCloseness();
                         com.beckytidus.girlfriendmod.interaction.Closeness.stop(liveGirl(server, pl), pl, false);
                         return c == com.beckytidus.girlfriendmod.interaction.Closeness.SKATE;
@@ -5665,7 +5673,16 @@ public class SceneShots implements FabricClientGameTest {
                 double ry = Math.toRadians(yaw);
                 Vec3 look = new Vec3(-Math.sin(ry), 0, Math.cos(ry));
                 Vec3 eye = g.position().add(0, height, 0);
-                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = eye.subtract(look.scale(dist));
+                // (closer in if someone's standing in the way: never inside another girl)
+                double use = dist;
+                for (boolean inside = true; inside && use > 0.3; ) {
+                    Vec3 c = eye.subtract(look.scale(use));
+                    inside = false;
+                    for (var o : mc.level.entitiesForRendering())
+                        if (o != g && o != mc.player && o instanceof net.minecraft.world.entity.LivingEntity && o.getBoundingBox().inflate(0.15).contains(c)) inside = true;
+                    if (inside) use -= 0.1;
+                }
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = eye.subtract(look.scale(use));
                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = yaw;
                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 0;
                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
