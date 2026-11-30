@@ -6334,6 +6334,12 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF world map built {} in {}s, {} to go", next, (System.currentTimeMillis() - t0) / 1000, left);
             ctx.waitTicks(60);
         }
+        // a payphone at every place (as the travel map puts them up), so the world's ready to fast travel round
+        int phones = sp.getServer().computeOnServer(server -> {
+            com.beckytidus.girlfriendmod.city.FastTravel.ensure(server.getPlayerList().getPlayers().get(0));
+            return com.beckytidus.girlfriendmod.city.FastTravel.phones(server).size();
+        });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF world map payphones: {}", phones);
         // what's there: every place, and the roads
         String summary = sp.getServer().computeOnServer(server -> {
             var boxes = com.beckytidus.girlfriendmod.city.WorldMap.boxes(server);
@@ -6383,10 +6389,10 @@ public class SceneShots implements FabricClientGameTest {
                 + " hwSamples=" + hwN + " hwNotLaid=" + hwBad + (firstBad.isEmpty() ? "" : " (" + firstBad + ")") + " bridgeBlocked=" + under + " furthest=" + spread
                 + " | " + com.beckytidus.girlfriendmod.city.WorldMap.lastResult;
         });
-        boolean ok = summary.contains("missing=[]") && summary.contains("roadsNotLaid=0") && summary.contains("hwNotLaid=0 ") && summary.contains("bridgeBlocked=0 ")
+        boolean ok = phones >= 30 && summary.contains("missing=[]") && summary.contains("roadsNotLaid=0") && summary.contains("hwNotLaid=0 ") && summary.contains("bridgeBlocked=0 ")
             && summary.contains("unreached=[] ") && !summary.contains("highways=0 ") && !summary.contains("bridges=0 ");
         int furthest = Integer.parseInt(summary.replaceAll(".*furthest=(\\d+).*", "$1"));
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_export {} {}", summary, ok && furthest > 5000 ? "PASS" : "FAIL");
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_export {} payphones={} {}", summary, phones, ok && furthest > 5000 ? "PASS" : "FAIL");
         // pictures from the air: over the city, the districts, the World Tour
         java.util.List<double[]> views = sp.getServer().computeOnServer(server -> {
             java.util.List<double[]> v = new java.util.ArrayList<>();

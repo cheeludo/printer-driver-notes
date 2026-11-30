@@ -83,7 +83,9 @@ public final class SceneStage {
         ids.addAll(List.of("holiday_christmas", "holiday_valentine", "holiday_birthday", "night_routine"));
         for (String h : new String[]{"twintails", "ponytail", "bob", "straight", "original=EC96B6", "twintails=E2C48C", "layered=342C30", "waves=1A1618", "long_layers=B01830"}) ids.add("look_hair_" + h);
         for (String r : com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet()) ids.add("look_costume_" + r);
-        for (String w : new String[]{"athletic_tank", "knit_scarf", "lace_camisole", "snow_bunny_outfit", "crystal_tiara", "reading_glasses", "thin_fishnet_tights", "thigh_high_fishnets", "sequin_slit_set", "gold_sequin_dress", "lace_crop_jeans", "gothic_print_tank", "black_sports_set", "crop_tank_white_shorts"}) ids.add("look_wear_" + w);
+        for (String w : new String[]{"athletic_tank", "knit_scarf", "lace_camisole", "snow_bunny_outfit", "crystal_tiara", "reading_glasses", "thin_fishnet_tights", "thigh_high_fishnets", "sequin_slit_set", "gold_sequin_dress", "lace_crop_jeans", "gothic_print_tank", "black_sports_set", "crop_tank_white_shorts",
+            "lace_balconette_set", "silk_chemise", "corset_garter_set", "ruffle_bandeau_bikini", "ring_halter_bikini", "cutout_swimsuit", "goth_velvet_gown", "goth_corset_skirt", "vampire_lace_dress",
+            "twirl_skirt", "twirl_skirt_short", "twirl_skirt_mini", "short_shorts", "tshirt", "pants", "swimsuit"}) ids.add("look_wear_" + w);
         ids.addAll(List.of("look_figure_max", "look_figure_mid", "look_figure_tee_max", "look_figure_tee_mid", "look_figure_default", "look_figure_off"));
         ids.addAll(List.of("meal_breakfast", "meal_lunch", "meal_dinner", "meal_breakfast_2x3", "zone_highlight", "plates_wash"));
         java.util.Collections.sort(ids);
