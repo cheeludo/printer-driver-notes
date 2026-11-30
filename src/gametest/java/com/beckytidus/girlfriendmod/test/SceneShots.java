@@ -4555,6 +4555,20 @@ public class SceneShots implements FabricClientGameTest {
                             }
                         }
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM tour_{} {}", slug, lens);
+                        if (TestPlan.debugRender() && si < 2) {
+                            // through your own eyes (no picture camera), facing the landmark
+                            ctx.runOnClient(mc -> {
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                                double dx = o.getX() + spot.lx() + 0.5 - mc.player.getX(), dz = o.getZ() + spot.lz() + 0.5 - mc.player.getZ();
+                                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+                                mc.player.setXRot(-15);
+                                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                            });
+                            settle(ctx, 20, 200);
+                            ctx.takeScreenshot("tour_" + slug + "_eyes");
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER eyes {}", ctx.computeOnClient(com.beckytidus.girlfriendmod.client.extra.RenderReady::describe));
+                        }
                         if (TestPlan.debugRender() && si < 3) {
                             ctx.runOnClient(mc -> {
                                 Vec3 l = com.beckytidus.girlfriendmod.city.Sightseeing.lastCamera, a = com.beckytidus.girlfriendmod.city.Sightseeing.lastTarget;
