@@ -630,4 +630,144 @@ class LogicTest {
             && p.y0() < y + 1.0 && p.y1() > y + 1.0).count();
         assertTrue(glass >= 2, "windows to look out of");
     }
+
+    // ---------------------------------------------------------------- the railway
+
+    static List<WorldMap.Box> railPlaces() {
+        List<WorldMap.Box> all = new java.util.ArrayList<>(spreadPlaces());
+        all.add(new WorldMap.Box("city", 0, 0, 330, 330));
+        all.add(new WorldMap.Box("airport", -35, 380, 365, 532));
+        all.add(new WorldMap.Box("beach", 370, 60, 650, 260));
+        return all;
+    }
+
+    @Test
+    void theRailwayLoopsThroughEveryPlaceAndMeetsAtCentralStation() {
+        var plan = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces());
+        assertTrue(plan.lines().size() >= 3, "a loop for each ring: " + plan.lines().size());
+        Set<String> served = new HashSet<>();
+        Set<String> names = new HashSet<>();
+        for (var l : plan.lines()) {
+            assertTrue(names.add(l.name()), "two lines called " + l.name());
+            assertEquals(1, l.stops().stream().filter(x -> x.equals("city")).count(), l.name() + " goes in to Central Station once");
+            for (String st : l.stops()) if (!st.equals("city")) assertTrue(served.add(st), st + " is on two lines");
+        }
+        for (var b : spreadPlaces()) assertTrue(served.contains(b.id()), b.id() + " has no station");
+        assertFalse(served.contains("airport") || served.contains("beach"), "the city's neighbours share Central Station");
+        assertTrue(plan.stations() >= spreadPlaces().size() + 3);
+    }
+
+    @Test
+    void theTrackIsSmoothAndPassesEveryStation() {
+        var plan = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces());
+        long total = 0;
+        for (var l : plan.lines()) {
+            var p = com.beckytidus.girlfriendmod.city.Railway.path(l.via());
+            total += p.n;
+            for (int i = 0; i < p.n; i++) {
+                int j = (i + 1) % p.n;
+                double step = Math.hypot(p.x[j] - p.x[i], p.z[j] - p.z[i]);
+                assertTrue(step > 0.9 && step < 1.1, l.name() + ": a step of " + step + " at " + i);
+            }
+            for (int i = 0; i < p.n; i++) {
+                float a = p.yaw(i), b = p.yaw(i + 1);
+                float d = Math.abs(net.minecraft.util.Mth.wrapDegrees(b - a));
+                assertTrue(d <= 8, l.name() + ": turns " + d + " degrees in a block at " + i);
+            }
+            // each station is in its place (the city's in the city itself)
+            for (int s = 0; s < l.stops().size(); s++) {
+                int at = p.stopAt[s];
+                String id = l.stops().get(s);
+                var box = railPlaces().stream().filter(b -> b.id().equals(id)).findFirst().orElseThrow();
+                assertTrue(p.x[at] >= box.x0() - 10 && p.x[at] <= box.x1() + 10 && p.z[at] >= box.z0() - 10 && p.z[at] <= box.z1() + 10,
+                    l.name() + "'s station for " + id + " is outside it, at " + (int) p.x[at] + "," + (int) p.z[at]);
+            }
+            // stops come in order round the loop
+            for (int s = 1; s < l.stops().size(); s++) assertTrue(p.stopAt[s] > p.stopAt[s - 1], l.name() + ": stops out of order");
+        }
+        assertTrue(total > 50000, "track across the whole map: " + total);
+    }
+
+    @Test
+    void theTrackClimbsOverTallThingsGently() {
+        var p = com.beckytidus.girlfriendmod.city.Railway.path(List.of(new com.beckytidus.girlfriendmod.city.Railway.P(0, 0), new com.beckytidus.girlfriendmod.city.Railway.P(3000, 0),
+            new com.beckytidus.girlfriendmod.city.Railway.P(3000, 3000), new com.beckytidus.girlfriendmod.city.Railway.P(0, 3000)));
+        int g = -60;
+        // a city with a 60-high tower block on the track, 400 along
+        com.beckytidus.girlfriendmod.city.Railway.heights(p, g, i -> i >= 380 && i <= 520 ? g + 60 : Integer.MIN_VALUE);
+        for (int i = 380; i <= 520; i++) assertTrue(p.y[i] >= g + 60 + com.beckytidus.girlfriendmod.city.Railway.CLEAR - 1, "clears the tower at " + i + ": " + p.y[i]);
+        assertEquals(g + com.beckytidus.girlfriendmod.city.Railway.UP, p.y[2000], 0.01, "back down to the viaduct's height in the country");
+        for (int i = 0; i < p.n; i++) {
+            float d = Math.abs(p.y[(i + 1) % p.n] - p.y[i]);
+            assertTrue(d <= 1, "a step of " + d + " at " + i);
+        }
+        for (int i = 0; i + 16 < p.n; i++) assertTrue(Math.abs(p.y[i + 16] - p.y[i]) <= 3, "too steep at " + i);
+        // nothing ever goes up past the cap
+        com.beckytidus.girlfriendmod.city.Railway.heights(p, g, i -> i == 100 ? g + 400 : Integer.MIN_VALUE);
+        for (int i = 0; i < p.n; i++) assertTrue(p.y[i] <= g + com.beckytidus.girlfriendmod.city.Railway.MAX_UP);
+    }
+
+    @Test
+    void trainsKeepTheirTimetable() {
+        var p = com.beckytidus.girlfriendmod.city.Railway.path(List.of(new com.beckytidus.girlfriendmod.city.Railway.P(0, 0), new com.beckytidus.girlfriendmod.city.Railway.P(3000, 0),
+            new com.beckytidus.girlfriendmod.city.Railway.P(3000, 3000), new com.beckytidus.girlfriendmod.city.Railway.P(0, 3000)));
+        // a run from a standstill to a standstill
+        for (double d : new double[]{50, 200, 3000}) {
+            double t = com.beckytidus.girlfriendmod.ride.Trains.runTime(d);
+            assertEquals(d, com.beckytidus.girlfriendmod.ride.Trains.runDistance(d, t), 1e-6);
+            double last = 0;
+            for (double q = 0; q <= t; q += 1) {
+                double x = com.beckytidus.girlfriendmod.ride.Trains.runDistance(d, q);
+                assertTrue(x >= last - 1e-9 && x - last <= com.beckytidus.girlfriendmod.ride.Trains.SPEED + 1e-6, "smooth: " + d + " at " + q);
+                last = x;
+            }
+        }
+        var tt = com.beckytidus.girlfriendmod.ride.Trains.timetable(p);
+        Set<Integer> stoppedAt = new HashSet<>();
+        double prev = com.beckytidus.girlfriendmod.ride.Trains.where(p, 0, 0)[0];
+        for (long t = 1; t < (long) tt.period() + 10; t++) {
+            double[] w = com.beckytidus.girlfriendmod.ride.Trains.where(p, 0, t);
+            double moved = ((w[0] - prev) % p.n + p.n) % p.n;
+            assertTrue(moved <= com.beckytidus.girlfriendmod.ride.Trains.SPEED + 0.01, "jumped " + moved + " at " + t);
+            if (w[1] >= 0) {
+                stoppedAt.add((int) w[1]);
+                assertEquals(0, w[2], 1e-9);
+            }
+            prev = w[0];
+        }
+        assertEquals(4, stoppedAt.size(), "stops at every station each time round");
+        // its trains are spread round the loop
+        if (tt.trains() > 1) {
+            double a = com.beckytidus.girlfriendmod.ride.Trains.where(p, 0, 5000)[0], b = com.beckytidus.girlfriendmod.ride.Trains.where(p, 1, 5000)[0];
+            assertTrue(Math.abs(a - b) > 500);
+        }
+    }
+
+    @Test
+    void theDiningCarHasATableForTwo() throws Exception {
+        var c = com.beckytidus.girlfriendmod.ride.Cabin.train();
+        float y = com.beckytidus.girlfriendmod.ride.Cabin.TRAIN_SEAT_Y;
+        for (float[] seat : new float[][]{{com.beckytidus.girlfriendmod.ride.Cabin.TRAIN_YOU_X, com.beckytidus.girlfriendmod.ride.Cabin.TRAIN_YOU_Z},
+            {com.beckytidus.girlfriendmod.ride.Cabin.TRAIN_HER_X, com.beckytidus.girlfriendmod.ride.Cabin.TRAIN_HER_Z}, {com.beckytidus.girlfriendmod.ride.Cabin.TRAIN_BESIDE_X, com.beckytidus.girlfriendmod.ride.Cabin.TRAIN_YOU_Z}}) {
+            assertTrue(c.inside(seat[0], y + 1.0, seat[1]), "seat inside");
+            assertTrue(y + 1.25 < com.beckytidus.girlfriendmod.ride.Cabin.TRAIN_CEIL - 0.3, "head room");
+            boolean onSeat = false;
+            for (var p : c.parts) {
+                if (p.mode() == com.beckytidus.girlfriendmod.ride.Cabin.MOOD || p.mode() == com.beckytidus.girlfriendmod.ride.Cabin.STAR) continue;
+                boolean over = seat[0] > p.x0() && seat[0] < p.x1() && seat[1] > p.z0() && seat[1] < p.z1();
+                assertFalse(over && y + 0.3 > p.y0() && y + 0.3 < p.y1(), "a part cuts through someone sitting at " + seat[0] + "," + seat[1] + ": " + p);
+                if (over && Math.abs(p.y1() - y) < 0.06) onSeat = true;
+            }
+            assertTrue(onSeat, "a cushion under " + seat[0] + "," + seat[1]);
+        }
+        // the table between you, low enough for your knees, high enough to eat at
+        assertTrue(c.parts.stream().anyMatch(p -> p.x0() < 0.95 && p.x1() > 0.95 && p.z0() < 0 && p.z1() > 0 && p.y1() > y + 0.25 && p.y1() < y + 0.45), "a table");
+        long glass = c.parts.stream().filter(p -> p.mode() == com.beckytidus.girlfriendmod.ride.Cabin.GLASS && (p.wall() == com.beckytidus.girlfriendmod.ride.Cabin.LEFT) && p.y0() < y + 1.0 && p.y1() > y + 1.0).count();
+        assertTrue(glass >= 1, "a window by the table");
+        // the dinner: everything reachable, the things he asked for
+        var j = json("src/main/resources/girlfriend-mod-content/interactions/train_night.json");
+        assertEquals("train", j.get("needs_ride").getAsString());
+        String all = j.toString();
+        for (String a : new String[]{"\"cheers\"", "\"tipsy\"", "\"hic\"", "\"sit_beside\"", "\"dinner\"", "\"feed\""}) assertTrue(all.contains(a), a);
+    }
 }

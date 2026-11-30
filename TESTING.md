@@ -75,10 +75,21 @@ past the tests, a test that would have caught it is added in the same change.
      drawn from your seat; the jet night goes view > you > beside > kiss > cuddle > end with flutes; an empty jet
      leaves. Logic tests: the night can all be reached and stays PG, every seat has a cushion under it and room
      above, there are windows at eye height.
+   - The train (`train`, CITY): a loop laid between four places, with a tower on the track that the viaduct
+     climbs over and leaves standing; the track is there all the way round, on pillars, with a platform at every
+     station; a train standing at a station takes you and her into its dining car, pulls away (four carriages,
+     evenly spaced), the dining car is drawn round you, dinner on the train goes wine > talk > dinner > feeding her >
+     tipsy > beside > kiss > cuddle > end, and you get off onto the walkway with her. Pictures: at the station, inside
+     (the table, the window, the bar), the night, the train passing, from above. Logic tests: a loop for every ring
+     through every place and in to Central Station, every station inside its place, the track one block a step and
+     never turning sharply, climbing gently over tall things and never past its cap, trains keeping a smooth
+     timetable that stops at every station, the dining car's table for two.
    - The world map (`.github/workflows/world-map.yml`, by hand): builds everything into one superflat world with the
      real game, checks every place, every street, a lane of every highway every 300 blocks (at its height), the room
      under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a
-     highway sign, and publishes girlfriend-world.zip.
+     highway sign, and publishes girlfriend-world.zip. It also checks the railway: track laid at 97% of the points
+     every 250 blocks round every loop, a station for every place and Central Station, and takes pictures of a
+     station on each line and the viaduct.
 5. **Report** (`.github/scripts/test_report.py`): puts the parts together and writes REPORT.md on the
    scene-shots branch. The run fails on:
    - any failed check;

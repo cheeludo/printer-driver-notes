@@ -324,5 +324,7 @@
   "item.girlfriend-mod.limo_card": "Limo Service Card",
   "item.girlfriend-mod.champagne_flute": "Champagne Flute",
   "entity.girlfriend-mod.private_jet": "Private Jet",
-  "item.girlfriend-mod.jet_card": "Jet Charter Card"
+  "item.girlfriend-mod.jet_card": "Jet Charter Card",
+  "entity.girlfriend-mod.train_car": "Train",
+  "item.girlfriend-mod.train_pass": "Train Pass"
 }

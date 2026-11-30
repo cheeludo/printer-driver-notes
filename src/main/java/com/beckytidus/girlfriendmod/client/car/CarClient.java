@@ -21,6 +21,7 @@ public final class CarClient {
         EntityRendererRegistry.register(EntityRegistry.TRACTOR, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.LIMO, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.PRIVATE_JET, com.beckytidus.girlfriendmod.client.ride.PrivateJetRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.TRAIN_CAR, com.beckytidus.girlfriendmod.client.ride.TrainRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MUSCLE_CAR, CarRenderer::new);
     }
 

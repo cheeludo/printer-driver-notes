@@ -22,7 +22,7 @@ public class ItemRegistry {
     public static Item TRAVEL_MAP;
     public static Item HANDHELD;
     public static Item MOMMY_POTION;
-    public static Item LIMO_CARD, JET_CARD, CHAMPAGNE_FLUTE;
+    public static Item LIMO_CARD, JET_CARD, TRAIN_PASS, CHAMPAGNE_FLUTE;
     public static Block GLASS_DOOR;
     public static Item AREA_BRUSH;
     public static Item AREA_RULER;
@@ -429,6 +429,8 @@ public class ItemRegistry {
         LIMO_CARD = Registry.register(BuiltInRegistries.ITEM, limoCardId, new com.beckytidus.girlfriendmod.item.RideCardItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), limoCardId)), "limo"));
         Identifier jetCardId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "jet_card");
         JET_CARD = Registry.register(BuiltInRegistries.ITEM, jetCardId, new com.beckytidus.girlfriendmod.item.RideCardItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), jetCardId)), "jet"));
+        Identifier passId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "train_pass");
+        TRAIN_PASS = Registry.register(BuiltInRegistries.ITEM, passId, new com.beckytidus.girlfriendmod.item.RideCardItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), passId)), "train"));
         Identifier fluteId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "champagne_flute");
         CHAMPAGNE_FLUTE = Registry.register(BuiltInRegistries.ITEM, fluteId, new Item(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), fluteId))));
         Identifier handheldId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "nova_ally");

@@ -2632,6 +2632,220 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(20);
             }
+            // the railway: a loop laid between four places (a tower in one of them that the track climbs over and leaves
+            // standing), stations with platforms; a train on the timetable stops, you board it (she comes too), it pulls
+            // away; inside, the dining car round you; dinner on the train; you get off on the walkway; pictures from in
+            // and out, of the station and from the air
+            if (TestPlan.want("train")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                final int cx = -4000, cz = 4000;
+                String built = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    int g = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+                    pl.teleportTo(lvl, cx + 0.5, g, cz + 0.5, java.util.Set.of(), 0, 0, true);
+                    List<com.beckytidus.girlfriendmod.city.WorldMap.Box> boxes = new ArrayList<>();
+                    String[] ids = {"rail_a", "rail_b", "rail_c", "rail_d"};
+                    for (int i = 0; i < 4; i++) {
+                        double a = Math.toRadians(45 + i * 90);
+                        int bx = cx + (int) (Math.cos(a) * 450), bz = cz + (int) (Math.sin(a) * 450);
+                        boxes.add(new com.beckytidus.girlfriendmod.city.WorldMap.Box(ids[i], bx - 60, bz - 60, bx + 60, bz + 60));
+                    }
+                    // a tower in the first place, right where the track will run
+                    var b0 = boxes.get(0);
+                    var plan0 = com.beckytidus.girlfriendmod.city.Railway.plan(boxes);
+                    var path0 = com.beckytidus.girlfriendmod.city.Railway.path(plan0.lines().get(0).via());
+                    int i0 = path0.stopAt[plan0.lines().get(0).stops().indexOf("rail_a")];
+                    int tx = (int) Math.floor(path0.x[i0]), tz = (int) Math.floor(path0.z[i0]);
+                    for (int x = tx - 3; x <= tx + 3; x++) for (int z = tz - 3; z <= tz + 3; z++) for (int y = g; y < g + 40; y++)
+                        lvl.setBlock(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    var rail = com.beckytidus.girlfriendmod.city.Railway.prepare(lvl, boxes, g);
+                    if (rail == null) return "no plan";
+                    for (int i = 0; i < rail.lines().size(); i++)
+                        com.beckytidus.girlfriendmod.city.BuildQueue.submit(lvl, com.beckytidus.girlfriendmod.city.Railway.steps(rail, i, g, boxes, java.util.Map.of()), null, null);
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    var p = rail.paths().get(0);
+                    int deck = 0, n = 0, pillars = 0;
+                    for (int i = 0; i < p.n; i += 25) {
+                        n++;
+                        var st = lvl.getBlockState(new net.minecraft.core.BlockPos((int) Math.floor(p.x[i]), (int) p.y[i], (int) Math.floor(p.z[i])));
+                        if (com.beckytidus.girlfriendmod.city.Railway.TRACK.contains(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath())) deck++;
+                    }
+                    for (int i = 0; i < p.n; i += com.beckytidus.girlfriendmod.city.Railway.PILLAR_EVERY)
+                        if (lvl.getBlockState(new net.minecraft.core.BlockPos((int) Math.floor(p.x[i]), g + 2, (int) Math.floor(p.z[i]))).is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)) pillars++;
+                    // over the tower: the deck high above it, the tower still there
+                    int overTower = -1;
+                    for (int i = 0; i < p.n; i++) if (Math.abs(p.x[i] - tx) < 1 && Math.abs(p.z[i] - tz) < 1) overTower = (int) p.y[i];
+                    boolean towerStands = lvl.getBlockState(new net.minecraft.core.BlockPos(tx, g + 39, tz)).is(net.minecraft.world.level.block.Blocks.STONE);
+                    int platforms = 0;
+                    for (int s0 : p.stopAt) {
+                        double[] at = p.at(s0), ah = p.at(s0 + 1);
+                        double ddx = ah[0] - at[0], ddz = ah[2] - at[2], l = Math.hypot(ddx, ddz);
+                        int px = (int) Math.floor(at[0] - ddz / l * 6), pz = (int) Math.floor(at[2] + ddx / l * 6);
+                        if (lvl.getBlockState(new net.minecraft.core.BlockPos(px, (int) at[1], pz)).is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)) platforms++;
+                    }
+                    return "g=" + g + " lines=" + rail.lines().size() + " length=" + p.n + " deck=" + deck + "/" + n + " pillars=" + pillars + " overTower=" + (overTower - g) + " towerStands=" + towerStands
+                        + " platforms=" + platforms + "/" + p.stopAt.length;
+                });
+                // a train standing at the second station, you on the platform beside it
+                String boarding = sp.getServer().computeOnServer(server -> {
+                    var rail = com.beckytidus.girlfriendmod.city.Railway.built(server);
+                    if (rail == null) return "no railway";
+                    var p = rail.paths().get(0);
+                    var tt = com.beckytidus.girlfriendmod.ride.Trains.timetable(p);
+                    com.beckytidus.girlfriendmod.ride.Trains.shift = (long) tt.legStart()[1] + 20 - server.overworld().getGameTime();
+                    double[] at = p.at(p.stopAt[1]), ah = p.at(p.stopAt[1] + 1);
+                    double ddx = ah[0] - at[0], ddz = ah[2] - at[2], l = Math.hypot(ddx, ddz);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), at[0] - ddz / l * 6, at[1] + 1, at[2] + ddx / l * 6, java.util.Set.of(), 0, 0, true);
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.setNoAi(false);
+                        g.teleportTo(pl.getX() + 1, pl.getY(), pl.getZ());
+                    }
+                    return "ok";
+                });
+                ctx.waitTicks(30);
+                String onBoard = sp.getServer().computeOnServer(server -> {
+                    com.beckytidus.girlfriendmod.ride.Trains.forceTick(server);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    String why = com.beckytidus.girlfriendmod.ride.Trains.board(pl, 0, 0);
+                    var g = SceneStage.girl();
+                    boolean you = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity c && c.car() == com.beckytidus.girlfriendmod.ride.Trains.RIDE_CAR;
+                    return "why=" + why + " you=" + you + " her=" + (g != null && g.getVehicle() == pl.getVehicle()) + " stopped=" + (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity c ? c.stoppedAt() : -9);
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("train_at_station");
+                double[] start = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    return new double[]{pl.getX(), pl.getZ()};
+                });
+                ctx.waitTicks(320);
+                String moving = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    String spacing = "";
+                    var lvl = server.overworld();
+                    List<com.beckytidus.girlfriendmod.entity.TrainCarEntity> cars = new ArrayList<>(lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.TrainCarEntity.class, pl.getBoundingBox().inflate(80)));
+                    cars.sort(java.util.Comparator.comparingInt(com.beckytidus.girlfriendmod.entity.TrainCarEntity::car));
+                    for (int i = 1; i < cars.size(); i++) spacing += String.format(java.util.Locale.ROOT, "%.1f,", cars.get(i).position().distanceTo(cars.get(i - 1).position()));
+                    return String.format(java.util.Locale.ROOT, "moved=%.0f cars=%d spacing=%s", Math.hypot(pl.getX() - start[0], pl.getZ() - start[1]), cars.size(), spacing);
+                });
+                long cab0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn);
+                ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(10); } });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("train_inside_table");
+                ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot() - 80); mc.player.setXRot(12); } });
+                ctx.waitTicks(6);
+                ctx.takeScreenshot("train_inside_window");
+                ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot() + 100); mc.player.setXRot(5); } });
+                ctx.waitTicks(6);
+                ctx.takeScreenshot("train_inside_bar");
+                boolean cabinDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn) > cab0;
+                // dinner on the train
+                String date = sp.getServer().computeOnServer(server -> {
+                    String why = com.beckytidus.girlfriendmod.ride.Trains.date(server.getPlayerList().getPlayers().get(0));
+                    return why == null ? "started" : why;
+                });
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                ctx.waitTicks(40);
+                ctx.takeScreenshot("train_night_wine");
+                StringBuilder path = new StringBuilder();
+                for (int idx : new int[]{0, 0, 0, 1, 0, 0, 1, 0}) {
+                    String r = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = SceneStage.girl();
+                        if (g == null || g.getSession() == null) return "none";
+                        g.getSession().choose(pl, idx);
+                        return g.getSession() == null ? "ended" : g.getSession().stage().id;
+                    });
+                    path.append(r).append(r.equals("ended") ? "" : ">");
+                    ctx.waitTicks(30);
+                    if (r.equals("dinner")) {
+                        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                        ctx.waitTicks(20);
+                        ctx.takeScreenshot("train_night_dinner");
+                        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                    }
+                    if (r.equals("beside")) ctx.takeScreenshot("train_night_beside");
+                }
+                // outside, from beside the viaduct as it goes by
+                String passBy = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity car)) return "off";
+                    var rail = com.beckytidus.girlfriendmod.city.Railway.built(server);
+                    var p = rail.paths().get(0);
+                    double s0 = com.beckytidus.girlfriendmod.ride.Trains.where(p, 0, com.beckytidus.girlfriendmod.ride.Trains.now(server))[0] + 70;
+                    double[] at = p.at(s0), ah = p.at(s0 + 1);
+                    double ddx = ah[0] - at[0], ddz = ah[2] - at[2], l = Math.hypot(ddx, ddz);
+                    double camX = at[0] + ddz / l * 22 + ddx / l * 10, camZ = at[2] - ddx / l * 22 + ddz / l * 10, camY = at[1] + 3;
+                    return camX + "," + camY + "," + camZ + "," + at[0] + "," + at[1] + "," + at[2];
+                });
+                if (!passBy.equals("off")) {
+                    double[] v = java.util.Arrays.stream(passBy.split(",")).mapToDouble(Double::parseDouble).toArray();
+                    double[] lk = look(v[0], v[1], v[2], v[3], v[4] + 2, v[5]);
+                    ctx.runOnClient(mc -> {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(v[0], v[1], v[2]);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) lk[3];
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) lk[4];
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    });
+                    ctx.waitTicks(50);
+                    ctx.takeScreenshot("train_passing");
+                    ctx.runOnClient(mc -> {
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(v[3] + 60, v[4] + 70, v[5] + 60);
+                        double[] l2 = look(v[3] + 60, v[4] + 70, v[5] + 60, v[3], v[4], v[5]);
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) l2[3];
+                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) l2[4];
+                    });
+                    ctx.waitTicks(40);
+                    ctx.takeScreenshot("train_from_above");
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                }
+                long outsideDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.TrainRenderer.drawn);
+                // off between stations: onto the walkway beside the track, her with you
+                String off = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity car)) return "notOn";
+                    double deck = car.getY() - 1;
+                    pl.stopRiding();
+                    var g = SceneStage.girl();
+                    double fromTrack = Math.hypot(pl.getX() - car.getX(), pl.getZ() - car.getZ());
+                    return String.format(java.util.Locale.ROOT, "riding=%s height=%.1f fromTrack=%.1f herOff=%s", pl.isPassenger(), pl.getY() - deck, fromTrack, g != null && !g.isPassenger());
+                });
+                double offH = off.contains("height=") ? Double.parseDouble(off.replaceAll(".*height=(-?[0-9.]+).*", "$1")) : 99;
+                double offD = off.contains("fromTrack=") ? Double.parseDouble(off.replaceAll(".*fromTrack=([0-9.]+).*", "$1")) : 99;
+                int deckOk = Integer.parseInt(built.replaceAll(".*deck=(\\d+)/.*", "$1")), deckN = Integer.parseInt(built.replaceAll(".*deck=\\d+/(\\d+).*", "$1"));
+                boolean ok = built.contains("lines=1") && deckOk >= deckN * 0.95 && Integer.parseInt(built.replaceAll(".*pillars=(\\d+).*", "$1")) > 20
+                    && Integer.parseInt(built.replaceAll(".*overTower=(-?\\d+).*", "$1")) >= 40 + com.beckytidus.girlfriendmod.city.Railway.CLEAR - 1 && built.contains("towerStands=true")
+                    && built.contains("platforms=4/4") && onBoard.equals("why=null you=true her=true stopped=1")
+                    && Double.parseDouble(moving.replaceAll(".*moved=([0-9]+).*", "$1")) > 60 && moving.contains("cars=4") && cabinDrawn && date.equals("started")
+                    && path.toString().equals("talk>dinner>feed>tipsy>beside>kiss>cuddle>ended") && outsideDrawn > 0 && off.startsWith("riding=false") && Math.abs(offH - 1) < 1.2 && offD < 4 && off.endsWith("herOff=true");
+                for (String sp2 : moving.replaceAll(".*spacing=", "").split(",")) if (!sp2.isBlank()) ok &= Math.abs(Double.parseDouble(sp2) - com.beckytidus.girlfriendmod.ride.Trains.CAR) < 1.5;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK train {} | board: {} | {} | cabin={} date={} path={} outside={} | off: {} {}", built, onBoard, moving, cabinDrawn, date, path, outsideDrawn, off, ok ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.stopRiding();
+                    var her = SceneStage.girl();
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
+                    try {
+                        java.nio.file.Files.deleteIfExists(com.beckytidus.girlfriendmod.city.Railway.file(server));
+                    } catch (Exception ignored) {
+                    }
+                    com.beckytidus.girlfriendmod.city.Railway.forget();
+                    for (var c : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.TrainCarEntity.class, pl.getBoundingBox().inflate(400))) c.discard();
+                    com.beckytidus.girlfriendmod.ride.Trains.forget();
+                    com.beckytidus.girlfriendmod.ride.Trains.shift = 0;
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
             // a street race: countdown, checkpoints pinned on the map one after another, a time at the end
             if (TestPlan.want("street_race")) {
                 String setup = sp.getServer().computeOnServer(server -> {
@@ -6788,8 +7002,34 @@ public class SceneShots implements FabricClientGameTest {
                 + " hwSamples=" + hwN + " hwNotLaid=" + hwBad + (firstBad.isEmpty() ? "" : " (" + firstBad + ")") + " bridgeBlocked=" + under + " furthest=" + spread
                 + " | " + com.beckytidus.girlfriendmod.city.WorldMap.lastResult;
         });
+        // the railway: a loop for every ring, every place with a station, track really laid all the way round
+        String rail = sp.getServer().computeOnServer(server -> {
+            var built = com.beckytidus.girlfriendmod.city.Railway.built(server);
+            if (built == null) return "railway=none";
+            java.util.Set<String> served = new java.util.HashSet<>();
+            int n = 0, laid = 0;
+            String firstMiss = "";
+            for (int l = 0; l < built.lines().size(); l++) {
+                served.addAll(built.lines().get(l).stops());
+                var p = built.paths().get(l);
+                for (int i = 0; i < p.n; i += 250) {
+                    n++;
+                    var pos = new net.minecraft.core.BlockPos((int) Math.floor(p.x[i]), (int) p.y[i], (int) Math.floor(p.z[i]));
+                    String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(server.overworld().getBlockState(pos).getBlock()).getPath();
+                    if (com.beckytidus.girlfriendmod.city.Railway.TRACK.contains(name)) laid++;
+                    else if (firstMiss.isEmpty()) firstMiss = pos.toShortString() + "=" + name;
+                }
+            }
+            StringBuilder unserved = new StringBuilder();
+            for (var k : com.beckytidus.girlfriendmod.city.Districts.everything()) if (!served.contains(k.id())) unserved.append(' ').append(k.id());
+            return "railLines=" + built.lines().size() + " trackLaid=" + laid + "/" + n + (firstMiss.isEmpty() ? "" : " (" + firstMiss + ")") + " noStation=[" + unserved.toString().trim() + "] central=" + served.contains("city")
+                + " stationsBuilt=" + com.beckytidus.girlfriendmod.city.Railway.stationsBuilt;
+        });
+        summary = summary + " | " + rail;
+        boolean railOk = rail.contains("noStation=[]") && rail.contains("central=true") && !rail.contains("railLines=0") && !rail.contains("railway=none")
+            && Integer.parseInt(rail.replaceAll(".*trackLaid=(\\d+)/.*", "$1")) >= 0.97 * Integer.parseInt(rail.replaceAll(".*trackLaid=\\d+/(\\d+).*", "$1"));
         boolean ok = phones >= 30 && summary.contains("missing=[]") && summary.contains("roadsNotLaid=0") && summary.contains("hwNotLaid=0 ") && summary.contains("bridgeBlocked=0 ")
-            && summary.contains("unreached=[] ") && !summary.contains("highways=0 ") && !summary.contains("bridges=0 ");
+            && summary.contains("unreached=[] ") && !summary.contains("highways=0 ") && !summary.contains("bridges=0 ") && railOk;
         int furthest = Integer.parseInt(summary.replaceAll(".*furthest=(\\d+).*", "$1"));
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_export {} payphones={} {}", summary, phones, ok && furthest > 5000 ? "PASS" : "FAIL");
         // pictures from the air: over the city, the districts, the World Tour
@@ -6850,6 +7090,35 @@ public class SceneShots implements FabricClientGameTest {
             ctx.waitTicks(20);
             settle(ctx, 40, 400);
             ctx.takeScreenshot(String.format(java.util.Locale.ROOT, "map_highway_%.0f_%.0f", v[0], v[2]));
+        }
+        // the railway: a station from the air, the track running off across the land, the viaduct climbing over a city
+        java.util.List<float[]> railViews = sp.getServer().computeOnServer(server -> {
+            java.util.List<float[]> v = new java.util.ArrayList<>();
+            var built = com.beckytidus.girlfriendmod.city.Railway.built(server);
+            if (built == null) return v;
+            for (int l = 0; l < built.lines().size(); l++) {
+                var p = built.paths().get(l);
+                int st = p.stopAt[0];
+                double[] a = p.at(st), b = p.at(st + 40);
+                double dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz);
+                v.add(view(a[0] - dz / len * 45 - dx / len * 30, a[1] + 28, a[2] + dx / len * 45 - dz / len * 30, a[0], a[1], a[2]));
+                if (l == 0) {
+                    double[] m = p.at(st + 700), m2 = p.at(st + 760);
+                    double ex = m2[0] - m[0], ez = m2[2] - m[2], el = Math.hypot(ex, ez);
+                    v.add(view(m[0] - ez / el * 30, m[1] + 10, m[2] + ex / el * 30, m2[0], m2[1], m2[2]));
+                }
+            }
+            return v;
+        });
+        for (float[] v : railViews) {
+            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], v[1], v[2], java.util.Set.of(), v[3], v[4], true));
+            ctx.runOnClient(mc -> {
+                mc.player.setYRot(v[3]);
+                mc.player.setXRot(v[4]);
+            });
+            ctx.waitTicks(20);
+            settle(ctx, 40, 400);
+            ctx.takeScreenshot(String.format(java.util.Locale.ROOT, "map_railway_%.0f_%.0f", v[0], v[2]));
         }
         sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
         ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);

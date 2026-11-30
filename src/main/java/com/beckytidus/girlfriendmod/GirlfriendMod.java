@@ -40,6 +40,8 @@ public class GirlfriendMod implements ModInitializer {
 			com.beckytidus.girlfriendmod.city.AirTraffic.forgetAll();
 			com.beckytidus.girlfriendmod.city.HighwayTraffic.forgetAll();
 			com.beckytidus.girlfriendmod.city.StreetTraffic.forgetAll();
+			com.beckytidus.girlfriendmod.ride.Trains.forget();
+			com.beckytidus.girlfriendmod.city.Railway.forget();
 			com.beckytidus.girlfriendmod.city.Civic.forgetAll();
 			com.beckytidus.girlfriendmod.city.Sports.forgetAll();
 			com.beckytidus.girlfriendmod.shop.ShopServer.forgetAll();
@@ -57,6 +59,7 @@ public class GirlfriendMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(EntityRegistry.TRACTOR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.LIMO, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.PRIVATE_JET, com.beckytidus.girlfriendmod.entity.PrivateJetEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.TRAIN_CAR, com.beckytidus.girlfriendmod.entity.TrainCarEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.JET, com.beckytidus.girlfriendmod.entity.JetEntity.createJetAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.HELI, com.beckytidus.girlfriendmod.entity.HeliEntity.createHeliAttributes());
 		com.beckytidus.girlfriendmod.util.ModSettings.load();
@@ -77,6 +80,7 @@ public class GirlfriendMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Museum::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.AirTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.HighwayTraffic::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.ride.Trains::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.StreetTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Civic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Sports::tick);
@@ -142,6 +146,7 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.MOMMY_POTION);
 			output.accept(ItemRegistry.LIMO_CARD);
 			output.accept(ItemRegistry.JET_CARD);
+			output.accept(ItemRegistry.TRAIN_PASS);
 			output.accept(ItemRegistry.CAMERA);
 			output.accept(ItemRegistry.SCRAPBOOK);
 			output.accept(ItemRegistry.GUIDE);

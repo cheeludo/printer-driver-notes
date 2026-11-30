@@ -302,4 +302,110 @@ public final class Cabin {
         }
         return jet = new Cabin(-wo, f - 0.1f, back - 0.12f, wo, top + 0.05f, front + 1.4f, b.parts);
     }
+
+    // ---------------------------------------------------------------- the train's dining car
+
+    /** The dining car (its space: +z forward, y up from the top of the rails). A table for two by the window: you facing forward, her across, or beside you. */
+    public static final float TRAIN_FLOOR = 0.95f, TRAIN_CEIL = 3.55f, TRAIN_HALF_W = 1.55f, TRAIN_HALF_L = 4.6f;
+    public static final float TRAIN_SEAT_Y = TRAIN_FLOOR + 0.45f, TRAIN_YOU_X = 1.0f, TRAIN_YOU_Z = -1.0f, TRAIN_HER_X = 0.95f, TRAIN_HER_Z = 1.0f, TRAIN_BESIDE_X = 0.3f;
+
+    private static Cabin train;
+
+    public static Cabin train() {
+        if (train != null) return train;
+        B b = new B();
+        float f = TRAIN_FLOOR, top = TRAIN_CEIL, w = TRAIN_HALF_W, wo = w + 0.08f, L = TRAIN_HALF_L;
+        String wood = "mangrove_planks", cream = "white_terracotta", brass = "gold_block";
+        int creamTint = 0xFFF3E7D2, velvet = 0xFF6E1F35, cloth = 0xFFFBF8F2;
+        // floor: a burgundy carpet over dark boards
+        b.solid(NONE, "dark_oak_planks", -wo, f - 0.1f, -L - 0.1f, wo, f, L + 0.1f);
+        b.tinted(NONE, "red_wool", 0xFF7A2232, -w + 0.1f, f, -L, w - 0.1f, f + 0.01f, L);
+        // the sides: wood below, big windows, cream above, a brass rail under the windows
+        float wl = f + 0.8f, wh = f + 2.05f;
+        float[] posts = {-L + 0.1f, -2.4f, 0f, 2.4f, L - 0.1f};
+        b.sideWall(LEFT, w, wo, f, wl, wh, top, -L - 0.1f, L + 0.1f, posts, 0.3f, wood, "glass");
+        b.sideWall(RIGHT, -w, -wo, f, wl, wh, top, -L - 0.1f, L + 0.1f, posts, 0.3f, wood, "glass");
+        for (int side : new int[]{-1, 1}) {
+            int wall = side > 0 ? LEFT : RIGHT;
+            b.tinted(wall, cream, creamTint, side * (w - 0.01f), wh, -L, side * (w + 0.02f), top, L);
+            b.solid(wall, brass, side * (w - 0.05f), wl - 0.06f, -L, side * (w - 0.01f), wl - 0.02f, L);
+            // curtains tied back at each post
+            for (float pz : posts)
+                for (int d : new int[]{-1, 1}) if (Math.abs(pz + d * 0.3f) < L)
+                    b.tinted(wall, "red_wool", velvet, side * (w - 0.12f), wl, pz + d * 0.15f - 0.08f, side * (w - 0.02f), wh, pz + d * 0.15f + 0.08f);
+        }
+        // the ceiling, arched, with brass lamps and a strip of mood light
+        b.tinted(ROOF, cream, creamTint, -wo, top - 0.05f, -L - 0.1f, wo, top + 0.05f, L + 0.1f);
+        for (int side : new int[]{-1, 1}) {
+            b.tinted(ROOF, cream, creamTint, side * (w - 0.4f), top - 0.3f, -L, side * w, top - 0.05f, L);
+            b.box(ROOF, "white_concrete", MOOD, side > 0 ? 1 : 3, side * (w - 0.42f), top - 0.36f, -L, side * (w - 0.4f), top - 0.3f, L);
+        }
+        for (float z = -3.6f; z <= 3.7f; z += 2.4f) {
+            b.solid(ROOF, brass, -0.05f, top - 0.25f, z - 0.05f, 0.05f, top - 0.05f, z + 0.05f);
+            b.box(ROOF, "white_concrete", GLOW, 0xFFFFE6B8, -0.16f, top - 0.38f, z - 0.16f, 0.16f, top - 0.25f, z + 0.16f);
+        }
+        // the ends: wood with a glass door to the next carriage
+        for (int end : new int[]{-1, 1}) {
+            int wall = end > 0 ? FRONT : BACK;
+            float z0 = end * L, z1 = end * (L + 0.1f);
+            b.solid(wall, wood, -wo, f, z0, -0.45f, top, z1);
+            b.solid(wall, wood, 0.45f, f, z0, wo, top, z1);
+            b.solid(wall, wood, -0.45f, f + 2.3f, z0, 0.45f, top, z1);
+            b.solid(wall, "dark_oak_planks", -0.45f, f, z0, 0.45f, f + 1.0f, z1);
+            b.box(wall, "glass", GLASS, -1, -0.4f, f + 1.0f, (z0 + z1) / 2 - 0.005f, 0.4f, f + 2.25f, (z0 + z1) / 2 + 0.005f);
+            b.solid(wall, brass, 0.3f, f + 1.05f, z0 - end * 0.03f, 0.36f, f + 1.15f, z0);
+        }
+        // your table for two, by the left windows: benches in burgundy velvet, a white cloth, a lamp, a rose, two glasses
+        for (int end : new int[]{-1, 1}) {
+            float back0 = end * 1.45f, back1 = end * 1.62f;
+            b.solid(NONE, wood, 0.0f, f, end * 0.72f, w - 0.02f, f + 0.32f, back1);
+            b.tinted(NONE, "red_wool", velvet, 0.02f, f + 0.32f, end * 0.74f, w - 0.04f, TRAIN_SEAT_Y, back0);
+            b.tinted(NONE, "red_wool", velvet, 0.02f, TRAIN_SEAT_Y, back0, w - 0.04f, f + 1.35f, back1);
+            b.solid(NONE, wood, 0.0f, f + 1.35f, back0, w - 0.02f, f + 1.42f, back1);
+        }
+        b.solid(NONE, wood, w - 0.25f, f, -0.1f, w - 0.05f, f + 0.72f, 0.1f); // (the table's leg, against the wall)
+        b.tinted(NONE, "white_wool", cloth, 0.05f, f + 0.72f, -0.45f, w - 0.02f, f + 0.78f, 0.45f);
+        b.tinted(NONE, "white_wool", cloth, 0.05f, f + 0.6f, -0.46f, 0.07f, f + 0.78f, 0.46f); // (the cloth hanging down)
+        b.solid(NONE, brass, 1.25f, f + 0.78f, -0.04f, 1.31f, f + 1.05f, 0.04f);
+        b.box(NONE, "orange_stained_glass", GLASS, -1, 1.16f, f + 1.05f, -0.12f, 1.4f, f + 1.2f, 0.12f);
+        b.box(NONE, "white_concrete", GLOW, 0xFFFFD9A0, 1.22f, f + 1.06f, -0.05f, 1.34f, f + 1.12f, 0.05f);
+        b.box(NONE, "glass", GLASS, -1, 0.92f, f + 0.78f, 0.12f, 0.98f, f + 0.98f, 0.18f);
+        b.tinted(NONE, "red_concrete", 0xFFB01E3A, 0.91f, f + 0.98f, 0.11f, 0.99f, f + 1.06f, 0.19f);
+        b.tinted(NONE, "green_concrete", 0xFF2F6B2A, 0.945f, f + 0.85f, 0.145f, 0.955f, f + 0.98f, 0.155f);
+        for (float z : new float[]{-0.26f, 0.26f}) {
+            b.tinted(NONE, "white_concrete", 0xFFFFFFFF, 0.6f, f + 0.78f, z - 0.14f, 0.9f, f + 0.79f, z + 0.14f); // plates
+            b.box(NONE, "glass", GLASS, -1, 0.48f - 0.008f, f + 0.78f, z - 0.008f, 0.48f + 0.008f, f + 0.88f, z + 0.008f);
+            b.box(NONE, "glass", GLASS, -1, 0.48f - 0.03f, f + 0.88f, z - 0.03f, 0.48f + 0.03f, f + 1.0f, z + 0.03f);
+            b.tinted(NONE, "red_concrete", 0xFF7A1430, 0.48f - 0.022f, f + 0.89f, z - 0.022f, 0.48f + 0.022f, f + 0.95f, z + 0.022f);
+        }
+        // more tables down the car (the other diners' places, set and waiting)
+        for (float zc : new float[]{-3.35f, 3.35f}) {
+            b.tinted(NONE, "white_wool", cloth, 0.05f, f + 0.72f, zc - 0.4f, w - 0.02f, f + 0.78f, zc + 0.4f);
+            b.solid(NONE, wood, w - 0.25f, f, zc - 0.1f, w - 0.05f, f + 0.72f, zc + 0.1f);
+            for (int end : new int[]{-1, 1}) {
+                float z0 = zc + end * 0.65f, z1 = zc + end * 1.05f;
+                if (Math.abs(z1) > L - 0.05f) z1 = Math.signum(z1) * (L - 0.05f);
+                b.tinted(NONE, "red_wool", velvet, 0.02f, f, z0, w - 0.04f, TRAIN_SEAT_Y, z1);
+                b.tinted(NONE, "red_wool", velvet, 0.02f, TRAIN_SEAT_Y, z1 - end * 0.15f, w - 0.04f, f + 1.35f, z1);
+            }
+            b.box(NONE, "white_concrete", GLOW, 0xFFFFD9A0, 1.22f, f + 0.78f, zc - 0.05f, 1.34f, f + 0.9f, zc + 0.05f);
+        }
+        // along the right: a little bar with stools and bottles
+        b.solid(NONE, wood, -w + 0.02f, f, -2.0f, -w + 0.55f, f + 1.0f, 2.0f);
+        b.solid(NONE, "smooth_quartz", -w + 0.02f, f + 1.0f, -2.05f, -w + 0.6f, f + 1.05f, 2.05f);
+        b.box(NONE, "white_concrete", MOOD, 2, -w + 0.56f, f + 0.95f, -2.0f, -w + 0.6f, f + 1.0f, 2.0f);
+        for (float z = -1.5f; z <= 1.6f; z += 1.0f) {
+            b.solid(NONE, brass, -0.7f, f, z - 0.03f, -0.64f, f + 0.65f, z + 0.03f);
+            b.tinted(NONE, "red_wool", velvet, -0.85f, f + 0.65f, z - 0.18f, -0.49f, f + 0.74f, z + 0.18f);
+        }
+        String[] bottles = {"green_stained_glass", "brown_stained_glass", "purple_stained_glass", "green_stained_glass"};
+        for (int i = 0; i < bottles.length; i++) {
+            float z = -1.6f + i * 0.14f, x = -w + 0.2f;
+            b.box(NONE, bottles[i], GLASS, -1, x - 0.045f, f + 1.05f, z - 0.045f, x + 0.045f, f + 1.29f, z + 0.045f);
+            b.solid(NONE, brass, x - 0.02f, f + 1.29f, z - 0.02f, x + 0.02f, f + 1.35f, z + 0.02f);
+        }
+        b.solid(NONE, "iron_block", -w + 0.12f, f + 1.05f, 1.2f, -w + 0.36f, f + 1.23f, 1.44f);
+        b.tinted(NONE, "green_concrete", 0xFF1D3A22, -w + 0.21f, f + 1.18f, 1.29f, -w + 0.27f, f + 1.39f, 1.35f);
+        return train = new Cabin(-wo, f - 0.1f, -L - 0.1f, wo, top + 0.05f, L + 0.1f, b.parts);
+    }
 }

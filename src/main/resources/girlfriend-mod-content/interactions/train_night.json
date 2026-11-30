@@ -1,0 +1,634 @@
+{
+  "name": "Dinner on the train",
+  "description": "A table for two in the dining car: wine, dinner, the view, a long talk, and getting closer and closer (on a train with her: Train Pass).",
+  "category": "love",
+  "show_in_menu": true,
+  "menu_order": 49,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 600,
+  "needs_ride": "train",
+  "in_place": true,
+  "move_player": false,
+  "lock_movement": true,
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "wine",
+      "girlfriend_animation": "limo_toast_gf",
+      "player_animation": "limo_toast_player",
+      "duration": 130,
+      "choice_prompt": "The waiter's left a bottle of red. She pours, the little lamp glowing between you.",
+      "choices": [
+        {
+          "label": "To us",
+          "next": "talk",
+          "say": "To us~ *clink*"
+        },
+        {
+          "label": "To the next stop, wherever it is",
+          "next": "talk",
+          "say": "*laughs* To the next stop!"
+        },
+        {
+          "label": "Order dinner",
+          "next": "dinner"
+        }
+      ],
+      "events": [
+        {
+          "t": 3,
+          "say": [
+            "*pours two glasses and slides one over* For you, handsome.",
+            "*swirls her glass like she knows what she's doing* Mm. Notes of... grape."
+          ],
+          "action": "champagne",
+          "face": "happy"
+        },
+        {
+          "t": 30,
+          "say": [
+            "To us. And to trains. Trains are so romantic, why doesn't anyone take trains?",
+            "Cheers~ 🍷",
+            "To the most beautiful view on this train. *looks at you*"
+          ],
+          "action": "cheers"
+        },
+        {
+          "t": 95,
+          "say": [
+            "*sips* Okay, I'm officially a train person now.",
+            "Listen to it... clackety-clack. I love that sound."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "girlfriend_animation": "limo_sip_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 260,
+      "choice_prompt": "She rests her chin on her hand, the countryside sliding past the window. What do you talk about?",
+      "choices": [
+        {
+          "label": "Order dinner",
+          "next": "dinner"
+        },
+        {
+          "label": "Look at the view",
+          "next": "view"
+        },
+        {
+          "label": "Tell me a secret",
+          "next": "secret"
+        },
+        {
+          "label": "What do you love about us?",
+          "next": "us"
+        },
+        {
+          "label": "Rough day, honestly",
+          "next": "rough"
+        },
+        {
+          "label": "More wine?",
+          "next": "tipsy"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "So~ what does one talk about in a dining car? The economy? Poetry? *giggles*",
+            "Do you think the other tables are listening? *whispers* Let's say something scandalous. Like... I love you.",
+            "I could ride this train forever. Just round and round."
+          ]
+        },
+        {
+          "t": 130,
+          "say": [
+            "*plays footsie under the table* Oops. Was that you?",
+            "You know you're really handsome in this light, right?",
+            "*fiddles with the rose in the vase* Did you plan all this?"
+          ]
+        },
+        {
+          "t": 210,
+          "say": [
+            "*hums along to the clacking of the wheels*",
+            "Look, look, a station! ...oh, we're not stopping. Bye station!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dinner",
+      "girlfriend_animation": "dinner_eat_gf",
+      "player_animation": "dinner_eat_player",
+      "duration": 220,
+      "choice_prompt": "Dinner arrives under silver covers.",
+      "choices": [
+        {
+          "label": "Feed her a bite",
+          "next": "feed",
+          "say": "*she leans across the table, mouth open* Ahh~"
+        },
+        {
+          "label": "Back to talking",
+          "next": "talk"
+        },
+        {
+          "label": "More wine?",
+          "next": "tipsy"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*lifts the cover* Oh my gosh it's so fancy. There's a little herb on top. A HERB.",
+            "Mmm! Try this, try this!",
+            "*takes a bite and closes her eyes* ...I'm marrying this train."
+          ],
+          "action": "dinner",
+          "face": "happy"
+        },
+        {
+          "t": 110,
+          "say": [
+            "Eating with you is my favourite thing. Even more than the food. Okay, tied with the food.",
+            "*steals a bite off your plate* Yours looked better."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "girlfriend_animation": "dinner_feed_gf",
+      "player_animation": "dinner_eat_player",
+      "duration": 140,
+      "choice_prompt": "She leans over the table with a forkful for you.",
+      "choices": [
+        {
+          "label": "Mmm~",
+          "next": "talk"
+        },
+        {
+          "label": "More wine?",
+          "next": "tipsy"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "Say ahh~ *feeds you*",
+            "Open up, the train's coming into the station~ *choo choo*",
+            "Here. You have to try it. *holds the fork up to your lips*"
+          ],
+          "action": "feed",
+          "face": "blush",
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "girlfriend_animation": "limo_lean_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 220,
+      "choice_prompt": "She leans to the window, her breath fogging the glass.",
+      "choices": [
+        {
+          "label": "It's beautiful",
+          "next": "view_you",
+          "say": "*not looking at the window*"
+        },
+        {
+          "label": "Back to talking",
+          "next": "talk"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "Look how far the tracks go! They just keep going and going...",
+            "Is that a city? There's a whole city over there with all its lights on!",
+            "*draws a heart on the foggy glass* There. Our window now."
+          ],
+          "face": "happy"
+        },
+        {
+          "t": 110,
+          "say": [
+            "I want to see every place on this line. With you. All of them.",
+            "Everything looks so peaceful from up here."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "view_you",
+      "girlfriend_animation": "limo_sit_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 120,
+      "choice_prompt": "She catches you watching her instead.",
+      "choices": [
+        {
+          "label": "Come sit with me",
+          "next": "beside",
+          "say": "*slides around the table to your side* Hi~"
+        },
+        {
+          "label": "Back to talking",
+          "next": "talk"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*blushes* The VIEW is out the window, mister.",
+            "...you're staring again. *doesn't mind at all*",
+            "*hides her face behind the wine list*"
+          ],
+          "face": "blush",
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    },
+    {
+      "id": "secret",
+      "girlfriend_animation": "limo_sip_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 200,
+      "choice_prompt": "She leans in and lowers her voice.",
+      "choices": [
+        {
+          "label": "Another one",
+          "next": "secret"
+        },
+        {
+          "label": "Back to talking",
+          "next": "talk"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "Secret: I practise saying your name in a fancy voice when you're not around.",
+            "Secret: I keep a list of every date we've been on. This one's going at the top.",
+            "Secret: when we hug, I always sniff you a little. You smell like home."
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 100,
+          "say": [
+            "Okay, your turn. Something you've never told anyone.",
+            "Now you. And it has to be a good one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "girlfriend_animation": "limo_sip_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 200,
+      "choice_prompt": "She smiles into her glass.",
+      "choices": [
+        {
+          "label": "Me too",
+          "next": "talk",
+          "say": "*beams*"
+        },
+        {
+          "label": "Come sit with me",
+          "next": "beside"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "That you're my best friend AND my favourite person to kiss. That's rare, you know.",
+            "That being with you is easy. Like breathing. Like trains going clackety-clack.",
+            "That you make the boring stuff fun. Even laundry. Even LAUNDRY."
+          ]
+        },
+        {
+          "t": 100,
+          "say": [
+            "And that you take me on trains. That's a big one now.",
+            "I love us. Like, a whole lot."
+          ],
+          "particle": "heart",
+          "count": 3,
+          "mood": 4
+        }
+      ]
+    },
+    {
+      "id": "rough",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 240,
+      "choice_prompt": "She comes round the table and slides in next to you.",
+      "choices": [
+        {
+          "label": "Thanks. I needed this",
+          "next": "cuddle"
+        },
+        {
+          "label": "Just stay close",
+          "next": "rough"
+        },
+        {
+          "label": "Talk about something else?",
+          "next": "talk"
+        }
+      ],
+      "events": [
+        {
+          "t": 1,
+          "action": "sit_beside"
+        },
+        {
+          "t": 8,
+          "say": [
+            "Hey. Come here. *leans into you* The train's taking us away from all of it tonight.",
+            "Then tonight's for you. *holds your hand on the table*",
+            "*rests her head on your shoulder* I've got you."
+          ],
+          "face": "sad"
+        },
+        {
+          "t": 110,
+          "say": [
+            "You're doing so much better than you think.",
+            "Whatever it was, it's miles behind us now. Literally.",
+            "*kisses your knuckles* I'm proud of you."
+          ]
+        },
+        {
+          "t": 190,
+          "say": [
+            "Better?",
+            "Clackety-clack. That's the sound of your bad day leaving."
+          ],
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    },
+    {
+      "id": "tipsy",
+      "girlfriend_animation": "limo_lean_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 220,
+      "choice_prompt": "The second bottle. She's giggling at everything and leaning further over the table.",
+      "choices": [
+        {
+          "label": "Come sit with me",
+          "next": "beside",
+          "say": "*wobbles round the table and squeezes in beside you* Hi~"
+        },
+        {
+          "label": "More wine!",
+          "next": "tipsy"
+        },
+        {
+          "label": "Water for you",
+          "next": "talk",
+          "say": "*pouts* Fiiine. Train water."
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*hic* ...that was the train. The train hiccuped.",
+            "Is it the wine or is the train going sideways? *giggles*",
+            "You know what's unfair? How good you look in a dining car."
+          ],
+          "action": "tipsy"
+        },
+        {
+          "t": 70,
+          "action": "hic"
+        },
+        {
+          "t": 110,
+          "say": [
+            "Come here. No, closer. That table is too wide.",
+            "*bites her lip* I want to sit on your side.",
+            "*whispers loudly* I think the waiter likes me. Don't worry. I like you."
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 180,
+          "action": "hic"
+        }
+      ]
+    },
+    {
+      "id": "beside",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 240,
+      "choice_prompt": "She's tucked in beside you, her head on your shoulder, watching the world go by.",
+      "choices": [
+        {
+          "label": "Kiss her",
+          "next": "kiss"
+        },
+        {
+          "label": "Tell her she's beautiful",
+          "next": "beautiful"
+        },
+        {
+          "label": "Watch the stations go by",
+          "next": "beside"
+        },
+        {
+          "label": "Hold her hand",
+          "next": "beside"
+        }
+      ],
+      "events": [
+        {
+          "t": 1,
+          "action": "sit_beside"
+        },
+        {
+          "t": 8,
+          "say": [
+            "Much better. *nuzzles your neck*",
+            "There. Now we both get the window.",
+            "*laces her fingers through yours* Hi."
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 110,
+          "say": [
+            "*whispers* Let's never get off.",
+            "I love that it rocks a little. Like being rocked to sleep.",
+            "*traces your knuckles* This is the best seat on the train."
+          ],
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        },
+        {
+          "t": 200,
+          "say": [
+            "*looks up at you* What are you smiling at?",
+            "You've got that look again~"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beautiful",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 140,
+      "choice_prompt": "She hides her face in your shoulder.",
+      "choices": [
+        {
+          "label": "Kiss her",
+          "next": "kiss"
+        },
+        {
+          "label": "Just hold her",
+          "next": "beside"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "*muffled* You can't say that in a dining car. People will hear. ...say it again.",
+            "Stoooop. *please don't stop*",
+            "*looks up at you, all soft* ...Really?"
+          ],
+          "face": "blush",
+          "particle": "heart",
+          "count": 5,
+          "mood": 5
+        }
+      ]
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "makeout_seat_r_gf",
+      "player_animation": "makeout_seat_r_player",
+      "duration": 160,
+      "choice_prompt": "She pulls you in by your collar.",
+      "choices": [
+        {
+          "label": "Keep kissing",
+          "next": "kiss"
+        },
+        {
+          "label": "Pull back",
+          "next": "cuddle"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*kisses you, wine on her lips*",
+            "*cups your face* C'mere~",
+            "*kisses you as the train sways into a curve*"
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 80,
+          "particle": "heart",
+          "count": 4,
+          "mood": 4
+        },
+        {
+          "t": 120,
+          "say": [
+            "*breathless* ...the waiter saw that.",
+            "Mmh. Best. Train. Ever.",
+            "*forehead to yours* Hi again."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cuddle",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 240,
+      "choice_prompt": "She melts into you, the lamps glowing, the wheels going clackety-clack.",
+      "choices": [
+        {
+          "label": "Get off at the next stop",
+          "next": "end",
+          "say": "*sleepy smile* Okay~ but we're coming back tomorrow."
+        },
+        {
+          "label": "Stay like this",
+          "next": "cuddle"
+        },
+        {
+          "label": "One more glass",
+          "next": "wine"
+        }
+      ],
+      "events": [
+        {
+          "t": 1,
+          "action": "sit_beside"
+        },
+        {
+          "t": 10,
+          "say": [
+            "*sighs happily* This is the best date we've ever had. Don't tell the limo.",
+            "*yawns* The rocking is making me sleepy...",
+            "Can we just live on this train? We'd have dinner every night."
+          ],
+          "face": "happy"
+        },
+        {
+          "t": 140,
+          "say": [
+            "I love you. To the end of the line and back.",
+            "*sleepily* You're my favourite stop.",
+            "Next time we ride the whole loop. Promise?"
+          ],
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 5,
+    "relationship": 3,
+    "mood": 15
+  },
+  "finish_lines": [
+    "*snuggles into you* best train ride ever...",
+    "*sleepy smile* clackety-clack~",
+    "*kisses your cheek* thank you for dinner~"
+  ]
+}

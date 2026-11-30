@@ -456,6 +456,18 @@ public class GirlFriendCommand {
                 if (why != null) reply(context, why);
                 return why == null ? 1 : 0;
             })))
+            .then(Commands.literal("train").executes(context -> {
+                reply(context, com.beckytidus.girlfriendmod.ride.Trains.pass(context.getSource().getPlayerOrException()));
+                return 1;
+            }).then(Commands.literal("date").executes(context -> {
+                String why = com.beckytidus.girlfriendmod.ride.Trains.date(context.getSource().getPlayerOrException());
+                if (why != null) reply(context, why);
+                return why == null ? 1 : 0;
+            })))
+            .then(Commands.literal("rails").executes(context -> {
+                reply(context, com.beckytidus.girlfriendmod.city.WorldMap.rails(context.getSource().getPlayerOrException()));
+                return 1;
+            }))
             .then(Commands.literal("mommy").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 GirlFriendEntity g = findMine(p);

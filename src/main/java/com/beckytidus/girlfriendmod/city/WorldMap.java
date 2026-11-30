@@ -63,6 +63,7 @@ public final class WorldMap {
         QUEUE.add("@club");
         QUEUE.add("@garage");
         QUEUE.add("#roads");
+        QUEUE.add("#rails");
         who = p;
         roadsQueued = false;
         // from now on this world's places are spread out wide (the districts on a ring 1600 out, the World Tour further)
@@ -165,6 +166,20 @@ public final class WorldMap {
             if (lastPlan != null) for (int i = lastPlan.roads().size() - 1; i >= 0; i--) QUEUE.add(0, "#hw " + i);
             return;
         }
+        if (cmd.equals("#rails")) {
+            lastRail = Railway.prepare(server.overworld(), boxes(server), lastGround != 0 ? lastGround : groundOf(server));
+            GirlfriendMod.LOGGER.info("[world map] railway: {}", railSummary());
+            if (lastRail != null) for (int i = lastRail.lines().size() - 1; i >= 0; i--) QUEUE.add(0, "#rail " + i);
+            return;
+        }
+        if (cmd.startsWith("#rail ")) {
+            int i = Integer.parseInt(cmd.substring(6).trim());
+            if (lastRail == null || i >= lastRail.lines().size()) return;
+            GirlfriendMod.LOGGER.info("[world map] railway line {} of {}: {} ({} blocks, {} stations)", i + 1, lastRail.lines().size(), lastRail.lines().get(i).name(), lastRail.paths().get(i).n,
+                lastRail.lines().get(i).stops().size());
+            BuildQueue.submit(server.overworld(), Railway.steps(lastRail, i, lastGround != 0 ? lastGround : groundOf(server), boxes(server), names()), null, null);
+            return;
+        }
         if (cmd.startsWith("#hw ")) {
             int i = Integer.parseInt(cmd.substring(4).trim());
             if (lastPlan == null || i >= lastPlan.roads().size()) return;
@@ -230,6 +245,46 @@ public final class WorldMap {
     }
 
     // ---------------------------------------------------------------- roads
+
+    /** The railway laid last. */
+    public static volatile Railway.Built lastRail;
+
+    static String railSummary() {
+        if (lastRail == null) return "no railway (too few places)";
+        StringBuilder b = new StringBuilder();
+        long len = 0;
+        int st = 0;
+        for (int i = 0; i < lastRail.lines().size(); i++) {
+            len += lastRail.paths().get(i).n;
+            st += lastRail.lines().get(i).stops().size();
+            b.append(i == 0 ? "" : ", ").append(lastRail.lines().get(i).name()).append(" (").append(lastRail.lines().get(i).stops().size()).append(" stops)");
+        }
+        return lastRail.lines().size() + " lines, " + len + " blocks of track, " + st + " stations: " + b;
+    }
+
+    static int groundOf(MinecraftServer server) {
+        var place = CityLife.place(server);
+        if (place != null) return place.ground();
+        for (Box b : boxes(server)) {
+            BlockPos o = Districts.origin(server, b.id());
+            if (o != null) return o.getY();
+        }
+        return server.overworld().getSeaLevel();
+    }
+
+    /** /girlfriend rails: lays the railway between everything built in this world (again, if it's there already). */
+    public static String rails(ServerPlayer p) {
+        MinecraftServer server = p.level().getServer();
+        List<Box> every = boxes(server);
+        if (every.size() < 4) return "Build a few places first (the railway joins them): /girlfriend everything builds them all.";
+        int g = groundOf(server);
+        lastGround = g;
+        lastRail = Railway.prepare(server.overworld(), every, g);
+        if (lastRail == null) return "Not enough places far enough apart for a railway yet.";
+        for (int i = 0; i < lastRail.lines().size(); i++) BuildQueue.submit(server.overworld(), Railway.steps(lastRail, i, g, every, names()), null, null);
+        com.beckytidus.girlfriendmod.ride.Trains.forget();
+        return "🚆 Laying the railway: " + railSummary() + ". Trains start running as soon as it's down (a Train Pass puts you on one).";
+    }
 
     /** The highways planned last (laid one after another as steps of their own). */
     public static volatile Highways.Plan lastPlan;
