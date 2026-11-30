@@ -249,11 +249,10 @@ class LogicTest {
         for (WorldMap.Box b : all) {
             boolean reached = false;
             for (WorldMap.Line l : lines) {
-                // a road that starts just inside this place's edge, at the middle of a side
-                int mid = l.alongX() ? (b.z0() + b.z1()) / 2 : (b.x0() + b.x1()) / 2;
-                if (l.fixed() != mid) continue;
+                // a road that starts just inside one of this place's sides
+                boolean onSpan = l.alongX() ? l.fixed() > b.z0() && l.fixed() < b.z1() : l.fixed() > b.x0() && l.fixed() < b.x1();
                 int start = l.a();
-                if (l.alongX() ? (start == b.x0() + 2 || start == b.x1() - 2) : (start == b.z0() + 2 || start == b.z1() - 2)) reached = true;
+                if (onSpan && (l.alongX() ? (start == b.x0() + 2 || start == b.x1() - 2) : (start == b.z0() + 2 || start == b.z1() - 2))) reached = true;
             }
             assertTrue(reached, b.id() + " has no road out");
         }

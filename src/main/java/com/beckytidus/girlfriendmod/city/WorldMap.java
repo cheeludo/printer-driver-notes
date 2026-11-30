@@ -227,8 +227,9 @@ public final class WorldMap {
     }
 
     /**
-     * The road plan: a ring round everything; a grid through the World Tour's block of cities; then from every place
-     * the shortest straight road out of one of its sides to a road already planned, that crosses no other place.
+     * The road plan: a ring road round everything, then from each place (the city first) the cheapest way out of a
+     * side, through the gaps between places, to a road already planned: worked out on a grid of 8-block squares that
+     * keeps 5 blocks from every place, preferring straight runs (a turn costs as much as 12 squares of road).
      */
     public static List<Line> plan(List<Box> all) {
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -238,76 +239,121 @@ public final class WorldMap {
             maxX = Math.max(maxX, b.x1());
             maxZ = Math.max(maxZ, b.z1());
         }
+        final int C = 8;
         int rx0 = minX - RING_PAD, rz0 = minZ - RING_PAD, rx1 = maxX + RING_PAD, rz1 = maxZ + RING_PAD;
         List<Line> lines = new ArrayList<>();
         lines.add(new Line(true, rz0, rx0, rx1));
         lines.add(new Line(true, rz1, rx0, rx1));
         lines.add(new Line(false, rx0, rz0, rz1));
         lines.add(new Line(false, rx1, rz0, rz1));
-        // the World Tour block: roads down the middle of every gap between its cities, out to the ring
-        List<Box> tour = new ArrayList<>();
-        for (Box b : all) if (WorldTour.city(b.id()) != null) tour.add(b);
-        if (tour.size() >= 4) {
-            java.util.TreeSet<Integer> xs = new java.util.TreeSet<>(), zs = new java.util.TreeSet<>();
-            for (Box b : tour) {
-                xs.add(b.x0() - 30);
-                zs.add(b.z0() - 30);
+        // the grid: square (i, j) is centred on (rx0 + i*C, rz0 + j*C)
+        int ni = (rx1 - rx0) / C + 1, nj = (rz1 - rz0) / C + 1;
+        boolean[] blocked = new boolean[ni * nj], road = new boolean[ni * nj];
+        for (Box b : all) {
+            int i0 = Math.max(0, (b.x0() - 5 - ROAD_W / 2 - rx0) / C), i1 = Math.min(ni - 1, (b.x1() + 5 + ROAD_W / 2 - rx0) / C + 1);
+            int j0 = Math.max(0, (b.z0() - 5 - ROAD_W / 2 - rz0) / C), j1 = Math.min(nj - 1, (b.z1() + 5 + ROAD_W / 2 - rz0) / C + 1);
+            for (int i = i0; i <= i1; i++) for (int j = j0; j <= j1; j++) {
+                int x = rx0 + i * C, z = rz0 + j * C;
+                if (b.hits(x, z, x + 1, z + 1, 5 + ROAD_W / 2)) blocked[i + j * ni] = true;
             }
-            int tx0 = Integer.MAX_VALUE, tx1 = Integer.MIN_VALUE, tz0 = Integer.MAX_VALUE, tz1 = Integer.MIN_VALUE;
-            for (Box b : tour) {
-                tx0 = Math.min(tx0, b.x0());
-                tx1 = Math.max(tx1, b.x1());
-                tz0 = Math.min(tz0, b.z0());
-                tz1 = Math.max(tz1, b.z1());
-            }
-            // only where the line is clear of every place (gaps between cities, not through them)
-            for (int x : xs) if (clear(all, null, x - ROAD_W, rz0, x + ROAD_W, rz1)) lines.add(new Line(false, x, rz0, rz1));
-            for (int z : zs) if (clear(all, null, tx0 - 30 - ROAD_W, z - ROAD_W, rx1, z + ROAD_W)) lines.add(new Line(true, z, tx0 - 30, rx1));
         }
-        // the city's own edge is a street: other roads may end on it
-        Box city = null;
-        for (Box b : all) if (b.id().equals("city")) city = b;
-        List<Line> targets = new ArrayList<>(lines);
-        if (city != null) {
-            targets.add(new Line(true, city.z0(), city.x0(), city.x1()));
-            targets.add(new Line(true, city.z1() - 1, city.x0(), city.x1()));
-            targets.add(new Line(false, city.x0(), city.z0(), city.z1()));
-            targets.add(new Line(false, city.x1() - 1, city.z0(), city.z1()));
+        for (int i = 0; i < ni; i++) {
+            road[i] = true;
+            road[i + (nj - 1) * ni] = true;
         }
-        // each place: a road out of the side nearest a road (into the place a little, through its edge)
+        for (int j = 0; j < nj; j++) {
+            road[j * ni] = true;
+            road[ni - 1 + j * ni] = true;
+        }
         List<Box> order = new ArrayList<>(all);
         order.sort(java.util.Comparator.comparingInt(b -> b.id().equals("city") ? 0 : 1));
+        int[] di = {0, 0, -1, 1}, dj = {-1, 1, 0, 0}; // north, south, west, east
         for (Box b : order) {
-            Line best = null;
-            int bestLen = Integer.MAX_VALUE;
+            // the doors: the middle of each side, and the first free square straight out from it
             int mx = (b.x0() + b.x1()) / 2, mz = (b.z0() + b.z1()) / 2;
-            for (int side = 0; side < 4; side++) {
-                boolean alongX = side >= 2; // sides 0,1: north/south (the road runs along z); 2,3: west/east (along x)
-                int dir = side % 2 == 0 ? -1 : 1;
-                int edge = alongX ? (dir < 0 ? b.x0() : b.x1()) : (dir < 0 ? b.z0() : b.z1());
-                int start = edge - dir * 2; // (a couple of blocks in, through whatever hedge or fence is on the edge)
-                int fixed = alongX ? mz : mx;
-                Integer hit = null;
-                for (Line t : targets) {
-                    if (t.alongX() == alongX) continue; // only roads crossing ours
-                    if (fixed < t.lo() || fixed > t.hi()) continue;
-                    int at = t.fixed();
-                    if ((at - edge) * dir <= 0) continue; // (beyond this place's own edge)
-                    if (hit == null || Math.abs(at - start) < Math.abs(hit - start)) hit = at;
+            int[][] door = {{mx, b.z0()}, {mx, b.z1()}, {b.x0(), mz}, {b.x1(), mz}};
+            int[] dist = new int[ni * nj * 4];
+            int[] from = new int[ni * nj * 4];
+            java.util.Arrays.fill(dist, Integer.MAX_VALUE);
+            java.util.PriorityQueue<long[]> pq = new java.util.PriorityQueue<>(java.util.Comparator.comparingLong(e -> e[0]));
+            int[] doorSquare = new int[4];
+            for (int d = 0; d < 4; d++) {
+                int i = Math.floorDiv(door[d][0] - rx0 + C / 2, C), j = Math.floorDiv(door[d][1] - rz0 + C / 2, C);
+                while (i >= 0 && j >= 0 && i < ni && j < nj && blocked[i + j * ni]) {
+                    i += di[d];
+                    j += dj[d];
                 }
-                if (hit == null) continue;
-                int len = Math.abs(hit - start);
-                int a0 = Math.min(edge + dir * 3, hit), a1 = Math.max(edge + dir * 3, hit);
-                boolean ok = alongX ? clear(all, b, a0, fixed - ROAD_W, a1, fixed + ROAD_W) : clear(all, b, fixed - ROAD_W, a0, fixed + ROAD_W, a1);
-                if (ok && len < bestLen) {
-                    bestLen = len;
-                    best = new Line(alongX, fixed, start, hit);
+                doorSquare[d] = -1;
+                if (i < 0 || j < 0 || i >= ni || j >= nj) continue;
+                int k = i + j * ni;
+                doorSquare[d] = k;
+                dist[k * 4 + d] = 0;
+                from[k * 4 + d] = -1 - d; // (came out of door d)
+                pq.add(new long[]{0, k * 4L + d});
+            }
+            int reached = -1;
+            while (!pq.isEmpty()) {
+                long[] e = pq.poll();
+                int st = (int) e[1], k = st / 4, d = st % 4;
+                if (e[0] > dist[st]) continue;
+                if (road[k]) {
+                    reached = st;
+                    break;
+                }
+                int i = k % ni, j = k / ni;
+                for (int nd = 0; nd < 4; nd++) {
+                    int a2 = i + di[nd], b2 = j + dj[nd];
+                    if (a2 < 0 || b2 < 0 || a2 >= ni || b2 >= nj) continue;
+                    int k2 = a2 + b2 * ni;
+                    if (blocked[k2]) continue;
+                    int cost = dist[st] + 1 + (nd == d ? 0 : 12);
+                    if (cost < dist[k2 * 4 + nd]) {
+                        dist[k2 * 4 + nd] = cost;
+                        from[k2 * 4 + nd] = st;
+                        pq.add(new long[]{cost, k2 * 4L + nd});
+                    }
                 }
             }
-            if (best != null) {
-                lines.add(best);
-                targets.add(best);
-            } else GirlfriendMod.LOGGER.warn("[world map] no clear road out of {}", b.id());
+            if (reached < 0) {
+                GirlfriendMod.LOGGER.warn("[world map] no way out of {}", b.id());
+                continue;
+            }
+            // walk back to the door, marking the way as road, and turn it into straight runs
+            List<int[]> path = new ArrayList<>(); // squares (i, j), from the road back to the door
+            int st = reached, doorUsed = 0;
+            while (true) {
+                int k = st / 4;
+                path.add(new int[]{k % ni, k / ni});
+                road[k] = true;
+                int f = from[st];
+                if (f < 0) {
+                    doorUsed = -1 - f;
+                    break;
+                }
+                st = f;
+            }
+            java.util.Collections.reverse(path); // door first
+            // the stub from just inside the place out to its door square
+            int[] first = path.get(0);
+            int fx = rx0 + first[0] * C, fz = rz0 + first[1] * C;
+            switch (doorUsed) {
+                case 0 -> lines.add(new Line(false, fx, b.z0() + 2, fz));
+                case 1 -> lines.add(new Line(false, fx, b.z1() - 2, fz));
+                case 2 -> lines.add(new Line(true, fz, b.x0() + 2, fx));
+                default -> lines.add(new Line(true, fz, b.x1() - 2, fx));
+            }
+            // straight runs along the way
+            int s0 = 0;
+            for (int t = 2; t <= path.size(); t++) {
+                if (t < path.size()) {
+                    int[] r0 = path.get(s0), r1 = path.get(s0 + 1), p1 = path.get(t - 1), p2 = path.get(t);
+                    if (p2[0] - p1[0] == r1[0] - r0[0] && p2[1] - p1[1] == r1[1] - r0[1]) continue;
+                }
+                int[] a1 = path.get(s0), b1 = path.get(t - 1);
+                if (a1[1] == b1[1]) lines.add(new Line(true, rz0 + a1[1] * C, rx0 + a1[0] * C, rx0 + b1[0] * C));
+                else lines.add(new Line(false, rx0 + a1[0] * C, rz0 + a1[1] * C, rz0 + b1[1] * C));
+                s0 = t - 1;
+            }
         }
         return lines;
     }
