@@ -2711,7 +2711,11 @@ public class SceneShots implements FabricClientGameTest {
                         for (int t = -60; t <= 60; t++)
                             if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(ns ? f[7] + t : f[7], f[4] + 3, ns ? f[8] : f[8] + t)).getBlock()).getPath().equals("black_concrete")) backing++;
                         widest = Math.max(widest, backing);
-                        if (letters >= 20) boardsReadable++;
+                        // the same name on the back (two blocks behind the front letters)
+                        int backLetters = 0, bx0 = dir.getStepX() * 2, bz0 = dir.getStepZ() * 2;
+                        for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) for (int y = f[4]; y <= f[5]; y++)
+                            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(x - bx0, y, z - bz0)).getBlock()).getPath().equals("white_concrete")) backLetters++;
+                        if (letters >= 20 && backLetters == letters) boardsReadable++;
                     }
                     return "g=" + g + " lines=" + rail.lines().size() + " length=" + p.n + " deck=" + deck + "/" + n + " pillars=" + pillars + " overTower=" + (overTower - g) + " towerStands=" + towerStands
                         + " platforms=" + platforms + "/" + p.stopAt.length + " boards=" + boardsReadable + "/" + p.stopAt.length + " widestBoard=" + widest;

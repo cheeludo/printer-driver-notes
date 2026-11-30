@@ -551,7 +551,7 @@ public final class Railway {
             }
         }
         // the name, on a board along the back of the platform roof, facing the track: no wider than the platform,
-        // dark with the line's colour round its edge, white letters on the track side
+        // dark with the line's colour round its edge, white letters on both sides
         int[] f = boardFront(p, i);
         Direction facing = Direction.from2DDataValue(f[6]);
         boolean ns = facing.getAxis() == Direction.Axis.Z;
@@ -565,6 +565,9 @@ public final class Railway {
                 b.set(ns ? cx + t : cx, h, ns ? cz : cz + t, edge ? stripe : mc("black_concrete"));
             }
         Districts.sign(b, text, ns ? cx : cz, y + 11, ns ? cz + facing.getStepZ() : cx + facing.getStepX(), facing, 1, mc("white_concrete"));
+        // and on the back, for anyone looking up at it from the street
+        Direction back = facing.getOpposite();
+        Districts.sign(b, text, ns ? cx : cz, y + 11, ns ? cz + back.getStepZ() : cx + back.getStepX(), back, 1, mc("white_concrete"));
     }
 
     /** The widest a station's name board gets (blocks): well inside the platform. */

@@ -79,7 +79,7 @@ past the tests, a test that would have caught it is added in the same change.
      back in; the downtown chunk is held loaded while you arrive (a car moved into an unloaded chunk was put away).
    - The train (`train`, CITY): a loop laid between four places, with a tower on the track that the viaduct
      climbs over and leaves standing; the track is there all the way round, on pillars, with a platform at every
-     station, and every station's name board readable from the track (white letters on its track side) and no wider
+     station, and every station's name board readable from the track and from behind (the same white letters on both sides) and no wider
      than the platform (one once stood on the roof like a black wall); a train standing at a station takes you and her into its dining car, pulls away (four carriages,
      evenly spaced), the dining car is drawn round you, dinner on the train goes wine > talk > dinner > feeding her >
      tipsy > beside > kiss > cuddle > end, and you get off onto the walkway with her. Pictures: at the station, inside
