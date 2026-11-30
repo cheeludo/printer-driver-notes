@@ -74,6 +74,7 @@ public final class ShotCamera {
             dropStandIn(mc);
             you = new net.minecraft.client.player.RemotePlayer(mc.level, me.getGameProfile());
             you.setId(YOU_ID);
+            you.setUUID(java.util.UUID.randomUUID()); // (your skin comes from your profile; the world won't take a second you with your own id)
             mc.level.addEntity(you);
         }
         you.setPos(me.getX(), me.getY(), me.getZ());

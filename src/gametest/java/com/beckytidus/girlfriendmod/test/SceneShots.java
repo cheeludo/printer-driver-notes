@@ -177,19 +177,20 @@ public class SceneShots implements FabricClientGameTest {
                 String[] names = {"1_south", "2_west", "3_north", "4_east"};
                 // (the beach house pictures are of the house: from further out, all round it)
                 orbitCentre = id.equals("beach_house") ? new Vec3(0.5, SceneStage.Y + 16, 0.5) : null;
-                double od = id.equals("beach_house") ? 34 : 3.6;
+                double od = id.equals("beach_house") ? 24 : 3.6;
                 for (int i = 0; i < 4; i++) {
                     float yaw = i * 90;
-                    ctx.runOnClient(mc -> orbit(mc, yaw, 18, od));
+                    float op = id.equals("beach_house") ? 30 : 18;
+                    ctx.runOnClient(mc -> orbit(mc, yaw, op, od));
                     sp.getServer().runOnServer(SceneStage::ping);
                     ctx.waitTicks(id.equals("beach_house") ? 40 : 2);
-                    ctx.runOnClient(mc -> orbit(mc, yaw, 18, od));
+                    ctx.runOnClient(mc -> orbit(mc, yaw, op, od));
                     ctx.takeScreenshot(id + "_" + names[i]);
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_{} {}", id, names[i], lastCam);
                 }
-                ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 40 : 4.2));
+                ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 28 : 4.2));
                 ctx.waitTicks(2);
-                ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 40 : 4.2));
+                ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 28 : 4.2));
                 ctx.takeScreenshot(id + "_5_above");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_5_above {}", id, lastCam);
                 orbitCentre = null;
@@ -4461,11 +4462,14 @@ public class SceneShots implements FabricClientGameTest {
                             var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
                             var pl = server.getPlayerList().getPlayers().get(0);
                             var bell = at.bell();
-                            pl.teleportTo(server.overworld(), bell.getX() + 0.5, at.y() + 1, bell.getZ() + 0.5, java.util.Set.of(), at.spot().yaw() + 180, 0, true);
+                            // she comes with you, moved first while where she is is still loaded (as she'd walk along with you)
                             var her = SceneStage.girl();
-                            if (her != null) her.teleportTo(at.stand().x, at.stand().y, at.stand().z);
+                            if (her != null && !her.isRemoved()) her.teleportTo(at.stand().x, at.stand().y, at.stand().z);
+                            pl.teleportTo(server.overworld(), bell.getX() + 0.5, at.y() + 1, bell.getZ() + 0.5, java.util.Set.of(), at.spot().yaw() + 180, 0, true);
                         });
                         settle(ctx, 20, 240);
+                        // (if she was stored away with the ground she stood on, she's back once it's loaded: wait for her)
+                        for (int w = 0; w < 100 && sp.getServer().computeOnServer(server -> SceneStage.girl() == null || SceneStage.girl().isRemoved()); w += 5) ctx.waitTicks(5);
                         // what your game shows: every mark in sight must be there on your side too (not just on the server)
                         ctx.runOnClient(mc -> {
                             for (var mk : marks) {

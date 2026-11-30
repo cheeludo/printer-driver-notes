@@ -943,7 +943,7 @@ public final class SceneStage {
                 for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) level.setBlock(new BlockPos(dx, Y + 15, 30 + dz), Blocks.GLASS.defaultBlockState(), 3);
                 tp(server, p, 0.5, Y + 16, 30.5, 180, 32);
                 // she's up here with you, beside you (not down there: she'd come up to you and stand in front of your view)
-                gf.teleportTo(1.5, Y + 16, 30.5);
+                gf.teleportTo(-0.5, Y + 16, 29.5);
             }
             return null;
         }
