@@ -5410,13 +5410,22 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> around(mc, 0, 2.6));
                 ctx.takeScreenshot("editor_links_own_skin");
                 ctx.runOnClient(SceneShots::restore);
+                int restored0 = com.beckytidus.girlfriendmod.client.extra.SkinOverrides.restored;
                 try {
                     java.nio.file.Files.deleteIfExists(mine);
                 } catch (Exception ignored) {
                 }
+                // (taking the file away puts her own skin back)
+                ctx.waitTicks(60);
+                int restored = com.beckytidus.girlfriendmod.client.extra.SkinOverrides.restored - restored0;
+                ctx.runOnClient(mc -> around(mc, 0, 2.6));
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> around(mc, 0, 2.6));
+                ctx.takeScreenshot("editor_links_skin_back");
+                ctx.runOnClient(SceneShots::restore);
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend figure set 1 1 1 1 1"));
-                boolean ok = looks.contains("bust=1.5 rear=1.3 hips=1.2 waist=0.9 thighs=1.4") && looks.contains("onHer=1.5/1.4") && after > before;
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK editor_links {} ownSkinApplied={} {}", looks, after - before, ok ? "PASS" : "FAIL");
+                boolean ok = looks.contains("bust=1.5 rear=1.3 hips=1.2 waist=0.9 thighs=1.4") && looks.contains("onHer=1.5/1.4") && after > before && restored >= 1;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK editor_links {} ownSkinApplied={} restored={} {}", looks, after - before, restored, ok ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }

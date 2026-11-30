@@ -20,8 +20,8 @@ import net.minecraft.world.item.Items;
  * or the time running out, and she shrinks back. Wholesome: caring, not anything more.
  */
 public final class MommyMode {
-    /** Her size in mommy mode: about 3 blocks tall (she's about 1.7 normally). */
-    public static final double SCALE = 1.78;
+    /** Her size in mommy mode: 3 blocks tall (she's 1.9 normally). */
+    public static final double SCALE = 1.58;
     public static final int LASTS = 12000;
     /** For tests. */
     public static int pats, heals, snacks;

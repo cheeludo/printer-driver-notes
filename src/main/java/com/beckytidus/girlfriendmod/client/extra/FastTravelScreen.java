@@ -319,13 +319,20 @@ public class FastTravelScreen extends Screen {
         graphics.fill(mapX - 2, mapY - 2, mapX + mapW + 2, mapY + mapH + 2, 0xFF6B3A5C);
         graphics.blit(TEX, mapX, mapY, mapX + mapW, mapY + mapH, 0f, 1f, 0f, 1f);
         graphics.text(font, "☎ Travel map — click a payphone, then Go there.  Drag to move, scroll to zoom.", mapX, 8, 0xFFF5A9F2, true);
-        // place names, where they fit
-        for (Label l : LABELS) {
+        // place names, where they fit (never one on top of another: the bigger place's name wins)
+        List<int[]> taken = new ArrayList<>();
+        List<Label> byArea = new ArrayList<>(LABELS);
+        byArea.sort((x, y) -> Long.compare((long) (y.x1 - y.x0) * (y.z1 - y.z0), (long) (x.x1 - x.x0) * (x.z1 - x.z0)));
+        for (Label l : byArea) {
             double[] p = project((l.x0 + l.x1) / 2.0, 0, (l.z0 + l.z1) / 2.0);
             if (p[0] < 10 || p[0] > mapW - 10 || p[1] < 10 || p[1] > mapH - 4) continue;
-            if (scale < 0.04 && !l.id.equals("city")) continue;
-            int w = font.width(l.name);
-            graphics.text(font, l.name, mapX + (int) p[0] - w / 2, mapY + (int) p[1] + 4, 0xFFFFFFFF, true);
+            int w = font.width(l.name), x = mapX + (int) p[0] - w / 2, y = mapY + (int) p[1] + 4;
+            boolean clash = false;
+            for (int[] t : taken) if (x < t[2] + 3 && t[0] < x + w + 3 && y < t[3] + 1 && t[1] < y + 10) clash = true;
+            if (clash) continue;
+            taken.add(new int[]{x, y, x + w, y + 9});
+            graphics.fill(x - 2, y - 1, x + w + 2, y + 9, 0x88000000);
+            graphics.text(font, l.name, x, y, 0xFFFFFFFF, true);
         }
         // you and her
         double[] me = project(youX, 0, youZ);

@@ -23,8 +23,8 @@ import java.util.Map;
 public final class SkinOverrides {
     private static final Map<String, Long> SEEN = new HashMap<>();
     private static int ticks;
-    /** For tests: skins swapped in so far. */
-    public static volatile int applied;
+    /** For tests: skins swapped in so far, and put back. */
+    public static volatile int applied, restored;
 
     private SkinOverrides() {
     }
@@ -44,8 +44,20 @@ public final class SkinOverrides {
     public static void tick(Minecraft mc) {
         if (++ticks % 40 != 0) return;
         Path d = dir();
-        if (!Files.isDirectory(d)) return;
         boolean changed = false;
+        // a file taken away: her own skin comes back
+        for (var it = SEEN.entrySet().iterator(); it.hasNext(); ) {
+            String name = it.next().getKey();
+            if (Files.isRegularFile(d.resolve(name))) continue;
+            it.remove();
+            mc.getTextureManager().release(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "textures/entity/" + name));
+            changed = true;
+            restored++;
+            GirlfriendMod.LOGGER.info("[skins] back to the mod's {}", name);
+        }
+        if (changed) com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.clear();
+        changed = false;
+        if (!Files.isDirectory(d)) return;
         try (var files = Files.list(d)) {
             for (Path f : (Iterable<Path>) files::iterator) {
                 String name = f.getFileName().toString();
