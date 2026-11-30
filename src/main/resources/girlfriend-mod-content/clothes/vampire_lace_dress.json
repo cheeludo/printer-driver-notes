@@ -1,0 +1,10 @@
+{
+  "name": "Vampire Lace Dress",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [],
+  "default_color": "#1A1420",
+  "category": "Full Body/Goth",
+  "flow": 1.0,
+  "texture": "vampire_lace_dress"
+}

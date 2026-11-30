@@ -1,0 +1,11 @@
+{
+  "name": "Lace Balconette Set",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#E8B4C8",
+  "category": "Full Body/Lingerie",
+  "texture": "lace_balconette_set"
+}

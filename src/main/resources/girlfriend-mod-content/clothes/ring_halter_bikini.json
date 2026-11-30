@@ -1,0 +1,10 @@
+{
+  "name": "Gold Ring Halter Bikini",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "swim"
+  ],
+  "default_color": "#1E1E22",
+  "texture": "ring_halter_bikini"
+}

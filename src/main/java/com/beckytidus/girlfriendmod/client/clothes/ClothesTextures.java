@@ -234,7 +234,7 @@ public final class ClothesTextures {
                 if (!overHair && (isHead(sx, sy) || (isOuterLayer(sx, sy) && ((base.getPixel(x, y) >>> 24) & 0xFF) > 0))) continue;
                 int r = (tp >> 16) & 0xFF, g = (tp >> 8) & 0xFF, b = tp & 0xFF;
                 if (Math.abs(r - g) < 4 && Math.abs(g - b) < 4) {
-                    int c = Clothing.patternAt(piece.pattern(), sx, sy) ? piece.color2() : piece.color();
+                    int c = Clothing.patternAtFine(piece.pattern(), x * 64.0 / w, y * 64.0 / h) ? piece.color2() : piece.color();
                     r = ((c >> 16) & 0xFF) * r / 255;
                     g = ((c >> 8) & 0xFF) * g / 255;
                     b = (c & 0xFF) * b / 255;

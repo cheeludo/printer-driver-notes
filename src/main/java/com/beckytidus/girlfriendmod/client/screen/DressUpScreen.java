@@ -221,7 +221,8 @@ public class DressUpScreen extends Screen {
         }
         for (int i = 0; i < Clothing.PATTERNS.size(); i++) {
             String p = Clothing.PATTERNS.get(i);
-            Button b = Button.builder(Component.literal(patternLabel(p)), x -> repattern(p)).bounds(midX + 52 + i * 22, patternY, 20, 14).build();
+            int step = Math.max(12, Math.min(22, (midW - 52) / Clothing.PATTERNS.size()));
+            Button b = Button.builder(Component.literal(patternLabel(p)), x -> repattern(p)).bounds(midX + 52 + i * step, patternY, step - 2, 14).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(p.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + p.substring(1)))).build();
             b.active = pieces[slot] != null && !pieces[slot].pattern().equals(p);
             addRenderableWidget(b);
         }
@@ -410,6 +411,13 @@ public class DressUpScreen extends Screen {
             case "dots" -> "∴";
             case "plaid" -> "#";
             case "hearts" -> "♥";
+            case "checker" -> "▦";
+            case "gingham" -> "▤";
+            case "leopard" -> "◎";
+            case "zebra" -> "≈";
+            case "stars" -> "✦";
+            case "lace" -> "✕";
+            case "floral" -> "❀";
             default -> "▢";
         };
     }

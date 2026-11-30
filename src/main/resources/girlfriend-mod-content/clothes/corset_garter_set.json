@@ -1,0 +1,11 @@
+{
+  "name": "Lace-Up Corset & Garters",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#2A1E2E",
+  "category": "Full Body/Lingerie",
+  "texture": "corset_garter_set"
+}

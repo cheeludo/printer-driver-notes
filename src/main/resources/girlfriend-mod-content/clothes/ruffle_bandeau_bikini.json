@@ -1,0 +1,10 @@
+{
+  "name": "Ruffle Bandeau Bikini",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "swim"
+  ],
+  "default_color": "#FFB0C8",
+  "texture": "ruffle_bandeau_bikini"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Goth Velvet Gown",
+  "slot": "outfit",
+  "cost": 6,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#2A1E2E",
+  "category": "Full Body/Goth",
+  "flow": 1.1,
+  "texture": "goth_velvet_gown"
+}

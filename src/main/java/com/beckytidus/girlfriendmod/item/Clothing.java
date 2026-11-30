@@ -17,7 +17,7 @@ import java.util.Locale;
 /** Clothing items made at the Sewing Table: which template, its colours and pattern. */
 public final class Clothing {
     public static final String TAG = "gf_clothing";
-    public static final List<String> PATTERNS = List.of("solid", "stripes", "dots", "plaid", "hearts");
+    public static final List<String> PATTERNS = List.of("solid", "stripes", "dots", "plaid", "hearts", "checker", "gingham", "leopard", "zebra", "stars", "lace", "floral");
 
     /** Sewing palette: name, RGB. */
     public static final String[] COLOR_NAMES = {
@@ -123,6 +123,65 @@ public final class Clothing {
             case "hearts" -> heart(x % 6, y % 6);
             default -> false;
         };
+    }
+
+    /**
+     * The pattern at a point given in skin units (64 across) but finer than a unit: the newer patterns are drawn at
+     * the skin's full detail (a 512 skin gets 8 pattern pixels to a unit), the first five as they always were.
+     */
+    public static boolean patternAtFine(String pattern, double fx, double fy) {
+        return switch (pattern) {
+            case "checker" -> (((int) Math.floor(fx / 2) + (int) Math.floor(fy / 2)) & 1) == 1;
+            case "gingham" -> mod(fx, 2.5) < 0.55 || mod(fy, 2.5) < 0.55;
+            case "leopard" -> {
+                // rosettes: a broken ring round a random spot in each little cell
+                double c = 2.6;
+                int cx = (int) Math.floor(fx / c), cy = (int) Math.floor(fy / c);
+                boolean on = false;
+                for (int dx = -1; dx <= 1 && !on; dx++)
+                    for (int dy = -1; dy <= 1 && !on; dy++) {
+                        long h = hash(cx + dx, cy + dy);
+                        double px = (cx + dx + 0.25 + 0.5 * ((h & 0xFF) / 255.0)) * c, py = (cy + dy + 0.25 + 0.5 * (((h >> 8) & 0xFF) / 255.0)) * c;
+                        double r = 0.75 + 0.35 * (((h >> 16) & 0xFF) / 255.0), d = Math.hypot(fx - px, fy - py) / r;
+                        double ang = Math.atan2(fy - py, fx - px);
+                        if (d > 0.55 && d < 0.95 && Math.sin(ang * 3 + (h & 7)) > -0.55) on = true;
+                    }
+                yield on;
+            }
+            case "zebra" -> Math.sin(fy * 1.5 + Math.sin(fx * 0.55) * 1.8 + Math.sin(fx * 0.17 + fy * 0.3)) > 0.35;
+            case "stars" -> {
+                double cx = mod(fx + (Math.floor(fy / 4) % 2) * 2, 4) - 2, cy = mod(fy, 4) - 2;
+                double ax = Math.abs(cx), ay = Math.abs(cy);
+                yield ax + ay < 0.45 || (ax < 0.13 && ay < 1.1) || (ay < 0.13 && ax < 1.1);
+            }
+            case "lace" -> {
+                double a = mod(fx + fy, 1.6) - 0.8, b = mod(fx - fy + 1000, 1.6) - 0.8;
+                double sx = mod(fx, 1.6) - 0.8, sy = mod(fy, 1.6) - 0.8;
+                yield Math.abs(a) < 0.11 || Math.abs(b) < 0.11 || Math.hypot(sx, sy) < 0.22;
+            }
+            case "floral" -> {
+                double cx = mod(fx + (Math.floor(fy / 4) % 2) * 2, 4) - 2, cy = mod(fy, 4) - 2;
+                boolean petal = false;
+                for (int k = 0; k < 5 && !petal; k++) {
+                    double ang = k * Math.PI * 2 / 5 - Math.PI / 2;
+                    if (Math.hypot(cx - Math.cos(ang) * 0.62, cy - Math.sin(ang) * 0.62) < 0.42) petal = true;
+                }
+                yield petal && Math.hypot(cx, cy) > 0.22;
+            }
+            default -> patternAt(pattern, (int) Math.floor(fx), (int) Math.floor(fy));
+        };
+    }
+
+    private static double mod(double a, double m) {
+        double r = a % m;
+        return r < 0 ? r + m : r;
+    }
+
+    private static long hash(int x, int y) {
+        long h = x * 0x9E3779B97F4A7C15L ^ y * 0xC2B2AE3D27D4EB4FL;
+        h ^= h >>> 29;
+        h *= 0xBF58476D1CE4E5B9L;
+        return h ^ (h >>> 32);
     }
 
     private static boolean heart(int x, int y) {

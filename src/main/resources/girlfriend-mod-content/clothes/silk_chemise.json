@@ -1,0 +1,12 @@
+{
+  "name": "Silk & Lace Chemise",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "sleep",
+    "light"
+  ],
+  "default_color": "#D8C2F5",
+  "category": "Full Body/Lingerie",
+  "texture": "silk_chemise"
+}
