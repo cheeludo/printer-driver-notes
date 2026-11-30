@@ -5948,19 +5948,22 @@ public class SceneShots implements FabricClientGameTest {
             return v;
         });
         int gy = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.CityLife.place(server) == null ? 0 : com.beckytidus.girlfriendmod.city.CityLife.place(server).ground());
+        // (through your own eyes, flying high above each place as a spectator)
+        sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
         for (double[] v : views) {
-            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], gy + 1, v[1] + 60, java.util.Set.of(), 180, 0, true));
+            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], gy + 170, v[1] + 190, java.util.Set.of(), 180, 42, true));
             ctx.runOnClient(mc -> {
-                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(v[0], gy + 240, v[1] + 260);
-                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
-                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 45;
-                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.player.setYRot(180);
+                mc.player.setXRot(42);
                 if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             });
+            ctx.waitTicks(20);
             settle(ctx, 40, 400);
             ctx.takeScreenshot(String.format(java.util.Locale.ROOT, "map_%.0f_%.0f", v[0], v[1]));
         }
+        sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
         ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
         // you start in front of the city, in creative
         sp.getServer().runOnServer(server -> {
