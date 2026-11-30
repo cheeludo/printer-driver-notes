@@ -259,6 +259,11 @@ public final class LuxeMall {
             b.set(x, base, z, u.store.equals("cinema") ? mc("red_wool")
                 : u.store.equals("jewelry") ? (((x + z) & 1) == 0 ? mc("black_concrete") : mc("white_concrete"))
                 : u.store.equals("phones") ? mc("light_gray_concrete") : mc("smooth_quartz"));
+        // lights: lamps in the ceiling, and (hidden) light at head height, so every shop is bright, day or night
+        if (!u.store.equals("cinema")) for (int x = ax + 2; x <= bx - 1; x += 4) for (int z = za + 2; z <= zb - 1; z += 4) {
+            b.set(x, base + STOREY - 1, z, mc("pearlescent_froglight"));
+            b.set(x, base + 4, z, mc("light[level=15]"));
+        }
         // the shopfront: glass with a door, a band with the name above
         for (int x = ax; x <= bx; x++) {
             for (int y = base + 1; y <= base + 2; y++) b.set(x, y, front, Math.abs(x - cx) <= 2 ? CityBuilder.AIR : mc("glass"));
@@ -474,6 +479,7 @@ public final class LuxeMall {
             for (int x = ax; x <= bx; x++) for (int z : new int[]{az, bz}) b.set(x, y, z, (x - ax) % 8 == 0 ? mc("black_concrete") : mc("glass"));
             for (int z = az; z <= bz; z++) for (int x : new int[]{ax, bx}) b.set(x, y, z, (z - az) % 8 == 0 ? mc("black_concrete") : mc("glass"));
         }
+        for (int x = ax + 3; x <= bx - 3; x += 5) for (int z = az + 3; z <= bz - 3; z += 5) b.set(x, g + 5, z, mc("light[level=15]"));
         // big doors to the lot (south) and the boulevard (north)
         for (int x = ax + 18; x <= ax + 28; x++) for (int y = g + 1; y <= g + 4; y++) {
             b.set(x, y, bz, CityBuilder.AIR);

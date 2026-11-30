@@ -4365,6 +4365,9 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.waitTicks(30);
                     if (bell != null) {
                         aim(ctx, bell[0], bell[1], bell[2]);
+                        String looking = readyToClick(ctx, sp);
+                        aim(ctx, bell[0], bell[1], bell[2]);
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input crosshair on {} before ringing", looking);
                         ctx.getInput().pressMouse(1);
                         ctx.waitTicks(15);
                         riOut.append("bellOpens=").append((Object) ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.phone.ShopScreen s && com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("jewelry"))).append(' ');
@@ -4384,6 +4387,19 @@ public class SceneShots implements FabricClientGameTest {
                         ctx.runOnClient(mc -> mc.gui.setScreen(null));
                         ctx.waitTicks(5);
                     } else riOut.append("bellOpens=nobell clickBuy=nobell ");
+                    // 2b. the shops are lit (you can see in them at night): light at every counter
+                    String dark = sp.getServer().computeOnServer(server -> {
+                        var lvl = server.overworld();
+                        StringBuilder d = new StringBuilder();
+                        for (var c : com.beckytidus.girlfriendmod.shop.ShopServer.counters(server)) {
+                            var mid = new net.minecraft.core.BlockPos((c.min().getX() + c.max().getX()) / 2, c.min().getY() + 1, (c.min().getZ() + c.max().getZ()) / 2);
+                            int light = lvl.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, mid);
+                            if (light < 8) d.append(c.store()).append('@').append(mid.getY() - riMall.getY()).append('=').append(light).append(' ');
+                        }
+                        return d.toString().trim();
+                    });
+                    riOut.append("shopsLit=").append(dark.isEmpty()).append(' ');
+                    if (!dark.isEmpty()) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input dark shops: {}", dark);
                     // 3. typing in chat: "let's go shopping" opens the list of shops
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.phone.ShopScreen.data = "");
                     sp.getServer().runOnServer(server -> {
@@ -4429,9 +4445,14 @@ public class SceneShots implements FabricClientGameTest {
                         });
                         ctx.waitTicks(kk == 0 ? 40 : 10);
                         aimThrow(ctx, riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.PX0 - 1.0, riPark.getY() + 1.7 + kk * 0.3, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.SCZ + 0.5);
+                        readyToClick(ctx, sp);
+                        aimThrow(ctx, riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.PX0 - 1.0, riPark.getY() + 1.7 + kk * 0.3, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.SCZ + 0.5);
+                        int balls0 = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getMainHandItem().getCount());
                         ctx.getInput().pressMouse(1);
                         ctx.waitTicks(30);
                         scored = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals) > before;
+                        int balls1 = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getMainHandItem().getCount());
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input penalty try {}: thrown={} scored={} last={}", kk, balls1 < balls0, scored, com.beckytidus.girlfriendmod.city.Sports.lastCall);
                     }
                     riOut.append("penalty=").append(scored).append(' ');
                     // 5. a pitch from the mound through the strike zone (up to 3 tries)
@@ -4446,6 +4467,8 @@ public class SceneShots implements FabricClientGameTest {
                                 java.util.Set.of(), 45, 0, true);
                         });
                         ctx.waitTicks(kk == 0 ? 40 : 10);
+                        aimThrow(ctx, riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.HX + 0.5, riPark.getY() + 2.05 + (kk - 1) * 0.25, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.HZ + 0.5);
+                        readyToClick(ctx, sp);
                         aimThrow(ctx, riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.HX + 0.5, riPark.getY() + 2.05 + (kk - 1) * 0.25, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.HZ + 0.5);
                         ctx.getInput().pressMouse(1);
                         ctx.waitTicks(40);
@@ -4479,7 +4502,7 @@ public class SceneShots implements FabricClientGameTest {
                     }));
                 } else riOut.append("notbuilt");
                 String riRes = riOut.toString().trim();
-                boolean riOk = riRes.equals("bellOpens=true clickBuy=true chatShops=true escalator=true penalty=true pitch=true skate=true");
+                boolean riOk = riRes.equals("bellOpens=true clickBuy=true shopsLit=true chatShops=true escalator=true penalty=true pitch=true skate=true");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK real_input {} {}", riRes, riOk ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(riView));
                 sp.getServer().runOnServer(server -> {
@@ -5379,6 +5402,33 @@ public class SceneShots implements FabricClientGameTest {
         } catch (ReflectiveOperationException e) {
             return "allDrawn=?";
         }
+    }
+
+    /**
+     * Gets ready to click in the world like a player: her out of your line of sight (she likes to stand right in
+     * front of you), the mouse captured by the game (a click on an uncaptured window only captures it), and returns
+     * what the crosshair is on.
+     */
+    static String readyToClick(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var look = pl.getLookAngle();
+            for (var g : pl.level().getEntitiesOfClass(GirlFriendEntity.class, pl.getBoundingBox().inflate(8)))
+                g.teleportTo(pl.getX() - look.x * 2.5, pl.getY(), pl.getZ() - look.z * 2.5);
+        });
+        ctx.runOnClient(mc -> {
+            if (mc.gui.screen() != null) mc.gui.setScreen(null);
+            mc.mouseHandler.grabMouse();
+        });
+        ctx.waitTicks(3);
+        return ctx.computeOnClient(mc -> {
+            var h = mc.hitResult;
+            if (h == null) return "nothing";
+            if (h instanceof net.minecraft.world.phys.BlockHitResult b && h.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK)
+                return "block:" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(b.getBlockPos()).getBlock()).getPath();
+            if (h instanceof net.minecraft.world.phys.EntityHitResult e) return "entity:" + e.getEntity().getType().toShortString();
+            return h.getType().toString().toLowerCase();
+        });
     }
 
     /** Turns your view (on your side, like moving the mouse) to look straight at a point. */
