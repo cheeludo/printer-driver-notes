@@ -60,7 +60,11 @@ public final class CabinRenderer {
     public static boolean riding(Entity vehicle) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.getVehicle() != vehicle) return false;
-        return mc.options.getCameraType().isFirstPerson() || com.beckytidus.girlfriendmod.client.interaction.InteractionClient.current(mc) != null || forceCabin;
+        if (forceCabin) return true;
+        if (com.beckytidus.girlfriendmod.client.extra.ShotCamera.active) return false; // (a picture from outside: the outside)
+        // the jet and the train: always (you're inside them); the limo: from your seat, or during its night
+        if (!(vehicle instanceof com.beckytidus.girlfriendmod.entity.CarEntity)) return true;
+        return mc.options.getCameraType().isFirstPerson() || com.beckytidus.girlfriendmod.client.interaction.InteractionClient.current(mc) != null;
     }
 
     /** For pictures: draw the cabin even in third person. */

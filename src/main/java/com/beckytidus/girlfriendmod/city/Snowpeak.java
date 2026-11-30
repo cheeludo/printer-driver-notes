@@ -269,11 +269,11 @@ public final class Snowpeak {
                     double sag = Math.sin(Math.PI * t) * 1.5;
                     int x = (int) Math.round(tx[i] + (tx[i + 1] - tx[i]) * t) + side, z = (int) Math.round(tz[i] + (tz[i + 1] - tz[i]) * t);
                     int y = (int) Math.round(ty[i] + (ty[i + 1] - ty[i]) * t - sag);
-                    b.set(x0 + x, y, z0 + z, mc("chain"));
+                    b.set(x0 + x, y, z0 + z, mc("iron_chain"));
                     if (s % 9 == 4) {
                         liftChairs++;
-                        b.set(x0 + x, y - 1, z0 + z, mc("chain"));
-                        b.set(x0 + x, y - 2, z0 + z, mc("chain"));
+                        b.set(x0 + x, y - 1, z0 + z, mc("iron_chain"));
+                        b.set(x0 + x, y - 2, z0 + z, mc("iron_chain"));
                         b.set(x0 + x, y - 3, z0 + z, mc(side < 0 ? "red_concrete" : "blue_concrete"));
                         b.set(x0 + x, y - 3, z0 + z + 1, mc(side < 0 ? "red_concrete" : "blue_concrete"));
                     }

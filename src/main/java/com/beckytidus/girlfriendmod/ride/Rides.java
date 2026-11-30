@@ -54,6 +54,14 @@ public final class Rides {
         else if (v instanceof Seated s) s.setHerBeside(beside);
     }
 
+    /** Is she sitting across from you (facing back down the cabin) in a ride? */
+    public static boolean across(Entity rider) {
+        Entity v = rider.getVehicle();
+        if (v instanceof CarEntity c && c.isLimo()) return !c.herBeside();
+        if (v instanceof Seated s) return !s.herBeside();
+        return false;
+    }
+
     public static void sunroof(GirlFriendEntity gf, boolean open) {
         if (gf.getVehicle() instanceof CarEntity c && c.isLimo()) c.setSunroof(open);
     }

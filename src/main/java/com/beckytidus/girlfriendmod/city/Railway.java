@@ -395,6 +395,7 @@ public final class Railway {
         int best = Integer.MIN_VALUE;
         for (int o = -HALF - 2; o <= HALF + 10; o++) { // (the platform side too)
             int bx = (int) Math.floor(x + nx * o), bz = (int) Math.floor(z + nz * o);
+            level.getChunk(bx >> 4, bz >> 4);
             best = Math.max(best, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1);
         }
         return best <= g ? Integer.MIN_VALUE : best;

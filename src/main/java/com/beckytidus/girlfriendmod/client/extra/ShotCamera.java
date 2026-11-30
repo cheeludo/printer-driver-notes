@@ -71,6 +71,10 @@ public final class ShotCamera {
      */
     private static void standIn(net.minecraft.client.Minecraft mc) {
         var me = mc.player;
+        if (me.isPassenger()) { // (riding something: you're inside it, out of sight; a stand-in would stand up through its roof)
+            dropStandIn(mc);
+            return;
+        }
         if (you == null || you.level() != mc.level) {
             dropStandIn(mc);
             you = new net.minecraft.client.player.RemotePlayer(mc.level, me.getGameProfile());
@@ -135,7 +139,7 @@ public final class ShotCamera {
     private static boolean blocked(net.minecraft.client.Minecraft mc, Vec3 p) {
         var bp = net.minecraft.core.BlockPos.containing(p);
         var st = mc.level.getBlockState(bp);
-        return st.canOcclude() || !st.getCollisionShape(mc.level, bp).isEmpty();
+        return st.canOcclude(); // (inside glass or leaves you can still see out: only solid blocks blind the camera)
     }
 
     private ShotCamera() {

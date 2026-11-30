@@ -2326,7 +2326,8 @@ public class SceneShots implements FabricClientGameTest {
                     return new double[]{pl.getX(), pl.getZ()};
                 });
                 ctx.waitTicks(240);
-                ctx.takeScreenshot("limo_outside");
+                outsidePic(ctx, "limo_outside", 7, 2.5, 3);
+                outsidePic(ctx, "limo_outside_front", -6, 1.8, -8);
                 String cruising = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = SceneStage.girl();
@@ -2337,15 +2338,17 @@ public class SceneShots implements FabricClientGameTest {
                 // inside: the cabin drawn round you, looking across at her
                 long cab0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn);
                 long out0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.limosDrawn);
+                long across0 = com.beckytidus.girlfriendmod.client.render.GirlFriendEntityRenderer.acrossDrawn;
                 ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(8); } });
                 ctx.waitTicks(20);
-                ctx.takeScreenshot("limo_inside_across");
+                ridePic(ctx, "limo_inside_across");
                 ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) mc.player.setYRot(mc.player.getVehicle().getYRot() + 70); });
                 ctx.waitTicks(6);
-                ctx.takeScreenshot("limo_inside_bar");
+                ridePic(ctx, "limo_inside_bar");
                 ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(-60); } });
                 ctx.waitTicks(6);
-                ctx.takeScreenshot("limo_inside_stars");
+                ridePic(ctx, "limo_inside_stars");
+                long acrossFrames = com.beckytidus.girlfriendmod.client.render.GirlFriendEntityRenderer.acrossDrawn - across0;
                 String cabin = ctx.computeOnClient(mc -> "cabins=" + (com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn - cab0) + " parts=" + com.beckytidus.girlfriendmod.client.ride.CabinRenderer.lastParts
                     + " hidden=" + com.beckytidus.girlfriendmod.client.ride.CabinRenderer.lastHidden);
                 long outInside = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.limosDrawn);
@@ -2357,14 +2360,14 @@ public class SceneShots implements FabricClientGameTest {
                     String why = com.beckytidus.girlfriendmod.ride.Limo.date(pl);
                     return why == null ? "started" : why;
                 });
-                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 ctx.waitTicks(50);
-                ctx.takeScreenshot("limo_night_toast");
+                ridePic(ctx, "limo_night_toast");
                 String flutes = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = SceneStage.girl();
                     return "herFlute=" + (g != null && g.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE))
-                        + " yourFlute=" + pl.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE);
+                        + " yourFlute=" + (pl.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE) || pl.getOffhandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE));
                 });
                 java.util.function.Function<Integer, String> choose = idx -> sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -2382,23 +2385,23 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(30);
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 ctx.waitTicks(10);
-                ctx.takeScreenshot("limo_night_talk");
+                ridePic(ctx, "limo_night_talk");
                 path.append(choose.apply(5)).append('>'); // another glass -> tipsy
                 ctx.waitTicks(110);
-                ctx.takeScreenshot("limo_night_tipsy");
+                ridePic(ctx, "limo_night_tipsy");
                 path.append(choose.apply(1)).append('>'); // sunroof! -> dare
                 ctx.waitTicks(60);
                 String up = seat.get();
-                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 ctx.waitTicks(10);
-                ctx.takeScreenshot("limo_night_sunroof");
+                ridePic(ctx, "limo_night_sunroof");
                 path.append(choose.apply(0)).append('>'); // pull her back down -> beside
                 ctx.waitTicks(60);
                 String beside = seat.get();
-                ctx.takeScreenshot("limo_night_beside");
+                ridePic(ctx, "limo_night_beside");
                 path.append(choose.apply(0)).append('>'); // kiss her
                 ctx.waitTicks(50);
-                ctx.takeScreenshot("limo_night_kiss");
+                ridePic(ctx, "limo_night_kiss");
                 path.append(choose.apply(1)).append('>'); // pull back -> cuddle
                 ctx.waitTicks(20);
                 path.append(choose.apply(0)); // take us home -> end
@@ -2463,15 +2466,15 @@ public class SceneShots implements FabricClientGameTest {
                     var g = SceneStage.girl();
                     return "downtown=" + (com.beckytidus.girlfriendmod.ride.Limo.downtown - down0) + " inCity=" + inCity + " driving=" + driving + " herIn=" + (g != null && g.getVehicle() == pl.getVehicle() && g.getVehicle() != null);
                 });
-                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 ctx.waitTicks(40);
-                ctx.takeScreenshot("limo_downtown");
+                ridePic(ctx, "limo_downtown");
                 boolean ok = called.startsWith("kind=6 rental=true") && cruising.contains("herIn=true driving=true") && Double.parseDouble(cruising.replaceAll(".*moved=", "")) > 8
-                    && Integer.parseInt(cabin.replaceAll("cabins=(\\d+).*", "$1")) > 0 && Integer.parseInt(cabin.replaceAll(".*parts=(\\d+).*", "$1")) >= 90 && outsideHidden
+                    && Integer.parseInt(cabin.replaceAll("cabins=(\\d+).*", "$1")) > 0 && Integer.parseInt(cabin.replaceAll(".*parts=(\\d+).*", "$1")) >= 90 && outsideHidden && acrossFrames > 0
                     && date.equals("started") && flutes.equals("herFlute=true yourFlute=true") && path.toString().equals("talk>tipsy>dare>beside>kiss>cuddle>ended")
                     && up.contains("sunroof=true") && beside.equals("beside=true sunroof=false") && after.equals("session=false flutesLeft=false") && offered >= 1 && gone
                     && downtown.equals("downtown=1 inCity=true driving=true herIn=true");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK limo {} | {} | {} outsideHidden={} | date={} {} path={} up={} {} | {} offered={} gone={} | {} {}", called, cruising, cabin, outsideHidden,
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK limo {} | {} | {} outsideHidden={} acrossFrames=" + acrossFrames + " | date={} {} path={} up={} {} | {} offered={} gone={} | {} {}", called, cruising, cabin, outsideHidden,
                     date, flutes, path, up, beside, after, offered, gone, downtown, ok ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -2528,8 +2531,8 @@ public class SceneShots implements FabricClientGameTest {
                     return "id=" + jet.getUUID();
                 });
                 ctx.waitTicks(40);
-                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
-                ctx.takeScreenshot("jet_parked");
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                outsidePic(ctx, "jet_parked", 14, 4, 6);
                 String takeoff = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = SceneStage.girl();
@@ -2540,7 +2543,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 double startY = target[1];
                 ctx.waitTicks(200);
-                ctx.takeScreenshot("jet_takeoff");
+                outsidePic(ctx, "jet_takeoff", 16, 3, 10);
                 int maxPhase = 0;
                 double maxY = -999;
                 boolean cabinSeen = false, dateStarted = false, flutes = false;
@@ -2561,16 +2564,17 @@ public class SceneShots implements FabricClientGameTest {
                         long cab0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn);
                         ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(8); } });
                         ctx.waitTicks(10);
-                        ctx.takeScreenshot("jet_inside_across");
+                        ridePic(ctx, "jet_inside_across");
                         ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot() - 75); mc.player.setXRot(18); } });
                         ctx.waitTicks(6);
-                        ctx.takeScreenshot("jet_inside_window");
+                        ridePic(ctx, "jet_inside_window");
                         cabinSeen = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn) > cab0;
                         String why = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.ride.PrivateJet.date(server.getPlayerList().getPlayers().get(0)));
                         dateStarted = why == null;
-                        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                        outsidePic(ctx, "jet_flying", 18, 5, 14);
+                        ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(8); } });
                         ctx.waitTicks(40);
-                        ctx.takeScreenshot("jet_night_toast");
+                        ridePic(ctx, "jet_night_toast");
                         flutes = sp.getServer().computeOnServer(server -> {
                             var g = SceneStage.girl();
                             return g != null && g.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE);
@@ -2585,8 +2589,8 @@ public class SceneShots implements FabricClientGameTest {
                             });
                             path.append(r).append(r.equals("ended") ? "" : ">");
                             ctx.waitTicks(30);
-                            if (r.equals("window")) ctx.takeScreenshot("jet_night_window");
-                            if (r.equals("beside")) ctx.takeScreenshot("jet_night_beside");
+                            if (r.equals("window")) ridePic(ctx, "jet_night_window");
+                            if (r.equals("beside")) ridePic(ctx, "jet_night_beside");
                         }
                         waited += 300;
                     }
@@ -2601,9 +2605,7 @@ public class SceneShots implements FabricClientGameTest {
                     return String.format(java.util.Locale.ROOT, "phase=%d off=%.1f height=%.1f herIn=%s", jet.phase(), Math.hypot(jet.getX() - target[0], jet.getZ() - target[2]), jet.getY() - ground,
                         g != null && g.getVehicle() == jet);
                 });
-                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-                ctx.waitTicks(20);
-                ctx.takeScreenshot("jet_landed");
+                outsidePic(ctx, "jet_landed", 14, 4, 4);
                 long outside = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.PrivateJetRenderer.drawn);
                 int left0 = com.beckytidus.girlfriendmod.ride.PrivateJet.leftEmpty;
                 sp.getServer().runOnServer(server -> {
@@ -2648,6 +2650,7 @@ public class SceneShots implements FabricClientGameTest {
                 String built = sp.getServer().computeOnServer(server -> {
                     var lvl = server.overworld();
                     var pl = server.getPlayerList().getPlayers().get(0);
+                    lvl.getChunk(cx >> 4, cz >> 4);
                     int g = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
                     pl.teleportTo(lvl, cx + 0.5, g, cz + 0.5, java.util.Set.of(), 0, 0, true);
                     List<com.beckytidus.girlfriendmod.city.WorldMap.Box> boxes = new ArrayList<>();
@@ -2720,9 +2723,9 @@ public class SceneShots implements FabricClientGameTest {
                     boolean you = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity c && c.car() == com.beckytidus.girlfriendmod.ride.Trains.RIDE_CAR;
                     return "why=" + why + " you=" + you + " her=" + (g != null && g.getVehicle() == pl.getVehicle()) + " stopped=" + (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity c ? c.stoppedAt() : -9);
                 });
-                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(10);
-                ctx.takeScreenshot("train_at_station");
+                outsidePic(ctx, "train_at_station", -9, 3, 4);
                 double[] start = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     return new double[]{pl.getX(), pl.getZ()};
@@ -2740,22 +2743,22 @@ public class SceneShots implements FabricClientGameTest {
                 long cab0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn);
                 ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(10); } });
                 ctx.waitTicks(10);
-                ctx.takeScreenshot("train_inside_table");
+                ridePic(ctx, "train_inside_table");
                 ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot() - 80); mc.player.setXRot(12); } });
                 ctx.waitTicks(6);
-                ctx.takeScreenshot("train_inside_window");
+                ridePic(ctx, "train_inside_window");
                 ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot() + 100); mc.player.setXRot(5); } });
                 ctx.waitTicks(6);
-                ctx.takeScreenshot("train_inside_bar");
+                ridePic(ctx, "train_inside_bar");
                 boolean cabinDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn) > cab0;
                 // dinner on the train
                 String date = sp.getServer().computeOnServer(server -> {
                     String why = com.beckytidus.girlfriendmod.ride.Trains.date(server.getPlayerList().getPlayers().get(0));
                     return why == null ? "started" : why;
                 });
-                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(12); } });
                 ctx.waitTicks(40);
-                ctx.takeScreenshot("train_night_wine");
+                ridePic(ctx, "train_night_wine");
                 StringBuilder path = new StringBuilder();
                 for (int idx : new int[]{0, 0, 0, 1, 0, 0, 1, 0}) {
                     String r = sp.getServer().computeOnServer(server -> {
@@ -2767,47 +2770,12 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     path.append(r).append(r.equals("ended") ? "" : ">");
                     ctx.waitTicks(30);
-                    if (r.equals("dinner")) {
-                        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
-                        ctx.waitTicks(20);
-                        ctx.takeScreenshot("train_night_dinner");
-                        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-                    }
-                    if (r.equals("beside")) ctx.takeScreenshot("train_night_beside");
+                    if (r.equals("dinner")) ridePic(ctx, "train_night_dinner");
+                    if (r.equals("beside")) ridePic(ctx, "train_night_beside");
                 }
-                // outside, from beside the viaduct as it goes by
-                String passBy = sp.getServer().computeOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity car)) return "off";
-                    var rail = com.beckytidus.girlfriendmod.city.Railway.built(server);
-                    var p = rail.paths().get(0);
-                    double s0 = com.beckytidus.girlfriendmod.ride.Trains.where(p, 0, com.beckytidus.girlfriendmod.ride.Trains.now(server))[0] + 70;
-                    double[] at = p.at(s0), ah = p.at(s0 + 1);
-                    double ddx = ah[0] - at[0], ddz = ah[2] - at[2], l = Math.hypot(ddx, ddz);
-                    double camX = at[0] + ddz / l * 22 + ddx / l * 10, camZ = at[2] - ddx / l * 22 + ddz / l * 10, camY = at[1] + 3;
-                    return camX + "," + camY + "," + camZ + "," + at[0] + "," + at[1] + "," + at[2];
-                });
-                if (!passBy.equals("off")) {
-                    double[] v = java.util.Arrays.stream(passBy.split(",")).mapToDouble(Double::parseDouble).toArray();
-                    double[] lk = look(v[0], v[1], v[2], v[3], v[4] + 2, v[5]);
-                    ctx.runOnClient(mc -> {
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(v[0], v[1], v[2]);
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) lk[3];
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) lk[4];
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
-                    });
-                    ctx.waitTicks(50);
-                    ctx.takeScreenshot("train_passing");
-                    ctx.runOnClient(mc -> {
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(v[3] + 60, v[4] + 70, v[5] + 60);
-                        double[] l2 = look(v[3] + 60, v[4] + 70, v[5] + 60, v[3], v[4], v[5]);
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) l2[3];
-                        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) l2[4];
-                    });
-                    ctx.waitTicks(40);
-                    ctx.takeScreenshot("train_from_above");
-                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
-                }
+                // outside: from beside the viaduct, and from above
+                outsidePic(ctx, "train_passing", 16, 2, -6);
+                outsidePic(ctx, "train_from_above", 30, 45, 30);
                 long outsideDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.TrainRenderer.drawn);
                 // off between stations: onto the walkway beside the track, her with you
                 String off = sp.getServer().computeOnServer(server -> {
@@ -4296,7 +4264,9 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, nO, look(430, 60, 420, 308, 170, 308), "neon_city_skyline_night");
                     // down the street at night (you stand well back, so nothing of yours is in front of the lens)
                     double[] street = look(368, 6, 470, 368, 40, 200);
-                    street[3] = look(368, 6, 470, 392, 30, 200)[3]; // (a little towards the towers on the right, not down the empty middle)
+                    double[] down = look(368, 6, 470, 392, 2, 330); // (a little towards the towers on the right, and down the street, not at the sky)
+                    street[3] = down[3];
+                    street[4] = down[4];
                     street[5] = 368;
                     street[6] = 520;
                     shot(ctx, sp, nO, street, "neon_city_street_night");
@@ -4329,7 +4299,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 if (cO != null) {
                     int px = com.beckytidus.girlfriendmod.city.CoralBay.PIER_X;
-                    shot(ctx, sp, cO, look(px + 3, 70, -60, px, 0, 180), "coral_bay_overview");
+                    shot(ctx, sp, cO, look(px + 3, 55, -30, px, 2, 130), "coral_bay_overview");
                     shot(ctx, sp, cO, look(px + 3, 6, 140, px + 3, 4, 300), "coral_bay_pier");
                     shot(ctx, sp, cO, look(px - 60, 14, 160, px - 24, 4, 230), "coral_bay_bungalows");
                     shot(ctx, sp, cO, look(60, 5, 70, 150, 3, 100), "coral_bay_beach");
@@ -4362,7 +4332,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 if (sO != null) {
                     int pkx = com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, plz = com.beckytidus.girlfriendmod.city.Snowpeak.PLAZA_Z;
-                    shot(ctx, sp, sO, look(pkx, 40, plz + 110, pkx, 40, 110), "snowpeak_overview");
+                    shot(ctx, sp, sO, look(pkx, 38, plz + 80, pkx, 30, 120), "snowpeak_overview");
                     shot(ctx, sp, sO, look(pkx + 24, 6, plz + 26, pkx, 14, plz), "snowpeak_plaza_tree");
                     shot(ctx, sp, sO, look(pkx - 70, 20, 230, pkx - 20, 50, 130), "snowpeak_chairlift");
                     shot(ctx, sp, sO, look(305, 7, 285, 280, 1, 260), "snowpeak_hot_springs");
@@ -6969,9 +6939,46 @@ public class SceneShots implements FabricClientGameTest {
         long carsDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn) - cars0;
         String sections = ctx.computeOnClient(SceneShots::renderStatus);
         String unstuck = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.unstuck + "/" + String.format(java.util.Locale.ROOT, "%.1f", com.beckytidus.girlfriendmod.client.extra.ShotCamera.lastUnstuck));
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck);
+        String onScreen = ctx.computeOnClient(mc -> (mc.screen == null ? "world" : mc.screen.getClass().getSimpleName()) + " camAt=" + (mc.level == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+            mc.level.getBlockState(net.minecraft.core.BlockPos.containing(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos)).getBlock()).getPath()));
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={} screen={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck, onScreen);
         checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
+    }
+
+    /** A picture from your seat in a ride (any question she's popped up closed first, so it doesn't cover the view). */
+    static void ridePic(ClientGameTestContext ctx, String name) {
+        ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen) mc.gui.setScreen(null); });
+        ctx.waitTicks(2);
+        ctx.takeScreenshot(name);
+    }
+
+    /**
+     * A picture of the ride you're on from outside: the camera {@code side} blocks to its left (negative: right),
+     * {@code up} above and {@code back} behind it, looking at it.
+     */
+    static void outsidePic(ClientGameTestContext ctx, String name, double side, double up, double back) {
+        ctx.runOnClient(mc -> {
+            if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen) mc.gui.setScreen(null);
+            var v = mc.player == null ? null : mc.player.getVehicle();
+            if (v == null) return;
+            double r = Math.toRadians(v.getYRot());
+            Vec3 fwd = new Vec3(-Math.sin(r), 0, Math.cos(r)), left = new Vec3(Math.cos(r), 0, Math.sin(r));
+            Vec3 cam = v.position().add(left.scale(side)).add(0, up, 0).subtract(fwd.scale(back));
+            double[] lk = look(cam.x, cam.y, cam.z, v.getX(), v.getY() + 1.5, v.getZ());
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) lk[3];
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) lk[4];
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        });
+        ctx.waitTicks(8);
+        ctx.takeScreenshot(name);
+        ctx.runOnClient(mc -> {
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+            if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        });
+        ctx.waitTicks(2);
     }
 
     /** Pictures that came out empty and were taken again (for the log). */

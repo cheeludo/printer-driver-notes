@@ -12,7 +12,7 @@
   "in_place": true,
   "move_player": false,
   "lock_movement": true,
-  "camera": "third_person_back",
+  "camera": "first_person",
   "stages": [
     {
       "id": "pour",

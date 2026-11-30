@@ -24,6 +24,8 @@ import net.minecraft.world.item.component.ResolvableProfile;
 
 @Environment(EnvType.CLIENT)
 public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEntity, AvatarRenderState, PlayerModel> {
+    /** For tests: frames she was drawn sitting across from you in a ride. */
+    public static volatile long acrossDrawn;
     private final EntityRendererProvider.Context ctx;
 
     public GirlFriendEntityRenderer(EntityRendererProvider.Context context) {
@@ -113,6 +115,15 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
             state.y = at.y;
             state.z = at.z;
             state.bodyRot = you.getViewYRot(partialTick) + (close == com.beckytidus.girlfriendmod.interaction.Closeness.PRINCESS ? 90 : 0);
+        }
+        // sitting across from you in a limo, a jet or a train: she faces back down the cabin at you (the game would
+        // otherwise turn every rider the way the vehicle faces)
+        if (com.beckytidus.girlfriendmod.ride.Rides.across(entity)) {
+            float face = net.minecraft.util.Mth.rotLerp(partialTick, entity.getVehicle().yRotO, entity.getVehicle().getYRot()) + 180;
+            float head = net.minecraft.util.Mth.rotLerp(partialTick, entity.yHeadRotO, entity.getYHeadRot());
+            state.bodyRot = face;
+            state.yRot = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(head - face), -70, 70);
+            acrossDrawn++;
         }
         state.emote = entity.getEmoteTicks() > 0 ? entity.getEmoteType() : GirlFriendEntity.EMOTE_NONE;
         float now = entity.tickCount + partialTick;

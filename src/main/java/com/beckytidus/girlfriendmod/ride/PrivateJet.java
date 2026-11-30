@@ -122,7 +122,7 @@ public final class PrivateJet {
         jet.hasDest = true;
         if (jet.phase() == PrivateJetEntity.PARKED || jet.phase() == PrivateJetEntity.LANDED) {
             jet.startY = jet.getY();
-            jet.cruiseY = Math.min(300, Math.max(jet.getY(), y) + cruiseHeight);
+            jet.cruiseY = Math.min(300, (Double.isNaN(y) ? jet.getY() : Math.max(jet.getY(), y)) + cruiseHeight);
             jet.setPhase(PrivateJetEntity.TAKEOFF);
             jet.speed = 0;
             jet.vy = 0;
