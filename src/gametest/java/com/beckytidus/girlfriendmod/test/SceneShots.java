@@ -3664,10 +3664,15 @@ public class SceneShots implements FabricClientGameTest {
                         + " kerb=" + bid(lvl, x0 + 40, g, z0) + " rail=" + bid(lvl, x0 + 200, g + 30, z0 + 128) + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
                 });
                 if (nO != null) {
-                    shot(ctx, sp, nO, look(368, 70, 860, 308, 140, 308), "neon_city_skyline");
+                    // (from inside how far your game draws: the mega tower 160 away, the towers round it)
+                    shot(ctx, sp, nO, look(430, 60, 420, 308, 170, 308), "neon_city_skyline");
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
-                    shot(ctx, sp, nO, look(368, 70, 860, 308, 140, 308), "neon_city_skyline_night");
-                    shot(ctx, sp, nO, look(368, 3, 470, 308, 60, 300), "neon_city_street_night");
+                    shot(ctx, sp, nO, look(430, 60, 420, 308, 170, 308), "neon_city_skyline_night");
+                    // down the street at night (you stand well back, so nothing of yours is in front of the lens)
+                    double[] street = look(368, 6, 470, 368, 40, 200);
+                    street[5] = 368;
+                    street[6] = 520;
+                    shot(ctx, sp, nO, street, "neon_city_street_night");
                     shot(ctx, sp, nO, look(430, 40, 430, 308, 150, 308), "neon_city_mega_night");
                     shot(ctx, sp, nO, look(372, 22, 352, 336, 24, 312), "neon_city_wrap_night");
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
