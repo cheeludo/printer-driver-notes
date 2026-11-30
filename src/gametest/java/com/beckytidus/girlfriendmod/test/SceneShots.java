@@ -3563,6 +3563,9 @@ public class SceneShots implements FabricClientGameTest {
                 var tpO = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, "themepark"));
                 if (tpO != null) {
                     shot(ctx, sp, tpO, look(100, 6, 190, 100, 12, 159), "themepark_gate"); // (from outside, looking at the gate)
+                    // (the finished build told your game to draw its chunks again)
+                    int redraws = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.RenderReady.redraws);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK build_redraw redraws={} {}", redraws, redraws > 0 ? "PASS" : "FAIL");
                     shot(ctx, sp, tpO, new double[]{40, 8, 92, 0, 8, 50, 100}, "themepark_carousel");
                     shot(ctx, sp, tpO, new double[]{70, 6, 84, -150, -18, 70, 82}, "themepark_coaster");
                     shot(ctx, sp, tpO, new double[]{140, 6, 60, -60, -12, 140, 60}, "themepark_slide_tower");
@@ -5170,6 +5173,10 @@ public class SceneShots implements FabricClientGameTest {
                     if (g == null) return;
                     g.dress(5, null);
                     g.dress(1, new com.beckytidus.girlfriendmod.item.Clothing.Piece("twirl_skirt", 0xF4A6C8, 0xFFFFFF, "solid"));
+                    // you, a few steps in front of her (an earlier test may have left you across town)
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (pl.getVehicle() != null) pl.stopRiding();
+                    pl.teleportTo(server.overworld(), g.getX(), g.getY(), g.getZ() + 4, java.util.Set.of(), 180, 0, true);
                 });
                 com.beckytidus.girlfriendmod.client.render.SkirtPhysics.windOverride = new float[]{0, 0};
                 ctx.waitTicks(60);
