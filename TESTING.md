@@ -75,6 +75,8 @@ past the tests, a test that would have caught it is added in the same change.
      drawn from your seat; the jet night goes view > you > beside > kiss > cuddle > end with flutes; an empty jet
      leaves. Logic tests: the night can all be reached and stays PG, every seat has a cushion under it and room
      above, there are windows at eye height.
+   - The limo's trip downtown (in `limo`) also logs `move=`: "ok" only if the car, you and her all made it there and
+     back in; the downtown chunk is held loaded while you arrive (a car moved into an unloaded chunk was put away).
    - The train (`train`, CITY): a loop laid between four places, with a tower on the track that the viaduct
      climbs over and leaves standing; the track is there all the way round, on pillars, with a platform at every
      station, and every station's name board readable from the track (white letters on its track side) and no wider
@@ -140,5 +142,3 @@ past the tests, a test that would have caught it is added in the same change.
 - A check has to fail when the feature is broken. Don't loosen a check to make it pass; fix the cause.
 - Before a jar is delivered: the data check, the logic tests and a full game-test run all pass, and the pictures of
   anything new have been looked at.
-   - The limo's trip downtown (in `limo`) also logs `move=`: "ok" only if the car, you and her all made it there and
-     back in; the downtown chunk is held loaded while you arrive (a car moved into an unloaded chunk was put away).
