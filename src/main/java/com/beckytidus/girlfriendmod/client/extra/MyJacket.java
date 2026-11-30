@@ -37,6 +37,11 @@ public final class MyJacket {
     /** After your render state is filled in: swap your skin while she has your jacket. */
     public static void apply(Avatar avatar, AvatarRenderState state) {
         Minecraft mc = Minecraft.getInstance();
+        // the stand-in of you in a picture wears your own skin
+        if (mc.player != null && avatar.getId() == ShotCamera.STAND_IN_ID && state.skin != null) {
+            state.skin = mc.player.getSkin();
+            return;
+        }
         if (mc.player == null || avatar != mc.player || state.skin == null) return;
         long now = mc.player.level().getGameTime();
         if (Math.abs(now - checkedAt) >= 20) {

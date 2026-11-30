@@ -27,7 +27,7 @@ public final class ShotCamera {
     }
 
     private static net.minecraft.client.player.RemotePlayer lens, you;
-    private static final int YOU_ID = -0x5E1F1C;
+    public static final int STAND_IN_ID = -0x5E1F1C, YOU_ID = STAND_IN_ID;
     private static net.minecraft.world.entity.Entity cameraWas;
 
     /**

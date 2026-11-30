@@ -4458,14 +4458,26 @@ public class SceneShots implements FabricClientGameTest {
                         var spot = city.spots().get(si);
                         int idx = si;
                         // walk up to the spot (so the world round it is drawn, as it would be for you)
+                        // she comes with you (as she'd walk along with you): the ground at the spot is held loaded first, so
+                        // she isn't stored away with an unloaded chunk; she's moved while where she is now is still loaded
+                        sp.getServer().runOnServer(server -> {
+                            var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
+                            server.overworld().setChunkForced(((int) Math.floor(at.stand().x)) >> 4, ((int) Math.floor(at.stand().z)) >> 4, true);
+                        });
+                        ctx.waitTicks(10);
                         sp.getServer().runOnServer(server -> {
                             var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
                             var pl = server.getPlayerList().getPlayers().get(0);
                             var bell = at.bell();
-                            // she comes with you, moved first while where she is is still loaded (as she'd walk along with you)
                             var her = SceneStage.girl();
                             if (her != null && !her.isRemoved()) her.teleportTo(at.stand().x, at.stand().y, at.stand().z);
                             pl.teleportTo(server.overworld(), bell.getX() + 0.5, at.y() + 1, bell.getZ() + 0.5, java.util.Set.of(), at.spot().yaw() + 180, 0, true);
+                            // (the last spot's ground can go now)
+                            if (idx > 0) {
+                                var prev = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx - 1);
+                                int px = ((int) Math.floor(prev.stand().x)) >> 4, pz = ((int) Math.floor(prev.stand().z)) >> 4;
+                                if (px != ((int) Math.floor(at.stand().x)) >> 4 || pz != ((int) Math.floor(at.stand().z)) >> 4) server.overworld().setChunkForced(px, pz, false);
+                            }
                         });
                         settle(ctx, 20, 240);
                         // (if she was stored away with the ground she stood on, she's back once it's loaded: wait for her)
@@ -4596,6 +4608,10 @@ public class SceneShots implements FabricClientGameTest {
                         } else cityBad.append(" [").append(spot.name()).append(saved ? "" : " no-postcard").append(herIn ? "" : " no-her").append(lens.equals("clear") ? "" : " lens-" + lens)
                             .append(rung.startsWith(cid + "/" + spot.name()) ? "" : " rang=" + rung).append(real ? " (by right-click)" : "").append("]");
                     }
+                    sp.getServer().runOnServer(server -> {
+                        var last = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).reduce((a, b) -> b).orElse(null);
+                        if (last != null) server.overworld().setChunkForced(((int) Math.floor(last.stand().x)) >> 4, ((int) Math.floor(last.stand().z)) >> 4, false);
+                    });
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{}_photos {}/{}{} {}", cid, cityOk, n, cityBad, cityOk == n ? "PASS" : "FAIL");
                     seenBad.removeAll(seenOk);
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{}_seen in your game: {} marks seen, missing on your side: {} {}", cid, seenOk.size(), seenBad.isEmpty() ? "none" : seenBad,

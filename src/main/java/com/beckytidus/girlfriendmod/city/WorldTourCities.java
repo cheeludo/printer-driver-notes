@@ -56,7 +56,7 @@ final class WorldTourCities {
     static void register(List<WorldTour.City> out) {
         out.add(new WorldTour.City("paris", "🗼 Mini Paris", 420, 420,
             "Mini Paris: the Eiffel Tower, the Arc de Triomphe, the glass pyramid, the cathedral, cafés, a river with a love-lock bridge, and a white basilica on its hill.", "Mini Paris",
-            List.of(spot("Eiffel Tower lawn", 210, 205, 210, 130), spot("Love-lock bridge", 210, 309, 1, 210, 130), spot("Arc de Triomphe", 70, 102, 70, 70),
+            List.of(spot("Eiffel Tower lawn", 210, 272, 210, 130), spot("Love-lock bridge", 210, 309, 1, 210, 130), spot("Arc de Triomphe", 70, 102, 70, 70),
                 spot("The glass pyramid", 355, 116, 355, 90), spot("Café street", 210, 34, 210, 12), spot("Basilica steps", 370, 268, 370, 220),
                 spot("The carousel", 290, 224, 290, 200), spot("Red windmill", 60, 230, 60, 200), spot("Cathedral square", 150, 330, 75, 370),
                 spot("Riverside at dusk", 300, 324, 210, 130)),
