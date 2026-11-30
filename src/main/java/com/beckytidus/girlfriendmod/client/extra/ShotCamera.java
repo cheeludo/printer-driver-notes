@@ -26,7 +26,8 @@ public final class ShotCamera {
         }
     }
 
-    private static net.minecraft.client.player.RemotePlayer lens;
+    private static net.minecraft.client.player.RemotePlayer lens, you;
+    private static final int YOU_ID = -0x5E1F1C;
     private static net.minecraft.world.entity.Entity cameraWas;
 
     /**
@@ -54,11 +55,47 @@ public final class ShotCamera {
                 cameraWas = mc.getCameraEntity();
                 mc.setCameraEntity(lens);
             }
+            standIn(mc);
         } else if (lens != null) {
             if (mc.getCameraEntity() == lens) mc.setCameraEntity(cameraWas != null && !cameraWas.isRemoved() ? cameraWas : mc.player);
             lens = null;
             cameraWas = null;
+            dropStandIn(mc);
         }
+    }
+
+    /**
+     * The game doesn't draw you while it looks out of something else, so for the picture a stand-in of you (your
+     * skin, your clothes, where you stand, how you face) is put in your place, and taken away after.
+     */
+    private static void standIn(net.minecraft.client.Minecraft mc) {
+        var me = mc.player;
+        if (you == null || you.level() != mc.level) {
+            dropStandIn(mc);
+            you = new net.minecraft.client.player.RemotePlayer(mc.level, me.getGameProfile());
+            you.setId(YOU_ID);
+            mc.level.addEntity(you);
+        }
+        you.setPos(me.getX(), me.getY(), me.getZ());
+        you.xo = me.getX();
+        you.yo = me.getY();
+        you.zo = me.getZ();
+        you.setYRot(me.getYRot());
+        you.setXRot(me.getXRot());
+        you.yRotO = me.getYRot();
+        you.xRotO = me.getXRot();
+        you.setYHeadRot(me.getYHeadRot());
+        you.yHeadRotO = me.getYHeadRot();
+        you.yBodyRot = me.yBodyRot;
+        you.yBodyRotO = me.yBodyRot;
+        you.setPose(me.getPose());
+        you.setShiftKeyDown(me.isShiftKeyDown());
+        for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) you.setItemSlot(slot, me.getItemBySlot(slot).copy());
+    }
+
+    private static void dropStandIn(net.minecraft.client.Minecraft mc) {
+        if (you != null && mc.level != null) mc.level.removeEntity(YOU_ID, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        you = null;
     }
 
     private ShotCamera() {
