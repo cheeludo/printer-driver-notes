@@ -56,6 +56,7 @@ public class GirlfriendMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(EntityRegistry.SEMI, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.TRACTOR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.LIMO, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.PRIVATE_JET, com.beckytidus.girlfriendmod.entity.PrivateJetEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.JET, com.beckytidus.girlfriendmod.entity.JetEntity.createJetAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.HELI, com.beckytidus.girlfriendmod.entity.HeliEntity.createHeliAttributes());
 		com.beckytidus.girlfriendmod.util.ModSettings.load();
@@ -140,6 +141,7 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.HANDHELD);
 			output.accept(ItemRegistry.MOMMY_POTION);
 			output.accept(ItemRegistry.LIMO_CARD);
+			output.accept(ItemRegistry.JET_CARD);
 			output.accept(ItemRegistry.CAMERA);
 			output.accept(ItemRegistry.SCRAPBOOK);
 			output.accept(ItemRegistry.GUIDE);

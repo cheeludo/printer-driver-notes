@@ -2484,6 +2484,154 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(20);
             }
+            // the private jet: called beside you, she boards across from you, it takes off, climbs, cruises, comes down and
+            // lands where you asked (on the ground, close to the spot); the lounge drawn round you, the wings outside the
+            // windows; champagne above the clouds; an empty jet leaves
+            if (TestPlan.want("private_jet")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    if (place == null || place.span() <= 0) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var at = new net.minecraft.core.BlockPos(place.x0() + 3, place.ground() + 1, place.z0() + com.beckytidus.girlfriendmod.city.CityBuilder.ROAD + 10);
+                    pl.setHealth(pl.getMaxHealth());
+                    pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 90, 0, true); // (facing west, out of the city)
+                    com.beckytidus.girlfriendmod.command.Travel.GPS.remove(pl.getUUID());
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.setNoAi(false);
+                        g.setFollowingQuiet(false);
+                        g.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() - 1.5);
+                    }
+                    return "ok";
+                });
+                ctx.waitTicks(30);
+                double[] target = new double[3];
+                String boarded = sp.getServer().computeOnServer(server -> {
+                    if (setup.equals("no city")) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.ride.PrivateJet.call(pl);
+                    var jet = com.beckytidus.girlfriendmod.ride.PrivateJet.yours(pl);
+                    if (jet == null) return "none";
+                    pl.startRiding(jet, true, true);
+                    target[0] = jet.getX() - 900;
+                    target[1] = jet.getY();
+                    target[2] = jet.getZ() + 60;
+                    return "id=" + jet.getUUID();
+                });
+                ctx.waitTicks(40);
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.takeScreenshot("jet_parked");
+                String takeoff = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.PrivateJetEntity jet)) return "notAboard";
+                    boolean herIn = g != null && g.getVehicle() == jet;
+                    com.beckytidus.girlfriendmod.ride.PrivateJet.goTo(jet, pl, "Test field", target[0], Double.NaN, target[2]);
+                    return "herIn=" + herIn + " phase=" + jet.phase();
+                });
+                double startY = target[1];
+                ctx.waitTicks(200);
+                ctx.takeScreenshot("jet_takeoff");
+                int maxPhase = 0;
+                double maxY = -999;
+                boolean cabinSeen = false, dateStarted = false, flutes = false;
+                StringBuilder path = new StringBuilder();
+                int landed0 = com.beckytidus.girlfriendmod.ride.PrivateJet.landings;
+                int waited = 0;
+                for (; waited < 3000; waited += 20) {
+                    ctx.waitTicks(20);
+                    double[] st = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        return pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.PrivateJetEntity jet ? new double[]{jet.phase(), jet.getY()} : new double[]{-1, 0};
+                    });
+                    maxPhase = Math.max(maxPhase, (int) st[0]);
+                    maxY = Math.max(maxY, st[1]);
+                    if (!cabinSeen && st[0] == com.beckytidus.girlfriendmod.entity.PrivateJetEntity.CRUISE || !cabinSeen && st[1] > startY + 60) {
+                        cabinSeen = true;
+                        // up high: from your seat (across at her), out of the window, and the night in the lounge
+                        long cab0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn);
+                        ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(8); } });
+                        ctx.waitTicks(10);
+                        ctx.takeScreenshot("jet_inside_across");
+                        ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot() - 75); mc.player.setXRot(18); } });
+                        ctx.waitTicks(6);
+                        ctx.takeScreenshot("jet_inside_window");
+                        cabinSeen = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn) > cab0;
+                        String why = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.ride.PrivateJet.date(server.getPlayerList().getPlayers().get(0)));
+                        dateStarted = why == null;
+                        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                        ctx.waitTicks(40);
+                        ctx.takeScreenshot("jet_night_toast");
+                        flutes = sp.getServer().computeOnServer(server -> {
+                            var g = SceneStage.girl();
+                            return g != null && g.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE);
+                        });
+                        for (int idx : new int[]{1, 0, 0, 0, 1, 0}) {
+                            String r = sp.getServer().computeOnServer(server -> {
+                                var pl = server.getPlayerList().getPlayers().get(0);
+                                var g = SceneStage.girl();
+                                if (g == null || g.getSession() == null) return "none";
+                                g.getSession().choose(pl, idx);
+                                return g.getSession() == null ? "ended" : g.getSession().stage().id;
+                            });
+                            path.append(r).append(r.equals("ended") ? "" : ">");
+                            ctx.waitTicks(30);
+                            if (r.equals("window")) ctx.takeScreenshot("jet_night_window");
+                            if (r.equals("beside")) ctx.takeScreenshot("jet_night_beside");
+                        }
+                        waited += 300;
+                    }
+                    if (com.beckytidus.girlfriendmod.ride.PrivateJet.landings > landed0) break;
+                }
+                ctx.waitTicks(20);
+                String landing = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.PrivateJetEntity jet)) return "notAboard";
+                    int ground = server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(jet.getX()), (int) Math.floor(jet.getZ()));
+                    return String.format(java.util.Locale.ROOT, "phase=%d off=%.1f height=%.1f herIn=%s", jet.phase(), Math.hypot(jet.getX() - target[0], jet.getZ() - target[2]), jet.getY() - ground,
+                        g != null && g.getVehicle() == jet);
+                });
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("jet_landed");
+                long outside = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.PrivateJetRenderer.drawn);
+                int left0 = com.beckytidus.girlfriendmod.ride.PrivateJet.leftEmpty;
+                sp.getServer().runOnServer(server -> {
+                    com.beckytidus.girlfriendmod.ride.PrivateJet.waitTicks = 80;
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    pl.stopRiding();
+                    if (g != null && g.isPassenger()) g.stopRiding();
+                });
+                ctx.waitTicks(140);
+                boolean gone = com.beckytidus.girlfriendmod.ride.PrivateJet.leftEmpty > left0;
+                sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.ride.PrivateJet.waitTicks = 1200);
+                double off = landing.contains("off=") ? Double.parseDouble(landing.replaceAll(".*off=([0-9.]+).*", "$1")) : 999;
+                double height = landing.contains("height=") ? Double.parseDouble(landing.replaceAll(".*height=(-?[0-9.]+).*", "$1")) : 999;
+                boolean ok = boarded.startsWith("id=") && takeoff.equals("herIn=true phase=1") && maxPhase >= com.beckytidus.girlfriendmod.entity.PrivateJetEntity.FINAL && maxY > startY + 60
+                    && cabinSeen && dateStarted && flutes && path.toString().equals("window>window_you>beside>kiss>cuddle>ended") && landing.startsWith("phase=6") && off < 12 && Math.abs(height) < 1.5
+                    && landing.endsWith("herIn=true") && outside > 0 && gone;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK private_jet {} {} maxPhase={} climbed={} cabin={} date={} flutes={} path={} landing: {} ticks={} outsideDrawn={} gone={} {}",
+                    boarded.startsWith("id=") ? "boarded" : boarded, takeoff, maxPhase, (int) (maxY - startY), cabinSeen, dateStarted, flutes, path, landing, waited, outside, gone, ok ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var her = SceneStage.girl();
+                    pl.stopRiding();
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
             // a street race: countdown, checkpoints pinned on the map one after another, a time at the end
             if (TestPlan.want("street_race")) {
                 String setup = sp.getServer().computeOnServer(server -> {

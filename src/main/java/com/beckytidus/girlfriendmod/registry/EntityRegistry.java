@@ -14,6 +14,7 @@ public class EntityRegistry {
     public static EntityType<com.beckytidus.girlfriendmod.entity.FriendEntity> FRIEND;
     public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN, MUSCLE_CAR, SEMI, TRACTOR, LIMO;
     public static EntityType<com.beckytidus.girlfriendmod.entity.JetEntity> JET;
+    public static EntityType<com.beckytidus.girlfriendmod.entity.PrivateJetEntity> PRIVATE_JET;
     public static EntityType<com.beckytidus.girlfriendmod.entity.HeliEntity> HELI;
     public static EntityType<com.beckytidus.girlfriendmod.entity.SkyPlaneEntity> SKY_PLANE;
     public static EntityType<com.beckytidus.girlfriendmod.jet.MissileEntity> MISSILE;
@@ -57,6 +58,10 @@ public class EntityRegistry {
         LIMO = Registry.register(BuiltInRegistries.ENTITY_TYPE, limoId,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(2.1f, 1.9f).clientTrackingRange(12)
                 .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), limoId)));
+        Identifier pjId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "private_jet");
+        PRIVATE_JET = Registry.register(BuiltInRegistries.ENTITY_TYPE, pjId,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.PrivateJetEntity::new, MobCategory.MISC).sized(3.0f, 3.2f).clientTrackingRange(16).updateInterval(1)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), pjId)));
         Identifier jid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "fighter_jet");
         JET = Registry.register(BuiltInRegistries.ENTITY_TYPE, jid,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.JetEntity::new, MobCategory.MISC).sized(4.5f, 2.2f).clientTrackingRange(16).updateInterval(1)

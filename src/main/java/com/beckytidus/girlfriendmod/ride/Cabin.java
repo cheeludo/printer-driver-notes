@@ -205,4 +205,101 @@ public final class Cabin {
         b.solid(NONE, "iron_block", -0.12f, 0.95f, 3.55f, 0.12f, 1.0f, 3.7f);
         return limo = new Cabin(-wOut, 0.0f, back - 0.07f, wOut, LIMO_ROOF, 2.6f, b.parts);
     }
+
+    // ---------------------------------------------------------------- the private jet
+
+    /** The jet (its space: +z is the nose, y up from the ground under its wheels). Seats like the limo's: you on the sofa at the back of the lounge, her across, or beside you. */
+    public static final float JET_SEAT_Y = 1.25f, JET_YOU_X = 0.3f, JET_YOU_Z = -2.45f, JET_HER_X = 0.45f, JET_HER_Z = 0.62f, JET_BESIDE_X = -0.42f;
+    public static final float JET_FLOOR = 0.85f, JET_CEIL = 2.9f, JET_HALF_W = 1.3f;
+
+    private static Cabin jet;
+
+    public static Cabin jet() {
+        if (jet != null) return jet;
+        B b = new B();
+        float f = JET_FLOOR, top = JET_CEIL, w = JET_HALF_W, wo = w + 0.08f, back = -3.15f, front = 1.75f;
+        String ivory = "white_concrete", wood = "stripped_dark_oak_log", walnut = "dark_oak_planks", stone = "smooth_quartz";
+        int ivoryTint = 0xFFF2EBDD, leather = 0xFFEFE3CC;
+        // floor: dark wood with a cream runner
+        b.solid(NONE, walnut, -wo, f - 0.08f, back - 0.1f, wo, f, front + 1.4f);
+        b.tinted(NONE, "white_wool", 0xFFE9DFC8, -0.5f, f, back, 0.5f, f + 0.01f, front + 1.3f);
+        // the sides: ivory panels, a row of big round-cornered windows, a wood rail along the bottom
+        float wl = 1.62f, wh = 2.32f;
+        float[] posts = new float[9];
+        for (int i = 0; i < posts.length; i++) posts[i] = back + 0.05f + i * 0.72f;
+        b.sideWall(LEFT, w, wo, f, wl, wh, top, back - 0.1f, front + 1.4f, posts, 0.34f, ivory, "glass");
+        b.sideWall(RIGHT, -w, -wo, f, wl, wh, top, back - 0.1f, front + 1.4f, posts, 0.34f, ivory, "glass");
+        for (int side : new int[]{-1, 1}) {
+            float x0 = side * (w - 0.02f), x1 = side * (w - 0.06f);
+            b.solid(side > 0 ? LEFT : RIGHT, wood, x0, f + 0.25f, back, x1, f + 0.32f, front + 1.3f);
+            // the window corners, rounded off
+            for (float pz : posts) {
+                b.tinted(side > 0 ? LEFT : RIGHT, ivory, ivoryTint, x0, wl, pz + 0.17f, side * wo, wl + 0.08f, pz + 0.27f);
+                b.tinted(side > 0 ? LEFT : RIGHT, ivory, ivoryTint, x0, wh - 0.08f, pz + 0.17f, side * wo, wh, pz + 0.27f);
+                b.tinted(side > 0 ? LEFT : RIGHT, ivory, ivoryTint, x0, wl, pz - 0.27f, side * wo, wl + 0.08f, pz - 0.17f);
+                b.tinted(side > 0 ? LEFT : RIGHT, ivory, ivoryTint, x0, wh - 0.08f, pz - 0.27f, side * wo, wh, pz - 0.17f);
+            }
+            // the ceiling curving down to the walls, with a strip of mood light in the curve
+            b.tinted(ROOF, ivory, ivoryTint, side * (w - 0.35f), top - 0.25f, back, side * w, top - 0.05f, front + 1.4f);
+            b.box(ROOF, "white_concrete", MOOD, side > 0 ? 0 : 2, side * (w - 0.37f), top - 0.3f, back, side * (w - 0.35f), top - 0.24f, front + 1.4f);
+        }
+        b.tinted(ROOF, ivory, ivoryTint, -wo, top - 0.05f, back - 0.1f, wo, top + 0.05f, front + 1.4f);
+        for (float z = back + 0.6f; z < front + 1.2f; z += 1.0f) {
+            b.box(ROOF, "white_concrete", GLOW, 0xFFFFF1D6, -0.06f, top - 0.07f, z - 0.06f, 0.06f, top - 0.05f, z + 0.06f);
+        }
+        // the back wall: walnut, a big screen showing the flight map, mood light round it
+        b.solid(BACK, walnut, -wo, f, back - 0.12f, wo, top, back - 0.05f);
+        b.solid(BACK, "black_concrete", -0.7f, 1.55f, back - 0.05f, 0.7f, 2.35f, back - 0.03f);
+        b.box(BACK, "light_blue_concrete", GLOW, 0xFF4A86C8, -0.62f, 1.62f, back - 0.03f, 0.62f, 2.28f, back - 0.025f);
+        b.box(BACK, "white_concrete", GLOW, 0xFFFFFFFF, -0.3f, 1.9f, back - 0.025f, 0.3f, 1.92f, back - 0.02f);
+        b.box(BACK, "white_concrete", MOOD, 1, -0.74f, 1.51f, back - 0.05f, 0.74f, 1.55f, back - 0.02f);
+        // your sofa across the back: deep cream leather, cushions, armrests
+        b.tinted(NONE, ivory, leather, -1.15f, f, back - 0.05f, 1.15f, f + 0.36f, back + 0.9f);
+        b.tinted(NONE, "white_terracotta", leather, -1.12f, f + 0.36f, back + 0.02f, 1.12f, JET_SEAT_Y, back + 0.88f);
+        b.tinted(NONE, ivory, leather, -1.15f, JET_SEAT_Y, back - 0.05f, 1.15f, f + 1.2f, back + 0.18f);
+        for (int side : new int[]{-1, 1}) b.tinted(NONE, ivory, leather, side * 1.15f, f, back, side * 0.98f, f + 0.62f, back + 0.9f);
+        b.tinted(NONE, "pink_wool", 0xFFB86A8C, 0.7f, JET_SEAT_Y, back + 0.18f, 0.98f, JET_SEAT_Y + 0.3f, back + 0.28f);
+        b.tinted(NONE, "light_blue_wool", 0xFF6A8CB8, -0.98f, JET_SEAT_Y, back + 0.18f, -0.7f, JET_SEAT_Y + 0.3f, back + 0.28f);
+        // her seats across: two club chairs facing you
+        for (float x : new float[]{-0.6f, JET_HER_X}) {
+            b.tinted(NONE, ivory, leather, x - 0.42f, f, 0.3f, x + 0.42f, f + 0.36f, 1.1f);
+            b.tinted(NONE, "white_terracotta", leather, x - 0.4f, f + 0.36f, 0.32f, x + 0.4f, JET_SEAT_Y, 1.08f);
+            b.tinted(NONE, ivory, leather, x - 0.42f, JET_SEAT_Y, 0.92f, x + 0.42f, f + 1.25f, 1.1f);
+            for (int side : new int[]{-1, 1}) b.tinted(NONE, ivory, leather, x + side * 0.42f, f, 0.35f, x + side * 0.32f, f + 0.6f, 1.1f);
+        }
+        // side tables with little lamps, by the sofa
+        for (int side : new int[]{-1, 1}) {
+            float x = side * 1.02f;
+            b.solid(NONE, walnut, x - 0.2f, f, -2.15f, x + 0.2f, f + 0.6f, -1.75f);
+            b.solid(NONE, stone, x - 0.21f, f + 0.6f, -2.16f, x + 0.21f, f + 0.63f, -1.74f);
+            b.solid(NONE, "gold_block", x - 0.02f, f + 0.63f, -1.97f, x + 0.02f, f + 0.85f, -1.93f);
+            b.box(NONE, "white_concrete", GLOW, 0xFFFFE2B0, x - 0.08f, f + 0.85f, -2.03f, x + 0.08f, f + 0.98f, -1.87f);
+        }
+        // the galley bar at the front: walnut, a stone top, glowing edge, champagne on ice, glasses, bottles
+        b.solid(FRONT, walnut, -wo, f, front + 1.3f, wo, top, front + 1.4f);
+        b.solid(FRONT, "black_concrete", -0.35f, f, front + 1.28f, 0.35f, 2.55f, front + 1.3f);
+        b.solid(FRONT, "gold_block", 0.22f, 1.7f, front + 1.27f, 0.28f, 1.76f, front + 1.28f);
+        for (int side : new int[]{-1, 1}) {
+            float x0 = side * 0.5f, x1 = side * (w - 0.05f);
+            b.solid(NONE, walnut, x0, f, front + 0.75f, x1, f + 0.95f, front + 1.28f);
+            b.solid(NONE, stone, x0, f + 0.95f, front + 0.72f, x1, f + 1.0f, front + 1.28f);
+            b.box(NONE, "white_concrete", MOOD, 3, x0, f + 0.9f, front + 0.72f, x1, f + 0.95f, front + 0.74f);
+        }
+        b.solid(NONE, "iron_block", 0.62f, f + 1.0f, front + 0.85f, 0.86f, f + 1.18f, front + 1.09f);
+        b.solid(NONE, "packed_ice", 0.64f, f + 1.18f, front + 0.87f, 0.84f, f + 1.2f, front + 1.07f);
+        b.tinted(NONE, "green_concrete", 0xFF1D3A22, 0.71f, f + 1.12f, front + 0.94f, 0.77f, f + 1.33f, front + 1.0f);
+        b.solid(NONE, "gold_block", 0.715f, f + 1.33f, front + 0.945f, 0.765f, f + 1.39f, front + 0.995f);
+        for (float x : new float[]{-0.75f, -0.62f, 1.0f}) {
+            b.box(NONE, "glass", GLASS, -1, x - 0.008f, f + 1.0f, front + 0.95f - 0.008f, x + 0.008f, f + 1.1f, front + 0.95f + 0.008f);
+            b.box(NONE, "glass", GLASS, -1, x - 0.028f, f + 1.1f, front + 0.95f - 0.028f, x + 0.028f, f + 1.24f, front + 0.95f + 0.028f);
+            b.tinted(NONE, "yellow_concrete", 0xFFF0D98A, x - 0.02f, f + 1.11f, front + 0.95f - 0.02f, x + 0.02f, f + 1.2f, front + 0.95f + 0.02f);
+        }
+        String[] bottleGlass = {"purple_stained_glass", "brown_stained_glass", "green_stained_glass"};
+        for (int i = 0; i < 3; i++) {
+            float x = -1.0f + i * 0.13f, z = front + 1.15f;
+            b.box(NONE, bottleGlass[i], GLASS, -1, x - 0.045f, f + 1.0f, z - 0.045f, x + 0.045f, f + 1.24f, z + 0.045f);
+            b.solid(NONE, "gold_block", x - 0.02f, f + 1.24f, z - 0.02f, x + 0.02f, f + 1.3f, z + 0.02f);
+        }
+        return jet = new Cabin(-wo, f - 0.1f, back - 0.12f, wo, top + 0.05f, front + 1.4f, b.parts);
+    }
 }

@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 final class TestPlan {
     /** Tests that build on the city (in this order), so they always run together, after city_build. */
     static final List<String> CITY = List.of("city_build", "city_casino", "city_airport", "vehicle_jet", "vehicle_muscle", "qol_travel", "fast_travel", "bar_drinks",
-        "city_traffic", "car_customs", "heli_fly", "city_club", "chauffeur", "limo", "street_race", "city_beach", "city_police", "city_courier", "city_date",
+        "city_traffic", "car_customs", "heli_fly", "city_club", "chauffeur", "limo", "private_jet", "street_race", "city_beach", "city_police", "city_courier", "city_date",
         "city_properties", "night_drive", "city_map", "city_districts", "city_roads");
     /** The districts and their features: each builds its own. */
     static final List<String> DISTRICTS = List.of("neon_city", "drift_park", "downtown", "sky_planes", "theme_park", "suburbs", "makeout", "big_rigs", "street_signals",

@@ -120,7 +120,7 @@ public final class FastTravel {
     }
 
     /** Every place you can arrive at: {name, x, y, z} (its arrival spot). */
-    static List<Object[]> arrivals(ServerPlayer p) {
+    public static List<Object[]> arrivals(ServerPlayer p) {
         MinecraftServer server = p.level().getServer();
         List<Object[]> out = new ArrayList<>();
         var place = CityLife.place(server);

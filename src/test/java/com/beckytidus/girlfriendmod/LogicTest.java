@@ -578,4 +578,56 @@ class LogicTest {
         assertTrue(colours.size() >= 8);
         assertTrue(colours.stream().anyMatch(col -> (col & 0xFF) > ((col >> 16) & 0xFF) + 60), "some blue");
     }
+
+    @Test
+    void theJetNightIsAWholeEveningToo() throws Exception {
+        var j = json("src/main/resources/girlfriend-mod-content/interactions/jet_night.json");
+        assertEquals("jet", j.get("needs_ride").getAsString());
+        java.util.Map<String, com.google.gson.JsonObject> stages = new java.util.LinkedHashMap<>();
+        for (var el : j.getAsJsonArray("stages")) stages.put(el.getAsJsonObject().get("id").getAsString(), el.getAsJsonObject());
+        Set<String> seen = new HashSet<>();
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(List.of("pour"));
+        boolean ends = false;
+        while (!todo.isEmpty()) {
+            String id = todo.poll();
+            if (!seen.add(id)) continue;
+            for (var c : stages.get(id).getAsJsonArray("choices")) {
+                String n = c.getAsJsonObject().get("next").getAsString();
+                if (n.equals("end")) ends = true;
+                else {
+                    assertTrue(stages.containsKey(n), id + " -> unknown " + n);
+                    todo.add(n);
+                }
+            }
+        }
+        assertTrue(ends);
+        assertEquals(stages.keySet(), seen);
+        String all = j.toString();
+        for (String a : new String[]{"\"champagne\"", "\"cheers\"", "\"tipsy\"", "\"hic\"", "\"sit_beside\""}) assertTrue(all.contains(a), a);
+        assertTrue(stages.get("talk").getAsJsonArray("choices").size() >= 5);
+        assertFalse(all.toLowerCase(java.util.Locale.ROOT).contains("mile high"), "kept PG");
+    }
+
+    @Test
+    void theJetLoungeFitsItsSeats() {
+        var c = com.beckytidus.girlfriendmod.ride.Cabin.jet();
+        float y = com.beckytidus.girlfriendmod.ride.Cabin.JET_SEAT_Y;
+        for (float[] seat : new float[][]{{com.beckytidus.girlfriendmod.ride.Cabin.JET_YOU_X, com.beckytidus.girlfriendmod.ride.Cabin.JET_YOU_Z},
+            {com.beckytidus.girlfriendmod.ride.Cabin.JET_HER_X, com.beckytidus.girlfriendmod.ride.Cabin.JET_HER_Z}, {com.beckytidus.girlfriendmod.ride.Cabin.JET_BESIDE_X, com.beckytidus.girlfriendmod.ride.Cabin.JET_YOU_Z}}) {
+            assertTrue(c.inside(seat[0], y + 1.0, seat[1]), "seat inside");
+            assertTrue(y + 1.25 < com.beckytidus.girlfriendmod.ride.Cabin.JET_CEIL - 0.3, "head room");
+            boolean onSeat = false;
+            for (var p : c.parts) {
+                if (p.mode() == com.beckytidus.girlfriendmod.ride.Cabin.MOOD || p.mode() == com.beckytidus.girlfriendmod.ride.Cabin.STAR) continue;
+                boolean over = seat[0] > p.x0() && seat[0] < p.x1() && seat[1] > p.z0() && seat[1] < p.z1();
+                assertFalse(over && y + 0.3 > p.y0() && y + 0.3 < p.y1(), "a part cuts through someone sitting at " + seat[0] + "," + seat[1] + ": " + p);
+                if (over && Math.abs(p.y1() - y) < 0.06) onSeat = true;
+            }
+            assertTrue(onSeat, "there's a cushion under the seat at " + seat[0] + "," + seat[1]);
+        }
+        // the windows: glass in both walls, at a seated person's eye height
+        long glass = c.parts.stream().filter(p -> p.mode() == com.beckytidus.girlfriendmod.ride.Cabin.GLASS && (p.wall() == com.beckytidus.girlfriendmod.ride.Cabin.LEFT || p.wall() == com.beckytidus.girlfriendmod.ride.Cabin.RIGHT)
+            && p.y0() < y + 1.0 && p.y1() > y + 1.0).count();
+        assertTrue(glass >= 2, "windows to look out of");
+    }
 }

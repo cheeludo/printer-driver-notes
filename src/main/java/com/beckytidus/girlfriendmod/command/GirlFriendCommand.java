@@ -437,6 +437,25 @@ public class GirlFriendCommand {
                     reply(context, "Her figure's set.");
                     return 1;
                 }))))))))
+            .then(Commands.literal("limo").executes(context -> {
+                reply(context, com.beckytidus.girlfriendmod.ride.Limo.call(context.getSource().getPlayerOrException()));
+                return 1;
+            }).then(Commands.literal("date").executes(context -> {
+                String why = com.beckytidus.girlfriendmod.ride.Limo.date(context.getSource().getPlayerOrException());
+                if (why != null) reply(context, why);
+                return why == null ? 1 : 0;
+            })))
+            .then(Commands.literal("privatejet").executes(context -> {
+                reply(context, com.beckytidus.girlfriendmod.ride.PrivateJet.call(context.getSource().getPlayerOrException()));
+                return 1;
+            }).then(Commands.literal("go").then(Commands.argument("place", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0)).executes(context -> {
+                reply(context, com.beckytidus.girlfriendmod.ride.PrivateJet.go(context.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "place")));
+                return 1;
+            }))).then(Commands.literal("date").executes(context -> {
+                String why = com.beckytidus.girlfriendmod.ride.PrivateJet.date(context.getSource().getPlayerOrException());
+                if (why != null) reply(context, why);
+                return why == null ? 1 : 0;
+            })))
             .then(Commands.literal("mommy").executes(context -> {
                 ServerPlayer p = context.getSource().getPlayerOrException();
                 GirlFriendEntity g = findMine(p);

@@ -70,6 +70,11 @@ past the tests, a test that would have caught it is added in the same change.
      of the night. Logic tests: every stage of the night can be reached, the seats fit inside the cabin with head
      room, the cabin opens on the camera's side, the mood lights change colour; and for every scene, every
      animation and action it names exists.
+   - The private jet (`private_jet`, CITY): called beside you, she boards, it takes off, climbs over 60 blocks,
+     goes through every phase to the landing and lands within 12 blocks of the spot, on the ground; the lounge is
+     drawn from your seat; the jet night goes view > you > beside > kiss > cuddle > end with flutes; an empty jet
+     leaves. Logic tests: the night can all be reached and stays PG, every seat has a cushion under it and room
+     above, there are windows at eye height.
    - The world map (`.github/workflows/world-map.yml`, by hand): builds everything into one superflat world with the
      real game, checks every place, every street, a lane of every highway every 300 blocks (at its height), the room
      under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a
