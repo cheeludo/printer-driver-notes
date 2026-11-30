@@ -4474,8 +4474,16 @@ public class SceneShots implements FabricClientGameTest {
                             var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
                             var pl = server.getPlayerList().getPlayers().get(0);
                             var bell = at.bell();
-                            var her = SceneStage.girl();
-                            if (her != null && !her.isRemoved()) her.teleportTo(at.stand().x, at.stand().y, at.stand().z);
+                            // (the girl of yours nearest you: the one at the last spot with you)
+                            GirlFriendEntity her = null;
+                            for (var g : server.overworld().getEntitiesOfClass(GirlFriendEntity.class, pl.getBoundingBox().inflate(256),
+                                g -> !(g instanceof com.beckytidus.girlfriendmod.entity.FriendEntity) && !g.isRemoved() && pl.getUUID().equals(g.getOwnerUUID())))
+                                if (her == null || g.distanceToSqr(pl) < her.distanceToSqr(pl)) her = g;
+                            if (her == null) her = SceneStage.girl();
+                            if (her != null && !her.isRemoved()) {
+                                her.stopRiding();
+                                her.teleportTo(at.stand().x, at.stand().y, at.stand().z);
+                            }
                             pl.teleportTo(server.overworld(), bell.getX() + 0.5, at.y() + 1, bell.getZ() + 0.5, java.util.Set.of(), at.spot().yaw() + 180, 0, true);
                         });
                         settle(ctx, 20, 240);
@@ -4783,7 +4791,8 @@ public class SceneShots implements FabricClientGameTest {
                     sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), riMall.getX() + 273.5, riMall.getY() + 1, riMall.getZ() + 50.5, java.util.Set.of(), 0, 0, true));
                     ctx.waitTicks(60);
                     String showroom = "";
-                    for (int lt = 0; lt < 10; lt++) {
+                    // (light is worked out a little at a time after a big build: up to 20 seconds)
+                    for (int lt = 0; lt < 20; lt++) {
                         if (lt > 0) ctx.waitTicks(20);
                         showroom = sp.getServer().computeOnServer(server -> {
                             var lvl = server.overworld();
