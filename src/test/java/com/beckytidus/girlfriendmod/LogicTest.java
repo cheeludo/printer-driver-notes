@@ -7,6 +7,7 @@ import com.beckytidus.girlfriendmod.city.StreetTraffic;
 import com.beckytidus.girlfriendmod.city.WorldTour;
 import com.beckytidus.girlfriendmod.city.WorldMap;
 import com.beckytidus.girlfriendmod.city.Districts;
+import com.beckytidus.girlfriendmod.city.Highways;
 import com.beckytidus.girlfriendmod.shop.Shop;
 import com.beckytidus.girlfriendmod.shop.ShopServer;
 import com.beckytidus.girlfriendmod.talk.Topics;
@@ -22,6 +23,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -266,5 +268,130 @@ class LogicTest {
                 assertFalse(inside, "a road " + l + " runs through " + b.id());
             }
         }
+    }
+
+    // ---------------------------------------------------------------- the spread-out world and its highways
+
+    /** The places of a spread-out world round a city at (0, 0)-(330, 330) with its airport south of it. */
+    static List<WorldMap.Box> spreadPlaces() {
+        List<WorldMap.Box> out = new java.util.ArrayList<>();
+        var at = Highways.spread(165, 165);
+        for (Districts.Kind k : Districts.everything()) {
+            int[] o = at.get(k.id());
+            assertNotNull(o, k.id() + " has no place in the spread-out world");
+            out.add(new WorldMap.Box(k.id(), o[0], o[1], o[0] + k.w(), o[1] + k.d()));
+        }
+        return out;
+    }
+
+    static WorldMap.Box spreadMetro() {
+        return WorldMap.ring(List.of(new WorldMap.Box("city", 0, 0, 330, 330), new WorldMap.Box("airport", -35, 380, 365, 532),
+            new WorldMap.Box("beach", 370, 60, 650, 260), new WorldMap.Box("club", -300, 100, -220, 164), new WorldMap.Box("garage", 100, -260, 180, -200)));
+    }
+
+    @Test
+    void theSpreadOutWorldKeepsEverythingFarApart() {
+        List<WorldMap.Box> all = spreadPlaces();
+        WorldMap.Box metro = spreadMetro();
+        for (int i = 0; i < all.size(); i++) {
+            WorldMap.Box a = all.get(i);
+            double d = Math.hypot((a.x0() + a.x1()) / 2.0 - 165, (a.z0() + a.z1()) / 2.0 - 165);
+            assertTrue(d > Highways.METRO_R + 200, a.id() + " is only " + (int) d + " from the city's middle");
+            assertFalse(metro.hits(a.x0(), a.z0(), a.x1(), a.z1(), 400), a.id() + " is on top of the city");
+            for (int j = i + 1; j < all.size(); j++) {
+                WorldMap.Box b = all.get(j);
+                assertFalse(a.hits(b.x0(), b.z0(), b.x1(), b.z1(), 150), a.id() + " and " + b.id() + " are less than 150 apart");
+            }
+        }
+        // way out: the far World Tour cities are thousands of blocks from the city
+        double far = 0;
+        for (WorldMap.Box a : all) far = Math.max(far, Math.hypot((a.x0() + a.x1()) / 2.0 - 165, (a.z0() + a.z1()) / 2.0 - 165));
+        assertTrue(far > 5500, "the furthest place is only " + (int) far + " out");
+    }
+
+    @Test
+    void highwaysJoinEverythingAndBridgeEveryCrossing() {
+        List<WorldMap.Box> all = spreadPlaces();
+        WorldMap.Box metro = spreadMetro();
+        Highways.Plan plan = Highways.plan(all, metro);
+        assertTrue(plan.unreached().isEmpty(), "no highway to " + plan.unreached());
+        assertEquals(all.size() + 1, plan.nodes().size());
+        // a real network: more than a tree, with loops (the beltway, the rings) and at least one bridge
+        assertTrue(plan.roads().size() >= plan.nodes().size() + 10, "only " + plan.roads().size() + " highways");
+        assertTrue(plan.roads().stream().filter(Highways.Road::extra).count() >= 10, "hardly any extra links");
+        assertTrue(plan.crossings().size() >= 1, "no bridges anywhere");
+        assertTrue(plan.length() > 60000, "only " + (int) plan.length() + " blocks of highway");
+        java.util.Map<String, Integer> degree = new java.util.HashMap<>();
+        for (Highways.Road r : plan.roads()) {
+            degree.merge(r.a(), 1, Integer::sum);
+            degree.merge(r.b(), 1, Integer::sum);
+        }
+        for (String id : plan.nodes()) assertTrue(degree.getOrDefault(id, 0) >= 1, id + " has no highway");
+        assertTrue(degree.get("city") >= 4, "the city only has " + degree.get("city") + " highways out");
+        List<WorldMap.Box> nodes = new java.util.ArrayList<>(all);
+        nodes.add(metro);
+        for (int i = 0; i < plan.roads().size(); i++) {
+            Highways.Road r = plan.roads().get(i);
+            double len = r.length();
+            // it keeps off every place but its own two
+            for (WorldMap.Box b : nodes) {
+                if (b.id().equals(r.a()) || b.id().equals(r.b())) continue;
+                for (double s = 0; s <= len; s += 5) {
+                    Highways.P p = r.at(s);
+                    assertFalse(b.hits((int) Math.floor(p.x()), (int) Math.floor(p.z()), (int) Math.floor(p.x()) + 1, (int) Math.floor(p.z()) + 1, Highways.W / 2 + 20),
+                        r.a() + "-" + r.b() + " runs through " + b.id());
+                }
+            }
+            // flat at the ends, gentle ramps, never higher than a bridge
+            for (double s = 0; s <= len; s += 1) {
+                double h = r.height(s);
+                assertTrue(h >= 0 && h <= Highways.UP + 1e-9, "height " + h);
+                if (s < Highways.END_FLAT + 1 || s > len - Highways.END_FLAT - 1) assertEquals(0.0, h, 1e-9, r.a() + "-" + r.b() + " isn't flat at its end");
+                assertTrue(Math.abs(r.height(s + 1) - h) <= 0.15, r.a() + "-" + r.b() + " is too steep at " + s);
+            }
+            // its slip roads start at its places' doors
+            assertTrue(r.inA().dist(r.outA()) >= Highways.OUT - 1 && r.inA().dist(r.outA()) <= Highways.OUT + 3, "slip road length");
+            for (int j = i + 1; j < plan.roads().size(); j++) {
+                Highways.Road o = plan.roads().get(j);
+                boolean shares = o.a().equals(r.a()) || o.a().equals(r.b()) || o.b().equals(r.a()) || o.b().equals(r.b());
+                // every crossing of the main runs is a bridge: the later one up, the earlier one down on the ground
+                double[] hit = crossing(r.outA(), r.outB(), o.outA(), o.outB());
+                // (two from the same place that cross right by its door just meet there)
+                if (hit != null && shares) {
+                    Highways.P at = r.at(hit[0] * len);
+                    for (Highways.P end : new Highways.P[]{r.outA(), r.outB()})
+                        if (at.dist(end) < 150 && (end.dist(o.outA()) < 1 || end.dist(o.outB()) < 1)) hit = null;
+                }
+                if (hit != null) {
+                    int ii = i, jj = j;
+                    assertTrue(plan.crossings().stream().anyMatch(c -> c.upper() == jj && c.lower() == ii), r.a() + "-" + r.b() + " and " + o.a() + "-" + o.b() + " cross with no bridge");
+                    assertEquals(Highways.UP, o.height(hit[1] * o.length()), 1e-9, "the bridge isn't up where it crosses");
+                    for (double t = -Highways.W; t <= Highways.W; t += 1) assertEquals(0.0, r.height(hit[0] * len + t), 1e-9, "the road under the bridge isn't on the ground");
+                }
+                // slip roads cross nothing (but roads from the same door meet there)
+                if (shares) continue;
+                Highways.P[][] pr = r.pieces(), po = o.pieces();
+                for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) {
+                    if (x == 1 && y == 1) continue;
+                    assertNull(crossing(pr[x][0], pr[x][1], po[y][0], po[y][1]), "a slip road of " + r.a() + "-" + r.b() + " crosses " + o.a() + "-" + o.b());
+                }
+            }
+        }
+    }
+
+    static double[] crossing(Highways.P a0, Highways.P a1, Highways.P b0, Highways.P b1) {
+        double rx = a1.x() - a0.x(), rz = a1.z() - a0.z(), sx = b1.x() - b0.x(), sz = b1.z() - b0.z();
+        double den = rx * sz - rz * sx;
+        if (Math.abs(den) < 1e-9) return null;
+        double qx = b0.x() - a0.x(), qz = b0.z() - a0.z();
+        double t = (qx * sz - qz * sx) / den, u = (qx * rz - qz * rx) / den;
+        return t <= 0 || t >= 1 || u <= 0 || u >= 1 ? null : new double[]{t, u};
+    }
+
+    @Test
+    void highwaySignsSpellThePlace() {
+        assertEquals("MINI PARIS", Highways.signName("🗼 Mini Paris"));
+        assertEquals("MINI GREECE", Highways.signName("🇬🇷 Mini Greece"));
+        assertEquals("CITY CENTRE", Highways.signName("City centre"));
     }
 }

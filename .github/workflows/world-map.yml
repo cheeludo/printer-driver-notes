@@ -11,7 +11,7 @@ permissions:
 jobs:
   build-world:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -28,7 +28,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon help > /dev/null 2>&1 || ./gradlew --no-daemon help > /dev/null 2>&1 || true
-          xvfb-run -a -s "-screen 0 1280x720x24" timeout 6600 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 13800 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
           grep -E "GF CHECK|GF world map|What went wrong" shots.log | sed -E 's/^.*(GF )/\1/' | cut -c1-400 || true
           ls -la build/run/clientGameTest/girlfriend-world.zip || true
       - name: publish the world and its pictures

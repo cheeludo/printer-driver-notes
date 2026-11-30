@@ -22,7 +22,13 @@ past the tests, a test that would have caught it is added in the same change.
    - the World Tour layout: at least 100 photo spots, each square, tripod and landmark inside its city, the camera
      on the far side from the landmark, no two spots on top of each other, and the cities' grid never overlapping
      each other or the far-east districts;
-   - the world map's roads: every place gets a road out, and no road runs through another place.
+   - the world map's roads: every place gets a road out, and no road runs through another place;
+   - the spread-out world: every district and World Tour city at least 150 from every other and far from the city,
+     the furthest more than 5500 out;
+   - the highways: every place reached, more links than a bare tree (loops, at least 10 extra links), at least one
+     bridge, the city with 4 or more highways out, no main run through a place, flat at the ends, never steeper than
+     0.15, slip roads never crossed, and every crossing a bridge (the later highway up at full height, the one under it
+     on the ground).
 3. **Startup test** (build workflow): a real dedicated server spawns girlfriends, runs every job, outfit and scene,
    then saves. A second start loads it all back.
 4. **Game tests** (`src/gametest`, the scene-screenshots workflow): the real game client under a virtual display.
@@ -47,7 +53,9 @@ past the tests, a test that would have caught it is added in the same change.
      water and her, like the game's own third-person camera.
    - Every part checks that every block name a builder asked for exists (`blocks_real_part<k>`).
    - The world map (`.github/workflows/world-map.yml`, by hand): builds everything into one superflat world with the
-     real game, checks every place and every road, takes pictures from the air, and publishes girlfriend-world.zip.
+     real game, checks every place, every street, a lane of every highway every 300 blocks (at its height), the room
+     under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a
+     highway sign, and publishes girlfriend-world.zip.
 5. **Report** (`.github/scripts/test_report.py`): puts the parts together and writes REPORT.md on the
    scene-shots branch. The run fails on:
    - any failed check;

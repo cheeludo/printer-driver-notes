@@ -65,8 +65,34 @@ public final class WorldMap {
         QUEUE.add("#roads");
         who = p;
         roadsQueued = false;
-        return "Building everything in this world, one place after another (" + QUEUE.size() + " steps): the city, the airport, the beach, "
-            + Districts.ALL.length + " districts and " + Districts.TOUR.length + " World Tour cities, then the roads between them. Places you already have are kept.";
+        // from now on this world's places are spread out wide (the districts on a ring 1600 out, the World Tour further)
+        try {
+            java.nio.file.Files.writeString(spreadFile(server), "spread out, joined by highways\n");
+        } catch (java.io.IOException e) {
+            GirlfriendMod.LOGGER.warn("[world map] couldn't save the layout", e);
+        }
+        return "Building everything in this world, one place after another: the city, the airport, the beach, "
+            + Districts.ALL.length + " districts and " + Districts.TOUR.length + " World Tour cities, spread out over " + 2 * Highways.R_OUTER / 1000
+            + " thousand blocks, then the streets and the highways between them. Places you already have are kept.";
+    }
+
+    private static java.nio.file.Path spreadFile(MinecraftServer server) {
+        return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_spread.txt");
+    }
+
+    /**
+     * Where a district or World Tour city goes in a spread-out world (one {@code /girlfriend everything} has been run
+     * in): on its ring round the city. Null if this world isn't spread out, there's no city, or something's already
+     * built there.
+     */
+    public static BlockPos spreadOrigin(MinecraftServer server, Districts.Kind k) {
+        if (!java.nio.file.Files.exists(spreadFile(server))) return null;
+        var place = CityLife.place(server);
+        if (place == null || place.span() <= 0) return null;
+        int[] at = Highways.spread(place.x0() + place.span() / 2, place.z0() + place.span() / 2).get(k.id());
+        if (at == null) return null;
+        for (Box b : boxes(server)) if (!b.id().equals(k.id()) && b.hits(at[0], at[1], at[0] + k.w(), at[1] + k.d(), 60)) return null;
+        return new BlockPos(at[0], place.ground(), at[1]);
     }
 
     public static boolean busy() {
@@ -135,6 +161,16 @@ public final class WorldMap {
         if (cmd.equals("#roads")) {
             lastResult = roads(server.overworld());
             GirlfriendMod.LOGGER.info("[world map] roads: {}", lastResult);
+            // then each highway as a build of its own (so the ground it crosses is let go of between them)
+            if (lastPlan != null) for (int i = lastPlan.roads().size() - 1; i >= 0; i--) QUEUE.add(0, "#hw " + i);
+            return;
+        }
+        if (cmd.startsWith("#hw ")) {
+            int i = Integer.parseInt(cmd.substring(4).trim());
+            if (lastPlan == null || i >= lastPlan.roads().size()) return;
+            var r = lastPlan.roads().get(i);
+            GirlfriendMod.LOGGER.info("[world map] highway {} of {}: {} to {} ({} blocks, {} bridges)", i + 1, lastPlan.roads().size(), r.a(), r.b(), (int) r.length(), r.bumps().size());
+            BuildQueue.submit(server.overworld(), Highways.steps(lastPlan, i, lastGround, names()), null, null);
             return;
         }
         if (built(server, cmd)) return;
@@ -195,14 +231,55 @@ public final class WorldMap {
 
     // ---------------------------------------------------------------- roads
 
-    /** Plans and lays every road. Returns a summary. */
+    /** The highways planned last (laid one after another as steps of their own). */
+    public static volatile Highways.Plan lastPlan;
+    public static volatile int lastGround;
+
+    /** Each place's name, for the highway signs. */
+    static java.util.Map<String, String> names() {
+        java.util.Map<String, String> m = new java.util.HashMap<>();
+        for (Districts.Kind k : Districts.everything()) m.put(k.id(), k.label());
+        m.put("city", "City centre");
+        return m;
+    }
+
+    /** The city and what's round it (the airport, the beach, the club...): everything within METRO_R of its middle. */
+    public static List<Box> metro(List<Box> all) {
+        Box city = null;
+        for (Box b : all) if (b.id().equals("city")) city = b;
+        if (city == null) return new ArrayList<>(all);
+        double cx = (city.x0() + city.x1()) / 2.0, cz = (city.z0() + city.z1()) / 2.0;
+        List<Box> out = new ArrayList<>();
+        for (Box b : all) if (Math.hypot((b.x0() + b.x1()) / 2.0 - cx, (b.z0() + b.z1()) / 2.0 - cz) <= Highways.METRO_R) out.add(b);
+        return out;
+    }
+
+    /** The ring road round some places (the box it runs along). */
+    public static Box ring(List<Box> some) {
+        int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (Box b : some) {
+            minX = Math.min(minX, b.x0());
+            minZ = Math.min(minZ, b.z0());
+            maxX = Math.max(maxX, b.x1());
+            maxZ = Math.max(maxZ, b.z1());
+        }
+        return new Box("city", minX - RING_PAD, minZ - RING_PAD, maxX + RING_PAD, maxZ + RING_PAD);
+    }
+
+    /** Plans every road: the city's own streets now, the highways as steps after. Returns a summary. */
     public static String roads(ServerLevel level) {
         MinecraftServer server = level.getServer();
-        List<Box> all = boxes(server);
-        if (all.size() < 2) return "nothing to join";
+        List<Box> every = boxes(server);
+        if (every.size() < 2) return "nothing to join";
         var place = CityLife.place(server);
-        int g = place != null ? place.ground() : Districts.origin(server, all.get(0).id()) != null ? Districts.origin(server, all.get(0).id()).getY() : level.getSeaLevel();
-        List<Line> lines = plan(all);
+        int g = place != null ? place.ground() : Districts.origin(server, every.get(0).id()) != null ? Districts.origin(server, every.get(0).id()).getY() : level.getSeaLevel();
+        // the city and what's round it get streets; everything further out gets highways
+        List<Box> all = metro(every);
+        List<Box> far = new ArrayList<>(every);
+        far.removeAll(all);
+        lastGround = g;
+        lastPlan = far.isEmpty() ? null : Highways.plan(far, all.isEmpty() ? null : ring(all));
+        List<Line> lines = all.size() < 2 ? new ArrayList<>() : plan(all);
         lastLines.clear();
         lastLines.addAll(lines);
         List<Consumer<BuildQueue.Builder>> steps = new ArrayList<>();
@@ -228,7 +305,13 @@ public final class WorldMap {
             }
         }
         BuildQueue.submit(level, steps, null, null);
-        return lines.size() + " roads, " + length + " blocks long, joining " + all.size() + " places";
+        String out = lines.size() + " streets, " + length + " blocks long, joining " + all.size() + " places";
+        if (lastPlan != null) {
+            long extras = lastPlan.roads().stream().filter(Highways.Road::extra).count();
+            out += "; " + lastPlan.roads().size() + " highways (" + extras + " extra links), " + (int) lastPlan.length() + " blocks long, "
+                + lastPlan.crossings().size() + " bridges, joining " + lastPlan.nodes().size() + " places" + (lastPlan.unreached().isEmpty() ? "" : ", not reached: " + lastPlan.unreached());
+        }
+        return out;
     }
 
     /**

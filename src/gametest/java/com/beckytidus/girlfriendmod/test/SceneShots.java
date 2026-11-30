@@ -5944,7 +5944,7 @@ public class SceneShots implements FabricClientGameTest {
             return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize();
         });
         // one place at a time, with a pause between so the game saves and lets go of the ground it just built
-        for (int guard = 0; guard < 80; guard++) {
+        for (int guard = 0; guard < 300; guard++) {
             String next = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.WorldMap.nextStep());
             if (next.isEmpty()) break;
             long t0 = System.currentTimeMillis();
@@ -5972,9 +5972,39 @@ public class SceneShots implements FabricClientGameTest {
                 String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
                 if (!java.util.Set.of("black_concrete", "yellow_concrete", "white_concrete", "polished_andesite").contains(name)) bad++;
             }
-            return "places=" + boxes.size() + " missing=[" + missing.toString().trim() + "] roads=" + n + " roadsNotLaid=" + bad + " | " + com.beckytidus.girlfriendmod.city.WorldMap.lastResult;
+            // every highway really laid (a lane every 300 blocks, at its height: up on its bridges), and room under every bridge
+            var hp = com.beckytidus.girlfriendmod.city.WorldMap.lastPlan;
+            int hwBad = 0, hwN = 0, under = 0, spread = 0;
+            String firstBad = "";
+            if (hp != null) {
+                for (double[] q : com.beckytidus.girlfriendmod.city.Highways.samples(hp, 300)) {
+                    var pos = new net.minecraft.core.BlockPos((int) Math.floor(q[0]), g + (int) q[1], (int) Math.floor(q[2]));
+                    String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(server.overworld().getBlockState(pos).getBlock()).getPath();
+                    hwN++;
+                    if (!com.beckytidus.girlfriendmod.city.Highways.SURFACE.contains(name)) {
+                        hwBad++;
+                        if (firstBad.isEmpty()) firstBad = pos.toShortString() + "=" + name;
+                    }
+                }
+                for (var c : hp.crossings()) {
+                    int x = (int) Math.floor(c.at().x()), z = (int) Math.floor(c.at().z());
+                    for (int y = g + 3; y <= g + com.beckytidus.girlfriendmod.city.Highways.UP - 3; y++)
+                        if (!server.overworld().getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) under++;
+                    String top = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(server.overworld().getBlockState(new net.minecraft.core.BlockPos(x, g + com.beckytidus.girlfriendmod.city.Highways.UP, z)).getBlock()).getPath();
+                    if (!com.beckytidus.girlfriendmod.city.Highways.SURFACE.contains(top)) under++;
+                }
+                // and spread out: the furthest place thousands of blocks from the city
+                for (var b : boxes) spread = Math.max(spread, (int) Math.hypot((b.x0() + b.x1()) / 2.0, (b.z0() + b.z1()) / 2.0));
+            }
+            return "places=" + boxes.size() + " missing=[" + missing.toString().trim() + "] roads=" + n + " roadsNotLaid=" + bad
+                + " highways=" + (hp == null ? 0 : hp.roads().size()) + " bridges=" + (hp == null ? 0 : hp.crossings().size()) + " unreached=" + (hp == null ? "[no plan]" : hp.unreached())
+                + " hwSamples=" + hwN + " hwNotLaid=" + hwBad + (firstBad.isEmpty() ? "" : " (" + firstBad + ")") + " bridgeBlocked=" + under + " furthest=" + spread
+                + " | " + com.beckytidus.girlfriendmod.city.WorldMap.lastResult;
         });
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_export {} {}", summary, summary.contains("missing=[]") && summary.contains("roadsNotLaid=0") ? "PASS" : "FAIL");
+        boolean ok = summary.contains("missing=[]") && summary.contains("roadsNotLaid=0") && summary.contains("hwNotLaid=0 ") && summary.contains("bridgeBlocked=0 ")
+            && summary.contains("unreached=[] ") && !summary.contains("highways=0 ") && !summary.contains("bridges=0 ");
+        int furthest = Integer.parseInt(summary.replaceAll(".*furthest=(\\d+).*", "$1"));
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_export {} {}", summary, ok && furthest > 5000 ? "PASS" : "FAIL");
         // pictures from the air: over the city, the districts, the World Tour
         java.util.List<double[]> views = sp.getServer().computeOnServer(server -> {
             java.util.List<double[]> v = new java.util.ArrayList<>();
@@ -5999,6 +6029,40 @@ public class SceneShots implements FabricClientGameTest {
             ctx.waitTicks(20);
             settle(ctx, 40, 400);
             ctx.takeScreenshot(String.format(java.util.Locale.ROOT, "map_%.0f_%.0f", v[0], v[1]));
+        }
+        // the highways: each bridge from the side, a skyway on its pillars, and the view down a highway past its first sign
+        java.util.List<float[]> hwViews = sp.getServer().computeOnServer(server -> {
+            java.util.List<float[]> v = new java.util.ArrayList<>();
+            var hp = com.beckytidus.girlfriendmod.city.WorldMap.lastPlan;
+            if (hp == null) return v;
+            for (var c : hp.crossings()) {
+                if (v.size() >= 3) break;
+                var up = hp.roads().get(c.upper());
+                // from beside the bridge, 70 out and 25 up, looking at it
+                double sx = c.at().x() - up.dz() * 70 + up.dx() * 30, sz = c.at().z() + up.dx() * 70 + up.dz() * 30;
+                v.add(view(sx, gy + 25, sz, c.at().x(), gy + 6, c.at().z()));
+            }
+            for (var r : hp.roads()) {
+                if (r.bumps().isEmpty() || r.bumps().get(0)[1] < 300) continue;
+                var mid = r.at(r.length() / 2 + 200);
+                v.add(view(mid.x() - r.dz() * 60, gy + 18, mid.z() + r.dx() * 60, mid.x() + r.dx() * 60, gy + 8, mid.z() + r.dz() * 60));
+                break;
+            }
+            var r0 = hp.roads().get(hp.roads().size() - 1);
+            var a = r0.at(20);
+            var b = r0.at(140);
+            v.add(view(a.x() + r0.dz() * 3, gy + 6, a.z() - r0.dx() * 3, b.x(), gy + 4, b.z()));
+            return v;
+        });
+        for (float[] v : hwViews) {
+            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], v[1], v[2], java.util.Set.of(), v[3], v[4], true));
+            ctx.runOnClient(mc -> {
+                mc.player.setYRot(v[3]);
+                mc.player.setXRot(v[4]);
+            });
+            ctx.waitTicks(20);
+            settle(ctx, 40, 400);
+            ctx.takeScreenshot(String.format(java.util.Locale.ROOT, "map_highway_%.0f_%.0f", v[0], v[2]));
         }
         sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
         ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
@@ -6028,6 +6092,12 @@ public class SceneShots implements FabricClientGameTest {
         } catch (java.io.IOException e) {
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_zip {} FAIL", e.toString());
         }
+    }
+
+    /** A camera at (x, y, z) looking at (tx, ty, tz): {x, y, z, yaw, pitch}. */
+    static float[] view(double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        return new float[]{(float) x, (float) y, (float) z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))};
     }
 
     /** A World Tour mark: a block of its kind within its reach of where it should be (on either side). */

@@ -89,6 +89,9 @@ public final class Districts {
         var place = CityLife.place(p.level().getServer());
         if (place != null && place.span() > 0 && p.level().dimension().toString().replace(' ', '_').equals(place.dim())) {
             int x0 = place.x0(), z0 = place.z0(), s = place.span(), g = place.ground();
+            // a world with everything in it: spread out wide, joined by highways
+            BlockPos spread = WorldMap.spreadOrigin(p.level().getServer(), k);
+            if (spread != null) return spread;
             return switch (k.id()) {
                 case "vegas" -> new BlockPos(x0 - 10, g, z0 + s + 50 + AirportBuilder.D + 30); // south of the city (past the airport)
                 case "museum" -> new BlockPos(x0 + s + 40, g, z0 - Museum.D - 30);  // north-east, past the beach
