@@ -277,6 +277,8 @@ public final class SceneStage {
                 level.setBlock(new BlockPos(bx, Y + 1, 0), b.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 3);
                 level.setBlock(new BlockPos(bx, Y + 1, -1), b.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 3);
             }
+            // a lantern in each back corner: a dim, cosy room rather than a black box
+            for (int lx : new int[]{-4, 4}) level.setBlock(new BlockPos(lx, Y + 1, -4), Blocks.LANTERN.defaultBlockState(), 3);
             cmd(server, "time set midnight");
             tp(server, p, 0.5, Y + 1, 1.5, 180, 10);
             gf.teleportTo(1.5, Y + 1, 1.5);

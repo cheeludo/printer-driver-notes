@@ -259,6 +259,7 @@ public final class Traffic {
         AABB look = car.getBoundingBox().inflate(7, 1, 7);
         double nearest = 99;
         Entity blocker = null;
+        boolean youInTheWay = false; // (honks at you even if she, or someone else, is standing nearer)
         for (Entity e : level.getEntities(car, look, e -> e.isAlive() && !e.isSpectator() && !car.hasPassenger(e)
             && (e instanceof net.minecraft.world.entity.LivingEntity || e instanceof CarEntity))) {
             if (e.getVehicle() != null && e.getVehicle() != car) continue; // count the car, not the people in it
@@ -266,6 +267,7 @@ public final class Traffic {
             if (d.police && !(e instanceof ServerPlayer) && !(e instanceof CarEntity c2 && c2.getControllingPassenger() instanceof ServerPlayer)) continue; // sirens on: traffic makes way
             Vec3 rel = e.position().subtract(pos);
             double ahead = rel.x * fwd.x + rel.z * fwd.z, side = Math.abs(rel.x * fwd.z - rel.z * fwd.x);
+            if (ahead > 0.5 && side < 1.8 && ahead < 7 && e instanceof ServerPlayer) youInTheWay = true;
             if (ahead > 0.5 && side < 1.8 && ahead < nearest) {
                 nearest = ahead;
                 blocker = e;
@@ -282,7 +284,7 @@ public final class Traffic {
             d.stopped++;
             if (d.why.equals("light") && d.stopped == 1) redStops++;
             // someone standing in the road: a polite honk, then a less polite one
-            if (blocker instanceof ServerPlayer && d.stopped > 40 && d.honkCooldown <= 0) {
+            if (youInTheWay && d.why.equals("blocked") && d.stopped > 40 && d.honkCooldown <= 0) {
                 level.playSound(null, car.getX(), car.getY(), car.getZ(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 1f, 1.6f);
                 d.honkCooldown = 60;
                 honks++;

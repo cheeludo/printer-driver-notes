@@ -1894,6 +1894,9 @@ public class SceneShots implements FabricClientGameTest {
                     var c = cars.get(0);
                     var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, c.getYRot());
                     pl.teleportTo(server.overworld(), c.getX() + fwd.x * 6, c.getY(), c.getZ() + fwd.z * 6, java.util.Set.of(), c.getYRot() + 180, 10f, true);
+                    // she's standing between you and the car: it still honks at you
+                    var her = SceneStage.girl();
+                    if (her != null && her.getVehicle() == null) her.teleportTo(c.getX() + fwd.x * 4.6, c.getY(), c.getZ() + fwd.z * 4.6);
                     return c.getUUID().toString();
                 });
                 ctx.waitTicks(110);
@@ -3609,9 +3612,7 @@ public class SceneShots implements FabricClientGameTest {
                             double[] v = views[vi];
                             sp.getServer().runOnServer(server -> {
                                 // (on the district's own ground: a fall from too high, or into the void, ends the run)
-                                var pl = server.getPlayerList().getPlayers().get(0);
-                                pl.teleportTo(server.overworld(), o.getX() + v[5], o.getY() + 1, o.getZ() + v[6], java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
-                                pl.setHealth(pl.getMaxHealth());
+                                standOnTop(server.getPlayerList().getPlayers().get(0), o.getX() + v[5], o.getZ() + v[6], o.getY() + 1);
                             });
                             ctx.runOnClient(mc -> {
                                 mc.gui.setScreen(null);
@@ -6782,13 +6783,13 @@ public class SceneShots implements FabricClientGameTest {
                 double ry = Math.toRadians(yaw);
                 Vec3 look = new Vec3(-Math.sin(ry), 0, Math.cos(ry));
                 Vec3 eye = g.position().add(0, height, 0);
-                // (closer in if someone's standing in the way: never inside another girl)
+                // (closer in if someone's standing in the way: never inside another girl, or you when she turns to look at you)
                 double use = dist;
                 for (boolean inside = true; inside && use > 0.3; ) {
                     Vec3 c = eye.subtract(look.scale(use));
                     inside = false;
                     for (var o : mc.level.entitiesForRendering())
-                        if (o != g && o != mc.player && o instanceof net.minecraft.world.entity.LivingEntity && o.getBoundingBox().inflate(0.15).contains(c)) inside = true;
+                        if (o != g && o instanceof net.minecraft.world.entity.LivingEntity && o.getBoundingBox().inflate(0.15).contains(c)) inside = true;
                     if (inside) use -= 0.1;
                 }
                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = eye.subtract(look.scale(use));
@@ -6935,16 +6936,28 @@ public class SceneShots implements FabricClientGameTest {
 
     private static com.beckytidus.girlfriendmod.city.StreetTraffic.Junction SS_J;
 
+    /**
+     * Puts you at (x, z), standing on whatever is there, with clear air for your feet and eyes (eyes inside a block
+     * cover the whole picture with it). Built blocks don't always update the height map, so this looks for itself.
+     */
+    static void standOnTop(net.minecraft.server.level.ServerPlayer pl, double x, double z, int fromY) {
+        var lvl = (net.minecraft.server.level.ServerLevel) pl.level();
+        int px = (int) Math.floor(x + 0.5), pz = (int) Math.floor(z + 0.5);
+        lvl.getChunk(px >> 4, pz >> 4);
+        int y = Math.max(fromY, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, px, pz));
+        for (int tries = 0; tries < 300; tries++, y++) {
+            var feet = new net.minecraft.core.BlockPos(px, y, pz);
+            if (lvl.getBlockState(feet).getCollisionShape(lvl, feet).isEmpty() && lvl.getBlockState(feet.above()).isAir()) break;
+        }
+        pl.teleportTo(lvl, px + 0.5, y, pz + 0.5, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
+        pl.setHealth(pl.getMaxHealth());
+    }
+
     private static void shot(ClientGameTestContext ctx, TestSingleplayerContext sp, net.minecraft.core.BlockPos o, double[] v, String name) {
         sp.getServer().runOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
             // you stand by the camera, on top of whatever's there (inside a wall, the game would cover the picture with it)
-            var lvl = server.overworld();
-            int px = (int) Math.floor(o.getX() + v[5] + 0.5), pz = (int) Math.floor(o.getZ() + v[6] + 0.5);
-            lvl.getChunk(px >> 4, pz >> 4);
-            int py = Math.max(o.getY() + 1, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, px, pz));
-            pl.teleportTo(lvl, px + 0.5, py, pz + 0.5, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
-            pl.setHealth(pl.getMaxHealth());
+            standOnTop(pl, o.getX() + v[5], o.getZ() + v[6], o.getY() + 1);
         });
         ctx.runOnClient(mc -> {
             mc.gui.setScreen(null);
@@ -6966,6 +6979,10 @@ public class SceneShots implements FabricClientGameTest {
             mc.level.getBlockState(net.minecraft.core.BlockPos.containing(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos)).getBlock()).getPath()) + " eyesIn=" + (mc.player == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
             mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition())).getBlock()).getPath()));
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={} screen={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck, onScreen);
+        // your eyes in a block paint it over the whole picture
+        String eyes = onScreen.replaceAll(".*eyesIn=", "");
+        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?"))
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK eyes_clear {} eyesIn={} FAIL", name, eyes);
         checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
     }
