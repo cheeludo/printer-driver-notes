@@ -123,7 +123,7 @@ public final class Sightseeing {
     /** Puts you two on the spot and has your game take the picture. */
     public static void take(ServerPlayer p, At a) {
         ServerLevel level = (ServerLevel) p.level();
-        level.playSound(null, a.bell(), SoundEvents.BELL_BLOCK.value(), SoundSource.BLOCKS, 0.5f, 1.8f);
+        level.playSound(null, a.bell(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 0.5f, 1.8f);
         float face = a.spot().yaw();
         double r = Math.toRadians(face);
         // side by side, across the square (the camera sees you on the left, her on the right)
