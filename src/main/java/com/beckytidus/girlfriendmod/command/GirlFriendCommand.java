@@ -416,7 +416,20 @@ public class GirlFriendCommand {
                 reply(context, com.beckytidus.girlfriendmod.city.WorldMap.start(context.getSource().getPlayerOrException()));
                 return 1;
             }))
-            .then(Commands.literal("figure").then(Commands.literal("set")
+            .then(Commands.literal("figure").then(Commands.literal("shape")
+                .then(Commands.argument("bust", IntegerArgumentType.integer(0, com.beckytidus.girlfriendmod.content.FigureShapes.BUST.length - 1))
+                .then(Commands.argument("rear", IntegerArgumentType.integer(0, com.beckytidus.girlfriendmod.content.FigureShapes.REAR.length - 1)).executes(context -> {
+                    GirlFriendEntity g = findMine(context.getSource().getPlayerOrException());
+                    if (g == null) {
+                        reply(context, "She needs to be nearby.");
+                        return 0;
+                    }
+                    g.setBustShape(IntegerArgumentType.getInteger(context, "bust"));
+                    g.setRearShape(IntegerArgumentType.getInteger(context, "rear"));
+                    com.beckytidus.girlfriendmod.util.LookExport.write(g);
+                    reply(context, "Bust: " + com.beckytidus.girlfriendmod.content.FigureShapes.BUST[g.getBustShape()] + ", rear: " + com.beckytidus.girlfriendmod.content.FigureShapes.REAR[g.getRearShape()] + ".");
+                    return 1;
+                })))).then(Commands.literal("set")
                 .then(Commands.argument("bust", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
                 .then(Commands.argument("rear", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
                 .then(Commands.argument("hips", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))

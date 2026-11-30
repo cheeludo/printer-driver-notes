@@ -127,13 +127,19 @@ public final class FigureModel {
      * skirt) when she wears separate bottoms; otherwise from her hips' band of the body (a bikini bottom, a dress).
      */
     public static com.beckytidus.girlfriendmod.content.BodyPart.Sphere[] rearLobes(Shape s, boolean fromLegs) {
+        return rearLobes(s, fromLegs, 0);
+    }
+
+    /** As above, in one of her rear shapes (content.FigureShapes: natural, round and perky, heart, bubble). */
+    public static com.beckytidus.girlfriendmod.content.BodyPart.Sphere[] rearLobes(Shape s, boolean fromLegs, int style) {
         if (s.rear <= 0.02f) return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[0];
+        float[] st = com.beckytidus.girlfriendmod.content.FigureShapes.rear(style);
         float halfW = width(10.2f, s) / 2;
         // fuller and lower: as wide as her hips, coming down over the tops of her thighs, round from every side
-        float rx = halfW * 0.55f, cxp = halfW * 0.44f;                       // stays within her hips, so nothing shows from the front
-        float ry = 3.0f + 0.4f * s.rear, cy = 14.2f - ry;
-        float out = 1.4f * s.rear;
-        float rz = Math.min(1.8f + 1.0f * s.rear, (2f + out + 1.4f) / 2f), cz = 2f + out - rz;   // and never comes through her front
+        float rx = Math.min(halfW * 0.55f * st[0], halfW * 0.62f), cxp = Math.min(halfW * 0.44f * st[4], halfW - rx); // stays within her hips, so nothing shows from the front
+        float ry = (3.0f + 0.4f * s.rear) * st[1], cy = 14.2f - ry + st[3];
+        float out = 1.4f * s.rear * st[2];
+        float rz = Math.min((1.8f + 1.0f * s.rear) * st[2], (2f + out + 1.4f) / 2f), cz = 2f + out - rz;   // and never comes through her front
         if (fromLegs) return new com.beckytidus.girlfriendmod.content.BodyPart.Sphere[]{
             new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{cxp, cy, cz}, new float[]{rx, ry, rz}, 28f, 52f, 4f, 5f, true, 16),
             new com.beckytidus.girlfriendmod.content.BodyPart.Sphere(new float[]{-cxp, cy, cz}, new float[]{rx, ry, rz}, 12f, 20f, 4f, 5f, true, 16)};

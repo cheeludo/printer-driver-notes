@@ -177,10 +177,11 @@ public final class ClothesTextures {
             }
         }
         float bust = 0;
+        int bustShape = 0;
         for (String enc : signature.isEmpty() ? new String[0] : signature.split(";")) {
-            if (!enc.startsWith("bust=")) continue;
             try {
-                bust = Float.parseFloat(enc.substring(5));
+                if (enc.startsWith("bust=")) bust = Float.parseFloat(enc.substring(5));
+                if (enc.startsWith("bshape=")) bustShape = Integer.parseInt(enc.substring(7));
             } catch (NumberFormatException ignored) {
             }
         }
@@ -209,7 +210,7 @@ public final class ClothesTextures {
             paint(out, hairBase, t, piece, def.overHair);
         }
         if (beforeClothes != null) {
-            paintBust(out, beforeClothes, bust);
+            paintBust(out, beforeClothes, bust, bustShape);
             beforeClothes.close();
             any = true;
         }
@@ -219,6 +220,21 @@ public final class ClothesTextures {
             return null;
         }
         return out;
+    }
+
+    /** For tests: how many pixels differ between her skin painted with two signatures (-1 if it couldn't paint). */
+    public static int differ(Identifier skin, String a, String b) {
+        NativeImage ia = paintImage(skin, a, 0), ib = paintImage(skin, b, 0);
+        if (ia == null || ib == null || ia.getWidth() != ib.getWidth() || ia.getHeight() != ib.getHeight()) {
+            if (ia != null) ia.close();
+            if (ib != null) ib.close();
+            return -1;
+        }
+        int n = 0;
+        for (int y = 0; y < ia.getHeight(); y++) for (int x = 0; x < ia.getWidth(); x++) if (ia.getPixel(x, y) != ib.getPixel(x, y)) n++;
+        ia.close();
+        ib.close();
+        return n;
     }
 
     private static void paint(NativeImage out, NativeImage base, NativeImage t, Clothing.Piece piece, boolean overHair) {
@@ -258,7 +274,8 @@ public final class ClothesTextures {
      * underneath, a line between). Size 1 is her own drawing; bigger sizes grow and deepen it. Clothes get the full
      * shading, bare skin a softer one.
      */
-    private static void paintBust(NativeImage out, NativeImage skinOnly, float k) {
+    private static void paintBust(NativeImage out, NativeImage skinOnly, float k, int shape) {
+        float[] sh = com.beckytidus.girlfriendmod.content.FigureShapes.paintedBust(shape);
         int w = out.getWidth();
         float sc = w / 64f;
         NativeImage src = new NativeImage(w, out.getHeight(), true);
@@ -267,7 +284,7 @@ public final class ClothesTextures {
         float cx = 24f, cy = 22.9f, bigX = 4.3f, bigY = 3.0f + 0.55f * Math.max(0, k - 1);
         float amt = Math.min(1f, 0.35f + 0.45f * (k - 1));
         if (amt < 0) amt = 0;
-        float rx = 1.75f + 0.18f * k, ry = 1.3f + 0.5f * k, bcy = 22.4f + 0.45f * k;
+        float rx = (1.75f + 0.18f * k) * sh[0], ry = (1.3f + 0.5f * k) * sh[1], bcy = 22.4f + 0.45f * k + sh[2];
         for (int layer = 0; layer < 2; layer++) {
             int dy = layer == 0 ? 0 : 16; // her body (y 20..31) and the jacket layer over it (y 36..47)
             int x0 = Math.round(20 * sc), x1 = Math.round(28 * sc) - 1, y0 = Math.round((20 + dy) * sc), y1 = Math.round((32 + dy) * sc) - 1;

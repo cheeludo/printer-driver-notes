@@ -33,6 +33,8 @@ public class GirlfriendRenderState extends AvatarRenderState {
     /** Her figure sliders, 0..2. */
     public float bustSize;
     public float rearSize;
+    /** Her bust and rear shapes (content.FigureShapes). */
+    public int bustShape, rearShape;
     /** Her curves (FigureModel). */
     public float hipsSize = 1, waistSize = 1, thighSize = 1;
     /** Live eyes (EyeLayer): which eyes are open (1 = image-left eye, 2 = image-right), iris positions in eye cells, the plain skin to sample. */

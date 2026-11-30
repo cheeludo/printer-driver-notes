@@ -770,4 +770,35 @@ class LogicTest {
         String all = j.toString();
         for (String a : new String[]{"\"cheers\"", "\"tipsy\"", "\"hic\"", "\"sit_beside\"", "\"dinner\"", "\"feed\""}) assertTrue(all.contains(a), a);
     }
+
+    // ---------------------------------------------------------------- her shapes (bust and rear)
+
+    @Test
+    void herShapesAreDifferentAndStayInsideHer() {
+        assertEquals(4, com.beckytidus.girlfriendmod.content.FigureShapes.BUST.length);
+        assertEquals(4, com.beckytidus.girlfriendmod.content.FigureShapes.REAR.length);
+        assertTrue(java.util.Arrays.asList(com.beckytidus.girlfriendmod.content.FigureShapes.REAR).contains("Heart"));
+        assertEquals(0, com.beckytidus.girlfriendmod.content.FigureShapes.clampBust(4));
+        assertEquals(3, com.beckytidus.girlfriendmod.content.FigureShapes.clampRear(-1));
+        Set<String> seen = new HashSet<>();
+        for (int i = 0; i < 4; i++) {
+            assertTrue(seen.add(java.util.Arrays.toString(com.beckytidus.girlfriendmod.content.FigureShapes.bust(i))), "bust shapes all different");
+            assertTrue(seen.add("r" + java.util.Arrays.toString(com.beckytidus.girlfriendmod.content.FigureShapes.rear(i))), "rear shapes all different");
+            assertTrue(seen.add("p" + java.util.Arrays.toString(com.beckytidus.girlfriendmod.content.FigureShapes.paintedBust(i))), "painted bust shapes all different");
+        }
+        // round and perky sits higher than the heart, which is fuller low down; a perky bust sits higher than a teardrop
+        assertTrue(com.beckytidus.girlfriendmod.content.FigureShapes.rear(1)[3] < com.beckytidus.girlfriendmod.content.FigureShapes.rear(2)[3]);
+        assertTrue(com.beckytidus.girlfriendmod.content.FigureShapes.bust(3)[3] < com.beckytidus.girlfriendmod.content.FigureShapes.bust(2)[3]);
+        // every rear shape, at every size and hip width, stays within her hips and never comes out of her front
+        for (int style = 0; style < 4; style++)
+            for (float rear = 0.2f; rear <= 3.0f; rear += 0.4f)
+                for (float hips = 0f; hips <= 2.5f; hips += 0.5f) {
+                    var shape = new com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape(hips, 1f, rear, 1f);
+                    float halfW = com.beckytidus.girlfriendmod.client.parts.FigureModel.width(10.2f, shape) / 2;
+                    for (var sp : com.beckytidus.girlfriendmod.client.parts.FigureModel.rearLobes(shape, false, style)) {
+                        assertTrue(Math.abs(sp.center()[0]) + sp.radius()[0] <= halfW + 0.35f, "style " + style + " pokes out past her hips");
+                        assertTrue(sp.center()[2] - sp.radius()[2] >= -1.45f, "style " + style + " comes through her front");
+                    }
+                }
+    }
 }

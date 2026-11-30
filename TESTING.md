@@ -90,6 +90,12 @@ past the tests, a test that would have caught it is added in the same change.
    - Snowpeak Village (`snowpeak`, DISTRICTS): the mountain 60+ high with snow on the peak, 11+ chalets, 12+ chairs
      on the chairlift, the plaza tree's star, the ice rink, the hot springs; pictures of the village, the tree, the
      chairlift, the springs and the village at night.
+   - Her shapes (`figure_shapes`): the Figure menu's bust and rear pickers change her shapes and not her sliders,
+     the painted bust changes with the shape (and not without it), with the round figure on clothes wrap over her
+     bust (a shell for each shape), `/girlfriend figure shape` sets them and they're exported for the editor.
+     Pictures: the menu, every rear shape from behind, every bust shape from the side. Logic tests: every shape is
+     different, round and perky sits higher than the heart, every rear shape at every size stays inside her hips and
+     never comes out of her front.
    - The world map (`.github/workflows/world-map.yml`, by hand): builds everything into one superflat world with the
      real game, checks every place, every street, a lane of every highway every 300 blocks (at its height), the room
      under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a

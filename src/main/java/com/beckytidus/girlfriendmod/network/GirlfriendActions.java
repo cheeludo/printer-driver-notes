@@ -77,6 +77,8 @@ public final class GirlfriendActions {
             }
             if (!Float.isFinite(v)) return;
             switch (a.substring(0, eq)) {
+                case "bust_shape" -> gf.setBustShape((int) v);
+                case "rear_shape" -> gf.setRearShape((int) v);
                 case "rear" -> gf.setRearSize(v);
                 case "hips" -> gf.setHipsSize(v);
                 case "waist" -> gf.setWaistSize(v);

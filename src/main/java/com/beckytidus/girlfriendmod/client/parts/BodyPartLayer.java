@@ -30,6 +30,8 @@ import java.util.Map;
 /** Draws the extra shapes from parts/*.json on her (and, if a part says so, on players). */
 @Environment(EnvType.CLIENT)
 public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    /** For tests: outer-layer shells drawn over her bust (round figure on). */
+    public static volatile long bustShells;
     private static final Map<BodyPart, Model<AvatarRenderState>> MODELS = new IdentityHashMap<>();
     private static int builtForVersion = -1;
     private final boolean girlfriend;
@@ -92,6 +94,15 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                     sy = ry;
                     sz = rz;
                 }
+                // her bust shape (natural, round, teardrop, perky): its proportions, how high it sits and its tilt
+                if ("bust".equals(part.id) && g != null && g.bustShape != 0) {
+                    float[] bs = com.beckytidus.girlfriendmod.content.FigureShapes.bust(g.bustShape);
+                    sx *= bs[0];
+                    sy *= bs[1];
+                    sz *= bs[2];
+                    poseStack.translate(0, bs[3] / 16f, 0);
+                    if (bs[4] != 0) poseStack.rotateDegrees(Axis.XP, bs[4]);
+                }
                 // never deeper than her body: if the back of the shape would come out of her back, move it forward
                 float back = 0;
                 for (BodyPart.Sphere sph : part.spheres) back = Math.max(back, sph.center()[2] + sph.radius()[2]);
@@ -109,6 +120,16 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 float pullX = 1f;
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture),
                     (pose, vc) -> { for (BodyPart.Sphere sp : part.spheres) Spheres.draw(pose, vc, sp, light, overlay, squish, bodyZ, shade, pullX); });
+                if (roundBust) {
+                    // what she wears over her top (a jacket, a dress's outer layer) wraps round her bust too, instead of
+                    // cutting flat across it: a shell a little bigger, from the outer layer's pixels (see-through where it's empty)
+                    java.util.List<BodyPart.Sphere> shells = new java.util.ArrayList<>();
+                    for (BodyPart.Sphere sp : part.spheres)
+                        shells.add(new BodyPart.Sphere(sp.center(), new float[]{sp.radius()[0] + 0.3f, sp.radius()[1] + 0.3f, sp.radius()[2] + 0.3f}, sp.u(), sp.v() + 16, sp.uw(), sp.vh(), sp.flipX(), sp.segments()));
+                    bustShells++;
+                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture),
+                        (pose, vc) -> { for (BodyPart.Sphere sp : shells) Spheres.draw(pose, vc, sp, light, overlay, squish, bodyZ, shade, pullX); });
+                }
             }
             poseStack.popPose();
         }
@@ -125,7 +146,7 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             poseStack.pushPose();
             m.body.translateAndRotate(poseStack);
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.torso(pose, vc, flatBack, false, light, overlay));
-            BodyPart.Sphere[] lobes = FigureModel.rearLobes(shape, FigureModel.separateBottoms(texture));
+            BodyPart.Sphere[] lobes = FigureModel.rearLobes(shape, FigureModel.separateBottoms(texture), g.rearShape);
             if (lobes.length > 0) {
                 float shade = Math.min(1.1f, 0.4f + 0.25f * g.rearSize);
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture),

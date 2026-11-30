@@ -20,7 +20,7 @@ public class FigureScreen extends Screen {
         private final GirlFriendEntity girlfriend;
     private final Screen parent;
     private int left, top;
-    private static final int W = 300, H = 222;
+    private static final int W = 300, H = 262;
 
     public FigureScreen(GirlFriendEntity girlfriend, Screen parent) {
         super(Component.literal("Figure"));
@@ -117,6 +117,16 @@ public class FigureScreen extends Screen {
         // the round look: a test you can switch off again (her old sliders come back)
         addRenderableWidget(Button.builder(Component.literal(com.beckytidus.girlfriendmod.client.parts.FigureLook.isRound() ? "Round figure: ON" : "Round figure: OFF"),
             b -> toggleRound()).bounds(x, y + 22, W - 128, 18).build());
+        // her shapes: pick one from each list (the sliders above still set the size)
+        int half = (W - 128 - 4) / 2;
+        addRenderableWidget(Button.builder(Component.literal("Bust: " + com.beckytidus.girlfriendmod.content.FigureShapes.BUST[girlfriend.getBustShape()] + " ▾"), b -> cycleBust())
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Her bust's shape: " + String.join(", ", com.beckytidus.girlfriendmod.content.FigureShapes.BUST)
+                + ". Click for the next one. Doesn't change the size.")))
+            .bounds(x, y + 44, half, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Rear: " + com.beckytidus.girlfriendmod.content.FigureShapes.REAR[girlfriend.getRearShape()] + " ▾"), b -> cycleRear())
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Her rear's shape: " + String.join(", ", com.beckytidus.girlfriendmod.content.FigureShapes.REAR)
+                + ". Click for the next one. Doesn't change the size.")))
+            .bounds(x + half + 4, y + 44, half, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + W - 70, top + H - 26, 60, 20).build());
     }
 
@@ -135,6 +145,22 @@ public class FigureScreen extends Screen {
             com.beckytidus.girlfriendmod.client.parts.FigureLook.saved = null;
         }
         com.beckytidus.girlfriendmod.client.parts.FigureLook.save();
+        rebuildWidgets();
+    }
+
+    /** The next bust shape (her sliders stay as they are). */
+    public void cycleBust() {
+        int next = com.beckytidus.girlfriendmod.content.FigureShapes.clampBust(girlfriend.getBustShape() + 1);
+        girlfriend.setBustShape(next);
+        send("bust_shape=" + next);
+        rebuildWidgets();
+    }
+
+    /** The next rear shape (her sliders stay as they are). */
+    public void cycleRear() {
+        int next = com.beckytidus.girlfriendmod.content.FigureShapes.clampRear(girlfriend.getRearShape() + 1);
+        girlfriend.setRearShape(next);
+        send("rear_shape=" + next);
         rebuildWidgets();
     }
 

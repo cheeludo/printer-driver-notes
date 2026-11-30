@@ -47,6 +47,8 @@ public final class LookExport {
             o.addProperty("hips", g.getHipsSize());
             o.addProperty("waist", g.getWaistSize());
             o.addProperty("thighs", g.getThighSize());
+            o.addProperty("bustShape", com.beckytidus.girlfriendmod.content.FigureShapes.BUST[g.getBustShape()]);
+            o.addProperty("rearShape", com.beckytidus.girlfriendmod.content.FigureShapes.REAR[g.getRearShape()]);
             o.addProperty("updated", System.currentTimeMillis());
             all.add(g.getUUID().toString(), o);
             Files.writeString(f, new GsonBuilder().setPrettyPrinting().create().toJson(all));

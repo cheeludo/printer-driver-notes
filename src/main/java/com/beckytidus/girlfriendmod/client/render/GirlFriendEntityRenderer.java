@@ -82,6 +82,7 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
         // her figure: shading painted on her chest (skin and clothes), bigger with the Bust size
         float bust = Math.round(Math.clamp(entity.getBustSize(), 0f, com.beckytidus.girlfriendmod.entity.GirlFriendEntity.MAX_FIGURE) * 4) / 4f;
         if (bust > 0) clothes = clothes.isEmpty() ? "bust=" + bust : clothes + ";bust=" + bust;
+        if (bust > 0 && entity.getBustShape() != 0) clothes = clothes + ";bshape=" + entity.getBustShape();
         // her eyes: drawn live on top of the face so they can hold real eye contact (smooth, up/down too)
         state.eyeMask = 0;
         state.heartEyes = false;
@@ -135,6 +136,8 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
         state.stage = null;
         state.bustSize = entity.getBustSize();
         state.rearSize = entity.getRearSize();
+        state.bustShape = entity.getBustShape();
+        state.rearShape = entity.getRearShape();
         state.hipsSize = entity.getHipsSize();
         state.waistSize = entity.getWaistSize();
         state.thighSize = entity.getThighSize();

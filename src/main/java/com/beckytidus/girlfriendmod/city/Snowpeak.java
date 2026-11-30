@@ -34,7 +34,7 @@ public final class Snowpeak {
     }
 
     /** The mountain's height above the ground at a spot (a smooth peak, a little lumpy). */
-    static int mountain(int lx, int lz) {
+    public static int mountain(int lx, int lz) {
         double d = Math.hypot(lx - PEAK_X, (lz - PEAK_Z) * 1.15);
         if (d >= PEAK_R) return 0;
         double t = 1 - d / PEAK_R;
