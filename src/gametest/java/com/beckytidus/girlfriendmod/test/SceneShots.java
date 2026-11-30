@@ -4340,12 +4340,8 @@ public class SceneShots implements FabricClientGameTest {
                     var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "mall");
                     return o != null ? o : buildDistrict(server, "mall");
                 });
-                var riPark = sp.getServer().computeOnServer(server -> {
-                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "sports");
-                    return o != null ? o : buildDistrict(server, "sports");
-                });
                 StringBuilder riOut = new StringBuilder();
-                if (riMall != null && riPark != null) {
+                if (riMall != null) {
                     // 1. the jeweller's bell, by looking at it and right-clicking
                     double[] bell = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
@@ -4432,6 +4428,11 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     ctx.waitTicks(5);
                     riOut.append("escalator=").append((Object) sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getY() >= riMall.getY() + 8.9)).append(' ');
+                    // the sports park (built after the mall checks: with no city, the test builds every district on the same spot)
+                    var riPark = sp.getServer().computeOnServer(server -> {
+                        var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "sports");
+                        return o != null && !o.equals(riMall) ? o : buildDistrict(server, "sports");
+                    });
                     // 4. a penalty: stand on the spot, aim, right-click a ball into the goal (up to 3 tries)
                     int before = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals);
                     boolean scored = false;
@@ -4447,12 +4448,11 @@ public class SceneShots implements FabricClientGameTest {
                         aimThrow(ctx, riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.PX0 - 1.0, riPark.getY() + 1.7 + kk * 0.3, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.SCZ + 0.5);
                         readyToClick(ctx, sp);
                         aimThrow(ctx, riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.PX0 - 1.0, riPark.getY() + 1.7 + kk * 0.3, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.SCZ + 0.5);
-                        int balls0 = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getMainHandItem().getCount());
                         ctx.getInput().pressMouse(1);
                         ctx.waitTicks(30);
                         scored = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals) > before;
-                        int balls1 = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getMainHandItem().getCount());
-                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input penalty try {}: thrown={} scored={} last={}", kk, balls1 < balls0, scored, com.beckytidus.girlfriendmod.city.Sports.lastCall);
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input penalty try {}: scored={} last={} grabbed={}", kk, scored, com.beckytidus.girlfriendmod.city.Sports.lastCall,
+                            ctx.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed()));
                     }
                     riOut.append("penalty=").append(scored).append(' ');
                     // 5. a pitch from the mound through the strike zone (up to 3 tries)
@@ -5419,6 +5419,17 @@ public class SceneShots implements FabricClientGameTest {
         ctx.runOnClient(mc -> {
             if (mc.gui.screen() != null) mc.gui.setScreen(null);
             mc.mouseHandler.grabMouse();
+            // (the test window never has focus, so the game won't capture the mouse by itself: mark it captured,
+            // as it is for a player, so a click in the world uses the item instead of just capturing the mouse)
+            if (!mc.mouseHandler.isMouseGrabbed()) {
+                try {
+                    var f = mc.mouseHandler.getClass().getDeclaredField("mouseGrabbed");
+                    f.setAccessible(true);
+                    f.setBoolean(mc.mouseHandler, true);
+                } catch (ReflectiveOperationException e) {
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("GF real_input could not capture the mouse: {}", e.toString());
+                }
+            }
         });
         ctx.waitTicks(3);
         return ctx.computeOnClient(mc -> {
