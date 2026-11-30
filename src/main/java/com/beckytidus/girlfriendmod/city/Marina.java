@@ -133,7 +133,7 @@ public final class Marina {
         for (int x = x0 + 6; x < x0 + W - 6; x += 13) {
             int z = z0 + 12 + (k % 2) * 6;
             for (int y = 1; y <= 3; y++) b.set(x, g + y, z, mc("birch_fence"));
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) b.set(x + dx, g + 4, z + dz, mc(umbrella[(k + Math.abs(dx + dz)) % umbrella.length]));
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) b.set(x + dx, g + 4, z + dz, mc(umbrella[Math.floorMod(k + Math.abs(dx + dz), umbrella.length)]));
             // two towels
             for (int dz = 1; dz <= 2; dz++) {
                 b.set(x - 2, g + 1, z + dz, mc((k % 2 == 0 ? "pink" : "light_blue") + "_carpet"));

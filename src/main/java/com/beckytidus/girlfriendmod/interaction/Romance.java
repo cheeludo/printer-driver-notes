@@ -435,7 +435,7 @@ public class Romance {
                 if (n.getBlock() instanceof net.minecraft.world.level.block.DoorBlock) walls = -9;
             }
             if (walls < 1 || open < 2) continue; // against a wall, not blocking a hallway or doorway
-            Block b = stuff[(movedIn + r.nextInt(3)) % stuff.length];
+            Block b = stuff[Math.floorMod(movedIn + r.nextInt(3), stuff.length)];
             BlockState st = b.defaultBlockState();
             if (st.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
                 st = st.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.Plane.HORIZONTAL.getRandomDirection(r));

@@ -84,8 +84,8 @@ public final class SmokeTest {
         }
         if (tick > 60 && tick % 300 == 0) {
             String[] times = {"0", "1000", "6000", "12000", "13000", "18000", "23000"};
-            cmd(server, "time set " + times[(tick / 300) % times.length]);
-            cmd(server, "weather " + new String[]{"clear", "rain", "thunder"}[(tick / 300) % 3]);
+            cmd(server, "time set " + times[Math.floorMod(tick / 300, times.length)]);
+            cmd(server, "weather " + new String[]{"clear", "rain", "thunder"}[Math.floorMod(tick / 300, 3)]);
         }
         if (tick == 90) {
             BlockPos at = StarterHouse.build(level, StarterHouse.findSpot(level, new BlockPos(400, 64, 400)));

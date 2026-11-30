@@ -315,7 +315,7 @@ public final class Downtown {
         String[] colours = {"pink", "cyan", "lime", "orange", "purple", "yellow", "red", "light_blue"};
         for (int k = 0; k < 4; k++) for (int side = 0; side < 2; side++) for (int fl = 0; fl < 2; fl++) {
             int sx0 = ax + 2 + k * 15, sz = side == 0 ? az + 9 : bz - 9, base = g + fl * 6;
-            String c = colours[(k + side * 4 + fl * 3) % colours.length];
+            String c = colours[Math.floorMod(k + side * 4 + fl * 3, colours.length)];
             for (int x = sx0; x < sx0 + 13; x++) {
                 for (int y = base + 1; y <= base + 5; y++) b.set(x, y, sz, x - sx0 >= 5 && x - sx0 <= 7 && y <= base + 3 ? CityBuilder.AIR : y == base + 5 ? mc(c + "_concrete") : mc("glass_pane"));
             }

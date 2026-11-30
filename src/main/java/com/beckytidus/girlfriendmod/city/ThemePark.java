@@ -151,7 +151,7 @@ public final class ThemePark {
                     if (Math.abs(dx) + Math.abs(dz) + (y - 4) < 4 && b.get(x0 + x + dx, g + y, z0 + z + dz) == null) b.set(x0 + x + dx, g + y, z0 + z + dz, CityBuilder.leaves("birch_leaves"));
             } else {
                 String[] f = {"poppy", "dandelion", "allium", "pink_tulip", "cornflower", "oxeye_daisy"};
-                for (int dx = 0; dx < 3; dx++) for (int dz = 0; dz < 2; dz++) b.set(x0 + x + dx, g + 1, z0 + z + dz, mc(f[(i + dx + dz) % f.length]));
+                for (int dx = 0; dx < 3; dx++) for (int dz = 0; dz < 2; dz++) b.set(x0 + x + dx, g + 1, z0 + z + dz, mc(f[Math.floorMod(i + dx + dz, f.length)]));
             }
         }
     }

@@ -75,7 +75,7 @@ public final class WorldMap {
 
     /** Every tick: when the last build is done, the next. */
     public static void tick(MinecraftServer server) {
-        if (QUEUE.isEmpty() || BuildQueue.busy()) return;
+        if (manual || QUEUE.isEmpty() || BuildQueue.busy()) return;
         if (who == null || who.isRemoved()) {
             QUEUE.clear();
             return;
@@ -101,7 +101,12 @@ public final class WorldMap {
     }
 
     /** For tests: one step right now (its build finished). Returns how many are left. */
+    /** Tests step through by hand (the tick leaves the queue alone). */
+    public static volatile boolean manual;
+
     public static int stepNow(MinecraftServer server) {
+        manual = true;
+        BuildQueue.finishAll(server);
         if (QUEUE.isEmpty()) return 0;
         step(server, QUEUE.remove(0));
         BuildQueue.finishAll(server);

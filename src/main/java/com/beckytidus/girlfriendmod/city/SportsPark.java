@@ -572,7 +572,7 @@ public final class SportsPark {
         }
         for (int[] graffiti : new int[][]{{X + 2, 0}, {X + 67, 1}})
             for (int z = Z + 24; z <= Z + 34; z++) for (int y = g + 1; y <= g + 4; y++)
-                b.set(graffiti[0], y, z, mc(new String[]{"lime", "magenta", "cyan", "yellow", "orange"}[(z + y + graffiti[1]) % 5] + "_concrete"));
+                b.set(graffiti[0], y, z, mc(new String[]{"lime", "magenta", "cyan", "yellow", "orange"}[Math.floorMod(z + y + graffiti[1], 5)] + "_concrete"));
     }
 
     private static void archery(BuildQueue.Builder b, int x0, int z0, int g) {

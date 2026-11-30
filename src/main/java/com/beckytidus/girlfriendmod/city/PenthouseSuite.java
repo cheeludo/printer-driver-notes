@@ -72,8 +72,8 @@ public final class PenthouseSuite {
         Ads.board(b, "billboard", ox + 12, F + 2, oz + 2, Direction.SOUTH, 3);
         String[] art = {"magenta_glazed_terracotta", "pink_glazed_terracotta", "light_blue_glazed_terracotta", "purple_glazed_terracotta"};
         for (int y = 0; y < 3; y++) {
-            b.set(ox + 7, F + 2 + y, oz + 2, mc(art[y % 4]));
-            b.set(ox + 16, F + 2 + y, oz + 2, mc(art[(y + 2) % 4]));
+            b.set(ox + 7, F + 2 + y, oz + 2, mc(art[Math.floorMod(y, 4)]));
+            b.set(ox + 16, F + 2 + y, oz + 2, mc(art[Math.floorMod(y + 2, 4)]));
         }
         // the wall safe in the bedroom wall, set into a black panel
         for (int lx = 3; lx <= 5; lx++) for (int y = F + 1; y <= F + 4; y++) b.set(ox + lx, y, oz + 1, frame);

@@ -277,7 +277,7 @@ public final class Farmland {
                 continue;
             }
             b.set(x + dx, g, z + dz, mc("farmland[moisture=7]"));
-            String crop = crops[(kind + (dx / 9)) % crops.length];
+            String crop = crops[Math.floorMod(kind + (dx / 9), crops.length)];
             b.set(x + dx, g + 1, z + dz, mc(crop));
         }
         // a scarecrow in the middle

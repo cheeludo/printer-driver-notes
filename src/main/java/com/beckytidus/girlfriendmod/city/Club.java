@@ -68,7 +68,7 @@ public final class Club {
         lastFloor = new BlockPos(fx, g, fz);
         for (int x = 0; x < FLOOR; x++) for (int z = 0; z < FLOOR; z++) {
             b.set(fx + x, g - 1, fz + z, lantern);
-            b.set(fx + x, g, fz + z, mc(GLASS[(x + z) % GLASS.length]));
+            b.set(fx + x, g, fz + z, mc(GLASS[Math.floorMod(x + z, GLASS.length)]));
         }
         // the disco ball over the middle
         for (int y = g + 6; y <= g + 8; y++) b.set(fx + 5, y, fz + 5, mc("iron_chain"));

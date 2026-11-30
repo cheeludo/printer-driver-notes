@@ -505,8 +505,8 @@ public final class LuxeMall {
         String[] flags = {"red", "white", "blue", "yellow", "black"};
         for (int z = bz + 6; z <= z0 + D - 10; z += 12) for (int x : new int[]{ax - 4, bx + 3}) {
             for (int y = g + 1; y <= g + 7; y++) b.set(x, y, z, mc("iron_bars"));
-            b.set(x, g + 8, z, mc(flags[(z / 12) % flags.length] + "_wool"));
-            b.set(x, g + 7, z + 1, mc(flags[(z / 12 + 1) % flags.length] + "_wool"));
+            b.set(x, g + 8, z, mc(flags[Math.floorMod(z / 12, flags.length)] + "_wool"));
+            b.set(x, g + 7, z + 1, mc(flags[Math.floorMod(z / 12 + 1, flags.length)] + "_wool"));
         }
     }
 
@@ -523,13 +523,13 @@ public final class LuxeMall {
         n += put(level, EntityRegistry.SPORTS_CAR, ax + 23.5, g + 1, z0 + 24 + 21.5, 135, DyeColor.RED) ? 1 : 0;
         double[][] show = {{8, 10, 150}, {38, 10, 210}, {8, 32, 30}, {38, 32, 330}, {23, 36, 0}};
         for (int i = 0; i < show.length; i++)
-            n += put(level, kinds.get(i % kinds.size()), ax + show[i][0] + 0.5, g + 1, z0 + 24 + show[i][1] + 0.5, (float) show[i][2], col[(i * 3 + 1) % col.length]) ? 1 : 0;
+            n += put(level, kinds.get(i % kinds.size()), ax + show[i][0] + 0.5, g + 1, z0 + 24 + show[i][1] + 0.5, (float) show[i][2], col[Math.floorMod(i * 3 + 1, col.length)]) ? 1 : 0;
         // the lot: rows of every model in every colour, nose out
         for (int row = 0; row < 6; row++) for (int k = 0; k < 9; k++) {
             int lz = bz + 2 + (row / 2) * 24 + (row % 2 == 0 ? 4 : 17);
             if (lz > z0 + D - 10) continue;
             float yaw = row % 2 == 0 ? 0 : 180;
-            n += put(level, kinds.get((row + k) % kinds.size()), ax + k * 5 + 2.5, g + 1, lz + 0.5, yaw, col[(row * 9 + k) % col.length]) ? 1 : 0;
+            n += put(level, kinds.get((row + k) % kinds.size()), ax + k * 5 + 2.5, g + 1, lz + 0.5, yaw, col[Math.floorMod(row * 9 + k, col.length)]) ? 1 : 0;
         }
         // shoppers' cars in the car park
         for (int k = 0; k < 24; k++) {

@@ -73,7 +73,7 @@ public final class Photoshoot {
     }
 
     private void wearLook() {
-        String[] l = LOOKS[order[look % order.length]];
+        String[] l = LOOKS[order[Math.floorMod(look, order.length)]];
         String sig = look == 4 ? FriendEntity.randomEverydayOutfit(gf.getRandom()) : l[0];
         gf.wearTemporarily(sig, 6000);
         gf.refreshClothes();

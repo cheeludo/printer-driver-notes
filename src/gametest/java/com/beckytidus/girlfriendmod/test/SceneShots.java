@@ -5892,6 +5892,7 @@ public class SceneShots implements FabricClientGameTest {
             pl.getInventory().clearContent();
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamerule doDaylightCycle false");
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+            com.beckytidus.girlfriendmod.city.WorldMap.manual = true;
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF world map: {}", com.beckytidus.girlfriendmod.city.WorldMap.start(pl));
             return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize();
         });

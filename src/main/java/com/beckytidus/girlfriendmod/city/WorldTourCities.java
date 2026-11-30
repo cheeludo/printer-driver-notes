@@ -534,7 +534,7 @@ final class WorldTourCities {
             int u = (int) Math.round(Math.cos(a) * r), v = (int) Math.round(Math.sin(a) * r);
             if (alongX) Shapes.line(b, cx, cy, cz, cx + u, cy + v, cz, 1, mc("iron_bars"));
             else Shapes.line(b, cx, cy, cz, cx, cy + v, cz + u, 1, mc("iron_bars"));
-            String c = cab[k % cab.length] + "_concrete";
+            String c = cab[Math.floorMod(k, cab.length)] + "_concrete";
             for (int d = -1; d <= 1; d++) for (int e = -2; e <= -1; e++) {
                 if (alongX) b.set(cx + u + d, cy + v + e, cz, mc(c));
                 else b.set(cx, cy + v + e, cz + u + d, mc(c));
@@ -921,7 +921,7 @@ final class WorldTourCities {
             Random r = new Random(5);
             for (int k = 0; k < 14; k++) {
                 int tx = x0 + 100 + k * 16, h = 30 + r.nextInt(50);
-                Districts.box(b, tx, g + 1, z0 + 40, tx + 10, g + h, z0 + 50, mc(new String[]{"light_blue_stained_glass", "gray_concrete", "white_concrete", "cyan_terracotta"}[k % 4]));
+                Districts.box(b, tx, g + 1, z0 + 40, tx + 10, g + h, z0 + 50, mc(new String[]{"light_blue_stained_glass", "gray_concrete", "white_concrete", "cyan_terracotta"}[Math.floorMod(k, 4)]));
             }
             for (int x = x0 + 300; x < x0 + 340; x += 8) Shapes.palm(b, x, g + 1, z0 + 280 + (x % 16), 9);
         });
@@ -1161,10 +1161,10 @@ final class WorldTourCities {
             String[] col = {"bricks", "brown_terracotta", "black_terracotta", "red_nether_bricks", "white_terracotta", "green_terracotta"};
             for (int k = 0; k < 39; k++) {
                 int ax = x0 + 4 + k * 9, h = 16 + (k * 5) % 9;
-                Districts.box(b, ax, g + 1, z0 + 100, ax + 7, g + h, z0 + 132, mc(col[k % col.length]));
+                Districts.box(b, ax, g + 1, z0 + 100, ax + 7, g + h, z0 + 132, mc(col[Math.floorMod(k, col.length)]));
                 for (int y = g + 3; y < g + h; y += 4) for (int x = ax + 1; x <= ax + 6; x += 2) b.set(x, y, z0 + 132, mc("glass"));
                 // the stepped gable
-                for (int s = 0; s < 4; s++) for (int x = ax + s; x <= ax + 7 - s; x++) b.set(x, g + h + 1 + s, z0 + 132, mc(col[k % col.length]));
+                for (int s = 0; s < 4; s++) for (int x = ax + s; x <= ax + 7 - s; x++) b.set(x, g + h + 1 + s, z0 + 132, mc(col[Math.floorMod(k, col.length)]));
                 b.set(ax + 3, g + h + 4, z0 + 133, mc("oak_fence"));
             }
             // bikes by the canal (racks and wheels)

@@ -140,6 +140,16 @@ for key, d in topics.items():
         if len(t) > 260:
             bad(f"{f}:{n} is too long for chat ({len(t)} characters)")
 
+# builders: an array picked with "% n" of a world position goes negative west or north of 0 (or below y 0) and
+# crashes the build there; Math.floorMod(...) never does
+import glob as _glob
+for jf in _glob.glob("src/main/java/**/*.java", recursive=True):
+    for n, line in enumerate(open(jf, encoding="utf-8"), 1):
+        for m in re.finditer(r"\[([^\[\]]*(?:\[[^\]]*\][^\[\]]*)*)\]", line):
+            inner = m.group(1)
+            if "%" in inner and "floorMod" not in inner and re.search(r"\b(x|y|z|wx|wz|bx|bz|cx|cz|ax|az|tx|tz)\b", inner):
+                bad(f"{jf}:{n} picks from an array with % of a position (use Math.floorMod): {inner.strip()[:80]}")
+
 print(f"lint: {len(anims)} animations, {len(inters)} interactions, {len(os.listdir(os.path.join(A, 'items')))} items, {len(topics)} talk sections checked")
 if problems:
     print(f"{len(problems)} problem(s):")

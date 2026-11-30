@@ -269,7 +269,7 @@ public final class Holidays {
         }
         // banners on the walls
         for (int i = 0; i < walls.size() && i < 8; i++) {
-            Block banner = block(bannerColors[i % bannerColors.length] + "_wall_banner");
+            Block banner = block(bannerColors[Math.floorMod(i, bannerColors.length)] + "_wall_banner");
             todo.add(new Object[]{walls.get(i), banner.defaultBlockState().setValue(WallBannerBlock.FACING, wallDirs.get(i))});
         }
         // little lights from the ceiling
