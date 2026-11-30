@@ -32,7 +32,7 @@ public class GirlFriendCommand {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             registerGirlFriendCommand(dispatcher);
             // the districts round the city: /girlfriend vegas, museum, hills, newyork, bridge
-            for (var k : com.beckytidus.girlfriendmod.city.Districts.ALL)
+            for (var k : com.beckytidus.girlfriendmod.city.Districts.everything())
                 dispatcher.register(Commands.literal("girlfriend").then(Commands.literal(k.id()).executes(context -> district(context, k))));
         });
     }
@@ -410,6 +410,15 @@ public class GirlFriendCommand {
                         p.sendSystemMessage(GirlfriendText.info("Your airport is done: " + jets + " fighter jets ready in and by the hangars (right-click one to fly, she sits in the back). "
                             + "/girlfriend airport brings you back."));
                     });
+                return 1;
+            }))
+            .then(Commands.literal("passport").executes(context -> {
+                com.beckytidus.girlfriendmod.city.Sightseeing.passport(context.getSource().getPlayerOrException());
+                return 1;
+            }))
+            .then(Commands.literal("tour").executes(context -> {
+                ServerPlayer p = context.getSource().getPlayerOrException();
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__tour__", "", "", com.beckytidus.girlfriendmod.city.WorldTour.menu(p)));
                 return 1;
             }))
             .then(Commands.literal("scores").executes(context -> {

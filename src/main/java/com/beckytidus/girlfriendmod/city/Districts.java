@@ -55,8 +55,27 @@ public final class Districts {
         "The sports park, every field at its real size: the stadium (football pitch and running track), American football, baseball, basketball, tennis, beach volleyball, the 50 m pool and the ice rink.", "the sports park");
     public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE, HIGHWAY, DRIFT, DOWNTOWN, THEMEPARK, SUBURBS, INDUSTRIAL, FARMLAND, MALL, SPORTS};
 
+    /** The World Tour's mini cities (their own menu: K, then 🌍 World Tour). */
+    public static final Kind[] TOUR = tourKinds();
+
+    private static Kind[] tourKinds() {
+        Kind[] out = new Kind[WorldTour.CITIES.size()];
+        for (int i = 0; i < out.length; i++) {
+            WorldTour.City c = WorldTour.CITIES.get(i);
+            out[i] = new Kind(c.id(), c.label(), c.w(), c.d(), c.about() + " Ring the bell on a camera at any photo spot for a postcard of you two.", c.place());
+        }
+        return out;
+    }
+
+    /** Every district and every World Tour city. */
+    public static Kind[] everything() {
+        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length);
+        System.arraycopy(TOUR, 0, out, ALL.length, TOUR.length);
+        return out;
+    }
+
     public static Kind kind(String id) {
-        for (Kind k : ALL) if (k.id().equals(id)) return k;
+        for (Kind k : everything()) if (k.id().equals(id)) return k;
         return null;
     }
 
@@ -84,7 +103,9 @@ public final class Districts {
                 case "themepark" -> new BlockPos(x0, g, z0 - Hills.D - 100 - ThemePark.D); // north, past the hills
                 case "driftpark" -> new BlockPos(x0 + s + 220, g, z0 - 40);         // east, past the beach and the museum
                 case "downtown" -> new BlockPos(x0 - NewYork.W - 130 - Downtown.W, g, z0 + s / 2 - Downtown.D / 2); // west, past New York
-                default -> new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
+                case "bridge" -> new BlockPos(x0 + s + 40, g, z0 + s + 240);         // south-east (past the airport)
+                default -> WorldTour.city(k.id()) != null ? WorldTour.slot(x0, z0, s, g, k.id()) // the World Tour: a grid far to the east
+                    : new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
             };
         }
         // no city: in front of you, but never on top of a place you've already built (it would be flattened): moved
@@ -92,9 +113,10 @@ public final class Districts {
         BlockPos at = p.blockPosition();
         BlockPos o = new BlockPos(at.getX() - k.w() / 2, at.getY(), at.getZ() + 4);
         MinecraftServer server = p.level().getServer();
-        for (int tries = 0; tries < ALL.length + 2; tries++) {
+        Kind[] every = everything();
+        for (int tries = 0; tries < every.length + 2; tries++) {
             int pushTo = Integer.MIN_VALUE;
-            for (Kind other : ALL) {
+            for (Kind other : every) {
                 if (other == k) continue;
                 BlockPos q = origin(server, other.id());
                 if (q == null) continue;
@@ -186,7 +208,11 @@ public final class Districts {
             case "farmland" -> Farmland.build(level, p, origin, progress, done);
             case "mall" -> LuxeMall.build(level, p, origin, progress, done);
             case "sports" -> SportsPark.build(level, p, origin, progress, done);
-            default -> Bridge.build(level, p, origin, progress, done);
+            case "bridge" -> Bridge.build(level, p, origin, progress, done);
+            default -> {
+                WorldTour.City c = WorldTour.city(k.id());
+                if (c != null) WorldTour.build(level, p, c, origin, progress, done);
+            }
         }
     }
 

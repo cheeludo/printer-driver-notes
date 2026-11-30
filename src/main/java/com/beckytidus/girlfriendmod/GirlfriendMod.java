@@ -83,6 +83,7 @@ public class GirlfriendMod implements ModInitializer {
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp) || hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResult.PASS;
 			if (!level.getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.BELL)) return net.minecraft.world.InteractionResult.PASS;
+			if (com.beckytidus.girlfriendmod.city.Sightseeing.bell(sp, hit.getBlockPos())) return net.minecraft.world.InteractionResult.SUCCESS;
 			if (com.beckytidus.girlfriendmod.city.Sports.bell(sp, hit.getBlockPos())) return net.minecraft.world.InteractionResult.SUCCESS;
 			String store = com.beckytidus.girlfriendmod.shop.ShopServer.storeAt(sp.level().getServer(), hit.getBlockPos());
 			if (store == null) return net.minecraft.world.InteractionResult.PASS;
@@ -91,6 +92,7 @@ public class GirlfriendMod implements ModInitializer {
 			return net.minecraft.world.InteractionResult.SUCCESS;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Club::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Sightseeing::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Race::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.util.Later::tick);
 		com.beckytidus.girlfriendmod.interaction.Blackjack.init();

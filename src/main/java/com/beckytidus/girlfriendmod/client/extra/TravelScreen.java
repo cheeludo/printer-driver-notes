@@ -19,6 +19,8 @@ public class TravelScreen extends Screen {
     private String shown = "\u0000";
     private int left, top;
     private static final int W = 260, ROW = 24;
+    /** The footer's width without Back: Map, Properties, World Tour, the gap, Close, and the margins. */
+    static final int FOOTER_W = 10 + 66 + 90 + 90 + 10 + 46 + 10;
 
     public TravelScreen(Screen parent) {
         super(Component.literal("Travel"));
@@ -78,6 +80,7 @@ public class TravelScreen extends Screen {
             }
         }
         panelW = cols * colW + (cols - 1) * 10 + 20;
+        panelW = Math.max(panelW, FOOTER_W + (parent != null ? 54 : 0)); // (the footer buttons always fit, never overlap)
         left = (width - panelW) / 2;
         top = Math.max(4, (height - panelH()) / 2);
         for (int i = 0; i < all.length; i++) {
@@ -131,6 +134,10 @@ public class TravelScreen extends Screen {
         Button props = Button.builder(Component.literal("🏢 Properties"), b -> run("properties")).bounds(fx, fy, 86, 18).build();
         props.setTooltip(Tooltip.create(Component.literal("Buy the city's businesses with emeralds: each pays you every morning")));
         addRenderableWidget(props);
+        fx += 90;
+        Button tour = Button.builder(Component.literal("🌍 World Tour"), b -> minecraft.gui.setScreen(new WorldTourScreen(this))).bounds(fx, fy, 86, 18).build();
+        tour.setTooltip(Tooltip.create(Component.literal("Mini Paris, Mini Hollywood, Mini London and more: huge landmarks and photo spots for the two of you")));
+        addRenderableWidget(tour);
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(left + panelW - 56, fy, 46, 18).build());
     }
 

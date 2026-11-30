@@ -92,6 +92,8 @@ public class SceneShots implements FabricClientGameTest {
     /** The world being tested (for the render wait). */
     private static TestSingleplayerContext SP;
     private static boolean settleWarned;
+    /** Where the test's pictures go (other pictures, like the postcards, are copied in so the report looks at them too). */
+    static java.nio.file.Path SHOTS_DIR;
 
     private void runAll(ClientGameTestContext ctx, TestSingleplayerContext sp) {
         SP = sp;
@@ -113,6 +115,7 @@ public class SceneShots implements FabricClientGameTest {
             ctx.waitTicks(60);
             // a real picture for the Photo Frame check
             java.nio.file.Path shot = ctx.takeScreenshot("000_photo_for_frame");
+            SHOTS_DIR = shot.getParent();
             try {
                 java.nio.file.Path dir = com.beckytidus.girlfriendmod.client.extra.PhotoFolders.photos();
                 java.nio.file.Files.createDirectories(dir);
@@ -135,6 +138,7 @@ public class SceneShots implements FabricClientGameTest {
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
                 ctx.takeScreenshot(id + "_0_as_you_see_it" + (why == null ? "" : "_NOT_STARTED"));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_0_as_you_see_it {}", id, ctx.computeOnClient(SceneShots::eyeBlocked));
                 if (id.equals("beach_house")) {
                     // the house she built is in your game too (blocks on your side), not only on the server
                     int[] counts = new int[2];
@@ -160,18 +164,24 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.takeScreenshot(id + "_0_first_person");
                 }
                 String[] names = {"1_south", "2_west", "3_north", "4_east"};
+                // (the beach house pictures are of the house: from further out, all round it)
+                orbitCentre = id.equals("beach_house") ? new Vec3(0.5, SceneStage.Y + 6, 0.5) : null;
+                double od = id.equals("beach_house") ? 34 : 3.6;
                 for (int i = 0; i < 4; i++) {
                     float yaw = i * 90;
-                    ctx.runOnClient(mc -> orbit(mc, yaw, 18, 3.6));
+                    ctx.runOnClient(mc -> orbit(mc, yaw, 18, od));
                     sp.getServer().runOnServer(SceneStage::ping);
-                    ctx.waitTicks(2);
-                    ctx.runOnClient(mc -> orbit(mc, yaw, 18, 3.6));
+                    ctx.waitTicks(id.equals("beach_house") ? 40 : 2);
+                    ctx.runOnClient(mc -> orbit(mc, yaw, 18, od));
                     ctx.takeScreenshot(id + "_" + names[i]);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_{} {}", id, names[i], lastCam);
                 }
-                ctx.runOnClient(mc -> orbit(mc, 45, 55, 4.2));
+                ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 40 : 4.2));
                 ctx.waitTicks(2);
-                ctx.runOnClient(mc -> orbit(mc, 45, 55, 4.2));
+                ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 40 : 4.2));
                 ctx.takeScreenshot(id + "_5_above");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_5_above {}", id, lastCam);
+                orbitCentre = null;
                 if (id.equals("toy_bigscreen")) {
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                     ctx.waitTicks(30);
@@ -2963,7 +2973,7 @@ public class SceneShots implements FabricClientGameTest {
                             case "museum" -> new double[][]{{32, 22, 76, 180, 15, 32, 46}, {32, 9, 37, 180, 18, 32, 36}};
                             case "hills" -> new double[][]{{100, 14, 88, 180, -16, 100, 86}, {100, 9, 66, 0, -4, 100, 76}};
                             case "newyork" -> new double[][]{{97, 8, 97, 135, -20, 95, 95}, {24, 32, 164, 180, 8, 24, 160}};
-                            default -> new double[][]{{130, 34, 152, 180, 8, 130, 136}, {-12, 26, 60, -90, 8, 4, 60}};
+                            default -> new double[][]{{130, 34, 140, 180, 16, 130, 136}, {-12, 26, 60, -90, 8, 4, 60}};
                         };
                         for (int vi = 0; vi < views.length; vi++) {
                             double[] v = views[vi];
@@ -3336,7 +3346,10 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, dtO, new double[]{123, 40, 236, 180, 35, 123, 238}, "downtown_above");
                     shot(ctx, sp, dtO, new double[]{84, 3, 60, 135, -10, 84, 60}, "downtown_police");
                     shot(ctx, sp, dtO, new double[]{122, 3, 72, 180, -30, 122, 72}, "downtown_hospital");
-                    shot(ctx, sp, dtO, new double[]{214, 62, 136, 150, 25, 212, 136}, "downtown_hotel_pool");
+                    // the camera looks at the pool wherever it really is (found by its water up on the roof)
+                    Vec3 pool = sp.getServer().computeOnServer(server -> findLocal(server.overworld(), dtO, 140, 40, 245, 245, 40, 75, net.minecraft.world.level.block.Blocks.WATER));
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hotel_pool_found at={} {}", pool, pool != null ? "PASS" : "FAIL");
+                    if (pool != null) shot(ctx, sp, dtO, look(pool.x, pool.y + 14, pool.z + 30, pool.x, pool.y, pool.z), "downtown_hotel_pool");
                     shot(ctx, sp, dtO, new double[]{123, 25, 160, 180, 35, 123, 160}, "downtown_stadium");
                     shot(ctx, sp, dtO, new double[]{183, 5, 244, 180, -35, 183, 240}, "downtown_church");
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
@@ -3457,19 +3470,25 @@ public class SceneShots implements FabricClientGameTest {
                     return r + " landOk=" + landOk + " offOk=" + offOk;
                 });
                 ctx.waitTicks(60);
-                ctx.runOnClient(mc -> {
+                String landedSeen = ctx.computeOnClient(mc -> {
                     net.minecraft.world.entity.Entity seen = null;
                     for (var e : mc.level.entitiesForRendering())
                         if (e instanceof com.beckytidus.girlfriendmod.entity.SkyPlaneEntity && (seen == null || e.distanceToSqr(mc.player) < seen.distanceToSqr(mc.player))) seen = e;
-                    if (seen == null) return;
+                    if (seen == null) return "none";
                     Vec3 cam = seen.position().add(-18, 5, 22), d = seen.position().subtract(cam);
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    return String.format(java.util.Locale.ROOT, "%.0f blocks from you, %.1f above your feet", Math.sqrt(seen.distanceToSqr(mc.player)), seen.getY() - mc.player.getY());
                 });
+                // the landed plane rolled up next to you: you can see it, and the picture shows it
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK plane_landed_seen {} {}", landedSeen, !landedSeen.equals("none") ? "PASS" : "FAIL");
                 ctx.waitTicks(4);
-                ctx.takeScreenshot("plane_landed");
+                if (!landedSeen.equals("none")) {
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT plane_landed allDrawn=true {}", ctx.computeOnClient(SceneShots::aimHit));
+                    ctx.takeScreenshot("plane_landed");
+                }
                 // switched off in settings: they all go
                 String spOff = sp.getServer().computeOnServer(server -> {
                     com.beckytidus.girlfriendmod.util.ModSettings.planes = false;
@@ -3997,7 +4016,7 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, ifF, new double[]{60, 8, 104, 180, 8, 60, 104}, "farm_barn");
                     shot(ctx, sp, ifF, new double[]{40, 6, 104, 0, 25, 40, 104}, "farm_fields");
                     shot(ctx, sp, ifF, new double[]{250, 6, 104, 0, 20, 250, 104}, "farm_solar");
-                    shot(ctx, sp, ifF, new double[]{402, 30, 150, 180, 12, 402, 140}, "farm_wind");
+                    shot(ctx, sp, ifF, look(400, 30, 88, 372, 47, 32), "farm_wind"); // (the first turbine's hub, from the south-east)
                     shot(ctx, sp, ifF, new double[]{100, 4, 306, 0, -6, 100, 306}, "farm_town");
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 }
@@ -4353,6 +4372,179 @@ public class SceneShots implements FabricClientGameTest {
                     SceneStage.stop(server);
                 });
                 ctx.waitTicks(20);
+            }
+            // the World Tour: every mini city built, every landmark standing, every photo spot's postcard taken (the first
+            // by walking up to the camera and right-clicking its bell), and every postcard looked at by the report
+            if (TestPlan.want("world_tour")) {
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                int cityN = com.beckytidus.girlfriendmod.city.WorldTour.CITIES.size();
+                int photosOk = 0, photosAll = 0;
+                boolean realDone = false;
+                for (int ci = 0; ci < cityN; ci++) {
+                    var city = com.beckytidus.girlfriendmod.city.WorldTour.CITIES.get(ci);
+                    String cid = city.id();
+                    long t0 = System.currentTimeMillis();
+                    var o = sp.getServer().computeOnServer(server -> {
+                        var have = com.beckytidus.girlfriendmod.city.Districts.origin(server, cid);
+                        return have != null ? have : buildDistrict(server, cid);
+                    });
+                    if (o == null) {
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{} not built FAIL", cid);
+                        continue;
+                    }
+                    // what's there, on the server: each spot's square, tripod and bell, room to stand, and something at each landmark
+                    String built = sp.getServer().computeOnServer(server -> {
+                        var lvl = server.overworld();
+                        int pads = 0, bells = 0, room = 0, marks = 0;
+                        StringBuilder bad = new StringBuilder();
+                        for (var at : com.beckytidus.girlfriendmod.city.Sightseeing.all(server)) {
+                            if (!at.city().id().equals(cid)) continue;
+                            var s = at.spot();
+                            var pad = new net.minecraft.core.BlockPos(o.getX() + s.x(), at.y(), o.getZ() + s.z());
+                            boolean p1 = lvl.getBlockState(pad).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
+                            boolean b1 = lvl.getBlockState(at.bell()).is(net.minecraft.world.level.block.Blocks.BELL);
+                            boolean r1 = lvl.getBlockState(pad.above()).isAir() && lvl.getBlockState(pad.above(2)).isAir();
+                            int m = 0;
+                            for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) for (int y = 0; y <= 120; y += 2) {
+                                var q = new net.minecraft.core.BlockPos(o.getX() + s.lx() + dx, o.getY() + y, o.getZ() + s.lz() + dz);
+                                var st = lvl.getBlockState(q);
+                                if (!st.isAir() && (y > 0 || !st.getFluidState().isEmpty())) m++;
+                            }
+                            boolean l1 = m > 10;
+                            if (p1) pads++;
+                            if (b1) bells++;
+                            if (r1) room++;
+                            if (l1) marks++;
+                            if (!(p1 && b1 && r1 && l1)) bad.append(" [").append(s.name()).append(p1 ? "" : " no-square").append(b1 ? "" : " no-bell").append(r1 ? "" : " no-room").append(l1 ? "" : " no-landmark").append("]");
+                        }
+                        return pads + "/" + bells + "/" + room + "/" + marks + bad;
+                    });
+                    int n = city.spots().size();
+                    boolean allThere = built.startsWith(n + "/" + n + "/" + n + "/" + n);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{} squares/bells/room/landmarks={} of {} built in {}s {}", cid, built, n, (System.currentTimeMillis() - t0) / 1000, allThere ? "PASS" : "FAIL");
+                    // she comes along for the pictures
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var at0 = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).findFirst().orElse(null);
+                        if (at0 == null) return;
+                        var st = at0.stand();
+                        pl.teleportTo(server.overworld(), st.x, st.y, st.z, java.util.Set.of(), at0.spot().yaw(), 0, true);
+                        var her = SceneStage.girl();
+                        if (her != null) her.teleportTo(st.x + 1, st.y, st.z);
+                    });
+                    StringBuilder cityBad = new StringBuilder();
+                    int cityOk = 0;
+                    for (int si = 0; si < n; si++) {
+                        var spot = city.spots().get(si);
+                        int idx = si;
+                        // walk up to the spot (so the world round it is drawn, as it would be for you)
+                        sp.getServer().runOnServer(server -> {
+                            var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var bell = at.bell();
+                            pl.teleportTo(server.overworld(), bell.getX() + 0.5, at.y() + 1, bell.getZ() + 0.5, java.util.Set.of(), at.spot().yaw() + 180, 0, true);
+                            var her = SceneStage.girl();
+                            if (her != null) her.teleportTo(at.stand().x, at.stand().y, at.stand().z);
+                        });
+                        settle(ctx, 20, 240);
+                        // (her too, now the ground here is loaded: she'd be lost in an unloaded chunk)
+                        sp.getServer().runOnServer(server -> {
+                            var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
+                            var her = SceneStage.girl();
+                            if (her != null) her.teleportTo(at.stand().x + 1, at.stand().y, at.stand().z);
+                        });
+                        ctx.waitTicks(3);
+                        java.nio.file.Path before = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
+                        boolean real = !realDone;
+                        if (real) {
+                            // the first one like a player: step back from the tripod toward the square, look at the bell, right-click
+                            double[] bellAt = sp.getServer().computeOnServer(server -> {
+                                var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
+                                var pl = server.getPlayerList().getPlayers().get(0);
+                                var b = at.bell();
+                                var toSpot = at.stand().subtract(b.getX() + 0.5, at.stand().y, b.getZ() + 0.5).normalize();
+                                pl.teleportTo(server.overworld(), b.getX() + 0.5 + toSpot.x * 2.2, at.y() + 1, b.getZ() + 0.5 + toSpot.z * 2.2, java.util.Set.of(), 0, 0, true);
+                                return new double[]{b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5};
+                            });
+                            ctx.waitTicks(10);
+                            aim(ctx, bellAt[0], bellAt[1], bellAt[2]);
+                            String looking = readyToClick(ctx, sp);
+                            aim(ctx, bellAt[0], bellAt[1], bellAt[2]);
+                            useKey(ctx);
+                            realDone = true;
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour real ring: crosshair on {}", looking);
+                        } else {
+                            sp.getServer().runOnServer(server -> {
+                                var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
+                                com.beckytidus.girlfriendmod.city.Sightseeing.take(server.getPlayerList().getPlayers().get(0), at);
+                            });
+                        }
+                        ctx.waitTicks(5);
+                        // the lens's view of you two: nothing in the way (walls, trees, the tripod)
+                        String lens = ctx.computeOnClient(mc -> {
+                            if (!com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()) return "no-photo";
+                            Vec3 l = com.beckytidus.girlfriendmod.city.Sightseeing.lastCamera;
+                            Vec3 a = com.beckytidus.girlfriendmod.city.Sightseeing.lastTarget;
+                            if (l == null || a == null) return "no-lens";
+                            Vec3 couple = a.subtract(0, com.beckytidus.girlfriendmod.city.Sightseeing.AIM_UP - 1.2, 0);
+                            double free = freeTo(mc, l, couple), len = l.distanceTo(couple);
+                            return free >= len - 1.0 ? "clear" : String.format(java.util.Locale.ROOT, "blocked free=%.1f/%.1f", free, len);
+                        });
+                        ctx.waitTicks(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.SNAP_AT + 6);
+                        java.nio.file.Path card = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
+                        String rung = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sightseeing.lastRung());
+                        boolean herIn = rung.contains("her=true");
+                        boolean saved = card != null && !card.equals(before) && java.nio.file.Files.exists(card)
+                            && com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastCaption.contains(spot.name());
+                        String slug = cid + "_" + (si + 1) + "_" + spot.name().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
+                        if (saved && SHOTS_DIR != null) {
+                            try {
+                                java.nio.file.Files.copy(card, SHOTS_DIR.resolve("tour_" + slug + ".png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                            } catch (Exception e) {
+                                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("GF tour could not copy the postcard", e);
+                            }
+                        }
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM tour_{} {}", slug, lens);
+                        boolean ok = saved && herIn && lens.equals("clear") && rung.startsWith(cid + "/" + spot.name());
+                        photosAll++;
+                        if (ok) {
+                            photosOk++;
+                            cityOk++;
+                        } else cityBad.append(" [").append(spot.name()).append(saved ? "" : " no-postcard").append(herIn ? "" : " no-her").append(lens.equals("clear") ? "" : " lens-" + lens)
+                            .append(rung.startsWith(cid + "/" + spot.name()) ? "" : " rang=" + rung).append(real ? " (by right-click)" : "").append("]");
+                    }
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{}_photos {}/{}{} {}", cid, cityOk, n, cityBad, cityOk == n ? "PASS" : "FAIL");
+                }
+                // every block the landmarks asked for exists in this Minecraft (a wrong name quietly turns into stone)
+                String unknown = String.join(",", new java.util.TreeSet<>(com.beckytidus.girlfriendmod.city.WorldTour.UNKNOWN));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_blocks_real unknown=[{}] {}", unknown, unknown.isEmpty() ? "PASS" : "FAIL");
+                // the passport counts them all, and the menus list them
+                String pass = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    int stamps = com.beckytidus.girlfriendmod.city.Sightseeing.stamps(pl).size();
+                    String menu = com.beckytidus.girlfriendmod.city.WorldTour.menu(pl);
+                    return stamps + " " + menu.split("\n").length + " " + (com.beckytidus.girlfriendmod.city.Districts.kind("paris") != null);
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_passport stamps/menuRows/kind={} photos={}/{} {}", pass, photosOk, photosAll,
+                    pass.equals(photosAll + " " + cityN + " true") || pass.startsWith(photosOk + " " + cityN + " true") ? "PASS" : "FAIL");
+                // the World Tour menu opens from the travel menu and lists every city
+                ctx.runOnClient(mc -> mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.WorldTourScreen(null)));
+                ctx.waitTicks(20);
+                int tourButtons = ctx.computeOnClient(mc -> {
+                    int k = 0;
+                    if (mc.gui.screen() != null) for (var w : mc.gui.screen().children()) if (w instanceof net.minecraft.client.gui.components.AbstractWidget) k++;
+                    return k;
+                });
+                ctx.runOnClient(mc -> {
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.takeScreenshot("ui_world_tour_menu");
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_menu buttons={} (cities {} + passport + close) {}", tourButtons, cityN, tourButtons >= cityN + 2 ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                });
             }
             // real keyboard and mouse: right-click a shop bell, click Buy with the mouse, type in chat, throw balls by
             // aiming and right-clicking, walk onto the ice (no shortcuts on the server side)
@@ -5255,7 +5447,11 @@ public class SceneShots implements FabricClientGameTest {
         }
     }
 
+    /** Set for a scene whose subject is a place, not the two of you (the beach house): what the orbit pictures look at. */
+    static volatile Vec3 orbitCentre;
+
     private static Vec3 target(Minecraft mc) {
+        if (orbitCentre != null) return orbitCentre;
         Vec3 me = mc.player.position();
         for (var e : mc.level.entitiesForRendering()) {
             if (e instanceof GirlFriendEntity g) return me.add(g.position()).scale(0.5).add(0, 0.8, 0);
@@ -5266,15 +5462,70 @@ public class SceneShots implements FabricClientGameTest {
     /** Puts the camera {@code dist} blocks from the pair, looking at them from compass direction {@code yaw}. */
     private static void orbit(Minecraft mc, float yaw, float pitch, double dist) {
         Vec3 t = target(mc);
-        double ry = Math.toRadians(yaw), rp = Math.toRadians(pitch);
-        Vec3 look = new Vec3(-Math.sin(ry) * Math.cos(rp), -Math.sin(rp), Math.cos(ry) * Math.cos(rp));
-        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = t.subtract(look.scale(dist));
-        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = yaw;
-        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = pitch;
+        // like the game's own third-person camera: never inside a wall, a tree, water or her; try nearby angles first
+        float[] turns = {0, 25, -25, 50, -50, 80, -80, 120, -120, 180};
+        float[] lifts = {0, 20, 40};
+        Vec3 best = null;
+        float bestYaw = yaw, bestPitch = pitch;
+        double bestFree = -1;
+        for (float lift : lifts) for (float turn : turns) {
+            float y = yaw + turn, pi = Math.min(80, pitch + lift);
+            Vec3 want = t.subtract(lookVec(y, pi).scale(dist));
+            double free = freeTo(mc, t, want);
+            if (free > bestFree) {
+                bestFree = free;
+                best = t.subtract(lookVec(y, pi).scale(Math.max(0.6, free - 0.3)));
+                bestYaw = y;
+                bestPitch = pi;
+            }
+            if (free >= dist) break;
+        }
+        if (bestFree < dist) lastCam = String.format(java.util.Locale.ROOT, "blocked free=%.1f/%.1f", bestFree, dist);
+        else lastCam = (bestYaw == yaw && bestPitch == pitch) ? "clear" : String.format(java.util.Locale.ROOT, "moved yaw=%.0f pitch=%.0f", bestYaw, bestPitch);
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = best;
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = bestYaw;
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = bestPitch;
         com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
         mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); // detached, so you're drawn too
         if (mc.gui.screen() != null) mc.gui.setScreen(null); // choice popups would cover the picture
         if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+    }
+
+    /** What the last {@link #orbit} camera had in its way ("clear", "moved ...", or "blocked ..."): goes into the log line for the picture. */
+    static volatile String lastCam = "";
+
+    /** Your own view: "clear", or what it starts inside of (her, a block, water). */
+    static String eyeBlocked(Minecraft mc) {
+        Vec3 eye = mc.player.getEyePosition();
+        if (mc.options.getCameraType() != CameraType.FIRST_PERSON) {
+            Vec3 back = lookVec(mc.player.getYRot(), mc.player.getXRot()).scale(mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK ? -4 : 4);
+            double free = freeTo(mc, eye, eye.add(back));
+            if (free < 1.0) return String.format(java.util.Locale.ROOT, "blocked free=%.1f/4.0", free);
+            return "clear";
+        }
+        for (var e : mc.level.entitiesForRendering())
+            if (e != mc.player && e.getBoundingBox().contains(eye.add(lookVec(mc.player.getYRot(), mc.player.getXRot()).scale(0.4)))) return "blocked free=0.0/4.0 (inside " + e.getType().getDescriptionId() + ")";
+        return "clear";
+    }
+
+    static Vec3 lookVec(float yaw, float pitch) {
+        double ry = Math.toRadians(yaw), rp = Math.toRadians(pitch);
+        return new Vec3(-Math.sin(ry) * Math.cos(rp), -Math.sin(rp), Math.cos(ry) * Math.cos(rp));
+    }
+
+    /** How far from {@code from} toward {@code to} the view is clear: no block, no water, nobody's body in the way of the lens. */
+    static double freeTo(Minecraft mc, Vec3 from, Vec3 to) {
+        double len = to.distanceTo(from);
+        Vec3 dir = to.subtract(from).normalize();
+        for (double d = 0.5; d <= len + 0.31; d += 0.25) {
+            Vec3 q = from.add(dir.scale(Math.min(d, len + 0.3)));
+            var bp = net.minecraft.core.BlockPos.containing(q);
+            var st = mc.level.getBlockState(bp);
+            if (!st.getCollisionShape(mc.level, bp).isEmpty() || !st.getFluidState().isEmpty() || st.is(net.minecraft.tags.BlockTags.LEAVES)) return d - 0.25;
+            if (d > 1.2) for (var e : mc.level.entitiesForRendering())
+                if (e != mc.player && !(e instanceof net.minecraft.world.entity.item.ItemEntity) && e.getBoundingBox().inflate(0.25).contains(q)) return d - 0.25;
+        }
+        return len;
     }
 
     /** A close-up straight onto her face, and her current gaze in the log. */
@@ -5450,7 +5701,7 @@ public class SceneShots implements FabricClientGameTest {
         ctx.waitTicks(4);
         long carsDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn) - cars0;
         String sections = ctx.computeOnClient(SceneShots::renderStatus);
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={}", name, sections, carsDrawn);
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit));
         ctx.takeScreenshot(name);
     }
 
@@ -5511,6 +5762,41 @@ public class SceneShots implements FabricClientGameTest {
             }
             ctx.waitTicks(10);
         }
+    }
+
+    /** A shot() view from a camera spot looking at a target spot (local to the district), you standing under the camera. */
+    static double[] look(double cx, double cy, double cz, double tx, double ty, double tz) {
+        double dx = tx - cx, dy = ty - cy, dz = tz - cz;
+        return new double[]{cx, cy, cz, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))), cx, cz};
+    }
+
+    /** The middle of every block of a kind in a box (local to {@code o}), or null if there's none. */
+    static Vec3 findLocal(net.minecraft.server.level.ServerLevel lvl, net.minecraft.core.BlockPos o, int x0, int z0, int x1, int z1, int y0, int y1, net.minecraft.world.level.block.Block b) {
+        double sx = 0, sy = 0, sz = 0;
+        int n = 0;
+        var q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) for (int y = y0; y <= y1; y++)
+            if (lvl.getBlockState(q.set(o.getX() + x, o.getY() + y, o.getZ() + z)).is(b)) {
+                sx += x;
+                sy += y;
+                sz += z;
+                n++;
+            }
+        return n == 0 ? null : new Vec3(sx / n + 0.5, sy / n, sz / n + 0.5);
+    }
+
+    /** What the middle of the picture shows: "aim=block@distance", or "aim=miss" if the camera looks at nothing (sky). */
+    static String aimHit(Minecraft mc) {
+        var c = com.beckytidus.girlfriendmod.client.extra.ShotCamera.active ? com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos : mc.player.getEyePosition();
+        float yaw = com.beckytidus.girlfriendmod.client.extra.ShotCamera.active ? com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw : mc.player.getYRot();
+        float pitch = com.beckytidus.girlfriendmod.client.extra.ShotCamera.active ? com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch : mc.player.getXRot();
+        Vec3 dir = lookVec(yaw, pitch);
+        for (double d = 0.5; d < 260; d += 0.5) {
+            var bp = net.minecraft.core.BlockPos.containing(c.add(dir.scale(d)));
+            var st = mc.level.getBlockState(bp);
+            if (!st.isAir()) return String.format(java.util.Locale.ROOT, "aim=%s@%.0f", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath(), d);
+        }
+        return "aim=miss";
     }
 
     /** How much of the world is drawn: the renderer's own section count, or "?" if the name has changed. */

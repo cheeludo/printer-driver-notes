@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
  * the city built).</li>
  * <li>GF_SHARD=k/n: the full run split across n machines at once; this one does part k. The stage scenes are dealt
  * out between the first two parts, the city tests (which build on each other) stay together in one part, and the
- * districts and the rest go to the others.</li>
+ * districts and the rest go to the others, the World Tour to a fifth.</li>
  * </ul>
  */
 final class TestPlan {
@@ -23,6 +23,9 @@ final class TestPlan {
     /** The districts and their features: each builds its own. */
     static final List<String> DISTRICTS = List.of("drift_park", "downtown", "sky_planes", "theme_park", "suburbs", "makeout", "big_rigs", "street_signals",
         "industry_farms", "city_talk", "luxe_mall", "phone_apps", "sports_park", "civic_help", "real_input", "save_reload");
+
+    /** The World Tour: every mini city built and every photo spot's postcard taken (big: a part of its own). */
+    static final List<String> TOUR = List.of("world_tour");
 
     private static final Set<String> ONLY = parseOnly();
     private static final int K, N;
@@ -56,6 +59,7 @@ final class TestPlan {
         if (N == 1) return 0;
         if (CITY.contains(name)) return 2 % N;
         if (DISTRICTS.contains(name)) return 3 % N;
+        if (TOUR.contains(name)) return 4 % N;
         return (N >= 4 ? 2 : 1) % N; // the UI and life checks: small, they go with the city part
     }
 

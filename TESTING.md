@@ -17,12 +17,15 @@ past the tests, a test that would have caught it is added in the same change.
    - sizes: the 400 m track and the real field sizes;
    - placement: sports targets inside the park and never overlapping, the mall's units and counters lining up;
    - traffic lights never green both ways;
-   - chat topics matching, with safety topics always winning.
+   - chat topics matching, with safety topics always winning;
+   - the World Tour layout: at least 100 photo spots, each square, tripod and landmark inside its city, the camera
+     on the far side from the landmark, no two spots on top of each other, and the cities' grid never overlapping
+     each other or the far-east districts.
 3. **Startup test** (build workflow): a real dedicated server spawns girlfriends, runs every job, outfit and scene,
    then saves. A second start loads it all back.
 4. **Game tests** (`src/gametest`, the scene-screenshots workflow): the real game client under a virtual display.
    - Every feature check logs `GF CHECK <name> ... PASS|FAIL`.
-   - A full run is split into 4 parts that run at the same time (`TestPlan`). Any test can also run alone:
+   - A full run is split into 5 parts that run at the same time (`TestPlan`); the World Tour has the fifth to itself. Any test can also run alone:
      `GF_SCENES=name` pulls in what it needs, e.g. the city for city tests.
    - Real input is used for the main actions (`real_input`):
      - right-click a shop bell;
@@ -33,12 +36,23 @@ past the tests, a test that would have caught it is added in the same change.
    - Pictures wait until the world has finished drawing (`settle`). The game reports how many cars it actually
      drew (`GF SHOT ... carsDrawn=`).
    - `save_reload` saves, quits and reopens the world, then compares districts, girls and emeralds.
+   - `world_tour` builds every mini city and checks each photo spot (square, bell, room to stand, something at the
+     landmark), takes every spot's postcard (the first by right-clicking the bell) with her in it and nothing
+     between the lens and you two, checks every block name a landmark uses is real, and copies every postcard
+     into the pictures so the report looks at them too.
+   - Every picture logs what the camera had in its way (`GF CAM`), and city pictures log what the middle of the
+     picture is looking at (`aim=block@distance`, or `aim=miss`). The scene cameras move round walls, trees,
+     water and her, like the game's own third-person camera.
 5. **Report** (`.github/scripts/test_report.py`): puts the parts together and writes REPORT.md on the
    scene-shots branch. The run fails on:
    - any failed check;
    - a crash;
    - a check with no verdict;
-   - an empty picture (mostly sky, or nearly one colour).
+   - an empty picture (mostly sky, or nearly one colour);
+   - a camera up against something (from `GF CAM`), or a picture with almost no detail (inside a wall, a tree or
+     someone);
+   - a city picture whose middle looks at nothing;
+   - a picture taken before the world finished drawing.
 
    Very dark pictures are listed for a person to look at.
 

@@ -53,6 +53,7 @@ public class GirlfriendModClient implements ClientModInitializer {
         com.beckytidus.girlfriendmod.block.MusicBoxBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.music.MusicScreen(pos));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.MusicPlayer::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.StartupLock::tick);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto::tick);
         com.beckytidus.girlfriendmod.block.BlackjackTableBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.blackjack.BlackjackScreen(pos));
         // in a scene: no mining or placing blocks (client side too, so nothing flickers)
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, dir) ->
@@ -103,6 +104,14 @@ public class GirlfriendModClient implements ClientModInitializer {
             }
             if (payload.from().equals("__citymap__")) {
                 com.beckytidus.girlfriendmod.client.extra.CityMapScreen.data = payload.clothes();
+                return;
+            }
+            if (payload.from().equals("__scenic__")) {
+                com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.request(payload.text(), payload.skin(), payload.clothes());
+                return;
+            }
+            if (payload.from().equals("__tour__")) {
+                com.beckytidus.girlfriendmod.client.extra.WorldTourScreen.data = payload.clothes();
                 return;
             }
             if (payload.from().equals("__travel__")) {

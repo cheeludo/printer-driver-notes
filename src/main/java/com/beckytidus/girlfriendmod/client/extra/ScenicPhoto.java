@@ -1,0 +1,162 @@
+package com.beckytidus.girlfriendmod.client.extra;
+
+import com.beckytidus.girlfriendmod.GirlfriendMod;
+import com.beckytidus.girlfriendmod.client.phone.PhoneData;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * A World Tour photo spot's picture: when you ring a spot's camera, the server sends where the lens is; this puts the
+ * view there (no HUD) while she poses, takes the picture, and prints it as a postcard (white border, a coloured band
+ * with a stamp) into your phone's Pics.
+ */
+@Environment(EnvType.CLIENT)
+public final class ScenicPhoto {
+    /** Ticks between the bell and the click: she gets into her pose, the world around the lens is drawn. */
+    public static final int SNAP_AT = 30;
+    private static final int W = 960, H = 640, BORDER = 22, BAND = 58;
+    private static String caption, from;
+    private static Vec3 lens, aim;
+    private static int ticks = -1;
+    private static CameraType typeWas;
+    private static boolean hudWas;
+    /** The last postcard saved (tests). */
+    public static volatile Path last;
+    public static volatile String lastCaption = "";
+
+    private ScenicPhoto() {
+    }
+
+    /** From the server: caption, "lens x y z aim x y z", and who's in it ("with:<entity id>" or "solo"). */
+    public static void request(String text, String cam, String who) {
+        Minecraft mc = Minecraft.getInstance();
+        String[] v = cam.trim().split("\\s+");
+        if (v.length < 6 || mc.player == null) return;
+        try {
+            lens = new Vec3(Double.parseDouble(v[0]), Double.parseDouble(v[1]), Double.parseDouble(v[2]));
+            aim = new Vec3(Double.parseDouble(v[3]), Double.parseDouble(v[4]), Double.parseDouble(v[5]));
+        } catch (NumberFormatException e) {
+            return;
+        }
+        caption = text;
+        from = "Postcards";
+        if (who.startsWith("with:") && mc.level != null) {
+            try {
+                var e = mc.level.getEntity(Integer.parseInt(who.substring(5)));
+                if (e != null) from = e.getName().getString();
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        if (ticks < 0) {
+            typeWas = mc.options.getCameraType();
+            hudWas = mc.gui.hud.isHidden();
+        }
+        ticks = 0;
+    }
+
+    public static boolean busy() {
+        return ticks >= 0;
+    }
+
+    public static void tick(Minecraft mc) {
+        if (ticks < 0) return;
+        if (mc.player == null || mc.level == null) {
+            ticks = -1;
+            ShotCamera.active = false;
+            return;
+        }
+        Vec3 d = aim.subtract(lens);
+        ShotCamera.pos = lens;
+        ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        ShotCamera.pitch = (float) Math.toDegrees(-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+        ShotCamera.active = true;
+        mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (mc.gui.screen() != null) mc.gui.setScreen(null);
+        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        ticks++;
+        if (ticks == SNAP_AT) {
+            String cap = caption, who = from;
+            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+                try {
+                    save(mc, image, cap, who);
+                } catch (Exception ex) {
+                    GirlfriendMod.LOGGER.warn("[girlfriend postcard] could not save the picture", ex);
+                    image.close();
+                }
+            });
+            mc.player.playSound(net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 0.8f, 1.6f);
+        }
+        if (ticks >= SNAP_AT + 2) {
+            ticks = -1;
+            ShotCamera.active = false;
+            if (typeWas != null) mc.options.setCameraType(typeWas);
+            if (mc.gui.hud.isHidden() != hudWas) mc.gui.hud.toggle();
+            FadeHud.flash();
+        }
+    }
+
+    /** The postcard: the middle of the picture at 3:2, a white border, a coloured band along the bottom with a stamp. Takes the image. */
+    private static void save(Minecraft mc, NativeImage full, String cap, String who) throws Exception {
+        int w = full.getWidth(), h = full.getHeight();
+        int cw = Math.min(w, h * 3 / 2), ch = cw * 2 / 3;
+        int x0 = (w - cw) / 2, y0 = (h - ch) / 2;
+        int iw = W - 2 * BORDER, ih = H - 2 * BORDER - BAND;
+        NativeImage card = new NativeImage(W, H, false);
+        int paper = 0xFFF7FBFF;
+        int band = bandColour(cap);
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) card.setPixel(x, y, paper);
+        // the picture (cropped to fit the window, no stretching)
+        double scale = Math.max((double) iw / cw, (double) ih / ch);
+        int sw = (int) (iw / scale), sh = (int) (ih / scale);
+        int sx = x0 + (cw - sw) / 2, sy = y0 + (ch - sh) / 2;
+        for (int y = 0; y < ih; y++) for (int x = 0; x < iw; x++)
+            card.setPixel(BORDER + x, BORDER + y, full.getPixel(Math.min(w - 1, sx + x * sw / iw), Math.min(h - 1, sy + y * sh / ih)));
+        full.close();
+        // the band, and a little stamp at its right end (a perforated square with a heart)
+        int by = H - BORDER - BAND + 8;
+        for (int y = by; y < H - BORDER; y++) for (int x = BORDER; x < W - BORDER; x++) card.setPixel(x, y, band);
+        int stx = W - BORDER - 56, sty = by + 6, ss = BAND - 20;
+        for (int y = 0; y < ss; y++) for (int x = 0; x < ss; x++) {
+            boolean edge = x < 3 || y < 3 || x >= ss - 3 || y >= ss - 3;
+            boolean perf = edge && ((x + y) / 3) % 2 == 0;
+            card.setPixel(stx + x, sty + y, perf ? band : 0xFFFFFFFF);
+        }
+        int hc = stx + ss / 2, hm = sty + ss / 2;
+        for (int y = -8; y <= 8; y++) for (int x = -9; x <= 9; x++) {
+            double u = x / 9.0, v = -y / 8.0 + 0.25;
+            double q = u * u + v * v - 1;
+            if (q * q * q - u * u * v * v * v <= 0) card.setPixel(hc + x, hm + y, band);
+        }
+        Path dir = SelfieClient.dir();
+        Files.createDirectories(dir);
+        String name = "postcard_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS")) + ".png";
+        card.writeToFile(dir.resolve(name));
+        card.close();
+        last = dir.resolve(name);
+        lastCaption = cap;
+        mc.execute(() -> {
+            PhoneData.addPhoto(who, cap, name);
+            SelfieHud.show(name, who, cap);
+            if (mc.player != null)
+                mc.player.sendSystemMessage(Component.literal("[Phone] Postcard saved: " + com.beckytidus.girlfriendmod.util.GirlfriendText.clean(cap)).withColor(0xFF8FD3FF));
+        });
+    }
+
+    /** A colour per city (from the caption's place), from a set that reads well with white. */
+    static int bandColour(String cap) {
+        int[] c = {0xFF2F6FB5, 0xFFD2475B, 0xFF2E9E6E, 0xFFE09A2B, 0xFF7A4FC2, 0xFF1F8FA3, 0xFFC2507A, 0xFF4F7A2E};
+        String place = cap == null ? "" : cap.substring(cap.lastIndexOf(',') + 1).trim();
+        return c[Math.floorMod(place.hashCode(), c.length)];
+    }
+}

@@ -24,11 +24,19 @@ def png_stats(path):
     sky = sum(1 for r, g, b in px if b > 200 and b > r + 25 and g > 120 and r > 90)
     colours = {(r >> 4, g >> 4, b >> 4) for r, g, b in px}
     bright = sum(r + g + b for r, g, b in px) / (3 * max(1, len(px)))
-    return (sky / max(1, len(px)), len(colours), bright)
+    # detail: how often neighbouring pixels differ clearly (at 480 wide). A camera inside a wall, a tree trunk or
+    # her head sees a few huge texels: almost no detail at all.
+    g = Image.open(path).convert("L").resize((480, 270))
+    gp = list(g.get_flattened_data()) if hasattr(g, 'get_flattened_data') else list(g.getdata())
+    edges = sum(1 for i in range(len(gp) - 1) if (i + 1) % 480 and abs(gp[i] - gp[i + 1]) > 12)
+    return (sky / max(1, len(px)), len(colours), bright, edges / len(gp))
 
 
 # pictures that are meant to be mostly sky (something up in it): not counted as empty
-SKY_ON_PURPOSE = ("heli_flying", "plane_banner_overhead", "sky_planes", "fireworks", "stars")
+SKY_ON_PURPOSE = ("heli_flying", "plane_banner_overhead", "sky_planes", "fireworks", "stars", "jet_side")
+# pictures that are meant to be a plain close view (a video feed of a wall, a sign up close)
+FLAT_ON_PURPOSE = ("video_cam",)
+cams_bad = {}
 
 for part in parts:
     name = os.path.relpath(part, root)
@@ -43,10 +51,15 @@ for part in parts:
                 checks.setdefault(cid, []).append("FAIL")
                 failed.append(f"[{name}] {cid}: {rest[:600]}")
             continue
+        c = re.search(r"GF CAM ([a-z_0-9]+) blocked free=([0-9.]+)", line)
+        if c and float(c.group(2)) < 1.5:
+            cams_bad[(name, c.group(1))] = line.split("GF CAM ", 1)[1][:200]
         s = re.search(r"GF SHOT ([a-z_0-9]+) (.*)$", line)
-        cm = re.search(r"chunks=(\d+)/(\d+)", s.group(2)) if s else None
-        if s and ("allDrawn=false" in s.group(2) or (cm and int(cm.group(1)) * 10 < int(cm.group(2)) * 7)):
+        # (the chunk count is only how many the server sent; whether they're all drawn is what counts)
+        if s and "allDrawn=false" in s.group(2):
             shots_bad.append(f"[{name}] {s.group(1)}: the world hadn't finished drawing ({s.group(2)})")
+        if s and "aim=miss" in s.group(2) and not any(k in s.group(1) for k in SKY_ON_PURPOSE):
+            pictures_bad.append(f"[{name}] {s.group(1)}: the middle of the picture looks at nothing (camera aimed at the sky or away)")
     for m in re.finditer(r"GF CHECK ([a-z_0-9]+)", log):
         if m.group(1) not in checks:
             unjudged.append(m.group(1))
@@ -56,12 +69,18 @@ for part in parts:
         st = png_stats(png)
         if st is None:
             continue
-        skyshare, ncol, bright = st
+        skyshare, ncol, bright, detail = st
         base = os.path.basename(png)
+        stem = re.sub(r"^\d+_", "", base[:-4])
+        if (name, stem) in cams_bad:
+            pictures_bad.append(f"[{name}] {base}: the camera is up against something ({cams_bad[(name, stem)]})")
+            continue
         if any(k in base for k in SKY_ON_PURPOSE) and ncol >= 6:
             continue
         if skyshare > 0.8 or (ncol < 6 and bright > 40):
             pictures_bad.append(f"[{name}] {base}: {'mostly sky' if skyshare > 0.8 else 'nearly one colour'} (sky {skyshare:.0%}, {ncol} colours)")
+        elif detail < 0.005 and bright > 40 and skyshare < 0.5 and not any(k in base for k in FLAT_ON_PURPOSE):
+            pictures_bad.append(f"[{name}] {base}: almost no detail (camera inside a wall, a tree or someone, or right up against it; detail {detail:.4f})")
         elif bright <= 40:
             pictures_dark.append(f"[{name}] {base}: very dark (night or indoors without light?)")
 

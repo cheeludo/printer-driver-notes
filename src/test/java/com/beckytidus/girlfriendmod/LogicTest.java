@@ -4,6 +4,8 @@ import com.beckytidus.girlfriendmod.city.LuxeMall;
 import com.beckytidus.girlfriendmod.city.Sports;
 import com.beckytidus.girlfriendmod.city.SportsPark;
 import com.beckytidus.girlfriendmod.city.StreetTraffic;
+import com.beckytidus.girlfriendmod.city.WorldTour;
+import com.beckytidus.girlfriendmod.city.Districts;
 import com.beckytidus.girlfriendmod.shop.Shop;
 import com.beckytidus.girlfriendmod.shop.ShopServer;
 import com.beckytidus.girlfriendmod.talk.Topics;
@@ -138,7 +140,8 @@ class LogicTest {
     void topicsMatch() {
         String[][] cases = {{"wanna go ice skating", "ice_skating"}, {"lets go to the luxe mall", "mall"}, {"i scored a touchdown", "american_football"},
             {"the semi truck is huge", "semi_truck"}, {"i stopped at the stop sign", "traffic"}, {"lets drive the tractor", "tractor"},
-            {"i hurt myself", "self_harm"}, {"my phone died", "phone_dead"}, {"i want to shoot hoops", "basketball"}};
+            {"i hurt myself", "self_harm"}, {"my phone died", "phone_dead"}, {"i want to shoot hoops", "basketball"},
+            {"lets do the world tour", "world_tour"}, {"take me to the eiffel tower", "eiffel"}, {"the taj mahal is beautiful", "wonders"}};
         for (String[] c : cases) assertEquals(c[1], Topics.match(Understand.normalise(c[0])), "\"" + c[0] + "\"");
     }
 
@@ -147,5 +150,69 @@ class LogicTest {
         // these must never be taken by a fun topic, whatever else is in the sentence
         for (String s : new String[]{"i hurt myself at the skate park", "i want to hurt myself", "i hurt myself at the mall"})
             assertEquals("self_harm", Topics.match(Understand.normalise(s)), s);
+    }
+
+    // ---------------------------------------------------------------- the World Tour
+
+    @Test
+    void worldTourHasAHundredPhotoSpots() {
+        assertTrue(WorldTour.CITIES.size() >= 15, "cities: " + WorldTour.CITIES.size());
+        assertTrue(WorldTour.spotCount() >= 100, "photo spots: " + WorldTour.spotCount());
+        Set<String> ids = new HashSet<>();
+        for (WorldTour.City c : WorldTour.CITIES) {
+            assertTrue(ids.add(c.id()), "two cities called " + c.id());
+            assertTrue(c.label().contains("Mini "), c.label());
+            assertTrue(c.spots().size() >= 3, c.id() + " has only " + c.spots().size() + " spots");
+            Set<String> names = new HashSet<>();
+            for (WorldTour.Spot s : c.spots()) assertTrue(names.add(s.name()), c.id() + ": two spots called " + s.name());
+        }
+        // and none clash with a district
+        for (Districts.Kind k : Districts.ALL) assertFalse(ids.contains(k.id()), k.id());
+    }
+
+    @Test
+    void everyPhotoSpotFitsItsCity() {
+        for (WorldTour.City c : WorldTour.CITIES) {
+            List<WorldTour.Spot> spots = c.spots();
+            for (WorldTour.Spot s : spots) {
+                String what = c.id() + " / " + s.name();
+                // the square, the tripod, the lens and the landmark are all inside the city
+                assertTrue(s.x() >= 2 && s.x() <= c.w() - 3 && s.z() >= 2 && s.z() <= c.d() - 3, what + ": the square is off the edge");
+                int[] cam = s.camera(WorldTour.CAMERA_DIST);
+                assertTrue(cam[0] >= 1 && cam[0] <= c.w() - 2 && cam[1] >= 1 && cam[1] <= c.d() - 2, what + ": the camera is off the edge " + cam[0] + "," + cam[1]);
+                assertTrue(s.lx() >= 0 && s.lx() < c.w() && s.lz() >= 0 && s.lz() < c.d(), what + ": the landmark is outside the city");
+                // the landmark is behind you, far enough to be in the picture
+                assertTrue(Math.hypot(s.x() - s.lx(), s.z() - s.lz()) >= 10, what + ": the landmark is right on top of the spot");
+                // the camera really is on the other side from the landmark
+                double toCam = Math.hypot(cam[0] - s.lx(), cam[1] - s.lz()), toSpot = Math.hypot(s.x() - s.lx(), s.z() - s.lz());
+                assertTrue(toCam > toSpot + WorldTour.CAMERA_DIST - 1, what + ": the camera isn't in front of you");
+                // no two spots share ground: squares and tripods at least 4 apart
+                for (WorldTour.Spot o : spots) {
+                    if (o == s) continue;
+                    int[] oc = o.camera(WorldTour.CAMERA_DIST);
+                    assertTrue(Math.hypot(s.x() - o.x(), s.z() - o.z()) >= 4, what + " and " + o.name() + " overlap");
+                    assertTrue(Math.hypot(cam[0] - oc[0], cam[1] - oc[1]) >= 3, what + " and " + o.name() + ": tripods on top of each other");
+                    assertTrue(Math.hypot(cam[0] - o.x(), cam[1] - o.z()) >= 3, what + ": its tripod stands on " + o.name());
+                }
+            }
+        }
+    }
+
+    @Test
+    void worldTourCitiesNeverOverlap() {
+        // with a city: their grid starts past the far-east districts (the sports park ends 1500 past the city's edge)
+        int span = 300;
+        List<WorldTour.City> all = WorldTour.CITIES;
+        for (int i = 0; i < all.size(); i++) {
+            WorldTour.City a = all.get(i);
+            BlockPos pa = WorldTour.slotFor(0, 0, span, 64, a.id());
+            assertTrue(pa.getX() >= span + 1500 + 60, a.id() + " is on top of the sports park");
+            for (int j = i + 1; j < all.size(); j++) {
+                WorldTour.City b = all.get(j);
+                BlockPos pb = WorldTour.slotFor(0, 0, span, 64, b.id());
+                boolean clash = pa.getX() < pb.getX() + b.w() + 40 && pb.getX() < pa.getX() + a.w() + 40 && pa.getZ() < pb.getZ() + b.d() + 40 && pb.getZ() < pa.getZ() + a.d() + 40;
+                assertFalse(clash, a.id() + " and " + b.id() + " overlap");
+            }
+        }
     }
 }

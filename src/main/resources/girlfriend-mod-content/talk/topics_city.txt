@@ -307,3 +307,33 @@ Yes, you're a good boy. My good boy.
 You always try your best. That's what makes you a good boy.
 Who's a good boy? You are.
 Good boy. Now come here and get your hug.
+
+[topic.world_tour]
+@ world tour|mini paris|mini london|mini rome|mini tokyo|mini hollywood|landmark*|sightseeing|postcard*|passport|travel the world|go travelling|go traveling
+A whole world tour without the jet lag. Where first? I vote Mini Paris.
+Every postcard we take goes on my wall. I'm going to need a bigger wall.
+Ring the bell on the camera and I'll pose. I've been practising my good side.
+I want a picture at every single spot. All of them. Don't argue, I've seen the passport.
+Do you think the tourists in Mini Paris know they're in a mini Paris?
+Sightseeing with you is my favourite kind of tired.
+Let's do Mini Tokyo for the cherry blossoms, then Mini Venice for the canals. A whole day.
+The passport has little stamps for every spot. I check it more than my messages.
+We should send a postcard to ourselves. From us, to us. Wish you were here, but you are.
+
+[topic.eiffel]
+@ eiffel|eiffel tower|paris
+The Eiffel Tower lawn at dusk, with you. That's the whole wish.
+Kiss me on the love-lock bridge? It's tradition. I made it tradition just now.
+A café, a croissant, and you across the table. Mini Paris is perfect.
+The glass pyramid looks like a giant diamond. Not a hint. ...Little bit a hint.
+
+[topic.wonders]
+@ pyramid*|sphinx|colosseum|taj mahal|great wall|stone circle|giant heads|opera house|the falls|niagara|santorini|parthenon
+The pyramids are SO big up close. I felt like an ant. A cute ant.
+The Taj Mahal was built for love, you know. I'm just saying, it's a good idea.
+Walking on the Great Wall with you, all the way to the next watchtower. Race you.
+The Colosseum gives me chills. Good chills. History chills.
+The rainbow over the falls is the best background we've ever had.
+White houses, blue domes, the sea... Mini Greece is my favourite postcard so far.
+The stone circle feels old and quiet. Hold my hand in the middle?
+Those giant stone heads are staring at us. I think they approve.
