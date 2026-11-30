@@ -29,6 +29,8 @@ public final class Highways {
     public static final int W = 19, UP = 10, RAMP = 120, OUT = 40, END_FLAT = 40;
     /** The rings: districts, then the World Tour (the first eight on the inner ring). */
     public static final int R_DISTRICTS = 1600, R_INNER = 3600, R_OUTER = 6000, INNER_COUNT = 8;
+    /** Where Neon City sits on the outer ring (degrees, 0 = east, 90 = south). */
+    public static final double NEON_ANGLE = 100;
     /** Extra links on top of the ones that reach everything. */
     public static final int MAX_EXTRAS = 24, MAX_EXPRESS = 6;
     /** Places this close to the city's middle are part of it (joined by its own streets, not highways). */
@@ -109,6 +111,9 @@ public final class Highways {
         int ni = Math.min(INNER_COUNT, tour.length);
         ring(out, java.util.Arrays.copyOfRange(tour, 0, ni), cx, cz, R_INNER, -90 + 180.0 / Math.max(1, ni));
         ring(out, java.util.Arrays.copyOfRange(tour, ni, tour.length), cx, cz, R_OUTER, -90 + 90.0 / Math.max(1, tour.length - ni));
+        // Neon City, huge, out on the outer ring in the gap between two World Tour cities
+        double a = Math.toRadians(NEON_ANGLE);
+        out.put(Districts.NEON.id(), new int[]{(int) Math.round(cx + Math.cos(a) * R_OUTER) - Districts.NEON.w() / 2, (int) Math.round(cz + Math.sin(a) * R_OUTER) - Districts.NEON.d() / 2});
         return out;
     }
 

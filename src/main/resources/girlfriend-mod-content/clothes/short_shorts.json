@@ -1,0 +1,11 @@
+{
+  "name": "Short Shorts",
+  "slot": "bottom",
+  "texture": "short_shorts",
+  "cost": 2,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#4A7FE0",
+  "category": "Special/Special Clothing"
+}

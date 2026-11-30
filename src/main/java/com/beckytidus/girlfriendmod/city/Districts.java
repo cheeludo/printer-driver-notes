@@ -53,6 +53,8 @@ public final class Districts {
         "The Luxe: three floors of boutiques round a fountain (ring the bell at any counter to shop, for you or for her), a food court and a cinema, and Prestige Motors next door with a lot full of cars.", "the Luxe");
     public static final Kind SPORTS = new Kind("sports", "🏟 Sports park", SportsPark.W, SportsPark.D,
         "The sports park, every field at its real size: the stadium (football pitch and running track), American football, baseball, basketball, tennis, beach volleyball, the 50 m pool and the ice rink.", "the sports park");
+    public static final Kind NEON = new Kind("neon", "🌃 Neon City", NeonCity.W, NeonCity.D,
+        "Neon City: glowing streets, a skyrail overhead and a hundred towers wrapped in video screens. Come back at night~", "Neon City");
     public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE, HIGHWAY, DRIFT, DOWNTOWN, THEMEPARK, SUBURBS, INDUSTRIAL, FARMLAND, MALL, SPORTS};
 
     /** The World Tour's mini cities (their own menu: K, then 🌍 World Tour). */
@@ -69,8 +71,9 @@ public final class Districts {
 
     /** Every district and every World Tour city. */
     public static Kind[] everything() {
-        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length);
+        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + 1);
         System.arraycopy(TOUR, 0, out, ALL.length, TOUR.length);
+        out[out.length - 1] = NEON;
         return out;
     }
 
@@ -107,6 +110,7 @@ public final class Districts {
                 case "driftpark" -> new BlockPos(x0 + s + 220, g, z0 - 40);         // east, past the beach and the museum
                 case "downtown" -> new BlockPos(x0 - NewYork.W - 130 - Downtown.W, g, z0 + s / 2 - Downtown.D / 2); // west, past New York
                 case "bridge" -> new BlockPos(x0 + s + 40, g, z0 + s + 240);         // south-east (past the airport)
+                case "neon" -> new BlockPos(x0 - 200, g, z0 + s + 50 + AirportBuilder.D + 30 + Vegas.D + 200); // far south, past Vegas
                 default -> WorldTour.city(k.id()) != null ? WorldTour.slot(x0, z0, s, g, k.id()) // the World Tour: a grid far to the east
                     : new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
             };
@@ -212,6 +216,7 @@ public final class Districts {
             case "mall" -> LuxeMall.build(level, p, origin, progress, done);
             case "sports" -> SportsPark.build(level, p, origin, progress, done);
             case "bridge" -> Bridge.build(level, p, origin, progress, done);
+            case "neon" -> NeonCity.build(level, p, origin, progress, done);
             default -> {
                 WorldTour.City c = WorldTour.city(k.id());
                 if (c != null) WorldTour.build(level, p, c, origin, progress, done);

@@ -3646,6 +3646,39 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "theme_park");
             }
             // the suburbs: the houses, the park, the market and the gas station
+            // Neon City: huge, towers wrapped in video screens, the mega tower in the middle, glowing streets and the skyrail
+            if (TestPlan.want("neon_city")) {
+                long t0 = System.currentTimeMillis();
+                var nO = sp.getServer().computeOnServer(server -> buildDistrict(server, "neon"));
+                long secs = (System.currentTimeMillis() - t0) / 1000;
+                String nBuilt = sp.getServer().computeOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "neon");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    int mx0 = x0 + 256 + 24, mz0 = z0 + 256 + 24, mx1 = mx0 + com.beckytidus.girlfriendmod.city.NeonCity.MEGA - 1;
+                    return "screens=" + com.beckytidus.girlfriendmod.city.NeonCity.screens + " towers=" + com.beckytidus.girlfriendmod.city.NeonCity.towers
+                        + " megaBands=" + com.beckytidus.girlfriendmod.city.NeonCity.megaBands + " megaHeight=" + (com.beckytidus.girlfriendmod.city.NeonCity.megaTop == null ? 0 : com.beckytidus.girlfriendmod.city.NeonCity.megaTop.getY() - g)
+                        + " spire=" + bid(lvl, com.beckytidus.girlfriendmod.city.NeonCity.megaTop.getX(), com.beckytidus.girlfriendmod.city.NeonCity.megaTop.getY(), com.beckytidus.girlfriendmod.city.NeonCity.megaTop.getZ())
+                        + " wrapEast=" + bid(lvl, mx1 + 1, g + 17, mz0 + 3) + " wrapSouth=" + bid(lvl, mx0 + 3, g + 17, mz0 + com.beckytidus.girlfriendmod.city.NeonCity.MEGA) + " corner=" + bid(lvl, mx1 + 1, g + 20, mz0 - 1)
+                        + " kerb=" + bid(lvl, x0 + 40, g, z0) + " rail=" + bid(lvl, x0 + 200, g + 30, z0 + 128) + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
+                });
+                if (nO != null) {
+                    shot(ctx, sp, nO, look(368, 70, 860, 308, 140, 308), "neon_city_skyline");
+                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
+                    shot(ctx, sp, nO, look(368, 70, 860, 308, 140, 308), "neon_city_skyline_night");
+                    shot(ctx, sp, nO, look(368, 3, 470, 308, 60, 300), "neon_city_street_night");
+                    shot(ctx, sp, nO, look(430, 40, 430, 308, 150, 308), "neon_city_mega_night");
+                    shot(ctx, sp, nO, look(372, 22, 352, 336, 24, 312), "neon_city_wrap_night");
+                    sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
+                }
+                int screensN = Integer.parseInt(nBuilt.replaceAll(".*screens=(\\d+).*", "$1").replaceAll("\\D", "0"));
+                boolean nOk = nO != null && screensN >= 600 && !nBuilt.contains("towers=0 ") && Integer.parseInt(nBuilt.replaceAll(".*towers=(\\d+).*", "$1")) >= 90
+                    && Integer.parseInt(nBuilt.replaceAll(".*megaBands=(\\d+).*", "$1")) >= 12 && Integer.parseInt(nBuilt.replaceAll(".*megaHeight=(\\d+).*", "$1")) >= 300
+                    && nBuilt.contains("spire=polished_blackstone") && nBuilt.contains("wrapEast=video_wall") && nBuilt.contains("wrapSouth=video_wall")
+                    && nBuilt.contains("kerb=pearlescent_froglight") && nBuilt.contains("rail=polished_blackstone") && nBuilt.contains("unknown=[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK neon_city {} built in {}s {}", nBuilt, secs, nOk ? "PASS" : "FAIL");
+            }
             if (TestPlan.want("suburbs")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
@@ -5238,11 +5271,34 @@ public class SceneShots implements FabricClientGameTest {
                     mc.gui.setScreen(null);
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
+                // the three skirts, long to mini, and the short shorts (they don't flow: shorts)
+                String lengths = ctx.computeOnClient(mc -> {
+                    StringBuilder b = new StringBuilder();
+                    for (String id : new String[]{"twirl_skirt", "twirl_skirt_short", "twirl_skirt_mini", "short_shorts"}) {
+                        int[] sk = com.beckytidus.girlfriendmod.client.render.SkirtPhysics.skirtOf(id + ":FFFFFF:FFFFFF:solid");
+                        b.append(b.isEmpty() ? "" : "/").append(sk == null ? "none" : String.valueOf(sk[0]));
+                    }
+                    return b.toString();
+                });
+                // a picture of each (the shorts too)
+                for (String id : new String[]{"twirl_skirt_short", "twirl_skirt_mini", "short_shorts"}) {
+                    sp.getServer().runOnServer(server -> {
+                        var g = SceneStage.girl();
+                        if (g != null) g.dress(1, new com.beckytidus.girlfriendmod.item.Clothing.Piece(id, 0xF4A6C8, 0xFFFFFF, "solid"));
+                    });
+                    ctx.waitTicks(30);
+                    ctx.runOnClient(mc -> around(mc, 150, 2.6));
+                    ctx.waitTicks(3);
+                    ctx.runOnClient(mc -> around(mc, 150, 2.6));
+                    ctx.takeScreenshot("skirt_flow_" + id);
+                }
+                ctx.runOnClient(SceneShots::restore);
                 boolean ok = rest != null && rest[1] < 0.3f && rest[0] > 0.02f && spinMax > 0.8f && settled != null && settled[1] < 0.35f
                     && wind != null && wind[4] - wind[6] > 0.3f && wind[4] <= com.beckytidus.girlfriendmod.anim.SkirtMotion.MAX_FLARE && special.contains("twirl_skirt")
-                    && special.contains("Dresses/") && special.contains("/Special") && !special.contains("(cut)");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK skirt_flow rest={} twirlMax={} settled={} wind={} special=[{}] {}", java.util.Arrays.toString(rest), spinMax,
-                    java.util.Arrays.toString(settled), java.util.Arrays.toString(wind), special, ok ? "PASS" : "FAIL");
+                    && special.contains("Dresses/") && special.contains("/Special") && !special.contains("(cut)")
+                    && special.contains("twirl_skirt_short") && special.contains("twirl_skirt_mini") && special.contains("short_shorts") && lengths.equals("10/6/4/none");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK skirt_flow rest={} twirlMax={} settled={} wind={} special=[{}] lengths={} {}", java.util.Arrays.toString(rest), spinMax,
+                    java.util.Arrays.toString(settled), java.util.Arrays.toString(wind), special, lengths, ok ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
                     if (g != null) g.dress(1, null);
@@ -6130,7 +6186,7 @@ public class SceneShots implements FabricClientGameTest {
         java.util.List<double[]> views = sp.getServer().computeOnServer(server -> {
             java.util.List<double[]> v = new java.util.ArrayList<>();
             for (var b : com.beckytidus.girlfriendmod.city.WorldMap.boxes(server)) {
-                if (!(b.id().equals("city") || b.id().equals("sports") || b.id().equals("paris") || b.id().equals("tokyo") || b.id().equals("vegas") || b.id().equals("egypt"))) continue;
+                if (!(b.id().equals("city") || b.id().equals("sports") || b.id().equals("paris") || b.id().equals("tokyo") || b.id().equals("vegas") || b.id().equals("egypt") || b.id().equals("neon"))) continue;
                 v.add(new double[]{(b.x0() + b.x1()) / 2.0, (b.z0() + b.z1()) / 2.0});
             }
             return v;
