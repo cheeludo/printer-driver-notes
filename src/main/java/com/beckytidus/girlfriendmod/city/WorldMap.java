@@ -20,18 +20,18 @@ import java.util.function.Consumer;
 public final class WorldMap {
     /** A place on the map: its corners (x from x0 to x1, z from z0 to z1, exclusive) and a name. */
     public record Box(String id, int x0, int z0, int x1, int z1) {
-        boolean hits(int ax0, int az0, int ax1, int az1, int pad) {
+        public boolean hits(int ax0, int az0, int ax1, int az1, int pad) {
             return ax0 < x1 + pad && x0 - pad < ax1 && az0 < z1 + pad && z0 - pad < az1;
         }
     }
 
     /** A straight road along x (z fixed) or along z (x fixed), from a to b. */
     public record Line(boolean alongX, int fixed, int a, int b) {
-        int lo() {
+        public int lo() {
             return Math.min(a, b);
         }
 
-        int hi() {
+        public int hi() {
             return Math.max(a, b);
         }
     }
