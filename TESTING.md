@@ -12,7 +12,8 @@ past the tests, a test that would have caught it is added in the same change.
    - keyframes sit inside their animation's length;
    - every item has a model, a texture and a name;
    - sound files exist;
-   - every talk topic has words to match and at least two lines, with no repeats.
+   - every talk topic has words to match and at least two lines, with no repeats;
+   - no builder picks from an array with `%` of a position (it goes negative west or north of 0 and crashes).
 2. **Logic tests** (`src/test`, JUnit via Fabric Loader JUnit, seconds, every build). Cover:
    - sizes: the 400 m track and the real field sizes;
    - placement: sports targets inside the park and never overlapping, the mall's units and counters lining up;
@@ -20,7 +21,8 @@ past the tests, a test that would have caught it is added in the same change.
    - chat topics matching, with safety topics always winning;
    - the World Tour layout: at least 100 photo spots, each square, tripod and landmark inside its city, the camera
      on the far side from the landmark, no two spots on top of each other, and the cities' grid never overlapping
-     each other or the far-east districts.
+     each other or the far-east districts;
+   - the world map's roads: every place gets a road out, and no road runs through another place.
 3. **Startup test** (build workflow): a real dedicated server spawns girlfriends, runs every job, outfit and scene,
    then saves. A second start loads it all back.
 4. **Game tests** (`src/gametest`, the scene-screenshots workflow): the real game client under a virtual display.
@@ -43,6 +45,9 @@ past the tests, a test that would have caught it is added in the same change.
    - Every picture logs what the camera had in its way (`GF CAM`), and city pictures log what the middle of the
      picture is looking at (`aim=block@distance`, or `aim=miss`). The scene cameras move round walls, trees,
      water and her, like the game's own third-person camera.
+   - Every part checks that every block name a builder asked for exists (`blocks_real_part<k>`).
+   - The world map (`.github/workflows/world-map.yml`, by hand): builds everything into one superflat world with the
+     real game, checks every place and every road, takes pictures from the air, and publishes girlfriend-world.zip.
 5. **Report** (`.github/scripts/test_report.py`): puts the parts together and writes REPORT.md on the
    scene-shots branch. The run fails on:
    - any failed check;

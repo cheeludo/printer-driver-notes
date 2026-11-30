@@ -4431,7 +4431,7 @@ public class SceneShots implements FabricClientGameTest {
                             boolean b1 = lvl.getBlockState(at.bell()).is(net.minecraft.world.level.block.Blocks.BELL);
                             boolean r1 = lvl.getBlockState(pad.above()).isAir() && lvl.getBlockState(pad.above(2)).isAir();
                             int m = 0;
-                            for (int dx = -30; dx <= 30; dx += 2) for (int dz = -30; dz <= 30; dz += 2) for (int y = 0; y <= 120; y += 2) {
+                            for (int dx = -30; dx <= 30; dx += 2) for (int dz = -30; dz <= 30; dz += 2) for (int y = 0; y <= 120; y++) {
                                 var q = new net.minecraft.core.BlockPos(o.getX() + s.lx() + dx, o.getY() + y, o.getZ() + s.lz() + dz);
                                 var st = lvl.getBlockState(q);
                                 if (!st.isAir() && (y > 0 || !st.getFluidState().isEmpty())) m++;
@@ -5621,15 +5621,13 @@ public class SceneShots implements FabricClientGameTest {
     /** What the last {@link #orbit} camera had in its way ("clear", "moved ...", or "blocked ..."): goes into the log line for the picture. */
     static volatile String lastCam = "";
 
-    /** Your own view: "clear", or "blocked" when someone is standing in your face (the game keeps its own camera out of walls). */
+    /** Your own view: "clear", or "blocked" when your camera is inside someone's head (holding her close is fine; seeing the inside of her face isn't). */
     static String eyeBlocked(Minecraft mc) {
-        Vec3 eye = mc.player.getEyePosition(), look = lookVec(mc.player.getYRot(), mc.player.getXRot());
-        boolean back = mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK;
-        for (double d = 0; d <= 0.1; d += 0.1) {
-            Vec3 q = eye.add(look.scale(back ? -d : d));
-            for (var e : mc.level.entitiesForRendering())
-                if (e != mc.player && !(e instanceof net.minecraft.world.entity.item.ItemEntity) && e.getBoundingBox().contains(q))
-                    return String.format(java.util.Locale.ROOT, "blocked free=%.1f/4.0 (%s in the way)", d, e.getType().toShortString());
+        Vec3 eye = mc.gameRenderer.getMainCamera().position();
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e == mc.player || !(e instanceof net.minecraft.world.entity.LivingEntity le)) continue;
+            double d = le.getEyePosition().distanceTo(eye);
+            if (d < 0.22 * le.getScale() + 0.05) return String.format(java.util.Locale.ROOT, "blocked free=0.0/4.0 (inside %s's head, %.2f from her eyes)", e.getType().toShortString(), d);
         }
         return "clear";
     }
