@@ -4469,6 +4469,14 @@ public class SceneShots implements FabricClientGameTest {
                                 else seenBad.add(mk.what());
                             }
                         });
+                        // the landmark behind this spot: the same blocks in your game as on the server?
+                        {
+                            int lx = o.getX() + spot.lx(), lz = o.getZ() + spot.lz(), gy = o.getY();
+                            int onServer = sp.getServer().computeOnServer(server -> countAround(server.overworld(), lx, gy, lz));
+                            int onClient = ctx.computeOnClient(mc -> countAround(mc.level, lx, gy, lz));
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour landmark blocks {}/{}: server={} yours={}", cid, spot.name(), onServer, onClient);
+                            if (onClient < onServer * 95 / 100) seenBad.add(spot.name() + " (yours " + onClient + " of " + onServer + " blocks)");
+                        }
                         // (her too, now the ground here is loaded: she'd be lost in an unloaded chunk)
                         sp.getServer().runOnServer(server -> {
                             var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
@@ -5813,6 +5821,15 @@ public class SceneShots implements FabricClientGameTest {
             ctx.waitTicks(2);
         }
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF settle gave up after {} ticks: {}", max, ctx.computeOnClient(com.beckytidus.girlfriendmod.client.extra.RenderReady::describe));
+    }
+
+    /** Blocks above the ground within 16 of a spot, up to 120 high (tests: server and your game should agree). */
+    static int countAround(net.minecraft.world.level.Level lvl, int x, int g, int z) {
+        int n = 0;
+        var q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int dx = -16; dx <= 16; dx++) for (int dz = -16; dz <= 16; dz++) for (int y = 1; y <= 120; y++)
+            if (!lvl.getBlockState(q.set(x + dx, g + y, z + dz)).isAir()) n++;
+        return n;
     }
 
     /** A World Tour mark: a block of its kind within its reach of where it should be (on either side). */
