@@ -219,9 +219,13 @@ public final class SceneStage {
                 java.nio.file.Path out = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots").resolve("video_cam.png");
                 java.nio.file.Files.createDirectories(out.getParent());
                 javax.imageio.ImageIO.write(img, "png", out.toFile());
-                GirlfriendMod.LOGGER.info("GF CHECK video_cam saved {} (sitting={})", out, gf.isSitting());
+                // the picture has her in it: not one flat colour (a blank or all-sky frame has very few colours)
+                java.util.Set<Integer> colours = new java.util.HashSet<>();
+                for (int c : px) colours.add(c & 0xF0F0F0);
+                boolean ok = gf.isSitting() && colours.size() > 20;
+                GirlfriendMod.LOGGER.info("GF CHECK video_cam saved {} sitting={} colours={} {}", out.getFileName(), gf.isSitting(), colours.size(), ok ? "PASS" : "FAIL");
             } catch (Exception e) {
-                GirlfriendMod.LOGGER.warn("GF CHECK video_cam could not save", e);
+                GirlfriendMod.LOGGER.warn("GF CHECK video_cam could not save: {} FAIL", e.toString());
             }
             tp(server, p, 0.5, Y + 1, 2.5, 180, 10);
             check = () -> gf.setSittingState(false);

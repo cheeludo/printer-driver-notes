@@ -30,7 +30,17 @@ dependencies {
 	// MP3 decoding for her music player (bundled inside the mod jar)
 	implementation "javazoom:jlayer:1.0.1"
 	include "javazoom:jlayer:1.0.1"
-	
+
+	// fast logic tests (src/test): run on every build, with the game's classes available
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events "passed", "failed"
+		exceptionFormat "full"
+	}
 }
 
 // Screenshot test: a real game client (in CI under a virtual display) starts every scene and takes pictures.
@@ -47,6 +57,7 @@ fabricApi {
 tasks.matching { it.name == "runClientGameTest" }.configureEach {
 	jvmArgs("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
 	environment("GF_SCENES", System.getenv("GF_SCENES") ?: "")
+	environment("GF_SHARD", System.getenv("GF_SHARD") ?: "")
 }
 
 processResources {

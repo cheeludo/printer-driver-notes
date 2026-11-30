@@ -1,7 +1,8 @@
-# Scene screenshots: runs the real game client under a virtual display, starts every scene on fresh
-# furniture and saves pictures from several angles (artifact "scene-screenshots").
+# The game tests: the real game client (under a virtual display) runs every scene and every feature check and
+# takes pictures. A full run is split into 4 parts that run at the same time; a report job then puts the parts
+# together, looks at every picture, and fails if any check failed, crashed, gave no verdict, or a picture is empty.
+# Results (REPORT.md, logs, pictures) go to the scene-shots branch.
 name: scene-screenshots
-# Only when asked (it's the long one): run it by hand, or put [scenes] in a commit message.
 on:
   push:
     branches: [main]
@@ -9,10 +10,11 @@ on:
       - 'src/**'
       - 'build.gradle'
       - '.github/workflows/scenes.yml'
+      - '.github/scripts/**'
   workflow_dispatch:
     inputs:
       scenes:
-        description: "Only these scene ids (comma-separated). Empty = all."
+        description: "Only these tests (comma-separated names). Empty = everything, in 4 parts at once."
         required: false
         default: ""
 
@@ -24,45 +26,83 @@ permissions:
   contents: write
 
 jobs:
-  shots:
+  plan:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[scenes]')
     runs-on: ubuntu-24.04
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - id: p
+        run: |
+          if [ -n "${{ inputs.scenes }}" ]; then echo 'parts=["0/1"]' >> "$GITHUB_OUTPUT"; else echo 'parts=["0/4","1/4","2/4","3/4"]' >> "$GITHUB_OUTPUT"; fi
+
+  shots:
+    needs: plan
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
       - name: virtual display and software graphics
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 > /dev/null
-      - name: take the pictures
+      - name: run the game tests (part ${{ matrix.part }})
         env:
           GF_SCENES: ${{ inputs.scenes }}
+          GF_SHARD: ${{ matrix.part }}
           CI: "true"
         run: |
           chmod +x ./gradlew
-          xvfb-run -a -s "-screen 0 1280x720x24" timeout 3000 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
+          # (the plugin download sometimes flakes: one retry before running)
+          ./gradlew --no-daemon help > /dev/null 2>&1 || ./gradlew --no-daemon help > /dev/null 2>&1 || true
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 3300 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
           grep -n "What went wrong" -A20 shots.log || true
-          grep -nE "error:|Exception|GF SCENE|Caused by" shots.log | grep -v "^\s*[0-9]*:\s*at " | head -80 || true
-          ls build/run/clientGameTest/screenshots 2>/dev/null | head -400 || true
-      - name: publish the pictures to the scene-shots branch
+          grep -c "GF CHECK" shots.log || true
+      - name: keep this part's results
         if: ${{ !cancelled() }}
         run: |
-          mkdir -p /tmp/out && cp -r build/run/clientGameTest/screenshots/. /tmp/out/ 2>/dev/null || true
-          cp shots.log /tmp/out/ 2>/dev/null || true
-          cp build/run/clientGameTest/logs/latest.log /tmp/out/game.log 2>/dev/null || true
-          cd /tmp/out
-          git init -q -b scene-shots && git config user.name ci && git config user.email ci@example.com
-          git add -A && git commit -qm "scene shots for ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" scene-shots
-      - name: keep the pictures
+          PART=$(echo "${{ matrix.part }}" | tr '/' '_')
+          mkdir -p "out/part$PART"
+          cp -r build/run/clientGameTest/screenshots/. "out/part$PART/" 2>/dev/null || true
+          cp shots.log "out/part$PART/" 2>/dev/null || true
+          cp build/run/clientGameTest/logs/latest.log "out/part$PART/game.log" 2>/dev/null || true
+          echo "PART=$PART" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
         with:
-          name: scene-screenshots
-          path: |
-            build/run/clientGameTest/screenshots/
-            build/run/clientGameTest/logs/latest.log
-            shots.log
+          name: part-${{ env.PART }}
+          path: out/
           if-no-files-found: warn
+
+  report:
+    needs: shots
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+          merge-multiple: true
+      - name: put the parts together and look at the pictures
+        run: |
+          pip install -q pillow
+          rc=0; python3 .github/scripts/test_report.py results > report.txt || rc=$?; echo "REPORT_RC=$rc" >> "$GITHUB_ENV"
+          cat report.txt
+          cat results/REPORT.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: publish to the scene-shots branch
+        run: |
+          cd results
+          git init -q -b scene-shots && git config user.name ci && git config user.email ci@example.com
+          git add -A && git commit -qm "test results for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" scene-shots
+      - name: pass or fail
+        run: |
+          if [ "$REPORT_RC" != "0" ]; then echo "::error::some tests failed: see REPORT.md on the scene-shots branch"; exit 1; fi

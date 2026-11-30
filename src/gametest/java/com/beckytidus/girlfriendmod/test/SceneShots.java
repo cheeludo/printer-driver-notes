@@ -24,7 +24,8 @@ public class SceneShots implements FabricClientGameTest {
     public void runTest(ClientGameTestContext ctx) {
         // every look painted right away, so each picture shows the right clothes (in play they're painted on a helper thread)
         ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.syncPaint = true);
-        try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
+        TestSingleplayerContext sp = ctx.worldBuilder().create();
+        try {
             runAll(ctx, sp);
             // the helper-thread painting: a new look shows up within a few frames, the old one stays until then
             ctx.runOnClient(mc -> {
@@ -50,7 +51,40 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF PERF her ticks={} avg={}us max={}ms", GirlFriendEntity.perfTicks, GirlFriendEntity.perfNanos / t / 1000,
                     String.format(java.util.Locale.ROOT, "%.2f", GirlFriendEntity.perfMaxNanos / 1e6));
             });
+            // save, quit and open the same world again: what was built, bought and worn is still there
+            if (TestPlan.want("save_reload")) {
+                String before = sp.getServer().computeOnServer(SceneShots::persistState);
+                var save = sp.getWorldSave();
+                sp.close();
+                sp = null;
+                try (TestSingleplayerContext again = save.open()) {
+                    ctx.waitTicks(200);
+                    String after = again.getServer().computeOnServer(SceneShots::persistState);
+                    boolean same = before.equals(after) && !before.isEmpty();
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK save_reload before=[{}] after=[{}] {}", before, after, same ? "PASS" : "FAIL");
+                }
+            }
+        } finally {
+            if (sp != null) sp.close();
         }
+    }
+
+    /** What has to survive saving and loading: the districts' places, the girls on the stage (who they are, how close you are, what they wear), your emeralds. */
+    private static String persistState(net.minecraft.server.MinecraftServer server) {
+        StringBuilder sb = new StringBuilder();
+        for (var k : com.beckytidus.girlfriendmod.city.Districts.ALL) {
+            var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, k.id());
+            if (o != null) sb.append(k.id()).append('@').append(o.getX()).append(',').append(o.getZ()).append(' ');
+        }
+        var lvl = server.overworld();
+        List<String> girls = new ArrayList<>();
+        for (var g : lvl.getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(-40, SceneStage.Y - 10, -40, 40, SceneStage.Y + 20, 40)))
+            girls.add(g.getUUID().toString().substring(0, 8) + ":" + g.getRelationshipTier() + ":" + Integer.toHexString(g.getClothesSignature().hashCode()));
+        java.util.Collections.sort(girls);
+        sb.append("girls=").append(girls);
+        var pl = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().get(0);
+        if (pl != null) sb.append(" emeralds=").append(com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(pl));
+        return sb.toString();
     }
 
     private static final net.minecraft.resources.Identifier[] firstAsync = new net.minecraft.resources.Identifier[1];
@@ -83,6 +117,9 @@ public class SceneShots implements FabricClientGameTest {
                     sp.getServer().runOnServer(SceneStage::ping); // "_held" scenes: keep holding Shift
                     ctx.waitTicks(10);
                 }
+                // (a scene that builds something, like the beach house, needs the new blocks drawn before the pictures)
+                settle(ctx, 0, 160);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {}", id, ctx.computeOnClient(SceneShots::renderStatus));
                 ctx.runOnClient(mc -> {
                     if (mc.gui.screen() != null) mc.gui.setScreen(null);
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
@@ -2615,13 +2652,16 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
                     com.beckytidus.girlfriendmod.city.DateNight.length = 1800;
-                    return "finished=" + (com.beckytidus.girlfriendmod.city.DateNight.finished - dtFin0) + " on=" + com.beckytidus.girlfriendmod.city.DateNight.on(pl) + " aff=" + (g == null ? -1 : g.getAffection());
+                    // the same girl all the way through, and her hearts from arriving to the end (+2, +8)
+                    return "finished=" + (com.beckytidus.girlfriendmod.city.DateNight.finished - dtFin0) + " on=" + com.beckytidus.girlfriendmod.city.DateNight.on(pl)
+                        + " sameGirl=" + java.util.Objects.equals(com.beckytidus.girlfriendmod.city.DateNight.arrivedWith, com.beckytidus.girlfriendmod.city.DateNight.finishedWith)
+                        + " hearts=" + com.beckytidus.girlfriendmod.city.DateNight.heartsArrived + "->" + com.beckytidus.girlfriendmod.city.DateNight.heartsFinished;
                 });
-                int dtAff0 = Integer.parseInt(dtSetup.replaceAll(".*aff=(-?[0-9]+).*", "$1").isEmpty() ? "0" : dtSetup.replaceAll(".*aff=(-?[0-9]+).*", "$1"));
-                int dtAff1 = Integer.parseInt(dtEnd.replaceAll(".*aff=(-?[0-9]+).*", "$1"));
+                int dtAff0 = Integer.parseInt(dtEnd.replaceAll(".*hearts=(-?[0-9]+)->.*", "$1"));
+                int dtAff1 = Integer.parseInt(dtEnd.replaceAll(".*->(-?[0-9]+).*", "$1"));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_date {} {} {} {} {}", dtSetup, dtPin, dtThere, dtEnd,
                     dtSetup.contains("/said") && java.util.Set.of("club", "penthouse", "casino").contains(dtVenue) && dtPin.startsWith("pin=true/♥ ") && dtThere.startsWith("there=true")
-                        && dtEnd.startsWith("finished=1 on=false") && (dtAff1 >= dtAff0 + 8 || dtAff1 >= 100) ? "PASS" : "FAIL");
+                        && dtEnd.startsWith("finished=1 on=false sameGirl=true") && dtAff0 >= 0 && (dtAff1 >= dtAff0 + 10 || dtAff1 >= 100) ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var her = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
@@ -4286,6 +4326,172 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(20);
             }
+            // real keyboard and mouse: right-click a shop bell, click Buy with the mouse, type in chat, throw balls by
+            // aiming and right-clicking, walk onto the ice (no shortcuts on the server side)
+            if (TestPlan.want("real_input")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int riView = ctx.computeOnClient(mc -> {
+                    int v = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(8);
+                    return v;
+                });
+                var riMall = sp.getServer().computeOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "mall");
+                    return o != null ? o : buildDistrict(server, "mall");
+                });
+                var riPark = sp.getServer().computeOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "sports");
+                    return o != null ? o : buildDistrict(server, "sports");
+                });
+                StringBuilder riOut = new StringBuilder();
+                if (riMall != null && riPark != null) {
+                    // 1. the jeweller's bell, by looking at it and right-clicking
+                    double[] bell = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var lvl = server.overworld();
+                        for (int i = 0; i < pl.getInventory().getContainerSize(); i++) if (pl.getInventory().getItem(i).is(net.minecraft.world.item.Items.EMERALD)) pl.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+                        pl.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 64));
+                        pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                        for (int dx = 30; dx <= 37; dx++) {
+                            var at = new net.minecraft.core.BlockPos(riMall.getX() + dx, riMall.getY() + 2, riMall.getZ() + 28);
+                            if (lvl.getBlockState(at).is(net.minecraft.world.level.block.Blocks.BELL)) {
+                                pl.teleportTo(lvl, at.getX() + 0.5, riMall.getY() + 1, at.getZ() + 3.5, java.util.Set.of(), 180, 0, true);
+                                return new double[]{at.getX() + 0.5, at.getY() + 0.45, at.getZ() + 0.5};
+                            }
+                        }
+                        return null;
+                    });
+                    ctx.waitTicks(30);
+                    if (bell != null) {
+                        aim(ctx, bell[0], bell[1], bell[2]);
+                        ctx.getInput().pressMouse(1);
+                        ctx.waitTicks(15);
+                        riOut.append("bellOpens=").append(ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.phone.ShopScreen s && com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("jewelry"))).append(' ');
+                        // 2. click the first Buy button with the mouse
+                        int emBefore = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(server.getPlayerList().getPlayers().get(0)));
+                        double[] btn = ctx.computeOnClient(mc -> buttonCentre(mc, "◆"));
+                        if (btn != null) {
+                            ctx.getInput().setCursorPos(btn[0], btn[1]);
+                            ctx.waitTicks(1);
+                            ctx.getInput().pressMouse(0);
+                            ctx.waitTicks(20);
+                        }
+                        int emAfter = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(server.getPlayerList().getPlayers().get(0)));
+                        String res = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.lastResult);
+                        riOut.append("clickBuy=").append(btn != null && emAfter < emBefore && res.startsWith("🛍")).append(' ');
+                        ctx.takeScreenshot("real_input_shop_after_click");
+                        ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                        ctx.waitTicks(5);
+                    } else riOut.append("bellOpens=nobell clickBuy=nobell ");
+                    // 3. typing in chat: "let's go shopping" opens the list of shops
+                    ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.phone.ShopScreen.data = "");
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = liveGirl(server, pl);
+                        g.teleportTo(pl.getX() + 1.5, pl.getY(), pl.getZ());
+                    });
+                    ctx.waitTicks(10);
+                    ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_T);
+                    ctx.waitTicks(5);
+                    ctx.getInput().typeChars("let's go shopping");
+                    ctx.waitTicks(2);
+                    ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
+                    ctx.waitTicks(60);
+                    riOut.append("chatShops=").append(ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("*\t"))).append(' ');
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    // 3b. walk up the escalator from the fountain to the first floor, holding W
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        // the west escalator: two wide, climbing north from the atrium floor to the first-floor balcony
+                        pl.teleportTo(server.overworld(), riMall.getX() + 99.9, riMall.getY() + 1, riMall.getZ() + 64.5, java.util.Set.of(), 180, 0, true);
+                    });
+                    ctx.waitTicks(30);
+                    ctx.runOnClient(mc -> {
+                        mc.player.setYRot(180);
+                        mc.player.setXRot(10);
+                    });
+                    ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    ctx.waitTicks(70);
+                    ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    ctx.waitTicks(5);
+                    riOut.append("escalator=").append(sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getY() >= riMall.getY() + 8.9)).append(' ');
+                    // 4. a penalty: stand on the spot, aim, right-click a ball into the goal (up to 3 tries)
+                    int before = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals);
+                    boolean scored = false;
+                    for (int k = 0; k < 3 && !scored; k++) {
+                        int kk = k;
+                        sp.getServer().runOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            pl.teleportTo(server.overworld(), riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.PX0 + 11.5, riPark.getY() + 1, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.SCZ + 0.5,
+                                java.util.Set.of(), 90, 0, true);
+                            pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL, 16));
+                        });
+                        ctx.waitTicks(kk == 0 ? 40 : 10);
+                        aimThrow(ctx, riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.PX0 - 1.0, riPark.getY() + 1.7 + kk * 0.3, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.SCZ + 0.5);
+                        ctx.getInput().pressMouse(1);
+                        ctx.waitTicks(30);
+                        scored = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals) > before;
+                    }
+                    riOut.append("penalty=").append(scored).append(' ');
+                    // 5. a pitch from the mound through the strike zone (up to 3 tries)
+                    int before2 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals);
+                    boolean strike = false;
+                    double mo = com.beckytidus.girlfriendmod.city.SportsPark.MOUND / Math.sqrt(2);
+                    for (int k = 0; k < 3 && !strike; k++) {
+                        int kk = k;
+                        sp.getServer().runOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            pl.teleportTo(server.overworld(), riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.HX + Math.round(mo) + 0.5, riPark.getY() + 1.5, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.HZ - Math.round(mo) + 0.5,
+                                java.util.Set.of(), 45, 0, true);
+                        });
+                        ctx.waitTicks(kk == 0 ? 40 : 10);
+                        aimThrow(ctx, riPark.getX() + com.beckytidus.girlfriendmod.city.SportsPark.HX + 0.5, riPark.getY() + 2.05 + (kk - 1) * 0.25, riPark.getZ() + com.beckytidus.girlfriendmod.city.SportsPark.HZ + 0.5);
+                        ctx.getInput().pressMouse(1);
+                        ctx.waitTicks(40);
+                        strike = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sports.goals) > before2;
+                    }
+                    riOut.append("pitch=").append(strike).append(' ');
+                    // 6. walk through the gate onto the ice holding W: she takes your hand to skate
+                    int rx = com.beckytidus.girlfriendmod.city.SportsPark.RINK_X0, rz1 = com.beckytidus.girlfriendmod.city.SportsPark.RINK_Z1;
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                        pl.teleportTo(server.overworld(), riPark.getX() + rx + 26.5, riPark.getY() + 1, riPark.getZ() + rz1 + 2.5, java.util.Set.of(), 180, 0, true);
+                        var g = liveGirl(server, pl);
+                        com.beckytidus.girlfriendmod.interaction.Closeness.stop(g, pl, false);
+                        g.teleportTo(pl.getX() + 1, pl.getY(), pl.getZ() + 1);
+                    });
+                    ctx.waitTicks(40);
+                    ctx.runOnClient(mc -> {
+                        mc.player.setYRot(180);
+                        mc.player.setXRot(0);
+                    });
+                    ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    ctx.waitTicks(40);
+                    ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    ctx.waitTicks(10);
+                    riOut.append("skate=").append(sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        int c = liveGirl(server, pl).getCloseness();
+                        com.beckytidus.girlfriendmod.interaction.Closeness.stop(liveGirl(server, pl), pl, false);
+                        return c == com.beckytidus.girlfriendmod.interaction.Closeness.SKATE;
+                    }));
+                } else riOut.append("notbuilt");
+                String riRes = riOut.toString().trim();
+                boolean riOk = riRes.equals("bellOpens=true clickBuy=true chatShops=true escalator=true penalty=true pitch=true skate=true");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK real_input {} {}", riRes, riOk ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> mc.options.renderDistance().set(riView));
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    dropTestGirl();
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(20);
+            }
             if (TestPlan.want("civic_help")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
@@ -5173,6 +5379,57 @@ public class SceneShots implements FabricClientGameTest {
         } catch (ReflectiveOperationException e) {
             return "allDrawn=?";
         }
+    }
+
+    /** Turns your view (on your side, like moving the mouse) to look straight at a point. */
+    static void aim(ClientGameTestContext ctx, double x, double y, double z) {
+        ctx.runOnClient(mc -> {
+            var eye = mc.player.getEyePosition();
+            double dx = x - eye.x, dy = y - eye.y, dz = z - eye.z;
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))));
+        });
+        ctx.waitTicks(2);
+    }
+
+    /**
+     * Aims a throw (a snowball's speed and drop) so it passes through a point: tries every angle and keeps the one
+     * whose flight comes closest, the way you'd learn to lob it.
+     */
+    static void aimThrow(ClientGameTestContext ctx, double x, double y, double z) {
+        ctx.runOnClient(mc -> {
+            var eye = mc.player.getEyePosition();
+            double dx = x - eye.x, dz = z - eye.z, flat = Math.sqrt(dx * dx + dz * dz);
+            float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+            double bestPitch = 0, bestErr = Double.MAX_VALUE;
+            for (double p = -30; p <= 30; p += 0.1) {
+                double r = Math.toRadians(p), vx = Math.cos(r) * 1.5, vy = -Math.sin(r) * 1.5, px = 0, py = eye.y;
+                for (int t = 0; t < 80 && px < flat; t++) {
+                    px += vx;
+                    py += vy;
+                    vx *= 0.99;
+                    vy = vy * 0.99 - 0.03;
+                }
+                double err = Math.abs(py - y);
+                if (px >= flat && err < bestErr) {
+                    bestErr = err;
+                    bestPitch = p;
+                }
+            }
+            mc.player.setYRot(yaw);
+            mc.player.setXRot((float) bestPitch);
+        });
+        ctx.waitTicks(2);
+    }
+
+    /** Where a button is on the window (in window pixels), found by the text on it: for clicking it with the mouse. */
+    static double[] buttonCentre(Minecraft mc, String textContains) {
+        if (mc.gui.screen() == null) return null;
+        double sc = mc.getWindow().getGuiScale();
+        for (var w : mc.gui.screen().children())
+            if (w instanceof net.minecraft.client.gui.components.AbstractWidget b && b.visible && b.active && b.getMessage().getString().contains(textContains))
+                return new double[]{(b.getX() + b.getWidth() / 2.0) * sc, (b.getY() + b.getHeight() / 2.0) * sc};
+        return null;
     }
 
     private static void restore(Minecraft mc) {

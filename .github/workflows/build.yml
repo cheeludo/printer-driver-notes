@@ -25,9 +25,11 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
+      - name: check the data files (animations, interactions, items, sounds, talk)
+        run: python3 .github/scripts/lint_content.py
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: build
+      - name: build (and the fast logic tests)
         run: ./gradlew build
       - name: show what's in the jar
         run: |

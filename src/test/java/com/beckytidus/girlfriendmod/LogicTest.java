@@ -1,0 +1,151 @@
+package com.beckytidus.girlfriendmod;
+
+import com.beckytidus.girlfriendmod.city.LuxeMall;
+import com.beckytidus.girlfriendmod.city.Sports;
+import com.beckytidus.girlfriendmod.city.SportsPark;
+import com.beckytidus.girlfriendmod.city.StreetTraffic;
+import com.beckytidus.girlfriendmod.shop.Shop;
+import com.beckytidus.girlfriendmod.shop.ShopServer;
+import com.beckytidus.girlfriendmod.talk.Topics;
+import com.beckytidus.girlfriendmod.talk.Understand;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Fast checks of the mod's own logic, no game needed (they run on every build, in seconds): the sports park is
+ * built to real sizes, the mall's shops line up, traffic lights never show green both ways, and she answers the
+ * right topic.
+ */
+class LogicTest {
+    private static final BlockPos O = new BlockPos(1000, -60, -2000);
+
+    // ---------------------------------------------------------------- sports park: real sizes
+
+    @Test
+    void trackIsFourHundredMetres() {
+        // a lap of lane 1, run 0.3 m from the kerb, is 400 m
+        double lap = 2 * (2 * SportsPark.TRACK_L) + 2 * Math.PI * (SportsPark.TRACK_R + 0.3);
+        assertEquals(400.0, lap, 0.5);
+        // and the shape: on the straights the lane starts 36.5 m from the middle; round the bends too
+        assertEquals(0.0, SportsPark.trackOffset(SportsPark.SCX + 0.5, SportsPark.SCZ + 0.5 + SportsPark.TRACK_R), 1e-9);
+        assertEquals(0.0, SportsPark.trackOffset(SportsPark.SCX + 0.5 + SportsPark.TRACK_L + SportsPark.TRACK_R, SportsPark.SCZ + 0.5), 1e-9);
+        assertTrue(SportsPark.trackOffset(SportsPark.SCX, SportsPark.SCZ) < 0, "the middle is infield");
+    }
+
+    @Test
+    void fieldsAreRealSize() {
+        assertEquals(105, SportsPark.PX1 - SportsPark.PX0 + 1, "football pitch length");
+        assertEquals(68, SportsPark.PZ1 - SportsPark.PZ0 + 1, "football pitch width");
+        assertEquals(110, SportsPark.FX1 - SportsPark.FX0 + 1, "American football: 120 yards");
+        assertEquals(49, SportsPark.FZ1 - SportsPark.FZ0 + 1, "American football: 53 1/3 yards");
+        assertEquals(27.43, SportsPark.BASE, 0.01, "90 ft bases");
+        assertEquals(18.44, SportsPark.MOUND, 0.01, "60 ft 6 in to the mound");
+        assertEquals(60, SportsPark.RINK_X1 - SportsPark.RINK_X0 + 1, "rink length");
+        assertEquals(30, SportsPark.RINK_Z1 - SportsPark.RINK_Z0 + 1, "rink width");
+        assertEquals(50, SportsPark.POOL_W, "Olympic pool");
+        // the pitch fits inside the track's infield, and everything inside the park
+        assertTrue(SportsPark.trackOffset(SportsPark.PX0, SportsPark.PZ0) < 0 && SportsPark.trackOffset(SportsPark.PX1 + 1, SportsPark.PZ1 + 1) < 0);
+        assertTrue(SportsPark.RINK_X1 < SportsPark.ARENA_X1 && SportsPark.RINK_Z1 < SportsPark.ARENA_Z1);
+        assertTrue(SportsPark.ARCH_X + 81 < SportsPark.W && SportsPark.HX + SportsPark.FENCE < SportsPark.W);
+    }
+
+    @Test
+    void everyTargetIsInsideThePark() {
+        List<Sports.Target> ts = SportsPark.targets(O);
+        assertEquals(15, ts.size());
+        AABB park = SportsPark.bounds(O);
+        Set<String> sports = new HashSet<>();
+        for (Sports.Target t : ts) {
+            assertTrue(park.contains(t.box().getCenter()), t.sport() + " target outside the park");
+            assertTrue(t.box().getXsize() > 0 && t.box().getYsize() > 0 && t.box().getZsize() > 0, t.sport() + " target has no size");
+            sports.add(t.sport());
+        }
+        assertEquals(Set.of("soccer", "basketball", "hockey", "football", "baseball"), sports);
+        // no two targets overlap (a ball can't count twice)
+        for (int i = 0; i < ts.size(); i++) for (int j = i + 1; j < ts.size(); j++)
+            assertFalse(ts.get(i).box().intersects(ts.get(j).box()), "targets " + i + " and " + j + " overlap");
+    }
+
+    // ---------------------------------------------------------------- the mall
+
+    @Test
+    void mallUnitsLineUp() {
+        List<LuxeMall.Unit> us = LuxeMall.units();
+        assertEquals(48, us.size(), "3 floors x 2 sides x 8");
+        assertEquals(2, us.stream().filter(u -> u.store().equals("entrance")).count());
+        Set<String> spots = new HashSet<>();
+        for (LuxeMall.Unit u : us) assertTrue(spots.add(u.floor() + "/" + u.side() + "/" + u.slot()), "two units in one spot");
+        // every shop the mall sells from exists, and every store in the catalog has a counter somewhere
+        Set<String> withCounters = new HashSet<>();
+        for (ShopServer.Counter c : LuxeMall.counters(O)) {
+            assertNotNull(Shop.store(c.store()), "counter for unknown store " + c.store());
+            withCounters.add(c.store());
+            assertTrue(c.min().getX() <= c.max().getX() && c.min().getZ() <= c.max().getZ() && c.min().getY() <= c.max().getY());
+        }
+        for (Shop.Store s : Shop.STORES) assertTrue(withCounters.contains(s.id()), s.id() + " has nowhere to buy it");
+        // counters never overlap (ringing a bell opens one shop)
+        List<ShopServer.Counter> cs = LuxeMall.counters(O);
+        for (int i = 0; i < cs.size(); i++) for (int j = i + 1; j < cs.size(); j++) {
+            var a = cs.get(i);
+            var b = cs.get(j);
+            boolean overlap = a.min().getX() <= b.max().getX() && b.min().getX() <= a.max().getX() && a.min().getY() <= b.max().getY() && b.min().getY() <= a.max().getY()
+                && a.min().getZ() <= b.max().getZ() && b.min().getZ() <= a.max().getZ();
+            assertFalse(overlap, "counters " + a.store() + " and " + b.store() + " overlap");
+        }
+    }
+
+    @Test
+    void themesAreValidColours() {
+        assertEquals(8, Shop.THEMES.length);
+        Set<String> names = new HashSet<>();
+        for (String[] t : Shop.THEMES) {
+            assertTrue(t[1].matches("[0-9A-Fa-f]{6}"), t[0] + " colour " + t[1]);
+            assertTrue(names.add(t[0]));
+        }
+        assertTrue(names.contains("Rose") && names.contains("Classic"), "the free ones");
+    }
+
+    // ---------------------------------------------------------------- traffic lights
+
+    @Test
+    void lightsNeverGreenBothWays() {
+        var net = new StreetTraffic.Net("test", List.of(), 2.5, 5, 0, true);
+        for (int[] at : new int[][]{{0, 0}, {78, 6}, {-311, 904}, {12345, -678}}) {
+            var j = new StreetTraffic.Junction(net, at[0], at[1]);
+            int greens = 0;
+            for (long t = 0; t < StreetTraffic.CYCLE * 2L; t++) {
+                int a = StreetTraffic.light(j, t, 0), b = StreetTraffic.light(j, t, 1);
+                assertFalse(a > 0 && b > 0, "both ways open at t=" + t);
+                if (a == 2) greens++;
+            }
+            assertEquals(StreetTraffic.GREEN * 2, greens, "green time per two cycles");
+        }
+    }
+
+    // ---------------------------------------------------------------- what she talks about
+
+    @Test
+    void topicsMatch() {
+        String[][] cases = {{"wanna go ice skating", "ice_skating"}, {"lets go to the luxe mall", "mall"}, {"i scored a touchdown", "american_football"},
+            {"the semi truck is huge", "semi_truck"}, {"i stopped at the stop sign", "traffic"}, {"lets drive the tractor", "tractor"},
+            {"i hurt myself", "self_harm"}, {"my phone died", "phone_dead"}, {"i want to shoot hoops", "basketball"}};
+        for (String[] c : cases) assertEquals(c[1], Topics.match(Understand.normalise(c[0])), "\"" + c[0] + "\"");
+    }
+
+    @Test
+    void safetyTopicsWinOverEverything() {
+        // these must never be taken by a fun topic, whatever else is in the sentence
+        for (String s : new String[]{"i hurt myself at the skate park", "i want to hurt myself", "i hurt myself at the mall"})
+            assertEquals("self_harm", Topics.match(Understand.normalise(s)), s);
+    }
+}

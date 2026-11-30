@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Checks the mod's data files without starting the game (seconds, on every build).
+
+Every JSON file parses; every animation and interaction index lists files that exist (and every file is listed);
+every animation an interaction uses exists; every item has a model, a texture and a name; every sound file
+named in sounds.json exists; every talk topic has words to match and lines to say, with no repeats.
+Exit code 1 (and a list) if anything is wrong.
+"""
+import json, os, re, sys, glob
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "src", "main", "resources")
+C = os.path.join(ROOT, "girlfriend-mod-content")
+A = os.path.join(ROOT, "assets", "girlfriend-mod")
+problems = []
+
+
+def bad(msg):
+    problems.append(msg)
+
+
+def load(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        bad(f"{os.path.relpath(path, ROOT)}: does not parse ({e})")
+        return None
+
+
+# every JSON parses
+for path in glob.glob(os.path.join(ROOT, "**", "*.json"), recursive=True):
+    load(path)
+
+
+def index_check(folder):
+    idx = load(os.path.join(C, folder, "index.json")) or {}
+    listed = idx.get("files", [])
+    present = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(C, folder)) if f.endswith(".json") and f != "index.json"}
+    for f in listed:
+        if f not in present:
+            bad(f"{folder}/index.json lists '{f}' but there's no {f}.json")
+    for f in sorted(present - set(listed)):
+        bad(f"{folder}/{f}.json is not in {folder}/index.json (it will never load)")
+    if len(listed) != len(set(listed)):
+        bad(f"{folder}/index.json lists something twice")
+    return set(listed)
+
+
+anims = index_check("animations")
+inters = index_check("interactions")
+
+# interactions only use animations that exist
+for name in inters:
+    d = load(os.path.join(C, "interactions", name + ".json")) or {}
+    for st in d.get("stages", []):
+        for key in ("girlfriend_animation", "player_animation"):
+            a = st.get(key)
+            if a and a not in anims:
+                bad(f"interactions/{name}.json stage '{st.get('id')}' uses animation '{a}', which doesn't exist")
+        for ch in st.get("choices", []) or []:
+            nxt = ch.get("next")
+            if nxt and nxt not in {s.get("id") for s in d.get("stages", [])} and nxt not in ("end", "stop"):
+                bad(f"interactions/{name}.json choice '{ch.get('label')}' goes to stage '{nxt}', which doesn't exist")
+
+# animations: a length, and keyframes inside it
+for name in anims:
+    d = load(os.path.join(C, "animations", name + ".json")) or {}
+    length = d.get("length")
+    if not isinstance(length, (int, float)) or length <= 0:
+        bad(f"animations/{name}.json has no length")
+        continue
+    for bone, chans in (d.get("bones") or {}).items():
+        if not isinstance(chans, dict):
+            continue
+        for ch, frames in chans.items():
+            if not isinstance(frames, dict):
+                continue
+            vals = [v.get("value") if isinstance(v, dict) else v for v in frames.values()]
+            if all(v == vals[0] for v in vals):
+                continue  # a held pose: the same all the way through, so the times don't matter
+            for t in frames:
+                if re.fullmatch(r"-?[0-9.]+", str(t)) and float(t) > length:
+                    bad(f"animations/{name}.json {bone}.{ch} has a keyframe at {t}, after the end ({length})")
+
+# items: model, texture, name
+lang = load(os.path.join(A, "lang", "en_us.json")) or {}
+for f in sorted(os.listdir(os.path.join(A, "items"))):
+    item = f[:-5]
+    d = load(os.path.join(A, "items", f)) or {}
+    s = json.dumps(d)
+    for model in set(re.findall(r'"girlfriend-mod:(item/[a-z0-9_/]+)"', s)):
+        mpath = os.path.join(A, "models", model + ".json")
+        if not os.path.exists(mpath):
+            bad(f"items/{f} points at model {model}, which doesn't exist")
+            continue
+        m = load(mpath) or {}
+        for tex in set(re.findall(r'"girlfriend-mod:([a-z0-9_/]+)"', json.dumps(m.get("textures", {})))):
+            if not os.path.exists(os.path.join(A, "textures", tex + ".png")):
+                bad(f"models/{model}.json uses texture {tex}, which doesn't exist")
+    if f"item.girlfriend-mod.{item}" not in lang and f"block.girlfriend-mod.{item}" not in lang:
+        bad(f"item {item} has no name in en_us.json")
+
+# sounds
+snd = load(os.path.join(A, "sounds.json")) or {}
+for ev, d in snd.items():
+    for s in d.get("sounds", []):
+        name = s if isinstance(s, str) else s.get("name")
+        if name and name.startswith("girlfriend-mod:") and not (isinstance(s, dict) and s.get("type") == "event"):
+            p = os.path.join(A, "sounds", name.split(":", 1)[1] + ".ogg")
+            if not os.path.exists(p):
+                bad(f"sounds.json {ev}: {name}.ogg doesn't exist")
+
+# talk topics: words, lines, no repeats
+topics = {}
+for path in glob.glob(os.path.join(C, "talk", "topics_*.txt")):
+    key = None
+    for n, line in enumerate(open(path, encoding="utf-8"), 1):
+        t = line.strip()
+        if not t or t.startswith("#"):
+            continue
+        if t.startswith("[") and t.endswith("]"):
+            key = t[1:-1]
+            topics.setdefault(key, {"words": 0, "lines": []})
+        elif key and t.startswith("@"):
+            topics[key]["words"] += len([w for w in t[1:].split("|") if w.strip()])
+        elif key:
+            topics[key]["lines"].append((os.path.basename(path), n, t))
+for key, d in topics.items():
+    if not key.startswith("topic."):
+        continue
+    if d["words"] == 0 and not key.endswith(".high"):  # (".high" sections are extra lines for a topic, not topics)
+        bad(f"{key} has no words to match (no @ line)")
+    if len(d["lines"]) < 2 and not key.endswith(".high"):
+        bad(f"{key} has only {len(d['lines'])} line(s)")
+    seen = {}
+    for f, n, t in d["lines"]:
+        if t in seen:
+            bad(f"{f}:{n} repeats a line in {key}")
+        seen[t] = 1
+        if len(t) > 260:
+            bad(f"{f}:{n} is too long for chat ({len(t)} characters)")
+
+print(f"lint: {len(anims)} animations, {len(inters)} interactions, {len(os.listdir(os.path.join(A, 'items')))} items, {len(topics)} talk sections checked")
+if problems:
+    print(f"{len(problems)} problem(s):")
+    for p in problems:
+        print("  - " + p)
+    sys.exit(1)
+print("lint: no problems")

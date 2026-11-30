@@ -556,6 +556,8 @@ The big red bridge over the bay. Drive across, or let's walk out to the middle a
 [topic.city_map]
 @ city map|the map|map of the city|where is everything|show me the map
 Press M for the city map. Click anywhere and it drops a pin on your GPS. Then I can drive us there!
+The map shows every place you've built. Pick one and I'll navigate. I'm a great navigator. Mostly.
+Let's open the map and pick somewhere we've never been.
 
 [topic.sky_planes]
 @ planes in the sky|plane overhead|planes overhead|banner plane|heart banner|look a plane|planes flying|plane flying|sky planes

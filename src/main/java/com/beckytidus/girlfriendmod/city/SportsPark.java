@@ -514,7 +514,12 @@ public final class SportsPark {
             b.set(gx + back, g + 1, cz + 2, mc("white_stained_glass_pane[east=true,west=true]"));
         }
         // gates onto the ice, the benches and the stands along both long sides
-        for (int x : new int[]{rx0 + 26, rx0 + 33}) for (int y = g + 1; y <= g + 2; y++) b.set(x, y, rz1 + 1, CityBuilder.AIR);
+        // (two gates in the south boards, two wide, onto the ice)
+        for (int x : new int[]{rx0 + 26, rx0 + 27, rx0 + 32, rx0 + 33}) {
+            for (int y = g + 1; y <= g + 2; y++) b.set(x, y, rz1, CityBuilder.AIR);
+            b.set(x, g, rz1, mc("ice"));
+            b.set(x, g - 1, rz1, mc("white_concrete"));
+        }
         for (int r = 0; r < 7; r++) for (int x = rx0 + 2; x <= rx1 - 2; x++) {
             int z = rz0 - 3 - r;
             for (int y = g + 1; y < g + 1 + r; y++) b.set(x, y, z, mc("gray_concrete"));

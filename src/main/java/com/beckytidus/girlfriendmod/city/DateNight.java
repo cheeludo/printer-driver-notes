@@ -45,6 +45,9 @@ public final class DateNight {
     /** For tests. */
     public static int started, finished, fireworks;
     public static String lastVenue = "";
+    /** For the tests: who the last date was with (when you arrived, and when it ended) and her hearts then. */
+    public static java.util.UUID arrivedWith, finishedWith;
+    public static int heartsArrived = -1, heartsFinished = -1;
 
     private DateNight() {
     }
@@ -179,6 +182,8 @@ public final class DateNight {
                     send(p, null, "");
                     p.sendSystemMessage(Component.literal("♥ Date night: " + d.label).withColor(0xFF7EB6), true);
                     level.playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8f, 1.3f);
+                    arrivedWith = g.getUUID();
+                    heartsArrived = g.getAffection();
                     g.addAffection(2);
                     g.say(line(g, d.venue));
                     d.lines = 1;
@@ -200,6 +205,8 @@ public final class DateNight {
                 DATES.remove(p.getUUID());
                 finished++;
                 g.addAffection(8);
+                finishedWith = g.getUUID();
+                heartsFinished = g.getAffection();
                 g.setExpression(GirlFriendEntity.FACE_BLUSH, 100);
                 g.say(g.pick("Best. Date. Ever. Thank you for tonight.", "That was perfect. Same time next week?", "*kisses your cheek* I had the best time with you.",
                     "I'm going to remember tonight. Thank you.", "You planned all that for me? ...good boy. *kisses you*", "Perfect date. You're such a good boy~"));
