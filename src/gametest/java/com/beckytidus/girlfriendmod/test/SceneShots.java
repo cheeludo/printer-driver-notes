@@ -5369,6 +5369,57 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // the Valerie editor's links: her look saved in the world folder, its "copy to game" command, your own skin file
+            if (TestPlan.want("editor_links")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(10);
+                String looks = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g == null) return "no girl";
+                    server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend figure set 1.5 1.3 1.2 0.9 1.4");
+                    try {
+                        var f = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_looks.json");
+                        var o = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(f)).getAsJsonObject().getAsJsonObject(g.getUUID().toString());
+                        return "bust=" + o.get("bust").getAsFloat() + " rear=" + o.get("rear").getAsFloat() + " hips=" + o.get("hips").getAsFloat() + " waist=" + o.get("waist").getAsFloat()
+                            + " thighs=" + o.get("thighs").getAsFloat() + " skin=" + o.get("skin").getAsString() + " onHer=" + g.getBustSize() + "/" + g.getThighSize();
+                    } catch (Exception e) {
+                        return "no file: " + e;
+                    }
+                });
+                // your own skin: a copy of hers, tinted, dropped in config/girlfriend-mod/skins, is used within a couple of seconds
+                int before = com.beckytidus.girlfriendmod.client.extra.SkinOverrides.applied;
+                java.nio.file.Path mine = com.beckytidus.girlfriendmod.client.extra.SkinOverrides.dir().resolve("girlfriend_base.png");
+                ctx.runOnClient(mc -> {
+                    try (var in = mc.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "textures/entity/girlfriend_base.png")).get().open()) {
+                        var img = com.mojang.blaze3d.platform.NativeImage.read(in);
+                        for (int y = 0; y < img.getHeight() / 2; y++) for (int x = 0; x < img.getWidth(); x++) {
+                            int c = img.getPixel(x, y);
+                            if ((c >>> 24) > 0) img.setPixel(x, y, (c & 0xFF000000) | 0x00C05080 | (c & 0x003F3F3F));
+                        }
+                        java.nio.file.Files.createDirectories(mine.getParent());
+                        img.writeToFile(mine);
+                        img.close();
+                    } catch (Exception e) {
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF skin copy failed {}", e.toString());
+                    }
+                });
+                ctx.waitTicks(60);
+                int after = com.beckytidus.girlfriendmod.client.extra.SkinOverrides.applied;
+                ctx.runOnClient(mc -> around(mc, 0, 2.6));
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> around(mc, 0, 2.6));
+                ctx.takeScreenshot("editor_links_own_skin");
+                ctx.runOnClient(SceneShots::restore);
+                try {
+                    java.nio.file.Files.deleteIfExists(mine);
+                } catch (Exception ignored) {
+                }
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend figure set 1 1 1 1 1"));
+                boolean ok = looks.contains("bust=1.5 rear=1.3 hips=1.2 waist=0.9 thighs=1.4") && looks.contains("onHer=1.5/1.4") && after > before;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK editor_links {} ownSkinApplied={} {}", looks, after - before, ok ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(SceneStage::stop);
+                ctx.waitTicks(10);
+            }
             // the round figure toggle: on = fuller curves and a round 3D front, off = her old sliders come back exactly
             if (TestPlan.want("ui_figure_round")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

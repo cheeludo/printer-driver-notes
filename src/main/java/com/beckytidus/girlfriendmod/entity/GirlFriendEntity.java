@@ -1081,6 +1081,7 @@ public class GirlFriendEntity extends PathfinderMob {
         long t0 = System.nanoTime();
         try {
             tickInner();
+            com.beckytidus.girlfriendmod.util.LookExport.tick(this);
         } finally {
             long d = System.nanoTime() - t0;
             perfNanos += d;

@@ -53,6 +53,16 @@ public class GirlfriendModClient implements ClientModInitializer {
         com.beckytidus.girlfriendmod.block.MusicBoxBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.music.MusicScreen(pos));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.music.MusicPlayer::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.StartupLock::tick);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.SkinOverrides::tick);
+        try {
+            java.nio.file.Files.createDirectories(com.beckytidus.girlfriendmod.client.extra.SkinOverrides.dir());
+            java.nio.file.Path readme = com.beckytidus.girlfriendmod.client.extra.SkinOverrides.dir().resolve("README.txt");
+            if (!java.nio.file.Files.exists(readme)) java.nio.file.Files.writeString(readme,
+                "Put your own edits of the girls' skins here, named like the mod's: girlfriend_base.png (Valerie as she is),\n"
+                + "girlfriend_base_bare.png (Valerie under her clothes), friend_1.png ... friend_4.png.\n"
+                + "Square, any multiple of 64 wide (hers are 512). They show up in game within a couple of seconds.\n");
+        } catch (Exception ignored) {
+        }
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.ShotCamera::tick);
         com.beckytidus.girlfriendmod.block.BlackjackTableBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.blackjack.BlackjackScreen(pos));

@@ -665,6 +665,17 @@ public final class ClothesTextures {
     private static NativeImage base(Identifier skin) {
         if (BASES.containsKey(skin)) return BASES.get(skin);
         NativeImage img = null;
+        // your own edit of her skin (config/girlfriend-mod/skins/<name>.png) comes first
+        java.nio.file.Path mine = com.beckytidus.girlfriendmod.client.extra.SkinOverrides.file(skin);
+        if (mine != null) {
+            try (InputStream in = Files.newInputStream(mine)) {
+                img = NativeImage.read(in);
+                BASES.put(skin, img);
+                return img;
+            } catch (Exception e) {
+                GirlfriendMod.LOGGER.warn("[girlfriend clothes] could not read your skin {}", mine, e);
+            }
+        }
         Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(skin);
         if (res.isPresent()) {
             try (InputStream in = res.get().open()) {

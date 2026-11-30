@@ -416,6 +416,27 @@ public class GirlFriendCommand {
                 reply(context, com.beckytidus.girlfriendmod.city.WorldMap.start(context.getSource().getPlayerOrException()));
                 return 1;
             }))
+            .then(Commands.literal("figure").then(Commands.literal("set")
+                .then(Commands.argument("bust", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
+                .then(Commands.argument("rear", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
+                .then(Commands.argument("hips", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
+                .then(Commands.argument("waist", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
+                .then(Commands.argument("thighs", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3)).executes(context -> {
+                    // (from the Valerie editor: its "Copy to game" puts this command on your clipboard)
+                    GirlFriendEntity g = findMine(context.getSource().getPlayerOrException());
+                    if (g == null) {
+                        reply(context, "She needs to be nearby.");
+                        return 0;
+                    }
+                    g.setBustSize(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(context, "bust"));
+                    g.setRearSize(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(context, "rear"));
+                    g.setHipsSize(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(context, "hips"));
+                    g.setWaistSize(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(context, "waist"));
+                    g.setThighSize(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(context, "thighs"));
+                    com.beckytidus.girlfriendmod.util.LookExport.write(g);
+                    reply(context, "Her figure's set.");
+                    return 1;
+                }))))))))
             .then(Commands.literal("fasttravel").executes(context -> {
                 com.beckytidus.girlfriendmod.city.FastTravel.open(context.getSource().getPlayerOrException());
                 return 1;
