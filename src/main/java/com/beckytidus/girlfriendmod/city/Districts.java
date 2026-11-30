@@ -87,9 +87,25 @@ public final class Districts {
                 default -> new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
             };
         }
-        // no city: in front of you (the way you're looking), the arrival spot near you
+        // no city: in front of you, but never on top of a place you've already built (it would be flattened): moved
+        // along east, past anything in the way, with a gap of 40 between
         BlockPos at = p.blockPosition();
-        return new BlockPos(at.getX() - k.w() / 2, at.getY(), at.getZ() + 4);
+        BlockPos o = new BlockPos(at.getX() - k.w() / 2, at.getY(), at.getZ() + 4);
+        MinecraftServer server = p.level().getServer();
+        for (int tries = 0; tries < ALL.length + 2; tries++) {
+            int pushTo = Integer.MIN_VALUE;
+            for (Kind other : ALL) {
+                if (other == k) continue;
+                BlockPos q = origin(server, other.id());
+                if (q == null) continue;
+                boolean clash = o.getX() < q.getX() + other.w() + 40 && q.getX() < o.getX() + k.w() + 40
+                    && o.getZ() < q.getZ() + other.d() + 40 && q.getZ() < o.getZ() + k.d() + 40;
+                if (clash) pushTo = Math.max(pushTo, q.getX() + other.w() + 40);
+            }
+            if (pushTo == Integer.MIN_VALUE) break;
+            o = new BlockPos(pushTo, o.getY(), o.getZ());
+        }
+        return o;
     }
 
     // ---------------------------------------------------------------- saving the arrival spot
