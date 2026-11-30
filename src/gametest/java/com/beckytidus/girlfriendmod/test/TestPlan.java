@@ -67,7 +67,8 @@ final class TestPlan {
     static boolean want(String name) {
         if (!ONLY.isEmpty()) {
             if (ONLY.contains(name)) return true;
-            // the city tests need the city
+            // the city tests need the city; "world_tour_paris" runs the World Tour for just that city
+            if (name.equals("world_tour") && !tourOnly().isEmpty()) return true;
             return name.equals("city_build") && ONLY.stream().anyMatch(CITY::contains);
         }
         return shardOf(name) == K;
@@ -78,6 +79,16 @@ final class TestPlan {
         if (!ONLY.isEmpty()) return ONLY.contains(id);
         if (N == 1) return true;
         return index % Math.min(2, N) == K; // parts 0 and 1 share the stage scenes
+    }
+
+    /** The World Tour cities asked for by name ("world_tour_paris" gives "paris"), or none (all of them). */
+    static Set<String> tourOnly() {
+        return ONLY.stream().filter(x -> x.startsWith("world_tour_")).map(x -> x.substring("world_tour_".length())).collect(Collectors.toSet());
+    }
+
+    /** "debug_render" in the list: pictures are taken twice, the second after the renderer rebuilds everything. */
+    static boolean debugRender() {
+        return ONLY.contains("debug_render");
     }
 
     static String describe() {

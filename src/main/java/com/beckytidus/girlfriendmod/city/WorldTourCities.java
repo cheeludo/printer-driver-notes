@@ -17,6 +17,42 @@ final class WorldTourCities {
         return WorldTour.mc(n);
     }
 
+    private static WorldTour.Mark m(String what, int x, int y, int z, int r, String block) {
+        return new WorldTour.Mark(what, x, y, z, r, block);
+    }
+
+    /** What must be standing in each city (y is above the ground). */
+    static List<WorldTour.Mark> marks(String id) {
+        return switch (id) {
+            case "paris" -> List.of(m("Eiffel Tower top light", 210, 155, 130, 1, "sea_lantern"), m("Eiffel Tower legs", 241, 2, 161, 3, "brown_terracotta"),
+                m("Arc de Triomphe flag", 71, 42, 70, 1, "blue_wool"), m("Arc de Triomphe west side", 56, 10, 62, 2, "smooth_sandstone"),
+                m("Basilica gold top", 370, 53, 220, 1, "gold_block"), m("Cathedral rose window", 75, 21, 335, 2, "blue_stained_glass"),
+                m("Red windmill tower", 60, 15, 196, 4, "red_concrete"), m("Glass pyramid", 355, 6, 90, 6, "light_blue_stained_glass"));
+            case "hollywood" -> List.of(m("STARS sign", 180, 51, 62, 8, "white_concrete"), m("Movie palace roof", 180, 22, 252, 3, "gold_block"),
+                m("Studio water tower", 150, 25, 294, 3, "light_blue_concrete"), m("Big wheel hub", 280, 20, 340, 1, "gold_block"));
+            case "london" -> List.of(m("Clock tower spire", 80, 92, 128, 1, "gold_block"), m("Big wheel hub", 180, 29, 214, 1, "gold_block"),
+                m("Cathedral dome top", 300, 52, 292, 1, "gold_block"), m("Bridge walkway", 262, 34, 175, 2, "light_blue_concrete"));
+            case "rome" -> List.of(m("Colosseum east wall", 230, 20, 180, 2, "smooth_sandstone"), m("Leaning tower", 300, 30, 70, 10, "smooth_quartz"),
+                m("Great dome top", 70, 66, 50, 1, "gold_block"), m("Pantheon dome", 300, 30, 300, 6, "light_gray_concrete"));
+            case "egypt" -> List.of(m("Great Pyramid top", 90, 60, 90, 3, "smooth_sandstone"), m("Sphinx head-dress", 128, 12, 234, 3, "blue_terracotta"),
+                m("Obelisk tip", 240, 29, 270, 1, "gold_block"));
+            case "tokyo" -> List.of(m("Snowy peak", 180, 100, 80, 6, "snow_block"), m("Pagoda spire", 90, 45, 230, 2, "chain"),
+                m("Lattice tower antenna", 300, 95, 300, 1, "lightning_rod"));
+            case "sydney" -> List.of(m("Opera house sails", 180, 10, 196, 12, "white_glazed_terracotta"), m("Harbour bridge arch", 55, 46, 205, 2, "gray_concrete"));
+            case "agra" -> List.of(m("Taj Mahal finial", 180, 78, 100, 1, "gold_block"), m("Minaret", 142, 30, 62, 3, "white_concrete"));
+            case "greece" -> List.of(m("Parthenon columns", 88, 40, 100, 2, "quartz_pillar"), m("Blue dome", 250, 42, 180, 3, "blue_concrete"));
+            case "venice" -> List.of(m("Bell tower roof", 250, 70, 300, 3, "green_terracotta"), m("Bridge of sighs", 271, 8, 80, 3, "smooth_quartz"));
+            case "amsterdam" -> List.of(m("Windmill sails", 30, 18, 266, 12, "white_wool"), m("Tulips", 101, 1, 230, 2, "red_tulip"));
+            case "china" -> List.of(m("Temple of Heaven top", 180, 37, 280, 1, "gold_block"), m("Great Wall", 120, 30, 114, 20, "stone_bricks"));
+            case "rio" -> List.of(m("Statue's arms", 100, 111, 100, 3, "white_concrete"), m("Cable car", 255, 42, 140, 2, "red_concrete"));
+            case "liberty" -> List.of(m("The torch", 127, 82, 120, 2, "gold_block"), m("The statue", 120, 40, 120, 6, "oxidized_copper"));
+            case "niagara" -> List.of(m("Rainbow", 150, 51, 170, 2, "red_stained_glass"), m("Boardwalk", 150, 1, 214, 1, "spruce_planks"));
+            case "stones" -> List.of(m("Great trilithon", 120, 21, 105, 3, "stone"), m("Heel stone", 120, 5, 203, 2, "mossy_cobblestone"));
+            case "moai" -> List.of(m("A giant head", 62, 15, 104, 3, "tuff"), m("Crater lake", 190, 0, 180, 3, "water"));
+            default -> List.of();
+        };
+    }
+
     static void register(List<WorldTour.City> out) {
         out.add(new WorldTour.City("paris", "🗼 Mini Paris", 420, 420,
             "Mini Paris: the Eiffel Tower, the Arc de Triomphe, the glass pyramid, the cathedral, cafés, a river with a love-lock bridge, and a white basilica on its hill.", "Mini Paris",
@@ -833,7 +869,7 @@ final class WorldTourCities {
                 int ax = x0 + 20 + k * 12;
                 int h = 14 + (k * 7) % 12;
                 Districts.box(b, ax, g + 1, z0 + 320, ax + 10, g + h, z0 + 332, mc(k % 2 == 0 ? "gray_concrete" : "light_gray_concrete"));
-                for (int y = g + 3; y <= g + h - 2; y += 3) for (int x = ax + 2; x <= ax + 8; x++) b.set(x, y, z0 + 333, mc(neon[(k + y) % neon.length] + "_stained_glass"));
+                for (int y = g + 3; y <= g + h - 2; y += 3) for (int x = ax + 2; x <= ax + 8; x++) b.set(x, y, z0 + 333, mc(neon[Math.floorMod(k + y, neon.length)] + "_stained_glass"));
                 for (int y = g + 4; y < g + h - 1; y++) b.set(ax + 5, y, z0 + 334, mc("sea_lantern"));
             }
             for (int x = x0 + 20; x < x0 + 152; x++) for (int z = z0 + 335; z <= z0 + 355; z++) b.set(x, g, z, mc(z % 4 == 0 ? "white_concrete" : "black_concrete"));
@@ -1134,7 +1170,7 @@ final class WorldTourCities {
             // bikes by the canal (racks and wheels)
             for (int x = x0 + 280; x <= x0 + 320; x += 3) {
                 b.set(x, g + 1, z0 + 136, mc("iron_bars"));
-                b.set(x, g + 1, z0 + 135, mc(new String[]{"red", "black", "yellow", "blue"}[x % 4] + "_carpet"));
+                b.set(x, g + 1, z0 + 135, mc(new String[]{"red", "black", "yellow", "blue"}[Math.floorMod(x, 4)] + "_carpet"));
             }
         });
         steps.add(b -> {

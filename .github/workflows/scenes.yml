@@ -65,6 +65,9 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" timeout 3300 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
           grep -n "What went wrong" -A20 shots.log || true
           grep -c "GF CHECK" shots.log || true
+          # (readable straight from the job's log: every verdict, and where it stopped if it crashed)
+          grep -E "GF CHECK" shots.log | sed -E 's/^.*GF CHECK/GF CHECK/' | cut -c1-300 || true
+          grep -nE "Exception|Caused by|at com\.beckytidus" shots.log | head -40 || true
       - name: keep this part's results
         if: ${{ !cancelled() }}
         run: |

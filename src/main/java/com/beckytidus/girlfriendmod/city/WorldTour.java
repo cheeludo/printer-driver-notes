@@ -38,6 +38,15 @@ public final class WorldTour {
     public record City(String id, String label, int w, int d, String about, String place, List<Spot> spots, Plan plan) {
     }
 
+    /** A piece of a landmark the tests look for: a block of this kind within {@code r} of (x, ground + y, z). */
+    public record Mark(String what, int x, int y, int z, int r, String block) {
+    }
+
+    /** The marks for a city (tests: each must be there on the server and in your game). */
+    public static List<Mark> marks(String id) {
+        return WorldTourCities.marks(id);
+    }
+
     @FunctionalInterface
     public interface Plan {
         void steps(List<Consumer<BuildQueue.Builder>> steps, int x0, int z0, int g);

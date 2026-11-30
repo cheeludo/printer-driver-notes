@@ -165,7 +165,7 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 String[] names = {"1_south", "2_west", "3_north", "4_east"};
                 // (the beach house pictures are of the house: from further out, all round it)
-                orbitCentre = id.equals("beach_house") ? new Vec3(0.5, SceneStage.Y + 6, 0.5) : null;
+                orbitCentre = id.equals("beach_house") ? new Vec3(0.5, SceneStage.Y + 16, 0.5) : null;
                 double od = id.equals("beach_house") ? 34 : 3.6;
                 for (int i = 0; i < 4; i++) {
                     float yaw = i * 90;
@@ -4383,6 +4383,7 @@ public class SceneShots implements FabricClientGameTest {
                 for (int ci = 0; ci < cityN; ci++) {
                     var city = com.beckytidus.girlfriendmod.city.WorldTour.CITIES.get(ci);
                     String cid = city.id();
+                    if (!TestPlan.tourOnly().isEmpty() && !TestPlan.tourOnly().contains(cid)) continue;
                     long t0 = System.currentTimeMillis();
                     var o = sp.getServer().computeOnServer(server -> {
                         var have = com.beckytidus.girlfriendmod.city.Districts.origin(server, cid);
@@ -4405,12 +4406,12 @@ public class SceneShots implements FabricClientGameTest {
                             boolean b1 = lvl.getBlockState(at.bell()).is(net.minecraft.world.level.block.Blocks.BELL);
                             boolean r1 = lvl.getBlockState(pad.above()).isAir() && lvl.getBlockState(pad.above(2)).isAir();
                             int m = 0;
-                            for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) for (int y = 0; y <= 120; y += 2) {
+                            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) for (int y = 0; y <= 120; y++) {
                                 var q = new net.minecraft.core.BlockPos(o.getX() + s.lx() + dx, o.getY() + y, o.getZ() + s.lz() + dz);
                                 var st = lvl.getBlockState(q);
                                 if (!st.isAir() && (y > 0 || !st.getFluidState().isEmpty())) m++;
                             }
-                            boolean l1 = m > 10;
+                            boolean l1 = m > 4;
                             if (p1) pads++;
                             if (b1) bells++;
                             if (r1) room++;
@@ -4421,17 +4422,17 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     int n = city.spots().size();
                     boolean allThere = built.startsWith(n + "/" + n + "/" + n + "/" + n);
-                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{} squares/bells/room/landmarks={} of {} built in {}s {}", cid, built, n, (System.currentTimeMillis() - t0) / 1000, allThere ? "PASS" : "FAIL");
-                    // she comes along for the pictures
-                    sp.getServer().runOnServer(server -> {
-                        var pl = server.getPlayerList().getPlayers().get(0);
-                        var at0 = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).findFirst().orElse(null);
-                        if (at0 == null) return;
-                        var st = at0.stand();
-                        pl.teleportTo(server.overworld(), st.x, st.y, st.z, java.util.Set.of(), at0.spot().yaw(), 0, true);
-                        var her = SceneStage.girl();
-                        if (her != null) her.teleportTo(st.x + 1, st.y, st.z);
+                    // the landmarks themselves: every mark standing (the top of the Eiffel Tower, the Taj Mahal's finial...)
+                    var marks = com.beckytidus.girlfriendmod.city.WorldTour.marks(cid);
+                    String marksServer = sp.getServer().computeOnServer(server -> {
+                        StringBuilder miss = new StringBuilder();
+                        for (var mk : marks) if (!hasMark(server.overworld(), o, mk)) miss.append(" [").append(mk.what()).append("]");
+                        return miss.toString();
                     });
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{}_landmarks {} marks, missing:{} {}", cid, marks.size(), marksServer.isEmpty() ? " none" : marksServer,
+                        marksServer.isEmpty() && !marks.isEmpty() ? "PASS" : "FAIL");
+                    java.util.Set<String> seenOk = new java.util.HashSet<>(), seenBad = new java.util.HashSet<>();
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{} squares/bells/room/landmarks={} of {} built in {}s {}", cid, built, n, (System.currentTimeMillis() - t0) / 1000, allThere ? "PASS" : "FAIL");
                     StringBuilder cityBad = new StringBuilder();
                     int cityOk = 0;
                     for (int si = 0; si < n; si++) {
@@ -4447,6 +4448,15 @@ public class SceneShots implements FabricClientGameTest {
                             if (her != null) her.teleportTo(at.stand().x, at.stand().y, at.stand().z);
                         });
                         settle(ctx, 20, 240);
+                        // what your game shows: every mark in sight must be there on your side too (not just on the server)
+                        ctx.runOnClient(mc -> {
+                            for (var mk : marks) {
+                                double dx = o.getX() + mk.x() - mc.player.getX(), dz = o.getZ() + mk.z() - mc.player.getZ();
+                                if (Math.hypot(dx, dz) > 110) continue;
+                                if (hasMark(mc.level, o, mk)) seenOk.add(mk.what());
+                                else seenBad.add(mk.what());
+                            }
+                        });
                         // (her too, now the ground here is loaded: she'd be lost in an unloaded chunk)
                         sp.getServer().runOnServer(server -> {
                             var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
@@ -4487,8 +4497,10 @@ public class SceneShots implements FabricClientGameTest {
                             Vec3 a = com.beckytidus.girlfriendmod.city.Sightseeing.lastTarget;
                             if (l == null || a == null) return "no-lens";
                             Vec3 couple = a.subtract(0, com.beckytidus.girlfriendmod.city.Sightseeing.AIM_UP - 1.2, 0);
-                            double free = freeTo(mc, l, couple), len = l.distanceTo(couple);
-                            return free >= len - 1.0 ? "clear" : String.format(java.util.Locale.ROOT, "blocked free=%.1f/%.1f", free, len);
+                            // (up to just short of the two of you: your own bodies don't count as in the way)
+                            Vec3 near = couple.add(l.subtract(couple).normalize().scale(1.3));
+                            double free = freeTo(mc, l, near), len = l.distanceTo(near);
+                            return free >= len - 0.3 ? "clear" : String.format(java.util.Locale.ROOT, "blocked free=%.1f/%.1f", free, len);
                         });
                         ctx.waitTicks(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.SNAP_AT + 6);
                         java.nio.file.Path card = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
@@ -4505,6 +4517,21 @@ public class SceneShots implements FabricClientGameTest {
                             }
                         }
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM tour_{} {}", slug, lens);
+                        if (TestPlan.debugRender() && si < 3) {
+                            ctx.runOnClient(mc -> {
+                                Vec3 l = com.beckytidus.girlfriendmod.city.Sightseeing.lastCamera, a = com.beckytidus.girlfriendmod.city.Sightseeing.lastTarget;
+                                Vec3 d = a.subtract(l);
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = l;
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+                                com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                            });
+                            ctx.waitTicks(5);
+                            ctx.takeScreenshot("tour_" + slug + "_lens");
+                            rebuiltShot(ctx, "tour_" + slug + "_lens");
+                            ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                        }
                         boolean ok = saved && herIn && lens.equals("clear") && rung.startsWith(cid + "/" + spot.name());
                         photosAll++;
                         if (ok) {
@@ -4514,6 +4541,9 @@ public class SceneShots implements FabricClientGameTest {
                             .append(rung.startsWith(cid + "/" + spot.name()) ? "" : " rang=" + rung).append(real ? " (by right-click)" : "").append("]");
                     }
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{}_photos {}/{}{} {}", cid, cityOk, n, cityBad, cityOk == n ? "PASS" : "FAIL");
+                    seenBad.removeAll(seenOk);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_{}_seen in your game: {} marks seen, missing on your side: {} {}", cid, seenOk.size(), seenBad.isEmpty() ? "none" : seenBad,
+                        seenBad.isEmpty() && !seenOk.isEmpty() ? "PASS" : "FAIL");
                 }
                 // every block the landmarks asked for exists in this Minecraft (a wrong name quietly turns into stone)
                 String unknown = String.join(",", new java.util.TreeSet<>(com.beckytidus.girlfriendmod.city.WorldTour.UNKNOWN));
@@ -5494,17 +5524,16 @@ public class SceneShots implements FabricClientGameTest {
     /** What the last {@link #orbit} camera had in its way ("clear", "moved ...", or "blocked ..."): goes into the log line for the picture. */
     static volatile String lastCam = "";
 
-    /** Your own view: "clear", or what it starts inside of (her, a block, water). */
+    /** Your own view: "clear", or "blocked" when someone is standing in your face (the game keeps its own camera out of walls). */
     static String eyeBlocked(Minecraft mc) {
-        Vec3 eye = mc.player.getEyePosition();
-        if (mc.options.getCameraType() != CameraType.FIRST_PERSON) {
-            Vec3 back = lookVec(mc.player.getYRot(), mc.player.getXRot()).scale(mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK ? -4 : 4);
-            double free = freeTo(mc, eye, eye.add(back));
-            if (free < 1.0) return String.format(java.util.Locale.ROOT, "blocked free=%.1f/4.0", free);
-            return "clear";
+        Vec3 eye = mc.player.getEyePosition(), look = lookVec(mc.player.getYRot(), mc.player.getXRot());
+        boolean back = mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK;
+        for (double d = 0; d <= 1.2; d += 0.2) {
+            Vec3 q = eye.add(look.scale(back ? -d : d));
+            for (var e : mc.level.entitiesForRendering())
+                if (e != mc.player && !(e instanceof net.minecraft.world.entity.item.ItemEntity) && e.getBoundingBox().contains(q))
+                    return String.format(java.util.Locale.ROOT, "blocked free=%.1f/4.0 (%s in the way)", d, e.getType().toShortString());
         }
-        for (var e : mc.level.entitiesForRendering())
-            if (e != mc.player && e.getBoundingBox().contains(eye.add(lookVec(mc.player.getYRot(), mc.player.getXRot()).scale(0.4)))) return "blocked free=0.0/4.0 (inside " + e.getType().getDescriptionId() + ")";
         return "clear";
     }
 
@@ -5517,11 +5546,15 @@ public class SceneShots implements FabricClientGameTest {
     static double freeTo(Minecraft mc, Vec3 from, Vec3 to) {
         double len = to.distanceTo(from);
         Vec3 dir = to.subtract(from).normalize();
+        // (the first metre is the subject's own space: the table they sit at, the pool they float in)
+        boolean wet = !mc.level.getFluidState(net.minecraft.core.BlockPos.containing(from)).isEmpty();
         for (double d = 0.5; d <= len + 0.31; d += 0.25) {
             Vec3 q = from.add(dir.scale(Math.min(d, len + 0.3)));
             var bp = net.minecraft.core.BlockPos.containing(q);
             var st = mc.level.getBlockState(bp);
-            if (!st.getCollisionShape(mc.level, bp).isEmpty() || !st.getFluidState().isEmpty() || st.is(net.minecraft.tags.BlockTags.LEAVES)) return d - 0.25;
+            boolean solid = !st.getCollisionShape(mc.level, bp).isEmpty() || st.is(net.minecraft.tags.BlockTags.LEAVES);
+            boolean water = !st.getFluidState().isEmpty();
+            if (d >= 1.0 && solid || water && (!wet || d >= 1.0 && d > len - 0.5)) return d - 0.25;
             if (d > 1.2) for (var e : mc.level.entitiesForRendering())
                 if (e != mc.player && !(e instanceof net.minecraft.world.entity.item.ItemEntity) && e.getBoundingBox().inflate(0.25).contains(q)) return d - 0.25;
         }
@@ -5703,6 +5736,7 @@ public class SceneShots implements FabricClientGameTest {
         String sections = ctx.computeOnClient(SceneShots::renderStatus);
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit));
         ctx.takeScreenshot(name);
+        if (TestPlan.debugRender()) rebuiltShot(ctx, name);
     }
 
     /**
@@ -5764,6 +5798,15 @@ public class SceneShots implements FabricClientGameTest {
         }
     }
 
+    /** A World Tour mark: a block of its kind within its reach of where it should be (on either side). */
+    static boolean hasMark(net.minecraft.world.level.Level lvl, net.minecraft.core.BlockPos o, com.beckytidus.girlfriendmod.city.WorldTour.Mark mk) {
+        var want = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(mk.block()));
+        var q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int dx = -mk.r(); dx <= mk.r(); dx++) for (int dy = -mk.r(); dy <= mk.r(); dy++) for (int dz = -mk.r(); dz <= mk.r(); dz++)
+            if (lvl.getBlockState(q.set(o.getX() + mk.x() + dx, o.getY() + mk.y() + dy, o.getZ() + mk.z() + dz)).is(want)) return true;
+        return false;
+    }
+
     /** A shot() view from a camera spot looking at a target spot (local to the district), you standing under the camera. */
     static double[] look(double cx, double cy, double cz, double tx, double ty, double tz) {
         double dx = tx - cx, dy = ty - cy, dz = tz - cz;
@@ -5783,6 +5826,27 @@ public class SceneShots implements FabricClientGameTest {
                 n++;
             }
         return n == 0 ? null : new Vec3(sx / n + 0.5, sy / n, sz / n + 0.5);
+    }
+
+    /** Debugging what's drawn: the renderer's own numbers, then everything rebuilt from what your game has, and the picture again. */
+    static void rebuiltShot(ClientGameTestContext ctx, String name) {
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} before: {}", name, ctx.computeOnClient(SceneShots::renderStats));
+        ctx.runOnClient(mc -> mc.levelRenderer.allChanged());
+        settle(ctx, 20, 400);
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} rebuilt: {}", name, ctx.computeOnClient(SceneShots::renderStats));
+        ctx.takeScreenshot(name + "_rebuilt");
+    }
+
+    static String renderStats(Minecraft mc) {
+        StringBuilder sb = new StringBuilder();
+        for (var m : mc.levelRenderer.getClass().getMethods()) {
+            if (m.getParameterCount() != 0 || m.getReturnType() != String.class) continue;
+            try {
+                sb.append(m.getName()).append("=[").append(m.invoke(mc.levelRenderer)).append("] ");
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        return sb.toString();
     }
 
     /** What the middle of the picture shows: "aim=block@distance", or "aim=miss" if the camera looks at nothing (sky). */

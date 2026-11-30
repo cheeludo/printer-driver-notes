@@ -199,6 +199,15 @@ class LogicTest {
     }
 
     @Test
+    void everyCityHasLandmarksToCheck() {
+        for (WorldTour.City c : WorldTour.CITIES) {
+            var marks = WorldTour.marks(c.id());
+            assertTrue(marks.size() >= 2, c.id() + " has " + marks.size() + " landmark marks");
+            for (var m : marks) assertTrue(m.x() >= 0 && m.x() < c.w() && m.z() >= 0 && m.z() < c.d() && m.y() >= 0, c.id() + ": " + m.what() + " is outside the city");
+        }
+    }
+
+    @Test
     void worldTourCitiesNeverOverlap() {
         // with a city: their grid starts past the far-east districts (the sports park ends 1500 past the city's edge)
         int span = 300;
