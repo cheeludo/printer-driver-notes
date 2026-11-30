@@ -2436,13 +2436,18 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = SceneStage.girl();
-                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    // (out in the country, well away from every street)
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    int fx = place.x0() - 700, fz = place.z0() + place.span() / 2;
+                    var lvl = server.overworld();
+                    int fy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz);
+                    pl.teleportTo(lvl, fx + 0.5, fy, fz + 0.5, java.util.Set.of(), 0, 0, true);
                     if (g != null) {
                         if (g.isPassenger()) g.stopRiding();
-                        g.teleportTo(1.5, SceneStage.Y + 1, 2.5);
+                        g.teleportTo(fx + 1.5, fy, fz + 2.5);
                     }
                 });
-                ctx.waitTicks(20);
+                ctx.waitTicks(30);
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     com.beckytidus.girlfriendmod.ride.Limo.call(pl);
