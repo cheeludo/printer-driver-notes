@@ -2348,6 +2348,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(-60); } });
                 ctx.waitTicks(6);
                 ridePic(ctx, "limo_inside_stars");
+                ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(6); } });
                 long acrossFrames = com.beckytidus.girlfriendmod.client.render.GirlFriendEntityRenderer.acrossDrawn - across0;
                 String cabin = ctx.computeOnClient(mc -> "cabins=" + (com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn - cab0) + " parts=" + com.beckytidus.girlfriendmod.client.ride.CabinRenderer.lastParts
                     + " hidden=" + com.beckytidus.girlfriendmod.client.ride.CabinRenderer.lastHidden);
@@ -2443,6 +2444,7 @@ public class SceneShots implements FabricClientGameTest {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     int fx = place.x0() - 700, fz = place.z0() + place.span() / 2;
                     var lvl = server.overworld();
+                    lvl.getChunk(fx >> 4, fz >> 4);
                     int fy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz);
                     pl.teleportTo(lvl, fx + 0.5, fy, fz + 0.5, java.util.Set.of(), 0, 0, true);
                     if (g != null) {
@@ -4300,7 +4302,7 @@ public class SceneShots implements FabricClientGameTest {
                 if (cO != null) {
                     int px = com.beckytidus.girlfriendmod.city.CoralBay.PIER_X;
                     shot(ctx, sp, cO, look(px + 3, 55, -30, px, 2, 130), "coral_bay_overview");
-                    shot(ctx, sp, cO, look(px + 3, 6, 140, px + 3, 4, 300), "coral_bay_pier");
+                    shot(ctx, sp, cO, look(px + 3, 6, 140, px + 3, 2, 250), "coral_bay_pier");
                     shot(ctx, sp, cO, look(px - 60, 14, 160, px - 24, 4, 230), "coral_bay_bungalows");
                     shot(ctx, sp, cO, look(60, 5, 70, 150, 3, 100), "coral_bay_beach");
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 13500"));
@@ -4332,9 +4334,9 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 if (sO != null) {
                     int pkx = com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, plz = com.beckytidus.girlfriendmod.city.Snowpeak.PLAZA_Z;
-                    shot(ctx, sp, sO, look(pkx, 38, plz + 80, pkx, 30, 120), "snowpeak_overview");
+                    shot(ctx, sp, sO, look(pkx + 110, 45, plz + 60, pkx, 18, plz - 60), "snowpeak_overview");
                     shot(ctx, sp, sO, look(pkx + 24, 6, plz + 26, pkx, 14, plz), "snowpeak_plaza_tree");
-                    shot(ctx, sp, sO, look(pkx - 70, 20, 230, pkx - 20, 50, 130), "snowpeak_chairlift");
+                    shot(ctx, sp, sO, look(pkx - 75, 22, 225, pkx - 25, 28, 165), "snowpeak_chairlift");
                     shot(ctx, sp, sO, look(305, 7, 285, 280, 1, 260), "snowpeak_hot_springs");
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
                     shot(ctx, sp, sO, look(pkx + 30, 8, plz + 30, pkx, 12, plz), "snowpeak_night");
@@ -6920,7 +6922,12 @@ public class SceneShots implements FabricClientGameTest {
     private static void shot(ClientGameTestContext ctx, TestSingleplayerContext sp, net.minecraft.core.BlockPos o, double[] v, String name) {
         sp.getServer().runOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
-            pl.teleportTo(server.overworld(), o.getX() + v[5] + 0.5, o.getY() + 1, o.getZ() + v[6] + 0.5, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
+            // you stand by the camera, on top of whatever's there (inside a wall, the game would cover the picture with it)
+            var lvl = server.overworld();
+            int px = (int) Math.floor(o.getX() + v[5] + 0.5), pz = (int) Math.floor(o.getZ() + v[6] + 0.5);
+            lvl.getChunk(px >> 4, pz >> 4);
+            int py = Math.max(o.getY() + 1, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, px, pz));
+            pl.teleportTo(lvl, px + 0.5, py, pz + 0.5, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
             pl.setHealth(pl.getMaxHealth());
         });
         ctx.runOnClient(mc -> {
@@ -6940,7 +6947,8 @@ public class SceneShots implements FabricClientGameTest {
         String sections = ctx.computeOnClient(SceneShots::renderStatus);
         String unstuck = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.unstuck + "/" + String.format(java.util.Locale.ROOT, "%.1f", com.beckytidus.girlfriendmod.client.extra.ShotCamera.lastUnstuck));
         String onScreen = ctx.computeOnClient(mc -> (mc.gui.screen() == null ? "world" : mc.gui.screen().getClass().getSimpleName()) + " camAt=" + (mc.level == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
-            mc.level.getBlockState(net.minecraft.core.BlockPos.containing(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos)).getBlock()).getPath()));
+            mc.level.getBlockState(net.minecraft.core.BlockPos.containing(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos)).getBlock()).getPath()) + " eyesIn=" + (mc.player == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+            mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition())).getBlock()).getPath()));
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={} screen={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck, onScreen);
         checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
@@ -6991,7 +6999,7 @@ public class SceneShots implements FabricClientGameTest {
     static void checkedShot(ClientGameTestContext ctx, String name) {
         java.nio.file.Path f = ctx.takeScreenshot(name);
         String why = emptyPicture(f);
-        if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying")) return;
+        if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying") || name.equals("jet_takeoff") || name.equals("jet_flying")) return;
         retakes++;
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} ({}): redrawing everything and taking it again", name, why);
         ctx.runOnClient(mc -> {

@@ -33,7 +33,7 @@ def png_stats(path):
 
 
 # pictures that are meant to be mostly sky (something up in it): not counted as empty
-SKY_ON_PURPOSE = ("heli_flying", "plane_banner_overhead", "sky_planes", "fireworks", "stars", "jet_side", "plane_landed",
+SKY_ON_PURPOSE = ("heli_flying", "jet_takeoff", "jet_flying", "plane_banner_overhead", "sky_planes", "fireworks", "stars", "jet_side", "plane_landed",
                   # (built on the floating test stage, with nothing but sky round it in the test world)
                   "beach_house_", "toy_dreamhouse_6_back_yard",
                   # (a wind turbine seen from below, against the sky)
