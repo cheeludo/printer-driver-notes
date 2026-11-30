@@ -28,6 +28,8 @@ public final class BuildQueue {
         BlockState[] states = new BlockState[0];
         int size, next;
         long placedTotal;
+        /** Every chunk this job changed (sent again to players once it's done). */
+        final java.util.Set<Long> chunks = new java.util.HashSet<>();
         Runnable done;
         Consumer<Integer> progress;
         int lastPercent = -1;
@@ -130,6 +132,7 @@ public final class BuildQueue {
     }
 
     public static void tick(MinecraftServer server) {
+        resend(server);
         int budget = PER_TICK;
         long start = System.nanoTime();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
@@ -137,6 +140,7 @@ public final class BuildQueue {
             Job j = JOBS.peek();
             if (j.next >= j.size && !j.refill()) {
                 JOBS.poll();
+                RESEND.add(new Resend(j.level, j.chunks, server.getTickCount() + 40));
                 if (j.progress != null) j.progress.accept(100);
                 if (j.done != null) {
                     try {
@@ -151,6 +155,7 @@ public final class BuildQueue {
                 m.set(j.pos[j.next]);
                 // send to players, no neighbour reactions: posts stay posts, water stays put while we build
                 j.level.setBlock(m, j.states[j.next], 2 | 16);
+                j.chunks.add((long) (m.getX() >> 4) & 0xFFFFFFFFL | ((long) (m.getZ() >> 4) & 0xFFFFFFFFL) << 32);
                 j.next++;
                 j.placedTotal++;
                 budget--;
@@ -159,6 +164,38 @@ public final class BuildQueue {
             if (j.progress != null && pct / 5 != j.lastPercent / 5 && pct < 100) {
                 j.lastPercent = pct;
                 j.progress.accept(pct);
+            }
+        }
+    }
+
+    /**
+     * A finished build's chunks, sent to the players who can see them a couple of seconds later (once the light is
+     * worked out). Block changes in chunks the server isn't ticking (past the simulation distance, or just built) are
+     * not sent on their own, so without this a landmark could stay invisible until you went away and came back.
+     */
+    private record Resend(ServerLevel level, java.util.Set<Long> chunks, int at) {
+    }
+
+    private static final java.util.List<Resend> RESEND = new java.util.ArrayList<>();
+    /** For tests: chunks sent again so far. */
+    public static volatile int resent;
+
+    static void resend(MinecraftServer server) {
+        if (RESEND.isEmpty()) return;
+        for (var it = RESEND.iterator(); it.hasNext(); ) {
+            Resend r = it.next();
+            if (server.getTickCount() < r.at()) continue;
+            it.remove();
+            var map = r.level().getChunkSource().chunkMap;
+            for (long c : r.chunks()) {
+                int cx = (int) c, cz = (int) (c >>> 32);
+                var players = map.getPlayers(new net.minecraft.world.level.ChunkPos(cx, cz), false);
+                if (players.isEmpty()) continue;
+                var chunk = r.level().getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) continue;
+                var packet = new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, r.level().getLightEngine(), null, null);
+                for (var pl : players) pl.connection.send(packet);
+                resent++;
             }
         }
     }

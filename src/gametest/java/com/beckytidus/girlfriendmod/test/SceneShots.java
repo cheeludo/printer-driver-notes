@@ -51,6 +51,11 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF PERF her ticks={} avg={}us max={}ms", GirlFriendEntity.perfTicks, GirlFriendEntity.perfNanos / t / 1000,
                     String.format(java.util.Locale.ROOT, "%.2f", GirlFriendEntity.perfMaxNanos / 1e6));
             });
+            // every block name any builder in this part asked for is a real block (a wrong one quietly turns into stone)
+            {
+                String unknown = String.join(",", new java.util.TreeSet<>(com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN));
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK blocks_real_part{} unknown=[{}] {}", TestPlan.part(), unknown, unknown.isEmpty() ? "PASS" : "FAIL");
+            }
             // save, quit and open the same world again: what was built, bought and worn is still there
             if (TestPlan.want("save_reload")) {
                 String before = sp.getServer().computeOnServer(SceneShots::persistState);
@@ -5843,25 +5848,7 @@ public class SceneShots implements FabricClientGameTest {
             mc.player.setXRot(was[1]);
         });
         settle(ctx, 10, 200);
-        // (the "rebuild everything" the F3+A key does, found by name: it has been renamed between versions)
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} rebuild: {}", name, ctx.computeOnClient(mc -> {
-            StringBuilder all = new StringBuilder();
-            for (var m : mc.levelRenderer.getClass().getMethods()) {
-                if (m.getParameterCount() != 0 || m.getReturnType() != void.class) continue;
-                all.append(m.getName()).append(' ');
-            }
-            for (String want : new String[]{"allChanged", "reload", "resetSections", "rebuildAllSections", "resetLevelRenderData"}) {
-                try {
-                    mc.levelRenderer.getClass().getMethod(want).invoke(mc.levelRenderer);
-                    return "called " + want;
-                } catch (ReflectiveOperationException | RuntimeException ignored) {
-                }
-            }
-            return "none of the names; void methods: " + all;
-        }));
-        settle(ctx, 20, 400);
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} rebuilt: {}", name, ctx.computeOnClient(SceneShots::renderStats));
-        ctx.takeScreenshot(name + "_rebuilt");
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} resent chunks so far: {}", name, com.beckytidus.girlfriendmod.city.BuildQueue.resent);
     }
 
     static String renderStats(Minecraft mc) {

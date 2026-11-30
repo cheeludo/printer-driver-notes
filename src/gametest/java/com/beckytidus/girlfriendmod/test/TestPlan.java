@@ -91,6 +91,10 @@ final class TestPlan {
         return ONLY.contains("debug_render");
     }
 
+    static int part() {
+        return K;
+    }
+
     static String describe() {
         return (ONLY.isEmpty() ? "all" : "only " + ONLY) + ", part " + K + "/" + N;
     }

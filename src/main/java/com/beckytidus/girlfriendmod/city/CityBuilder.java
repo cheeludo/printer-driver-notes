@@ -54,9 +54,16 @@ public final class CityBuilder {
     private CityBuilder() {
     }
 
+    /** Block names a builder asked for that this Minecraft doesn't have (they come out as stone). The tests want this empty. */
+    public static final java.util.Set<String> UNKNOWN = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     static BlockState mc(String name) {
         Block b = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name));
-        return b == Blocks.AIR && !name.equals("air") ? Blocks.STONE.defaultBlockState() : b.defaultBlockState();
+        if (b == Blocks.AIR && !name.equals("air")) {
+            UNKNOWN.add(name);
+            return Blocks.STONE.defaultBlockState();
+        }
+        return b.defaultBlockState();
     }
 
     static BlockState mod(String name) {

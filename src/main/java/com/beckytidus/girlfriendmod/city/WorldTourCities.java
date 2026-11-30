@@ -36,7 +36,7 @@ final class WorldTourCities {
                 m("Great dome top", 70, 66, 50, 1, "gold_block"), m("Pantheon dome", 300, 30, 300, 6, "light_gray_concrete"));
             case "egypt" -> List.of(m("Great Pyramid top", 90, 60, 90, 3, "smooth_sandstone"), m("Sphinx head-dress", 128, 12, 234, 3, "blue_terracotta"),
                 m("Obelisk tip", 240, 29, 270, 1, "gold_block"));
-            case "tokyo" -> List.of(m("Snowy peak", 180, 100, 80, 6, "snow_block"), m("Pagoda spire", 90, 45, 230, 2, "chain"),
+            case "tokyo" -> List.of(m("Snowy peak", 180, 100, 80, 6, "snow_block"), m("Pagoda spire", 90, 45, 230, 2, "iron_chain"),
                 m("Lattice tower antenna", 300, 95, 300, 1, "lightning_rod"));
             case "sydney" -> List.of(m("Opera house sails", 180, 10, 196, 12, "white_glazed_terracotta"), m("Harbour bridge arch", 55, 46, 205, 2, "gray_concrete"));
             case "agra" -> List.of(m("Taj Mahal finial", 180, 78, 100, 1, "gold_block"), m("Minaret", 142, 30, 62, 3, "white_concrete"));
@@ -343,7 +343,7 @@ final class WorldTourCities {
         for (int y = 0; y < 10; y++) b.set(cx, y0 + y, cz, mc("gold_block"));
         for (double a = 0; a < Math.PI * 2; a += Math.PI / 6) {
             int x = cx + (int) Math.round(Math.cos(a) * 7), z = cz + (int) Math.round(Math.sin(a) * 7);
-            for (int y = 0; y < 8; y++) b.set(x, y0 + y, z, mc(y == 2 ? "white_wool" : "chain"));
+            for (int y = 0; y < 8; y++) b.set(x, y0 + y, z, mc(y == 2 ? "white_wool" : "iron_chain"));
         }
         String[] col = {"red", "white"};
         for (int y = 0; y < 6; y++) {
@@ -822,7 +822,7 @@ final class WorldTourCities {
                     if (Math.max(Math.abs(x), Math.abs(z)) >= w - 1 + k - 1) b.set(px + x, y + 6 + k, pz + z, mc("dark_oak_planks"));
                 for (int[] c : new int[][]{{-w - 2, -w - 2}, {w + 2, -w - 2}, {-w - 2, w + 2}, {w + 2, w + 2}}) b.set(px + c[0], y + 7, pz + c[1], mc("dark_oak_slab[type=bottom]"));
             }
-            for (int y = g + 41; y <= g + 52; y++) b.set(px, y, pz, mc(y % 3 == 0 ? "gold_block" : "chain"));
+            for (int y = g + 41; y <= g + 52; y++) b.set(px, y, pz, mc(y % 3 == 0 ? "gold_block" : "iron_chain"));
             // the path of red gates
             for (int k = 0; k < 9; k++) {
                 int gx = x0 + 250 + k * 10, gz = z0 + 200;
@@ -1260,7 +1260,7 @@ final class WorldTourCities {
                 }
             }
             for (int x = x0 + 22; x <= x0 + 118; x += 4) {
-                b.set(x, g + 8, z0 + 270, mc("chain"));
+                b.set(x, g + 8, z0 + 270, mc("iron_chain"));
                 b.set(x, g + 7, z0 + 270, mc("red_wool"));
                 b.set(x, g + 6, z0 + 270, mc("shroomlight"));
             }
@@ -1297,7 +1297,7 @@ final class WorldTourCities {
                 int h = (int) Math.round(m[3] * Math.sqrt(1 - Math.pow(d / m[2], 2)));
                 for (int y = 1; y <= h; y++) b.set(x0 + m[0] + dx, g + y, z0 + m[1] + dz, y > h - 2 && h < m[3] - 4 ? mc("grass_block") : mc("stone"));
             }
-            Shapes.line(b, x0 + 230, g + 31, z0 + 150, x0 + 280, g + 59, z0 + 130, 1, mc("chain"));
+            Shapes.line(b, x0 + 230, g + 31, z0 + 150, x0 + 280, g + 59, z0 + 130, 1, mc("iron_chain"));
             Districts.box(b, x0 + 254, g + 41, z0 + 139, x0 + 257, g + 43, z0 + 142, mc("red_concrete"));
             // the sea and the long beach with the wave pattern walk
             for (int x = x0; x < x0 + 360; x++) {
