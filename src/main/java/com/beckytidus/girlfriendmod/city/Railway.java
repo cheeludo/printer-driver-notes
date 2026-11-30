@@ -228,21 +228,26 @@ public final class Railway {
                 pts.add(new double[]{cx + Math.cos(ang) * r, cz + Math.sin(ang) * r});
             }
         }
-        // measure it out a block at a time (round the loop)
-        List<float[]> out = new ArrayList<>();
-        int[] stopAt = new int[m];
-        double carry = 0;
+        // measure it out in equal steps of (very nearly) a block, all the way round and back to the start
         int np = pts.size();
+        double total = 0;
+        double[] cum = new double[np + 1];
         for (int i = 0; i < np; i++) {
             double[] a = pts.get(i), b = pts.get((i + 1) % np);
-            double seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
-            double d = carry;
-            while (d < seg) {
-                double f = d / seg;
-                out.add(new float[]{(float) (a[0] + (b[0] - a[0]) * f), (float) (a[1] + (b[1] - a[1]) * f)});
-                d += 1;
-            }
-            carry = d - seg;
+            total += Math.hypot(b[0] - a[0], b[1] - a[1]);
+            cum[i + 1] = total;
+        }
+        int steps = Math.max(3, (int) Math.round(total));
+        double step = total / steps;
+        List<float[]> out = new ArrayList<>();
+        int[] stopAt = new int[m];
+        int seg = 0;
+        for (int q = 0; q < steps; q++) {
+            double d = q * step;
+            while (seg < np - 1 && cum[seg + 1] < d) seg++;
+            double[] a = pts.get(seg), b = pts.get((seg + 1) % np);
+            double len = cum[seg + 1] - cum[seg], f = len < 1e-9 ? 0 : (d - cum[seg]) / len;
+            out.add(new float[]{(float) (a[0] + (b[0] - a[0]) * f), (float) (a[1] + (b[1] - a[1]) * f)});
         }
         float[] xs = new float[out.size()], zs = new float[out.size()];
         for (int i = 0; i < out.size(); i++) {
