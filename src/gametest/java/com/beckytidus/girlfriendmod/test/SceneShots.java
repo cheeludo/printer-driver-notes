@@ -4492,7 +4492,10 @@ public class SceneShots implements FabricClientGameTest {
                             var g = com.beckytidus.girlfriendmod.item.GirlFriendSummonerItem.summon(lvl, pl);
                             return g == null ? "summon failed" : "summoned a new one";
                         });
-                        if (!came.isEmpty()) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour her: {}", came);
+                        if (!came.isEmpty()) {
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour her: {}", came);
+                            ctx.waitTicks(30); // (she's on her way: a moment for her to arrive)
+                        }
                         // what your game shows: every mark in sight must be there on your side too (not just on the server)
                         ctx.runOnClient(mc -> {
                             for (var mk : marks) {
