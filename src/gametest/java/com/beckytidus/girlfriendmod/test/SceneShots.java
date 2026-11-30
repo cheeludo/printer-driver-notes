@@ -4397,6 +4397,14 @@ public class SceneShots implements FabricClientGameTest {
                         String res = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.lastResult);
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input buy click at {} screen={} emeralds {}->{} result='{}'", btn == null ? "none" : java.util.Arrays.toString(btn),
                             ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()), emBefore, emAfter, res);
+                        if (!(emAfter < emBefore)) {
+                            // (diagnosis: the same purchase typed as the command the button sends)
+                            String key = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.Shop.catalog("jewelry").get(0).key());
+                            ctx.runOnClient(mc -> mc.player.connection.sendCommand("girlfriend shop buy jewelry me here " + key));
+                            ctx.waitTicks(20);
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input buy by command: result='{}' emeralds={}", sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.lastResult),
+                                (Object) sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(server.getPlayerList().getPlayers().get(0))));
+                        }
                         riOut.append("clickBuy=").append(btn != null && emAfter < emBefore && res.startsWith("🛍")).append(' ');
                         ctx.takeScreenshot("real_input_shop_after_click");
                         ctx.runOnClient(mc -> mc.gui.setScreen(null));
