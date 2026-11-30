@@ -4532,9 +4532,18 @@ public class SceneShots implements FabricClientGameTest {
                                 return new double[]{b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5};
                             });
                             ctx.waitTicks(10);
-                            aim(ctx, bellAt[0], bellAt[1], bellAt[2]);
-                            String looking = readyToClick(ctx, sp);
-                            aim(ctx, bellAt[0], bellAt[1], bellAt[2]);
+                            String looking = "";
+                            for (int tries = 0; tries < 4 && !looking.equals("block:bell"); tries++) {
+                                // (a moment for your game to catch up with where you are, then look again)
+                                ctx.waitTicks(tries * 10);
+                                aim(ctx, bellAt[0], bellAt[1], bellAt[2]);
+                                looking = readyToClick(ctx, sp);
+                                aim(ctx, bellAt[0], bellAt[1], bellAt[2]);
+                                ctx.waitTicks(2);
+                                looking = ctx.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bh && mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                                    ? "block:" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(bh.getBlockPos()).getBlock()).getPath()
+                                    : "miss camera=" + (mc.getCameraEntity() == mc.player ? "you" : String.valueOf(mc.getCameraEntity())));
+                            }
                             useKey(ctx);
                             realDone = true;
                             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour real ring: crosshair on {}", looking);
