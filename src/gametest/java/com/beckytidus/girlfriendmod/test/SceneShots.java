@@ -89,7 +89,12 @@ public class SceneShots implements FabricClientGameTest {
 
     private static final net.minecraft.resources.Identifier[] firstAsync = new net.minecraft.resources.Identifier[1];
 
+    /** The world being tested (for the render wait). */
+    private static TestSingleplayerContext SP;
+    private static boolean settleWarned;
+
     private void runAll(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        SP = sp;
         {
             ctx.waitTicks(100);
             List<String> ids = sp.getServer().computeOnServer(SceneStage::prepare);
@@ -4378,6 +4383,8 @@ public class SceneShots implements FabricClientGameTest {
                         }
                         int emAfter = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.emeralds(server.getPlayerList().getPlayers().get(0)));
                         String res = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.shop.ShopServer.lastResult);
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input buy click at {} screen={} emeralds {}->{} result='{}'", btn == null ? "none" : java.util.Arrays.toString(btn),
+                            ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()), emBefore, emAfter, res);
                         riOut.append("clickBuy=").append(btn != null && emAfter < emBefore && res.startsWith("🛍")).append(' ');
                         ctx.takeScreenshot("real_input_shop_after_click");
                         ctx.runOnClient(mc -> mc.gui.setScreen(null));
@@ -5381,6 +5388,34 @@ public class SceneShots implements FabricClientGameTest {
      */
     static void settle(ClientGameTestContext ctx, int min, int max) {
         ctx.waitTicks(min);
+        // the test framework's own "wait until the chunks are drawn", if this version has it
+        if (SP != null) {
+            try {
+                for (var m : SP.getClass().getMethods()) {
+                    if (m.getParameterCount() != 0 || !m.getName().startsWith("getClient")) continue;
+                    Object lvl = m.invoke(SP);
+                    if (lvl == null) continue;
+                    var w = lvl.getClass().getMethod("waitForChunksRender");
+                    w.setAccessible(true);
+                    w.invoke(lvl);
+                    ctx.waitTicks(10);
+                    return;
+                }
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                if (!settleWarned) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF settle: framework wait not usable ({})", e.toString());
+            }
+        }
+        if (!settleWarned) {
+            settleWarned = true;
+            StringBuilder names = new StringBuilder();
+            if (SP != null) for (var m : SP.getClass().getMethods()) if (m.getParameterCount() == 0) names.append(m.getName()).append(' ');
+            String lr = ctx.computeOnClient(mc -> {
+                StringBuilder n = new StringBuilder();
+                for (var m : mc.levelRenderer.getClass().getMethods()) if (m.getParameterCount() == 0 && (m.getReturnType() == boolean.class || m.getReturnType() == int.class)) n.append(m.getName()).append(' ');
+                return n.toString();
+            });
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF settle methods: context=[{}] levelRenderer=[{}]", names, lr);
+        }
         for (int t = min; t < max; t += 10) {
             Boolean done = ctx.computeOnClient(mc -> {
                 try {
