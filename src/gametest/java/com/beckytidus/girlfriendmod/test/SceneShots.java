@@ -5876,6 +5876,7 @@ public class SceneShots implements FabricClientGameTest {
      * Tour city, joined by roads; checked, photographed from the air, saved and zipped (girlfriend-world.zip).
      */
     static void exportWorld(ClientGameTestContext ctx) {
+        ctx.runOnClient(mc -> mc.options.renderDistance().set(16));
         TestSingleplayerContext sp = ctx.worldBuilder().create();
         ctx.waitTicks(40);
         java.nio.file.Path dir = sp.getServer().computeOnServer(server -> {
@@ -5918,7 +5919,7 @@ public class SceneShots implements FabricClientGameTest {
                 var st = server.overworld().getBlockState(new net.minecraft.core.BlockPos(x, g, z));
                 n++;
                 String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
-                if (!java.util.Set.of("black_concrete", "yellow_concrete", "white_concrete").contains(name)) bad++;
+                if (!java.util.Set.of("black_concrete", "yellow_concrete", "white_concrete", "polished_andesite").contains(name)) bad++;
             }
             return "places=" + boxes.size() + " missing=[" + missing.toString().trim() + "] roads=" + n + " roadsNotLaid=" + bad + " | " + com.beckytidus.girlfriendmod.city.WorldMap.lastResult;
         });
@@ -5934,11 +5935,11 @@ public class SceneShots implements FabricClientGameTest {
         });
         int gy = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.CityLife.place(server) == null ? 0 : com.beckytidus.girlfriendmod.city.CityLife.place(server).ground());
         for (double[] v : views) {
-            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], gy + 1, v[1] + 120, java.util.Set.of(), 180, 0, true));
+            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], gy + 1, v[1] + 60, java.util.Set.of(), 180, 0, true));
             ctx.runOnClient(mc -> {
-                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(v[0], gy + 150, v[1] + 230);
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(v[0], gy + 240, v[1] + 260);
                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
-                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 40;
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 45;
                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();

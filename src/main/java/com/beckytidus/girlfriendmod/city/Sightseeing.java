@@ -167,12 +167,13 @@ public final class Sightseeing {
         GirlfriendMod.LOGGER.info("[sightseeing] {} at {} (her={}, first={})", p.getName().getString(), a.key(), gf != null, first);
     }
 
+    /** Yours, the nearest within 256 (if you ran on ahead, she comes over for the picture). */
     private static GirlFriendEntity herNear(ServerLevel level, ServerPlayer p) {
         // (every one of yours in the world, not just a box round you: one that was just moved here isn't always in the box's lists yet)
         GirlFriendEntity best = null;
         for (GirlFriendEntity g : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(GirlFriendEntity.class),
             g -> !(g instanceof FriendEntity) && !g.isRemoved() && p.getUUID().equals(g.getOwnerUUID())))
-            if (g.distanceToSqr(p) < 64 * 64 && (best == null || g.distanceToSqr(p) < best.distanceToSqr(p))) best = g;
+            if (g.distanceToSqr(p) < 256 * 256 && (best == null || g.distanceToSqr(p) < best.distanceToSqr(p))) best = g;
         return best;
     }
 
