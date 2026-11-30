@@ -5830,7 +5830,19 @@ public class SceneShots implements FabricClientGameTest {
 
     /** Debugging what's drawn: the renderer's own numbers, then everything rebuilt from what your game has, and the picture again. */
     static void rebuiltShot(ClientGameTestContext ctx, String name) {
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} before: {}", name, ctx.computeOnClient(SceneShots::renderStats));
+        // first: you looking the same way as the camera (does the game only draw what's in front of you?)
+        float[] was = ctx.computeOnClient(mc -> new float[]{mc.player.getYRot(), mc.player.getXRot()});
+        ctx.runOnClient(mc -> {
+            mc.player.setYRot(com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw);
+            mc.player.setXRot(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch);
+        });
+        settle(ctx, 10, 200);
+        ctx.takeScreenshot(name + "_youlook");
+        ctx.runOnClient(mc -> {
+            mc.player.setYRot(was[0]);
+            mc.player.setXRot(was[1]);
+        });
+        settle(ctx, 10, 200);
         // (the "rebuild everything" the F3+A key does, found by name: it has been renamed between versions)
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} rebuild: {}", name, ctx.computeOnClient(mc -> {
             StringBuilder all = new StringBuilder();
@@ -5838,7 +5850,7 @@ public class SceneShots implements FabricClientGameTest {
                 if (m.getParameterCount() != 0 || m.getReturnType() != void.class) continue;
                 all.append(m.getName()).append(' ');
             }
-            for (String want : new String[]{"allChanged", "reload", "resetSections", "rebuildAllSections"}) {
+            for (String want : new String[]{"allChanged", "reload", "resetSections", "rebuildAllSections", "resetLevelRenderData"}) {
                 try {
                     mc.levelRenderer.getClass().getMethod(want).invoke(mc.levelRenderer);
                     return "called " + want;
