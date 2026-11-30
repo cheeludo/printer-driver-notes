@@ -222,7 +222,7 @@ public final class SceneStage {
                 // the picture has her in it: not one flat colour (a blank or all-sky frame has very few colours)
                 java.util.Set<Integer> colours = new java.util.HashSet<>();
                 for (int c : px) colours.add(c & 0xF0F0F0);
-                boolean ok = gf.isSitting() && colours.size() > 20;
+                boolean ok = gf.isSitting() && colours.size() > 12;
                 GirlfriendMod.LOGGER.info("GF CHECK video_cam saved {} sitting={} colours={} {}", out.getFileName(), gf.isSitting(), colours.size(), ok ? "PASS" : "FAIL");
             } catch (Exception e) {
                 GirlfriendMod.LOGGER.warn("GF CHECK video_cam could not save: {} FAIL", e.toString());

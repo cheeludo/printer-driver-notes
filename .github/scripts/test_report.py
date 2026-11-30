@@ -27,6 +27,9 @@ def png_stats(path):
     return (sky / max(1, len(px)), len(colours), bright)
 
 
+# pictures that are meant to be mostly sky (something up in it): not counted as empty
+SKY_ON_PURPOSE = ("heli_flying", "plane_banner_overhead", "sky_planes", "fireworks", "stars")
+
 for part in parts:
     name = os.path.relpath(part, root)
     log = open(os.path.join(part, "shots.log"), encoding="utf-8", errors="replace").read()
@@ -54,6 +57,8 @@ for part in parts:
             continue
         skyshare, ncol, bright = st
         base = os.path.basename(png)
+        if any(k in base for k in SKY_ON_PURPOSE) and ncol >= 6:
+            continue
         if skyshare > 0.8 or (ncol < 6 and bright > 40):
             pictures_bad.append(f"[{name}] {base}: {'mostly sky' if skyshare > 0.8 else 'nearly one colour'} (sky {skyshare:.0%}, {ncol} colours)")
         elif bright <= 40:

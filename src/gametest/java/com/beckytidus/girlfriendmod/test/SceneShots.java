@@ -135,6 +135,23 @@ public class SceneShots implements FabricClientGameTest {
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
                 ctx.takeScreenshot(id + "_0_as_you_see_it" + (why == null ? "" : "_NOT_STARTED"));
+                if (id.equals("beach_house")) {
+                    // the house she built is in your game too (blocks on your side), not only on the server
+                    int[] counts = new int[2];
+                    counts[0] = sp.getServer().computeOnServer(server -> {
+                        int n = 0;
+                        for (var q : net.minecraft.core.BlockPos.betweenClosed(-16, SceneStage.Y, -16, 16, SceneStage.Y + 12, 16)) if (!server.overworld().getBlockState(q).isAir()) n++;
+                        return n;
+                    });
+                    counts[1] = ctx.computeOnClient(mc -> {
+                        int n = 0;
+                        for (var q : net.minecraft.core.BlockPos.betweenClosed(-16, SceneStage.Y, -16, 16, SceneStage.Y + 12, 16)) if (!mc.level.getBlockState(q).isAir()) n++;
+                        return n;
+                    });
+                    String cam = ctx.computeOnClient(mc -> mc.player.blockPosition().toShortString());
+                    boolean ok = counts[0] > 500 && Math.abs(counts[0] - counts[1]) < counts[0] / 20;
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK beach_house_seen server={} client={} you={} {}", counts[0], counts[1], cam, ok ? "PASS" : "FAIL");
+                }
                 if (java.util.Set.of("kiss", "couch_lap_lie", "cuddle", "slow_dance", "hug").contains(id)) {
                     // through your own eyes: never from inside her head or body
                     ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));

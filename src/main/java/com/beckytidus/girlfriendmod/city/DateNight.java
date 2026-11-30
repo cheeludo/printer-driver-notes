@@ -31,6 +31,8 @@ public final class DateNight {
         boolean there;
         long started;
         int lines;
+        /** Who the date is with (the one you asked: not whichever girl happens to be nearest later). */
+        UUID girl;
 
         Date(String venue, String label, Vec3 at) {
             this.venue = venue;
@@ -98,6 +100,7 @@ public final class DateNight {
             Travel.Spot s = built.get(v);
             d = new Date(v, s.label().replaceAll("^[^A-Za-z]+", ""), new Vec3(s.x(), p.getY(), s.z()));
         }
+        d.girl = g.getUUID();
         DATES.put(p.getUUID(), d);
         lastVenue = d.venue;
         g.say(switch (d.venue) {
@@ -170,7 +173,9 @@ public final class DateNight {
         for (ServerPlayer p : new ArrayList<>(server.getPlayerList().getPlayers())) {
             Date d = DATES.get(p.getUUID());
             if (d == null || !(p.level() instanceof ServerLevel level)) continue;
-            GirlFriendEntity g = GirlFriendCommand.findMine(p);
+            GirlFriendEntity found = d.girl != null && level.getEntity(d.girl) instanceof GirlFriendEntity mine ? mine : null;
+            if (found == null) found = GirlFriendCommand.findMine(p); // (she's not loaded right now: whoever's with you)
+            final GirlFriendEntity g = found;
             if (g == null || g.level() != level || level != server.overworld() && !d.venue.equals("stars")) continue;
             long now = level.getGameTime();
             double you = Math.hypot(p.getX() - d.at.x, p.getZ() - d.at.z), herD = g.distanceTo(p);
