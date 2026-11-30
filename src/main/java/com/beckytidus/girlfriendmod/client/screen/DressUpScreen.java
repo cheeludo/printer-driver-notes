@@ -141,22 +141,38 @@ public class DressUpScreen extends Screen {
         // clothing tabs
         int y = top + 22;
         int tabs = ClothingDef.GROUPS.size();
-        int tw = (midW - (tabs - 1) * 2) / tabs;
+        tabsShown.clear();
+        // each tab as wide as its name needs, the spare room shared out (so "Dresses" never gets cut short)
+        String[] labels = new String[tabs];
+        int need = 0;
         for (int i = 0; i < tabs; i++) {
-            int idx = i;
-            String tabLabel = ClothingDef.GROUPS.get(i);
-            if (font.width(tabLabel) > tw - 6) tabLabel = switch (tabLabel) {
+            String l = ClothingDef.GROUPS.get(i);
+            labels[i] = switch (l) {
                 case "Accessories" -> "Extras";
                 case "Full Body" -> "Dresses";
-                default -> tabLabel;
+                default -> l;
             };
-            if (font.width(tabLabel) > tw - 6) tabLabel = font.plainSubstrByWidth(tabLabel, tw - 6);
+            need += font.width(labels[i]) + 8;
+        }
+        int spare = Math.max(0, midW - (tabs - 1) * 2 - need);
+        int tx = midX;
+        for (int i = 0; i < tabs; i++) {
+            int idx = i;
+            int tw = font.width(labels[i]) + 8 + spare / tabs;
+            String tabLabel = labels[i];
+            if (spare == 0) {
+                // a narrow window: equal tabs, names cut to fit
+                tw = (midW - (tabs - 1) * 2) / tabs;
+                if (font.width(tabLabel) > tw - 6) tabLabel = font.plainSubstrByWidth(tabLabel, tw - 6);
+            }
             Button b = Button.builder(Component.literal(tabLabel), x -> {
                 groupTab = idx;
                 shelf = "";
                 page = 0;
                 rebuildWidgets();
-            }).bounds(midX + i * (tw + 2), y, tw, 14).build();
+            }).bounds(tx, y, tw, 14).build();
+            tabsShown.add(tabLabel + (font.width(tabLabel) > tw - 4 || !tabLabel.equals(labels[i]) ? "(cut)" : ""));
+            tx += tw + 2;
             b.active = groupTab != i;
             addRenderableWidget(b);
         }
@@ -330,6 +346,9 @@ public class DressUpScreen extends Screen {
         for (ClothingDef d : shown) out.add(d.id);
         return out;
     }
+
+    /** For tests: the tab names as shown ("(cut)" after one that doesn't fit). */
+    public final List<String> tabsShown = new ArrayList<>();
 
     /** Test hook: open a wardrobe tab by name ("Special"). */
     public void testTab(String group) {

@@ -5230,7 +5230,7 @@ public class SceneShots implements FabricClientGameTest {
                 String special = ctx.computeOnClient(mc -> {
                     if (!(mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.screen.DressUpScreen ds)) return "no wardrobe";
                     ds.testTab("Special");
-                    return String.join(",", ds.testListed());
+                    return String.join(",", ds.testListed()) + " tabs=" + String.join("/", ds.tabsShown);
                 });
                 ctx.waitTicks(5);
                 ctx.takeScreenshot("skirt_flow_wardrobe_special");
@@ -5239,7 +5239,8 @@ public class SceneShots implements FabricClientGameTest {
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
                 boolean ok = rest != null && rest[1] < 0.3f && rest[0] > 0.02f && spinMax > 0.8f && settled != null && settled[1] < 0.35f
-                    && wind != null && wind[4] - wind[6] > 0.3f && wind[4] <= com.beckytidus.girlfriendmod.anim.SkirtMotion.MAX_FLARE && special.contains("twirl_skirt");
+                    && wind != null && wind[4] - wind[6] > 0.3f && wind[4] <= com.beckytidus.girlfriendmod.anim.SkirtMotion.MAX_FLARE && special.contains("twirl_skirt")
+                    && special.contains("Dresses/") && special.contains("/Special") && !special.contains("(cut)");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK skirt_flow rest={} twirlMax={} settled={} wind={} special=[{}] {}", java.util.Arrays.toString(rest), spinMax,
                     java.util.Arrays.toString(settled), java.util.Arrays.toString(wind), special, ok ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
