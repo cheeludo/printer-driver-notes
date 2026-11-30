@@ -5860,7 +5860,22 @@ public class SceneShots implements FabricClientGameTest {
             mc.player.setXRot(was[1]);
         });
         settle(ctx, 10, 200);
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} resent chunks so far: {}", name, com.beckytidus.girlfriendmod.city.BuildQueue.resent);
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RENDER {} resent chunks so far: {}; renderer methods: {}", name, com.beckytidus.girlfriendmod.city.BuildQueue.resent,
+            ctx.computeOnClient(mc -> {
+                StringBuilder b = new StringBuilder();
+                for (var m : mc.levelRenderer.getClass().getMethods()) {
+                    var ps = m.getParameterTypes();
+                    boolean ints = ps.length > 0;
+                    for (var t : ps) ints &= t == int.class || t == long.class || t == boolean.class || t == net.minecraft.core.BlockPos.class || t == net.minecraft.world.level.ChunkPos.class;
+                    if (ints) b.append(m.getName()).append(java.util.Arrays.toString(ps)).append(' ');
+                }
+                return b.toString();
+            }));
+        // everything reloaded (as F3+T does): if the picture changes, what was drawn had gone stale
+        ctx.runOnClient(mc -> mc.reloadResourcePacks());
+        ctx.waitTicks(100);
+        settle(ctx, 20, 300);
+        ctx.takeScreenshot(name + "_reloaded");
     }
 
     static String renderStats(Minecraft mc) {
