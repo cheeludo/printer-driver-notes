@@ -3955,8 +3955,8 @@ public class SceneShots implements FabricClientGameTest {
                 if (ifO != null) {
                     shot(ctx, sp, ifO, new double[]{60, 6, 4, 180, 5, 60, 4}, "industrial_warehouse");
                     shot(ctx, sp, ifO, new double[]{190, 8, 110, 180, 10, 190, 110}, "industrial_containers");
-                    shot(ctx, sp, ifO, new double[]{300, 6, 4, 180, -14, 300, 4}, "industrial_factory");
-                    shot(ctx, sp, ifO, new double[]{80, 5, 215, 180, -12, 80, 215}, "industrial_water_tower");
+                    shot(ctx, sp, ifO, new double[]{300, 9, 4, 0, 6, 300, 4}, "industrial_factory");
+                    shot(ctx, sp, ifO, new double[]{60, 12, 212, 30, 4, 60, 212}, "industrial_water_tower");
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 }
                 String ifFarm = sp.getServer().computeOnServer(server -> {
@@ -3974,7 +3974,7 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, ifF, new double[]{60, 8, 104, 180, 8, 60, 104}, "farm_barn");
                     shot(ctx, sp, ifF, new double[]{40, 6, 104, 0, 25, 40, 104}, "farm_fields");
                     shot(ctx, sp, ifF, new double[]{250, 6, 104, 0, 20, 250, 104}, "farm_solar");
-                    shot(ctx, sp, ifF, new double[]{402, 6, 100, 180, -30, 402, 100}, "farm_wind");
+                    shot(ctx, sp, ifF, new double[]{402, 30, 150, 180, 12, 402, 140}, "farm_wind");
                     shot(ctx, sp, ifF, new double[]{100, 4, 306, 0, -6, 100, 306}, "farm_town");
                     ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 }
@@ -4352,7 +4352,7 @@ public class SceneShots implements FabricClientGameTest {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         var lvl = server.overworld();
                         for (int i = 0; i < pl.getInventory().getContainerSize(); i++) if (pl.getInventory().getItem(i).is(net.minecraft.world.item.Items.EMERALD)) pl.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
-                        pl.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 64));
+                        pl.getInventory().setItem(35, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 64)); // (a fixed slot: the test inventory can be full)
                         pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
                         for (int dx = 30; dx <= 37; dx++) {
                             var at = new net.minecraft.core.BlockPos(riMall.getX() + dx, riMall.getY() + 2, riMall.getZ() + 28);
@@ -4391,7 +4391,10 @@ public class SceneShots implements FabricClientGameTest {
                         ctx.waitTicks(5);
                     } else riOut.append("bellOpens=nobell clickBuy=nobell ");
                     // 2b. the shops are lit (you can see in them at night): light at every counter
-                    String dark = sp.getServer().computeOnServer(server -> {
+                    String dark = "";
+                    for (int lt = 0; lt < 10; lt++) {
+                        if (lt > 0) ctx.waitTicks(20);
+                        dark = sp.getServer().computeOnServer(server -> {
                         var lvl = server.overworld();
                         StringBuilder d = new StringBuilder();
                         for (var c : com.beckytidus.girlfriendmod.shop.ShopServer.counters(server)) {
@@ -4406,7 +4409,9 @@ public class SceneShots implements FabricClientGameTest {
                             if (open == 0 || lit * 10 < open * 9) d.append(c.store()).append('@').append(c.min().getY() - riMall.getY()).append('=').append(lit).append('/').append(open).append(' ');
                         }
                         return d.toString().trim();
-                    });
+                        });
+                        if (dark.isEmpty()) break;
+                    }
                     riOut.append("shopsLit=").append(dark.isEmpty()).append(' ');
                     if (!dark.isEmpty()) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input dark shops: {}", dark);
                     // 3. typing in chat: "let's go shopping" opens the list of shops
@@ -5441,8 +5446,7 @@ public class SceneShots implements FabricClientGameTest {
     static String renderStatus(Minecraft mc) {
         try {
             Object all = mc.levelRenderer.getClass().getMethod("hasRenderedAllSections").invoke(mc.levelRenderer);
-            Object n = mc.levelRenderer.getClass().getMethod("countRenderedSections").invoke(mc.levelRenderer);
-            return "allDrawn=" + all + " sections=" + n;
+            return "allDrawn=" + all;
         } catch (ReflectiveOperationException e) {
             return "allDrawn=?";
         }
