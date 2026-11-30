@@ -6142,6 +6142,45 @@ public class SceneShots implements FabricClientGameTest {
             // her shapes: the Figure menu's shape pickers change her bust and rear shape (and not her sliders), the painted
             // bust changes with the shape, the round 3D bust and her rear take each shape, clothes wrap over a round bust,
             // and the shapes are written out for the editor; a picture of every shape
+            // a picture taken while your own eyes are inside a block: the camera is elsewhere, so the "inside a block"
+            // overlay must not cover the picture (it once turned a whole downtown picture black)
+            if (TestPlan.want("shot_overlay")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    pl.teleportTo(lvl, 4.5, SceneStage.Y + 1, 4.5, java.util.Set.of(), 0, 0, true);
+                    for (int dy = 0; dy <= 2; dy++) lvl.setBlock(new net.minecraft.core.BlockPos(4, SceneStage.Y + 1 + dy, 4), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+                });
+                ctx.waitTicks(10);
+                String eyesIn = ctx.computeOnClient(mc -> mc.player == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+                    mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition())).getBlock()).getPath());
+                long skipped0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.overlaysSkipped);
+                ctx.runOnClient(mc -> {
+                    mc.gui.setScreen(null);
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(0.5, SceneStage.Y + 2.6, 6.5);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 12;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                });
+                ctx.waitTicks(10);
+                long skipped = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.overlaysSkipped) - skipped0;
+                checkedShot(ctx, "shot_overlay_eyes_in_stone");
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(server -> {
+                    var lvl = server.overworld();
+                    for (int dy = 0; dy <= 2; dy++) lvl.setBlock(new net.minecraft.core.BlockPos(4, SceneStage.Y + 1 + dy, 4), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.teleportTo(lvl, 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    pl.setHealth(pl.getMaxHealth());
+                    SceneStage.stop(server);
+                });
+                ctx.waitTicks(10);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK shot_overlay eyesIn={} overlaysSkipped={} {}", eyesIn, skipped,
+                    eyesIn.equals("stone") && skipped > 0 ? "PASS" : "FAIL");
+            }
             if (TestPlan.want("figure_shapes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
@@ -6941,17 +6980,22 @@ public class SceneShots implements FabricClientGameTest {
     private static com.beckytidus.girlfriendmod.city.StreetTraffic.Junction SS_J;
 
     /**
-     * Puts you at (x, z), standing on whatever is there, with clear air for your feet and eyes (eyes inside a block
-     * cover the whole picture with it). Built blocks don't always update the height map, so this looks for itself.
+     * Puts you at (x, z), at the lowest dry spot from fromY up with room for your feet and eyes (not up on the
+     * rooftops: districts didn't always draw for a picture with you standing on top of them).
      */
     static void standOnTop(net.minecraft.server.level.ServerPlayer pl, double x, double z, int fromY) {
         var lvl = (net.minecraft.server.level.ServerLevel) pl.level();
         int px = (int) Math.floor(x + 0.5), pz = (int) Math.floor(z + 0.5);
         lvl.getChunk(px >> 4, pz >> 4);
-        int y = Math.max(fromY, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, px, pz));
+        // the lowest spot from there up with something to stand on and dry, clear room for feet and eyes
+        int y = fromY;
         for (int tries = 0; tries < 300; tries++, y++) {
             var feet = new net.minecraft.core.BlockPos(px, y, pz);
-            if (lvl.getBlockState(feet).getCollisionShape(lvl, feet).isEmpty() && lvl.getBlockState(feet.above()).isAir()) break;
+            var fs = lvl.getBlockState(feet);
+            var hs = lvl.getBlockState(feet.above());
+            var below = lvl.getBlockState(feet.below());
+            if (fs.getCollisionShape(lvl, feet).isEmpty() && fs.getFluidState().isEmpty() && hs.getCollisionShape(lvl, feet.above()).isEmpty() && hs.getFluidState().isEmpty()
+                && (!below.getCollisionShape(lvl, feet.below()).isEmpty() || y == fromY)) break;
         }
         pl.teleportTo(lvl, px + 0.5, y, pz + 0.5, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
         pl.setHealth(pl.getMaxHealth());
@@ -6984,9 +7028,13 @@ public class SceneShots implements FabricClientGameTest {
             mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition())).getBlock()).getPath()));
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={} screen={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck, onScreen);
         // your eyes in a block paint it over the whole picture
+        // (your eyes in a block would paint it over the whole picture: that overlay must be left out)
         String eyes = onScreen.replaceAll(".*eyesIn=", "");
-        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?"))
-            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK eyes_clear {} eyesIn={} FAIL", name, eyes);
+        long skipped0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.overlaysSkipped);
+        ctx.waitTicks(2);
+        boolean overlayOff = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.overlaysSkipped) > skipped0;
+        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?") && !overlayOff)
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK eyes_clear {} eyesIn={} overlay drawn FAIL", name, eyes);
         checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
     }

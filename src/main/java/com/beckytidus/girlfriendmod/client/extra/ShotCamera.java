@@ -9,6 +9,8 @@ public final class ShotCamera {
     public static volatile float yaw, pitch;
     /** Frames drawn so far (counted by the camera, once a frame): pictures wait for enough of them. */
     public static volatile long frames;
+    /** How many times your own eyes' overlay (inside a block, fire, water) was left out of a picture. */
+    public static volatile long overlaysSkipped;
 
     private static boolean cullOff, cullWas = true;
 
