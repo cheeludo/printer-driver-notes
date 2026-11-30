@@ -19,6 +19,7 @@ public class ItemRegistry {
     public static Item HEART_LOCKET;
     public static Item HEART_COMPASS;
     public static Item PHONE;
+    public static Item TRAVEL_MAP;
     public static Block GLASS_DOOR;
     public static Item AREA_BRUSH;
     public static Item AREA_RULER;
@@ -416,6 +417,9 @@ public class ItemRegistry {
             .strength(0.4f).sound(SoundType.WOOD).noOcclusion().setId(ResourceKey.create(BuiltInRegistries.BLOCK.key(), bedId))));
         FURNITURE_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, bedId, new BlockItem(bed, new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), bedId)))));
 
+        Identifier mapId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "travel_map");
+        TRAVEL_MAP = Registry.register(BuiltInRegistries.ITEM, mapId, new com.beckytidus.girlfriendmod.item.TravelMapItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), mapId))));
+        home("payphone", com.beckytidus.girlfriendmod.block.PayphoneBlock::new, 1.5f, SoundType.METAL, st -> 4);
         Identifier phoneId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "phone");
         PHONE = Registry.register(BuiltInRegistries.ITEM, phoneId, new com.beckytidus.girlfriendmod.phone.PhoneItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), phoneId))));
         Identifier closetId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "closet");

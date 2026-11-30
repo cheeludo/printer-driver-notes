@@ -135,6 +135,7 @@ public class GirlfriendMod implements ModInitializer {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			output.accept(ItemRegistry.HEART_LOCKET);
 			output.accept(ItemRegistry.PHONE);
+			output.accept(ItemRegistry.TRAVEL_MAP);
 			output.accept(ItemRegistry.CAMERA);
 			output.accept(ItemRegistry.SCRAPBOOK);
 			output.accept(ItemRegistry.GUIDE);

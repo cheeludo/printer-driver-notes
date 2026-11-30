@@ -107,6 +107,18 @@ public class GirlfriendModClient implements ClientModInitializer {
                 com.beckytidus.girlfriendmod.client.extra.CityMapScreen.data = payload.clothes();
                 return;
             }
+            if (payload.from().equals("__ftmap_begin__")) {
+                com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.begin(payload.clothes());
+                return;
+            }
+            if (payload.from().equals("__ftmap_place__")) {
+                com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.place(payload.clothes());
+                return;
+            }
+            if (payload.from().equals("__ftmap_end__")) {
+                net.minecraft.client.Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.FastTravelScreen());
+                return;
+            }
             if (payload.from().equals("__redraw__")) {
                 // a build just finished here: draw these chunks again from what the game now has
                 String[] b = payload.text().split(" ");

@@ -1631,6 +1631,64 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(30);
             }
             // the travel menu (K) and the valet: your car and jet come to you, whether they're close by or parked out of reach
+            // the travel map: payphones go up at every place, the mini 3D world draws quickly, and a payphone takes you there
+            if (TestPlan.want("fast_travel")) {
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    mc.gui.setScreen(null);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                });
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend fasttravel"));
+                ctx.waitTicks(20);
+                String onClient = ctx.computeOnClient(mc -> {
+                    var s = com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.last;
+                    return "screen=" + (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.FastTravelScreen) + " phones=" + com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.PHONES.size()
+                        + " places=" + com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.MINIS.size() + " labels=" + com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.LABELS.size()
+                        + " columns=" + com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.lastColumns + " drawMs=" + com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.lastDrawNanos / 1_000_000;
+                });
+                ctx.takeScreenshot("fast_travel_map");
+                ctx.runOnClient(mc -> {
+                    var s = com.beckytidus.girlfriendmod.client.extra.FastTravelScreen.last;
+                    if (s != null) {
+                        s.testTurn(Math.PI / 2);
+                        s.testPick(1);
+                    }
+                });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("fast_travel_map_turned");
+                // the payphones are really there, and one takes you to it
+                String phones = sp.getServer().computeOnServer(server -> {
+                    var list = com.beckytidus.girlfriendmod.city.FastTravel.phones(server);
+                    int real = 0;
+                    for (var ph : list) if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(server.overworld().getBlockState(ph.pos()).getBlock()).getPath().equals("payphone")) real++;
+                    return "listed=" + list.size() + " standing=" + real + " names=" + list.stream().map(com.beckytidus.girlfriendmod.city.FastTravel.Phone::name).toList();
+                });
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                int travels0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.FastTravel.travels);
+                String went = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var list = com.beckytidus.girlfriendmod.city.FastTravel.phones(server);
+                    if (list.size() < 2) return "too few";
+                    String msg = com.beckytidus.girlfriendmod.city.FastTravel.go(pl, 1);
+                    return msg + " dist=" + (int) Math.sqrt(pl.blockPosition().distSqr(list.get(1).pos()));
+                });
+                ctx.waitTicks(30);
+                // a picture of the payphone you arrived at
+                ctx.runOnClient(mc -> {
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("fast_travel_payphone");
+                ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+                int travels1 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.FastTravel.travels);
+                int nPhones = Integer.parseInt(phones.replaceAll(".*listed=(\\d+).*", "$1")), standing = Integer.parseInt(phones.replaceAll(".*standing=(\\d+).*", "$1"));
+                int dist = went.contains("dist=") ? Integer.parseInt(went.replaceAll(".*dist=(\\d+).*", "$1")) : 999;
+                long ms = Long.parseLong(onClient.replaceAll(".*drawMs=(\\d+).*", "$1"));
+                boolean ok = onClient.contains("screen=true") && nPhones >= 2 && standing == nPhones && !onClient.contains("places=0 ") && !onClient.contains("columns=0 ")
+                    && ms < 400 && travels1 == travels0 + 1 && dist <= 4;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fast_travel {} {} went='{}' {}", onClient, phones, went, ok ? "PASS" : "FAIL");
+            }
             if (TestPlan.want("qol_travel")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);

@@ -314,5 +314,8 @@
   "item.girlfriend-mod.semi_keys": "Semi Truck Keys",
   "item.girlfriend-mod.tractor_keys": "Tractor Keys",
   "entity.girlfriend-mod.semi_truck": "Semi Truck",
-  "entity.girlfriend-mod.tractor": "Tractor"
+  "entity.girlfriend-mod.tractor": "Tractor",
+  "block.girlfriend-mod.payphone": "Payphone",
+  "item.girlfriend-mod.payphone": "Payphone",
+  "item.girlfriend-mod.travel_map": "Travel Map"
 }

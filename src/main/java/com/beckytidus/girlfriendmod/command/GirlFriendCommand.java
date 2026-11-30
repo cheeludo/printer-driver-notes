@@ -416,6 +416,14 @@ public class GirlFriendCommand {
                 reply(context, com.beckytidus.girlfriendmod.city.WorldMap.start(context.getSource().getPlayerOrException()));
                 return 1;
             }))
+            .then(Commands.literal("fasttravel").executes(context -> {
+                com.beckytidus.girlfriendmod.city.FastTravel.open(context.getSource().getPlayerOrException());
+                return 1;
+            }))
+            .then(Commands.literal("phone").then(Commands.argument("n", IntegerArgumentType.integer(0)).executes(context -> {
+                reply(context, com.beckytidus.girlfriendmod.city.FastTravel.go(context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "n")));
+                return 1;
+            })))
             .then(Commands.literal("passport").executes(context -> {
                 com.beckytidus.girlfriendmod.city.Sightseeing.passport(context.getSource().getPlayerOrException());
                 return 1;

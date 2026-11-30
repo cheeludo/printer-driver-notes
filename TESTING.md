@@ -57,6 +57,8 @@ past the tests, a test that would have caught it is added in the same change.
      picture is looking at (`aim=block@distance`, or `aim=miss`). The scene cameras move round walls, trees,
      water and her, like the game's own third-person camera.
    - Every part checks that every block name a builder asked for exists (`blocks_real_part<k>`).
+   - The travel map (`fast_travel`): it opens, payphones stand at every place (as many standing as listed), every
+     place has its miniature, the drawing takes under 0.4 s, and a payphone takes you to it.
    - The world map (`.github/workflows/world-map.yml`, by hand): builds everything into one superflat world with the
      real game, checks every place, every street, a lane of every highway every 300 blocks (at its height), the room
      under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a

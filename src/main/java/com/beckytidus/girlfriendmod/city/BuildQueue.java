@@ -149,6 +149,12 @@ public final class BuildQueue {
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("[city] after-build step failed", e);
                     }
                 }
+                // (the travel map's miniature of whatever place this was)
+                try {
+                    FastTravel.touched(j.level, j.chunks);
+                } catch (Exception e) {
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("[city] travel map update failed", e);
+                }
                 continue;
             }
             while (budget > 0 && j.next < j.size) {
