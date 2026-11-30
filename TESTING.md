@@ -30,6 +30,9 @@ past the tests, a test that would have caught it is added in the same change.
      and steady with big or uneven time steps; the Twirl Skirt flows and sits on the wardrobe's Special tab, and only
      bottoms and dresses can flow; in the game, the three skirts measure 10, 6 and 4 down her legs and the shorts don't
      flow, all four are on the Special tab, and no wardrobe tab name is cut short;
+   - Flutter Val: a careful player gets through every gap for a minute at 30, 60 and 144 fps (12 different
+     levels), not fluttering ends it within 2.5 s, a tap right after doesn't skip the game-over screen, a later one
+     starts again from 0, and running into a pillar ends it;
    - the highways: every place reached, more links than a bare tree (loops, at least 10 extra links), at least one
      bridge, the city with 4 or more highways out, no main run through a place, flat at the ends, never steeper than
      0.15, slip roads never crossed, and every crossing a bridge (the later highway up at full height, the one under it

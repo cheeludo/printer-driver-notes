@@ -5420,6 +5420,47 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            // the Nova Ally handheld: Flutter Val's title, playing (by itself for a while: it scores), then a crash and the best kept
+            if (TestPlan.want("handheld")) {
+                ctx.runOnClient(mc -> {
+                    if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                    mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.HandheldScreen());
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("handheld_title");
+                ctx.runOnClient(mc -> {
+                    var h = com.beckytidus.girlfriendmod.client.extra.HandheldScreen.last;
+                    if (h != null) {
+                        h.demo = true;
+                        h.game.flap();
+                    }
+                });
+                ctx.waitTicks(200);
+                ctx.takeScreenshot("handheld_playing");
+                int[] mid = ctx.computeOnClient(mc -> {
+                    var h = com.beckytidus.girlfriendmod.client.extra.HandheldScreen.last;
+                    return h == null ? new int[]{-1, -1} : new int[]{h.game.score, h.game.state.ordinal()};
+                });
+                ctx.runOnClient(mc -> { var h = com.beckytidus.girlfriendmod.client.extra.HandheldScreen.last; if (h != null) h.demo = false; });
+                ctx.waitTicks(80);
+                ctx.takeScreenshot("handheld_over");
+                int[] end = ctx.computeOnClient(mc -> {
+                    var h = com.beckytidus.girlfriendmod.client.extra.HandheldScreen.last;
+                    return h == null ? new int[]{-1, -1, -1} : new int[]{h.game.score, h.game.state.ordinal(), h.game.best};
+                });
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                ctx.waitTicks(5);
+                boolean saved = false;
+                try {
+                    var f = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("girlfriend-mod").resolve("flutter_val_best.txt");
+                    saved = java.nio.file.Files.exists(f) && Integer.parseInt(java.nio.file.Files.readString(f).trim()) >= end[2];
+                } catch (Exception ignored) {
+                }
+                boolean ok = mid[0] >= 3 && mid[1] == 1 && end[1] == 2 && end[2] >= mid[0] && saved;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK handheld playingScore={} state={} after={} best={} saved={} {}", mid[0], mid[1], end[1], end[2], saved, ok ? "PASS" : "FAIL");
+                ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+            }
             // the round figure toggle: on = fuller curves and a round 3D front, off = her old sliders come back exactly
             if (TestPlan.want("ui_figure_round")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

@@ -84,6 +84,7 @@ public class GirlfriendModClient implements ClientModInitializer {
             if (mc.level != null) com.beckytidus.girlfriendmod.util.Seasons.update(mc.level);
         });
         com.beckytidus.girlfriendmod.phone.PhoneItem.openScreen = () -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.phone.PhoneScreen());
+        com.beckytidus.girlfriendmod.item.HandheldItem.open = () -> Minecraft.getInstance().gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.HandheldScreen());
         ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Message.TYPE, (payload, context) -> {
             if (payload.from().equals("__calendar__")) {
                 com.beckytidus.girlfriendmod.client.phone.PhoneData.calendar = payload.clothes();

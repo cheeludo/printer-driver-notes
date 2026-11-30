@@ -438,4 +438,45 @@ class LogicTest {
         var shoe = com.google.gson.JsonParser.parseString("{\"name\":\"x\",\"slot\":\"shoes\",\"flow\":1}").getAsJsonObject();
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> com.beckytidus.girlfriendmod.content.ClothingDef.parse("x", shoe));
     }
+
+    // ---------------------------------------------------------------- Flutter Val (the handheld's game)
+
+    @Test
+    void flutterValCanBeWonLostAndPlayedAgain() {
+        for (long seed = 0; seed < 12; seed++) {
+            for (double fps : new double[]{30, 60, 144}) {
+                var g = new com.beckytidus.girlfriendmod.game.FlutterGame(seed);
+                g.flap();
+                for (double t = 0; t < 60 && g.state == com.beckytidus.girlfriendmod.game.FlutterGame.State.PLAYING; t += 1 / fps) {
+                    g.autopilot();
+                    g.step(1 / fps);
+                }
+                assertEquals(com.beckytidus.girlfriendmod.game.FlutterGame.State.PLAYING, g.state, "a careful player gets through every gap (seed " + seed + ", " + fps + " fps)");
+                assertTrue(g.score >= 30, "a minute's play scores: " + g.score);
+                assertEquals(g.score, g.best);
+            }
+        }
+        // no fluttering: she falls and it's over within a couple of seconds
+        var g = new com.beckytidus.girlfriendmod.game.FlutterGame(3);
+        g.flap();
+        double t = 0;
+        for (; t < 5 && g.state == com.beckytidus.girlfriendmod.game.FlutterGame.State.PLAYING; t += 1 / 60.0) g.step(1 / 60.0);
+        assertEquals(com.beckytidus.girlfriendmod.game.FlutterGame.State.OVER, g.state);
+        assertTrue(t < 2.5, "fell in " + t + "s");
+        // a tap right away doesn't skip the game-over screen; a moment later it plays again from 0
+        g.flap();
+        assertEquals(com.beckytidus.girlfriendmod.game.FlutterGame.State.OVER, g.state);
+        g.step(1.0);
+        g.flap();
+        assertEquals(com.beckytidus.girlfriendmod.game.FlutterGame.State.PLAYING, g.state);
+        assertEquals(0, g.score);
+        // a pillar ends it: straight into one at the gap's height wrong
+        var h = new com.beckytidus.girlfriendmod.game.FlutterGame(5);
+        h.flap();
+        h.pillars.get(0).x = com.beckytidus.girlfriendmod.game.FlutterGame.VAL_X;
+        h.y = h.pillars.get(0).gapY - 10;
+        h.vy = 0;
+        h.step(1 / 60.0);
+        assertEquals(com.beckytidus.girlfriendmod.game.FlutterGame.State.OVER, h.state);
+    }
 }
