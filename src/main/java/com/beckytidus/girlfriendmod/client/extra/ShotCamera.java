@@ -41,7 +41,8 @@ public final class ShotCamera {
                 lens = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "lens"));
                 lens.setId(-0x5E1F1D); // never added to the world
             }
-            Vec3 p = pos;
+            Vec3 p = unstick(mc, pos, yaw, pitch);
+            if (p != pos) pos = p;
             lens.setPos(p.x, p.y - lens.getEyeHeight(), p.z);
             lens.setYRot(yaw);
             lens.setXRot(pitch);
@@ -97,6 +98,44 @@ public final class ShotCamera {
     private static void dropStandIn(net.minecraft.client.Minecraft mc) {
         if (you != null && mc.level != null) mc.level.removeEntity(YOU_ID, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
         you = null;
+    }
+
+    /** For tests: times a camera spot was inside something solid and was moved back out of it, and how far the last one went. */
+    public static volatile int unstuck;
+    public static volatile double lastUnstuck;
+
+    /**
+     * A camera inside a solid block sees straight through the world (just sky). If the spot is inside something, the
+     * camera backs out along the way it looks (then up) until it's in the clear.
+     */
+    static Vec3 unstick(net.minecraft.client.Minecraft mc, Vec3 p, float yaw, float pitch) {
+        if (mc.level == null || !blocked(mc, p)) return p;
+        Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(-0.5);
+        Vec3 q = p;
+        for (int i = 0; i < 48; i++) {
+            q = q.add(back);
+            if (!blocked(mc, q)) {
+                unstuck++;
+                lastUnstuck = q.distanceTo(p);
+                return q;
+            }
+        }
+        q = p;
+        for (int i = 0; i < 64; i++) {
+            q = q.add(0, 0.5, 0);
+            if (!blocked(mc, q)) {
+                unstuck++;
+                lastUnstuck = q.distanceTo(p);
+                return q;
+            }
+        }
+        return p;
+    }
+
+    private static boolean blocked(net.minecraft.client.Minecraft mc, Vec3 p) {
+        var bp = net.minecraft.core.BlockPos.containing(p);
+        var st = mc.level.getBlockState(bp);
+        return st.canOcclude() || !st.getCollisionShape(mc.level, bp).isEmpty();
     }
 
     private ShotCamera() {

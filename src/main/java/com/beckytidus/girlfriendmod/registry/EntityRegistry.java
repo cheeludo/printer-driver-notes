@@ -12,7 +12,7 @@ import net.minecraft.world.entity.MobCategory;
 public class EntityRegistry {
     public static EntityType<GirlFriendEntity> GIRLFRIEND;
     public static EntityType<com.beckytidus.girlfriendmod.entity.FriendEntity> FRIEND;
-    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN, MUSCLE_CAR, SEMI, TRACTOR;
+    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN, MUSCLE_CAR, SEMI, TRACTOR, LIMO;
     public static EntityType<com.beckytidus.girlfriendmod.entity.JetEntity> JET;
     public static EntityType<com.beckytidus.girlfriendmod.entity.HeliEntity> HELI;
     public static EntityType<com.beckytidus.girlfriendmod.entity.SkyPlaneEntity> SKY_PLANE;
@@ -53,6 +53,10 @@ public class EntityRegistry {
         TRACTOR = Registry.register(BuiltInRegistries.ENTITY_TYPE, tractorId,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(2.0f, 2.6f).clientTrackingRange(10)
                 .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), tractorId)));
+        Identifier limoId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "limo");
+        LIMO = Registry.register(BuiltInRegistries.ENTITY_TYPE, limoId,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(2.1f, 1.9f).clientTrackingRange(12)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), limoId)));
         Identifier jid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "fighter_jet");
         JET = Registry.register(BuiltInRegistries.ENTITY_TYPE, jid,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.JetEntity::new, MobCategory.MISC).sized(4.5f, 2.2f).clientTrackingRange(16).updateInterval(1)

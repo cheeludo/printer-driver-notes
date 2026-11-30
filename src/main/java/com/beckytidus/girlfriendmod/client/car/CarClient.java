@@ -19,12 +19,14 @@ public final class CarClient {
         EntityRendererRegistry.register(EntityRegistry.VAN, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.SEMI, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.TRACTOR, CarRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.LIMO, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MUSCLE_CAR, CarRenderer::new);
     }
 
     /** The animation for someone sitting in a car (null = not in one): the driver steers, the passenger rides along. */
     public static String seatAnimation(Entity who, boolean girlfriend) {
         if (!(who.getVehicle() instanceof CarEntity car)) return null;
+        if (car.isLimo()) return girlfriend ? (car.herBeside() ? "couch_sit_gf" : "limo_sit_gf") : car.herBeside() ? "couch_sit_player" : "limo_sit_player";
         if (car.isDriveIn()) return girlfriend ? "couch_relax_gf" : car.getControllingPassenger() == who ? "couch_sit_player" : "car_ride_player"; // snuggled up for the movie
         if (girlfriend) {
             long t = who.level().getOverworldClockTime() % 24000;

@@ -46,7 +46,17 @@ public class CarEntity extends Mob {
     private static final EntityDataAccessor<Boolean> CHAUFFEUR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     /** A police car (white, light bar, sirens: see {@link com.beckytidus.girlfriendmod.city.Wanted}). */
     private static final EntityDataAccessor<Boolean> POLICE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
-    /** 0 = convertible, 1 = sports car, 2 = van (from the entity type). */
+    /** The limo: she's sitting beside you (not across), and the sunroof is open. */
+    private static final EntityDataAccessor<Boolean> BESIDE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SUNROOF = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** A hired limo (see {@link com.beckytidus.girlfriendmod.ride.Limo}): its driver drives, it can't be taken, it leaves when you're done. */
+    private static final EntityDataAccessor<Boolean> RENTAL = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    public static final int LIMO = 6;
+    /** For the limo: ticks it's stood empty, ticks you've been riding, and who hired it. */
+    public int limoIdle, limoRide;
+    public long limoParkedAt;
+    public java.util.UUID hiredBy;
+    /** 0 = convertible, 1 = sports car, 2 = van, 3 muscle, 4 semi, 5 tractor, 6 limo (from the entity type). */
     public final int kind;
     private final double maxSpeed, reverse, accel;
     /** The van's cargo (up to 6 rows; how many are usable is {@link #rows}). */
@@ -65,16 +75,17 @@ public class CarEntity extends Mob {
         setPersistenceRequired();
         kind = type == com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN ? 2 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR ? 1
             : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? 3 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SEMI ? 4
-            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR ? 5 : 0;
-        maxSpeed = kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : kind == 4 ? 0.7 : kind == 5 ? 0.3 : 0.55;
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR ? 5 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.LIMO ? LIMO : 0;
+        maxSpeed = kind == LIMO ? 0.5 : kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : kind == 4 ? 0.7 : kind == 5 ? 0.3 : 0.55;
         reverse = kind == 2 ? 0.14 : kind == 4 ? 0.1 : kind == 5 ? 0.12 : 0.18;
         accel = kind == 1 ? 0.04 : kind == 2 ? 0.018 : kind == 4 ? 0.011 : kind == 5 ? 0.014 : 0.025;
         if (kind == 4) entityData.set(COLOR, DyeColor.RED.getId());
         if (kind == 5) entityData.set(COLOR, DyeColor.GREEN.getId());
+        if (kind == LIMO) entityData.set(COLOR, DyeColor.BLACK.getId());
     }
 
     public String kindName() {
-        return kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : kind == 4 ? "semi truck" : kind == 5 ? "tractor" : "car";
+        return kind == LIMO ? "limo" : kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : kind == 4 ? "semi truck" : kind == 5 ? "tractor" : "car";
     }
 
     public int cargoRows() {
@@ -95,6 +106,38 @@ public class CarEntity extends Mob {
         builder.define(CHAUFFEUR, false);
         builder.define(HORN, 0);
         builder.define(POLICE, false);
+        builder.define(BESIDE, false);
+        builder.define(SUNROOF, false);
+        builder.define(RENTAL, false);
+    }
+
+    public boolean isLimo() {
+        return kind == LIMO;
+    }
+
+    public boolean herBeside() {
+        return entityData.get(BESIDE);
+    }
+
+    public void setHerBeside(boolean b) {
+        entityData.set(BESIDE, b);
+    }
+
+    public boolean sunroofOpen() {
+        return entityData.get(SUNROOF);
+    }
+
+    public void setSunroof(boolean open) {
+        entityData.set(SUNROOF, open);
+    }
+
+    public boolean isRental() {
+        return entityData.get(RENTAL);
+    }
+
+    public void setRental(boolean r) {
+        entityData.set(RENTAL, r);
+        if (r) entityData.set(CHAUFFEUR, true);
     }
 
     public int getUnderglow() {
@@ -180,6 +223,8 @@ public class CarEntity extends Mob {
         output.putInt("Underglow", getUnderglow());
         output.putInt("Horn", getHorn());
         if (isPolice()) output.putBoolean("Police", true);
+        if (isRental()) output.putBoolean("Rental", true);
+        if (hiredBy != null) output.putString("HiredBy", hiredBy.toString());
         if (kind == 2) {
             output.putInt("CargoRows", rows);
             net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);
@@ -195,6 +240,9 @@ public class CarEntity extends Mob {
         setUnderglow(input.getIntOr("Underglow", -1));
         setHorn(input.getIntOr("Horn", 0));
         setPolice(input.getBooleanOr("Police", false)); // (a police car you took stays one)
+        setRental(input.getBooleanOr("Rental", false));
+        String hb = input.getStringOr("HiredBy", "");
+        hiredBy = hb.isEmpty() ? null : java.util.UUID.fromString(hb);
         if (kind == 2) {
             rows = Math.clamp(input.getIntOr("CargoRows", 3), 3, 6);
             net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(54, ItemStack.EMPTY);
@@ -239,6 +287,15 @@ public class CarEntity extends Mob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (isRental()) { // a hired limo: no paint jobs, no keys, just climb in the back
+            if (player.isSecondaryUseActive()) {
+                honk();
+                return InteractionResult.SUCCESS;
+            }
+            if (getPassengers().size() >= 2) return InteractionResult.PASS;
+            if (!level().isClientSide()) player.startRiding(this);
+            return InteractionResult.SUCCESS;
+        }
         String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         if (path.endsWith("_dye")) {
             DyeColor c = DyeColor.byName(path.substring(0, path.length() - 4), null);
@@ -283,7 +340,7 @@ public class CarEntity extends Mob {
     /** The driver is whoever got in first (if it's a player). */
     @Override
     public LivingEntity getControllingPassenger() {
-        if (entityData.get(CHAUFFEUR)) return null;
+        if (entityData.get(CHAUFFEUR) || isRental()) return null;
         return getFirstPassenger() instanceof Player p ? p : null;
     }
 
@@ -291,6 +348,13 @@ public class CarEntity extends Mob {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         int i = getPassengers().indexOf(passenger);
+        if (kind == LIMO) {
+            // you on the back seat; her across from you (facing you) or beside you on your right
+            boolean you = passenger instanceof Player;
+            float x = you ? com.beckytidus.girlfriendmod.ride.Cabin.LIMO_YOU_X : herBeside() ? com.beckytidus.girlfriendmod.ride.Cabin.LIMO_BESIDE_X : com.beckytidus.girlfriendmod.ride.Cabin.LIMO_HER_X;
+            float z = you || herBeside() ? com.beckytidus.girlfriendmod.ride.Cabin.LIMO_YOU_Z : com.beckytidus.girlfriendmod.ride.Cabin.LIMO_HER_Z;
+            return new Vec3(x, com.beckytidus.girlfriendmod.ride.Cabin.LIMO_SEAT_Y, z).yRot(-getYRot() * ((float) Math.PI / 180F));
+        }
         if (entityData.get(CHAUFFEUR) && getPassengers().size() > 1) i = 1 - Math.min(1, i); // she's at the wheel: swap seats
         if (kind == 5) // the tractor: you in the seat, her perched on the left fender
             return new Vec3(i <= 0 ? 0 : 0.82, i <= 0 ? 1.2 : 1.62, i <= 0 ? -0.35 : -0.55).yRot(-getYRot() * ((float) Math.PI / 180F));
@@ -303,8 +367,27 @@ public class CarEntity extends Mob {
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction move) {
         super.positionRider(passenger, move);
+        if (kind == LIMO && !(passenger instanceof Player) && !herBeside()) {
+            // across from you: she faces the back of the car
+            float face = getYRot() + 180;
+            if (passenger instanceof LivingEntity le) le.setYBodyRot(face);
+            float f = net.minecraft.util.Mth.wrapDegrees(passenger.getYRot() - face), g = net.minecraft.util.Mth.clamp(f, -70, 70);
+            passenger.setYRot(passenger.getYRot() + g - f);
+            passenger.yRotO += g - f;
+            passenger.setYHeadRot(passenger.getYRot());
+            return;
+        }
         if (passenger instanceof LivingEntity le) le.setYBodyRot(getYRot());
         if (!(passenger instanceof Player)) clamp(passenger, 70);
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (kind == LIMO && !(passenger instanceof Player)) {
+            setHerBeside(false);
+            setSunroof(false);
+        }
     }
 
     @Override
@@ -489,7 +572,9 @@ public class CarEntity extends Mob {
 
     @Override
     public void tick() {
-        if (!level().isClientSide() && traffic != null) {
+        if (kind == LIMO && !level().isClientSide()) com.beckytidus.girlfriendmod.ride.Limo.tick(this);
+        if (isRemoved()) return;
+        if (!level().isClientSide() && traffic != null && kind != LIMO) {
             boolean player = false;
             for (Entity e : getPassengers()) if (e instanceof Player) player = true;
             if (traffic.chauffeur) {
@@ -639,6 +724,7 @@ public class CarEntity extends Mob {
     /** Punch it (when nobody's in it) to pick it up as car keys. Nothing else hurts it. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isRental()) return false; // (a hired limo isn't yours to take)
         if (source.getEntity() instanceof Player p && getPassengers().isEmpty() && !(isPolice() && isTraffic())) {
             ItemStack keys = new ItemStack(kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS
                 : kind == 4 ? ItemRegistry.SEMI_KEYS : kind == 5 ? ItemRegistry.TRACTOR_KEYS : ItemRegistry.CAR_KEYS);

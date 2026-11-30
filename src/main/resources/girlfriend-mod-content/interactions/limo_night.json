@@ -1,0 +1,688 @@
+{
+  "name": "Limo night",
+  "description": "Champagne in the back of the limo: a toast, a long talk, a second glass, the sunroof, and getting closer and closer (in a limo with her: Limo Service Card).",
+  "category": "love",
+  "show_in_menu": true,
+  "menu_order": 49,
+  "requires": {
+    "tier": "DATING"
+  },
+  "cooldown": 600,
+  "needs_ride": "limo",
+  "in_place": true,
+  "move_player": false,
+  "lock_movement": true,
+  "camera": "third_person_back",
+  "stages": [
+    {
+      "id": "pour",
+      "girlfriend_animation": "limo_toast_gf",
+      "player_animation": "limo_toast_player",
+      "duration": 130,
+      "choice_prompt": "She hands you a flute, the bubbles catching the mood lights.",
+      "choices": [
+        {
+          "label": "To us",
+          "next": "talk",
+          "say": "To us~ *clink*"
+        },
+        {
+          "label": "To you, gorgeous",
+          "next": "talk",
+          "say": "*blushes into her glass* Smooth. Very smooth."
+        },
+        {
+          "label": "Drink it all, quick!",
+          "next": "tipsy",
+          "say": "*laughs* Oh, it's THAT kind of night?"
+        }
+      ],
+      "events": [
+        {
+          "t": 3,
+          "say": [
+            "*POP!* *squeals as the cork bounces off the roof* I did it!!",
+            "*pops the cork and catches the fizz in a flute* Not a drop spilled. Okay, one drop."
+          ],
+          "action": "champagne",
+          "face": "happy"
+        },
+        {
+          "t": 30,
+          "say": [
+            "To us~ *clink*",
+            "Cheers, handsome. 🥂",
+            "To the best date in the history of dates."
+          ],
+          "action": "cheers"
+        },
+        {
+          "t": 90,
+          "say": [
+            "*sips* Mmm... that's dangerously good.",
+            "Okay, I feel SO fancy right now."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "girlfriend_animation": "limo_sip_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 260,
+      "choice_prompt": "She crosses her legs and smiles at you over her glass. What do you talk about?",
+      "choices": [
+        {
+          "label": "How was your day?",
+          "next": "her_day"
+        },
+        {
+          "label": "Rough day, honestly",
+          "next": "rough"
+        },
+        {
+          "label": "Anywhere in the world?",
+          "next": "dream"
+        },
+        {
+          "label": "Favourite memory of us?",
+          "next": "memory"
+        },
+        {
+          "label": "Truth or dare~",
+          "next": "truth"
+        },
+        {
+          "label": "Another glass?",
+          "next": "tipsy"
+        }
+      ],
+      "events": [
+        {
+          "t": 10,
+          "say": [
+            "So~ what do we talk about in a limo? Stocks? Yachts? *giggles*",
+            "I keep forgetting there's a driver. Hi, driver! *waves at the glass*",
+            "Look at the city going by... it's so pretty from in here."
+          ]
+        },
+        {
+          "t": 120,
+          "say": [
+            "*nudges your foot with hers* You're staring~",
+            "You look really good tonight, you know that?",
+            "*swirls her glass* I could get used to this life."
+          ]
+        },
+        {
+          "t": 200,
+          "say": [
+            "*hums along to the music*",
+            "Ask me anything~ I'm an open book tonight."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "her_day",
+      "girlfriend_animation": "limo_sip_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 200,
+      "choice_prompt": "She lights up: she's been waiting all day for someone to ask.",
+      "choices": [
+        {
+          "label": "Tell me more",
+          "next": "her_day"
+        },
+        {
+          "label": "Back to us~",
+          "next": "talk"
+        },
+        {
+          "label": "Another glass?",
+          "next": "tipsy"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "Honestly? I spent half of it picking this outfit. The other half thinking about you.",
+            "I tried a new recipe, set off the smoke alarm, and then danced to the smoke alarm. Productive!",
+            "I reorganized the closet by color. Then by vibe. Then I gave up and waited for you."
+          ]
+        },
+        {
+          "t": 90,
+          "say": [
+            "*laughs* Okay, your turn soon. But first: more bubbles.",
+            "And the best part of the day is right now. Obviously.",
+            "I missed you a lot today. Like, a weird amount."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rough",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 240,
+      "choice_prompt": "She sets her glass down and slides over next to you.",
+      "choices": [
+        {
+          "label": "Thanks. I needed this",
+          "next": "cuddle"
+        },
+        {
+          "label": "Talk about something else?",
+          "next": "talk"
+        },
+        {
+          "label": "Just stay close",
+          "next": "rough"
+        }
+      ],
+      "events": [
+        {
+          "t": 1,
+          "action": "sit_beside"
+        },
+        {
+          "t": 8,
+          "say": [
+            "Hey. Come here. *rests her head on your shoulder*",
+            "Then tonight is just for you. No rough days allowed in the limo.",
+            "*laces her fingers through yours* I'm right here. Tell me, or don't. Either way I'm staying."
+          ],
+          "face": "sad"
+        },
+        {
+          "t": 100,
+          "say": [
+            "You don't have to be okay all the time. Not with me.",
+            "Whatever happened today, it doesn't get to follow us in here.",
+            "*squeezes your hand* You did your best today. That's enough."
+          ]
+        },
+        {
+          "t": 180,
+          "say": [
+            "*kisses your cheek* Better?",
+            "I'm really proud of you, you know.",
+            "Tomorrow's a new day. And tonight's still ours."
+          ],
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    },
+    {
+      "id": "dream",
+      "girlfriend_animation": "limo_sip_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 220,
+      "choice_prompt": "Her eyes go dreamy.",
+      "choices": [
+        {
+          "label": "I'd take you there",
+          "next": "dream_yes",
+          "say": "*gasps* Promise?!"
+        },
+        {
+          "label": "Back to us~",
+          "next": "talk"
+        },
+        {
+          "label": "Another glass?",
+          "next": "tipsy"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "Paris. At night. Eating a croissant on a bridge while you hold my hand. Is that cheesy? I don't care.",
+            "A beach where the water glows at night. Just us and a blanket.",
+            "Somewhere with snow and a cabin and a fireplace and you and nothing to do."
+          ]
+        },
+        {
+          "t": 110,
+          "say": [
+            "Or honestly... anywhere, as long as it's with you.",
+            "We should go on the World Tour. All of it. Every postcard.",
+            "Can we take a private jet? Asking for me."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dream_yes",
+      "girlfriend_animation": "limo_toast_gf",
+      "player_animation": "limo_toast_player",
+      "duration": 120,
+      "choice_prompt": "She clinks her glass against yours to seal it.",
+      "choices": [
+        {
+          "label": "Deal",
+          "next": "talk"
+        },
+        {
+          "label": "Another glass?",
+          "next": "tipsy"
+        }
+      ],
+      "events": [
+        {
+          "t": 20,
+          "say": [
+            "It's a promise now. I'm holding you to it~",
+            "*pinky promise* No take-backs.",
+            "I'm already packing in my head."
+          ],
+          "action": "cheers",
+          "face": "happy",
+          "particle": "heart",
+          "count": 4,
+          "mood": 4
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "girlfriend_animation": "limo_sip_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 220,
+      "choice_prompt": "She thinks for a second, smiling to herself.",
+      "choices": [
+        {
+          "label": "Mine too",
+          "next": "talk",
+          "say": "*beams*"
+        },
+        {
+          "label": "Another glass?",
+          "next": "tipsy"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "The first time you made me laugh so hard I snorted. You didn't even make fun of me. Okay, a little.",
+            "When you fell asleep on the couch and I just watched you for like an hour. Don't tell anyone.",
+            "Our first date. I was SO nervous. I changed my outfit four times."
+          ]
+        },
+        {
+          "t": 110,
+          "say": [
+            "...and this. This is going on the list.",
+            "Every day with you is kind of my favourite, honestly.",
+            "What's yours? No, wait, let me guess. It's me. It's all me."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "truth",
+      "girlfriend_animation": "limo_lean_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 200,
+      "choice_prompt": "\"Truth or dare?\" She leans in, grinning.",
+      "choices": [
+        {
+          "label": "Truth",
+          "next": "truth_t"
+        },
+        {
+          "label": "Dare",
+          "next": "dare"
+        },
+        {
+          "label": "Back to talking",
+          "next": "talk"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "Pick carefully~ I've been saving some good ones.",
+            "Truth or dare. And no chickening out, mister.",
+            "*taps her glass* The rules: whoever chickens out drinks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "truth_t",
+      "girlfriend_animation": "limo_sip_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 160,
+      "choice_prompt": "She answers first, cheeks pink.",
+      "choices": [
+        {
+          "label": "Truth again",
+          "next": "truth_t"
+        },
+        {
+          "label": "Dare",
+          "next": "dare"
+        },
+        {
+          "label": "Back to talking",
+          "next": "talk"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "Truth: the first thing I noticed about you was your smile. The second thing... I'm not telling.",
+            "Truth: I practice what I'm going to say to you in the mirror sometimes.",
+            "Truth: I've been wanting to sit next to you since we got in. You're too far away."
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 80,
+          "say": [
+            "Okay, your turn. And don't lie, I'll know~",
+            "Your turn! What's something you've never told me?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dare",
+      "girlfriend_animation": "limo_sunroof_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 200,
+      "choice_prompt": "\"I dare us to stand up through the sunroof!\" She's already up.",
+      "choices": [
+        {
+          "label": "Pull her back down",
+          "next": "beside"
+        },
+        {
+          "label": "Stay up there",
+          "next": "dare"
+        }
+      ],
+      "events": [
+        {
+          "t": 1,
+          "action": "sunroof_open"
+        },
+        {
+          "t": 6,
+          "say": [
+            "WOOOO! *arms in the air* HELLO CITY!",
+            "*hair whipping in the wind* This is the best night EVER!",
+            "Come uuup! The lights are so pretty from up here!"
+          ],
+          "face": "happy"
+        },
+        {
+          "t": 100,
+          "say": [
+            "*laughing* I can't feel my face! I love it!",
+            "I LOVE YOU! *to the whole city*",
+            "*blows a kiss at the skyline*"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tipsy",
+      "girlfriend_animation": "limo_lean_gf",
+      "player_animation": "limo_sit_player",
+      "duration": 220,
+      "choice_prompt": "Glass number two. She's giggly, leaning closer and closer.",
+      "choices": [
+        {
+          "label": "Come sit next to me",
+          "next": "beside",
+          "say": "*slides over and lands half in your lap* Oops~"
+        },
+        {
+          "label": "Sunroof!",
+          "next": "dare"
+        },
+        {
+          "label": "One more!",
+          "next": "tipsy"
+        },
+        {
+          "label": "Water for you, missy",
+          "next": "talk",
+          "say": "*pouts* Fiiine. *sips water dramatically*"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*hic* ...that one doesn't count.",
+            "Is it hot in here or is it just you?",
+            "*giggles* The stars on the ceiling are spinning. Wait, no, that's me."
+          ],
+          "action": "tipsy"
+        },
+        {
+          "t": 70,
+          "action": "hic"
+        },
+        {
+          "t": 100,
+          "say": [
+            "You know what's unfair? How good you look right now.",
+            "*bites her lip* Why are you all the way over there?",
+            "Come heeere. No wait, I'll come there. ...In a second."
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 170,
+          "action": "hic"
+        }
+      ]
+    },
+    {
+      "id": "beside",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 240,
+      "choice_prompt": "She's tucked against your side, her head on your shoulder.",
+      "choices": [
+        {
+          "label": "Kiss her",
+          "next": "kiss"
+        },
+        {
+          "label": "Tell her she's beautiful",
+          "next": "beautiful"
+        },
+        {
+          "label": "Hold her hand",
+          "next": "beside"
+        },
+        {
+          "label": "Take the long way home",
+          "next": "beside",
+          "say": "*taps the glass* Driver! The looong way, please~"
+        }
+      ],
+      "events": [
+        {
+          "t": 1,
+          "action": "sit_beside"
+        },
+        {
+          "t": 2,
+          "action": "sunroof_close"
+        },
+        {
+          "t": 8,
+          "say": [
+            "Much better. You're warm~",
+            "*nuzzles into your neck* Hi.",
+            "There. Now I can do this. *kisses your jaw*"
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 110,
+          "say": [
+            "*whispers* I don't want tonight to end.",
+            "*traces circles on your hand* This is my favourite seat in the whole world.",
+            "Hey... thanks for this. For all of it."
+          ],
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        },
+        {
+          "t": 200,
+          "say": [
+            "*looks up at you* What?",
+            "You've got that look again~"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beautiful",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 140,
+      "choice_prompt": "She hides her face in your shoulder.",
+      "choices": [
+        {
+          "label": "Kiss her",
+          "next": "kiss"
+        },
+        {
+          "label": "Just hold her",
+          "next": "beside"
+        }
+      ],
+      "events": [
+        {
+          "t": 6,
+          "say": [
+            "Stoooop. *doesn't want you to stop*",
+            "*covers her face* You can't just SAY that in a limo!",
+            "*looks up at you, all soft* ...Say it again?"
+          ],
+          "face": "blush",
+          "particle": "heart",
+          "count": 5,
+          "mood": 5
+        }
+      ]
+    },
+    {
+      "id": "kiss",
+      "girlfriend_animation": "makeout_seat_r_gf",
+      "player_animation": "makeout_seat_r_player",
+      "duration": 160,
+      "choice_prompt": "She pulls you in by your collar.",
+      "choices": [
+        {
+          "label": "Keep kissing",
+          "next": "kiss"
+        },
+        {
+          "label": "Pull back",
+          "next": "cuddle"
+        }
+      ],
+      "events": [
+        {
+          "t": 4,
+          "say": [
+            "*kisses you slowly, champagne on her lips*",
+            "*grabs your collar* C'mere, you~",
+            "*kisses you like the city isn't flying by outside*"
+          ],
+          "face": "blush"
+        },
+        {
+          "t": 80,
+          "particle": "heart",
+          "count": 4,
+          "mood": 4
+        },
+        {
+          "t": 120,
+          "say": [
+            "*breathless* ...wow.",
+            "Mmh. The driver definitely saw that.",
+            "*rests her forehead on yours* Hi again."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cuddle",
+      "girlfriend_animation": "couch_sit_gf",
+      "player_animation": "couch_sit_player",
+      "duration": 240,
+      "choice_prompt": "She melts into you, the city lights sliding past the windows.",
+      "choices": [
+        {
+          "label": "Take us home",
+          "next": "end",
+          "say": "*sleepy smile* Home~ But you're carrying me in."
+        },
+        {
+          "label": "Stay like this",
+          "next": "cuddle"
+        },
+        {
+          "label": "One more toast",
+          "next": "pour"
+        }
+      ],
+      "events": [
+        {
+          "t": 1,
+          "action": "sit_beside"
+        },
+        {
+          "t": 10,
+          "say": [
+            "*sighs happily* Best. Date. Ever.",
+            "Can we just live in here? We have a bar. And stars.",
+            "*yawns* Don't let me fall asleep... I want to remember all of it."
+          ],
+          "face": "happy"
+        },
+        {
+          "t": 140,
+          "say": [
+            "I love you. Like, a lot. A limo amount.",
+            "*sleepily* You're my favourite person. Did you know that?",
+            "*plays with your fingers* Same time next week?"
+          ],
+          "particle": "heart",
+          "count": 3,
+          "mood": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "affection": 5,
+    "relationship": 3,
+    "mood": 15
+  },
+  "finish_lines": [
+    "*snuggles into you* best night of my life...",
+    "*sleepy smile* we're doing that again. soon.",
+    "*kisses your cheek* thank you for tonight~"
+  ]
+}

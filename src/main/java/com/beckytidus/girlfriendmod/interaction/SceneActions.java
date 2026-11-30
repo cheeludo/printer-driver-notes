@@ -65,7 +65,23 @@ public final class SceneActions {
         return s;
     }
 
+    /** Something a scene handed out (a flute, a controller): marked so it's taken back when the scene ends. */
+    static net.minecraft.world.item.ItemStack sceneItem(net.minecraft.world.item.Item item) {
+        net.minecraft.world.item.ItemStack s = new net.minecraft.world.item.ItemStack(item);
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        t.putBoolean("gf_scene", true);
+        s.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t));
+        return s;
+    }
+
+    public static boolean isSceneItem(net.minecraft.world.item.ItemStack s) {
+        if (s.isEmpty()) return false;
+        var data = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return data != null && data.copyTag().getBooleanOr("gf_scene", false);
+    }
+
     private static boolean isSceneController(net.minecraft.world.item.ItemStack s) {
+        if (isSceneItem(s)) return true;
         if (!s.is(ItemRegistry.GAME_CONTROLLER)) return false;
         var data = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         return data != null && data.copyTag().getBooleanOr("gf_scene", false);
@@ -141,6 +157,21 @@ public final class SceneActions {
                 player.getFoodData().eat(1, 0.2f);
                 level.sendParticles(ParticleTypes.CLOUD, (gf.getX() + player.getX()) / 2, player.getY() + 1.1, (gf.getZ() + player.getZ()) / 2, 4, 0.2, 0.05, 0.2, 0.0);
             }
+            case "champagne" -> { // pop! two flutes, one for each of you
+                level.playSound(null, gf.blockPosition(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.5f, 1.8f);
+                level.playSound(null, gf.blockPosition(), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.NEUTRAL, 0.6f, 1.4f);
+                level.sendParticles(ParticleTypes.END_ROD, gf.getX(), gf.getY() + 1.4, gf.getZ(), 6, 0.1, 0.2, 0.1, 0.02);
+                if (!isSceneItem(gf.getMainHandItem())) gf.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, sceneItem(ItemRegistry.CHAMPAGNE_FLUTE));
+                if (player.getMainHandItem().isEmpty()) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, sceneItem(ItemRegistry.CHAMPAGNE_FLUTE));
+                else if (player.getOffhandItem().isEmpty()) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, sceneItem(ItemRegistry.CHAMPAGNE_FLUTE));
+            }
+            case "sit_beside" -> com.beckytidus.girlfriendmod.ride.Rides.seat(gf, true);
+            case "sit_across" -> com.beckytidus.girlfriendmod.ride.Rides.seat(gf, false);
+            case "sunroof_open" -> {
+                com.beckytidus.girlfriendmod.ride.Rides.sunroof(gf, true);
+                level.playSound(null, gf.blockPosition(), SoundEvents.PISTON_EXTEND, SoundSource.NEUTRAL, 0.4f, 1.4f);
+            }
+            case "sunroof_close" -> com.beckytidus.girlfriendmod.ride.Rides.sunroof(gf, false);
             case "cheers" -> { // clink! two pink cocktails
                 level.playSound(null, gf.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.NEUTRAL, 1f, 1.6f);
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, (gf.getX() + player.getX()) / 2, player.getY() + 1.6, (gf.getZ() + player.getZ()) / 2, 4, 0.15, 0.1, 0.15, 0.0);

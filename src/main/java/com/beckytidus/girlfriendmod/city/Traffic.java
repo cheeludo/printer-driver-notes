@@ -143,6 +143,8 @@ public final class Traffic {
         public String why = "";
         /** Set when she's driving you somewhere: the junction to head for, the spot itself, and how it's going. */
         public boolean chauffeur, arriving, done;
+        /** A hired driver just cruising the streets (no destination): turns where it likes, never "arrives". */
+        public boolean wander;
         /** A police car chasing someone (see {@link Wanted}): routes towards them, ignores the lights, sirens on. */
         public boolean police, direct;
         /** A car on a fixed route instead of the street grid (the highway interchange): its points and where it's got to. */
@@ -184,7 +186,7 @@ public final class Traffic {
                 List<Integer> weights = new ArrayList<>();
                 int right = (d.dir + 1) % 4, left = (d.dir + 3) % 4;
                 // right-hand traffic: "right" of north is east
-                int routed = d.chauffeur || d.police ? route(level, gr, d) : -1;
+                int routed = (d.chauffeur && !d.wander) || d.police ? route(level, gr, d) : -1;
                 if (routed >= 0) {
                     ways.add(routed);
                     weights.add(1);
@@ -225,7 +227,7 @@ public final class Traffic {
                 d.done = true; // pulled up at the spot
                 d.speed = 0;
                 return true;
-            } else if (d.chauffeur && d.k == d.destK && d.m == d.destM) {
+            } else if (d.chauffeur && !d.wander && d.k == d.destK && d.m == d.destM) {
                 // through the last junction: pull up a little way down the street
                 Vec3 out = exit(d.dir, gr.jx(d.k), gr.jz(d.m), y);
                 d.path.add(out.add(DX[d.dir] * 9, 0, DZ[d.dir] * 9));
@@ -442,6 +444,11 @@ public final class Traffic {
      * on (or right next to) the city's streets.
      */
     public static Driver chauffeur(CarEntity car, double tx, double tz) {
+        return chauffeur(car, tx, tz, 30);
+    }
+
+    /** As above, but the nearest lane may be up to {@code maxDist} away (the car is put on it). */
+    public static Driver chauffeur(CarEntity car, double tx, double tz, double maxDist) {
         if (!(car.level() instanceof ServerLevel level)) return null;
         Grid gr = grid(level.getServer());
         if (gr == null) return null;
@@ -468,7 +475,7 @@ public final class Traffic {
                 bp = p;
             }
         }
-        if (bp == null || best > 30 * 30) return null;
+        if (bp == null || best > maxDist * maxDist) return null;
         int nk = bk + DX[bdir], nm = bm + DZ[bdir];
         Driver d = new Driver(bdir, nk, nm, 0.42);
         d.chauffeur = true;

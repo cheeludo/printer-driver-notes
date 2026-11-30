@@ -62,6 +62,14 @@ past the tests, a test that would have caught it is added in the same change.
    - Every part checks that every block name a builder asked for exists (`blocks_real_part<k>`).
    - The travel map (`fast_travel`): it opens, payphones stand at every place (as many standing as listed), every
      place has its miniature, the drawing takes under 0.4 s, and a payphone takes you to it.
+   - The limo (`limo`, CITY): the card brings a hired limo (kind 6), she gets in across from you, the driver
+     cruises the streets (it has to move), first person draws the cabin (90+ parts) and not the outside, the limo
+     night goes toast > talk > tipsy > sunroof (open) > beside her (sunroof shut) > kiss > cuddle > end with flutes
+     in both your hands that are taken back after, she offers the champagne by herself, an empty limo leaves, and one
+     called far from the city drives you downtown. Pictures: outside, inside (across, the bar, the stars), every step
+     of the night. Logic tests: every stage of the night can be reached, the seats fit inside the cabin with head
+     room, the cabin opens on the camera's side, the mood lights change colour; and for every scene, every
+     animation and action it names exists.
    - The world map (`.github/workflows/world-map.yml`, by hand): builds everything into one superflat world with the
      real game, checks every place, every street, a lane of every highway every 300 blocks (at its height), the room
      under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a
@@ -71,7 +79,10 @@ past the tests, a test that would have caught it is added in the same change.
    - any failed check;
    - a crash;
    - a check with no verdict;
-   - an empty picture (mostly sky, or nearly one colour);
+   - an empty picture (mostly sky, or nearly one colour, or under 12 colours with almost no detail: a night picture
+     of nothing). The tests look at each scene picture as it's taken and, if it came out empty, redraw the world
+     and take it again (`GF RETAKE` in the log); a picture camera inside a block backs out of it first
+     (`camUnstuck=` in `GF SHOT`).
    - a camera up against something (from `GF CAM`), or a picture with almost no detail (inside a wall, a tree or
      someone);
    - a city picture whose middle looks at nothing;

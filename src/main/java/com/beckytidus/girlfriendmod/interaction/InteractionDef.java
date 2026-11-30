@@ -65,6 +65,8 @@ public final class InteractionDef {
     public final String category;
     /** Only in the water (pool scenes): you need to be swimming or standing in water to start it. */
     public final boolean needsWater;
+    /** "limo", "jet" or "train": you both have to be aboard one (see ride.Rides). */
+    public final String needsRide;
 
     private InteractionDef(String id, JsonObject j) {
         this.id = id;
@@ -74,6 +76,7 @@ public final class InteractionDef {
         String cat = strOrNull(j, "category");
         this.category = cat != null ? cat : j.has("anchor") ? "furniture" : "love";
         this.needsWater = j.has("needs_water") && j.get("needs_water").getAsBoolean();
+        this.needsRide = strOrNull(j, "needs_ride");
         this.menuOrder = integer(j, "menu_order", 100);
 
         JsonObject req = j.has("requires") ? j.getAsJsonObject("requires") : new JsonObject();

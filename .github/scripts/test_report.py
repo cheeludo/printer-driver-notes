@@ -81,7 +81,7 @@ for part in parts:
             continue
         if any(k in base for k in SKY_ON_PURPOSE) and ncol >= 6:
             continue
-        if skyshare > 0.8 or (ncol < 6 and bright > 40):
+        if skyshare > 0.8 or (ncol < 6 and bright > 40) or (ncol < 12 and detail < 0.01):
             pictures_bad.append(f"[{name}] {base}: {'mostly sky' if skyshare > 0.8 else 'nearly one colour'} (sky {skyshare:.0%}, {ncol} colours)")
         elif detail < 0.005 and bright > 40 and skyshare < 0.5 and not any(k in base for k in FLAT_ON_PURPOSE):
             pictures_bad.append(f"[{name}] {base}: almost no detail (camera inside a wall, a tree or someone, or right up against it; detail {detail:.4f})")

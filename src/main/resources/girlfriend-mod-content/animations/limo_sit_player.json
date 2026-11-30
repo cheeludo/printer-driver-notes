@@ -1,0 +1,104 @@
+{
+  "_comment": "In the back of the limo, sitting back with your arm along the seat.",
+  "length": 80,
+  "loop": true,
+  "hold": true,
+  "blend_in": 8,
+  "blend_out": 8,
+  "bones": {
+    "root": {
+      "position": {
+        "0": [
+          0,
+          -10,
+          0
+        ],
+        "40": [
+          0,
+          -9.7,
+          0
+        ],
+        "80": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    "head": {
+      "rotation": {
+        "0": [
+          2,
+          0,
+          0
+        ],
+        "40": [
+          2,
+          4,
+          0
+        ],
+        "80": [
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    "right_arm": {
+      "rotation": {
+        "0": [
+          -18,
+          0,
+          62
+        ],
+        "80": [
+          -18,
+          0,
+          62
+        ]
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0": [
+          -36,
+          10,
+          -4
+        ],
+        "80": [
+          -36,
+          10,
+          -4
+        ]
+      }
+    },
+    "right_leg": {
+      "rotation": {
+        "0": [
+          -88,
+          8,
+          0
+        ],
+        "80": [
+          -88,
+          8,
+          0
+        ]
+      }
+    },
+    "left_leg": {
+      "rotation": {
+        "0": [
+          -88,
+          -8,
+          0
+        ],
+        "80": [
+          -88,
+          -8,
+          0
+        ]
+      }
+    }
+  }
+}

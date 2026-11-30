@@ -479,4 +479,103 @@ class LogicTest {
         h.step(1 / 60.0);
         assertEquals(com.beckytidus.girlfriendmod.game.FlutterGame.State.OVER, h.state);
     }
+
+    // ---------------------------------------------------------------- rides: the limo (and every scene's animations)
+
+    private static com.google.gson.JsonObject json(String path) throws java.io.IOException {
+        return com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of(path))).getAsJsonObject();
+    }
+
+    @Test
+    void everySceneUsesAnimationsAndActionsThatExist() throws Exception {
+        String base = "src/main/resources/girlfriend-mod-content/";
+        Set<String> anims = new HashSet<>();
+        for (var e : json(base + "animations/index.json").getAsJsonArray("files")) {
+            anims.add(e.getAsString());
+            assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of(base + "animations/" + e.getAsString() + ".json")), "animation file for " + e.getAsString());
+        }
+        String actionsSrc = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/java/com/beckytidus/girlfriendmod/interaction/SceneActions.java"));
+        for (var e : json(base + "interactions/index.json").getAsJsonArray("files")) {
+            var j = json(base + "interactions/" + e.getAsString() + ".json");
+            for (var stEl : j.getAsJsonArray("stages")) {
+                var st = stEl.getAsJsonObject();
+                for (String k : new String[]{"girlfriend_animation", "player_animation", "love_animation_girlfriend", "love_animation_player"})
+                    if (st.has(k)) assertTrue(anims.contains(st.get(k).getAsString()), e.getAsString() + " / " + st.get("id") + ": no animation " + st.get(k));
+                if (st.has("events")) for (var evEl : st.getAsJsonArray("events")) {
+                    var ev = evEl.getAsJsonObject();
+                    if (ev.has("action")) assertTrue(actionsSrc.contains("\"" + ev.get("action").getAsString() + "\""), e.getAsString() + ": unknown action " + ev.get("action"));
+                }
+            }
+        }
+    }
+
+    @Test
+    void theLimoNightIsAWholeEvening() throws Exception {
+        var j = json("src/main/resources/girlfriend-mod-content/interactions/limo_night.json");
+        assertEquals("limo", j.get("needs_ride").getAsString());
+        assertTrue(j.get("in_place").getAsBoolean());
+        assertFalse(j.get("move_player").getAsBoolean());
+        java.util.Map<String, com.google.gson.JsonObject> stages = new java.util.LinkedHashMap<>();
+        for (var el : j.getAsJsonArray("stages")) stages.put(el.getAsJsonObject().get("id").getAsString(), el.getAsJsonObject());
+        // every stage can be reached from the first, and every stage can get to the end
+        Set<String> seen = new HashSet<>();
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(List.of("pour"));
+        while (!todo.isEmpty()) {
+            String id = todo.poll();
+            if (!seen.add(id)) continue;
+            for (var c : stages.get(id).getAsJsonArray("choices")) {
+                String n = c.getAsJsonObject().get("next").getAsString();
+                if (!n.equals("end")) {
+                    assertTrue(stages.containsKey(n), id + " -> unknown " + n);
+                    todo.add(n);
+                }
+            }
+        }
+        assertEquals(stages.keySet(), seen, "every part of the night can be reached");
+        // the things he asked for: drinking (pop, toast, tipsy), a real conversation, getting closer, a kiss
+        String all = j.toString();
+        for (String a : new String[]{"\"champagne\"", "\"cheers\"", "\"tipsy\"", "\"hic\"", "\"sit_beside\"", "\"sunroof_open\"", "\"sunroof_close\""}) assertTrue(all.contains(a), a);
+        assertTrue(stages.get("talk").getAsJsonArray("choices").size() >= 5, "plenty to talk about");
+        assertTrue(stages.containsKey("kiss") && stages.containsKey("tipsy") && stages.containsKey("rough"));
+        // she's beside you before the kiss (the kiss animation is the side-by-side one, her on your right)
+        assertEquals("makeout_seat_r_gf", stages.get("kiss").get("girlfriend_animation").getAsString());
+        assertTrue(stages.get("beside").toString().contains("sit_beside"));
+    }
+
+    @Test
+    void theLimoCabinFitsAroundItsSeatsAndOpensForTheCamera() {
+        var c = com.beckytidus.girlfriendmod.ride.Cabin.limo();
+        float y = com.beckytidus.girlfriendmod.ride.Cabin.LIMO_SEAT_Y;
+        // everyone sits inside, heads under the ceiling (a seated head is about 1.25 above the seat)
+        for (float[] seat : new float[][]{{com.beckytidus.girlfriendmod.ride.Cabin.LIMO_YOU_X, com.beckytidus.girlfriendmod.ride.Cabin.LIMO_YOU_Z},
+            {com.beckytidus.girlfriendmod.ride.Cabin.LIMO_HER_X, com.beckytidus.girlfriendmod.ride.Cabin.LIMO_HER_Z}, {com.beckytidus.girlfriendmod.ride.Cabin.LIMO_BESIDE_X, com.beckytidus.girlfriendmod.ride.Cabin.LIMO_YOU_Z}}) {
+            assertTrue(c.inside(seat[0], y + 1.0, seat[1]), "seat inside the cabin");
+            assertTrue(y + 1.25 < 1.77, "head room");
+            // nothing solid where a seated body goes (from the seat up to the head), apart from the seat itself
+            for (var p : c.parts)
+                if (p.mode() != com.beckytidus.girlfriendmod.ride.Cabin.MOOD && p.mode() != com.beckytidus.girlfriendmod.ride.Cabin.STAR)
+                    assertFalse(seat[0] > p.x0() && seat[0] < p.x1() && seat[1] > p.z0() && seat[1] < p.z1() && y + 0.3 > p.y0() && y + 0.3 < p.y1(),
+                        "a part cuts through someone sitting at " + seat[0] + "," + seat[1] + ": " + p);
+        }
+        // across from you, facing you, a couple of blocks apart (a conversation, not a shout)
+        double gap = com.beckytidus.girlfriendmod.ride.Cabin.LIMO_HER_Z - com.beckytidus.girlfriendmod.ride.Cabin.LIMO_YOU_Z;
+        assertTrue(gap > 2.2 && gap < 3.4, "gap " + gap);
+        // the camera: inside sees everything; behind and above opens the back and the roof
+        assertEquals(0, c.hidden(0, 1.4, -1));
+        int behind = c.hidden(0, 2.4, -7);
+        assertTrue((behind & (1 << com.beckytidus.girlfriendmod.ride.Cabin.BACK)) != 0 && (behind & (1 << com.beckytidus.girlfriendmod.ride.Cabin.ROOF)) != 0);
+        assertEquals(0, behind & (1 << com.beckytidus.girlfriendmod.ride.Cabin.FRONT));
+        int side = c.hidden(5, 1.2, 0);
+        assertTrue((side & (1 << com.beckytidus.girlfriendmod.ride.Cabin.LEFT)) != 0 && (side & (1 << com.beckytidus.girlfriendmod.ride.Cabin.RIGHT)) == 0);
+        // the sunroof panel goes when it's open, the roof round it stays
+        var sun = c.parts.stream().filter(p -> p.mode() == com.beckytidus.girlfriendmod.ride.Cabin.SUNROOF).findFirst().orElseThrow();
+        assertTrue(com.beckytidus.girlfriendmod.ride.Cabin.shown(sun, 0, false));
+        assertFalse(com.beckytidus.girlfriendmod.ride.Cabin.shown(sun, 0, true));
+        assertTrue(c.parts.stream().filter(p -> p.mode() == com.beckytidus.girlfriendmod.ride.Cabin.STAR).count() >= 30, "a starry ceiling");
+        // mood lights drift through several colours, not always pink
+        Set<Integer> colours = new HashSet<>();
+        for (int t = 0; t < 450; t += 30) colours.add(com.beckytidus.girlfriendmod.ride.Cabin.moodColor(t, 0));
+        assertTrue(colours.size() >= 8);
+        assertTrue(colours.stream().anyMatch(col -> (col & 0xFF) > ((col >> 16) & 0xFF) + 60), "some blue");
+    }
 }

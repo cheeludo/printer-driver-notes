@@ -319,5 +319,8 @@
   "item.girlfriend-mod.payphone": "Payphone",
   "item.girlfriend-mod.travel_map": "Travel Map",
   "item.girlfriend-mod.nova_ally": "Nova Ally",
-  "item.girlfriend-mod.mommy_potion": "Mommy Potion"
+  "item.girlfriend-mod.mommy_potion": "Mommy Potion",
+  "entity.girlfriend-mod.limo": "Limo",
+  "item.girlfriend-mod.limo_card": "Limo Service Card",
+  "item.girlfriend-mod.champagne_flute": "Champagne Flute"
 }

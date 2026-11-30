@@ -38,6 +38,8 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         int kind, glow = -1;
         float age;
         boolean police;
+        /** The limo: you're in it (draw the cabin around you), her seat, the sunroof, a hired driver at the wheel. */
+        boolean cabin, sunroof, driver;
     }
 
     public CarRenderer(EntityRendererProvider.Context ctx) {
@@ -62,6 +64,11 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         state.glow = car.getUnderglow();
         state.age = car.tickCount + pt;
         state.police = car.isPolice();
+        if (car.isLimo()) {
+            state.cabin = com.beckytidus.girlfriendmod.client.ride.CabinRenderer.riding(car);
+            state.sunroof = car.sunroofOpen();
+            state.driver = car.isRental();
+        }
     }
 
     /** How many cars have actually been drawn (the tests read this to know a car is really on screen). */
@@ -70,6 +77,20 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
     @Override
     public void submit(State s, PoseStack pose, SubmitNodeCollector c, CameraRenderState camera) {
         drawn++;
+        if (s.kind == CarEntity.LIMO) {
+            if (s.cabin) {
+                // you're in the back: the whole cabin around you (the walls between an outside camera and you left out)
+                var cab = com.beckytidus.girlfriendmod.ride.Cabin.limo();
+                int hidden = com.beckytidus.girlfriendmod.client.ride.CabinRenderer.hidden(cab, camera.pos, s.x, s.y, s.z, s.yaw);
+                pose.pushPose();
+                pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+                com.beckytidus.girlfriendmod.client.ride.CabinRenderer.draw(cab, pose, c, s.lightCoords, s.age, hidden, s.sunroof);
+                wheels(s, pose, c, s.lightCoords, 0.86f, 2.7f, 0.3f);
+                pose.popPose();
+            } else limo(s, pose, c);
+            super.submit(s, pose, c, camera);
+            return;
+        }
         if (s.glow >= 0) underglow(s, pose, c);
         if (s.kind == 3) muscle(s, pose, c);
         else if (s.kind == 1) sports(s, pose, c);
@@ -503,6 +524,72 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         steeringWheel(s, pose, c, light, 0f, 1.75f, 0.1f, -35);
         axle(s, pose, c, light, 0.66f, 1.6f, 0.42f, 0.22f, true);
         axle(s, pose, c, light, 0.84f, -0.58f, 0.82f, 0.42f, false);
+        pose.popPose();
+    }
+
+    private static final Identifier TINT = vanilla("black_stained_glass");
+    public static volatile long limosDrawn;
+
+    /** The stretch limo from outside: long and black, chrome trim, dark windows all the way down, the driver in his cap. */
+    private void limo(State s, PoseStack pose, SubmitNodeCollector c) {
+        limosDrawn++;
+        int light = s.lightCoords;
+        float W = com.beckytidus.girlfriendmod.ride.Cabin.LIMO_HALF_W, L = com.beckytidus.girlfriendmod.ride.Cabin.LIMO_HALF_L, R = com.beckytidus.girlfriendmod.ride.Cabin.LIMO_ROOF;
+        float sx = com.beckytidus.girlfriendmod.ride.Cabin.SUNROOF_X, sz0 = com.beckytidus.girlfriendmod.ride.Cabin.SUNROOF_Z0, sz1 = com.beckytidus.girlfriendmod.ride.Cabin.SUNROOF_Z1;
+        pose.pushPose();
+        pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
+            Quads.box(p, vc, -W, 0.22f, -L + 0.05f, W, 0.95f, 2.55f, -1, light);              // the long body
+            Quads.box(p, vc, -W + 0.02f, 0.3f, 2.55f, W - 0.02f, 0.92f, L - 0.08f, -1, light); // the hood
+            Quads.box(p, vc, -W + 0.04f, 0.92f, 2.9f, W - 0.04f, 0.96f, L - 0.1f, -1, light);  // its crown
+            Quads.box(p, vc, -W, 0.95f, -L + 0.05f, W, 1.02f, -2.95f, -1, light);              // the trunk lid
+            // pillars between the windows and the roof (with the sunroof cut out)
+            for (float z : new float[]{-2.83f, -1.05f, 1.21f}) Quads.box(p, vc, -W, 0.95f, z - 0.1f, W, 1.48f, z + 0.1f, -1, light);
+            Quads.box(p, vc, -W, 1.48f, -2.95f, W, R, sz0, -1, light);
+            Quads.box(p, vc, -W, 1.48f, sz1, W, R, 2.45f, -1, light);
+            Quads.box(p, vc, -W, 1.48f, sz0, -sx, R, sz1, -1, light);
+            Quads.box(p, vc, sx, 1.48f, sz0, W, R, sz1, -1, light);
+            if (!s.sunroof) Quads.box(p, vc, -sx, R - 0.04f, sz0, sx, R - 0.01f, sz1, -1, light);
+            for (float x : new float[]{-W - 0.02f, W - 0.06f}) Quads.box(p, vc, x, 0.55f, 2.2f, x + 0.08f, 0.82f, 3.25f, -1, light); // front fenders
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(CHROME), (p, vc) -> {
+            Quads.box(p, vc, -W - 0.01f, 0.93f, -L + 0.1f, W + 0.01f, 0.96f, 2.5f, -1, light);         // the belt line
+            Quads.box(p, vc, -W - 0.015f, 0.36f, -L + 0.2f, W + 0.015f, 0.4f, L - 0.3f, -1, light);    // rocker trim
+            Quads.box(p, vc, -0.82f, 0.28f, L - 0.06f, 0.82f, 0.42f, L + 0.04f, -1, light);           // front bumper
+            Quads.box(p, vc, -0.82f, 0.28f, -L - 0.04f, 0.82f, 0.42f, -L + 0.06f, -1, light);         // rear bumper
+            Quads.box(p, vc, -0.4f, 0.5f, L - 0.09f, 0.4f, 0.86f, L - 0.06f, -1, light);              // the grille
+            Quads.box(p, vc, -0.03f, 0.96f, L - 0.3f, 0.03f, 1.06f, L - 0.2f, -1, light);             // the hood ornament
+            for (float z : new float[]{-1.5f, 0.4f, 1.8f})
+                for (float x : new float[]{-W - 0.03f, W}) Quads.box(p, vc, x, 0.82f, z, x + 0.03f, 0.85f, z + 0.16f, -1, light); // door handles
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(DARK), (p, vc) -> {
+            for (float i = -0.36f; i <= 0.37f; i += 0.12f) Quads.box(p, vc, i - 0.02f, 0.52f, L - 0.085f, i + 0.02f, 0.84f, L - 0.075f, -1, light); // grille bars
+            // the driver, seen through the windshield: shoulders, head, cap
+            if (s.driver) {
+                Quads.box(p, vc, 0.3f, 0.95f, 1.7f, 0.62f, 1.15f, 1.92f, -1, light);
+                Quads.box(p, vc, 0.34f, 1.38f, 1.7f, 0.58f, 1.45f, 1.96f, -1, light);
+            }
+        });
+        if (s.driver) c.submitCustomGeometry(pose, RenderTypes.entityCutout(vanilla("white_terracotta")), (p, vc) ->
+            Quads.box(p, vc, 0.36f, 1.15f, 1.72f, 0.56f, 1.38f, 1.92f, 0xFFE8C4A6, light));
+        // dark windows all round, the windshield, the back window
+        c.submitCustomGeometry(pose, RenderTypes.entityTranslucent(TINT), (p, vc) -> {
+            Quads.box(p, vc, -W + 0.01f, 0.95f, -2.95f, W - 0.01f, 1.48f, 2.45f, -1, light);
+            Quads.quad(p, vc, new float[]{-W + 0.04f, R, 2.45f}, new float[]{-W + 0.04f, 0.95f, 3.0f}, new float[]{W - 0.04f, 0.95f, 3.0f}, new float[]{W - 0.04f, R, 2.45f}, 0, 0, 1, 1, 0xC0FFFFFF, light);
+            Quads.quad(p, vc, new float[]{-W + 0.04f, R, -2.95f}, new float[]{-W + 0.04f, 1.02f, -3.35f}, new float[]{W - 0.04f, 1.02f, -3.35f}, new float[]{W - 0.04f, R, -2.95f}, 0, 0, 1, 1, -1, light);
+            for (float x : new float[]{-W, W}) // the side triangles of the windshield
+                Quads.quad(p, vc, new float[]{x, R, 2.45f}, new float[]{x, 0.95f, 2.45f}, new float[]{x, 0.95f, 3.0f}, new float[]{x, 0.95f, 3.0f}, 0, 0, 1, 1, -1, light);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(LIGHT), (p, vc) -> {
+            Quads.box(p, vc, -0.86f, 0.6f, L - 0.1f, -0.52f, 0.74f, L - 0.04f, 0xFFFFF6D8, GLOW);
+            Quads.box(p, vc, 0.52f, 0.6f, L - 0.1f, 0.86f, 0.74f, L - 0.04f, 0xFFFFF6D8, GLOW);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(TAIL), (p, vc) -> {
+            Quads.box(p, vc, -0.92f, 0.62f, -L + 0.0f, -0.6f, 0.8f, -L + 0.06f, -1, GLOW);
+            Quads.box(p, vc, 0.6f, 0.62f, -L + 0.0f, 0.92f, 0.8f, -L + 0.06f, -1, GLOW);
+        });
+        wheels(s, pose, c, light, 0.86f, 2.7f, 0.3f);
         pose.popPose();
     }
 

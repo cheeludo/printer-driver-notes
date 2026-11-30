@@ -2112,6 +2112,10 @@ public class GirlFriendEntity extends PathfinderMob {
         if (!getRelationshipTier().atLeast(def.minTier)) return "You two need to be at least \"" + def.minTier.title + "\" for that.";
         if (getMoodLevel() < def.minMood) return getDisplayNameForChat() + " isn't in the mood right now. Cheer her up first!";
         if (getAffection() < def.minAffection) return getDisplayNameForChat() + " needs a little more affection first~";
+        if (def.needsRide != null) {
+            String rideWhy = com.beckytidus.girlfriendmod.ride.Rides.check(def.needsRide, this, player);
+            if (rideWhy != null) return rideWhy;
+        }
         if (def.needsWater && !player.isInWater() && !player.level().getFluidState(player.blockPosition()).is(net.minecraft.tags.FluidTags.WATER)) return "Get in the water with me first~ 🌊";
         long now = getWorldTime();
         Long last = interactionLastUse.get(def.id);

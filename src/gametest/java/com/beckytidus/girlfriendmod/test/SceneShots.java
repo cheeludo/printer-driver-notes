@@ -2283,6 +2283,207 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(20);
             }
+            // the limo: called up beside you, she gets in across from you, the driver cruises the city; inside, the whole cabin
+            // (bar, stars, mood lights) around you; the limo night: champagne, talking, tipsy, the sunroof, beside you, a kiss;
+            // the flutes are taken back after; an empty limo leaves; called far from the city, it drives you downtown
+            if (TestPlan.want("limo")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    if (place == null || place.span() <= 0) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var at = new net.minecraft.core.BlockPos(place.x0() + 3, place.ground() + 1, place.z0() + com.beckytidus.girlfriendmod.city.CityBuilder.ROAD + 10);
+                    pl.setHealth(pl.getMaxHealth());
+                    pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    pl.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+                    com.beckytidus.girlfriendmod.command.Travel.GPS.remove(pl.getUUID());
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.setNoAi(false);
+                        g.setFollowingQuiet(false);
+                        g.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() - 1.5);
+                    }
+                    return "ok";
+                });
+                ctx.waitTicks(40);
+                String called = sp.getServer().computeOnServer(server -> {
+                    if (setup.equals("no city")) return "no city";
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    String msg = com.beckytidus.girlfriendmod.ride.Limo.call(pl);
+                    var car = com.beckytidus.girlfriendmod.ride.Limo.yours(pl);
+                    if (car == null) return "none: " + msg;
+                    pl.startRiding(car, true, true);
+                    return "kind=" + car.kind + " rental=" + car.isRental() + " id=" + car.getUUID();
+                });
+                String limoId = called.replaceAll(".*id=", "");
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(60);
+                double[] start = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    return new double[]{pl.getX(), pl.getZ()};
+                });
+                ctx.waitTicks(240);
+                ctx.takeScreenshot("limo_outside");
+                String cruising = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    boolean herIn = g != null && pl.getVehicle() != null && g.getVehicle() == pl.getVehicle();
+                    boolean driving = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.isTraffic() && c.getControllingPassenger() == null;
+                    return String.format(java.util.Locale.ROOT, "herIn=%s driving=%s moved=%.0f", herIn, driving, Math.hypot(pl.getX() - start[0], pl.getZ() - start[1]));
+                });
+                // inside: the cabin drawn round you, looking across at her
+                long cab0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn);
+                long out0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.limosDrawn);
+                ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(8); } });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("limo_inside_across");
+                ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) mc.player.setYRot(mc.player.getVehicle().getYRot() + 70); });
+                ctx.waitTicks(6);
+                ctx.takeScreenshot("limo_inside_bar");
+                ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() != null) { mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.setXRot(-60); } });
+                ctx.waitTicks(6);
+                ctx.takeScreenshot("limo_inside_stars");
+                String cabin = ctx.computeOnClient(mc -> "cabins=" + (com.beckytidus.girlfriendmod.client.ride.CabinRenderer.drawn - cab0) + " parts=" + com.beckytidus.girlfriendmod.client.ride.CabinRenderer.lastParts
+                    + " hidden=" + com.beckytidus.girlfriendmod.client.ride.CabinRenderer.lastHidden);
+                long outInside = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.limosDrawn);
+                ctx.waitTicks(4);
+                boolean outsideHidden = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.limosDrawn) == outInside;
+                // the limo night
+                String date = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    String why = com.beckytidus.girlfriendmod.ride.Limo.date(pl);
+                    return why == null ? "started" : why;
+                });
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                ctx.waitTicks(50);
+                ctx.takeScreenshot("limo_night_toast");
+                String flutes = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    return "herFlute=" + (g != null && g.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE))
+                        + " yourFlute=" + pl.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE);
+                });
+                java.util.function.Function<Integer, String> choose = idx -> sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    if (g == null || g.getSession() == null) return "none";
+                    g.getSession().choose(pl, idx);
+                    return g.getSession() == null ? "ended" : g.getSession().stage().id;
+                });
+                java.util.function.Supplier<String> seat = () -> sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    return g != null && g.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? "beside=" + c.herBeside() + " sunroof=" + c.sunroofOpen() : "out";
+                });
+                StringBuilder path = new StringBuilder();
+                path.append(choose.apply(0)).append('>'); // to us -> talk
+                ctx.waitTicks(30);
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("limo_night_talk");
+                path.append(choose.apply(5)).append('>'); // another glass -> tipsy
+                ctx.waitTicks(110);
+                ctx.takeScreenshot("limo_night_tipsy");
+                path.append(choose.apply(1)).append('>'); // sunroof! -> dare
+                ctx.waitTicks(60);
+                String up = seat.get();
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("limo_night_sunroof");
+                path.append(choose.apply(0)).append('>'); // pull her back down -> beside
+                ctx.waitTicks(60);
+                String beside = seat.get();
+                ctx.takeScreenshot("limo_night_beside");
+                path.append(choose.apply(0)).append('>'); // kiss her
+                ctx.waitTicks(50);
+                ctx.takeScreenshot("limo_night_kiss");
+                path.append(choose.apply(1)).append('>'); // pull back -> cuddle
+                ctx.waitTicks(20);
+                path.append(choose.apply(0)); // take us home -> end
+                ctx.waitTicks(60);
+                String after = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    return "session=" + (g != null && g.getSession() != null) + " flutesLeft=" + (g != null && g.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE)
+                        || pl.getInventory().contains(new net.minecraft.world.item.ItemStack(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE)) || pl.getMainHandItem().is(com.beckytidus.girlfriendmod.registry.ItemRegistry.CHAMPAGNE_FLUTE));
+                });
+                // she offers the champagne by herself after a while
+                int offered0 = com.beckytidus.girlfriendmod.ride.Limo.offered;
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) c.limoRide = com.beckytidus.girlfriendmod.ride.Limo.offerAfter - 5;
+                });
+                ctx.waitTicks(30);
+                int offered = com.beckytidus.girlfriendmod.ride.Limo.offered - offered0;
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                // you get out: a minute later (shortened here) the limo leaves
+                int left0 = com.beckytidus.girlfriendmod.ride.Limo.leftEmpty;
+                sp.getServer().runOnServer(server -> {
+                    com.beckytidus.girlfriendmod.ride.Limo.waitTicks = 80;
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.stopRiding();
+                });
+                ctx.waitTicks(140);
+                boolean gone = sp.getServer().computeOnServer(server -> {
+                    com.beckytidus.girlfriendmod.ride.Limo.waitTicks = 1200;
+                    var e = server.overworld().getEntity(java.util.UUID.fromString(limoId.length() == 36 ? limoId : "00000000-0000-0000-0000-000000000000"));
+                    return e == null || e.isRemoved();
+                }) && com.beckytidus.girlfriendmod.ride.Limo.leftEmpty > left0;
+                // far from the city: he drives you downtown (a fade, then you're cruising its streets)
+                int down0 = com.beckytidus.girlfriendmod.ride.Limo.downtown;
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    if (g != null) {
+                        if (g.isPassenger()) g.stopRiding();
+                        g.teleportTo(1.5, SceneStage.Y + 1, 2.5);
+                    }
+                });
+                ctx.waitTicks(20);
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.ride.Limo.call(pl);
+                    var car = com.beckytidus.girlfriendmod.ride.Limo.yours(pl);
+                    if (car != null) pl.startRiding(car, true, true);
+                });
+                ctx.waitTicks(260);
+                String downtown = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    boolean inCity = place != null && pl.getX() > place.x0() - 40 && pl.getX() < place.x0() + place.span() + 40 && pl.getZ() > place.z0() - 40 && pl.getZ() < place.z0() + place.span() + 40;
+                    boolean driving = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c && c.isLimo() && c.isTraffic();
+                    var g = SceneStage.girl();
+                    return "downtown=" + (com.beckytidus.girlfriendmod.ride.Limo.downtown - down0) + " inCity=" + inCity + " driving=" + driving + " herIn=" + (g != null && g.getVehicle() == pl.getVehicle() && g.getVehicle() != null);
+                });
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                ctx.waitTicks(40);
+                ctx.takeScreenshot("limo_downtown");
+                boolean ok = called.startsWith("kind=6 rental=true") && cruising.contains("herIn=true driving=true") && Double.parseDouble(cruising.replaceAll(".*moved=", "")) > 8
+                    && Integer.parseInt(cabin.replaceAll("cabins=(\\d+).*", "$1")) > 0 && Integer.parseInt(cabin.replaceAll(".*parts=(\\d+).*", "$1")) >= 90 && outsideHidden
+                    && date.equals("started") && flutes.equals("herFlute=true yourFlute=true") && path.toString().equals("talk>tipsy>dare>beside>kiss>cuddle>ended")
+                    && up.contains("sunroof=true") && beside.equals("beside=true sunroof=false") && after.equals("session=false flutesLeft=false") && offered >= 1 && gone
+                    && downtown.equals("downtown=1 inCity=true driving=true herIn=true");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK limo {} | {} | {} outsideHidden={} | date={} {} path={} up={} {} | {} offered={} gone={} | {} {}", called, cruising, cabin, outsideHidden,
+                    date, flutes, path, up, beside, after, offered, gone, downtown, ok ? "PASS" : "FAIL");
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var v = pl.getVehicle();
+                    var her = SceneStage.girl();
+                    pl.stopRiding();
+                    if (her != null) {
+                        her.stopRiding();
+                        her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    }
+                    if (v != null) v.discard();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    SceneStage.stop(server);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+            }
             // a street race: countdown, checkpoints pinned on the map one after another, a time at the end
             if (TestPlan.want("street_race")) {
                 String setup = sp.getServer().computeOnServer(server -> {
@@ -3069,7 +3270,7 @@ public class SceneShots implements FabricClientGameTest {
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                             });
                             ctx.waitTicks(vi == 0 ? 160 : 70);
-                            ctx.takeScreenshot("district_" + id + "_" + (vi + 1));
+                            checkedShot(ctx, "district_" + id + "_" + (vi + 1));
                             if (vi == 0 && (id.equals("vegas") || id.equals("newyork") || id.equals("hills"))) {
                                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
                                 ctx.waitTicks(30);
@@ -3728,11 +3929,12 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, nO, look(430, 60, 420, 308, 170, 308), "neon_city_skyline_night");
                     // down the street at night (you stand well back, so nothing of yours is in front of the lens)
                     double[] street = look(368, 6, 470, 368, 40, 200);
+                    street[3] = look(368, 6, 470, 392, 30, 200)[3]; // (a little towards the towers on the right, not down the empty middle)
                     street[5] = 368;
                     street[6] = 520;
                     shot(ctx, sp, nO, street, "neon_city_street_night");
                     shot(ctx, sp, nO, look(430, 40, 430, 308, 150, 308), "neon_city_mega_night");
-                    shot(ctx, sp, nO, look(372, 22, 352, 336, 24, 312), "neon_city_wrap_night");
+                    shot(ctx, sp, nO, look(368, 10, 352, 336, 30, 312), "neon_city_wrap_night");
                     sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
                 }
                 int screensN = Integer.parseInt(nBuilt.replaceAll(".*screens=(\\d+).*", "$1").replaceAll("\\D", "0"));
@@ -6238,9 +6440,54 @@ public class SceneShots implements FabricClientGameTest {
         ctx.waitTicks(4);
         long carsDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn) - cars0;
         String sections = ctx.computeOnClient(SceneShots::renderStatus);
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit));
-        ctx.takeScreenshot(name);
+        String unstuck = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.unstuck + "/" + String.format(java.util.Locale.ROOT, "%.1f", com.beckytidus.girlfriendmod.client.extra.ShotCamera.lastUnstuck));
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck);
+        checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
+    }
+
+    /** Pictures that came out empty and were taken again (for the log). */
+    static int retakes;
+
+    /**
+     * Takes the picture, and looks at it: if it came out empty (all sky, or almost one colour: the world around the
+     * camera not drawn yet, or the camera stuck in something), everything is redrawn and it's taken again.
+     */
+    static void checkedShot(ClientGameTestContext ctx, String name) {
+        java.nio.file.Path f = ctx.takeScreenshot(name);
+        String why = emptyPicture(f);
+        if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying")) return;
+        retakes++;
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} ({}): redrawing everything and taking it again", name, why);
+        ctx.runOnClient(mc -> mc.levelRenderer.allChanged());
+        settle(ctx, 120, 600);
+        f = ctx.takeScreenshot(name);
+        String still = emptyPicture(f);
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} again: {}", name, still == null ? "fine now" : still);
+    }
+
+    /** Null if the picture has something in it, or what's wrong (the same rule as the report's). */
+    static String emptyPicture(java.nio.file.Path f) {
+        try {
+            if (f == null || !java.nio.file.Files.exists(f)) return null;
+            java.awt.image.BufferedImage im = javax.imageio.ImageIO.read(f.toFile());
+            if (im == null) return null;
+            int sky = 0, n = 0;
+            java.util.Set<Integer> colours = new java.util.HashSet<>();
+            for (int y = 0; y < im.getHeight(); y += 6)
+                for (int x = 0; x < im.getWidth(); x += 6) {
+                    int c = im.getRGB(x, y), r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+                    if (b > 200 && b > r + 25 && g > 120 && r > 90) sky++;
+                    colours.add(((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4));
+                    n++;
+                }
+            if (n == 0) return null;
+            if (sky > 0.8 * n) return "mostly sky";
+            if (colours.size() < 12) return "almost one colour (" + colours.size() + ")";
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**
