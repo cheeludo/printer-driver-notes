@@ -42,6 +42,15 @@ past the tests, a test that would have caught it is added in the same change.
 
    Very dark pictures are listed for a person to look at.
 
+## Known limits of the test machine
+
+- The test window never has focus. So the game won't capture the mouse by itself (the tests mark it captured), and
+  a raw mouse click on a standard button doesn't register. A right-click in the world goes through the game's
+  "use" key, and buttons are pressed with Tab + Enter. Screens with their own mouse handling, like the roulette
+  felt, are clicked with the mouse.
+- With no city, every district used to be built on the same spot. Now each is placed next to the ones already
+  built, and the real-input test checks the mall is still standing after the sports park goes up.
+
 ## Rules
 
 - A new feature comes with a `GF CHECK` that ends in PASS or FAIL, and is added to `TestPlan` (CITY or DISTRICTS
