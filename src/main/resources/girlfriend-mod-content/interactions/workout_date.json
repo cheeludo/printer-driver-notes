@@ -390,6 +390,11 @@
    "choice_prompt": "Strawberry-banana for her, the green one for you. She steals a sip of yours anyway.",
    "choices": [
     {
+     "label": "Mirror selfie!",
+     "next": "selfie",
+     "say": "*already has her phone out* Yes! Gym selfie, come here~"
+    },
+    {
      "label": "Same time next week?",
      "next": "end",
      "say": "It's a date~ *sips loudly* Gym buddies forever."
@@ -422,6 +427,50 @@
     {
      "t": 130,
      "action": "gym_outfit_off"
+    }
+   ]
+  },
+  {
+   "id": "selfie",
+   "girlfriend_animation": "emote_selfie",
+   "player_animation": "emote_heart_hands",
+   "duration": 110,
+   "choice_prompt": "In front of the big mirror, her phone up, both of you sweaty and grinning.",
+   "choices": [
+    {
+     "label": "Done for today",
+     "next": "end",
+     "say": "*checks the picture* Okay this one's going on the fridge. Gym buddies~"
+    },
+    {
+     "label": "One more",
+     "next": "selfie",
+     "say": "Flex this time! *giggles*"
+    }
+   ],
+   "events": [
+    {
+     "t": 8,
+     "say": [
+      "Okay okay, angle... a little lower... perfect~",
+      "Say \"protein\"!",
+      "Mirror selfie! The most important part of any workout."
+     ],
+     "face": "happy"
+    },
+    {
+     "t": 20,
+     "action": "mirror_selfie"
+    },
+    {
+     "t": 80,
+     "say": [
+      "*shows you the screen* Look how cute we are!",
+      "Posting this. Caption: \"leg day with my favourite person\"."
+     ],
+     "particle": "heart",
+     "count": 2,
+     "mood": 3
     }
    ]
   }

@@ -110,6 +110,26 @@ public final class SceneActions {
         } else if (inGymSet(gf)) gf.wearTemporarily("", 0);
     }
 
+    /** For tests: mirror selfies taken. */
+    public static volatile int selfies;
+
+    /**
+     * A selfie in the mirror: your game takes the picture from in front of the two of you (where the mirror would show
+     * you), and it's saved with your postcards.
+     */
+    public static void mirrorSelfie(GirlFriendEntity gf, ServerPlayer player) {
+        if (player == null) return;
+        var mid = gf.position().add(player.position()).scale(0.5);
+        var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, player.getYRot());
+        var lens = mid.add(fwd.scale(3.2)).add(0, 1.5, 0);
+        var aim = mid.add(0, 1.15, 0);
+        String cam = String.format(java.util.Locale.ROOT, "%.2f %.2f %.2f %.2f %.2f %.2f", lens.x, lens.y, lens.z, aim.x, aim.y, aim.z);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__scenic__",
+            "📸 Gym selfie with " + gf.getName().getString(), cam, "with:" + gf.getId()));
+        player.level().playSound(null, gf.blockPosition(), net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.6f);
+        selfies++;
+    }
+
     public static boolean inGymSet(GirlFriendEntity gf) {
         String t = gf.getTempOutfit();
         if (t == null || t.isEmpty()) return false;
@@ -288,6 +308,7 @@ public final class SceneActions {
                     gf.say(gf.pick("*sticks a shell on top* TA-DA! Our castle! ♥", "It's perfect. We're royalty now."));
                 }
             }
+            case "mirror_selfie" -> mirrorSelfie(gf, player); // a picture of you two in the mirror, into your phone's pictures
             case "gym_outfit" -> gymOutfit(gf, true); // into one of her gym sets for the workout
             case "gym_outfit_off" -> gymOutfit(gf, false);
             case "wedding_dress" -> {

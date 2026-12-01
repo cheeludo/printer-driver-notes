@@ -4439,7 +4439,7 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 // a workout date in the yoga studio
                 StringBuilder fPath = new StringBuilder();
-                String fStart = "notbuilt", fOn = "", fOff = "";
+                String fStart = "notbuilt", fOn = "", fOff = "", fSelfie = "";
                 if (fO != null) {
                     fStart = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
@@ -4471,7 +4471,9 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
                     ctx.waitTicks(10);
                     ctx.takeScreenshot("gym_workout_changed");
-                    for (int idx : new int[]{0, 1, 1, 1, 0, 2}) {
+                    int selfies0 = com.beckytidus.girlfriendmod.interaction.SceneActions.selfies;
+                    String caption0 = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastCaption;
+                    for (int idx : new int[]{0, 1, 1, 1, 0, 0, 0}) {
                         String r = sp.getServer().computeOnServer(server -> {
                             var pl = server.getPlayerList().getPlayers().get(0);
                             var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
@@ -4483,6 +4485,20 @@ public class SceneShots implements FabricClientGameTest {
                         ctx.runOnClient(mc -> mc.gui.setScreen(null));
                         ctx.waitTicks(45);
                         if (r.equals("squats") || r.equals("plank") || r.equals("floor_stretch") || r.equals("smoothie")) ctx.takeScreenshot("gym_workout_" + r);
+                        if (r.equals("selfie")) {
+                            // the picture's taken a little after the action (her pose, the world drawn round the lens)
+                            for (int w = 0; w < 300 && !ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastCaption.equals(caption0)
+                                && !com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()); w += 5) ctx.waitTicks(5);
+                        }
+                    }
+                    fSelfie = "taken=" + (com.beckytidus.girlfriendmod.interaction.SceneActions.selfies - selfies0) + " postcard=" + ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastCaption.startsWith("📸 Gym selfie")
+                        && com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last != null && java.nio.file.Files.exists(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last));
+                    var selfieFile = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last);
+                    if (selfieFile != null && java.nio.file.Files.exists(selfieFile)) {
+                        try {
+                            java.nio.file.Files.copy(selfieFile, java.nio.file.Path.of("screenshots", "gym_mirror_selfie.png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        } catch (Exception ignored) {
+                        }
                     }
                     ctx.waitTicks(10);
                     fOff = sp.getServer().computeOnServer(server -> {
@@ -4506,9 +4522,9 @@ public class SceneShots implements FabricClientGameTest {
                     && Integer.parseInt(fBuilt.replaceAll(".*lockers=(\\d+).*", "$1")) >= 40 && fBuilt.contains("belt=polished_blackstone_slab") && fBuilt.contains("screen=black_stained_glass")
                     && fBuilt.contains("studio=birch_planks") && fBuilt.contains("mirror=light_gray_stained_glass") && fBuilt.contains("bell=bell") && fBuilt.contains("door=air")
                     && Integer.parseInt(fBuilt.replaceAll(".*sign=(\\d+).*", "$1")) >= 40 && fBuilt.contains("menuFits=true") && fBuilt.contains("unknown=[]")
-                    && fStart.equals("started") && fOn.equals("gymSet=true wearing=true") && fPath.toString().equals("warmup>squats>plank>floor_stretch>smoothie>ended")
-                    && fOff.equals("gymSet=false session=false");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fitness_club {} | date={} on: {} path={} off: {} {}", fBuilt, fStart, fOn, fPath, fOff, fOk ? "PASS" : "FAIL");
+                    && fStart.equals("started") && fOn.equals("gymSet=true wearing=true") && fPath.toString().equals("warmup>squats>plank>floor_stretch>smoothie>selfie>ended")
+                    && fOff.equals("gymSet=false session=false") && fSelfie.equals("taken=1 postcard=true");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fitness_club {} | date={} on: {} path={} off: {} selfie: {} {}", fBuilt, fStart, fOn, fPath, fOff, fSelfie, fOk ? "PASS" : "FAIL");
             }
             if (TestPlan.want("coral_bay")) {
                 var cO = sp.getServer().computeOnServer(server -> buildDistrict(server, "coralbay"));
@@ -7314,10 +7330,10 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
         });
         settle(ctx, 40, 400);
-        if (FRESH_BUILD) {
+        if (FRESH_BUILD || FRESH_SHOTS > 0) {
             FRESH_BUILD = false;
             refreshView(ctx, sp, o.getX() + v[0], o.getZ() + v[2]);
-        } else if (FRESH_SHOTS > 0) rebuildView(ctx);
+        }
         if (FRESH_SHOTS > 0) FRESH_SHOTS--;
         ctx.runOnClient(mc -> mc.gui.setScreen(null));
         long cars0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn);
