@@ -418,18 +418,9 @@ public class GirlFriendCommand {
             }))
             .then(Commands.literal("figure").then(Commands.literal("shape")
                 .then(Commands.argument("bust", IntegerArgumentType.integer(0, com.beckytidus.girlfriendmod.content.FigureShapes.BUST.length - 1))
-                .then(Commands.argument("rear", IntegerArgumentType.integer(0, com.beckytidus.girlfriendmod.content.FigureShapes.REAR.length - 1)).executes(context -> {
-                    GirlFriendEntity g = findMine(context.getSource().getPlayerOrException());
-                    if (g == null) {
-                        reply(context, "She needs to be nearby.");
-                        return 0;
-                    }
-                    g.setBustShape(IntegerArgumentType.getInteger(context, "bust"));
-                    g.setRearShape(IntegerArgumentType.getInteger(context, "rear"));
-                    com.beckytidus.girlfriendmod.util.LookExport.write(g);
-                    reply(context, "Bust: " + com.beckytidus.girlfriendmod.content.FigureShapes.BUST[g.getBustShape()] + ", rear: " + com.beckytidus.girlfriendmod.content.FigureShapes.REAR[g.getRearShape()] + ".");
-                    return 1;
-                })))).then(Commands.literal("set")
+                .then(Commands.argument("rear", IntegerArgumentType.integer(0, com.beckytidus.girlfriendmod.content.FigureShapes.REAR.length - 1)).executes(context -> shapes(context, -1))
+                .then(Commands.argument("belly", IntegerArgumentType.integer(0, com.beckytidus.girlfriendmod.content.FigureShapes.BELLY.length - 1))
+                    .executes(context -> shapes(context, IntegerArgumentType.getInteger(context, "belly"))))))).then(Commands.literal("set")
                 .then(Commands.argument("bust", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
                 .then(Commands.argument("rear", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
                 .then(Commands.argument("hips", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 3))
@@ -857,6 +848,22 @@ public class GirlFriendCommand {
             }
         }
         return best;
+    }
+
+    /** /girlfriend figure shape bust rear [belly] (from the Valerie editor's "Copy shapes to game"). belly -1: leave it. */
+    private static int shapes(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> context, int belly) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        GirlFriendEntity g = findMine(context.getSource().getPlayerOrException());
+        if (g == null) {
+            reply(context, "She needs to be nearby.");
+            return 0;
+        }
+        g.setBustShape(IntegerArgumentType.getInteger(context, "bust"));
+        g.setRearShape(IntegerArgumentType.getInteger(context, "rear"));
+        if (belly >= 0) g.setBellyShape(belly);
+        com.beckytidus.girlfriendmod.util.LookExport.write(g);
+        reply(context, "Bust: " + com.beckytidus.girlfriendmod.content.FigureShapes.BUST[g.getBustShape()] + ", rear: " + com.beckytidus.girlfriendmod.content.FigureShapes.REAR[g.getRearShape()]
+            + ", belly: " + com.beckytidus.girlfriendmod.content.FigureShapes.BELLY[g.getBellyShape()] + ".");
+        return 1;
     }
 
     private static String compass(double dx, double dz) {

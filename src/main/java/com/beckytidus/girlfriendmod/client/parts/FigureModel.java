@@ -25,20 +25,32 @@ public final class FigureModel {
     private static final float BUILD_TOP = 4f, BUILD_ROW = 0.5f;
     private static final int ROWS = 24, COLS = 8;
 
-    public record Shape(float hips, float waist, float rear, float thighs) {
+    /** belly: 0 her belly as it is, 1 smooth (content.FigureShapes.BELLY). */
+    /** For tests: torso rows drawn with a smooth belly's rounded corners. */
+    public static volatile long smoothRows;
+
+    public record Shape(float hips, float waist, float rear, float thighs, int belly) {
+        public Shape(float hips, float waist, float rear, float thighs) {
+            this(hips, waist, rear, thighs, 0);
+        }
     }
 
     /** Her width (in pixels) at body row y (0 = shoulders, 12 = hips). */
     public static float width(float y, Shape s) {
         float rel = 1f;
         float c0 = BUILD_TOP + BUILD_ROW / 2;
+        float[] prof = s.belly == 1 ? com.beckytidus.girlfriendmod.content.FigureShapes.SMOOTH_PROFILE : PROFILE;
         if (y > c0) {
             float t = (y - c0) / BUILD_ROW;
             int i = (int) Math.floor(t);
-            if (i >= PROFILE.length - 1) rel = PROFILE[PROFILE.length - 1] / 9f;
+            if (i >= prof.length - 1) rel = prof[prof.length - 1] / 9f;
             else {
                 float f = t - i;
-                rel = (PROFILE[i] * (1 - f) + PROFILE[i + 1] * f) / 9f;
+                if (s.belly == 1) {
+                    // a smooth curve through the points (Catmull-Rom): no corners anywhere along her waist
+                    float a = prof[Math.max(0, i - 1)], b = prof[i], c = prof[i + 1], d = prof[Math.min(prof.length - 1, i + 2)];
+                    rel = 0.5f * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f) / 9f;
+                } else rel = (prof[i] * (1 - f) + prof[i + 1] * f) / 9f;
             }
         }
         return 8f * (1 + (rel - 1) * (rel > 1 ? 0.56f * s.hips : 0.6f * s.waist));
@@ -65,14 +77,17 @@ public final class FigureModel {
         boolean back = !(outer && noBack);
         float in = outer ? 0.25f : 0f;
         int V = outer ? 32 : 16;
-        float[][] zb = new float[ROWS][COLS];
+        float[][] zb = new float[ROWS][COLS], zf = new float[ROWS][COLS];
         float[] w = new float[ROWS];
         for (int k = 0; k < ROWS; k++) {
             float y0 = 12f * k / ROWS, y1 = 12f * (k + 1) / ROWS, yc = (y0 + y1) / 2;
             w[k] = width(yc, s);
+            float round = s.belly == 1 ? com.beckytidus.girlfriendmod.content.FigureShapes.bellyBlend(yc) : 0f;
+            if (round > 0 && !outer) smoothRows++;
             for (int i = 0; i < COLS; i++) {
                 float xc = -w[k] / 2 + (i + 0.5f) * w[k] / COLS;
-                zb[k][i] = 2 + rear(xc, yc, w[k] / 2, s);
+                zb[k][i] = 2 + rear(xc, yc, w[k] / 2, s) - round * com.beckytidus.girlfriendmod.content.FigureShapes.BACK_ROUND[i];
+                zf[k][i] = -2 + round * com.beckytidus.girlfriendmod.content.FigureShapes.FRONT_ROUND[i];
             }
         }
         Vector3f n = new Vector3f();
@@ -85,10 +100,19 @@ public final class FigureModel {
                 float x0 = -w[k] / 2 + i * cw, x1 = x0 + cw;
                 if (i == 0) x0 -= in;
                 if (i == COLS - 1) x1 += in;
-                float z0 = -2 - in, z1 = zb[k][i] + in;
+                float z0 = zf[k][i] - in, z1 = zb[k][i] + in;
                 float fu = 16 + 4 + i, bu = 16 + 4 + 8 + 4 + (7 - i);
-                // front and back
-                quad(pose, vc, n, light, overlay, 0, 0, -1, x0, yy0, z0, x1, yy0, z0, x1, yy1, z0, x0, yy1, z0, fu, v0, fu + 1, v0, fu + 1, v1, fu, v1);
+                // front and back (a smooth belly's outer columns turn a little to the side, so the light rounds them too)
+                float side = i < COLS / 2 ? -1 : 1, turn = zf[k][i] + 2;
+                quad(pose, vc, n, light, overlay, side * Math.min(0.8f, turn), 0, -1, x0, yy0, z0, x1, yy0, z0, x1, yy1, z0, x0, yy1, z0, fu, v0, fu + 1, v0, fu + 1, v1, fu, v1);
+                // steps between front columns of different depth (a smooth belly's rounded corners): her front texture
+                if (i < COLS - 1 && Math.abs(zf[k][i] - zf[k][i + 1]) > 0.01f) {
+                    boolean deeper = zf[k][i] > zf[k][i + 1]; // this column sits further back: the step faces it, toward her middle's side
+                    float zA = Math.min(zf[k][i], zf[k][i + 1]) - in, zB = Math.max(zf[k][i], zf[k][i + 1]) - in;
+                    float u = deeper ? fu + 1 : fu;
+                    if (deeper) quad(pose, vc, n, light, overlay, -1, 0, 0, x1, yy0, zB, x1, yy0, zA, x1, yy1, zA, x1, yy1, zB, u, v0, u + 0.5f, v0, u + 0.5f, v1, u, v1);
+                    else quad(pose, vc, n, light, overlay, 1, 0, 0, x1, yy0, zA, x1, yy0, zB, x1, yy1, zB, x1, yy1, zA, u, v0, u + 0.5f, v0, u + 0.5f, v1, u, v1);
+                }
                 if (back) quad(pose, vc, n, light, overlay, 0, 0, 1, x1, yy0, z1, x0, yy0, z1, x0, yy1, z1, x1, yy1, z1, bu, v0, bu + 1, v0, bu + 1, v1, bu, v1);
                 // her sides
                 if (i == 0) quad(pose, vc, n, light, overlay, -1, 0, 0, x0, yy0, z1, x0, yy0, z0, x0, yy1, z0, x0, yy1, z1, 16, v0, 20, v0, 20, v1, 16, v1);

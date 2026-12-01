@@ -149,6 +149,7 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
         state.rearSize = entity.getRearSize();
         state.bustShape = entity.getBustShape();
         state.rearShape = entity.getRearShape();
+        state.bellyShape = entity.getBellyShape();
         state.hipsSize = entity.getHipsSize();
         state.waistSize = entity.getWaistSize();
         state.thighSize = entity.getThighSize();

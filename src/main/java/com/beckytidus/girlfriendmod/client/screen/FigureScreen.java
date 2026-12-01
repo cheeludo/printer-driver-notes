@@ -20,7 +20,7 @@ public class FigureScreen extends Screen {
         private final GirlFriendEntity girlfriend;
     private final Screen parent;
     private int left, top;
-    private static final int W = 300, H = 262;
+    private static final int W = 300, H = 284;
 
     public FigureScreen(GirlFriendEntity girlfriend, Screen parent) {
         super(Component.literal("Figure"));
@@ -127,6 +127,16 @@ public class FigureScreen extends Screen {
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Her rear's shape: " + String.join(", ", com.beckytidus.girlfriendmod.content.FigureShapes.REAR)
                 + ". Click for the next one. Doesn't change the size.")))
             .bounds(x + half + 4, y + 44, half, 18).build());
+        // her belly: two buttons, the one she has ticked
+        for (int bi = 0; bi < 2; bi++) {
+            int pick = bi;
+            boolean on = girlfriend.getBellyShape() == bi;
+            String label = (on ? "✔ " : "") + (bi == 0 ? "Belly as is" : "Smooth belly");
+            addRenderableWidget(Button.builder(Component.literal(label), b -> setBelly(pick))
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(bi == 0 ? "Her belly the way it is now."
+                    : "Rounded corners and a gradual waist: a flatter, toned, more realistic belly. Doesn't change her sliders.")))
+                .bounds(x + bi * (half + 4), y + 66, half, 18).build());
+        }
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + W - 70, top + H - 26, 60, 20).build());
     }
 
@@ -153,6 +163,14 @@ public class FigureScreen extends Screen {
         int next = com.beckytidus.girlfriendmod.content.FigureShapes.clampBust(girlfriend.getBustShape() + 1);
         girlfriend.setBustShape(next);
         send("bust_shape=" + next);
+        rebuildWidgets();
+    }
+
+    /** Her belly: 0 as it is, 1 smooth (her sliders stay as they are). */
+    public void setBelly(int which) {
+        int v = com.beckytidus.girlfriendmod.content.FigureShapes.clampBelly(which);
+        girlfriend.setBellyShape(v);
+        send("belly_shape=" + v);
         rebuildWidgets();
     }
 

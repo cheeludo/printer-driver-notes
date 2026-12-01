@@ -139,9 +139,9 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static void drawFigure(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, GirlfriendRenderState g, PlayerModel m,
                                    Identifier texture) {
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
-        FigureModel.Shape shape = new FigureModel.Shape(g.hipsSize, g.waistSize, g.rearSize, g.thighSize);
+        FigureModel.Shape shape = new FigureModel.Shape(g.hipsSize, g.waistSize, g.rearSize, g.thighSize, g.bellyShape);
         // the torso itself stays flat at the back; her rear is two smooth round shapes instead of stepped blocks
-        FigureModel.Shape flatBack = new FigureModel.Shape(g.hipsSize, g.waistSize, 0f, g.thighSize);
+        FigureModel.Shape flatBack = new FigureModel.Shape(g.hipsSize, g.waistSize, 0f, g.thighSize, g.bellyShape);
         if (m.body.visible) {
             poseStack.pushPose();
             m.body.translateAndRotate(poseStack);

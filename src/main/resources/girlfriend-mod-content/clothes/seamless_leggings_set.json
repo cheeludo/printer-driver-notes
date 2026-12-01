@@ -1,0 +1,11 @@
+{
+  "name": "Seamless Leggings Set",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#9C8A6A",
+  "category": "Full Body/Activewear",
+  "texture": "seamless_leggings_set"
+}

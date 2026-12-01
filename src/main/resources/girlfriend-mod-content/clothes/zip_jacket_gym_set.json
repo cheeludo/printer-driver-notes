@@ -1,0 +1,11 @@
+{
+  "name": "Zip-Up Jacket Gym Set",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#86963C",
+  "category": "Full Body/Activewear",
+  "texture": "zip_jacket_gym_set"
+}

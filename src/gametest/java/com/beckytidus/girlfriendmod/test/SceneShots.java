@@ -6311,12 +6311,13 @@ public class SceneShots implements FabricClientGameTest {
                     fs.cycleRear();
                     fs.cycleRear();
                     fs.cycleRear();
+                    fs.setBelly(1);
                 });
                 ctx.waitTicks(10);
                 ctx.takeScreenshot("figure_shapes_menu");
                 String picked = sp.getServer().computeOnServer(server -> {
                     var g = SceneStage.girl();
-                    return g == null ? "none" : "bust=" + g.getBustShape() + " rear=" + g.getRearShape() + " sizes=" + g.getBustSize() + "/" + g.getRearSize() + "/" + g.getHipsSize();
+                    return g == null ? "none" : "bust=" + g.getBustShape() + " rear=" + g.getRearShape() + " belly=" + g.getBellyShape() + " sizes=" + g.getBustSize() + "/" + g.getRearSize() + "/" + g.getHipsSize();
                 });
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 // the painted bust (the usual look) follows the shape
@@ -6351,27 +6352,46 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 long shells = com.beckytidus.girlfriendmod.client.parts.BodyPartLayer.bustShells - shells0;
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.parts.FigureLook.round = wasRound; restore(mc); });
+                // her belly as it is and smooth, from the front and the side (in her bikini, so it shows)
+                long[] smoothDrawn = new long[2];
+                for (int b = 0; b < 2; b++) {
+                    int bi = b;
+                    sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) { g.setBustShape(0); g.setRearShape(0); g.setBellyShape(bi); } });
+                    ctx.waitTicks(4);
+                    long r0 = com.beckytidus.girlfriendmod.client.parts.FigureModel.smoothRows;
+                    for (int v = 0; v < 2; v++) {
+                        int yawV = v == 0 ? 20 : 95;
+                        ctx.runOnClient(mc -> around(mc, yawV, 2.2));
+                        ctx.waitTicks(3);
+                        ctx.runOnClient(mc -> around(mc, yawV, 2.2));
+                        ctx.takeScreenshot("figure_belly_" + (bi == 0 ? "as_is" : "smooth") + (v == 0 ? "_front" : "_side"));
+                    }
+                    smoothDrawn[b] = com.beckytidus.girlfriendmod.client.parts.FigureModel.smoothRows - r0;
+                }
+                ctx.runOnClient(SceneShots::restore);
                 // the command (the editor's "copy to game") and the export the editor reads
                 String exported = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend figure shape 1 2");
+                    server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend figure shape 1 2 1");
                     var g = SceneStage.girl();
                     try {
                         var f = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_looks.json");
                         var o = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(f)).getAsJsonObject().getAsJsonObject(g.getUUID().toString());
-                        return o.get("bustShape").getAsString() + "/" + o.get("rearShape").getAsString() + " onHer=" + g.getBustShape() + "/" + g.getRearShape();
+                        return o.get("bustShape").getAsString() + "/" + o.get("rearShape").getAsString() + "/" + o.get("bellyShape").getAsString() + " onHer=" + g.getBustShape() + "/" + g.getRearShape() + "/" + g.getBellyShape();
                     } catch (Exception e) {
                         return "no export: " + e;
                     }
                 });
-                boolean ok = picked.equals("bust=2 rear=3 sizes=1.8/1.8/1.5") && slidersBefore[0] == 1.8f && diffs[0] > 30 && diffs[1] > 30 && diffs[2] == 0 && shells >= 4
-                    && exported.equals("Round/Heart onHer=1/2");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK figure_shapes picked: {} paintedDiffs={},{},{} shells={} exported={} {}", picked, diffs[0], diffs[1], diffs[2], shells, exported, ok ? "PASS" : "FAIL");
+                boolean ok = picked.equals("bust=2 rear=3 belly=1 sizes=1.8/1.8/1.5") && slidersBefore[0] == 1.8f && diffs[0] > 30 && diffs[1] > 30 && diffs[2] == 0 && shells >= 4
+                    && smoothDrawn[0] == 0 && smoothDrawn[1] > 0 && exported.equals("Round/Heart/Smooth onHer=1/2/1");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK figure_shapes picked: {} paintedDiffs={},{},{} shells={} smoothRows={},{} exported={} {}", picked, diffs[0], diffs[1], diffs[2], shells,
+                    smoothDrawn[0], smoothDrawn[1], exported, ok ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
                     if (g != null) {
                         g.setBustShape(0);
                         g.setRearShape(0);
+                        g.setBellyShape(0);
                     }
                     SceneStage.stop(server);
                 });

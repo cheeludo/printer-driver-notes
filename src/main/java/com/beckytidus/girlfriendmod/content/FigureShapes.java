@@ -7,6 +7,24 @@ package com.beckytidus.girlfriendmod.content;
 public final class FigureShapes {
     public static final String[] BUST = {"Natural", "Round", "Teardrop", "Perky"};
     public static final String[] REAR = {"Natural", "Round & perky", "Heart", "Bubble"};
+    /** Her belly: as it is, or smooth (rounded corners and a gradual waist, a flat toned look). */
+    public static final String[] BELLY = {"As is", "Smooth"};
+
+    /** Her waist profile under her chest, smooth: the same widths at top and bottom, a gradual curve between. */
+    public static final float[] SMOOTH_PROFILE = {9, 8.7f, 7.6f, 6.3f, 5.6f, 5.6f, 6.4f, 8.1f, 10.2f, 12.1f, 13.5f, 14.4f, 14.85f, 15, 15, 15};
+    /** Smooth belly: how far each of her 8 columns sits back from her front, and in from her back (pixels). */
+    public static final float[] FRONT_ROUND = {0.75f, 0.28f, 0.06f, 0f, 0f, 0.06f, 0.28f, 0.75f};
+    public static final float[] BACK_ROUND = {0.5f, 0.16f, 0f, 0f, 0f, 0f, 0.16f, 0.5f};
+
+    public static int clampBelly(int i) {
+        return Math.floorMod(i, BELLY.length);
+    }
+
+    /** How much of the rounding a body row gets: none at her shoulders and chest, all of it from under her chest down. */
+    public static float bellyBlend(float y) {
+        float t = Math.clamp((y - 3f) / 1.5f, 0f, 1f);
+        return t * t * (3 - 2 * t);
+    }
 
     private FigureShapes() {
     }

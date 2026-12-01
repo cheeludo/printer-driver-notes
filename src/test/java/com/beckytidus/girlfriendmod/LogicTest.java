@@ -642,6 +642,51 @@ class LogicTest {
     }
 
     @Test
+    void herSmoothBellyHasNoCornersAndKeepsHerShape() {
+        var FS = com.beckytidus.girlfriendmod.content.FigureShapes.class;
+        var nat = new com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape(1f, 1f, 1f, 1f, 0);
+        var smooth = new com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape(1f, 1f, 1f, 1f, 1);
+        // the same at her chest and at her hips (her arms, thighs and clothes still meet her where they did)
+        for (float y : new float[]{0f, 2f, 4f, 11.75f, 12f}) assertEquals(com.beckytidus.girlfriendmod.client.parts.FigureModel.width(y, nat),
+            com.beckytidus.girlfriendmod.client.parts.FigureModel.width(y, smooth), 0.05f, "y=" + y);
+        // a narrow waist, but not narrower than she is now
+        float minS = 99, minN = 99, kinkS = 0, kinkN = 0, h = 0.01f;
+        float[] prevSlope = {Float.NaN, Float.NaN};
+        for (int k = 0; k < 1199; k++) {
+            float y = k * h;
+            float ws = com.beckytidus.girlfriendmod.client.parts.FigureModel.width(y, smooth), wn = com.beckytidus.girlfriendmod.client.parts.FigureModel.width(y, nat);
+            minS = Math.min(minS, ws);
+            minN = Math.min(minN, wn);
+            float ss = (com.beckytidus.girlfriendmod.client.parts.FigureModel.width(y + h, smooth) - ws) / h, sn = (com.beckytidus.girlfriendmod.client.parts.FigureModel.width(y + h, nat) - wn) / h;
+            if (!Float.isNaN(prevSlope[0])) {
+                kinkS = Math.max(kinkS, Math.abs(ss - prevSlope[0]));
+                kinkN = Math.max(kinkN, Math.abs(sn - prevSlope[1]));
+            }
+            prevSlope[0] = ss;
+            prevSlope[1] = sn;
+        }
+        assertTrue(minS >= minN - 0.01f && minS < 7f, "waist " + minS + " vs " + minN);
+        // no corners: the curve's slope never jumps (as-is has its corners, which is how this test knows the difference)
+        assertTrue(kinkS < 0.3f, "smooth waist has a corner: " + kinkS);
+        assertTrue(kinkN > 1f, "the as-is waist should still have its corners: " + kinkN);
+        // rounded corners: symmetric, her middle untouched, more at the edges; none at her chest, all of it under it
+        float[] fr = com.beckytidus.girlfriendmod.content.FigureShapes.FRONT_ROUND, br = com.beckytidus.girlfriendmod.content.FigureShapes.BACK_ROUND;
+        assertEquals(8, fr.length);
+        assertEquals(8, br.length);
+        for (int i = 0; i < 4; i++) {
+            assertEquals(fr[i], fr[7 - i], 1e-6);
+            assertEquals(br[i], br[7 - i], 1e-6);
+            if (i > 0) assertTrue(fr[i - 1] >= fr[i] && br[i - 1] >= br[i]);
+        }
+        assertEquals(0f, fr[3], 1e-6);
+        assertTrue(fr[0] > 0.5f && fr[0] < 1.0f, "corner " + fr[0]);
+        assertEquals(0f, com.beckytidus.girlfriendmod.content.FigureShapes.bellyBlend(2.5f), 1e-6);
+        assertEquals(1f, com.beckytidus.girlfriendmod.content.FigureShapes.bellyBlend(5f), 1e-6);
+        assertEquals(2, com.beckytidus.girlfriendmod.content.FigureShapes.BELLY.length);
+        assertEquals(1, com.beckytidus.girlfriendmod.content.FigureShapes.clampBelly(-1));
+    }
+
+    @Test
     void stationNameBoardsFitOnTheirPlatforms() {
         // (a board wider than the platform stood on the roof like a black wall)
         String[] names = {"Central Station", "Coral Bay", "Snowpeak", "Neon City", "Old Town", "Maplewood Heights Village", "Supercalifragilisticexpialidocious",

@@ -148,6 +148,7 @@ public class GirlFriendEntity extends PathfinderMob {
     private static final EntityDataAccessor<Float> REAR_SIZE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.FLOAT);
     /** Her bust and rear shapes (see content.FigureShapes), separate from the sizes. */
     private static final EntityDataAccessor<Integer> BUST_SHAPE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BELLY_SHAPE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> REAR_SHAPE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> HIPS_SIZE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> WAIST_SIZE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.FLOAT);
@@ -435,6 +436,7 @@ public class GirlFriendEntity extends PathfinderMob {
         builder.define(BUST_SIZE, 0f); // new girlfriends start without; change it in Look
         builder.define(REAR_SIZE, 1f);
         builder.define(BUST_SHAPE, 0);
+        builder.define(BELLY_SHAPE, 0);
         builder.define(REAR_SHAPE, 0);
         builder.define(HIPS_SIZE, 1f);
         builder.define(WAIST_SIZE, 1f);
@@ -518,6 +520,7 @@ public class GirlFriendEntity extends PathfinderMob {
         output.putFloat("BustSize", getBustSize());
         output.putFloat("RearSize", getRearSize());
         output.putInt("BustShape", getBustShape());
+        output.putInt("BellyShape", getBellyShape());
         output.putInt("RearShape", getRearShape());
         output.putFloat("HipsSize", getHipsSize());
         output.putFloat("WaistSize", getWaistSize());
@@ -605,6 +608,7 @@ public class GirlFriendEntity extends PathfinderMob {
         setBustSize(input.getFloatOr("BustSize", 0.4f));
         setRearSize(input.getFloatOr("RearSize", 1f));
         setBustShape(input.getIntOr("BustShape", 0));
+        setBellyShape(input.getIntOr("BellyShape", 0));
         setRearShape(input.getIntOr("RearShape", 0));
         setHipsSize(input.getFloatOr("HipsSize", 1f));
         setWaistSize(input.getFloatOr("WaistSize", 1f));
@@ -2365,6 +2369,15 @@ public class GirlFriendEntity extends PathfinderMob {
 
     public int getBustShape() {
         return entityData.get(BUST_SHAPE);
+    }
+
+    /** Her belly: 0 as it is, 1 smooth (content.FigureShapes.BELLY). */
+    public int getBellyShape() {
+        return entityData.get(BELLY_SHAPE);
+    }
+
+    public void setBellyShape(int i) {
+        entityData.set(BELLY_SHAPE, com.beckytidus.girlfriendmod.content.FigureShapes.clampBelly(i));
     }
 
     public void setBustShape(int i) {

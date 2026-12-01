@@ -1,0 +1,11 @@
+{
+  "name": "Scrunch Dolphin Shorts Set",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#3E4A2C",
+  "category": "Full Body/Activewear",
+  "texture": "scrunch_dolphin_set"
+}

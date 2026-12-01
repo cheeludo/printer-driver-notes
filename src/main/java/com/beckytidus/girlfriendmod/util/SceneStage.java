@@ -86,6 +86,7 @@ public final class SceneStage {
         for (String w : new String[]{"athletic_tank", "knit_scarf", "lace_camisole", "snow_bunny_outfit", "crystal_tiara", "reading_glasses", "thin_fishnet_tights", "thigh_high_fishnets", "sequin_slit_set", "gold_sequin_dress", "lace_crop_jeans", "gothic_print_tank", "black_sports_set", "crop_tank_white_shorts",
             "lace_balconette_set", "silk_chemise", "corset_garter_set", "ruffle_bandeau_bikini", "ring_halter_bikini", "cutout_swimsuit", "goth_velvet_gown", "goth_corset_skirt", "vampire_lace_dress",
             "satin_pajama_set", "lace_babydoll", "silk_kimono_robe", "cozy_knit_lounge_set", "midnight_slip_dress", "sequin_mini_dress", "cutout_bodycon_dress", "lace_bodysuit",
+            "scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
             "twirl_skirt", "twirl_skirt_short", "twirl_skirt_mini", "short_shorts", "tshirt", "pants", "swimsuit"}) ids.add("look_wear_" + w);
         ids.addAll(List.of("look_figure_max", "look_figure_mid", "look_figure_tee_max", "look_figure_tee_mid", "look_figure_default", "look_figure_off"));
         ids.addAll(List.of("meal_breakfast", "meal_lunch", "meal_dinner", "meal_breakfast_2x3", "zone_highlight", "plates_wash"));

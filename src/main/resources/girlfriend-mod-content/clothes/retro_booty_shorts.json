@@ -1,0 +1,11 @@
+{
+  "name": "Retro Booty Shorts & Bralette",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#161518",
+  "category": "Full Body/Activewear",
+  "texture": "retro_booty_shorts"
+}
