@@ -2746,7 +2746,8 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
                     if (g == null) return "notYours";
-                    String was = "session=" + (g.getSession() == null ? "none" : g.getSession().def().id) + " riding=" + (g.getVehicle() != null) + String.format(java.util.Locale.ROOT, " dist=%.1f", g.distanceTo(pl));
+                    String was = "session=" + (g.getSession() == null ? "none" : g.getSession().def().id) + " interaction=" + (g.isInInteraction() ? g.getInteractionId() : "none") + " riding=" + (g.getVehicle() != null)
+                        + String.format(java.util.Locale.ROOT, " dist=%.1f", g.distanceTo(pl)) + " youMode=" + pl.gameMode.getGameModeForPlayer().getName() + " girls=" + server.overworld().getEntities(com.beckytidus.girlfriendmod.registry.EntityRegistry.GIRLFRIEND, e -> e.isAlive() && e.isOwnedBy(pl)).size();
                     // (she's free to come along: nothing left over from an earlier scene)
                     if (g.getSession() != null) g.getSession().stop(pl);
                     if (g.getVehicle() != null) g.stopRiding();
@@ -2756,8 +2757,10 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.ride.Trains.forceTick(server);
                     var pl = server.getPlayerList().getPlayers().get(0);
                     String why = com.beckytidus.girlfriendmod.ride.Trains.board(pl, 0, 0);
-                    var g = SceneStage.girl();
+                    var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
                     boolean you = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity c && c.car() == com.beckytidus.girlfriendmod.ride.Trains.RIDE_CAR;
+                    if (g != null && g.getVehicle() != pl.getVehicle()) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF TRAIN her not aboard: interaction={} vehicle={} passengers={} dist={}",
+                        g.getInteractionId(), g.getVehicle(), pl.getVehicle() == null ? -1 : pl.getVehicle().getPassengers().size(), g.distanceTo(pl));
                     return "why=" + why + " you=" + you + " her=" + (g != null && g.getVehicle() == pl.getVehicle()) + " stopped=" + (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity c ? c.stoppedAt() : -9);
                 });
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.FIRST_PERSON); });
