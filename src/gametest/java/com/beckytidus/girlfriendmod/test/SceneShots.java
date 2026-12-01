@@ -3127,8 +3127,17 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     ctx.waitTicks(2);
                     ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                    for (int i = 0; i < 25; i++) {
+                    // (it drives away at about your speed: if it's still well ahead after a while, line up close behind it again)
+                    for (int i = 0; i < 75; i++) {
                         ctx.waitTicks(2);
+                        if (i % 20 == 19) sp.getServer().runOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var o = server.overworld().getEntity(java.util.UUID.fromString(poTrafficF));
+                            if (o == null || !(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) || car.distanceTo(o) < 5) return;
+                            var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, o.getYRot());
+                            car.teleportTo(server.overworld(), o.getX() - fwd.x * 4, o.getY(), o.getZ() - fwd.z * 4, java.util.Set.of(), o.getYRot(), 0, true);
+                            pl.setYRot(o.getYRot());
+                        });
                         int cr = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.crashes);
                         if (i % 5 == 0) sp.getServer().runOnServer(server -> {
                             var pl = server.getPlayerList().getPlayers().get(0);
@@ -6755,8 +6764,11 @@ public class SceneShots implements FabricClientGameTest {
             // (in her wardrobe, still on after the show); a second show sent back to her own clothes leaves her as she was
             if (TestPlan.want("fashion_show")) {
                 // (the "dress for the weather" setting puts a coat over her outfit up where it's cold: off for this)
-                boolean autoWas = com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits;
+                // (and the game's calendar can be in December, when outdoors is "cold" and her saved winter outfit goes on
+                // instead: the season's snow off too, for this)
+                boolean autoWas = com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits, snowWas = com.beckytidus.girlfriendmod.util.ModSettings.winterSnow;
                 com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits = false;
+                com.beckytidus.girlfriendmod.util.ModSettings.winterSnow = false;
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String[] before = new String[1];
@@ -6860,6 +6872,7 @@ public class SceneShots implements FabricClientGameTest {
                     SceneStage.stop(server);
                 });
                 com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits = autoWas;
+                com.beckytidus.girlfriendmod.util.ModSettings.winterSnow = snowWas;
                 int tried = com.beckytidus.girlfriendmod.interaction.SceneActions.triedOn - tried0;
                 boolean ok = start.equals("started") && path.toString().equals("show>changing>show>changing>show>changing>show>keep>ended")
                     && looks.size() == 4 && !keptId.isEmpty() && com.beckytidus.girlfriendmod.interaction.SceneActions.kept == kept0 + 1
