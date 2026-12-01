@@ -5566,7 +5566,7 @@ public class SceneShots implements FabricClientGameTest {
                         String srvBell = sp.getServer().computeOnServer(server -> {
                             var pl = server.getPlayerList().getPlayers().get(0);
                             return String.format(java.util.Locale.ROOT, "server: you=%.0f,%.0f,%.0f vehicle=%s watching=%s", pl.getX(), pl.getY(), pl.getZ(), pl.getVehicle(),
-                                server.overworld().getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(bp), false).contains(pl));
+                                server.overworld().getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(bp.getX() >> 4, bp.getZ() >> 4), false).contains(pl));
                         });
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input bell at {}: {} | {}", bp.toShortString(), cliBell, srvBell);
                         aim(ctx, bell[0], bell[1], bell[2]);
