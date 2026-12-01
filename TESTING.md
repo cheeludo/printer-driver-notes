@@ -214,7 +214,7 @@ becomes her whole skin.
 Leopard print (logic test): mostly tan ground with dark rosettes and spots and warmer middles, every middle ringed;
 choosing Leopard in the dress-up screen starts from tan and brown (a recoloured leopard piece keeps its colours).
 
-The clothes pictures (`tools/test_clothes_pictures.py`, in the build with the data check; made with Gemini): every
+The clothes pictures (`.github/scripts/test_clothes_pictures.py`, in the build with the data check; made with Gemini): every
 piece's JSON parses with a real slot and texture name, index.json lists each once and nothing else, every picture
 is square 64, 256 or 512, nothing on her head lacks over_hair, no stray triangle by her shoulder; for the pieces made
 with Gemini (make_clothes7), coverage, their shelves, fixed colours that stay untinted and tinted ones that are grey,

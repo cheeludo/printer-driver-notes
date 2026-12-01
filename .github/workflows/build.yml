@@ -30,7 +30,7 @@ jobs:
       - name: check the clothes pictures (coverage, colours, shelves)
         run: |
           python3 -c "import numpy, PIL" 2>/dev/null || python3 -m pip install --quiet numpy pillow
-          python3 tools/test_clothes_pictures.py
+          python3 .github/scripts/test_clothes_pictures.py
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build (and the fast logic tests)
