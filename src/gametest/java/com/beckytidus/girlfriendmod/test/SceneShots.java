@@ -3713,6 +3713,10 @@ public class SceneShots implements FabricClientGameTest {
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                             });
                             ctx.waitTicks(vi == 0 ? 160 : 70);
+                            if (FRESH_BUILD) {
+                                FRESH_BUILD = false;
+                                refreshView(ctx, sp, o.getX() + v[0], o.getZ() + v[2]);
+                            }
                             settle(ctx, 5, 200);
                             String dName = "district_" + id + "_" + (vi + 1);
                             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} {} camAt={} you={}", dName, ctx.computeOnClient(SceneShots::renderStatus), ctx.computeOnClient(SceneShots::aimHit),
@@ -4420,15 +4424,18 @@ public class SceneShots implements FabricClientGameTest {
                         + " stools=" + com.beckytidus.girlfriendmod.city.FitnessClub.stools + " lockers=" + com.beckytidus.girlfriendmod.city.FitnessClub.lockers
                         + " belt=" + bid(lvl, x0 + 8, g + 1, z0 + 56) + " screen=" + bid(lvl, x0 + 8, g + 3, z0 + 59) + " studio=" + bid(lvl, x0 + 90, g, z0 + 20)
                         + " mirror=" + bid(lvl, x0 + 20, g + 3, z0 + 7) + " bell=" + bid(lvl, x0 + 60, g + 2, z0 + 70) + " door=" + bid(lvl, x0 + 60, g + 2, z0 + 78)
-                        + " sign=" + letters + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
+                        + " sign=" + letters + " menuFits=" + menuFits(lvl, x0, g, z0) + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
                 });
                 if (fO != null) {
                     shot(ctx, sp, fO, look(60, 7, 112, 60, 9, 76), "gym_front");
                     shot(ctx, sp, fO, look(26, 6, 76, 26, 1, 54), "gym_cardio");
                     shot(ctx, sp, fO, look(26, 6, 46, 26, 1, 14), "gym_weights");
+                    String wallCli = ctx.computeOnClient(mc -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(new net.minecraft.core.BlockPos(fO.getX() + 20, fO.getY() + 3, fO.getZ() + 6)).getBlock()).getPath());
+                    String wallSrv = sp.getServer().computeOnServer(server -> bid(server.overworld(), fO.getX() + 20, fO.getY() + 3, fO.getZ() + 6));
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gym_seen backWall game={} server={} {}", wallCli, wallSrv, wallCli.equals(wallSrv) ? "PASS" : "FAIL");
                     shot(ctx, sp, fO, look(112, 6, 44, 92, 1, 22), "gym_yoga_studio");
                     shot(ctx, sp, fO, look(93, 5, 74, 93, 3, 56), "gym_smoothie_bar");
-                    shot(ctx, sp, fO, look(60, 6, 44, 60, 2, 20), "gym_changing_room");
+                    shot(ctx, sp, fO, look(60, 2.6, 47, 60, 2, 20), "gym_changing_room");
                 }
                 // a workout date in the yoga studio
                 StringBuilder fPath = new StringBuilder();
@@ -4498,7 +4505,7 @@ public class SceneShots implements FabricClientGameTest {
                     && Integer.parseInt(fBuilt.replaceAll(".*mats=(\\d+).*", "$1")) >= 20 && Integer.parseInt(fBuilt.replaceAll(".*stools=(\\d+).*", "$1")) >= 8
                     && Integer.parseInt(fBuilt.replaceAll(".*lockers=(\\d+).*", "$1")) >= 40 && fBuilt.contains("belt=polished_blackstone_slab") && fBuilt.contains("screen=black_stained_glass")
                     && fBuilt.contains("studio=birch_planks") && fBuilt.contains("mirror=light_gray_stained_glass") && fBuilt.contains("bell=bell") && fBuilt.contains("door=air")
-                    && Integer.parseInt(fBuilt.replaceAll(".*sign=(\\d+).*", "$1")) >= 40 && fBuilt.contains("unknown=[]")
+                    && Integer.parseInt(fBuilt.replaceAll(".*sign=(\\d+).*", "$1")) >= 40 && fBuilt.contains("menuFits=true") && fBuilt.contains("unknown=[]")
                     && fStart.equals("started") && fOn.equals("gymSet=true wearing=true") && fPath.toString().equals("warmup>squats>plank>floor_stretch>smoothie>ended")
                     && fOff.equals("gymSet=false session=false");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fitness_club {} | date={} on: {} path={} off: {} {}", fBuilt, fStart, fOn, fPath, fOff, fOk ? "PASS" : "FAIL");
@@ -7212,6 +7219,7 @@ public class SceneShots implements FabricClientGameTest {
         pl.setHealth(pl.getMaxHealth());
         server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend " + id);
         com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+        FRESH_BUILD = true;
         // she came along: send her back to the stage (it stays loaded), so she isn't left out here when you go
         var her = SceneStage.girl();
         if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
@@ -7305,6 +7313,10 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
         });
         settle(ctx, 40, 400);
+        if (FRESH_BUILD) {
+            FRESH_BUILD = false;
+            refreshView(ctx, sp, o.getX() + v[0], o.getZ() + v[2]);
+        }
         ctx.runOnClient(mc -> mc.gui.setScreen(null));
         long cars0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn);
         ctx.waitTicks(4);
@@ -7386,6 +7398,24 @@ public class SceneShots implements FabricClientGameTest {
 
     /** For the log: times a retake rebuilt the whole view. */
     static int retakeRebuilds;
+    /** A district was just built: the next picture gets the world round its camera sent again and drawn again first. */
+    static volatile boolean FRESH_BUILD;
+    static int freshRefreshes;
+
+    /** Sends the world round (x, z) to your game again and has it rebuild its whole view (after a big build). */
+    static void refreshView(ClientGameTestContext ctx, TestSingleplayerContext sp, double x, double z) {
+        sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), x, z, 10));
+        ctx.waitTicks(10);
+        int rdWas = ctx.computeOnClient(mc -> {
+            int rd = mc.options.renderDistance().get();
+            mc.options.renderDistance().set(Math.max(2, rd - 1));
+            return rd;
+        });
+        ctx.waitTicks(5);
+        ctx.runOnClient(mc -> mc.options.renderDistance().set(rdWas));
+        settle(ctx, 20, 400);
+        freshRefreshes++;
+    }
 
     static void checkedShot(ClientGameTestContext ctx, String name) {
         java.nio.file.Path f = ctx.takeScreenshot(name);
@@ -7759,6 +7789,17 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /** A shot() view from a camera spot looking at a target spot (local to the district), you standing under the camera. */
+    /** The smoothie bar's menu: every letter of its name has the lime panel right behind it (none hanging in the air). */
+    static boolean menuFits(net.minecraft.server.level.ServerLevel lvl, int x0, int g, int z0) {
+        int za = z0 + 58, letters = 0;
+        for (int x = x0 + 60; x <= x0 + 120; x++) for (int y = g + 3; y <= g + 8; y++)
+            if (bid(lvl, x, y, za - 3).equals("white_concrete")) {
+                letters++;
+                if (!bid(lvl, x, y, za - 4).equals("lime_concrete")) return false;
+            }
+        return letters > 20;
+    }
+
     static double[] look(double cx, double cy, double cz, double tx, double ty, double tz) {
         double dx = tx - cx, dy = ty - cy, dz = tz - cz;
         return new double[]{cx, cy, cz, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))), cx, cz};

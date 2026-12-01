@@ -211,7 +211,8 @@ public final class FitnessClub {
             b.set(x, g + 2, za + 2, mc("lime_carpet"));
             stools++;
         }
-        for (int x = xa; x <= xb; x++) for (int y = g + 5; y <= g + 7; y++) b.set(x, y, za - 4, mc("lime_concrete"));
+        // the menu board: a lime panel wider than the name on it
+        for (int x = xa - 6; x <= xb + 6; x++) for (int y = g + 3; y <= g + 8; y++) b.set(x, y, za - 4, mc("lime_concrete"));
         Districts.sign(b, "SMOOTHIES", (xa + xb) / 2, g + 7, za - 3, Direction.SOUTH, 1, mc("white_concrete"));
     }
 
