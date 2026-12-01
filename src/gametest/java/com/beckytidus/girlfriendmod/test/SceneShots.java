@@ -6249,14 +6249,15 @@ public class SceneShots implements FabricClientGameTest {
                     var lvl = server.overworld();
                     var b = new com.beckytidus.girlfriendmod.city.BuildQueue.Builder(lvl);
                     int g = SceneStage.Y - 20;
-                    // a closed box 40 x 40 (four chunks' worth), a light every 4 blocks under the roof
+                    // a closed box 40 x 40 (four chunks' worth), a light every 3 blocks under the roof (so every spot of
+                    // floor is at least 9 bright once the light's worked out: 15 less 4 down and 1 + 1 across)
                     for (int x = lx; x < lx + 40; x++) for (int z = lz; z < lz + 40; z++) {
                         b.set(x, g, z, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
                         b.set(x, g + 6, z, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
                         for (int y = g + 1; y < g + 6; y++) {
                             boolean wall = x == lx || x == lx + 39 || z == lz || z == lz + 39;
                             b.set(x, y, z, wall ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
-                                : (y == g + 5 && (x - lx) % 4 == 2 && (z - lz) % 4 == 2) ? net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState()
+                                : (y == g + 5 && (x - lx) % 3 == 1 && (z - lz) % 3 == 1) ? net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState()
                                 : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                         }
                     }
