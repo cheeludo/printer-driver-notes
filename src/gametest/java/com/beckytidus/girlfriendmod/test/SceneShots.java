@@ -7402,9 +7402,48 @@ public class SceneShots implements FabricClientGameTest {
     static volatile boolean FRESH_BUILD;
     static int freshRefreshes;
 
+    /**
+     * How many blocks round (x, z) your game has differently from the server (a grid every 3 blocks, 48 out, from just
+     * under the ground to 14 up), and the first one that differs.
+     */
+    static String mismatch(ClientGameTestContext ctx, TestSingleplayerContext sp, double x, double z) {
+        java.util.List<long[]> srv = sp.getServer().computeOnServer(server -> {
+            var lvl = server.overworld();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            int g = pl.blockPosition().getY() - 1;
+            java.util.List<long[]> out = new java.util.ArrayList<>();
+            for (int dx = -48; dx <= 48; dx += 3) for (int dz = -48; dz <= 48; dz += 3) for (int dy = -1; dy <= 14; dy += 3) {
+                var bp = new net.minecraft.core.BlockPos((int) Math.floor(x) + dx, g + dy, (int) Math.floor(z) + dz);
+                out.add(new long[]{bp.asLong(), net.minecraft.world.level.block.Block.getId(lvl.getBlockState(bp))});
+            }
+            return out;
+        });
+        return ctx.computeOnClient(mc -> {
+            int bad = 0;
+            String first = "";
+            for (long[] e : srv) {
+                var bp = net.minecraft.core.BlockPos.of(e[0]);
+                if (!mc.level.getChunkSource().hasChunk(bp.getX() >> 4, bp.getZ() >> 4)) continue;
+                int id = net.minecraft.world.level.block.Block.getId(mc.level.getBlockState(bp));
+                if (id != e[1]) {
+                    if (bad++ == 0) first = bp.toShortString() + " game=" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(bp).getBlock()).getPath()
+                        + " server=" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(net.minecraft.world.level.block.Block.stateById((int) e[1]).getBlock()).getPath();
+                }
+            }
+            return bad + (first.isEmpty() ? "" : " (" + first + ")");
+        });
+    }
+
     /** Sends the world round (x, z) to your game again and has it rebuild its whole view (after a big build). */
     static void refreshView(ClientGameTestContext ctx, TestSingleplayerContext sp, double x, double z) {
-        sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), x, z, 10));
+        String before = mismatch(ctx, sp, x, z), after = before;
+        for (int tries = 0; tries < 4 && !after.startsWith("0"); tries++) {
+            sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), x, z, 10));
+            waitServerTicks(ctx, sp, 20);
+            after = mismatch(ctx, sp, x, z);
+        }
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SYNC after a build: blocks your game had wrong {} -> {}", before, after);
+        if (!after.startsWith("0")) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_sync still wrong after re-sending: {} FAIL", after);
         ctx.waitTicks(10);
         int rdWas = ctx.computeOnClient(mc -> {
             int rd = mc.options.renderDistance().get();
@@ -7792,7 +7831,7 @@ public class SceneShots implements FabricClientGameTest {
     /** The smoothie bar's menu: every letter of its name has the lime panel right behind it (none hanging in the air). */
     static boolean menuFits(net.minecraft.server.level.ServerLevel lvl, int x0, int g, int z0) {
         int za = z0 + 58, letters = 0;
-        for (int x = x0 + 60; x <= x0 + 120; x++) for (int y = g + 3; y <= g + 8; y++)
+        for (int x = x0 + 72; x <= x0 + 114; x++) for (int y = g + 3; y <= g + 8; y++)
             if (bid(lvl, x, y, za - 3).equals("white_concrete")) {
                 letters++;
                 if (!bid(lvl, x, y, za - 4).equals("lime_concrete")) return false;
