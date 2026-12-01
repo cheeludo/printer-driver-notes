@@ -135,7 +135,8 @@ past the tests, a test that would have caught it is added in the same change.
      chairlift, the springs and the village at night.
    - The night and evening clothes (satin pajamas, a lace babydoll, a silk kimono robe, a cozy knit lounge set, a
      midnight slip dress, a sequin mini, a cut-out bodycon, a lace bodysuit) each have a `look_wear_` picture.
-   - Her shapes (`figure_shapes`): the Figure menu's bust and rear pickers change her shapes and not her sliders,
+   - Her shapes (`figure_shapes`): five bust shapes (Natural, Round, Teardrop, Perky, Full & forward: out the furthest
+     at the front, logic test) each pictured from the side; the Figure menu's bust and rear pickers change her shapes and not her sliders,
      the painted bust changes with the shape (and not without it), with the round figure on clothes wrap over her
      bust (a shell for each shape), `/girlfriend figure shape` sets them and they're exported for the editor.
      Pictures: the menu, every rear shape from behind, every bust shape from the side. Logic tests: every shape is
@@ -210,7 +211,11 @@ changes pixels there and nowhere else (Keep inside the part) with red in the mid
 again. (The placing bar sits over the sheet: its buttons once never got their clicks.) A 64-wide square picture
 becomes her whole skin.
 
-The skimpier clothes (logic test): the string bikini, micro string bikini, cut-out monokini, tube top & micro shorts
+Leopard print (logic test): mostly tan ground with dark rosettes and spots and warmer middles, every middle ringed;
+choosing Leopard in the dress-up screen starts from tan and brown (a recoloured leopard piece keeps its colours).
+
+The skimpier clothes (logic test): the string bikini, micro string bikini, leopard string bikini (fixed colours,
+nothing the game would tint), cut-out monokini, tube top & micro shorts
 and cami & micro skirt cover both cups fully (the tube top on its own too), the front of her hips down between her legs, the middle of her seat, and the inside top of
 each leg. No clothes picture has the stray triangle of fabric by her shoulder (a helper once put the left leg's bit
 of a bottom there: seven pieces had it). In the game they're pictured on her front, side and back with the gym sets

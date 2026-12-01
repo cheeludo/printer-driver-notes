@@ -94,7 +94,7 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                     sy = ry;
                     sz = rz;
                 }
-                // her bust shape (natural, round, teardrop, perky): its proportions, how high it sits and its tilt
+                // her bust shape (natural, round, teardrop, perky, full & forward): its proportions, how high it sits and its tilt
                 if ("bust".equals(part.id) && g != null && g.bustShape != 0) {
                     float[] bs = com.beckytidus.girlfriendmod.content.FigureShapes.bust(g.bustShape);
                     sx *= bs[0];

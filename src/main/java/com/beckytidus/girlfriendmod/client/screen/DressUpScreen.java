@@ -396,7 +396,7 @@ public class DressUpScreen extends Screen {
         int slot = editSlot();
         Clothing.Piece p = pieces[slot];
         if (p == null) return;
-        set(slot, new Clothing.Piece(p.template(), p.color(), p.color2(), pattern));
+        set(slot, Clothing.withPattern(p, pattern)); // (leopard starts in tan and brown)
     }
 
     private void set(int slot, Clothing.Piece p) {

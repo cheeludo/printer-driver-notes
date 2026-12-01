@@ -840,10 +840,57 @@ class LogicTest {
     }
 
     @Test
+    void leopardPrintLooksLikeLeopard() {
+        // over a big patch of a piece: mostly tan ground, dark rosettes and spots, and warmer middles inside the rosettes
+        int[] n = new int[3];
+        int ringed = 0, middles = 0;
+        for (int i = 0; i < 400; i++)
+            for (int j = 0; j < 400; j++) {
+                double fx = i * 0.125, fy = j * 0.125;
+                int t = com.beckytidus.girlfriendmod.item.Clothing.leopardTone(fx, fy);
+                n[t]++;
+                if (t == 2 && i % 5 == 0 && j % 5 == 0) {
+                    // every middle has its rosette's dark ring close round it
+                    middles++;
+                    boolean dark = false;
+                    for (double a = 0; a < Math.PI * 2 && !dark; a += Math.PI / 12)
+                        for (double r = 0.1; r <= 1.2 && !dark; r += 0.1)
+                            dark = com.beckytidus.girlfriendmod.item.Clothing.leopardTone(fx + Math.cos(a) * r, fy + Math.sin(a) * r) == 1;
+                    if (dark) ringed++;
+                }
+            }
+        double all = 400 * 400;
+        assertTrue(n[0] / all > 0.45 && n[0] / all < 0.85, "ground " + n[0] / all);
+        assertTrue(n[1] / all > 0.12 && n[1] / all < 0.38, "dark " + n[1] / all);
+        assertTrue(n[2] / all > 0.04 && n[2] / all < 0.25, "middles " + n[2] / all);
+        assertEquals(middles, ringed, "a middle without its ring");
+        // choosing it: tan and brown to start with (only when it wasn't leopard already); the other patterns keep colours
+        var p = new com.beckytidus.girlfriendmod.item.Clothing.Piece("tube_top", 0xF0569B, 0xFFFFFF, "solid");
+        var leo = com.beckytidus.girlfriendmod.item.Clothing.withPattern(p, "leopard");
+        assertEquals(com.beckytidus.girlfriendmod.item.Clothing.LEOPARD_BASE, leo.color());
+        assertEquals(com.beckytidus.girlfriendmod.item.Clothing.LEOPARD_SPOT, leo.color2());
+        assertEquals("leopard", leo.pattern());
+        var pink = new com.beckytidus.girlfriendmod.item.Clothing.Piece("tube_top", 0xF0569B, 0x1E1E22, "leopard");
+        assertEquals(pink, com.beckytidus.girlfriendmod.item.Clothing.withPattern(pink, "leopard"), "recoloured leopard stays as it is");
+        assertEquals(0xF0569B, com.beckytidus.girlfriendmod.item.Clothing.withPattern(p, "dots").color());
+        assertTrue(com.beckytidus.girlfriendmod.item.Clothing.PATTERNS.contains("leopard"));
+        // a middle's colour sits between the two
+        for (int i = 0; i < 400; i++) {
+            double fx = i * 0.37, fy = i * 0.21;
+            if (com.beckytidus.girlfriendmod.item.Clothing.leopardTone(fx, fy) != 2) continue;
+            int c = com.beckytidus.girlfriendmod.item.Clothing.patternColor(leo, fx, fy);
+            for (int sh : new int[]{16, 8, 0}) {
+                int v = c >> sh & 0xFF, a = leo.color() >> sh & 0xFF, b = leo.color2() >> sh & 0xFF;
+                assertTrue(v <= Math.max(a, b) && v >= Math.min(a, b), "middle colour " + Integer.toHexString(c));
+            }
+        }
+    }
+
+    @Test
     void theSkimpyPiecesStillCoverHer() throws Exception {
         // revealing, never bare: both cups fully covered, the front of her hips down between her legs, and the middle of
         // her seat (in the game's own 512 picture: her body's front is x 160-224, y 160-256; its back x 256-320)
-        for (String id : new String[]{"string_bikini", "micro_string_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt"}) {
+        for (String id : new String[]{"string_bikini", "micro_string_bikini", "leopard_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt"}) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);
             java.util.function.BiPredicate<Integer, Integer> on = (x, y) -> ((im.getRGB(x, y) >>> 24) & 0xFF) == 255;
@@ -1142,12 +1189,24 @@ class LogicTest {
 
     // ---------------------------------------------------------------- her shapes (bust and rear)
 
+    private static boolean seenBust(int n) {
+        Set<String> a = new HashSet<>(), b = new HashSet<>();
+        for (int i = 0; i < n; i++)
+            if (!a.add(java.util.Arrays.toString(com.beckytidus.girlfriendmod.content.FigureShapes.bust(i))) || !b.add(java.util.Arrays.toString(com.beckytidus.girlfriendmod.content.FigureShapes.paintedBust(i)))) return false;
+        return true;
+    }
+
     @Test
     void herShapesAreDifferentAndStayInsideHer() {
-        assertEquals(4, com.beckytidus.girlfriendmod.content.FigureShapes.BUST.length);
+        assertEquals(5, com.beckytidus.girlfriendmod.content.FigureShapes.BUST.length);
         assertEquals(4, com.beckytidus.girlfriendmod.content.FigureShapes.REAR.length);
         assertTrue(java.util.Arrays.asList(com.beckytidus.girlfriendmod.content.FigureShapes.REAR).contains("Heart"));
-        assertEquals(0, com.beckytidus.girlfriendmod.content.FigureShapes.clampBust(4));
+        assertEquals(0, com.beckytidus.girlfriendmod.content.FigureShapes.clampBust(5));
+        assertEquals(4, com.beckytidus.girlfriendmod.content.FigureShapes.clampBust(-1));
+        // full & forward: out the furthest at the front of them all, and higher than natural
+        for (int i = 0; i < 4; i++) assertTrue(com.beckytidus.girlfriendmod.content.FigureShapes.bust(4)[2] > com.beckytidus.girlfriendmod.content.FigureShapes.bust(i)[2]);
+        assertTrue(com.beckytidus.girlfriendmod.content.FigureShapes.bust(4)[3] < 0);
+        assertTrue(seenBust(5), "bust shapes (and painted ones) all different");
         assertEquals(3, com.beckytidus.girlfriendmod.content.FigureShapes.clampRear(-1));
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < 4; i++) {

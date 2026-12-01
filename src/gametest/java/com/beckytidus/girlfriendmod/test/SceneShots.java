@@ -6724,24 +6724,26 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
                 String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
                     "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress",
-                    "string_bikini", "micro_string_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt"};
+                    "string_bikini", "micro_string_bikini", "leopard_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt",
+                    "tube_top:D9A55B:2B1A10:leopard;crop_cami_micro_skirt:1E1E22:1E1E22:solid"}; // (a whole look: the leopard pattern on a top)
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;
                 for (String id : gym) {
                     String sig = sp.getServer().computeOnServer(server -> {
                         var g = SceneStage.girl();
                         var pl = server.getPlayerList().getPlayers().get(0);
-                        var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.clothing(id);
+                        var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.clothing(id.split(":")[0]);
                         if (g == null || def == null) return "missing";
                         String c = String.format("%06X", def.defaultColor & 0xFFFFFF);
                         g.setHairDirect("");
                         g.setBustSize(1.4f);
-                        g.wearTemporarily(id + ":" + c + ":" + c + ":solid", 2400);
+                        g.wearTemporarily(id.contains(":") ? id : id + ":" + c + ":" + c + ":solid", 2400);
                         if (!pl.isPassenger()) pl.teleportTo(server.overworld(), g.getX() + 5, pl.getY(), g.getZ() - 3, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
                         return g.getClothesSignature();
                     });
+                    String shotName = id.contains(":") ? "leopard_" + id.split(":")[0] : id;
                     if (sig.contains(id)) wornOk++;
-                    worn.append(id).append(sig.contains(id) ? " on" : " NOT ON").append("; ");
+                    worn.append(shotName).append(sig.contains(id) ? " on" : " NOT ON").append("; ");
                     ctx.waitTicks(10);
                     float[] views = {15, 80, 195};
                     String[] names = {"front", "side", "back"};
@@ -6750,7 +6752,7 @@ public class SceneShots implements FabricClientGameTest {
                         ctx.runOnClient(mc -> around(mc, off, 2.3));
                         ctx.waitTicks(3);
                         ctx.runOnClient(mc -> around(mc, off, 2.3));
-                        checkedShot(ctx, "gym_" + id + "_" + names[v]);
+                        checkedShot(ctx, "gym_" + shotName + "_" + names[v]);
                     }
                 }
                 ctx.runOnClient(SceneShots::restore);
@@ -6971,10 +6973,11 @@ public class SceneShots implements FabricClientGameTest {
                     var skin = net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "textures/entity/girlfriend_base.png");
                     return new int[]{com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differ(skin, "bust=2.0", "bust=2.0;bshape=2"),
                         com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differ(skin, "bust=2.0", "bust=2.0;bshape=3"),
-                        com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differ(skin, "bust=2.0", "bust=2.0")};
+                        com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differ(skin, "bust=2.0", "bust=2.0"),
+                        com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differ(skin, "bust=2.0", "bust=2.0;bshape=4")};
                 });
                 // every rear shape from behind, every bust shape from the side (round figure on)
-                String[] rearNames = {"natural", "round_perky", "heart", "bubble"}, bustNames = {"natural", "round", "teardrop", "perky"};
+                String[] rearNames = {"natural", "round_perky", "heart", "bubble"}, bustNames = {"natural", "round", "teardrop", "perky", "full_forward"};
                 for (int i = 0; i < 4; i++) {
                     int si = i;
                     sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setRearShape(si); });
@@ -6987,7 +6990,7 @@ public class SceneShots implements FabricClientGameTest {
                 boolean wasRound = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.FigureLook.isRound());
                 ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.FigureLook.round = true);
                 long shells0 = com.beckytidus.girlfriendmod.client.parts.BodyPartLayer.bustShells;
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < bustNames.length; i++) {
                     int si = i;
                     sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setBustShape(si); });
                     ctx.waitTicks(4);
@@ -7028,7 +7031,7 @@ public class SceneShots implements FabricClientGameTest {
                         return "no export: " + e;
                     }
                 });
-                boolean ok = picked.equals("bust=2 rear=3 belly=1 sizes=1.8/1.8/1.5") && slidersBefore[0] == 1.8f && diffs[0] > 30 && diffs[1] > 30 && diffs[2] == 0 && shells >= 4
+                boolean ok = picked.equals("bust=2 rear=3 belly=1 sizes=1.8/1.8/1.5") && slidersBefore[0] == 1.8f && diffs[0] > 30 && diffs[1] > 30 && diffs[2] == 0 && diffs[3] > 30 && shells >= 5
                     && smoothDrawn[0] == 0 && smoothDrawn[1] > 0 && exported.equals("Round/Heart/Smooth onHer=1/2/1");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK figure_shapes picked: {} paintedDiffs={},{},{} shells={} smoothRows={},{} exported={} {}", picked, diffs[0], diffs[1], diffs[2], shells,
                     smoothDrawn[0], smoothDrawn[1], exported, ok ? "PASS" : "FAIL");

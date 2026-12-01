@@ -1,0 +1,11 @@
+{
+  "name": "Leopard String Bikini",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#D9A55B",
+  "texture": "leopard_bikini"
+}

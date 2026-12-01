@@ -133,21 +133,7 @@ public final class Clothing {
         return switch (pattern) {
             case "checker" -> (((int) Math.floor(fx / 2) + (int) Math.floor(fy / 2)) & 1) == 1;
             case "gingham" -> mod(fx, 2.5) < 0.55 || mod(fy, 2.5) < 0.55;
-            case "leopard" -> {
-                // rosettes: a broken ring round a random spot in each little cell
-                double c = 2.6;
-                int cx = (int) Math.floor(fx / c), cy = (int) Math.floor(fy / c);
-                boolean on = false;
-                for (int dx = -1; dx <= 1 && !on; dx++)
-                    for (int dy = -1; dy <= 1 && !on; dy++) {
-                        long h = hash(cx + dx, cy + dy);
-                        double px = (cx + dx + 0.25 + 0.5 * ((h & 0xFF) / 255.0)) * c, py = (cy + dy + 0.25 + 0.5 * (((h >> 8) & 0xFF) / 255.0)) * c;
-                        double r = 0.75 + 0.35 * (((h >> 16) & 0xFF) / 255.0), d = Math.hypot(fx - px, fy - py) / r;
-                        double ang = Math.atan2(fy - py, fx - px);
-                        if (d > 0.55 && d < 0.95 && Math.sin(ang * 3 + (h & 7)) > -0.55) on = true;
-                    }
-                yield on;
-            }
+            case "leopard" -> leopardTone(fx, fy) == 1;
             case "zebra" -> Math.sin(fy * 1.5 + Math.sin(fx * 0.55) * 1.8 + Math.sin(fx * 0.17 + fy * 0.3)) > 0.35;
             case "stars" -> {
                 double cx = mod(fx + (Math.floor(fy / 4) % 2) * 2, 4) - 2, cy = mod(fy, 4) - 2;
@@ -170,6 +156,58 @@ public final class Clothing {
             }
             default -> patternAt(pattern, (int) Math.floor(fx), (int) Math.floor(fy));
         };
+    }
+
+    /** Classic leopard print: a warm tan with dark brown rosettes (what choosing Leopard starts from). */
+    public static final int LEOPARD_BASE = 0xD9A55B, LEOPARD_SPOT = 0x2B1A10;
+
+    /**
+     * Leopard print at (fx, fy) in skin units: 0 the ground, 1 the dark of a rosette (its broken ring, or a small solid
+     * spot between them), 2 a rosette's warmer middle.
+     */
+    public static int leopardTone(double fx, double fy) {
+        double c = 2.6;
+        int cx = (int) Math.floor(fx / c), cy = (int) Math.floor(fy / c);
+        int tone = 0;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++) {
+                long h = hash(cx + dx, cy + dy);
+                double px = (cx + dx + 0.25 + 0.5 * ((h & 0xFF) / 255.0)) * c, py = (cy + dy + 0.25 + 0.5 * (((h >> 8) & 0xFF) / 255.0)) * c;
+                double r = 0.75 + 0.35 * (((h >> 16) & 0xFF) / 255.0), d = Math.hypot(fx - px, fy - py) / r;
+                if ((h >> 24 & 7) == 0) {
+                    // a small solid spot, not a rosette
+                    if (d < 0.42) return 1;
+                    continue;
+                }
+                double ang = Math.atan2(fy - py, fx - px);
+                if (d > 0.55 && d < 0.95 && Math.sin(ang * 3 + (h & 7)) > -0.55) return 1;
+                if (d <= 0.55) tone = 2;
+            }
+        return tone;
+    }
+
+    /**
+     * The piece in a pattern. Leopard starts from the classic tan and brown (then any colour can be picked); the others
+     * keep the piece's colours.
+     */
+    public static Piece withPattern(Piece p, String pattern) {
+        if (pattern.equals("leopard") && !p.pattern().equals("leopard")) return new Piece(p.template(), LEOPARD_BASE, LEOPARD_SPOT, pattern);
+        return new Piece(p.template(), p.color(), p.color2(), pattern);
+    }
+
+    /** The colour a pattern puts at (fx, fy): a leopard rosette's middle is between its two colours, a little warmer. */
+    public static int patternColor(Piece p, double fx, double fy) {
+        if (p.pattern().equals("leopard")) {
+            int t = leopardTone(fx, fy);
+            if (t == 1) return p.color2();
+            if (t == 2) {
+                int a = p.color(), b = p.color2();
+                int r = (int) (((a >> 16) & 0xFF) * 0.72 + ((b >> 16) & 0xFF) * 0.28), g = (int) (((a >> 8) & 0xFF) * 0.62 + ((b >> 8) & 0xFF) * 0.38), bl = (int) ((a & 0xFF) * 0.55 + (b & 0xFF) * 0.45);
+                return r << 16 | g << 8 | bl;
+            }
+            return p.color();
+        }
+        return patternAtFine(p.pattern(), fx, fy) ? p.color2() : p.color();
     }
 
     private static double mod(double a, double m) {

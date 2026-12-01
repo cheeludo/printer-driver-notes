@@ -5,7 +5,7 @@ package com.beckytidus.girlfriendmod.content;
  * form, the slider still sets how big). Pure numbers, so they're tested on their own.
  */
 public final class FigureShapes {
-    public static final String[] BUST = {"Natural", "Round", "Teardrop", "Perky"};
+    public static final String[] BUST = {"Natural", "Round", "Teardrop", "Perky", "Full & forward"};
     public static final String[] REAR = {"Natural", "Round & perky", "Heart", "Bubble"};
     /** Her belly: as it is, or smooth (rounded corners and a gradual waist, a flat toned look). */
     public static final String[] BELLY = {"As is", "Smooth"};
@@ -46,6 +46,7 @@ public final class FigureShapes {
             case 1 -> new float[]{1.0f, 1.12f, 1.08f, -0.25f, 0f};    // round: as tall as wide, full all round
             case 2 -> new float[]{1.0f, 1.12f, 1.0f, 0.35f, 9f};      // teardrop: fuller lower down
             case 3 -> new float[]{0.95f, 0.94f, 1.1f, -0.45f, -8f};   // perky: higher, lifted, more forward
+            case 4 -> new float[]{1.04f, 1.06f, 1.32f, -0.55f, -5f};  // full & forward: round, high, and out the most at the front
             default -> new float[]{1f, 1f, 1f, 0f, 0f};
         };
     }
@@ -56,6 +57,7 @@ public final class FigureShapes {
             case 1 -> new float[]{1.06f, 1.08f, -0.15f};
             case 2 -> new float[]{1.0f, 1.12f, 0.4f};
             case 3 -> new float[]{0.95f, 0.9f, -0.4f};
+            case 4 -> new float[]{1.06f, 1.0f, -0.5f};
             default -> new float[]{1f, 1f, 0f};
         };
     }
