@@ -6641,7 +6641,10 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     String asking = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
-                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        // the girl who asked (a spare one the test made can be about too)
+                        var id = com.beckytidus.girlfriendmod.interaction.DateDay.lastAsker;
+                        var e = id == null ? null : server.overworld().getEntity(id);
+                        var g = e instanceof GirlFriendEntity gg ? gg : com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
                         if (g == null) return "noGirl";
                         boolean a = g.asks().busy() && com.beckytidus.girlfriendmod.interaction.DateDay.asked > asked0;
                         if (a) g.asks().answer(pl, g.asks().seq(), true);

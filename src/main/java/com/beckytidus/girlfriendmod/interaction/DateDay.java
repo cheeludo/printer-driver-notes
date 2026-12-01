@@ -111,8 +111,8 @@ public final class DateDay {
     /** For tests: asked, said yes and started. Set forcePlace to ask for that place whatever the day and time. */
     public static volatile int asked, accepted;
     public static volatile String forcePlace = null;
-    /** For tests: the girl on the last date out. */
-    public static volatile UUID lastGirl;
+    /** For tests: the girl on the last date out, and the last one to ask. */
+    public static volatile UUID lastGirl, lastAsker;
     private static final Map<UUID, Long> ASKED_ON = new HashMap<>();
 
     private DateDay() {
@@ -169,6 +169,7 @@ public final class DateDay {
             ASKED_ON.put(p.getUUID(), day);
             forcePlace = null;
             asked++;
+            lastAsker = g.getUUID();
             Spot go = s;
             g.asks().ask(p, g.pick(s.asks),
                 () -> go(p, g, go),
