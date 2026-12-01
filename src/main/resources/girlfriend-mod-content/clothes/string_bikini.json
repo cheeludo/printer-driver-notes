@@ -1,0 +1,11 @@
+{
+  "name": "String Bikini",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#F0569B",
+  "texture": "string_bikini"
+}

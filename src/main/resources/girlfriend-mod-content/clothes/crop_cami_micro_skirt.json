@@ -1,0 +1,11 @@
+{
+  "name": "Crop Cami & Micro Skirt",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#D8C2F5",
+  "category": "Full Body/Casual",
+  "texture": "crop_cami_micro_skirt"
+}

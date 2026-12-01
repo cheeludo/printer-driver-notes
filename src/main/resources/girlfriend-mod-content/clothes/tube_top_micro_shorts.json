@@ -1,0 +1,11 @@
+{
+  "name": "Tube Top & Micro Shorts",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#F4F0E8",
+  "category": "Full Body/Casual",
+  "texture": "tube_top_micro_shorts"
+}

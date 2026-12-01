@@ -200,6 +200,18 @@ before its light was worked out: a quarter of the car showroom stayed dark.) `re
 mall's shops and showroom. Held chunks tick, so at most 256 are held for the full time: past that the oldest go
 after 40 ticks (a world build holding thousands took three times as long).
 
-The Valerie editor (tools/test_editor.py, run on the built "Valerie Editor.html" before it's delivered): it loads in
-headless Chrome without errors, lists the belly choices, and its smooth waist has no corners (the same measure as
-the logic test).
+The Valerie editor (built with tools/build_editor.py; tools/test_editor.py run on it before it's delivered): it loads
+in headless Chrome without errors, lists the belly choices, and its smooth waist has no corners (the same measure as
+the logic test). Importing a picture (a red disc with an outline on a noisy off-white background, and a blue dot):
+the window opens; Remove background (the real button) takes off every corner and edge, keeps the disc, its outline
+and the dot, and leaves about the disc's and dot's area; undo brings it back; Click to remove (a real click) takes off
+just the dot. Placed on her body's front it's fitted to exactly that face, a real mouse drag moves it, Put it on
+changes pixels there and nowhere else (Keep inside the part) with red in the middle, and Ctrl+Z takes it all off
+again. (The placing bar sits over the sheet: its buttons once never got their clicks.) A 64-wide square picture
+becomes her whole skin.
+
+The skimpier clothes (logic test): the string bikini, cut-out monokini, tube top & micro shorts and cami & micro skirt
+cover both cups fully, the front of her hips down between her legs, the middle of her seat, and the inside top of
+each leg. No clothes picture has the stray triangle of fabric by her shoulder (a helper once put the left leg's bit
+of a bottom there: seven pieces had it). In the game they're pictured on her front, side and back with the gym sets
+(`gym_outfits`).

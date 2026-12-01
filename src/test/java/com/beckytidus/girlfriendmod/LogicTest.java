@@ -840,6 +840,47 @@ class LogicTest {
     }
 
     @Test
+    void theSkimpyPiecesStillCoverHer() throws Exception {
+        // revealing, never bare: both cups fully covered, the front of her hips down between her legs, and the middle of
+        // her seat (in the game's own 512 picture: her body's front is x 160-224, y 160-256; its back x 256-320)
+        for (String id : new String[]{"string_bikini", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt"}) {
+            var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
+            assertNotNull(im, id);
+            java.util.function.BiPredicate<Integer, Integer> on = (x, y) -> ((im.getRGB(x, y) >>> 24) & 0xFF) == 255;
+            for (float[] cup : new float[][]{{178.5f, 193f}, {205.5f, 193f}})
+                for (int y = (int) (cup[1] - 10); y <= cup[1] + 10; y++)
+                    for (int x = (int) (cup[0] - 11); x <= cup[0] + 11; x++) {
+                        float ex = (x + 0.5f - cup[0]) / 11f, ey = (y + 0.5f - cup[1]) / 10f;
+                        if (ex * ex + ey * ey <= 1) assertTrue(on.test(x, y), id + " leaves a cup uncovered at " + x + "," + y);
+                    }
+            for (int y = 244; y < 256; y++)
+                for (int x = 186; x < 198; x++) assertTrue(on.test(x, y), id + " leaves the front of her hips bare at " + x + "," + y);
+            for (int y = 246; y < 256; y++)
+                for (int x = 283; x < 293; x++) assertTrue(on.test(x, y), id + " leaves the middle of her seat bare at " + x + "," + y);
+            // and between her legs: the inside top corner of each leg's front
+            assertTrue(on.test(62, 161) && on.test(161, 417), id + " leaves the top of a leg bare between her legs");
+        }
+    }
+
+    @Test
+    void noClothesHaveTheStrayTriangleByHerShoulder() throws Exception {
+        // briefs() once drew the left leg's gusset at the top corner of her body's front (y 160 instead of 416): a little
+        // triangle of fabric by her shoulder. Find that exact shape in any picture.
+        var bad = new java.util.ArrayList<String>();
+        try (var files = java.nio.file.Files.list(java.nio.file.Path.of("src/main/resources/assets/girlfriend-mod/textures/clothes"))) {
+            for (var f : files.filter(p -> p.toString().endsWith(".png")).sorted().toList()) {
+                var im = javax.imageio.ImageIO.read(f.toFile());
+                if (im == null || im.getWidth() != 512) continue;
+                java.util.function.BiPredicate<Integer, Integer> on = (x, y) -> ((im.getRGB(x, y) >>> 24) & 0xFF) > 0;
+                boolean tri = on.test(161, 160) && on.test(166, 160) && on.test(161, 163) && on.test(163, 161) && on.test(160, 165)
+                    && !on.test(174, 160) && !on.test(172, 161) && !on.test(166, 165) && !on.test(165, 166) && !on.test(163, 167);
+                if (tri) bad.add(f.getFileName().toString());
+            }
+        }
+        assertTrue(bad.isEmpty(), "stray triangle by her shoulder in " + bad);
+    }
+
+    @Test
     void theGymSetsCoverHerAndKeepTheirTrim() throws Exception {
         // (a pair of short shorts once left the round shapes of her rear bare: they take their picture from her low back
         // and the tops of the backs of her legs; and white trim came out tinted, because the game recolours anything grey)
