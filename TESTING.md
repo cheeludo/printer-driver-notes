@@ -215,7 +215,10 @@ Leopard print (logic test): mostly tan ground with dark rosettes and spots and w
 choosing Leopard in the dress-up screen starts from tan and brown (a recoloured leopard piece keeps its colours).
 
 The skimpier clothes (logic test): the string bikini, micro string bikini, leopard string bikini (fixed colours,
-nothing the game would tint), cut-out monokini, tube top & micro shorts
+nothing the game would tint), the alt and glam set (courier crop uniform, crop tank & lace-up shorts, vinyl corset
+set, corset & vinyl leggings, latex catsuit and plunge monokini: their plunges are cut row by row to stay off her
+cups; the striped off-shoulder crop, moto jacket and turtleneck crop cover her cups; the bike and grommet shorts her
+hips and seat), cut-out monokini, tube top & micro shorts
 and cami & micro skirt cover both cups fully (the tube top on its own too), the front of her hips down between her legs, the middle of her seat, and the inside top of
 each leg. No clothes picture has the stray triangle of fabric by her shoulder (a helper once put the left leg's bit
 of a bottom there: seven pieces had it). In the game they're pictured on her front, side and back with the gym sets

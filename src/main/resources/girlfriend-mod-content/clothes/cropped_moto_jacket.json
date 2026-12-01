@@ -1,0 +1,10 @@
+{
+  "name": "Cropped Moto Jacket",
+  "slot": "top",
+  "cost": 4,
+  "tags": [
+    "cold"
+  ],
+  "default_color": "#1E1E22",
+  "texture": "cropped_moto_jacket"
+}

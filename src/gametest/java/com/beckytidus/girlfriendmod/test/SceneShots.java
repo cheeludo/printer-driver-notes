@@ -6725,7 +6725,12 @@ public class SceneShots implements FabricClientGameTest {
                 String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
                     "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress",
                     "string_bikini", "micro_string_bikini", "leopard_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt",
-                    "tube_top:D9A55B:2B1A10:leopard;skirt:1E1E22:FFFFFF:solid"}; // (a look: the leopard pattern on a top, with a plain skirt)
+                    "tube_top:D9A55B:2B1A10:leopard;skirt:1E1E22:FFFFFF:solid", // (a look: the leopard pattern on a top, with a plain skirt)
+                    "courier_crop_uniform", "laceup_shorts_crop_tank", "vinyl_corset_set", "corset_vinyl_leggings", "latex_catsuit", "plunge_monokini",
+                    // the new tops, bottoms and boots, worn as looks
+                    "striped_offshoulder_crop:F4F0E8:F4F0E8:solid;grommet_belt_shorts:1E1E22:1E1E22:solid;pink_striped_thigh_highs:F4F0E8:1E1E22:solid",
+                    "cropped_moto_jacket:1E1E22:1E1E22:solid;embroidered_bike_shorts:1E1E22:1E1E22:solid;thigh_high_fishnets:1E1E22:1E1E22:solid",
+                    "turtleneck_crop:E8DCCB:E8DCCB:solid;pleated_skirt:5A4632:5A4632:solid;buckle_platform_boots:1E1E22:1E1E22:solid"};
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;
                 for (String id : gym) {
@@ -6743,7 +6748,7 @@ public class SceneShots implements FabricClientGameTest {
                         if (!pl.isPassenger()) pl.teleportTo(server.overworld(), g.getX() + 5, pl.getY(), g.getZ() - 3, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
                         return g.getClothesSignature();
                     });
-                    String shotName = id.contains(":") ? "leopard_" + id.split(":")[0] : id;
+                    String shotName = !id.contains(":") ? id : id.contains(":leopard") ? "leopard_" + id.split(":")[0] : "look_" + id.split(":")[0];
                     if (sig.contains(id)) wornOk++;
                     worn.append(shotName).append(sig.contains(id) ? " on" : " NOT ON").append("; ");
                     ctx.waitTicks(10);

@@ -890,17 +890,22 @@ class LogicTest {
     void theSkimpyPiecesStillCoverHer() throws Exception {
         // revealing, never bare: both cups fully covered, the front of her hips down between her legs, and the middle of
         // her seat (in the game's own 512 picture: her body's front is x 160-224, y 160-256; its back x 256-320)
-        for (String id : new String[]{"string_bikini", "micro_string_bikini", "leopard_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt"}) {
+        var tops = java.util.Set.of("tube_top", "striped_offshoulder_crop", "cropped_moto_jacket", "turtleneck_crop");
+        var bottoms = java.util.Set.of("embroidered_bike_shorts", "grommet_belt_shorts");
+        for (String id : new String[]{"string_bikini", "micro_string_bikini", "leopard_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt",
+            "striped_offshoulder_crop", "cropped_moto_jacket", "turtleneck_crop", "embroidered_bike_shorts", "grommet_belt_shorts", "courier_crop_uniform",
+            "laceup_shorts_crop_tank", "vinyl_corset_set", "corset_vinyl_leggings", "latex_catsuit", "plunge_monokini"}) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);
             java.util.function.BiPredicate<Integer, Integer> on = (x, y) -> ((im.getRGB(x, y) >>> 24) & 0xFF) == 255;
-            for (float[] cup : new float[][]{{178.5f, 193f}, {205.5f, 193f}})
-                for (int y = (int) (cup[1] - 10); y <= cup[1] + 10; y++)
-                    for (int x = (int) (cup[0] - 11); x <= cup[0] + 11; x++) {
-                        float ex = (x + 0.5f - cup[0]) / 11f, ey = (y + 0.5f - cup[1]) / 10f;
-                        if (ex * ex + ey * ey <= 1) assertTrue(on.test(x, y), id + " leaves a cup uncovered at " + x + "," + y);
-                    }
-            if (id.equals("tube_top")) continue; // (a top: her bottoms cover the rest)
+            if (!bottoms.contains(id))
+                for (float[] cup : new float[][]{{178.5f, 193f}, {205.5f, 193f}})
+                    for (int y = (int) (cup[1] - 10); y <= cup[1] + 10; y++)
+                        for (int x = (int) (cup[0] - 11); x <= cup[0] + 11; x++) {
+                            float ex = (x + 0.5f - cup[0]) / 11f, ey = (y + 0.5f - cup[1]) / 10f;
+                            if (ex * ex + ey * ey <= 1) assertTrue(on.test(x, y), id + " leaves a cup uncovered at " + x + "," + y);
+                        }
+            if (tops.contains(id)) continue; // (a top: her bottoms cover the rest)
             for (int y = 244; y < 256; y++)
                 for (int x = 186; x < 198; x++) assertTrue(on.test(x, y), id + " leaves the front of her hips bare at " + x + "," + y);
             for (int y = 246; y < 256; y++)

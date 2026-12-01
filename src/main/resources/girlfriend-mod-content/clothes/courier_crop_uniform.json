@@ -1,0 +1,11 @@
+{
+  "name": "Courier Crop Uniform",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#5B3A22",
+  "category": "Full Body/Casual",
+  "texture": "courier_crop_uniform"
+}

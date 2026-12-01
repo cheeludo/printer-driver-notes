@@ -1,0 +1,10 @@
+{
+  "name": "Grommet Belt Hot Shorts",
+  "slot": "bottom",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#1E1E22",
+  "texture": "grommet_belt_shorts"
+}

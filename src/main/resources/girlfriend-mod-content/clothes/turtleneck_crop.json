@@ -1,0 +1,8 @@
+{
+  "name": "Turtleneck Crop Top",
+  "slot": "top",
+  "cost": 2,
+  "tags": [],
+  "default_color": "#E8DCCB",
+  "texture": "turtleneck_crop"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Plunge Monokini",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#1E1E22",
+  "texture": "plunge_monokini"
+}

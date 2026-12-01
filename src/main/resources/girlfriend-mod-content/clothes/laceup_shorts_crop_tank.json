@@ -1,0 +1,11 @@
+{
+  "name": "Crop Tank & Lace-Up Shorts",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#B8B8BE",
+  "category": "Full Body/Casual",
+  "texture": "laceup_shorts_crop_tank"
+}
