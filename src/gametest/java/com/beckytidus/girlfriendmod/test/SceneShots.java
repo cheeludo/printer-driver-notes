@@ -5559,6 +5559,16 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     ctx.waitTicks(30);
                     if (bell != null) {
+                        var bp = net.minecraft.core.BlockPos.containing(bell[0], bell[1], bell[2]);
+                        String cliBell = ctx.computeOnClient(mc -> "game: block=" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(bp).getBlock()).getPath()
+                            + " chunk=" + mc.level.getChunkSource().hasChunk(bp.getX() >> 4, bp.getZ() >> 4) + String.format(java.util.Locale.ROOT, " you=%.0f,%.0f,%.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ())
+                            + " screen=" + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()) + " vehicle=" + mc.player.getVehicle());
+                        String srvBell = sp.getServer().computeOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            return String.format(java.util.Locale.ROOT, "server: you=%.0f,%.0f,%.0f vehicle=%s watching=%s", pl.getX(), pl.getY(), pl.getZ(), pl.getVehicle(),
+                                server.overworld().getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(bp), false).contains(pl));
+                        });
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input bell at {}: {} | {}", bp.toShortString(), cliBell, srvBell);
                         aim(ctx, bell[0], bell[1], bell[2]);
                         String looking = readyToClick(ctx, sp);
                         aim(ctx, bell[0], bell[1], bell[2]);
