@@ -1474,6 +1474,15 @@ public class SceneShots implements FabricClientGameTest {
                         if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     for (int x = 3990; x <= 4010; x++) for (int z = 3700; z <= 4010; z++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
                     for (int x = 3996; x <= 4004; x++) for (int yy = y; yy < y + 4; yy++) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, 3955), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                    return "ok";
+                });
+                // (the jet comes once you've arrived: spawned in the same tick as the teleport, your game never gets it)
+                waitServerTicks(ctx, sp, 20);
+                ctx.waitTicks(10);
+                setup = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    int y = SceneStage.Y + 1;
                     var jet = new com.beckytidus.girlfriendmod.entity.JetEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.JET, lvl);
                     jet.snapTo(4000.5, y, 3995.5, 180, 0);
                     lvl.addFreshEntity(jet);
@@ -1502,6 +1511,7 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     return jet.getPassengers().size() + " " + target;
                 });
+                for (int w = 0; w < 60 && !ctx.computeOnClient(mc -> mc.player.getVehicle() != null); w += 5) ctx.waitTicks(5);
                 String[] su = setup.split(" ");
                 int seats = Integer.parseInt(su[0]);
                 java.util.UUID husk = su.length > 1 ? java.util.UUID.fromString(su[1]) : null;
@@ -1927,7 +1937,7 @@ public class SceneShots implements FabricClientGameTest {
                     if (her != null && her.getVehicle() == null) her.teleportTo(c.getX() + fwd.x * 4.6, c.getY(), c.getZ() + fwd.z * 4.6);
                     return c.getUUID().toString();
                 });
-                ctx.waitTicks(110);
+                waitServerTicks(ctx, sp, 110); // (stopped 40 ticks, then a honk: server ticks, which a busy server runs fewer of)
                 String stopRes = sp.getServer().computeOnServer(server -> {
                     if (blockTest.equals("none")) return "noCar";
                     var e = server.overworld().getEntity(java.util.UUID.fromString(blockTest));
@@ -6223,10 +6233,10 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> around(mc, 50, 6.5));
                 ctx.takeScreenshot("mommy_mode_tall");
                 ctx.runOnClient(SceneShots::restore);
-                ctx.waitTicks(220);
+                waitServerTicks(ctx, sp, 220);
                 int heals1 = com.beckytidus.girlfriendmod.interaction.MommyMode.heals;
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend mommy"));
-                ctx.waitTicks(120);
+                waitServerTicks(ctx, sp, 120);
                 String after = sp.getServer().computeOnServer(server -> {
                     var g = SceneStage.girl();
                     g.setNoAi(false);
