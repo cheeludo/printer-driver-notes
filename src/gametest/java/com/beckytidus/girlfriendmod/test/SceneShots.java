@@ -248,7 +248,14 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.takeScreenshot(id + "_7_room");
                 }
                 if (id.startsWith("eyes_") || id.startsWith("look_wear_") || id.startsWith("look_figure_") || id.equals("hold") || id.equals("couch_tummy")) {
-                    // right up to her face, so the eyes can be checked
+                    // right up to her face, so the eyes can be checked (you step aside first: she turns to look at you,
+                    // and the camera in front of her face would be inside you)
+                    sp.getServer().runOnServer(server -> {
+                        var g = SceneStage.girl();
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        if (g != null && !pl.isPassenger() && (id.startsWith("look_") || id.startsWith("eyes_"))) pl.teleportTo(server.overworld(), g.getX() + 4, pl.getY(), g.getZ() + 1, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
+                    });
+                    ctx.waitTicks(3);
                     for (int k = 0; k < 2; k++) {
                         ctx.runOnClient(mc -> face(mc, id.startsWith("look_") ? 1.25 : 1.52, id.startsWith("look_") ? 1.7 : 0.9));
                         ctx.waitTicks(2);
@@ -3676,10 +3683,13 @@ public class SceneShots implements FabricClientGameTest {
                                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
                             });
                             ctx.waitTicks(vi == 0 ? 160 : 70);
-                            sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), o.getX() + v[0], o.getZ() + v[2], 10));
-                            ctx.waitTicks(10);
                             settle(ctx, 5, 200);
-                            checkedShot(ctx, "district_" + id + "_" + (vi + 1));
+                            String dName = "district_" + id + "_" + (vi + 1);
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} {} camAt={} you={}", dName, ctx.computeOnClient(SceneShots::renderStatus), ctx.computeOnClient(SceneShots::aimHit),
+                                ctx.computeOnClient(mc -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(net.minecraft.core.BlockPos.containing(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos)).getBlock()).getPath()),
+                                ctx.computeOnClient(mc -> mc.player == null ? "?" : String.format(java.util.Locale.ROOT, "%.0f,%.0f,%.0f cam=%.0f,%.0f,%.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ(),
+                                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos.x, com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos.y, com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos.z)));
+                            checkedShot(ctx, dName);
                             sp.getServer().runOnServer(server -> {
                                 if (DIST_MODE[0] != null && DIST_MODE[0] != net.minecraft.world.level.GameType.SPECTATOR) server.getPlayerList().getPlayers().get(0).setGameMode(DIST_MODE[0]);
                                 DIST_MODE[0] = null;
@@ -5577,7 +5587,8 @@ public class SceneShots implements FabricClientGameTest {
                     } else riOut.append("bellOpens=nobell clickBuy=nobell ");
                     // 2b. the shops are lit (you can see in them at night): light at every counter
                     String dark = "";
-                    for (int lt = 0; lt < 10; lt++) {
+                    // (light spreads a little at a time after a big build, slower on a busy server: up to 30 seconds)
+                    for (int lt = 0; lt < 30; lt++) {
                         if (lt > 0) ctx.waitTicks(20);
                         dark = sp.getServer().computeOnServer(server -> {
                         var lvl = server.overworld();
@@ -5604,8 +5615,8 @@ public class SceneShots implements FabricClientGameTest {
                     sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), riMall.getX() + 273.5, riMall.getY() + 1, riMall.getZ() + 50.5, java.util.Set.of(), 0, 0, true));
                     ctx.waitTicks(60);
                     String showroom = "";
-                    // (light is worked out a little at a time after a big build: up to 20 seconds)
-                    for (int lt = 0; lt < 20; lt++) {
+                    // (light is worked out a little at a time after a big build: up to 40 seconds on a busy server)
+                    for (int lt = 0; lt < 40; lt++) {
                         if (lt > 0) ctx.waitTicks(20);
                         showroom = sp.getServer().computeOnServer(server -> {
                             var lvl = server.overworld();
@@ -5724,8 +5735,8 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     ctx.waitTicks(2);
                     ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                    // (walk until she has your hand, up to 3 seconds)
-                    for (int w = 0; w < 60; w += 5) {
+                    // (walk until she has your hand, up to 6 seconds: a busy server takes longer)
+                    for (int w = 0; w < 120; w += 5) {
                         ctx.waitTicks(5);
                         if (sp.getServer().computeOnServer(server -> liveGirl(server, server.getPlayerList().getPlayers().get(0)).getCloseness() == com.beckytidus.girlfriendmod.interaction.Closeness.SKATE)) break;
                     }
@@ -7037,11 +7048,6 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
         });
         settle(ctx, 40, 400);
-        // your game gets the world round the camera again as the server has it (after a big build it could still
-        // have the old ground: districts half drawn, you "inside" a hill that's gone)
-        sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), o.getX() + v[0], o.getZ() + v[2], 10));
-        ctx.waitTicks(10);
-        settle(ctx, 5, 200);
         ctx.runOnClient(mc -> mc.gui.setScreen(null));
         long cars0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn);
         ctx.waitTicks(4);

@@ -124,8 +124,8 @@ past the tests, a test that would have caught it is added in the same change.
    - a picture taken with your eyes inside a block in your game (`eyes_clear`: the game paints that block over the
      whole screen). While a picture is taken you're a spectator (no falling, nothing painted over the screen; your
      game and the server once put you two blocks apart, inside the floor), stood at the lowest dry spot with room
-     for your feet and eyes, and your game is sent the world round the camera again as the server has it (after a
-     big build it could still have the old ground: buildings half there). Your game mode is put back after.
+     for your feet and eyes. Your game mode is put back after. An empty picture is retaken after your game is sent
+     the world round the camera again as the server has it, and that area is drawn again.
 
    Pictures the game dims on purpose (asleep in `dream_together`) are judged with their contrast stretched, so an
    empty one still fails.
