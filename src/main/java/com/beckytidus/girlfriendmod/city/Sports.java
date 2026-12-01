@@ -49,6 +49,8 @@ public final class Sports {
         long lapStart, swimStart = -1;
         double lastX = Double.NaN, lastZ = Double.NaN;
         public boolean onIce;
+        /** When you stepped onto the ice (she has a few seconds to take your hand, if she was busy right then). */
+        public long iceSince = -1;
 
         int add(String sport) {
             return scored.merge(sport, 1, Integer::sum);
@@ -248,11 +250,16 @@ public final class Sports {
                 if (gf.getCloseness() == Closeness.HAND && gf.getClosenessPartner() == p.getId()) {
                     gf.setCloseness(Closeness.SKATE, p.getId());
                     skates++;
-                } else if (!c.onIce && gf.getCloseness() == Closeness.NONE && Closeness.start(gf, p, Closeness.SKATE) == null) skates++;
+                } else if ((!c.onIce || now - c.iceSince < 100) && gf.getCloseness() == Closeness.NONE && Closeness.start(gf, p, Closeness.SKATE) == null) {
+                    skates++;
+                    c.iceSince = -1000; // (once she's skated with you, letting go on the ice is up to you)
+                }
             }
         } else if (gf != null && gf.getCloseness() == Closeness.SKATE && gf.getClosenessPartner() == p.getId()) {
             gf.setCloseness(Closeness.HAND, p.getId()); // off the ice: still holding hands
         }
+        if (onIce && !c.onIce && c.iceSince != -1000) c.iceSince = now;
+        if (!onIce) c.iceSince = -1;
         c.onIce = onIce;
     }
 

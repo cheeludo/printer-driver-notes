@@ -5962,6 +5962,8 @@ public class SceneShots implements FabricClientGameTest {
                         pl.teleportTo(server.overworld(), riPark.getX() + rx + 26.5, riPark.getY() + 1, riPark.getZ() + rz1 + 2.5, java.util.Set.of(), 180, 0, true);
                         var g = liveGirl(server, pl);
                         com.beckytidus.girlfriendmod.interaction.Closeness.stop(g, pl, false);
+                        g.life().settle(); // (not pouting from something earlier)
+                        g.asks().cancel(pl, true);
                         g.teleportTo(pl.getX() + 1, pl.getY(), pl.getZ() + 1);
                     });
                     ctx.waitTicks(40);
@@ -5976,16 +5978,17 @@ public class SceneShots implements FabricClientGameTest {
                     // (walk until she has your hand, up to 6 seconds: a busy server takes longer)
                     for (int w = 0; w < 120; w += 5) {
                         ctx.waitTicks(5);
-                        if (sp.getServer().computeOnServer(server -> liveGirl(server, server.getPlayerList().getPlayers().get(0)).getCloseness() == com.beckytidus.girlfriendmod.interaction.Closeness.SKATE)) break;
+                        if (sp.getServer().computeOnServer(server -> skating(server))) break;
                     }
                     ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     ctx.waitTicks(10);
                     riOut.append("skate=").append((Object) sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input skate: you at {} on ice={}", pl.blockPosition().toShortString(), pl.level().getBlockState(pl.blockPosition().below()).getBlock());
-                        int c = liveGirl(server, pl).getCloseness();
-                        com.beckytidus.girlfriendmod.interaction.Closeness.stop(liveGirl(server, pl), pl, false);
-                        return c == com.beckytidus.girlfriendmod.interaction.Closeness.SKATE;
+                        boolean on = skating(server);
+                        var mine = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        if (mine != null) com.beckytidus.girlfriendmod.interaction.Closeness.stop(mine, pl, false);
+                        return on;
                     }));
                 } else riOut.append("notbuilt");
                 String riRes = riOut.toString().trim();
@@ -7699,6 +7702,14 @@ public class SceneShots implements FabricClientGameTest {
     static boolean stoppedForYou(String stopRes) {
         var m = java.util.regex.Pattern.compile("speed=([0-9.]+) dist=([0-9.]+)").matcher(stopRes);
         return m.find() && Double.parseDouble(m.group(1)) <= 0.03 && Double.parseDouble(m.group(2)) >= 2.5;
+    }
+
+    /** She's skating with you: the girl the rink goes by (his nearest), or the stage girl. */
+    private static boolean skating(net.minecraft.server.MinecraftServer server) {
+        var pl = server.getPlayerList().getPlayers().get(0);
+        var mine = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+        return (mine != null && mine.getCloseness() == com.beckytidus.girlfriendmod.interaction.Closeness.SKATE)
+            || liveGirl(server, pl).getCloseness() == com.beckytidus.girlfriendmod.interaction.Closeness.SKATE;
     }
 
     private static void dropTestGirl() {

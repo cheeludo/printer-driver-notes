@@ -53,7 +53,8 @@ past the tests, a test that would have caught it is added in the same change.
      - click Buy with the mouse;
      - type in chat;
      - aim and throw balls;
-     - walk up an escalator and onto the ice holding W.
+     - walk up an escalator and onto the ice holding W (she takes your hand to skate; she has the first five seconds on
+       the ice to do it, so being busy at the very moment you step on doesn't mean no skating).
    - Pictures wait until the world has finished drawing (`settle`). The game reports how many cars it actually
      drew (`GF SHOT ... carsDrawn=`).
    - `save_reload` saves, quits and reopens the world, then compares districts, girls and emeralds.
