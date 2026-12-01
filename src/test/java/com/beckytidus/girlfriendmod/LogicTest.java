@@ -721,7 +721,7 @@ class LogicTest {
         for (var sp : com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS) all.add(sp.place());
         var count = new java.util.HashMap<String, Integer>();
         int dateDays = 0;
-        for (long day = 0; day < 600; day++) {
+        for (long day = 0; day < 3000; day++) {
             var t = com.beckytidus.girlfriendmod.interaction.DateDay.today(day, all);
             // gym days are the gym's; every other day she has a date out in one of the cities
             assertEquals(com.beckytidus.girlfriendmod.interaction.GymDay.gymDay(day), t == null, "day " + day);

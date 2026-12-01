@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /**
  * Date days in the other cities: on days that aren't gym days, she picks one of the places that's built (Coral Bay, the
- * Luxe Mall, Snowpeak, Neon City, the theme park, the hills, the museum, Vegas, the sports park, the suburbs, downtown, New York) and, at the right time of day for it, asks if you want to go. Yes: a
+ * Luxe Mall, Snowpeak, Neon City, the theme park, the hills, the museum, Vegas, the sports park, the suburbs, downtown, New York, the farm, the bridge, the drift park) and, at the right time of day for it, asks if you want to go. Yes: a
  * fade, you're both there, she's dressed for it, and the date starts. At most one ask a day.
  */
 public final class DateDay {
@@ -73,7 +73,19 @@ public final class DateDay {
         new Spot("newyork", "karaoke", 13000, 19000, "gold_sequin_dress:D9B24E:D9B24E:solid;strappy_stilettos:F5E6CC:F5E6CC:solid", "🎤 Off to New York~", new String[]{
             "Karaoke night in New York? I've been practising in the shower~",
             "I want to sing to you. Badly. In public. New York, tonight?",
-            "Big city, bright lights, one microphone. Karaoke date?"})
+            "Big city, bright lights, one microphone. Karaoke date?"}),
+        new Spot("farmland", "flower_field", 1000, 7000, "denim_overalls:5E81AC:5E81AC:solid;boots:7A5236:7A5236:solid", "🌻 Off to the farm~", new String[]{
+            "The farm has a flower field... come lie in the flowers with me and watch the clouds?",
+            "I put on my overalls! Farm date? There are baby animals, probably.",
+            "Let's go somewhere quiet. The farm, the flowers, the sky~"}),
+        new Spot("bridge", "sway_hug", 13500, 19500, "pink_slip_dress:F0B8C8:F0B8C8:solid;ballet_flats:E5989B:E5989B:solid", "🌉 Off to the bridge~", new String[]{
+            "The bridge is all lit up at night... come hold me there for a bit?",
+            "Walk to the middle of the bridge with me? I want to see the lights on the water.",
+            "Night walk? The bridge. Just us and the city lights~"}),
+        new Spot("driftpark", "share_earbuds", 9000, 15000, "crop_tank_white_shorts:4A3328:4A3328:solid;hightop_sneakers:2E3440:2E3440:solid", "🏁 Off to the drift park~", new String[]{
+            "Let's watch the cars at the drift park. I'll bring my earbuds, you pick the songs~",
+            "Drift park? Loud cars, then quiet music, one earbud each.",
+            "I made a playlist for us. Listen to it with me at the drift park?"})
     );
 
     /** Her looks for a trip to a World Tour city (one per city, always the same there). */

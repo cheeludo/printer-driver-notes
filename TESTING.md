@@ -113,9 +113,10 @@ past the tests, a test that would have caught it is added in the same change.
      can finish, and you stand back far enough to be behind the camera.
    - Karaoke night (`karaoke`): something upbeat, a duet, the score, done; pictures of her singing from an angle where
      you're not in front of her.
-   - Date days (`date_days`, DISTRICTS): for each of the twelve city dates (Coral Bay beach yoga, the Luxe Mall fashion
+   - Date days (`date_days`, DISTRICTS): for each of the fifteen city dates (Coral Bay beach yoga, the Luxe Mall fashion
      show, Snowpeak snow angels, a Neon City slow dance, a theme park twirl, a picnic in the hills, a museum walk, a
-     Vegas dance, stretches at the sports park, a sunset in the suburbs, a photoshoot downtown, karaoke in New York, and a trip to Mini Paris for a photoshoot) she asks at home, you say yes, and
+     Vegas dance, stretches at the sports park, a sunset in the suburbs, a photoshoot downtown, karaoke in New York, the farm's flower field, a sway on the bridge at night, earbuds at the drift
+     park, and a trip to Mini Paris for a photoshoot) she asks at home, you say yes, and
      you're both at that place's arrival spot, she's dressed for it, neither of you is in a wall, and the date has
      started even though her mood was 0 (a picture of each). Logic test: date days take exactly the days that aren't
      gym days, every city comes up, only built places are picked, each place is a real saved district with a real
