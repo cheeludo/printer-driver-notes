@@ -122,9 +122,9 @@ past the tests, a test that would have caught it is added in the same change.
    - a city picture whose middle looks at nothing;
    - a picture taken before the world finished drawing;
    - a picture taken with your eyes inside a block in your game (`eyes_clear`: the game paints that block over the
-     whole screen). While a picture is taken you're a spectator (no falling, nothing painted over the screen; your
-     game and the server once put you two blocks apart, inside the floor), stood at the lowest dry spot with room
-     for your feet and eyes. Your game mode is put back after. An empty picture is retaken after your game is sent
+     whole screen). While a picture is taken you hover (no falling; your game and the server once put you two
+     blocks apart, inside the floor), stood at the lowest dry spot with room for your feet and eyes. (Not as a
+     spectator: switching to spectator and back for pictures left the next test's shops unlit.) Flying is put back after. An empty picture is retaken after your game is sent
      the world round the camera again as the server has it, and that area is drawn again.
 
    Pictures the game dims on purpose (asleep in `dream_together`) are judged with their contrast stretched, so an

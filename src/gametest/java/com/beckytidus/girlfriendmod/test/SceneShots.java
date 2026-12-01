@@ -106,8 +106,27 @@ public class SceneShots implements FabricClientGameTest {
 
     /** The world being tested (for the render wait). */
     private static TestSingleplayerContext SP;
-    /** Your game mode before a district picture (you're a spectator while it's taken). */
-    private static final net.minecraft.world.level.GameType[] DIST_MODE = new net.minecraft.world.level.GameType[1];
+    /** Whether you could fly / were flying before a district picture (you hover while it's taken). */
+    private static final boolean[][] DIST_FLY = new boolean[1][];
+
+    /**
+     * Hovering for a picture: on (returns how it was: {could fly, flying}) or back to how it was. You don't fall,
+     * so your game can't drop you into a floor it hasn't caught up with.
+     */
+    static boolean[] hover(net.minecraft.server.level.ServerPlayer pl, boolean on, boolean[] was) {
+        var ab = pl.getAbilities();
+        boolean[] before = {ab.mayfly, ab.flying};
+        if (on) {
+            ab.mayfly = true;
+            ab.flying = true;
+        } else if (was != null) {
+            ab.mayfly = was[0];
+            ab.flying = was[1];
+        }
+        pl.onUpdateAbilities();
+        pl.fallDistance = 0;
+        return before;
+    }
     private static boolean settleWarned;
     /** Where the test's pictures go (other pictures, like the postcards, are copied in so the report looks at them too). */
     static java.nio.file.Path SHOTS_DIR;
@@ -3669,8 +3688,7 @@ public class SceneShots implements FabricClientGameTest {
                             sp.getServer().runOnServer(server -> {
                                 // (on the district's own ground: a fall from too high, or into the void, ends the run)
                                 var dpl = server.getPlayerList().getPlayers().get(0);
-                                if (DIST_MODE[0] == null) DIST_MODE[0] = dpl.gameMode.getGameModeForPlayer();
-                                dpl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                                if (DIST_FLY[0] == null) DIST_FLY[0] = hover(dpl, true, null);
                                 standOnTop(dpl, o.getX() + v[5], o.getZ() + v[6], o.getY() + 1);
                             });
                             ctx.runOnClient(mc -> {
@@ -3691,8 +3709,8 @@ public class SceneShots implements FabricClientGameTest {
                                     com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos.x, com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos.y, com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos.z)));
                             checkedShot(ctx, dName);
                             sp.getServer().runOnServer(server -> {
-                                if (DIST_MODE[0] != null && DIST_MODE[0] != net.minecraft.world.level.GameType.SPECTATOR) server.getPlayerList().getPlayers().get(0).setGameMode(DIST_MODE[0]);
-                                DIST_MODE[0] = null;
+                                if (DIST_FLY[0] != null) hover(server.getPlayerList().getPlayers().get(0), false, DIST_FLY[0]);
+                                DIST_FLY[0] = null;
                             });
                             if (vi == 0 && (id.equals("vegas") || id.equals("newyork") || id.equals("hills"))) {
                                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
@@ -7033,12 +7051,12 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     private static void shot(ClientGameTestContext ctx, TestSingleplayerContext sp, net.minecraft.core.BlockPos o, double[] v, String name) {
-        net.minecraft.world.level.GameType modeWas = sp.getServer().computeOnServer(server -> {
+        boolean[] flyWas = sp.getServer().computeOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
-            // you stand by the camera, on top of whatever's there; and a spectator while the picture's taken (your
-            // game and the server once put you two blocks apart, inside the floor, and the floor covered the picture)
-            var was = pl.gameMode.getGameModeForPlayer();
-            pl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            // you stand by the camera, on top of whatever's there, hovering while the picture's taken (your game and
+            // the server once put you two blocks apart, inside the floor, and the floor covered the picture; being a
+            // spectator for it instead left the next test's shops dark)
+            boolean[] was = hover(pl, true, null);
             standOnTop(pl, o.getX() + v[5], o.getZ() + v[6], o.getY() + 1);
             return was;
         });
@@ -7065,8 +7083,7 @@ public class SceneShots implements FabricClientGameTest {
         // your eyes in a block paint it over the whole picture
         // your eyes in a block paint it over the whole picture (your game and the server must agree it's air)
         String eyes = onScreen.replaceAll(".*eyesIn=", "");
-        boolean overlayPossible = ctx.computeOnClient(mc -> mc.player != null && !mc.player.isSpectator());
-        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?") && overlayPossible) {
+        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?")) {
             String srv = sp.getServer().computeOnServer(server -> {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 var at = net.minecraft.core.BlockPos.containing(pl.getEyePosition());
@@ -7078,8 +7095,7 @@ public class SceneShots implements FabricClientGameTest {
         }
         checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
-        if (modeWas != net.minecraft.world.level.GameType.SPECTATOR)
-            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setGameMode(modeWas));
+        sp.getServer().runOnServer(server -> hover(server.getPlayerList().getPlayers().get(0), false, flyWas));
     }
 
     /** A picture from your seat in a ride (any question she's popped up closed first, so it doesn't cover the view). */
