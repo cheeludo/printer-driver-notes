@@ -6881,10 +6881,14 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(5);
                 int waited0 = com.beckytidus.girlfriendmod.client.extra.AskQueue.waited;
-                boolean[] yes = {false};
+                boolean[] yes = {false}, asked = {false};
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
-                    if (g != null) g.asks().askNow(server.getPlayerList().getPlayers().get(0), "Quick question~ test?", () -> yes[0] = true, () -> { });
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g != null) {
+                        g.asks().cancel(pl, true); // (anything she was already about to ask)
+                        asked[0] = g.asks().askNow(pl, "Quick question~ test?", () -> yes[0] = true, () -> { });
+                    }
                 });
                 ctx.waitTicks(10);
                 String during = ctx.computeOnClient(mc -> (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName())
@@ -6899,9 +6903,9 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(5);
                 ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen) mc.gui.setScreen(null); });
                 sp.getServer().runOnServer(SceneStage::stop);
-                boolean ok = during.equals("FigureScreen waiting=true") && after.equals("AskScreen") && yes[0]
+                boolean ok = asked[0] && during.equals("FigureScreen waiting=true") && after.equals("AskScreen") && yes[0]
                     && com.beckytidus.girlfriendmod.client.extra.AskQueue.waited == waited0 + 1;
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK ask_waits during={} afterClosing={} answered={} {}", during, after, yes[0], ok ? "PASS" : "FAIL");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK ask_waits asked={} during={} afterClosing={} answered={} {}", asked[0], during, after, yes[0], ok ? "PASS" : "FAIL");
                 ctx.waitTicks(10);
             }
             if (TestPlan.want("figure_shapes")) {
