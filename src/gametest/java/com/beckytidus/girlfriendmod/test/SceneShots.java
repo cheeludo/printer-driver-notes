@@ -6285,6 +6285,52 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK build_light held={} lit={} heldAfter={} {}", heldNow, lit, stillHeld,
                     heldNow >= 4 && lp[0].equals(lp[1]) && stillHeld == 0 ? "PASS" : "FAIL");
             }
+            // his gym sets: each one on her, close up from the front, the side and the back (in its own colour), and her
+            // clothes really carry it (the tops cover her bust: the painted bust follows them)
+            if (TestPlan.want("gym_outfits")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set"};
+                StringBuilder worn = new StringBuilder();
+                int wornOk = 0;
+                for (String id : gym) {
+                    String sig = sp.getServer().computeOnServer(server -> {
+                        var g = SceneStage.girl();
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.clothing(id);
+                        if (g == null || def == null) return "missing";
+                        String c = String.format("%06X", def.defaultColor & 0xFFFFFF);
+                        g.setHairDirect("");
+                        g.setBustSize(1.4f);
+                        g.wearTemporarily(id + ":" + c + ":" + c + ":solid", 2400);
+                        if (!pl.isPassenger()) pl.teleportTo(server.overworld(), g.getX() + 5, pl.getY(), g.getZ() - 3, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
+                        return g.getClothesSignature();
+                    });
+                    if (sig.contains(id)) wornOk++;
+                    worn.append(id).append(sig.contains(id) ? " on" : " NOT ON").append("; ");
+                    ctx.waitTicks(10);
+                    float[] views = {15, 80, 195};
+                    String[] names = {"front", "side", "back"};
+                    for (int v = 0; v < 3; v++) {
+                        float off = views[v];
+                        ctx.runOnClient(mc -> around(mc, off, 2.3));
+                        ctx.waitTicks(3);
+                        ctx.runOnClient(mc -> around(mc, off, 2.3));
+                        checkedShot(ctx, "gym_" + id + "_" + names[v]);
+                    }
+                }
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        g.wearTemporarily("", 0);
+                        g.setBustSize(1f);
+                    }
+                    SceneStage.stop(server);
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gym_outfits {} {}", worn, wornOk == gym.length ? "PASS" : "FAIL");
+                ctx.waitTicks(10);
+            }
             if (TestPlan.want("figure_shapes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
