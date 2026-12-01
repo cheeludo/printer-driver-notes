@@ -176,6 +176,22 @@ public final class DateDay {
         }
     }
 
+    /**
+     * Where the date happens: the place's arrival spot, or for the bridge, out in the middle of the deck (the arrival
+     * is at the foot of the ramp, on the slope).
+     */
+    public static net.minecraft.core.BlockPos arrival(MinecraftServer server, Spot s) {
+        if (s.place.equals("bridge")) {
+            var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "bridge");
+            if (o != null) return com.beckytidus.girlfriendmod.city.Bridge.middle(o);
+        }
+        return com.beckytidus.girlfriendmod.city.Districts.load(server, s.place);
+    }
+
+    public static float arrivalYaw(MinecraftServer server, Spot s) {
+        return s.place.equals("bridge") ? -90f : com.beckytidus.girlfriendmod.city.Districts.yaw(server, s.place);
+    }
+
     /** The place's name as she'd write it: "Coral Bay", "the Luxe Mall", "Mini Paris". */
     public static String where(Spot s) {
         return s.going().replaceFirst("^\\S+ Off (to )?", "").replaceFirst("~$", "");
@@ -185,9 +201,9 @@ public final class DateDay {
     public static void go(ServerPlayer p, GirlFriendEntity g, Spot s) {
         lastGirl = g.getUUID();
         MinecraftServer server = p.level().getServer();
-        var at = com.beckytidus.girlfriendmod.city.Districts.load(server, s.place);
+        var at = arrival(server, s);
         if (at == null) return;
-        float yaw = com.beckytidus.girlfriendmod.city.Districts.yaw(server, s.place);
+        float yaw = arrivalYaw(server, s);
         ServerLevel level = server.overworld();
         com.beckytidus.girlfriendmod.network.FadePayload.send(p, 10, 16, 16);
         p.sendSystemMessage(Component.literal(s.going).withColor(0xFFFFB0D0), true);

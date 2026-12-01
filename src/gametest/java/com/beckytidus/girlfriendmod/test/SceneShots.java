@@ -6599,12 +6599,8 @@ public class SceneShots implements FabricClientGameTest {
                 for (var spot : dateSpots) {
                     String place = spot.place();
                     var at = sp.getServer().computeOnServer(server -> {
-                        var a = com.beckytidus.girlfriendmod.city.Districts.load(server, place);
-                        if (a == null) {
-                            buildDistrict(server, place);
-                            a = com.beckytidus.girlfriendmod.city.Districts.load(server, place);
-                        }
-                        return a;
+                        if (com.beckytidus.girlfriendmod.city.Districts.load(server, place) == null) buildDistrict(server, place);
+                        return com.beckytidus.girlfriendmod.interaction.DateDay.arrival(server, spot); // (where the date happens)
                     });
                     if (at == null) {
                         dd.append(place).append(": notbuilt | ");

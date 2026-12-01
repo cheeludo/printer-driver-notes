@@ -117,7 +117,8 @@ past the tests, a test that would have caught it is added in the same change.
      show, Snowpeak snow angels, a Neon City slow dance, a theme park twirl, a picnic in the hills, a museum walk, a
      Vegas dance, stretches at the sports park, a sunset in the suburbs, a pose-for-me shoot downtown, karaoke in New York, the farm's flower field, a sway on the bridge at night, earbuds at the drift
      park, and a trip to Mini Paris for a pose-for-me shoot) she asks at home, you say yes, and
-     you're both at that place's arrival spot, she's dressed for it, neither of you is in a wall, her diary
+     you're both at that place's arrival spot (the bridge's: out in the middle of the deck, not on the ramp, where
+     one of you once stood in the slope), she's dressed for it, neither of you is in a wall, her diary
      names the place, and the date has started even though her mood was 0 (a picture of each). Logic test: date days take exactly the days that aren't
      gym days, every city comes up, only built places are picked, each place is a real saved district with a real
      date that starts anywhere (no furniture, ride or water to find), sensible hours (nights out at night, the beach

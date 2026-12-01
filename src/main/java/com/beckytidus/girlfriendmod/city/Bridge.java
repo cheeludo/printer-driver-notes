@@ -32,6 +32,14 @@ public final class Bridge {
         return Districts.mc(n);
     }
 
+    /**
+     * Out in the middle of the deck, between the towers, by the south railing (where the view is): feet height, for a
+     * date out here (the arrival spot is down at the foot of the ramp).
+     */
+    public static BlockPos middle(BlockPos origin) {
+        return new BlockPos(origin.getX() + (TOWER_A + TOWER_B) / 2, origin.getY() + DECK + 1, origin.getZ() + Z1 - 2);
+    }
+
     /** The road surface height above ground at x (the ramps, then the deck). */
     static int road(int x) {
         if (x < 44) return 1 + x / 2;
