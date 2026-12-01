@@ -4424,7 +4424,7 @@ public class SceneShots implements FabricClientGameTest {
                         + " stools=" + com.beckytidus.girlfriendmod.city.FitnessClub.stools + " lockers=" + com.beckytidus.girlfriendmod.city.FitnessClub.lockers
                         + " belt=" + bid(lvl, x0 + 8, g + 1, z0 + 56) + " screen=" + bid(lvl, x0 + 8, g + 3, z0 + 59) + " studio=" + bid(lvl, x0 + 90, g, z0 + 20)
                         + " mirror=" + bid(lvl, x0 + 20, g + 3, z0 + 7) + " bell=" + bid(lvl, x0 + 60, g + 2, z0 + 70) + " door=" + bid(lvl, x0 + 60, g + 2, z0 + 78)
-                        + " sign=" + letters + " menuFits=" + menuFits(lvl, x0, g, z0) + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
+                        + " sign=" + letters + " menuFits=" + menuFits(lvl, x0, g, z0) + " holes=" + hallHoles(lvl, x0, g, z0) + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
                 });
                 if (fO != null) {
                     shot(ctx, sp, fO, look(60, 7, 112, 60, 9, 76), "gym_front");
@@ -4552,7 +4552,7 @@ public class SceneShots implements FabricClientGameTest {
                     && Integer.parseInt(fBuilt.replaceAll(".*mats=(\\d+).*", "$1")) >= 20 && Integer.parseInt(fBuilt.replaceAll(".*stools=(\\d+).*", "$1")) >= 8
                     && Integer.parseInt(fBuilt.replaceAll(".*lockers=(\\d+).*", "$1")) >= 40 && fBuilt.contains("belt=polished_blackstone_slab") && fBuilt.contains("screen=black_stained_glass")
                     && fBuilt.contains("studio=birch_planks") && fBuilt.contains("mirror=light_gray_stained_glass") && fBuilt.contains("bell=bell") && fBuilt.contains("door=air")
-                    && Integer.parseInt(fBuilt.replaceAll(".*sign=(\\d+).*", "$1")) >= 40 && fBuilt.contains("menuFits=true") && fBuilt.contains("unknown=[]")
+                    && Integer.parseInt(fBuilt.replaceAll(".*sign=(\\d+).*", "$1")) >= 40 && fBuilt.contains("menuFits=true") && fBuilt.contains("holes=0 ") && fBuilt.contains("unknown=[]")
                     && fStart.equals("started") && fOn.equals("gymSet=true wearing=true") && fPath.toString().equals("warmup>squats>plank>floor_stretch>smoothie>selfie>ended")
                     && fOff.equals("gymSet=false session=false") && fSelfie.equals("taken=1 postcard=true")
                     && gymDay.equals("asking=true atGym=true workout=true herNear=true asked+1 accepted+1");
@@ -7903,6 +7903,24 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /** A shot() view from a camera spot looking at a target spot (local to the district), you standing under the camera. */
+    /** Gaps in the fitness club's walls and roof (anything that isn't wall, window, glass front or the door). */
+    static int hallHoles(net.minecraft.server.level.ServerLevel lvl, int x0, int g, int z0) {
+        var F = com.beckytidus.girlfriendmod.city.FitnessClub.class;
+        int hx0 = com.beckytidus.girlfriendmod.city.FitnessClub.HX0, hx1 = com.beckytidus.girlfriendmod.city.FitnessClub.HX1;
+        int hz0 = com.beckytidus.girlfriendmod.city.FitnessClub.HZ0, hz1 = com.beckytidus.girlfriendmod.city.FitnessClub.HZ1, h = com.beckytidus.girlfriendmod.city.FitnessClub.H;
+        int holes = 0;
+        for (int y = g + 1; y <= g + h; y++)
+            for (int x = x0 + hx0; x <= x0 + hx1; x++)
+                for (int z = z0 + hz0; z <= z0 + hz1; z++) {
+                    boolean wall = x == x0 + hx0 || x == x0 + hx1 || z == z0 + hz0 || z == z0 + hz1, roof = y == g + h;
+                    if (!wall && !roof) continue;
+                    boolean door = z == z0 + hz1 && x - x0 >= 57 && x - x0 <= 63 && y <= g + 3;
+                    if (door) continue;
+                    if (lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) holes++;
+                }
+        return holes;
+    }
+
     /** The smoothie bar's menu: every letter of its name has the lime panel right behind it (none hanging in the air). */
     static boolean menuFits(net.minecraft.server.level.ServerLevel lvl, int x0, int g, int z0) {
         int za = z0 + 58, letters = 0;
