@@ -7,3 +7,5 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
 ## Waiting for his PC to be back on (do these first, the moment the device answers)
 - Put `HOW TO ADD HER VOICE.txt` (kept in /mnt/user-data/outputs/claude/, regenerate from this note if lost) on his Desktop AND in Desktop\claude. The voice folder goes in `installations\Fabric Loader 26.3\config\girlfriend-mod\voice` (not .minecraft\config). Also add a line about it to Desktop\claude\README.txt.
 - Deliver the latest tested jar + world into Desktop\claude (mod\, world\) and the jar into the Fabric Loader 26.3 mods folder.
+  Ready in /mnt/user-data/outputs/claude/: mod\girlfriend-mod-2.4.0.jar (tested: full run 234/234 at c0a9951), world\girlfriend-world.zip,
+  README.txt and Valerie Editor.html (both updated: belly buttons, gym sets) — copy all of them over, replacing the old ones.
