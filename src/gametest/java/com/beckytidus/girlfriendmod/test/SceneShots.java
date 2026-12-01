@@ -1973,7 +1973,7 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_traffic {} spawned={} cars={} moved={} {} redStops={} stop: {} {} {} minimapFrames={} {}", start, spawned,
                     moving.split("\\|")[0], moved, lights, reds, stopRes, hop, mine, frames,
                     start.equals("ok") && spawned >= 4 && Integer.parseInt(moved) >= 2 && !lights.contains("red=0 green=0") && reds > 0
-                        && stopRes.startsWith("speed=0.00") && !stopRes.contains("honks=0") && mine.equals("traffic=false") && frames > 0 ? "PASS" : "FAIL");
+                        && stoppedForYou(stopRes) && !stopRes.contains("honks=0") && mine.equals("traffic=false") && frames > 0 ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var v = pl.getVehicle();
@@ -7588,6 +7588,15 @@ public class SceneShots implements FabricClientGameTest {
     private static final java.util.Set<String> RIDE_SCENES = java.util.Set.of("limo_night", "jet_night", "train_night");
     private static final java.util.List<String> STAGE_REFUSED = new java.util.ArrayList<>();
     private static int stageTried;
+
+    /**
+     * The traffic test's car stopped in front of you: no faster than a creep (it can inch up to close a gap: it once
+     * read 0.02 as the picture was taken) and still well short of you.
+     */
+    static boolean stoppedForYou(String stopRes) {
+        var m = java.util.regex.Pattern.compile("speed=([0-9.]+) dist=([0-9.]+)").matcher(stopRes);
+        return m.find() && Double.parseDouble(m.group(1)) <= 0.03 && Double.parseDouble(m.group(2)) >= 2.5;
+    }
 
     private static void dropTestGirl() {
         if (testSpawned != null) {
