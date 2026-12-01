@@ -2462,9 +2462,24 @@ public class SceneShots implements FabricClientGameTest {
                 int offered0 = com.beckytidus.girlfriendmod.ride.Limo.offered;
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    if (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) c.limoRide = com.beckytidus.girlfriendmod.ride.Limo.offerAfter - 5;
+                    if (pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) {
+                        c.limoRide = com.beckytidus.girlfriendmod.ride.Limo.offerAfter - 5;
+                        c.limoOffered = false;
+                    }
+                    // she's in the middle of one of her own questions just then: the champagne waits for her
+                    var her = SceneStage.girl();
+                    if (her != null) {
+                        her.asks().cancel(pl, true);
+                        her.asks().askNow(pl, "Quick question~ test?", () -> { }, () -> { });
+                    }
                 });
-                ctx.waitTicks(30);
+                waitServerTicks(ctx, sp, 15);
+                sp.getServer().runOnServer(server -> {
+                    var her = SceneStage.girl();
+                    if (her != null) her.asks().answer(server.getPlayerList().getPlayers().get(0), her.asks().seq(), false);
+                });
+                ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen) mc.gui.setScreen(null); });
+                waitServerTicks(ctx, sp, 30);
                 int offered = com.beckytidus.girlfriendmod.ride.Limo.offered - offered0;
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 // you get out: a minute later (shortened here) the limo leaves
@@ -3332,7 +3347,15 @@ public class SceneShots implements FabricClientGameTest {
                     if (d != null && pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.teleportTo(d.x, d.y, d.z);
                 });
                 // (the drop is checked on the server's ticks, which a busy test machine runs fewer of: wait for those)
-                for (int w = 0; w < 100 && sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Courier.delivered) == coDel0; w += 10) waitServerTicks(ctx, sp, 10);
+                // (and your game, sending where it thinks the car is, can put it back where it was: put it on the drop again)
+                for (int w = 0; w < 160 && sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Courier.delivered) == coDel0; w += 10) {
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var d = com.beckytidus.girlfriendmod.city.Courier.drop(pl);
+                        if (d != null && pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car && Math.hypot(car.getX() - d.x, car.getZ() - d.z) > 3) car.teleportTo(d.x, d.y, d.z);
+                    });
+                    waitServerTicks(ctx, sp, 10);
+                }
                 String coPaid = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     int em = 0;

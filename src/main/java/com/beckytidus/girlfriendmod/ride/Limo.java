@@ -98,6 +98,7 @@ public final class Limo {
         GirlFriendEntity g = her(car);
         if (p == null) {
             car.limoRide = 0;
+            car.limoOffered = false;
             if (car.isTraffic()) car.clearTraffic();
             car.setRental(true); // (keeps the driver at the wheel)
             if (++car.limoIdle >= waitTicks) {
@@ -141,7 +142,9 @@ public final class Limo {
             }
         }
         // after a little while, the champagne
-        if (g != null && car.limoRide == offerAfter && !g.isInInteraction() && !g.asks().busy()) {
+        // (from then on, as soon as she's free: one of her own questions at that moment once meant no champagne at all)
+        if (g != null && !car.limoOffered && car.limoRide >= offerAfter && !g.isInInteraction() && !g.asks().busy()) {
+            car.limoOffered = true;
             offered++;
             final GirlFriendEntity her = g;
             her.asks().askNow(p, her.pick("*pulls a bottle out of the ice and wiggles it at you* Champagne? 🥂", "Soooo... that bar isn't just for decoration, right? Champagne?",

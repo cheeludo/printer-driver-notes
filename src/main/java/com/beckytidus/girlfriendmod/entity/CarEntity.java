@@ -54,6 +54,8 @@ public class CarEntity extends Mob {
     public static final int LIMO = 6;
     /** For the limo: ticks it's stood empty, ticks you've been riding, and who hired it. */
     public int limoIdle, limoRide;
+    /** The champagne's been offered this ride (it waits for her if she was busy asking something else). */
+    public boolean limoOffered;
     public long limoParkedAt;
     public java.util.UUID hiredBy;
     /** 0 = convertible, 1 = sports car, 2 = van, 3 muscle, 4 semi, 5 tractor, 6 limo (from the entity type). */

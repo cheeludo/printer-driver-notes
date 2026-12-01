@@ -70,7 +70,8 @@ past the tests, a test that would have caught it is added in the same change.
    - The limo (`limo`, CITY): the card brings a hired limo (kind 6), she gets in across from you, the driver
      cruises the streets (it has to move), first person draws the cabin (90+ parts) and not the outside, the limo
      night goes toast > talk > tipsy > sunroof (open) > beside her (sunroof shut) > kiss > cuddle > end with flutes
-     in both your hands that are taken back after, she offers the champagne by herself, an empty limo leaves, and one
+     in both your hands that are taken back after, she offers the champagne by herself (even when she was in the middle of another question
+     of hers when it was due: then as soon as it's answered), an empty limo leaves, and one
      called far from the city drives you downtown. Pictures: outside, inside (across, the bar, the stars), every step
      of the night. Logic tests: every stage of the night can be reached, the seats fit inside the cabin with head
      room, the cabin opens on the camera's side, the mood lights change colour; and for every scene, every
