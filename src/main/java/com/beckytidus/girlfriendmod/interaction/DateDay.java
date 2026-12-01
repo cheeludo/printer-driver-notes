@@ -66,7 +66,7 @@ public final class DateDay {
             "Let's watch the sunset from the suburbs. Quiet streets, just us~",
             "I stole your hoodie. Now take me to watch the sunset.",
             "Sunset walk in the suburbs? It's so peaceful there."}),
-        new Spot("downtown", "photoshoot", 8000, 12000, "cocktail_dress:BF616A:BF616A:solid;classic_stilettos:1E1E22:1E1E22:solid", "📷 Off downtown~", new String[]{
+        new Spot("downtown", "pose_for_me", 8000, 12000, "cocktail_dress:BF616A:BF616A:solid;classic_stilettos:1E1E22:1E1E22:solid", "📷 Off downtown~", new String[]{
             "Golden hour downtown... photoshoot? You take the pictures, I'll be the model~",
             "I need new pictures of me. Downtown, the tall buildings behind me. Please?",
             "Photoshoot date! I'm wearing the red dress. Bring your camera~"}),
@@ -102,7 +102,7 @@ public final class DateDay {
     public static Spot world(com.beckytidus.girlfriendmod.city.WorldTour.City c) {
         String name = c.label().replaceFirst("^[^A-Za-z]+", "").trim();
         String where = c.spots().isEmpty() ? "the sights" : "the " + c.spots().get(0).name().replaceFirst("^(?i)the ", "");
-        return new Spot(c.id(), "photoshoot", 5000, 11000, WORLD_LOOKS[Math.floorMod(c.id().hashCode(), WORLD_LOOKS.length)], "✈ Off to " + name + "~",
+        return new Spot(c.id(), "pose_for_me", 5000, 11000, WORLD_LOOKS[Math.floorMod(c.id().hashCode(), WORLD_LOOKS.length)], "✈ Off to " + name + "~",
             new String[]{"Photoshoot in " + name + "? In front of " + where + "~",
                 "Take me to " + name + "! I want pictures by " + where + ".",
                 "Travel date? " + name + ". You, me, and your camera~"});
@@ -111,6 +111,8 @@ public final class DateDay {
     /** For tests: asked, said yes and started. Set forcePlace to ask for that place whatever the day and time. */
     public static volatile int asked, accepted;
     public static volatile String forcePlace = null;
+    /** For tests: the girl on the last date out. */
+    public static volatile UUID lastGirl;
     private static final Map<UUID, Long> ASKED_ON = new HashMap<>();
 
     private DateDay() {
@@ -181,6 +183,7 @@ public final class DateDay {
 
     /** Off on the date: a fade, you two where you'd arrive there, she's dressed for it, and the date starts. */
     public static void go(ServerPlayer p, GirlFriendEntity g, Spot s) {
+        lastGirl = g.getUUID();
         MinecraftServer server = p.level().getServer();
         var at = com.beckytidus.girlfriendmod.city.Districts.load(server, s.place);
         if (at == null) return;

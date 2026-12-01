@@ -686,8 +686,8 @@ class LogicTest {
     }
 
     @Test
-    void everyPhotoshootPoseTakesAPictureAndEveryPoseCanBeReached() throws Exception {
-        var j = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/photoshoot.json"))).getAsJsonObject();
+    void everyPoseForMePoseTakesAPictureAndEveryPoseCanBeReached() throws Exception {
+        var j = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/pose_for_me.json"))).getAsJsonObject();
         var ids = new java.util.LinkedHashMap<String, com.google.gson.JsonObject>();
         for (var st : j.getAsJsonArray("stages")) ids.put(st.getAsJsonObject().get("id").getAsString(), st.getAsJsonObject());
         var reached = new java.util.HashSet<String>();
@@ -778,7 +778,7 @@ class LogicTest {
             else {
                 trips++;
                 tripCities.add(t.place());
-                assertEquals("photoshoot", t.date());
+                assertEquals("pose_for_me", t.date());
             }
         }
         assertTrue(trips > (trips + homes) / (all.size() + 1) / 2 && trips < (trips + homes) * 2 / (all.size() + 1), "trips " + trips + " of " + (trips + homes));

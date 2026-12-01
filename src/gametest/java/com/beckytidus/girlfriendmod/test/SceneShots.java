@@ -6469,16 +6469,16 @@ public class SceneShots implements FabricClientGameTest {
             // clothes really carry it (the tops cover her bust: the painted bust follows them)
             // date days in the other cities: for each place she asks (at home), you say yes, and you're both there, she's
             // dressed for it, standing clear of walls, and the date has started (a picture of each)
-            // the photoshoot: three poses, a picture of her taken for each (saved with your postcards, three different
+            // pose for me: three poses, a picture of her taken for each (saved with your postcards, three different
             // files), then she looks through them and it ends
-            if (TestPlan.want("photoshoot")) {
+            if (TestPlan.want("pose_for_me")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 int p0 = com.beckytidus.girlfriendmod.interaction.SceneActions.portraits;
                 String start = sp.getServer().computeOnServer(server -> {
                     var g = SceneStage.girl();
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("photoshoot");
+                    var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("pose_for_me");
                     if (g == null || def == null) return g == null ? "noGirl" : "noScene";
                     g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
                     String why = g.startInteraction(pl, def, true);
@@ -6508,7 +6508,7 @@ public class SceneShots implements FabricClientGameTest {
                             n++;
                             pics.add(got);
                             try {
-                                java.nio.file.Files.copy(got, java.nio.file.Path.of("screenshots", "photoshoot_" + r + ".png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                                java.nio.file.Files.copy(got, java.nio.file.Path.of("screenshots", "pose_for_me_" + r + ".png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                             } catch (Exception ignored) {
                             }
                         }
@@ -6532,7 +6532,7 @@ public class SceneShots implements FabricClientGameTest {
                 int taken = com.beckytidus.girlfriendmod.interaction.SceneActions.portraits - p0;
                 boolean ok = start.equals("started") && path.toString().equals("hips>kiss>spin>review>ended") && taken == 3 && n == 3 && sums.size() == 3
                     && caption.endsWith("'s photoshoot") && after.equals("session=false");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK photoshoot start={} path={} taken={} saved={} different={} caption='{}' {} {}",
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK pose_for_me start={} path={} taken={} saved={} different={} caption='{}' {} {}",
                     start, path, taken, n, sums.size(), caption, after, ok ? "PASS" : "FAIL");
                 ctx.waitTicks(10);
             }
@@ -6645,7 +6645,10 @@ public class SceneShots implements FabricClientGameTest {
                     waitServerTicks(ctx, sp, 100);
                     String there = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
-                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        // the girl who went on the date (not just whichever of his is nearest)
+                        var id = com.beckytidus.girlfriendmod.interaction.DateDay.lastGirl;
+                        var e = id == null ? null : server.overworld().getEntity(id);
+                        var g = e instanceof GirlFriendEntity gg ? gg : com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
                         if (g == null) return " noGirl";
                         String sig = g.getClothesSignature();
                         boolean dressed = switch (spot.date()) {
@@ -6677,9 +6680,13 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     checkedShot(ctx, "date_day_" + place);
                     ctx.runOnClient(SceneShots::restore);
+                    String girls = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        return String.valueOf(server.overworld().getEntities(com.beckytidus.girlfriendmod.registry.EntityRegistry.GIRLFRIEND, x -> x.isAlive() && x.isOwnedBy(pl)).size());
+                    });
                     String r = asking + there + (view == 999f ? " view=blocked" : "") + " asked+" + (com.beckytidus.girlfriendmod.interaction.DateDay.asked - asked0) + " accepted+" + (com.beckytidus.girlfriendmod.interaction.DateDay.accepted - acc0);
                     if (!r.equals("asking=true there=true date=" + spot.date() + " dressed=true herNear=true inWall=false diary=true asked+1 accepted+1")) ddOk = false;
-                    dd.append(place).append(": ").append(r).append(" | ");
+                    dd.append(place).append(": ").append(r).append(" (his girls: ").append(girls).append(") | ");
                     sp.getServer().runOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         com.beckytidus.girlfriendmod.interaction.DateDay.forcePlace = null;
