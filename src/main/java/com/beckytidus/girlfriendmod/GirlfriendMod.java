@@ -84,6 +84,7 @@ public class GirlfriendMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.HighwayTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.ride.Trains::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.interaction.GymDay::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.interaction.DateDay::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.StreetTraffic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Civic::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Sports::tick);

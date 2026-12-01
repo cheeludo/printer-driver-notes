@@ -1,0 +1,136 @@
+package com.beckytidus.girlfriendmod.interaction;
+
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Date days in the other cities: on days that aren't gym days, she picks one of the places that's built (Coral Bay, the
+ * Luxe Mall, Snowpeak, Neon City, the theme park) and, at the right time of day for it, asks if you want to go. Yes: a
+ * fade, you're both there, she's dressed for it, and the date starts. At most one ask a day.
+ */
+public final class DateDay {
+    /**
+     * One date out: the district, the date she starts there, the hours (day ticks: 0 is 6am, 6000 noon, 12000 6pm),
+     * what she wears for it ("" = the date dresses her itself), what the bar says on the way, and how she asks.
+     */
+    public record Spot(String place, String date, int from, int to, String outfit, String going, String[] asks) {
+    }
+
+    public static final List<Spot> SPOTS = List.of(
+        new Spot("coralbay", "beach_yoga", 0, 4000, "", "🌅 Off to Coral Bay~", new String[]{
+            "Sunrise yoga on the beach at Coral Bay? The water's so pretty this early~",
+            "Beach yoga! Come on, sleepyhead. Sand, sun, stretching... smoothies after?",
+            "*holds up a yoga mat* Coral Bay. Sunrise. You and me. Yes?"}),
+        new Spot("mall", "fashion_show", 4000, 10000, "", "🛍 Off to the Luxe Mall~", new String[]{
+            "The Luxe Mall has new arrivals... fashion show? You can be my judge~",
+            "I want to try on EVERYTHING at the mall today. Come be my audience?",
+            "Shopping date! I'll model, you clap. Deal?"}),
+        new Spot("snowpeak", "snow_angels", 4000, 11000, "puffer_leggings_set:E9E3DA:E9E3DA:solid;snow_boots:B08968:B08968:solid", "🏔 Off to Snowpeak~", new String[]{
+            "Snow day! Let's go up to Snowpeak and make snow angels~",
+            "I want to see snow. Snowpeak? I'll wear my puffy jacket~",
+            "Hot cocoa weather... but first, snow angels at Snowpeak. Please?"}),
+        new Spot("neon", "slow_dance", 13000, 18000, "midnight_slip_dress:1F2A4A:1F2A4A:solid;strappy_stilettos:F5E6CC:F5E6CC:solid", "🌃 Off to Neon City~", new String[]{
+            "Take me out tonight? Neon City, all the lights... and a slow dance~",
+            "I'm putting on my nice dress. Neon City. You're dancing with me.",
+            "Night out? Neon City is so pretty after dark~"}),
+        new Spot("themepark", "photo_booth", 5000, 11000, "denim_jacket_skirt:1D1B22:1D1B22:solid;platform_boots:1E1E22:1E1E22:solid", "🎢 Off to the theme park~", new String[]{
+            "Theme park day! Rides, cotton candy, and the photo booth~",
+            "I want a photo strip of us. Theme park? Pretty please?",
+            "*shakes your arm* Roller coasters. Today. Let's go!"})
+    );
+
+    /** For tests: asked, said yes and started. Set forcePlace to ask for that place whatever the day and time. */
+    public static volatile int asked, accepted;
+    public static volatile String forcePlace = null;
+    private static final Map<UUID, Long> ASKED_ON = new HashMap<>();
+
+    private DateDay() {
+    }
+
+    public static Spot spot(String place) {
+        for (Spot s : SPOTS) if (s.place.equals(place)) return s;
+        return null;
+    }
+
+    /** Today's date out among the built places (gym days are the gym's: none), or null. The same all day. */
+    public static Spot today(long day, List<String> built) {
+        if (GymDay.gymDay(day) || built.isEmpty()) return null;
+        List<Spot> open = new ArrayList<>();
+        for (Spot s : SPOTS) if (built.contains(s.place)) open.add(s);
+        if (open.isEmpty()) return null;
+        return open.get((int) Math.floorMod((day * 0xC2B2AE3D27D4EB4FL) >>> 35, (long) open.size()));
+    }
+
+    public static List<String> built(MinecraftServer server) {
+        List<String> b = new ArrayList<>();
+        for (Spot s : SPOTS) if (com.beckytidus.girlfriendmod.city.Districts.load(server, s.place) != null) b.add(s.place);
+        return b;
+    }
+
+    public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 40 != 20) return; // (between the gym day's checks)
+        String forced = forcePlace;
+        ServerLevel level = server.overworld();
+        long time = level.getOverworldClockTime(), day = time / 24000;
+        int t = (int) (time % 24000);
+        Spot s;
+        if (forced != null) s = com.beckytidus.girlfriendmod.city.Districts.load(server, forced) == null ? null : spot(forced);
+        else {
+            s = today(day, built(server));
+            if (s != null && (t < s.from || t > s.to)) s = null;
+        }
+        if (s == null) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (forced == null && ASKED_ON.getOrDefault(p.getUUID(), -1L) == day) continue;
+            GirlFriendEntity g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(p);
+            if (g == null || g.level() != p.level() || g.distanceTo(p) > 24 || g.isInInteraction() || g.asks().busy() || g.isSulking() || p.isPassenger() || p.isSleeping()) continue;
+            if (com.beckytidus.girlfriendmod.util.RelationshipTier.of(g.getRelationshipLevel()).ordinal() < com.beckytidus.girlfriendmod.util.RelationshipTier.DATING.ordinal()) continue;
+            ASKED_ON.put(p.getUUID(), day);
+            forcePlace = null;
+            asked++;
+            Spot go = s;
+            g.asks().ask(p, g.pick(s.asks),
+                () -> go(p, g, go),
+                () -> g.say(g.pick("Aww, okay. Another day then~", "Fine, but you owe me a date. *pokes you*", "Hmph. Cuddles at home instead, then.")));
+        }
+    }
+
+    /** Off on the date: a fade, you two where you'd arrive there, she's dressed for it, and the date starts. */
+    public static void go(ServerPlayer p, GirlFriendEntity g, Spot s) {
+        MinecraftServer server = p.level().getServer();
+        var at = com.beckytidus.girlfriendmod.city.Districts.load(server, s.place);
+        if (at == null) return;
+        float yaw = com.beckytidus.girlfriendmod.city.Districts.yaw(server, s.place);
+        ServerLevel level = server.overworld();
+        com.beckytidus.girlfriendmod.network.FadePayload.send(p, 10, 16, 16);
+        p.sendSystemMessage(Component.literal(s.going).withColor(0xFFFFB0D0), true);
+        com.beckytidus.girlfriendmod.util.Later.run(12, () -> {
+            if (p.hasDisconnected() || !g.isAlive()) return;
+            p.stopRiding();
+            g.stopRiding();
+            var side = net.minecraft.world.phys.Vec3.directionFromRotation(0, yaw + 90);
+            com.beckytidus.girlfriendmod.util.FarMove.hold(level, at.getX(), at.getZ(), 200);
+            p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), yaw, 0, true);
+            com.beckytidus.girlfriendmod.util.FarMove.to(g, at.getX() + 0.5 + side.x * 1.2, at.getY(), at.getZ() + 0.5 + side.z * 1.2);
+            if (!s.outfit.isEmpty()) g.wearTemporarily(s.outfit, 6000); // (five minutes: the date, and a little after)
+            com.beckytidus.girlfriendmod.util.Later.run(30, () -> {
+                var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction(s.date);
+                if (def == null || !g.isAlive() || g.isInInteraction()) return;
+                // (you said yes to her date: that's her in a good mood, enough for whatever the date needs)
+                if (g.getMoodLevel() < def.minMood + 10) g.setMoodLevel(def.minMood + 10);
+                String why = g.startInteraction(p, def, true);
+                if (why == null) accepted++;
+                else g.say(g.pick("*looks around* It's so pretty here~ Let's just walk around a bit.", "We made it! *takes your hand*"));
+            });
+        });
+    }
+}

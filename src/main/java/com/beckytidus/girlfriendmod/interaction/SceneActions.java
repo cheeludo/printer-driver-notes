@@ -118,6 +118,11 @@ public final class SceneActions {
      * you), and it's saved with your postcards.
      */
     public static void mirrorSelfie(GirlFriendEntity gf, ServerPlayer player) {
+        selfie(gf, player, "📸 Gym selfie with ");
+    }
+
+    /** The same picture, with its own caption (the beach yoga's sunrise selfie). */
+    public static void selfie(GirlFriendEntity gf, ServerPlayer player, String caption) {
         if (player == null) return;
         var mid = gf.position().add(player.position()).scale(0.5);
         var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, player.getYRot());
@@ -125,7 +130,7 @@ public final class SceneActions {
         var aim = mid.add(0, 1.15, 0);
         String cam = String.format(java.util.Locale.ROOT, "%.2f %.2f %.2f %.2f %.2f %.2f", lens.x, lens.y, lens.z, aim.x, aim.y, aim.z);
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__scenic__",
-            "📸 Gym selfie with " + gf.getName().getString(), cam, "with:" + gf.getId()));
+            caption + gf.getName().getString(), cam, "with:" + gf.getId()));
         player.level().playSound(null, gf.blockPosition(), net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.6f);
         selfies++;
     }
@@ -363,6 +368,7 @@ public final class SceneActions {
             case "gym_outfit_off" -> gymOutfit(gf, false);
             case "try_on_next" -> tryOnNext(gf); // the fashion show: the next look in her line-up
             case "keep_outfit" -> keepOutfit(gf);
+            case "sunrise_selfie" -> selfie(gf, player, "🌅 Beach yoga with "); // the beach yoga's last picture
             case "wedding_dress" -> {
                 if (gf.life().isEngaged()) gf.wearTemporarily("wedding_dress:FFFFFF:F5F0FF:solid;veil:FFFFFF:FFFFFF:solid", 6000); // ~5 minutes, or until you dress her
             }

@@ -969,6 +969,13 @@ public final class LifeEvents {
         ignoredTexts = 0;
     }
 
+    /** Quietly over it (no lines, no hearts): for the picture stage, which starts each scene with her calm. */
+    public void settle() {
+        argument = null;
+        gf.setSulkTicks(0);
+        if (gf.getMoodLevel() < 60) gf.setMoodLevel(60);
+    }
+
     /** Making up: a gift, a hug, a sorry (in chat, by text, or the button), or a love letter. */
     public void makeUp(String how) {
         if (argument == null) {

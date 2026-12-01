@@ -642,6 +642,57 @@ class LogicTest {
     }
 
     @Test
+    void dateDaysTakeTheOtherDaysAndVisitEveryCity() throws Exception {
+        var D = com.beckytidus.girlfriendmod.interaction.DateDay.class;
+        var all = new java.util.ArrayList<String>();
+        for (var sp : com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS) all.add(sp.place());
+        var count = new java.util.HashMap<String, Integer>();
+        int dateDays = 0;
+        for (long day = 0; day < 600; day++) {
+            var t = com.beckytidus.girlfriendmod.interaction.DateDay.today(day, all);
+            // gym days are the gym's; every other day she has a date out in one of the cities
+            assertEquals(com.beckytidus.girlfriendmod.interaction.GymDay.gymDay(day), t == null, "day " + day);
+            if (t != null) {
+                dateDays++;
+                count.merge(t.place(), 1, Integer::sum);
+                assertEquals(t, com.beckytidus.girlfriendmod.interaction.DateDay.today(day, all), "the same all day");
+            }
+        }
+        for (String p : all) assertTrue(count.getOrDefault(p, 0) > dateDays / all.size() / 2, p + " hardly ever comes up: " + count);
+        // only the places that are built
+        for (long day = 0; day < 100; day++) {
+            var t = com.beckytidus.girlfriendmod.interaction.DateDay.today(day, java.util.List.of("mall"));
+            assertTrue(t == null || t.place().equals("mall"));
+        }
+        assertNull(com.beckytidus.girlfriendmod.interaction.DateDay.today(1, java.util.List.of()));
+        String districts = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/java/com/beckytidus/girlfriendmod/city/Districts.java"));
+        String cities = "";
+        try (var files = java.nio.file.Files.list(java.nio.file.Path.of("src/main/java/com/beckytidus/girlfriendmod/city"))) {
+            for (var f : files.toList()) cities += java.nio.file.Files.readString(f);
+        }
+        for (var sp : com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS) {
+            // a real, saved place; a real date; a sensible time; real clothes; a few ways to ask
+            assertTrue(cities.contains("save(level, \"" + sp.place() + "\""), sp.place() + " isn't a place that's saved");
+            assertTrue(districts.contains("case \"" + sp.place() + "\""), sp.place());
+            assertTrue(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/index.json")).contains("\"" + sp.date() + "\""), sp.date());
+            assertTrue(sp.from() >= 0 && sp.to() <= 24000 && sp.to() - sp.from() >= 3000, sp.place() + " hours");
+            assertTrue(sp.asks().length >= 3);
+            assertTrue(sp.going().endsWith("~"));
+            if (!sp.outfit().isEmpty())
+                for (String piece : sp.outfit().split(";")) {
+                    String[] p = piece.split(":");
+                    assertEquals(4, p.length, piece);
+                    assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/clothes/" + p[0] + ".json")), p[0]);
+                    assertTrue(p[1].matches("[0-9A-F]{6}") && p[2].matches("[0-9A-F]{6}") && p[3].equals("solid"), piece);
+                }
+        }
+        // the night out is at night, the snow and the beach by day
+        assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("neon").from() >= 12000);
+        assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("coralbay").to() <= 6000);
+        assertNotNull(D);
+    }
+
+    @Test
     void theFashionShowLineUpIsRealClothesAndTheShowCanKeepOne() throws Exception {
         // every look in her line-up: an outfit she can wear (and keep: it's a wardrobe piece) with real shoes; no look twice
         var seen = new java.util.HashSet<String>();

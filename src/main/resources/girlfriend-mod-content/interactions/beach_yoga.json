@@ -1,0 +1,277 @@
+{
+ "name": "Beach yoga",
+ "description": "Sunrise yoga on the beach (best at Coral Bay): she changes into a gym set, then sun salutations, a stretch on the mats, a plank on the sand, smoothies as the sun comes up, and a selfie with the sea.",
+ "category": "fun",
+ "show_in_menu": true,
+ "menu_order": 23,
+ "requires": {
+  "tier": "DATING"
+ },
+ "cooldown": 300,
+ "position": {
+  "distance": 0.0,
+  "side": 0.9,
+  "face_each_other": false
+ },
+ "camera": "third_person_front",
+ "rewards": {
+  "affection": 4,
+  "relationship": 2,
+  "mood": 12
+ },
+ "stages": [
+  {
+   "id": "change",
+   "girlfriend_animation": "emote_stretch",
+   "player_animation": "stretch_player",
+   "duration": 90,
+   "choice_prompt": "She rolls out two mats on the sand, facing the sea. \"Sun salutation first~\"",
+   "choices": [
+    {
+     "label": "Sun salutation",
+     "next": "salute"
+    },
+    {
+     "label": "Just breathe for a bit",
+     "next": "breathe"
+    },
+    {
+     "label": "Maybe later",
+     "next": "end"
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "action": "gym_outfit",
+     "say": [
+      "*kicks off her sandals* The sand's still cool. Perfect~",
+      "Look at the water! Okay, okay, focus. Yoga."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salute",
+   "girlfriend_animation": "emote_yoga",
+   "player_animation": "emote_yoga",
+   "duration": 120,
+   "choice_prompt": "Arms up, and down, slow, with the waves.",
+   "choices": [
+    {
+     "label": "Hold the pose",
+     "next": "salute"
+    },
+    {
+     "label": "Stretch on the mat",
+     "next": "floor"
+    },
+    {
+     "label": "Breathe",
+     "next": "breathe"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Reach up... and breathe out~",
+      "*wobbles* The sand moves! That's cheating."
+     ]
+    },
+    {
+     "t": 70,
+     "say": [
+      "You're actually good at this.",
+      "Mmm. I could do this every morning."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "floor",
+   "girlfriend_animation": "gym_floor_stretch_gf",
+   "player_animation": "gym_floor_stretch_player",
+   "duration": 140,
+   "choice_prompt": "A long stretch on the mats, the sun coming up over the water.",
+   "choices": [
+    {
+     "label": "Plank challenge",
+     "next": "plank"
+    },
+    {
+     "label": "Watch the sunrise",
+     "next": "sunrise"
+    },
+    {
+     "label": "High five",
+     "next": "highfive"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Ahh, my back says thank you~",
+      "Okay this part is my favourite."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plank",
+   "girlfriend_animation": "gym_plank_gf",
+   "player_animation": "gym_plank_player",
+   "duration": 140,
+   "choice_prompt": "\"Loser buys smoothies.\"",
+   "choices": [
+    {
+     "label": "Hold it longer",
+     "next": "plank"
+    },
+    {
+     "label": "Collapse in the sand",
+     "next": "sunrise"
+    },
+    {
+     "label": "High five",
+     "next": "highfive"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Three... two... why is this so hard on sand?!",
+      "*shaking* I'm fine. I'm totally fine."
+     ]
+    },
+    {
+     "t": 90,
+     "say": [
+      "*flops* You win. Ugh.",
+      "Okay, I'm buying the smoothies. Worth it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "breathe",
+   "girlfriend_animation": "emote_yoga",
+   "player_animation": "emote_yoga",
+   "duration": 110,
+   "choice_prompt": "Eyes closed, the waves rolling in.",
+   "choices": [
+    {
+     "label": "Sun salutation",
+     "next": "salute"
+    },
+    {
+     "label": "Watch the sunrise",
+     "next": "sunrise"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "In... and out... *peeks at you* Your eyes are supposed to be closed~"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "highfive",
+   "girlfriend_animation": "pair_highfive_gf",
+   "player_animation": "pair_highfive_player",
+   "duration": 60,
+   "choice_prompt": "*smack* \"Team!\"",
+   "choices": [
+    {
+     "label": "Watch the sunrise",
+     "next": "sunrise"
+    },
+    {
+     "label": "Done for today",
+     "next": "end"
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "say": [
+      "Beach yoga team, best team~"
+     ],
+     "particle": "heart",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "sunrise",
+   "girlfriend_animation": "bar_sip_gf",
+   "player_animation": "bar_sip_player",
+   "duration": 140,
+   "choice_prompt": "Smoothies from the beach shack, the sun all the way up now.",
+   "choices": [
+    {
+     "label": "Sunrise selfie!",
+     "next": "selfie"
+    },
+    {
+     "label": "Same time tomorrow?",
+     "next": "end",
+     "say": "Yes. Every day. I'm calling it now~"
+    },
+    {
+     "label": "Done for today",
+     "next": "end"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Mango. Obviously.",
+      "*leans on your shoulder* Best morning."
+     ],
+     "mood": 4
+    },
+    {
+     "t": 130,
+     "action": "gym_outfit_off"
+    }
+   ]
+  },
+  {
+   "id": "selfie",
+   "girlfriend_animation": "emote_selfie",
+   "player_animation": "emote_heart_hands",
+   "duration": 110,
+   "choice_prompt": "\"Get the sea in it!\"",
+   "choices": [
+    {
+     "label": "Done for today",
+     "next": "end"
+    },
+    {
+     "label": "One more",
+     "next": "selfie"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Squish in~ Say 'sunrise'!",
+      "Okay this one's going on my lock screen."
+     ]
+    },
+    {
+     "t": 20,
+     "action": "sunrise_selfie"
+    }
+   ]
+  }
+ ]
+}

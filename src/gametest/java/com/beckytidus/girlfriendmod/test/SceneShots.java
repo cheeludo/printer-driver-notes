@@ -162,6 +162,9 @@ public class SceneShots implements FabricClientGameTest {
             for (String id : ids) {
                 if (id.equals("index")) continue;
                 String why = sp.getServer().computeOnServer(server -> SceneStage.start(server, id));
+                // (a scene she says no to is a test that didn't happen: only the ride scenes, which their own tests cover, may)
+                if (why != null && !RIDE_SCENES.contains(id)) STAGE_REFUSED.add(id + " (" + why + ")");
+                if (why == null || !RIDE_SCENES.contains(id)) stageTried++;
                 for (int w = 0; w < 5; w++) {
                     sp.getServer().runOnServer(SceneStage::ping); // "_held" scenes: keep holding Shift
                     ctx.waitTicks(10);
@@ -286,6 +289,7 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(SceneStage::stop);
                 ctx.waitTicks(10);
             }
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK stage_scenes tried={} refused={} {}", stageTried, STAGE_REFUSED, STAGE_REFUSED.isEmpty() ? "PASS" : "FAIL");
             // quality of life: G opens her menu, H calls her from far away, sneak + right-click turns furniture,
             // number keys answer a scene, furniture tooltips say what it does
             if (TestPlan.want("ui_qol")) {
@@ -6390,7 +6394,14 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> around(mc, 50, 6.5));
                 checkedShot(ctx, "mommy_mode_tall");
                 ctx.runOnClient(SceneShots::restore);
-                waitServerTicks(ctx, sp, 220);
+                // (she heals you every 10 seconds you're hurt and close; you're kept hurt, so your own healing can't win the race)
+                for (int w = 0; w < 300 && com.beckytidus.girlfriendmod.interaction.MommyMode.heals == heals0; w += 20) {
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        if (pl.getHealth() > 8) pl.setHealth(8);
+                    });
+                    waitServerTicks(ctx, sp, 20);
+                }
                 int heals1 = com.beckytidus.girlfriendmod.interaction.MommyMode.heals;
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend mommy"));
                 waitServerTicks(ctx, sp, 120);
@@ -6456,6 +6467,95 @@ public class SceneShots implements FabricClientGameTest {
             }
             // his gym sets: each one on her, close up from the front, the side and the back (in its own colour), and her
             // clothes really carry it (the tops cover her bust: the painted bust follows them)
+            // date days in the other cities: for each place she asks (at home), you say yes, and you're both there, she's
+            // dressed for it, standing clear of walls, and the date has started (a picture of each)
+            if (TestPlan.want("date_days")) {
+                StringBuilder dd = new StringBuilder();
+                boolean ddOk = true;
+                sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000")); // (noon: not gym-day morning)
+                for (var spot : com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS) {
+                    String place = spot.place();
+                    var at = sp.getServer().computeOnServer(server -> {
+                        var a = com.beckytidus.girlfriendmod.city.Districts.load(server, place);
+                        if (a == null) {
+                            buildDistrict(server, place);
+                            a = com.beckytidus.girlfriendmod.city.Districts.load(server, place);
+                        }
+                        return a;
+                    });
+                    if (at == null) {
+                        dd.append(place).append(": notbuilt | ");
+                        ddOk = false;
+                        continue;
+                    }
+                    int asked0 = com.beckytidus.girlfriendmod.interaction.DateDay.asked, acc0 = com.beckytidus.girlfriendmod.interaction.DateDay.accepted;
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                        var g = liveGirl(server, pl);
+                        if (g.getSession() != null) g.getSession().stop(pl);
+                        g.stopRiding();
+                        g.setNoAi(false);
+                        com.beckytidus.girlfriendmod.util.FarMove.to(g, 1.5, SceneStage.Y + 1, 1.5);
+                        g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
+                        g.setMoodLevel(0); // (her date still starts: saying yes puts her in the mood for it)
+                        g.wearTemporarily("", 0);
+                        com.beckytidus.girlfriendmod.interaction.DateDay.forcePlace = place;
+                    });
+                    waitServerTicks(ctx, sp, 50);
+                    String asking = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        if (g == null) return "noGirl";
+                        boolean a = g.asks().busy();
+                        if (a) g.asks().answer(pl, g.asks().seq(), true);
+                        return "asking=" + a;
+                    });
+                    waitServerTicks(ctx, sp, 100);
+                    String there = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        if (g == null) return " noGirl";
+                        String sig = g.getClothesSignature();
+                        boolean dressed = switch (spot.date()) {
+                            case "beach_yoga" -> com.beckytidus.girlfriendmod.interaction.SceneActions.inGymSet(g);
+                            case "fashion_show" -> com.beckytidus.girlfriendmod.interaction.SceneActions.inRunwayLook(g);
+                            default -> sig.startsWith(spot.outfit().substring(0, spot.outfit().indexOf(':') + 1));
+                        };
+                        return " there=" + (pl.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(at)) < 3)
+                            + " date=" + (g.getSession() == null ? "none" : g.getSession().def().id)
+                            + " dressed=" + dressed + " herNear=" + (g.distanceTo(pl) < 4) + " inWall=" + (g.isInWall() || pl.isInWall());
+                    });
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    ctx.waitTicks(20);
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    checkedShot(ctx, "date_day_" + place);
+                    String r = asking + there + " asked+" + (com.beckytidus.girlfriendmod.interaction.DateDay.asked - asked0) + " accepted+" + (com.beckytidus.girlfriendmod.interaction.DateDay.accepted - acc0);
+                    if (!r.equals("asking=true there=true date=" + spot.date() + " dressed=true herNear=true inWall=false asked+1 accepted+1")) ddOk = false;
+                    dd.append(place).append(": ").append(r).append(" | ");
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        com.beckytidus.girlfriendmod.interaction.DateDay.forcePlace = null;
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        if (g != null) {
+                            if (g.getSession() != null) g.getSession().stop(pl);
+                            g.wearTemporarily("", 0);
+                            g.setMoodLevel(80);
+                        }
+                    });
+                    ctx.waitTicks(10);
+                }
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    dropTestGirl();
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.runOnClient(SceneShots::restore);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK date_days {} {}", dd, ddOk ? "PASS" : "FAIL");
+                ctx.waitTicks(10);
+            }
             if (TestPlan.want("gym_outfits")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
@@ -6504,6 +6604,9 @@ public class SceneShots implements FabricClientGameTest {
             // the fashion show: she tries on look after look (each a different one, really worn), you keep one and it's hers
             // (in her wardrobe, still on after the show); a second show sent back to her own clothes leaves her as she was
             if (TestPlan.want("fashion_show")) {
+                // (the "dress for the weather" setting puts a coat over her outfit up where it's cold: off for this)
+                boolean autoWas = com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits;
+                com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits = false;
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String[] before = new String[1];
@@ -6602,6 +6705,7 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     SceneStage.stop(server);
                 });
+                com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits = autoWas;
                 int tried = com.beckytidus.girlfriendmod.interaction.SceneActions.triedOn - tried0;
                 boolean ok = start.equals("started") && path.toString().equals("show>changing>show>changing>show>changing>show>keep>ended")
                     && looks.size() == 4 && !keptId.isEmpty() && com.beckytidus.girlfriendmod.interaction.SceneActions.kept == kept0 + 1
@@ -7330,6 +7434,11 @@ public class SceneShots implements FabricClientGameTest {
 
     /** A girlfriend {@link #liveGirl} had to make (taken away again when the test is done). */
     private static com.beckytidus.girlfriendmod.entity.GirlFriendEntity testSpawned;
+
+    /** The stage scenes that need a ride first (the limo, the jet): their own tests start them. */
+    private static final java.util.Set<String> RIDE_SCENES = java.util.Set.of("limo_night", "jet_night");
+    private static final java.util.List<String> STAGE_REFUSED = new java.util.ArrayList<>();
+    private static int stageTried;
 
     private static void dropTestGirl() {
         if (testSpawned != null) {

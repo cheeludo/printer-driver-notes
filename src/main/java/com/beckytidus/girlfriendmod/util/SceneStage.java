@@ -115,6 +115,9 @@ public final class SceneStage {
         girl();
         ServerLevel level = server.overworld();
         ServerPlayer p = player(server);
+        // (a fight that happened on its own between scenes, a jealous moment no one comforted, would leave her
+        // pouting and saying no to every scene after it)
+        gf.life().settle();
         if (lookApplied && !id.startsWith("look_")) {
             lookApplied = false;
             gf.setHairDirect("");

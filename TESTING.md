@@ -41,6 +41,9 @@ past the tests, a test that would have caught it is added in the same change.
    then saves. A second start loads it all back.
 4. **Game tests** (`src/gametest`, the scene-screenshots workflow): the real game client under a virtual display.
    - Every feature check logs `GF CHECK <name> ... PASS|FAIL`.
+   - Every interaction is acted out on the picture stage. A scene she says no to fails `stage_scenes` (only the limo
+     and jet nights, which need the ride and are started by their own tests, may). Each staged scene starts with her
+     calm: a fight that started on its own between scenes once left her pouting and refusing 20 scenes unnoticed.
    - A full run is split into 5 parts that run at the same time (`TestPlan`); the World Tour has the fifth to itself. Any test can also run alone:
      `GF_SCENES=name` pulls in what it needs, e.g. the city for city tests.
    - Real input is used for the main actions (`real_input`):
@@ -101,6 +104,12 @@ past the tests, a test that would have caught it is added in the same change.
      temporary outfit any more (picture from behind). A second show sent back to her own clothes leaves her exactly as
      she was. Logic test: every look in the line-up is a real wardrobe outfit with real shoes and a picture, none twice,
      no swimwear/pyjamas/costumes, and the show has try-on, keep and every way out.
+   - Date days (`date_days`, DISTRICTS): for each city date (Coral Bay beach yoga, the Luxe Mall fashion show,
+     Snowpeak snow angels, a Neon City slow dance, the theme park photo booth) she asks at home, you say yes, and
+     you're both at that place's arrival spot, she's dressed for it, neither of you is in a wall, and the date has
+     started even though her mood was 0 (a picture of each). Logic test: date days take exactly the days that aren't
+     gym days, every city comes up, only built places are picked, each place is a real saved district with a real
+     date, sensible hours (the night out at night, the beach in the morning) and real clothes.
    - Coral Bay (`coral_bay`, DISTRICTS): eight overwater bungalows (glass floors over the water), 40+ umbrellas,
      the pastel shops, a lagoon two deep that doesn't spill out, the beach, the pier, the lighthouse lamp, the Ferris
      wheel's hub; pictures from above, the pier, the bungalows, the beach and the wheel at sunset.

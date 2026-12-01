@@ -22,7 +22,7 @@ final class TestPlan {
         "city_properties", "night_drive", "city_map", "city_districts", "city_roads");
     /** The districts and their features: each builds its own. */
     static final List<String> DISTRICTS = List.of("neon_city", "fitness_club", "coral_bay", "snowpeak", "drift_park", "downtown", "sky_planes", "theme_park", "suburbs", "makeout", "big_rigs", "street_signals",
-        "industry_farms", "city_talk", "luxe_mall", "phone_apps", "sports_park", "civic_help", "real_input", "save_reload");
+        "industry_farms", "city_talk", "luxe_mall", "phone_apps", "sports_park", "civic_help", "real_input", "save_reload", "date_days");
 
     /** The World Tour: every mini city built and every photo spot's postcard taken (big: a part of its own). */
     static final List<String> TOUR = List.of("world_tour");
