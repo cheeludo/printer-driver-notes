@@ -3331,7 +3331,8 @@ public class SceneShots implements FabricClientGameTest {
                     var d = com.beckytidus.girlfriendmod.city.Courier.drop(pl);
                     if (d != null && pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car) car.teleportTo(d.x, d.y, d.z);
                 });
-                ctx.waitTicks(15);
+                // (the drop is checked on the server's ticks, which a busy test machine runs fewer of: wait for those)
+                for (int w = 0; w < 100 && sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Courier.delivered) == coDel0; w += 10) waitServerTicks(ctx, sp, 10);
                 String coPaid = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     int em = 0;
