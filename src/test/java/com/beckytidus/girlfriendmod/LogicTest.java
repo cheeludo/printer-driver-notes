@@ -721,6 +721,32 @@ class LogicTest {
                     assertTrue(p[1].matches("[0-9A-F]{6}") && p[2].matches("[0-9A-F]{6}") && p[3].equals("solid"), piece);
                 }
         }
+        // trips: with the World Tour cities built too, a trip is one more place among the home dates (it doesn't
+        // crowd them out), and over time every city gets a trip
+        var withTour = new java.util.ArrayList<String>(all);
+        for (var c : com.beckytidus.girlfriendmod.city.WorldTour.CITIES) withTour.add(c.id());
+        var tripCities = new java.util.HashSet<String>();
+        int trips = 0, homes = 0;
+        for (long day = 0; day < 8000; day++) {
+            var t = com.beckytidus.girlfriendmod.interaction.DateDay.today(day, withTour);
+            if (t == null) continue;
+            if (all.contains(t.place())) homes++;
+            else {
+                trips++;
+                tripCities.add(t.place());
+                assertEquals("photoshoot", t.date());
+            }
+        }
+        assertTrue(trips > (trips + homes) / (all.size() + 1) / 2 && trips < (trips + homes) * 2 / (all.size() + 1), "trips " + trips + " of " + (trips + homes));
+        assertEquals(com.beckytidus.girlfriendmod.city.WorldTour.CITIES.size(), tripCities.size(), "every World Tour city gets a trip");
+        for (var c : com.beckytidus.girlfriendmod.city.WorldTour.CITIES) {
+            var w = com.beckytidus.girlfriendmod.interaction.DateDay.spot(c.id());
+            assertNotNull(w, c.id());
+            assertTrue(w.going().startsWith("✈ Off to ") && !w.going().contains("🗼") && w.going().endsWith("~"), w.going());
+            for (String a : w.asks()) assertFalse(a.contains("the the ") || a.contains("  "), a);
+            for (String piece : w.outfit().split(";"))
+                assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/assets/girlfriend-mod/textures/clothes/" + piece.split(":")[0] + ".png")), piece);
+        }
         // the night out is at night, the snow and the beach by day
         assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("neon").from() >= 12000);
         assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("coralbay").to() <= 6000);

@@ -6540,7 +6540,9 @@ public class SceneShots implements FabricClientGameTest {
                 StringBuilder dd = new StringBuilder();
                 boolean ddOk = true;
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000")); // (noon: not gym-day morning)
-                for (var spot : com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS) {
+                var dateSpots = new java.util.ArrayList<>(com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS);
+                dateSpots.add(com.beckytidus.girlfriendmod.interaction.DateDay.spot("paris")); // (and a trip: a World Tour city)
+                for (var spot : dateSpots) {
                     String place = spot.place();
                     var at = sp.getServer().computeOnServer(server -> {
                         var a = com.beckytidus.girlfriendmod.city.Districts.load(server, place);

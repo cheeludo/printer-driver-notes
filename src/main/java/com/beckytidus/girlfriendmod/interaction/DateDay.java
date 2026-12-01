@@ -72,6 +72,26 @@ public final class DateDay {
             "Photoshoot date! I'm wearing the red dress. Bring your camera~"})
     );
 
+    /** Her looks for a trip to a World Tour city (one per city, always the same there). */
+    static final String[] WORLD_LOOKS = {
+        "floral_sundress:F6BD60:F6BD60:solid;ballet_flats:E5989B:E5989B:solid",
+        "denim_jacket_skirt:1D1B22:1D1B22:solid;platform_boots:2E3440:2E3440:solid",
+        "off_shoulder_knit_dress:C9A98E:C9A98E:solid;ballet_flats:E5989B:E5989B:solid",
+        "halter_wrap_dress:E07A5F:E07A5F:solid;beach_sandals:D4A373:D4A373:solid",
+        "puff_sleeve_dress:A3BE8C:A3BE8C:solid;mary_jane_heels:1E1E22:1E1E22:solid",
+        "oversized_hoodie_set:B9A7D6:B9A7D6:solid;chunky_sneakers:ECEFF4:ECEFF4:solid",
+    };
+
+    /** A trip to a World Tour city: a photoshoot by its first photo spot, in a look of her own for that city. */
+    public static Spot world(com.beckytidus.girlfriendmod.city.WorldTour.City c) {
+        String name = c.label().replaceFirst("^[^A-Za-z]+", "").trim();
+        String where = c.spots().isEmpty() ? "the sights" : "the " + c.spots().get(0).name().replaceFirst("^(?i)the ", "");
+        return new Spot(c.id(), "photoshoot", 5000, 11000, WORLD_LOOKS[Math.floorMod(c.id().hashCode(), WORLD_LOOKS.length)], "✈ Off to " + name + "~",
+            new String[]{"Photoshoot in " + name + "? In front of " + where + "~",
+                "Take me to " + name + "! I want pictures by " + where + ".",
+                "Travel date? " + name + ". You, me, and your camera~"});
+    }
+
     /** For tests: asked, said yes and started. Set forcePlace to ask for that place whatever the day and time. */
     public static volatile int asked, accepted;
     public static volatile String forcePlace = null;
@@ -82,21 +102,31 @@ public final class DateDay {
 
     public static Spot spot(String place) {
         for (Spot s : SPOTS) if (s.place.equals(place)) return s;
-        return null;
+        var c = com.beckytidus.girlfriendmod.city.WorldTour.city(place);
+        return c == null ? null : world(c);
     }
 
-    /** Today's date out among the built places (gym days are the gym's: none), or null. The same all day. */
+    /**
+     * Today's date out among the built places (gym days are the gym's: none), or null. The same all day. The World
+     * Tour cities count as one more place between them (a trip), so the home dates still come up as often.
+     */
     public static Spot today(long day, List<String> built) {
         if (GymDay.gymDay(day) || built.isEmpty()) return null;
         List<Spot> open = new ArrayList<>();
         for (Spot s : SPOTS) if (built.contains(s.place)) open.add(s);
-        if (open.isEmpty()) return null;
-        return open.get((int) Math.floorMod((day * 0xC2B2AE3D27D4EB4FL) >>> 35, (long) open.size()));
+        List<com.beckytidus.girlfriendmod.city.WorldTour.City> trips = new ArrayList<>();
+        for (var c : com.beckytidus.girlfriendmod.city.WorldTour.CITIES) if (built.contains(c.id())) trips.add(c);
+        int n = open.size() + (trips.isEmpty() ? 0 : 1);
+        if (n == 0) return null;
+        int pick = (int) Math.floorMod((day * 0xC2B2AE3D27D4EB4FL) >>> 35, (long) n);
+        if (pick < open.size()) return open.get(pick);
+        return world(trips.get((int) Math.floorMod((day * 0x165667B19E3779F9L) >>> 33, (long) trips.size())));
     }
 
     public static List<String> built(MinecraftServer server) {
         List<String> b = new ArrayList<>();
         for (Spot s : SPOTS) if (com.beckytidus.girlfriendmod.city.Districts.load(server, s.place) != null) b.add(s.place);
+        for (var c : com.beckytidus.girlfriendmod.city.WorldTour.CITIES) if (com.beckytidus.girlfriendmod.city.Districts.load(server, c.id()) != null) b.add(c.id());
         return b;
     }
 

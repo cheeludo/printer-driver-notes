@@ -110,12 +110,14 @@ past the tests, a test that would have caught it is added in the same change.
      can finish, and you stand back far enough to be behind the camera.
    - Date days (`date_days`, DISTRICTS): for each of the eleven city dates (Coral Bay beach yoga, the Luxe Mall fashion
      show, Snowpeak snow angels, a Neon City slow dance, a theme park twirl, a picnic in the hills, a museum walk, a
-     Vegas dance, stretches at the sports park, a sunset in the suburbs, a photoshoot downtown) she asks at home, you say yes, and
+     Vegas dance, stretches at the sports park, a sunset in the suburbs, a photoshoot downtown, and a trip to Mini Paris for a photoshoot) she asks at home, you say yes, and
      you're both at that place's arrival spot, she's dressed for it, neither of you is in a wall, and the date has
      started even though her mood was 0 (a picture of each). Logic test: date days take exactly the days that aren't
      gym days, every city comes up, only built places are picked, each place is a real saved district with a real
      date that starts anywhere (no furniture, ride or water to find), sensible hours (nights out at night, the beach
-     in the morning) and real clothes; ten places, none twice.
+     in the morning) and real clothes; ten places, none twice. Trips: with the World Tour built, a trip is one more choice
+     among the home dates (never crowding them out), every one of the 17 cities gets one over time, each a photoshoot
+     in a look of hers that exists, and the words read right (no emoji in the bar, no "the the").
    - Coral Bay (`coral_bay`, DISTRICTS): eight overwater bungalows (glass floors over the water), 40+ umbrellas,
      the pastel shops, a lagoon two deep that doesn't spill out, the beach, the pier, the lighthouse lamp, the Ferris
      wheel's hub; pictures from above, the pier, the bungalows, the beach and the wheel at sunset.
