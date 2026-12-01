@@ -6702,7 +6702,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
                 String[] before = new String[1];
                 int tried0 = com.beckytidus.girlfriendmod.interaction.SceneActions.triedOn; // (before the show: her first try-on comes right as it starts)
-                net.minecraft.world.item.ItemStack[] hers = new net.minecraft.world.item.ItemStack[6];
+                net.minecraft.world.item.ItemStack[] hers = new net.minecraft.world.item.ItemStack[9];
                 String start = sp.getServer().computeOnServer(server -> {
                     var g = SceneStage.girl();
                     var pl = server.getPlayerList().getPlayers().get(0);
@@ -6710,7 +6710,11 @@ public class SceneShots implements FabricClientGameTest {
                     if (g == null || def == null) return g == null ? "noGirl" : "noScene";
                     g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
                     g.wearTemporarily("", 0);
-                    for (int i = 0; i < 6; i++) hers[i] = g.getWardrobe().getItem(i).copy();
+                    // (her saved pyjamas / swimwear / cold-weather outfit would replace the look up here where it's
+                    // cold: put away for the test, and everything put back after)
+                    for (int i = 0; i < 9 && i < g.getWardrobe().getContainerSize(); i++) hers[i] = g.getWardrobe().getItem(i).copy();
+                    for (int i = 6; i < 9 && i < g.getWardrobe().getContainerSize(); i++) g.getWardrobe().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+                    g.refreshClothes();
                     before[0] = g.getClothesSignature();
                     String why = g.startInteraction(pl, def, true);
                     return why == null ? "started" : why;
@@ -6791,7 +6795,7 @@ public class SceneShots implements FabricClientGameTest {
                     var g = SceneStage.girl();
                     if (g != null) {
                         if (g.getSession() != null) g.getSession().stop(server.getPlayerList().getPlayers().get(0));
-                        for (int i = 0; i < 6; i++) g.getWardrobe().setItem(i, hers[i] == null ? net.minecraft.world.item.ItemStack.EMPTY : hers[i]);
+                        for (int i = 0; i < 9 && i < g.getWardrobe().getContainerSize(); i++) g.getWardrobe().setItem(i, hers[i] == null ? net.minecraft.world.item.ItemStack.EMPTY : hers[i]);
                         g.wearTemporarily("", 0); // (back in exactly what she had on before the show)
                     }
                     SceneStage.stop(server);
@@ -7526,8 +7530,8 @@ public class SceneShots implements FabricClientGameTest {
     /** A girlfriend {@link #liveGirl} had to make (taken away again when the test is done). */
     private static com.beckytidus.girlfriendmod.entity.GirlFriendEntity testSpawned;
 
-    /** The stage scenes that need a ride first (the limo, the jet): their own tests start them. */
-    private static final java.util.Set<String> RIDE_SCENES = java.util.Set.of("limo_night", "jet_night");
+    /** The stage scenes that need a ride first (the limo, the jet, the train): their own tests start them. */
+    private static final java.util.Set<String> RIDE_SCENES = java.util.Set.of("limo_night", "jet_night", "train_night");
     private static final java.util.List<String> STAGE_REFUSED = new java.util.ArrayList<>();
     private static int stageTried;
 

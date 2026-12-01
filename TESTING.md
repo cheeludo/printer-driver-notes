@@ -41,8 +41,8 @@ past the tests, a test that would have caught it is added in the same change.
    then saves. A second start loads it all back.
 4. **Game tests** (`src/gametest`, the scene-screenshots workflow): the real game client under a virtual display.
    - Every feature check logs `GF CHECK <name> ... PASS|FAIL`.
-   - Every interaction is acted out on the picture stage. A scene she says no to fails `stage_scenes` (only the limo
-     and jet nights, which need the ride and are started by their own tests, may). Each staged scene starts with her
+   - Every interaction is acted out on the picture stage. A scene she says no to fails `stage_scenes` (only the limo,
+     jet and train nights, which need the ride and are started by their own tests, may). Each staged scene starts with her
      calm: a fight that started on its own between scenes once left her pouting and refusing 20 scenes unnoticed.
    - A full run is split into 5 parts that run at the same time (`TestPlan`); the World Tour has the fifth to itself. Any test can also run alone:
      `GF_SCENES=name` pulls in what it needs, e.g. the city for city tests.

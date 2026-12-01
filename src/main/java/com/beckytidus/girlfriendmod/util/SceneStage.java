@@ -1083,6 +1083,7 @@ public final class SceneStage {
             }
             GirlfriendMod.LOGGER.info("GF TALK thought: {}", com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).thought(false).joined());
             GirlfriendMod.LOGGER.info("GF TALK text: {}", com.beckytidus.girlfriendmod.talk.Bridge.brain(gf, p).thought(true).joined());
+            return null; // (a talk, not a scene: nothing to act out)
         }
         com.beckytidus.girlfriendmod.interaction.Blackjack.leaveIfPlaying(p);
         if (id.startsWith("blackjack_")) {
