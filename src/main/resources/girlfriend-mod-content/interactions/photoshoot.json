@@ -1,0 +1,328 @@
+{
+ "name": "Photoshoot",
+ "description": "Take pictures of her posing: hand on hip, a blown kiss, a twirl, heart hands... Each one is saved with your postcards.",
+ "category": "fun",
+ "show_in_menu": true,
+ "menu_order": 24,
+ "requires": {
+  "tier": "CRUSH"
+ },
+ "cooldown": 120,
+ "position": {
+  "distance": 3.0,
+  "side": 0.0,
+  "face_each_other": true
+ },
+ "camera": "third_person_front",
+ "rewards": {
+  "affection": 3,
+  "relationship": 1,
+  "mood": 8
+ },
+ "stages": [
+  {
+   "id": "ready",
+   "girlfriend_animation": "emote_hair_twirl",
+   "player_animation": "emote_phone_check",
+   "duration": 80,
+   "choice_prompt": "She fixes her hair and finds her light. \"Okay, photographer. Direct me.\"",
+   "choices": [
+    {
+     "label": "Hand on your hip",
+     "next": "hips"
+    },
+    {
+     "label": "Blow a kiss",
+     "next": "kiss"
+    },
+    {
+     "label": "Look shy",
+     "next": "shy"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Wait, is my hair okay? ...okay. Ready~",
+      "Make me look like a magazine cover."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hips",
+   "girlfriend_animation": "emote_hands_hips",
+   "player_animation": "emote_phone_check",
+   "duration": 100,
+   "choice_prompt": "*click*",
+   "choices": [
+    {
+     "label": "Blow a kiss",
+     "next": "kiss"
+    },
+    {
+     "label": "Look shy",
+     "next": "shy"
+    },
+    {
+     "label": "Let me see them!",
+     "next": "review"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*hand on her hip, chin up* Like this?",
+      "Model face. *serious* ...*breaks and giggles*"
+     ]
+    },
+    {
+     "t": 30,
+     "action": "photo_of_her"
+    }
+   ]
+  },
+  {
+   "id": "kiss",
+   "girlfriend_animation": "emote_blow_kiss",
+   "player_animation": "emote_phone_check",
+   "duration": 100,
+   "choice_prompt": "*click*",
+   "choices": [
+    {
+     "label": "Look shy",
+     "next": "shy"
+    },
+    {
+     "label": "Spin!",
+     "next": "spin"
+    },
+    {
+     "label": "Let me see them!",
+     "next": "review"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*blows a kiss at the camera* Mwah~",
+      "Did you get it? Did you catch it?"
+     ]
+    },
+    {
+     "t": 30,
+     "action": "photo_of_her"
+    }
+   ]
+  },
+  {
+   "id": "shy",
+   "girlfriend_animation": "emote_shy",
+   "player_animation": "emote_phone_check",
+   "duration": 100,
+   "choice_prompt": "*click*",
+   "choices": [
+    {
+     "label": "Spin!",
+     "next": "spin"
+    },
+    {
+     "label": "Heart hands",
+     "next": "heart"
+    },
+    {
+     "label": "Let me see them!",
+     "next": "review"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*hides behind her hair* Is this the shy one? I'm not acting.",
+      "*peeks at the camera*"
+     ]
+    },
+    {
+     "t": 30,
+     "action": "photo_of_her"
+    }
+   ]
+  },
+  {
+   "id": "spin",
+   "girlfriend_animation": "emote_spin",
+   "player_animation": "emote_phone_check",
+   "duration": 100,
+   "choice_prompt": "*click*",
+   "choices": [
+    {
+     "label": "Heart hands",
+     "next": "heart"
+    },
+    {
+     "label": "A curtsy",
+     "next": "curtsy"
+    },
+    {
+     "label": "Let me see them!",
+     "next": "review"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*twirls* Get the skirt! Get the skirt!",
+      "Whee~ Was that blurry?"
+     ]
+    },
+    {
+     "t": 30,
+     "action": "photo_of_her"
+    }
+   ]
+  },
+  {
+   "id": "heart",
+   "girlfriend_animation": "emote_heart_hands",
+   "player_animation": "emote_phone_check",
+   "duration": 100,
+   "choice_prompt": "*click*",
+   "choices": [
+    {
+     "label": "A curtsy",
+     "next": "curtsy"
+    },
+    {
+     "label": "Lean on something cool",
+     "next": "lean"
+    },
+    {
+     "label": "Let me see them!",
+     "next": "review"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*heart hands* This one's for you~",
+      "Hearts! Obviously."
+     ]
+    },
+    {
+     "t": 30,
+     "action": "photo_of_her"
+    }
+   ]
+  },
+  {
+   "id": "curtsy",
+   "girlfriend_animation": "emote_curtsy",
+   "player_animation": "emote_phone_check",
+   "duration": 100,
+   "choice_prompt": "*click*",
+   "choices": [
+    {
+     "label": "Lean on something cool",
+     "next": "lean"
+    },
+    {
+     "label": "Hand on your hip",
+     "next": "hips"
+    },
+    {
+     "label": "Let me see them!",
+     "next": "review"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*curtsies* Your Highness.",
+      "Very elegant. Very royal. *wobbles*"
+     ]
+    },
+    {
+     "t": 30,
+     "action": "photo_of_her"
+    }
+   ]
+  },
+  {
+   "id": "lean",
+   "girlfriend_animation": "emote_lean",
+   "player_animation": "emote_phone_check",
+   "duration": 100,
+   "choice_prompt": "*click*",
+   "choices": [
+    {
+     "label": "Hand on your hip",
+     "next": "hips"
+    },
+    {
+     "label": "Blow a kiss",
+     "next": "kiss"
+    },
+    {
+     "label": "Let me see them!",
+     "next": "review"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*leans* Album cover, right?",
+      "Casual. Effortless. Totally not posing."
+     ]
+    },
+    {
+     "t": 30,
+     "action": "photo_of_her"
+    }
+   ]
+  },
+  {
+   "id": "review",
+   "girlfriend_animation": "emote_happy",
+   "player_animation": "emote_thumbs_up",
+   "duration": 90,
+   "choice_prompt": "She leans on your shoulder to scroll through them.",
+   "choices": [
+    {
+     "label": "One more!",
+     "next": "ready"
+    },
+    {
+     "label": "You're gorgeous",
+     "next": "end",
+     "say": "*blushes* Stop~ ...okay, don't stop."
+    },
+    {
+     "label": "Done",
+     "next": "end"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Ooh, that one! Send me that one.",
+      "Delete that one. ...no, wait, keep it. It's cute.",
+      "I look so good. You're actually a good photographer!"
+     ],
+     "particle": "heart",
+     "count": 3,
+     "mood": 5,
+     "face": "happy"
+    }
+   ]
+  }
+ ]
+}

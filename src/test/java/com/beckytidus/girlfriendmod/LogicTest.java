@@ -642,6 +642,35 @@ class LogicTest {
     }
 
     @Test
+    void everyPhotoshootPoseTakesAPictureAndEveryPoseCanBeReached() throws Exception {
+        var j = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/photoshoot.json"))).getAsJsonObject();
+        var ids = new java.util.LinkedHashMap<String, com.google.gson.JsonObject>();
+        for (var st : j.getAsJsonArray("stages")) ids.put(st.getAsJsonObject().get("id").getAsString(), st.getAsJsonObject());
+        var reached = new java.util.HashSet<String>();
+        var todo = new java.util.ArrayDeque<String>(java.util.List.of("ready"));
+        while (!todo.isEmpty()) {
+            String id = todo.poll();
+            if (!reached.add(id) || id.equals("end")) continue;
+            assertTrue(ids.containsKey(id), "no stage " + id);
+            for (var c : ids.get(id).getAsJsonArray("choices")) todo.add(c.getAsJsonObject().get("next").getAsString());
+        }
+        int poses = 0;
+        for (var e : ids.entrySet()) {
+            assertTrue(reached.contains(e.getKey()), e.getKey() + " can't be reached");
+            if (e.getKey().equals("ready") || e.getKey().equals("review")) continue;
+            poses++;
+            // a picture of the pose, taken once she's in it, and a way to finish from every pose
+            String ev = e.getValue().get("events").toString();
+            assertTrue(ev.contains("\"action\":\"photo_of_her\""), e.getKey() + " takes no picture");
+            assertTrue(e.getValue().getAsJsonArray("choices").toString().contains("\"next\":\"review\""), e.getKey());
+        }
+        assertTrue(poses >= 6);
+        assertTrue(reached.contains("end"));
+        // you stand far enough back for the picture to be taken in front of you
+        assertTrue(j.getAsJsonObject("position").get("distance").getAsDouble() >= 2.5);
+    }
+
+    @Test
     void dateDaysTakeTheOtherDaysAndVisitEveryCity() throws Exception {
         var D = com.beckytidus.girlfriendmod.interaction.DateDay.class;
         var all = new java.util.ArrayList<String>();

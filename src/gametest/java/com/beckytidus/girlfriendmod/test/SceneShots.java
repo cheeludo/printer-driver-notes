@@ -6469,6 +6469,73 @@ public class SceneShots implements FabricClientGameTest {
             // clothes really carry it (the tops cover her bust: the painted bust follows them)
             // date days in the other cities: for each place she asks (at home), you say yes, and you're both there, she's
             // dressed for it, standing clear of walls, and the date has started (a picture of each)
+            // the photoshoot: three poses, a picture of her taken for each (saved with your postcards, three different
+            // files), then she looks through them and it ends
+            if (TestPlan.want("photoshoot")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int p0 = com.beckytidus.girlfriendmod.interaction.SceneActions.portraits;
+                String start = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("photoshoot");
+                    if (g == null || def == null) return g == null ? "noGirl" : "noScene";
+                    g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
+                    String why = g.startInteraction(pl, def, true);
+                    return why == null ? "started" : why;
+                });
+                ctx.waitTicks(20);
+                StringBuilder path = new StringBuilder();
+                java.util.List<java.nio.file.Path> pics = new java.util.ArrayList<>();
+                int n = 0;
+                for (int idx : new int[]{0, 0, 1, 2, 2}) {
+                    var before = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last);
+                    String r = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = SceneStage.girl();
+                        if (g == null || g.getSession() == null) return "none";
+                        g.getSession().choose(pl, idx);
+                        return g.getSession() == null ? "ended" : g.getSession().stage().id;
+                    });
+                    path.append(r).append(r.equals("ended") ? "" : ">");
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    if (r.equals("hips") || r.equals("kiss") || r.equals("spin")) {
+                        // the picture's taken 30 ticks into the pose, then drawn round the lens
+                        for (int w = 0; w < 300 && ctx.computeOnClient(mc -> java.util.Objects.equals(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last, before)
+                            || com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()); w += 5) ctx.waitTicks(5);
+                        var got = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last);
+                        if (got != null && !got.equals(before) && java.nio.file.Files.exists(got)) {
+                            n++;
+                            pics.add(got);
+                            try {
+                                java.nio.file.Files.copy(got, java.nio.file.Path.of("screenshots", "photoshoot_" + r + ".png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    } else ctx.waitTicks(20);
+                }
+                // three different pictures (not the same file, not the same picture)
+                java.util.Set<String> sums = new java.util.HashSet<>();
+                for (var f : pics) {
+                    try {
+                        sums.add(java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(f))));
+                    } catch (Exception ignored) {
+                    }
+                }
+                String caption = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastCaption);
+                String after = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    return g == null ? "noGirl" : "session=" + (g.getSession() != null);
+                });
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(SceneStage::stop);
+                int taken = com.beckytidus.girlfriendmod.interaction.SceneActions.portraits - p0;
+                boolean ok = start.equals("started") && path.toString().equals("hips>kiss>spin>review>ended") && taken == 3 && n == 3 && sums.size() == 3
+                    && caption.endsWith("'s photoshoot") && after.equals("session=false");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK photoshoot start={} path={} taken={} saved={} different={} caption='{}' {} {}",
+                    start, path, taken, n, sums.size(), caption, after, ok ? "PASS" : "FAIL");
+                ctx.waitTicks(10);
+            }
             if (TestPlan.want("date_days")) {
                 StringBuilder dd = new StringBuilder();
                 boolean ddOk = true;

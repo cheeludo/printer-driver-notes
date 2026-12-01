@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /**
  * Date days in the other cities: on days that aren't gym days, she picks one of the places that's built (Coral Bay, the
- * Luxe Mall, Snowpeak, Neon City, the theme park, the hills, the museum, Vegas, the sports park, the suburbs) and, at the right time of day for it, asks if you want to go. Yes: a
+ * Luxe Mall, Snowpeak, Neon City, the theme park, the hills, the museum, Vegas, the sports park, the suburbs, downtown) and, at the right time of day for it, asks if you want to go. Yes: a
  * fade, you're both there, she's dressed for it, and the date starts. At most one ask a day.
  */
 public final class DateDay {
@@ -65,7 +65,11 @@ public final class DateDay {
         new Spot("suburbs", "sunset", 9500, 12500, "oversized_hoodie_set:B9A7D6:B9A7D6:solid;hightop_sneakers:2E3440:2E3440:solid", "🌇 Off to the suburbs~", new String[]{
             "Let's watch the sunset from the suburbs. Quiet streets, just us~",
             "I stole your hoodie. Now take me to watch the sunset.",
-            "Sunset walk in the suburbs? It's so peaceful there."})
+            "Sunset walk in the suburbs? It's so peaceful there."}),
+        new Spot("downtown", "photoshoot", 8000, 12000, "cocktail_dress:BF616A:BF616A:solid;classic_stilettos:1E1E22:1E1E22:solid", "📷 Off downtown~", new String[]{
+            "Golden hour downtown... photoshoot? You take the pictures, I'll be the model~",
+            "I need new pictures of me. Downtown, the tall buildings behind me. Please?",
+            "Photoshoot date! I'm wearing the red dress. Bring your camera~"})
     );
 
     /** For tests: asked, said yes and started. Set forcePlace to ask for that place whatever the day and time. */

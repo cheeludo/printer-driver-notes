@@ -104,9 +104,13 @@ past the tests, a test that would have caught it is added in the same change.
      temporary outfit any more (picture from behind). A second show sent back to her own clothes leaves her exactly as
      she was. Logic test: every look in the line-up is a real wardrobe outfit with real shoes and a picture, none twice,
      no swimwear/pyjamas/costumes, and the show has try-on, keep and every way out.
-   - Date days (`date_days`, DISTRICTS): for each of the ten city dates (Coral Bay beach yoga, the Luxe Mall fashion
+   - The photoshoot (`photoshoot`): three poses (hand on hip, a blown kiss, a twirl), a picture of her taken for each
+     and saved with the postcards (three different pictures, copied into the shots as photoshoot_*.png to look at),
+     then she looks through them and it ends. Logic test: every pose takes a picture, every pose can be reached and
+     can finish, and you stand back far enough to be behind the camera.
+   - Date days (`date_days`, DISTRICTS): for each of the eleven city dates (Coral Bay beach yoga, the Luxe Mall fashion
      show, Snowpeak snow angels, a Neon City slow dance, a theme park twirl, a picnic in the hills, a museum walk, a
-     Vegas dance, stretches at the sports park, a sunset in the suburbs) she asks at home, you say yes, and
+     Vegas dance, stretches at the sports park, a sunset in the suburbs, a photoshoot downtown) she asks at home, you say yes, and
      you're both at that place's arrival spot, she's dressed for it, neither of you is in a wall, and the date has
      started even though her mood was 0 (a picture of each). Logic test: date days take exactly the days that aren't
      gym days, every city comes up, only built places are picked, each place is a real saved district with a real
