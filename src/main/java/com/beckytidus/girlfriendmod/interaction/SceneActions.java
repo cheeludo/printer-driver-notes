@@ -161,6 +161,8 @@ public final class SceneActions {
         {"floral_sundress", "beach_sandals"}, {"midnight_slip_dress", "strappy_stilettos"}, {"puffer_leggings_set", "snow_boots"},
         {"halter_wrap_dress", "mary_jane_heels"}, {"scrunch_biker_set", "chunky_sneakers"}, {"puff_sleeve_dress", "ballet_flats"},
         {"zip_jacket_gym_set", "chunky_sneakers"}, {"cocktail_dress", "classic_stilettos"}, {"seamless_leggings_set", "hightop_sneakers"},
+        {"evening_gown", "strappy_stilettos"}, {"kimono_yukata", "beach_sandals"}, {"goth_corset_skirt", "platform_boots"},
+        {"satin_slip_dress", "classic_stilettos"}, {"adventurer", "boots"}, {"royal_ballgown", "mary_jane_heels"},
     };
 
     private static final java.util.Map<java.util.UUID, Integer> runwayAt = new java.util.HashMap<>();

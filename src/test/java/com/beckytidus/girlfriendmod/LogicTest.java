@@ -817,7 +817,7 @@ class LogicTest {
             var tags = outfit.has("tags") ? outfit.get("tags").toString() : "";
             assertFalse(tags.contains("sleep") || tags.contains("swim") || tags.contains("christmas") || tags.contains("costume"), look[0] + " isn't a runway look");
         }
-        assertTrue(seen.size() >= 10);
+        assertTrue(seen.size() >= 18);
         // the show itself: try-on, keep, and every way out of it
         var j = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/fashion_show.json"))).getAsJsonObject();
         String all = j.toString();
