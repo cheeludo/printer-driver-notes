@@ -174,6 +174,11 @@ public final class DateDay {
         }
     }
 
+    /** The place's name as she'd write it: "Coral Bay", "the Luxe Mall", "Mini Paris". */
+    public static String where(Spot s) {
+        return s.going().replaceFirst("^\\S+ Off (to )?", "").replaceFirst("~$", "");
+    }
+
     /** Off on the date: a fade, you two where you'd arrive there, she's dressed for it, and the date starts. */
     public static void go(ServerPlayer p, GirlFriendEntity g, Spot s) {
         MinecraftServer server = p.level().getServer();
@@ -198,7 +203,11 @@ public final class DateDay {
                 // (you said yes to her date: that's her in a good mood, enough for whatever the date needs)
                 if (g.getMoodLevel() < def.minMood + 10) g.setMoodLevel(def.minMood + 10);
                 String why = g.startInteraction(p, def, true);
-                if (why == null) accepted++;
+                if (why == null) {
+                    accepted++;
+                    g.life().diary("I asked him out and he said yes! We went to " + where(s) + ": " + def.name.toLowerCase(java.util.Locale.ROOT) + ". "
+                        + g.pick("Best day.", "I'm still smiling.", "I want to go back already.", "He's the best date."));
+                }
                 else g.say(g.pick("*looks around* It's so pretty here~ Let's just walk around a bit.", "We made it! *takes your hand*"));
             });
         });

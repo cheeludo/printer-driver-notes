@@ -791,6 +791,15 @@ class LogicTest {
             for (String piece : w.outfit().split(";"))
                 assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/assets/girlfriend-mod/textures/clothes/" + piece.split(":")[0] + ".png")), piece);
         }
+        // her diary names the place the way she'd write it
+        assertEquals("Coral Bay", com.beckytidus.girlfriendmod.interaction.DateDay.where(com.beckytidus.girlfriendmod.interaction.DateDay.spot("coralbay")));
+        assertEquals("the Luxe Mall", com.beckytidus.girlfriendmod.interaction.DateDay.where(com.beckytidus.girlfriendmod.interaction.DateDay.spot("mall")));
+        assertEquals("Mini Paris", com.beckytidus.girlfriendmod.interaction.DateDay.where(com.beckytidus.girlfriendmod.interaction.DateDay.spot("paris")));
+        assertEquals("downtown", com.beckytidus.girlfriendmod.interaction.DateDay.where(com.beckytidus.girlfriendmod.interaction.DateDay.spot("downtown")));
+        for (var sp : com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS) {
+            String w = com.beckytidus.girlfriendmod.interaction.DateDay.where(sp);
+            assertFalse(w.isEmpty() || w.contains("~") || w.contains("Off") || !Character.isLetter(w.charAt(0)), sp.place() + ": '" + w + "'");
+        }
         // the night out is at night, the snow and the beach by day
         assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("neon").from() >= 12000);
         assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("coralbay").to() <= 6000);

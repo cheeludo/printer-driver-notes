@@ -6655,7 +6655,9 @@ public class SceneShots implements FabricClientGameTest {
                         };
                         return " there=" + (pl.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(at)) < 3)
                             + " date=" + (g.getSession() == null ? "none" : g.getSession().def().id)
-                            + " dressed=" + dressed + " herNear=" + (g.distanceTo(pl) < 4) + " inWall=" + (g.isInWall() || pl.isInWall());
+                            + " dressed=" + dressed + " herNear=" + (g.distanceTo(pl) < 4) + " inWall=" + (g.isInWall() || pl.isInWall())
+                            + " diary=" + (!g.life().diaryEntries().isEmpty() && g.life().diaryEntries().get(g.life().diaryEntries().size() - 1)
+                                .contains("We went to " + com.beckytidus.girlfriendmod.interaction.DateDay.where(spot) + ":"));
                     });
                     ctx.runOnClient(mc -> mc.gui.setScreen(null));
                     ctx.waitTicks(20);
@@ -6676,7 +6678,7 @@ public class SceneShots implements FabricClientGameTest {
                     checkedShot(ctx, "date_day_" + place);
                     ctx.runOnClient(SceneShots::restore);
                     String r = asking + there + (view == 999f ? " view=blocked" : "") + " asked+" + (com.beckytidus.girlfriendmod.interaction.DateDay.asked - asked0) + " accepted+" + (com.beckytidus.girlfriendmod.interaction.DateDay.accepted - acc0);
-                    if (!r.equals("asking=true there=true date=" + spot.date() + " dressed=true herNear=true inWall=false asked+1 accepted+1")) ddOk = false;
+                    if (!r.equals("asking=true there=true date=" + spot.date() + " dressed=true herNear=true inWall=false diary=true asked+1 accepted+1")) ddOk = false;
                     dd.append(place).append(": ").append(r).append(" | ");
                     sp.getServer().runOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
