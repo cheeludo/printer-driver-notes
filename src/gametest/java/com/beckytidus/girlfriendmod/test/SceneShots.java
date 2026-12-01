@@ -5589,7 +5589,7 @@ public class SceneShots implements FabricClientGameTest {
                     String dark = "";
                     // (light spreads a little at a time after a big build, slower on a busy server: up to 30 seconds)
                     for (int lt = 0; lt < 30; lt++) {
-                        if (lt > 0) ctx.waitTicks(20);
+                        if (lt > 0) waitServerTicks(ctx, sp, 20);
                         dark = sp.getServer().computeOnServer(server -> {
                         var lvl = server.overworld();
                         StringBuilder d = new StringBuilder();
@@ -5617,7 +5617,7 @@ public class SceneShots implements FabricClientGameTest {
                     String showroom = "";
                     // (light is worked out a little at a time after a big build: up to 40 seconds on a busy server)
                     for (int lt = 0; lt < 40; lt++) {
-                        if (lt > 0) ctx.waitTicks(20);
+                        if (lt > 0) waitServerTicks(ctx, sp, 20);
                         showroom = sp.getServer().computeOnServer(server -> {
                             var lvl = server.overworld();
                             int open = 0, lit = 0;
@@ -5647,7 +5647,8 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.getInput().typeChars("let's go shopping");
                     ctx.waitTicks(2);
                     ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
-                    ctx.waitTicks(60);
+                    // (her answer comes from the server: up to 15 seconds when it's busy)
+                    for (int w = 0; w < 300 && !ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("*\t")); w += 10) ctx.waitTicks(10);
                     riOut.append("chatShops=").append((Object) ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.phone.ShopScreen.data.startsWith("*\t"))).append(' ');
                     ctx.runOnClient(mc -> mc.gui.setScreen(null));
                     // 3b. walk up the escalator from the fountain to the first floor, holding W
@@ -7120,6 +7121,15 @@ public class SceneShots implements FabricClientGameTest {
      * Takes the picture, and looks at it: if it came out empty (all sky, or almost one colour: the world around the
      * camera not drawn yet, or the camera stuck in something), everything is redrawn and it's taken again.
      */
+    /** Waits until the server has run this many ticks (a busy server runs fewer per second than the game draws). */
+    static void waitServerTicks(ClientGameTestContext ctx, TestSingleplayerContext sp, int n) {
+        long t0 = sp.getServer().computeOnServer(server -> server.overworld().getGameTime());
+        for (int i = 0; i < 40 * n; i += 5) {
+            ctx.waitTicks(5);
+            if (sp.getServer().computeOnServer(server -> server.overworld().getGameTime()) - t0 >= n) return;
+        }
+    }
+
     static void checkedShot(ClientGameTestContext ctx, String name) {
         java.nio.file.Path f = ctx.takeScreenshot(name);
         String why = emptyPicture(f);

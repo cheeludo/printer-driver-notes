@@ -150,3 +150,7 @@ past the tests, a test that would have caught it is added in the same change.
 - A check has to fail when the feature is broken. Don't loosen a check to make it pass; fix the cause.
 - Before a jar is delivered: the data check, the logic tests and a full game-test run all pass, and the pictures of
   anything new have been looked at.
+
+Waiting for the server (light spreading through a big build, her answer in chat): count server ticks or poll for
+the result, not the game's own ticks. A busy server runs fewer ticks per second than the game draws, and a check
+that waited a fixed time once failed only because of that.
