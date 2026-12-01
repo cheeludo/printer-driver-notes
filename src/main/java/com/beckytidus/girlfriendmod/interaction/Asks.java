@@ -22,6 +22,11 @@ public class Asks {
         this.gf = gf;
     }
 
+    /** The current question's number (answer(owner, seq, yes) needs it). */
+    public int seq() {
+        return seq;
+    }
+
     public boolean busy() {
         return question != null;
     }

@@ -1,0 +1,11 @@
+{
+  "name": "Oversized Hoodie & Bike Shorts",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "cold"
+  ],
+  "default_color": "#B9A7D6",
+  "category": "Full Body/Casual",
+  "texture": "oversized_hoodie_set"
+}

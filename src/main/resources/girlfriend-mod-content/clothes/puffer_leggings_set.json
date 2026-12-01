@@ -1,0 +1,11 @@
+{
+  "name": "Cropped Puffer & Leggings",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "cold"
+  ],
+  "default_color": "#E9E3DA",
+  "category": "Full Body/Casual",
+  "texture": "puffer_leggings_set"
+}

@@ -92,7 +92,10 @@ past the tests, a test that would have caught it is added in the same change.
      dumbbell racks and mirror wall, 20+ yoga mats on the studio's wooden floor, 40+ lockers, 8+ smoothie stools, the
      reception bell, an open door and the name over it; pictures of the front, cardio, weights, studio, changing room and
      smoothie bar. Then a workout date there: she's in her gym set right after it starts, the path goes warmup > squats >
-     plank > floor stretch > smoothie > end (pictures of each), and she's out of the gym set again after.
+     plank > floor stretch > smoothie > mirror selfie > end (pictures of each; the selfie is saved as a postcard), and
+     she's out of the gym set again after. Then a gym day: back at home she asks to go to the gym, you say yes, and
+     you're both at the club with the workout started. Logic test: gym days come about every other day, never more
+     than 11 days apart.
    - Coral Bay (`coral_bay`, DISTRICTS): eight overwater bungalows (glass floors over the water), 40+ umbrellas,
      the pastel shops, a lagoon two deep that doesn't spill out, the beach, the pier, the lighthouse lamp, the Ferris
      wheel's hub; pictures from above, the pier, the bungalows, the beach and the wheel at sunset.

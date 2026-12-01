@@ -1,0 +1,11 @@
+{
+  "name": "Off-Shoulder Knit Dress",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "cold"
+  ],
+  "default_color": "#C9A98E",
+  "category": "Full Body/Casual",
+  "texture": "off_shoulder_knit_dress"
+}

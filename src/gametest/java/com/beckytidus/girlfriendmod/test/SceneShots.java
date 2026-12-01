@@ -4507,6 +4507,37 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     ctx.runOnClient(SceneShots::restore);
                 }
+                // gym day: back at home, she asks you to go to the gym; you say yes; you're both at the club and the workout starts
+                String gymDay = "notbuilt";
+                if (fO != null) {
+                    sp.getServer().runOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        if (g != null && g.getSession() != null) g.getSession().stop(pl);
+                        pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                        if (g != null) com.beckytidus.girlfriendmod.util.FarMove.to(g, 1.5, SceneStage.Y + 1, 1.5);
+                        com.beckytidus.girlfriendmod.interaction.GymDay.force = true;
+                    });
+                    waitServerTicks(ctx, sp, 50);
+                    int asked0 = com.beckytidus.girlfriendmod.interaction.GymDay.asked, acc0 = com.beckytidus.girlfriendmod.interaction.GymDay.accepted;
+                    String askState = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        if (g == null) return "noGirl";
+                        boolean asking = g.asks().busy();
+                        if (asking) g.asks().answer(pl, g.asks().seq(), true);
+                        return "asking=" + asking;
+                    });
+                    waitServerTicks(ctx, sp, 80);
+                    gymDay = askState + sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "gym");
+                        boolean atGym = o != null && pl.getX() > o.getX() && pl.getX() < o.getX() + com.beckytidus.girlfriendmod.city.FitnessClub.W && pl.getZ() > o.getZ() && pl.getZ() < o.getZ() + com.beckytidus.girlfriendmod.city.FitnessClub.D;
+                        return " atGym=" + atGym + " workout=" + (g != null && g.getSession() != null && g.getSession().def().id.equals("workout_date")) + " herNear=" + (g != null && g.distanceTo(pl) < 4);
+                    }) + " asked+" + (com.beckytidus.girlfriendmod.interaction.GymDay.asked - asked0) + " accepted+" + (com.beckytidus.girlfriendmod.interaction.GymDay.accepted - acc0);
+                    sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.interaction.GymDay.force = false);
+                }
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
@@ -4523,8 +4554,9 @@ public class SceneShots implements FabricClientGameTest {
                     && fBuilt.contains("studio=birch_planks") && fBuilt.contains("mirror=light_gray_stained_glass") && fBuilt.contains("bell=bell") && fBuilt.contains("door=air")
                     && Integer.parseInt(fBuilt.replaceAll(".*sign=(\\d+).*", "$1")) >= 40 && fBuilt.contains("menuFits=true") && fBuilt.contains("unknown=[]")
                     && fStart.equals("started") && fOn.equals("gymSet=true wearing=true") && fPath.toString().equals("warmup>squats>plank>floor_stretch>smoothie>selfie>ended")
-                    && fOff.equals("gymSet=false session=false") && fSelfie.equals("taken=1 postcard=true");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fitness_club {} | date={} on: {} path={} off: {} selfie: {} {}", fBuilt, fStart, fOn, fPath, fOff, fSelfie, fOk ? "PASS" : "FAIL");
+                    && fOff.equals("gymSet=false session=false") && fSelfie.equals("taken=1 postcard=true")
+                    && gymDay.equals("asking=true atGym=true workout=true herNear=true asked+1 accepted+1");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fitness_club {} | date={} on: {} path={} off: {} selfie: {} gymDay: {} {}", fBuilt, fStart, fOn, fPath, fOff, fSelfie, gymDay, fOk ? "PASS" : "FAIL");
             }
             if (TestPlan.want("coral_bay")) {
                 var cO = sp.getServer().computeOnServer(server -> buildDistrict(server, "coralbay"));
@@ -6427,7 +6459,8 @@ public class SceneShots implements FabricClientGameTest {
             if (TestPlan.want("gym_outfits")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
-                String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set"};
+                String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
+                    "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress"};
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;
                 for (String id : gym) {

@@ -1,0 +1,9 @@
+{
+  "name": "Denim Jacket & Mini Skirt",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [],
+  "default_color": "#1D1B22",
+  "category": "Full Body/Casual",
+  "texture": "denim_jacket_skirt"
+}

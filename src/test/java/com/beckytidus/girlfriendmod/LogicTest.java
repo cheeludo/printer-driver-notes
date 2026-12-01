@@ -645,7 +645,8 @@ class LogicTest {
     void theGymSetsCoverHerAndKeepTheirTrim() throws Exception {
         // (a pair of short shorts once left the round shapes of her rear bare: they take their picture from her low back
         // and the tops of the backs of her legs; and white trim came out tinted, because the game recolours anything grey)
-        String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set"};
+        String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
+            "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress"};
         for (String id : gym) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);
@@ -680,6 +681,20 @@ class LogicTest {
         // and they're in the wardrobe
         String idx = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/clothes/index.json"));
         for (String id : gym) assertTrue(idx.contains("\"" + id + "\""), id + " not in the clothes index");
+    }
+
+    @Test
+    void gymDaysComeAboutEveryOtherDay() {
+        int yes = 0, runs = 0, longest = 0;
+        for (long d = 0; d < 1000; d++) {
+            boolean g = com.beckytidus.girlfriendmod.interaction.GymDay.gymDay(d);
+            assertEquals(g, com.beckytidus.girlfriendmod.interaction.GymDay.gymDay(d)); // the same all day
+            if (g) yes++;
+            runs = g ? 0 : runs + 1;
+            longest = Math.max(longest, runs);
+        }
+        assertTrue(yes > 400 && yes < 600, "gym days " + yes + "/1000");
+        assertTrue(longest < 12, "a gap of " + longest + " days without one");
     }
 
     @Test
