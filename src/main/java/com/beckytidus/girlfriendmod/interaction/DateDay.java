@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /**
  * Date days in the other cities: on days that aren't gym days, she picks one of the places that's built (Coral Bay, the
- * Luxe Mall, Snowpeak, Neon City, the theme park, the hills, the museum, Vegas, the sports park, the suburbs, downtown) and, at the right time of day for it, asks if you want to go. Yes: a
+ * Luxe Mall, Snowpeak, Neon City, the theme park, the hills, the museum, Vegas, the sports park, the suburbs, downtown, New York) and, at the right time of day for it, asks if you want to go. Yes: a
  * fade, you're both there, she's dressed for it, and the date starts. At most one ask a day.
  */
 public final class DateDay {
@@ -69,7 +69,11 @@ public final class DateDay {
         new Spot("downtown", "photoshoot", 8000, 12000, "cocktail_dress:BF616A:BF616A:solid;classic_stilettos:1E1E22:1E1E22:solid", "📷 Off downtown~", new String[]{
             "Golden hour downtown... photoshoot? You take the pictures, I'll be the model~",
             "I need new pictures of me. Downtown, the tall buildings behind me. Please?",
-            "Photoshoot date! I'm wearing the red dress. Bring your camera~"})
+            "Photoshoot date! I'm wearing the red dress. Bring your camera~"}),
+        new Spot("newyork", "karaoke", 13000, 19000, "gold_sequin_dress:D9B24E:D9B24E:solid;strappy_stilettos:F5E6CC:F5E6CC:solid", "🎤 Off to New York~", new String[]{
+            "Karaoke night in New York? I've been practising in the shower~",
+            "I want to sing to you. Badly. In public. New York, tonight?",
+            "Big city, bright lights, one microphone. Karaoke date?"})
     );
 
     /** Her looks for a trip to a World Tour city (one per city, always the same there). */

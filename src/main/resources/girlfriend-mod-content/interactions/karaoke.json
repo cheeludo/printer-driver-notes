@@ -1,0 +1,272 @@
+{
+ "name": "Karaoke night",
+ "description": "Karaoke together (best in New York at night): a love song, something upbeat, a duet or your turn on the mic, and the machine's score.",
+ "category": "fun",
+ "show_in_menu": true,
+ "menu_order": 25,
+ "requires": {
+  "tier": "CRUSH"
+ },
+ "cooldown": 120,
+ "position": {
+  "distance": 1.6,
+  "side": 0.0,
+  "face_each_other": true
+ },
+ "camera": "third_person_front",
+ "rewards": {
+  "affection": 3,
+  "relationship": 1,
+  "mood": 10
+ },
+ "stages": [
+  {
+   "id": "pick",
+   "girlfriend_animation": "emote_think",
+   "player_animation": "emote_clap",
+   "duration": 70,
+   "choice_prompt": "She scrolls through the song list, mic in hand. \"What do I sing?\"",
+   "choices": [
+    {
+     "label": "A love song",
+     "next": "love"
+    },
+    {
+     "label": "Something upbeat",
+     "next": "upbeat"
+    },
+    {
+     "label": "A duet with me",
+     "next": "duet"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Okay, okay. I'm warming up. *clears throat* Mi mi miii~",
+      "Don't laugh. ...okay you can laugh a little."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "love",
+   "girlfriend_animation": "emote_sing",
+   "player_animation": "emote_swoon",
+   "duration": 150,
+   "choice_prompt": "She sings it right at you, a little off-key and completely sincere.",
+   "choices": [
+    {
+     "label": "Encore!",
+     "next": "encore"
+    },
+    {
+     "label": "My turn",
+     "next": "mine"
+    },
+    {
+     "label": "Duet!",
+     "next": "duet"
+    },
+    {
+     "label": "What's my score?",
+     "next": "score"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "\u266a \"Starlight Sundae\" \u266a *sings softly, looking right at you*",
+      "\u266a \"Paper Moon Parade\" \u266a *hand on her heart*"
+     ],
+     "face": "blush"
+    },
+    {
+     "t": 90,
+     "say": [
+      "*the high note cracks* ...that was on purpose.",
+      "\u266a ...and that's how I feel about yooou \u266a *points at you*"
+     ],
+     "particle": "heart",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "upbeat",
+   "girlfriend_animation": "emote_dance",
+   "player_animation": "emote_air_guitar",
+   "duration": 140,
+   "choice_prompt": "Full performance. She uses the whole stage.",
+   "choices": [
+    {
+     "label": "Encore!",
+     "next": "encore"
+    },
+    {
+     "label": "My turn",
+     "next": "mine"
+    },
+    {
+     "label": "Duet!",
+     "next": "duet"
+    },
+    {
+     "label": "What's my score?",
+     "next": "score"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "\u266a \"Cherry Soda Summer\" \u266a Everybody clap!",
+      "\u266a \"Neon Butterflies\" \u266a *spins with the mic cord*"
+     ]
+    },
+    {
+     "t": 80,
+     "say": [
+      "*out of breath* Air guitar! Yes! I love you!",
+      "This is my concert now."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "duet",
+   "girlfriend_animation": "emote_sing",
+   "player_animation": "emote_sing",
+   "duration": 150,
+   "choice_prompt": "Two mics, one song, both of you trying not to laugh.",
+   "choices": [
+    {
+     "label": "Encore!",
+     "next": "encore"
+    },
+    {
+     "label": "What's my score?",
+     "next": "score"
+    },
+    {
+     "label": "Done",
+     "next": "end"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "\u266a \"Heartbeat Highway\" \u266a You take the low part!",
+      "\u266a \"Midnight Mixtape\" \u266a *bumps your shoulder* Harmonize!"
+     ]
+    },
+    {
+     "t": 100,
+     "say": [
+      "We sound... actually kind of good together?",
+      "*giggles mid-line* Sorry, sorry. Your face."
+     ],
+     "mood": 3
+    }
+   ]
+  },
+  {
+   "id": "mine",
+   "girlfriend_animation": "emote_cheer",
+   "player_animation": "emote_sing",
+   "duration": 130,
+   "choice_prompt": "Your turn. She's your whole audience, and very loud about it.",
+   "choices": [
+    {
+     "label": "Take a bow",
+     "next": "score"
+    },
+    {
+     "label": "Duet, please",
+     "next": "duet"
+    },
+    {
+     "label": "Hand her the mic",
+     "next": "pick"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*waves her phone flashlight* WOOO! That's my boyfriend!",
+      "*mouths every word along with you*"
+     ]
+    },
+    {
+     "t": 80,
+     "say": [
+      "Okay that was so good. I'm getting chills.",
+      "*screams* MARRY ME. ...I mean. Nice job."
+     ],
+     "particle": "heart",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "encore",
+   "girlfriend_animation": "emote_curtsy",
+   "player_animation": "emote_clap",
+   "duration": 60,
+   "choice_prompt": "\"You want MORE?\" She's delighted.",
+   "choices": [
+    {
+     "label": "Another song",
+     "next": "pick"
+    },
+    {
+     "label": "What's my score?",
+     "next": "score"
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "say": [
+      "*curtsies* Thank you, thank you. One more!",
+      "My fans demand it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "score",
+   "girlfriend_animation": "emote_happy",
+   "player_animation": "emote_thumbs_up",
+   "duration": 90,
+   "choice_prompt": "The screen spins through numbers...",
+   "choices": [
+    {
+     "label": "One more song",
+     "next": "pick"
+    },
+    {
+     "label": "Done for tonight",
+     "next": "end"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*gasps* 98?! The machine loves us!",
+      "73... the machine has no taste.",
+      "100! *jumps on you* We're famous!"
+     ],
+     "particle": "heart",
+     "count": 3,
+     "mood": 5
+    }
+   ]
+  }
+ ]
+}

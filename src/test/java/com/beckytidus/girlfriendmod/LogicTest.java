@@ -642,6 +642,50 @@ class LogicTest {
     }
 
     @Test
+    void everyInteractionsStagesCanBeReachedAndEveryWayOnIsReal() throws Exception {
+        // the game's own rules (InteractionSession / resolveNext): a choice or a stage's "next" with no name goes on to
+        // the next stage in the list (or ends after the last); a stage with choices waits, unless it has a choice
+        // timeout; "end" and "stop" finish it; a name that isn't a stage would quietly end the scene
+        var noEnd = java.util.Set.of("blackjack_beside", "blackjack_hand", "blackjack_lap"); // (you end those by getting up from the table)
+        var problems = new java.util.ArrayList<String>();
+        try (var files = java.nio.file.Files.list(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions"))) {
+            for (var f : files.sorted().toList()) {
+                String n = f.getFileName().toString().replace(".json", "");
+                if (n.equals("index")) continue;
+                var stages = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(f)).getAsJsonObject().getAsJsonArray("stages");
+                var ids = new java.util.ArrayList<String>();
+                for (var st : stages) ids.add(st.getAsJsonObject().get("id").getAsString());
+                java.util.function.BiFunction<Integer, com.google.gson.JsonElement, String> res = (i, nx) ->
+                    nx == null || nx.isJsonNull() ? (i + 1 < ids.size() ? ids.get(i + 1) : "end") : nx.getAsString();
+                java.util.function.IntFunction<java.util.List<String>> nexts = i -> {
+                    var st = stages.get(i).getAsJsonObject();
+                    var out = new java.util.ArrayList<String>();
+                    if (st.has("choices") && st.getAsJsonArray("choices").size() > 0) {
+                        for (var c : st.getAsJsonArray("choices")) out.add(res.apply(i, c.getAsJsonObject().get("next")));
+                        if (st.has("choice_timeout") && st.get("choice_timeout").getAsInt() > 0) out.add(res.apply(i, st.get("timeout_next")));
+                    } else out.add(res.apply(i, st.get("next")));
+                    return out;
+                };
+                var seen = new java.util.HashSet<Integer>();
+                var todo = new java.util.ArrayDeque<Integer>(java.util.List.of(0));
+                boolean ends = false;
+                while (!todo.isEmpty()) {
+                    int i = todo.poll();
+                    if (!seen.add(i)) continue;
+                    for (String x : nexts.apply(i)) {
+                        if (x.equals("end") || x.equals("stop")) ends = true;
+                        else if (ids.contains(x)) todo.add(ids.indexOf(x));
+                        else problems.add(n + ": " + ids.get(i) + " goes on to \"" + x + "\", which isn't a stage");
+                    }
+                }
+                for (int i = 0; i < ids.size(); i++) if (!seen.contains(i)) problems.add(n + ": " + ids.get(i) + " can never be reached");
+                if (!ends && !noEnd.contains(n)) problems.add(n + ": never ends");
+            }
+        }
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    @Test
     void everyPhotoshootPoseTakesAPictureAndEveryPoseCanBeReached() throws Exception {
         var j = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/photoshoot.json"))).getAsJsonObject();
         var ids = new java.util.LinkedHashMap<String, com.google.gson.JsonObject>();

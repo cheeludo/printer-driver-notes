@@ -6536,6 +6536,60 @@ public class SceneShots implements FabricClientGameTest {
                     start, path, taken, n, sums.size(), caption, after, ok ? "PASS" : "FAIL");
                 ctx.waitTicks(10);
             }
+            // karaoke night: something upbeat, a duet, the score, and done (pictures of her singing, nobody in the way)
+            if (TestPlan.want("karaoke")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String start = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("karaoke");
+                    if (g == null || def == null) return g == null ? "noGirl" : "noScene";
+                    g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
+                    String why = g.startInteraction(pl, def, true);
+                    return why == null ? "started" : why;
+                });
+                ctx.waitTicks(20);
+                StringBuilder path = new StringBuilder(), blocked = new StringBuilder();
+                for (int idx : new int[]{1, 2, 1, 1}) {
+                    String r = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = SceneStage.girl();
+                        if (g == null || g.getSession() == null) return "none";
+                        g.getSession().choose(pl, idx);
+                        return g.getSession() == null ? "ended" : g.getSession().stage().id;
+                    });
+                    path.append(r).append(r.equals("ended") ? "" : ">");
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    ctx.waitTicks(40);
+                    if (r.equals("upbeat") || r.equals("duet")) {
+                        float view = ctx.computeOnClient(mc -> {
+                            mc.gui.setScreen(null);
+                            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                            for (float off : new float[]{40, -40, 70, -70}) {
+                                around(mc, off, 3.4);
+                                if (nearestInTheWay(mc) >= 0.7) return off;
+                            }
+                            return 999f;
+                        });
+                        if (view == 999f) blocked.append(r).append(' ');
+                        else {
+                            ctx.waitTicks(3);
+                            ctx.runOnClient(mc -> around(mc, view, 3.4));
+                        }
+                        checkedShot(ctx, "karaoke_" + r);
+                        ctx.runOnClient(SceneShots::restore);
+                    }
+                }
+                String after = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    return g == null ? "noGirl" : "session=" + (g.getSession() != null);
+                });
+                sp.getServer().runOnServer(SceneStage::stop);
+                boolean ok = start.equals("started") && path.toString().equals("upbeat>duet>score>ended") && blocked.isEmpty() && after.equals("session=false");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK karaoke start={} path={} blocked=[{}] {} {}", start, path, blocked.toString().trim(), after, ok ? "PASS" : "FAIL");
+                ctx.waitTicks(10);
+            }
             if (TestPlan.want("date_days")) {
                 StringBuilder dd = new StringBuilder();
                 boolean ddOk = true;

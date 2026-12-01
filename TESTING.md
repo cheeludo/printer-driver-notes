@@ -104,18 +104,23 @@ past the tests, a test that would have caught it is added in the same change.
      temporary outfit any more (picture from behind). A second show sent back to her own clothes leaves her exactly as
      she was. Logic test: every look in the line-up is a real wardrobe outfit with real shoes and a picture, none twice,
      no swimwear/pyjamas/costumes, and the show has try-on, keep and every way out.
+   - Every interaction (logic test): every stage can be reached from the first, every choice and "next" names a real
+     stage (a misspelt one would quietly end the scene), and every one can end (the blackjack seats end when you get
+     up).
    - The photoshoot (`photoshoot`): three poses (hand on hip, a blown kiss, a twirl), a picture of her taken for each
      and saved with the postcards (three different pictures, copied into the shots as photoshoot_*.png to look at),
      then she looks through them and it ends. Logic test: every pose takes a picture, every pose can be reached and
      can finish, and you stand back far enough to be behind the camera.
-   - Date days (`date_days`, DISTRICTS): for each of the eleven city dates (Coral Bay beach yoga, the Luxe Mall fashion
+   - Karaoke night (`karaoke`): something upbeat, a duet, the score, done; pictures of her singing from an angle where
+     you're not in front of her.
+   - Date days (`date_days`, DISTRICTS): for each of the twelve city dates (Coral Bay beach yoga, the Luxe Mall fashion
      show, Snowpeak snow angels, a Neon City slow dance, a theme park twirl, a picnic in the hills, a museum walk, a
-     Vegas dance, stretches at the sports park, a sunset in the suburbs, a photoshoot downtown, and a trip to Mini Paris for a photoshoot) she asks at home, you say yes, and
+     Vegas dance, stretches at the sports park, a sunset in the suburbs, a photoshoot downtown, karaoke in New York, and a trip to Mini Paris for a photoshoot) she asks at home, you say yes, and
      you're both at that place's arrival spot, she's dressed for it, neither of you is in a wall, and the date has
      started even though her mood was 0 (a picture of each). Logic test: date days take exactly the days that aren't
      gym days, every city comes up, only built places are picked, each place is a real saved district with a real
      date that starts anywhere (no furniture, ride or water to find), sensible hours (nights out at night, the beach
-     in the morning) and real clothes; ten places, none twice. Trips: with the World Tour built, a trip is one more choice
+     in the morning) and real clothes; ten or more places, none twice. Trips: with the World Tour built, a trip is one more choice
      among the home dates (never crowding them out), every one of the 17 cities gets one over time, each a photoshoot
      in a look of hers that exists, and the words read right (no emoji in the bar, no "the the").
    - Coral Bay (`coral_bay`, DISTRICTS): eight overwater bungalows (glass floors over the water), 40+ umbrellas,
