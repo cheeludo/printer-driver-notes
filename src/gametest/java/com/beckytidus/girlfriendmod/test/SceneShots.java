@@ -6536,9 +6536,23 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     ctx.runOnClient(mc -> mc.gui.setScreen(null));
                     ctx.waitTicks(20);
-                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    // the picture: the two of you from outside, at an angle where you're not in front of her
+                    float view = ctx.computeOnClient(mc -> {
+                        mc.gui.setScreen(null);
+                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                        for (float off : new float[]{30, -30, 65, -65, 110, -110}) {
+                            around(mc, off, 4.2);
+                            if (nearestInTheWay(mc) >= 0.7) return off;
+                        }
+                        return 999f;
+                    });
+                    if (view != 999f) {
+                        ctx.waitTicks(3);
+                        ctx.runOnClient(mc -> around(mc, view, 4.2));
+                    }
                     checkedShot(ctx, "date_day_" + place);
-                    String r = asking + there + " asked+" + (com.beckytidus.girlfriendmod.interaction.DateDay.asked - asked0) + " accepted+" + (com.beckytidus.girlfriendmod.interaction.DateDay.accepted - acc0);
+                    ctx.runOnClient(SceneShots::restore);
+                    String r = asking + there + (view == 999f ? " view=blocked" : "") + " asked+" + (com.beckytidus.girlfriendmod.interaction.DateDay.asked - asked0) + " accepted+" + (com.beckytidus.girlfriendmod.interaction.DateDay.accepted - acc0);
                     if (!r.equals("asking=true there=true date=" + spot.date() + " dressed=true herNear=true inWall=false asked+1 accepted+1")) ddOk = false;
                     dd.append(place).append(": ").append(r).append(" | ");
                     sp.getServer().runOnServer(server -> {
