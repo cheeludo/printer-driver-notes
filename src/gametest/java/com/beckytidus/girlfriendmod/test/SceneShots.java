@@ -2909,6 +2909,7 @@ public class SceneShots implements FabricClientGameTest {
                     for (var c : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.TrainCarEntity.class, pl.getBoundingBox().inflate(400))) c.discard();
                     com.beckytidus.girlfriendmod.ride.Trains.forget();
                     com.beckytidus.girlfriendmod.ride.Trains.shift = 0;
+                    dropTestGirl(); // (a girl brought in for the test if the stage girl was gone: not left following you)
                     pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
                     SceneStage.stop(server);
                 });
@@ -3624,6 +3625,7 @@ public class SceneShots implements FabricClientGameTest {
                     mc.options.renderDistance().set(12);
                     return v;
                 });
+                settle(ctx, 20, 400); // (a new render distance: the game builds its whole view again)
                 StringBuilder diRes = new StringBuilder();
                 boolean diAll = true;
                 // (the original five: the interchange, drift park and downtown have their own tests)
@@ -7277,6 +7279,14 @@ public class SceneShots implements FabricClientGameTest {
         retakes++;
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} ({}): redrawing everything and taking it again", name, why);
         Vec3 camNow = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active ? com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos : mc.player.position());
+        // the picture camera sent far off for a moment and back: the game puts its whole grid of drawn sections round
+        // the camera again (after the render distance changed, the first picture could stay completely empty)
+        boolean shotCam = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active);
+        if (shotCam) {
+            ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow.add(0, 0, 320));
+            ctx.waitTicks(10);
+            ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow);
+        }
         // the world round the camera sent again as the server has it, then drawn again
         if (SP != null) SP.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), camNow.x, camNow.z, 12));
         ctx.waitTicks(10);

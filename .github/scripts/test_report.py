@@ -74,7 +74,18 @@ for part in parts:
             unjudged.append(m.group(1))
     if "BUILD FAILED" in log or "Exception in thread" in log:
         crashes.append(f"[{name}] the run stopped early: " + (re.findall(r"(?m)^.*(?:Exception|error:).*$", log) or ["(see shots.log)"])[0][:300])
-    for png in sorted(glob.glob(os.path.join(part, "*.png"))):
+    # a picture that came out empty is retaken under the same name (GF RETAKE): only its last take is judged
+    retaken = set(re.findall(r"GF RETAKE ([a-z_0-9]+) \(", log))
+    pngs = sorted(glob.glob(os.path.join(part, "*.png")))
+    last_take = {}
+    for png in pngs:
+        stem0 = re.sub(r"^\d+_", "", os.path.basename(png)[:-4])
+        if stem0 in retaken:
+            last_take[stem0] = png
+    for png in pngs:
+        stem0 = re.sub(r"^\d+_", "", os.path.basename(png)[:-4])
+        if stem0 in last_take and last_take[stem0] != png:
+            continue
         st = png_stats(png, stretch=any(k in os.path.basename(png) for k in DIM_ON_PURPOSE))
         if st is None:
             continue
