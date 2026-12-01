@@ -2803,7 +2803,7 @@ public class SceneShots implements FabricClientGameTest {
                 for (int idx : new int[]{0, 0, 0, 1, 0, 0, 1, 0}) {
                     String r = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
-                        var g = SceneStage.girl();
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
                         if (g == null || g.getSession() == null) return "none";
                         g.getSession().choose(pl, idx);
                         return g.getSession() == null ? "ended" : g.getSession().stage().id;
@@ -2823,7 +2823,7 @@ public class SceneShots implements FabricClientGameTest {
                     if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity car)) return "notOn";
                     double deck = car.getY() - 1;
                     pl.stopRiding();
-                    var g = SceneStage.girl();
+                    var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
                     double fromTrack = Math.hypot(pl.getX() - car.getX(), pl.getZ() - car.getZ());
                     return String.format(java.util.Locale.ROOT, "riding=%s height=%.1f fromTrack=%.1f herOff=%s", pl.isPassenger(), pl.getY() - deck, fromTrack, g != null && !g.isPassenger());
                 });
@@ -2850,6 +2850,7 @@ public class SceneShots implements FabricClientGameTest {
                     int fy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz);
                     pl.teleportTo(lvl, fx + 0.5, fy, fz + 0.5, java.util.Set.of(), 0, 0, true);
                     var g = liveGirl(server, pl);
+                    if (g.getSession() != null) g.getSession().stop(pl);
                     g.stopRiding();
                     com.beckytidus.girlfriendmod.util.FarMove.to(g, fx + 1.5, fy, fz + 0.5);
                     return "ok";
