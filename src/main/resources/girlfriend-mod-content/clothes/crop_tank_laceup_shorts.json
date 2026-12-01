@@ -1,0 +1,11 @@
+{
+  "name": "Crop Tank & Lace-Up Denim Shorts",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#C8C8CC",
+  "category": "Full Body/Casual",
+  "texture": "crop_tank_laceup_shorts"
+}

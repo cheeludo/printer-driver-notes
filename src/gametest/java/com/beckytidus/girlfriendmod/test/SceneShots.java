@@ -6730,7 +6730,11 @@ public class SceneShots implements FabricClientGameTest {
                     // the new tops, bottoms and boots, worn as looks
                     "striped_offshoulder_crop:F4F0E8:F4F0E8:solid;grommet_belt_shorts:1E1E22:1E1E22:solid;pink_striped_thigh_highs:F4F0E8:1E1E22:solid",
                     "cropped_moto_jacket:1E1E22:1E1E22:solid;embroidered_bike_shorts:1E1E22:1E1E22:solid;thigh_high_fishnets:1E1E22:1E1E22:solid",
-                    "turtleneck_crop:E8DCCB:E8DCCB:solid;pleated_skirt:5A4632:5A4632:solid;buckle_platform_boots:1E1E22:1E1E22:solid"};
+                    "turtleneck_crop:E8DCCB:E8DCCB:solid;pleated_skirt:5A4632:5A4632:solid;buckle_platform_boots:1E1E22:1E1E22:solid",
+                    // the ones made with Gemini
+                    "sling_swimsuit", "leopard_micro_bikini", "cutout_trim_micro_bikini", "plunge_ladder_monokini", "latex_zip_catsuit", "latex_halter_mini_dress",
+                    "lace_trim_bodysuit", "latex_corset_garter_shorts", "latex_corset_leather_leggings", "crop_tank_laceup_shorts", "delivery_crop_uniform",
+                    "latex_corset_garter_shorts:1E1E22:1E1E22:solid;lace_top_fishnets:1E1E22:1E1E22:solid;gothic_lace_choker:1E1E22:1E1E22:solid;delivery_cap:5B3A22:5B3A22:solid"};
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;
                 for (String id : gym) {

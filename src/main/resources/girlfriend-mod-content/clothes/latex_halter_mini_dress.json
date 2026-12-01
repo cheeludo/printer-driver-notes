@@ -1,0 +1,11 @@
+{
+  "name": "Latex Halter Mini Dress",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#8A5AC8",
+  "category": "Full Body/Evening",
+  "texture": "latex_halter_mini_dress"
+}

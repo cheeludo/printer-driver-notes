@@ -1,0 +1,11 @@
+{
+  "name": "Leopard Micro Bikini",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#1E1E22",
+  "texture": "leopard_micro_bikini"
+}

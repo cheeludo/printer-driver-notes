@@ -894,7 +894,10 @@ class LogicTest {
         var bottoms = java.util.Set.of("embroidered_bike_shorts", "grommet_belt_shorts");
         for (String id : new String[]{"string_bikini", "micro_string_bikini", "leopard_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt",
             "striped_offshoulder_crop", "cropped_moto_jacket", "turtleneck_crop", "embroidered_bike_shorts", "grommet_belt_shorts", "courier_crop_uniform",
-            "laceup_shorts_crop_tank", "vinyl_corset_set", "corset_vinyl_leggings", "latex_catsuit", "plunge_monokini"}) {
+            "laceup_shorts_crop_tank", "vinyl_corset_set", "corset_vinyl_leggings", "latex_catsuit", "plunge_monokini",
+            // (the ones made with Gemini)
+            "sling_swimsuit", "leopard_micro_bikini", "cutout_trim_micro_bikini", "plunge_ladder_monokini", "latex_zip_catsuit", "latex_halter_mini_dress",
+            "lace_trim_bodysuit", "latex_corset_garter_shorts", "latex_corset_leather_leggings", "crop_tank_laceup_shorts", "delivery_crop_uniform"}) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);
             java.util.function.BiPredicate<Integer, Integer> on = (x, y) -> ((im.getRGB(x, y) >>> 24) & 0xFF) == 255;

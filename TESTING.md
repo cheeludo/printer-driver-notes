@@ -214,11 +214,19 @@ becomes her whole skin.
 Leopard print (logic test): mostly tan ground with dark rosettes and spots and warmer middles, every middle ringed;
 choosing Leopard in the dress-up screen starts from tan and brown (a recoloured leopard piece keeps its colours).
 
+The clothes pictures (`tools/test_clothes_pictures.py`, in the build with the data check; made with Gemini): every
+piece's JSON parses with a real slot and texture name, index.json lists each once and nothing else, every picture
+is square 64, 256 or 512, nothing on her head lacks over_hair, no stray triangle by her shoulder; for the pieces made
+with Gemini (make_clothes7), coverage, their shelves, fixed colours that stay untinted and tinted ones that are grey,
+the cap above her eyes, and boots and stockings covering her soles.
+
 The skimpier clothes (logic test): the string bikini, micro string bikini, leopard string bikini (fixed colours,
 nothing the game would tint), the alt and glam set (courier crop uniform, crop tank & lace-up shorts, vinyl corset
 set, corset & vinyl leggings, latex catsuit and plunge monokini: their plunges are cut row by row to stay off her
 cups; the striped off-shoulder crop, moto jacket and turtleneck crop cover her cups; the bike and grommet shorts her
-hips and seat), cut-out monokini, tube top & micro shorts
+hips and seat), and the ones made with Gemini (sling swimsuit, leopard and cut-out-trim micro bikinis, plunge ladder
+monokini, latex zip catsuit, latex halter mini dress, lace-trim bodysuit, the two latex corset sets, crop tank & lace-up
+shorts, delivery crop uniform), cut-out monokini, tube top & micro shorts
 and cami & micro skirt cover both cups fully (the tube top on its own too), the front of her hips down between her legs, the middle of her seat, and the inside top of
 each leg. No clothes picture has the stray triangle of fabric by her shoulder (a helper once put the left leg's bit
 of a bottom there: seven pieces had it). In the game they're pictured on her front, side and back with the gym sets

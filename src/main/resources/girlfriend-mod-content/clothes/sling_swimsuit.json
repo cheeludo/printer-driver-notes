@@ -1,0 +1,11 @@
+{
+  "name": "Sling Swimsuit",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#1E1E22",
+  "texture": "sling_swimsuit"
+}

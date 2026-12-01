@@ -1,0 +1,12 @@
+{
+  "name": "Delivery Crop Uniform",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "costume",
+    "light"
+  ],
+  "default_color": "#5C3A1E",
+  "category": "Full Body/Costumes & Uniforms",
+  "texture": "delivery_crop_uniform"
+}

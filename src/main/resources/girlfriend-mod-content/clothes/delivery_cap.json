@@ -1,0 +1,11 @@
+{
+  "name": "Delivery Cap",
+  "slot": "accessory",
+  "cost": 1,
+  "tags": [
+    "costume"
+  ],
+  "default_color": "#5C3A1E",
+  "over_hair": true,
+  "texture": "delivery_cap"
+}
