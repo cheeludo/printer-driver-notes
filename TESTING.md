@@ -102,8 +102,8 @@ past the tests, a test that would have caught it is added in the same change.
      you're both at the club with the workout started. Logic test: gym days come about every other day, never more
      than 11 days apart.
    - The fashion show (`fashion_show`): she tries on four looks in a row (each a different one, each really worn;
-     pictures of all four, from her front-left, and nobody stands between the camera and her), you keep the fourth: it's in her wardrobe's outfit slot, still on after the show, and not a
-     temporary outfit any more (picture from behind). A second show sent back to her own clothes leaves her exactly as
+     pictures of all four, from her front-left, and nobody stands between the camera and her), you keep the fourth: it's in her wardrobe's outfit slot, in her everyday look after the show (and what you see
+     on her, unless the weather there has her in her coat), and not a temporary outfit any more (picture from behind). A second show sent back to her own clothes leaves her exactly as
      she was. Logic test: every look in the line-up is a real wardrobe outfit with real shoes and a picture, none twice,
      no swimwear/pyjamas/costumes, and the show has try-on, keep and every way out.
    - Every interaction (logic test): every stage can be reached from the first, every choice and "next" names a real

@@ -3164,6 +3164,28 @@ public class GirlFriendEntity extends PathfinderMob {
         return clothesContext + "|" + entityData.get(CLOTHES);
     }
 
+    /** What the weather/bed/pool makes her wear right now: "" (her everyday look), "cold", "swim" or "sleep". */
+    public String clothesContext() {
+        return clothesContextNow();
+    }
+
+    /** Her everyday look (what's in her wardrobe's slots, a full outfit hiding the top and bottom), whatever the weather. */
+    public String everydayLook() {
+        com.beckytidus.girlfriendmod.item.Clothing.Piece[] vis = new com.beckytidus.girlfriendmod.item.Clothing.Piece[6];
+        for (int i = 0; i < 6; i++) vis[i] = com.beckytidus.girlfriendmod.item.Clothing.read(wardrobe.getItem(i));
+        if (vis[5] != null) {
+            vis[0] = null;
+            vis[1] = null;
+        }
+        StringBuilder sig = new StringBuilder();
+        for (int i : new int[]{2, 1, 0, 5, 3, 4}) {
+            if (vis[i] == null || vis[i].def() == null) continue;
+            if (!sig.isEmpty()) sig.append(';');
+            sig.append(vis[i].encode());
+        }
+        return sig.toString();
+    }
+
     private String clothesContextNow() {
         if (session != null && session.stage() != null && session.stage().outfitContext != null) return session.stage().outfitContext;
         if (session != null) {

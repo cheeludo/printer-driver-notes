@@ -6836,8 +6836,12 @@ public class SceneShots implements FabricClientGameTest {
                     var g = SceneStage.girl();
                     if (g == null) return "noGirl";
                     var slot = com.beckytidus.girlfriendmod.item.Clothing.read(g.getWardrobe().getItem(5));
+                    // still on: her everyday look has it, and so does what you see unless the weather has her in her
+                    // coat (or the pool / bed outfit) right there
+                    boolean seen = !g.clothesContext().isEmpty() || g.getClothesSignature().contains(keptId + ":");
                     return "inWardrobe=" + (slot != null && slot.template().equals(keptId)) + " temp=" + !g.getTempOutfit().isEmpty()
-                        + " stillOn=" + g.getClothesSignature().contains(keptId + ":") + " session=" + (g.getSession() != null);
+                        + " stillOn=" + (g.everydayLook().contains(keptId + ":") && seen) + " session=" + (g.getSession() != null)
+                        + (g.clothesContext().isEmpty() ? "" : " (weather: " + g.clothesContext() + ")");
                 });
                 ctx.runOnClient(mc -> around(mc, 200, 2.4));
                 ctx.waitTicks(3);
@@ -6876,7 +6880,7 @@ public class SceneShots implements FabricClientGameTest {
                 int tried = com.beckytidus.girlfriendmod.interaction.SceneActions.triedOn - tried0;
                 boolean ok = start.equals("started") && path.toString().equals("show>changing>show>changing>show>changing>show>keep>ended")
                     && looks.size() == 4 && !keptId.isEmpty() && com.beckytidus.girlfriendmod.interaction.SceneActions.kept == kept0 + 1
-                    && keptCheck.equals("inWardrobe=true temp=false stillOn=true session=false")
+                    && keptCheck.startsWith("inWardrobe=true temp=false stillOn=true session=false")
                     && !back.startsWith("notStarted") && !trying.equals(back) && endR.equals("ended") && after.equals(back) && tried == 5 && inTheWay.isEmpty(); // (four looks, then one in the second show: no look put on twice)
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fashion_show start={} path={} looks={} kept={} {} tried={} inTheWay=[{}] second: own={} trying={} end={} after={} {}",
                     start, path, lookLog.toString().trim(), keptId, keptCheck, tried, inTheWay.toString().trim(), back, trying, endR, after, ok ? "PASS" : "FAIL");
