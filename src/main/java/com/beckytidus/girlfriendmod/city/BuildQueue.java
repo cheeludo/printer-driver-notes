@@ -192,31 +192,35 @@ public final class BuildQueue {
             Resend r = it.next();
             if (server.getTickCount() < r.at()) continue;
             it.remove();
-            var map = r.level().getChunkSource().chunkMap;
-            // (and then each player's game told to draw those chunks again: a chunk it had already drawn empty can otherwise stay that way)
-            java.util.Map<net.minecraft.server.level.ServerPlayer, int[]> drawn = new java.util.HashMap<>();
-            for (long c : r.chunks()) {
-                int cx = (int) c, cz = (int) (c >>> 32);
-                var players = map.getPlayers(new net.minecraft.world.level.ChunkPos(cx, cz), false);
-                if (players.isEmpty()) continue;
-                var chunk = r.level().getChunkSource().getChunkNow(cx, cz);
-                if (chunk == null) continue;
-                var packet = new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, r.level().getLightEngine(), null, null);
-                for (var pl : players) {
-                    pl.connection.send(packet);
-                    int[] b = drawn.computeIfAbsent(pl, k -> new int[]{cx, cz, cx, cz});
-                    b[0] = Math.min(b[0], cx);
-                    b[1] = Math.min(b[1], cz);
-                    b[2] = Math.max(b[2], cx);
-                    b[3] = Math.max(b[3], cz);
-                }
-                resent++;
+            send(r);
+        }
+    }
+
+    /** One finished build's chunks to the players who can see them, and their game told to draw that area again. */
+    private static void send(Resend r) {
+        var map = r.level().getChunkSource().chunkMap;
+        java.util.Map<net.minecraft.server.level.ServerPlayer, int[]> drawn = new java.util.HashMap<>();
+        for (long c : r.chunks()) {
+            int cx = (int) c, cz = (int) (c >>> 32);
+            var players = map.getPlayers(new net.minecraft.world.level.ChunkPos(cx, cz), false);
+            if (players.isEmpty()) continue;
+            var chunk = r.level().getChunkSource().getChunkNow(cx, cz);
+            if (chunk == null) continue;
+            var packet = new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, r.level().getLightEngine(), null, null);
+            for (var pl : players) {
+                pl.connection.send(packet);
+                int[] b = drawn.computeIfAbsent(pl, k -> new int[]{cx, cz, cx, cz});
+                b[0] = Math.min(b[0], cx);
+                b[1] = Math.min(b[1], cz);
+                b[2] = Math.max(b[2], cx);
+                b[3] = Math.max(b[3], cz);
             }
-            for (var e : drawn.entrySet()) {
-                int[] b = e.getValue();
-                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(e.getKey(),
-                    new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__redraw__", b[0] + " " + b[1] + " " + b[2] + " " + b[3], "", ""));
-            }
+            resent++;
+        }
+        for (var e : drawn.entrySet()) {
+            int[] b = e.getValue();
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(e.getKey(),
+                new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__redraw__", b[0] + " " + b[1] + " " + b[2] + " " + b[3], "", ""));
         }
     }
 
@@ -246,5 +250,8 @@ public final class BuildQueue {
     /** Test hook: finishes every job right now. */
     public static void finishAll(MinecraftServer server) {
         while (!JOBS.isEmpty()) tick(server);
+        // and the finished chunks sent straight away to whoever can see them (the usual re-send, once the light is
+        // worked out, still follows): a test moving on at once would otherwise look at the old ground
+        for (Resend r : RESEND) send(r);
     }
 }
