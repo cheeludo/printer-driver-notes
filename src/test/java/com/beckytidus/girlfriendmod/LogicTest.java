@@ -642,6 +642,47 @@ class LogicTest {
     }
 
     @Test
+    void theGymSetsCoverHerAndKeepTheirTrim() throws Exception {
+        // (a pair of short shorts once left the round shapes of her rear bare: they take their picture from her low back
+        // and the tops of the backs of her legs; and white trim came out tinted, because the game recolours anything grey)
+        String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set"};
+        for (String id : gym) {
+            var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
+            assertNotNull(im, id);
+            int k = im.getWidth() / 64;
+            // her rear: low back of her torso, the tops of the backs of both legs, every pixel covered
+            int[][] rects = {{32, 27, 40, 32}, {12, 20, 16, 25}, {28, 52, 32, 57}};
+            for (int[] r : rects)
+                for (int y = r[1] * k; y < r[3] * k; y++)
+                    for (int x = r[0] * k; x < r[2] * k; x++)
+                        assertEquals(255, (im.getRGB(x, y) >>> 24) & 0xFF, id + " leaves her rear bare at " + x + "," + y);
+            // her bust: both cups covered, from above them to the band under them
+            for (float[] cup : new float[][]{{178.5f, 193f}, {205.5f, 193f}})
+                for (int y = (int) (cup[1] - 10); y <= cup[1] + 10; y++)
+                    for (int x = (int) (cup[0] - 11); x <= cup[0] + 11; x++) {
+                        float ex = (x + 0.5f - cup[0] * k / 8f) / (11f * k / 8f), ey = (y + 0.5f - cup[1] * k / 8f) / (10f * k / 8f);
+                        if (ex * ex + ey * ey <= 1) assertEquals(255, (im.getRGB(x * k / 8, y * k / 8) >>> 24) & 0xFF, id + " leaves her bust uncovered at " + x + "," + y);
+                    }
+        }
+        // the white trim stays white: enough bright pixels the game won't tint
+        for (String id : new String[]{"scrunch_dolphin_set", "scrunch_biker_set", "zip_jacket_gym_set"}) {
+            var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
+            int kept = 0, tinted = 0;
+            for (int y = 0; y < im.getHeight(); y++)
+                for (int x = 0; x < im.getWidth(); x++) {
+                    int p = im.getRGB(x, y), a = (p >>> 24) & 0xFF, r = (p >> 16) & 0xFF, g = (p >> 8) & 0xFF, b = p & 0xFF;
+                    if (a == 0 || r < 170) continue;
+                    if (Math.abs(r - g) < 4 && Math.abs(g - b) < 4) tinted++;
+                    else kept++;
+                }
+            assertTrue(kept > 800, id + " white trim kept: " + kept + " (tinted bright pixels: " + tinted + ")");
+        }
+        // and they're in the wardrobe
+        String idx = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/clothes/index.json"));
+        for (String id : gym) assertTrue(idx.contains("\"" + id + "\""), id + " not in the clothes index");
+    }
+
+    @Test
     void herSmoothBellyHasNoCornersAndKeepsHerShape() {
         var FS = com.beckytidus.girlfriendmod.content.FigureShapes.class;
         var nat = new com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape(1f, 1f, 1f, 1f, 0);
