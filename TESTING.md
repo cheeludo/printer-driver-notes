@@ -160,3 +160,7 @@ the builder held loaded for it are let go once their light is done. (Built far f
 before its light was worked out: a quarter of the car showroom stayed dark.) `real_input` checks the same in the
 mall's shops and showroom. Held chunks tick, so at most 256 are held for the full time: past that the oldest go
 after 40 ticks (a world build holding thousands took three times as long).
+
+The Valerie editor (tools/test_editor.py, run on the built "Valerie Editor.html" before it's delivered): it loads in
+headless Chrome without errors, lists the belly choices, and its smooth waist has no corners (the same measure as
+the logic test).
