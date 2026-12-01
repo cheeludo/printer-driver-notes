@@ -232,10 +232,14 @@ public final class BuildQueue {
         HELD.clear();
     }
 
+    /** Past this many held chunks (a long road across the map), the oldest go after MIN_HOLD ticks instead. */
+    public static final int MAX_HELD = 256, MIN_HOLD = 40;
+
     static void release(MinecraftServer server) {
         int now = server.getTickCount();
         for (var e : HELD.entrySet()) {
-            for (var it = e.getValue().entrySet().iterator(); it.hasNext(); ) {
+            var mine = e.getValue();
+            for (var it = mine.entrySet().iterator(); it.hasNext(); ) {
                 var c = it.next();
                 if (now - c.getValue() < HOLD_TICKS) continue;
                 it.remove();
@@ -243,8 +247,23 @@ public final class BuildQueue {
                 e.getKey().setChunkForced((int) k, (int) (k >>> 32), false);
                 released++;
             }
+            // too many held (they all tick while held, which slows a big build right down): the oldest go early, once
+            // they've had a couple of seconds for their light
+            if (mine.size() > MAX_HELD) {
+                var old = mine.entrySet().stream().filter(c -> now - c.getValue() >= MIN_HOLD)
+                    .sorted(java.util.Map.Entry.comparingByValue()).limit(mine.size() - MAX_HELD).map(java.util.Map.Entry::getKey).toList();
+                for (long k : old) {
+                    mine.remove(k);
+                    e.getKey().setChunkForced((int) k, (int) (k >>> 32), false);
+                    released++;
+                    releasedEarly++;
+                }
+            }
         }
     }
+
+    /** For tests: held chunks let go early because too many were held. */
+    public static volatile int releasedEarly;
 
     static void resend(MinecraftServer server) {
         if (RESEND.isEmpty()) return;
