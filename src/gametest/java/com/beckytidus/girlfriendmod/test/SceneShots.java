@@ -3691,7 +3691,7 @@ public class SceneShots implements FabricClientGameTest {
                         double[][] views = switch (id) {
                             case "vegas" -> new double[][]{{101, 45, 74, 180, 14, 101, 20}, {110, 26, 32, 0, 20, 110, 44}, {-8, 18, 42, -90, 8, 6, 42}};
                             case "museum" -> new double[][]{look(32, 16, 84, 32, 10, 24), {32, 9, 37, 180, 18, 32, 36}};
-                            case "hills" -> new double[][]{look(100, 30, 135, 100, 30, 34), {100, 9, 66, 0, -4, 100, 76}};
+                            case "hills" -> new double[][]{look(100, 30, 135, 100, 14, 40), {100, 9, 66, 0, -4, 100, 76}};
                             case "newyork" -> new double[][]{{97, 8, 97, 135, -20, 95, 95}, {24, 32, 164, 180, 8, 24, 160}};
                             default -> new double[][]{{130, 34, 140, 180, 16, 130, 136}, {-12, 26, 60, -90, 8, 4, 60}};
                         };
@@ -4450,7 +4450,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 if (sO != null) {
                     int pkx = com.beckytidus.girlfriendmod.city.Snowpeak.PEAK_X, plz = com.beckytidus.girlfriendmod.city.Snowpeak.PLAZA_Z;
-                    shot(ctx, sp, sO, look(pkx + 110, 45, plz + 60, pkx, 18, plz - 60), "snowpeak_overview");
+                    shot(ctx, sp, sO, look(pkx + 110, 45, plz + 60, pkx, 6, plz - 40), "snowpeak_overview");
                     shot(ctx, sp, sO, look(pkx + 24, 6, plz + 26, pkx, 14, plz), "snowpeak_plaza_tree");
                     shot(ctx, sp, sO, look(pkx - 32, 5, 232, pkx - 30, 20, 178), "snowpeak_chairlift");
                     shot(ctx, sp, sO, look(305, 7, 285, 280, 1, 260), "snowpeak_hot_springs");
@@ -6231,7 +6231,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> around(mc, 50, 6.5));
                 ctx.waitTicks(3);
                 ctx.runOnClient(mc -> around(mc, 50, 6.5));
-                ctx.takeScreenshot("mommy_mode_tall");
+                checkedShot(ctx, "mommy_mode_tall");
                 ctx.runOnClient(SceneShots::restore);
                 waitServerTicks(ctx, sp, 220);
                 int heals1 = com.beckytidus.girlfriendmod.interaction.MommyMode.heals;
@@ -7282,6 +7282,9 @@ public class SceneShots implements FabricClientGameTest {
         }
     }
 
+    /** For the log: times a retake rebuilt the whole view. */
+    static int retakeRebuilds;
+
     static void checkedShot(ClientGameTestContext ctx, String name) {
         java.nio.file.Path f = ctx.takeScreenshot(name);
         String why = emptyPicture(f);
@@ -7304,6 +7307,16 @@ public class SceneShots implements FabricClientGameTest {
             int cx = net.minecraft.util.Mth.floor(camNow.x) >> 4, cz = net.minecraft.util.Mth.floor(camNow.z) >> 4;
             com.beckytidus.girlfriendmod.client.extra.RenderReady.redraw(mc, cx - 12, cz - 12, cx + 12, cz + 12);
         });
+        // and the whole view rebuilt, as F3+A does: the render distance down one and back (sections could stay empty
+        // even after being told to redraw)
+        int rdWas = ctx.computeOnClient(mc -> {
+            int rd = mc.options.renderDistance().get();
+            mc.options.renderDistance().set(Math.max(2, rd - 1));
+            return rd;
+        });
+        ctx.waitTicks(5);
+        ctx.runOnClient(mc -> mc.options.renderDistance().set(rdWas));
+        retakeRebuilds++;
         settle(ctx, 120, 600);
         f = ctx.takeScreenshot(name);
         String still = emptyPicture(f);
