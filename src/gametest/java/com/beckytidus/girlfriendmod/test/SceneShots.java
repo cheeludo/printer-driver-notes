@@ -5516,6 +5516,9 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 var riMall = sp.getServer().computeOnServer(server -> {
                     var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "mall");
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input start: mode={} mallThere={} counters={}", pl.gameMode.getGameModeForPlayer().getName(), o != null,
+                        com.beckytidus.girlfriendmod.shop.ShopServer.counters(server).size());
                     return o != null ? o : buildDistrict(server, "mall");
                 });
                 StringBuilder riOut = new StringBuilder();
