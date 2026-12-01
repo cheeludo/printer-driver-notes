@@ -2730,11 +2730,12 @@ public class SceneShots implements FabricClientGameTest {
                     double[] at = p.at(p.stopAt[1]), ah = p.at(p.stopAt[1] + 1);
                     double ddx = ah[0] - at[0], ddz = ah[2] - at[2], l = Math.hypot(ddx, ddz);
                     var pl = server.getPlayerList().getPlayers().get(0);
+                    com.beckytidus.girlfriendmod.util.FarMove.hold(server.overworld(), at[0] - ddz / l * 6, at[2] + ddx / l * 6, 100);
                     pl.teleportTo(server.overworld(), at[0] - ddz / l * 6, at[1] + 1, at[2] + ddx / l * 6, java.util.Set.of(), 0, 0, true);
                     var g = SceneStage.girl();
                     if (g != null) {
                         g.setNoAi(false);
-                        g.teleportTo(pl.getX() + 1, pl.getY(), pl.getZ());
+                        com.beckytidus.girlfriendmod.util.FarMove.to(g, pl.getX() + 1, pl.getY(), pl.getZ());
                     }
                     return "ok";
                 });
@@ -2832,6 +2833,33 @@ public class SceneShots implements FabricClientGameTest {
                     && path.toString().equals("talk>dinner>feed>tipsy>beside>kiss>cuddle>ended") && outsideDrawn > 0 && off.startsWith("riding=false") && Math.abs(offH - 1) < 1.2 && offD < 4 && off.endsWith("herOff=true");
                 for (String sp2 : moving.replaceAll(".*spacing=", "").split(",")) if (!sp2.isBlank()) ok &= Math.abs(Double.parseDouble(sp2) - com.beckytidus.girlfriendmod.ride.Trains.CAR) < 1.5;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK train {} | herBefore: " + herBefore + " | board: {} | {} | cabin={} date={} path={} outside={} | off: {} {}", built, onBoard, moving, cabinDrawn, date, path, outsideDrawn, off, ok ? "PASS" : "FAIL");
+                // the Train Pass from far off the line (both of you out in the country): a fade, and you're both in the
+                // dining car of the nearest train (she used to be moved into a chunk that wasn't loaded and vanish)
+                int fm0 = com.beckytidus.girlfriendmod.util.FarMove.moves;
+                String passWhy = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.stopRiding();
+                    var lvl = server.overworld();
+                    int fx = cx + 1500, fz = cz + 1500;
+                    com.beckytidus.girlfriendmod.util.FarMove.hold(lvl, fx, fz, 100);
+                    int fy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz);
+                    pl.teleportTo(lvl, fx + 0.5, fy, fz + 0.5, java.util.Set.of(), 0, 0, true);
+                    var g = SceneStage.girl();
+                    if (g != null) { g.stopRiding(); com.beckytidus.girlfriendmod.util.FarMove.to(g, fx + 1.5, fy, fz + 0.5); }
+                    return "ok";
+                });
+                ctx.waitTicks(40);
+                passWhy = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.ride.Trains.pass(server.getPlayerList().getPlayers().get(0)));
+                ctx.waitTicks(80);
+                String passed = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                    boolean you = pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.TrainCarEntity c && c.car() == com.beckytidus.girlfriendmod.ride.Trains.RIDE_CAR;
+                    return "you=" + you + " her=" + (g != null && g.getVehicle() != null && g.getVehicle() == pl.getVehicle()) + " herFound=" + (g != null);
+                });
+                int farMoves = com.beckytidus.girlfriendmod.util.FarMove.moves - fm0;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK train_pass {} | {} farMoves={} {}", passWhy, passed, farMoves,
+                    passWhy.startsWith("🚆 Boarding") && passed.equals("you=true her=true herFound=true") && farMoves >= 2 ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.stopRiding();
@@ -7009,8 +7037,16 @@ public class SceneShots implements FabricClientGameTest {
         // your eyes in a block paint it over the whole picture
         // your eyes in a block paint it over the whole picture (your game and the server must agree it's air)
         String eyes = onScreen.replaceAll(".*eyesIn=", "");
-        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?"))
-            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK eyes_clear {} eyesIn={} FAIL", name, eyes);
+        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?")) {
+            String srv = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var at = net.minecraft.core.BlockPos.containing(pl.getEyePosition());
+                return String.format(java.util.Locale.ROOT, "server you=%.1f,%.1f,%.1f eyes=%s", pl.getX(), pl.getY(), pl.getZ(),
+                    net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(pl.level().getBlockState(at).getBlock()).getPath());
+            });
+            String cli = ctx.computeOnClient(mc -> mc.player == null ? "?" : String.format(java.util.Locale.ROOT, "game you=%.1f,%.1f,%.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ()));
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK eyes_clear {} eyesIn={} | {} | {} FAIL", name, eyes, srv, cli);
+        }
         checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
     }

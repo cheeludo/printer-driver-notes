@@ -239,10 +239,11 @@ public final class Trains {
         com.beckytidus.girlfriendmod.util.Later.run(12, () -> {
             if (p.hasDisconnected()) return;
             p.stopRiding();
+            com.beckytidus.girlfriendmod.util.FarMove.hold(server.overworld(), at[0], at[2], 100);
             p.teleportTo(server.overworld(), at[0], at[1] + 2, at[2], java.util.Set.of(), p.getYRot(), 0, false);
-            if (g != null) {
+            if (g != null && g.isAlive()) {
                 g.stopRiding();
-                g.teleportTo(at[0], at[1] + 2, at[2]);
+                com.beckytidus.girlfriendmod.util.FarMove.to(g, at[0], at[1] + 2, at[2]);
             }
             // (the train comes into the world now you're by it; then you're aboard)
             com.beckytidus.girlfriendmod.util.Later.run(25, () -> {
