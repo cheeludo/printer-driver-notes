@@ -1,0 +1,165 @@
+{
+ "_comment": "Jogging in place, a light bounce, arms pumping.",
+ "length": 16,
+ "loop": true,
+ "hold": true,
+ "blend_in": 8,
+ "blend_out": 8,
+ "bones": {
+  "root": {
+   "position": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "4": {
+     "value": [
+      0,
+      1.2,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "8": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "12": {
+     "value": [
+      0,
+      1.2,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "16": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_leg": {
+   "rotation": {
+    "0": [
+     -40,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      20,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "16": {
+     "value": [
+      -40,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_leg": {
+   "rotation": {
+    "0": [
+     20,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      -40,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "16": {
+     "value": [
+      20,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     30,
+     0,
+     4
+    ],
+    "8": {
+     "value": [
+      -50,
+      0,
+      4
+     ],
+     "ease": "in_out_sine"
+    },
+    "16": {
+     "value": [
+      30,
+      0,
+      4
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -50,
+     0,
+     -4
+    ],
+    "8": {
+     "value": [
+      30,
+      0,
+      -4
+     ],
+     "ease": "in_out_sine"
+    },
+    "16": {
+     "value": [
+      -50,
+      0,
+      -4
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "body": {
+   "rotation": {
+    "0": [
+     6,
+     0,
+     0
+    ],
+    "16": [
+     6,
+     0,
+     0
+    ]
+   }
+  }
+ }
+}

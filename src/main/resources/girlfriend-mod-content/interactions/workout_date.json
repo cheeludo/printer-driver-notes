@@ -1,0 +1,429 @@
+{
+ "name": "Workout date",
+ "description": "A workout together (best at the fitness club): she changes into a gym set, then warm-ups, squats, jogging, a plank, yoga, a stretch on the mats and a smoothie after.",
+ "category": "fun",
+ "show_in_menu": true,
+ "menu_order": 21,
+ "requires": {
+  "tier": "DATING"
+ },
+ "cooldown": 300,
+ "position": {
+  "distance": 0.0,
+  "side": 0.9,
+  "face_each_other": false
+ },
+ "camera": "third_person_front",
+ "rewards": {
+  "affection": 4,
+  "relationship": 2,
+  "mood": 12
+ },
+ "stages": [
+  {
+   "id": "change",
+   "girlfriend_animation": "emote_stretch",
+   "player_animation": "stretch_player",
+   "duration": 90,
+   "choice_prompt": "She comes out of the changing room in her gym set and does a little spin. \"Ready?\"",
+   "choices": [
+    {
+     "label": "Warm up together",
+     "next": "warmup"
+    },
+    {
+     "label": "Look at you!",
+     "next": "warmup",
+     "say": "*grins* I know, right? Matching energy. Now move it, gym buddy~"
+    },
+    {
+     "label": "Maybe later",
+     "next": "end",
+     "say": "Aww. Next time I'm dragging you here~"
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "action": "gym_outfit",
+     "say": [
+      "*steps out of the changing room and spins* Ta-da~ Gym mode!",
+      "*snaps the waistband* Okay. I am a fitness girl now. Don't laugh.",
+      "Like it? I picked it out just for today~"
+     ],
+     "face": "happy"
+    },
+    {
+     "t": 60,
+     "say": [
+      "Water bottle? Check. Towel? Check. Motivation? ...we'll see.",
+      "Let's get those steps in~"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "warmup",
+   "girlfriend_animation": "emote_jumping_jacks",
+   "player_animation": "emote_jumping_jacks",
+   "duration": 120,
+   "choice_prompt": "Jumping jacks side by side. She's counting out loud, a little out of time.",
+   "choices": [
+    {
+     "label": "Stretch next",
+     "next": "stretch"
+    },
+    {
+     "label": "Squats!",
+     "next": "squats"
+    },
+    {
+     "label": "Let's jog",
+     "next": "jog"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "One, two, three, four~ come on, keep up!",
+      "Jumping jacks! The classic!"
+     ]
+    },
+    {
+     "t": 70,
+     "say": [
+      "*a little breathless* Okay... warm. I'm warm. I'm very warm.",
+      "Twenty! Or... eighteen. Close enough!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stretch",
+   "girlfriend_animation": "stretch_gf",
+   "player_animation": "stretch_player",
+   "duration": 120,
+   "choice_prompt": "Arms up, side to side, reach for your toes.",
+   "choices": [
+    {
+     "label": "Squats",
+     "next": "squats"
+    },
+    {
+     "label": "A plank",
+     "next": "plank"
+    },
+    {
+     "label": "Yoga",
+     "next": "yoga"
+    }
+   ],
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "Stretch first or we'll both be sore tomorrow~",
+      "Reach for the ceiling~"
+     ]
+    },
+    {
+     "t": 90,
+     "say": [
+      "*peeks over at you* You're actually flexible. I'm jealous.",
+      "My hamstrings are crying."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "squats",
+   "girlfriend_animation": "gym_squat_gf",
+   "player_animation": "gym_squat_player",
+   "duration": 160,
+   "choice_prompt": "Squats, side by side. She's counting, and checking your form... and maybe something else.",
+   "choices": [
+    {
+     "label": "Ten more!",
+     "next": "squats",
+     "say": "TEN MORE?! *groans* Fine. For you."
+    },
+    {
+     "label": "Plank time",
+     "next": "plank"
+    },
+    {
+     "label": "Jog it out",
+     "next": "jog"
+    },
+    {
+     "label": "High five",
+     "next": "highfive"
+    }
+   ],
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "Down... and up. Down... and up. Ugh, leg day.",
+      "Squats! Keep your back straight~"
+     ]
+    },
+    {
+     "t": 70,
+     "say": [
+      "*glances over* ...your form is very good. Very. Good.",
+      "Burn, baby, burn~",
+      "Are you watching me or the mirror? *giggles*"
+     ]
+    },
+    {
+     "t": 140,
+     "say": [
+      "*wobbles up* My legs are jelly.",
+      "Okay that's a set. That counts. Right?"
+     ],
+     "mood": 2
+    }
+   ]
+  },
+  {
+   "id": "jog",
+   "girlfriend_animation": "gym_jog_gf",
+   "player_animation": "gym_jog_player",
+   "duration": 140,
+   "choice_prompt": "Jogging side by side on the treadmills. She keeps pressing the speed button by accident.",
+   "choices": [
+    {
+     "label": "Race you",
+     "next": "jog",
+     "say": "Oh you're ON. *speeds up*"
+    },
+    {
+     "label": "Cool down: stretch",
+     "next": "floor_stretch"
+    },
+    {
+     "label": "Squats",
+     "next": "squats"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Cardio! My favourite! ...said no one ever.",
+      "Okay, nice and easy. Nice... and easy..."
+     ]
+    },
+    {
+     "t": 80,
+     "say": [
+      "*puffing* How are you not even sweating?!",
+      "Talk to me, take my mind off it~"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plank",
+   "girlfriend_animation": "gym_plank_gf",
+   "player_animation": "gym_plank_player",
+   "duration": 140,
+   "choice_prompt": "A plank, side by side on the mats. First one to drop buys the smoothies.",
+   "choices": [
+    {
+     "label": "Hold it longer",
+     "next": "plank",
+     "say": "*shaking* You're evil. I love you, but you're evil."
+    },
+    {
+     "label": "Drop and stretch",
+     "next": "floor_stretch"
+    },
+    {
+     "label": "High five, we did it",
+     "next": "highfive"
+    }
+   ],
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "Plank! Thirty seconds! You and me!",
+      "First one to drop buys smoothies. Go!"
+     ]
+    },
+    {
+     "t": 60,
+     "say": [
+      "*turns her head to look at you* ...don't make me laugh. Don't make me laugh!",
+      "Why is thirty seconds SO LONG."
+     ]
+    },
+    {
+     "t": 120,
+     "say": [
+      "*collapses onto the mat* I lose. I don't care. Smoothie's on me.",
+      "Okay okay, a tie. It's a tie."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yoga",
+   "girlfriend_animation": "emote_yoga",
+   "player_animation": "emote_yoga",
+   "duration": 120,
+   "choice_prompt": "Tree pose. Breathe in... breathe out. She wobbles and grabs your arm.",
+   "choices": [
+    {
+     "label": "Floor stretch",
+     "next": "floor_stretch"
+    },
+    {
+     "label": "Squats",
+     "next": "squats"
+    },
+    {
+     "label": "High five",
+     "next": "highfive"
+    }
+   ],
+   "events": [
+    {
+     "t": 8,
+     "say": [
+      "Tree pose~ find your balance...",
+      "Inhale... exhale... *wobbles* ...inhale..."
+     ]
+    },
+    {
+     "t": 70,
+     "say": [
+      "*grabs your arm* I'm fine! I'm a tree. Trees fall sometimes.",
+      "Namaste, gym buddy~"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "floor_stretch",
+   "girlfriend_animation": "gym_floor_stretch_gf",
+   "player_animation": "gym_floor_stretch_player",
+   "duration": 150,
+   "choice_prompt": "Sitting on the mats, legs out, reaching for your toes. Between stretches she leans on your shoulder.",
+   "choices": [
+    {
+     "label": "Smoothie time",
+     "next": "smoothie"
+    },
+    {
+     "label": "High five",
+     "next": "highfive"
+    },
+    {
+     "label": "One more round",
+     "next": "squats",
+     "say": "*flops back* You're a machine. Okay. One more."
+    }
+   ],
+   "events": [
+    {
+     "t": 8,
+     "say": [
+      "Cool down~ reach for your toes...",
+      "*reaches* So close. Sooo close."
+     ]
+    },
+    {
+     "t": 90,
+     "say": [
+      "*leans her head on your shoulder* This is my favourite part.",
+      "*bumps your shoulder* Good workout, babe."
+     ],
+     "particle": "heart",
+     "count": 2,
+     "mood": 4
+    }
+   ]
+  },
+  {
+   "id": "highfive",
+   "girlfriend_animation": "pair_highfive_gf",
+   "player_animation": "pair_highfive_player",
+   "duration": 60,
+   "choice_prompt": "Up top! She's beaming.",
+   "choices": [
+    {
+     "label": "Smoothie time",
+     "next": "smoothie"
+    },
+    {
+     "label": "Cool down",
+     "next": "floor_stretch"
+    },
+    {
+     "label": "Done for today",
+     "next": "end",
+     "say": "*fist pump* Workout complete! I'm so proud of us~"
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "say": [
+      "Up top! *slap*",
+      "We crushed it!"
+     ],
+     "particle": "heart",
+     "count": 3,
+     "mood": 5
+    }
+   ]
+  },
+  {
+   "id": "smoothie",
+   "girlfriend_animation": "bar_sip_gf",
+   "player_animation": "bar_sip_player",
+   "duration": 140,
+   "choice_prompt": "Strawberry-banana for her, the green one for you. She steals a sip of yours anyway.",
+   "choices": [
+    {
+     "label": "Same time next week?",
+     "next": "end",
+     "say": "It's a date~ *sips loudly* Gym buddies forever."
+    },
+    {
+     "label": "Let's go again!",
+     "next": "warmup",
+     "say": "*nearly chokes on her smoothie* AGAIN?!"
+    },
+    {
+     "label": "Done for today",
+     "next": "end"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "*slurps* Mmm, earned it.",
+      "Strawberry-banana. Don't judge."
+     ]
+    },
+    {
+     "t": 70,
+     "say": [
+      "*steals a sip of yours* ...ew, it's green. Why is it green.",
+      "I'm sore already. Carry me home?"
+     ]
+    },
+    {
+     "t": 130,
+     "action": "gym_outfit_off"
+    }
+   ]
+  }
+ ]
+}

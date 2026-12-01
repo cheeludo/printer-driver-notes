@@ -1,0 +1,241 @@
+{
+ "_comment": "Squats side by side: down, hold, up, arms out in front for balance.",
+ "length": 40,
+ "loop": true,
+ "hold": true,
+ "blend_in": 8,
+ "blend_out": 8,
+ "bones": {
+  "root": {
+   "position": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "16": {
+     "value": [
+      0,
+      -7,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      0,
+      -7,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_leg": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "16": {
+     "value": [
+      -78,
+      0,
+      8
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      -78,
+      0,
+      8
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_leg": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "16": {
+     "value": [
+      -78,
+      0,
+      -8
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      -78,
+      0,
+      -8
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "body": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "16": {
+     "value": [
+      24,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      24,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -10,
+     0,
+     0
+    ],
+    "16": {
+     "value": [
+      -92,
+      0,
+      6
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      -92,
+      0,
+      6
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      -10,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -10,
+     0,
+     0
+    ],
+    "16": {
+     "value": [
+      -92,
+      0,
+      -6
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      -92,
+      0,
+      -6
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      -10,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "16": {
+     "value": [
+      -18,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "24": {
+     "value": [
+      -18,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}

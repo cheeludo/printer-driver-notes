@@ -93,7 +93,33 @@ public final class SceneActions {
         else if (player.getOffhandItem().isEmpty()) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, controller());
     }
 
+    /** Her gym sets (the Activewear clothes), and the one she'd pick: always the same favourite, in its own colour. */
+    public static final String[] GYM_SETS = {"scrunch_dolphin_set", "scrunch_biker_set", "seamless_leggings_set", "zip_jacket_gym_set", "retro_booty_shorts"};
+
+    public static String gymSetFor(GirlFriendEntity gf) {
+        return GYM_SETS[Math.floorMod(gf.getUUID().hashCode(), GYM_SETS.length)];
+    }
+
+    /** Into her gym set (with white sneakers) for the workout, or back out of it. */
+    public static void gymOutfit(GirlFriendEntity gf, boolean on) {
+        if (on) {
+            String set = gymSetFor(gf);
+            var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.clothing(set);
+            String c = def == null ? "FFFFFF" : String.format("%06X", def.defaultColor & 0xFFFFFF);
+            gf.wearTemporarily(set + ":" + c + ":" + c + ":solid;chunky_sneakers:FFFFFF:FFFFFF:solid", 4800); // (four minutes, or until the date ends)
+        } else if (inGymSet(gf)) gf.wearTemporarily("", 0);
+    }
+
+    public static boolean inGymSet(GirlFriendEntity gf) {
+        String t = gf.getTempOutfit();
+        if (t == null || t.isEmpty()) return false;
+        for (String s : GYM_SETS) if (t.startsWith(s + ":")) return true;
+        return false;
+    }
+
     public static void cleanup(GirlFriendEntity gf, ServerPlayer player) {
+        // the workout's over (or stopped early): out of her gym set
+        if (inGymSet(gf)) gf.wearTemporarily("", 0);
         if (isSceneController(gf.getMainHandItem())) gf.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
         if (player != null) {
             if (isSceneController(player.getMainHandItem())) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
@@ -262,6 +288,8 @@ public final class SceneActions {
                     gf.say(gf.pick("*sticks a shell on top* TA-DA! Our castle! ♥", "It's perfect. We're royalty now."));
                 }
             }
+            case "gym_outfit" -> gymOutfit(gf, true); // into one of her gym sets for the workout
+            case "gym_outfit_off" -> gymOutfit(gf, false);
             case "wedding_dress" -> {
                 if (gf.life().isEngaged()) gf.wearTemporarily("wedding_dress:FFFFFF:F5F0FF:solid;veil:FFFFFF:FFFFFF:solid", 6000); // ~5 minutes, or until you dress her
             }

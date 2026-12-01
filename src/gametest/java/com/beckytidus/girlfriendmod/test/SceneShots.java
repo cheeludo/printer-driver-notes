@@ -4401,6 +4401,108 @@ public class SceneShots implements FabricClientGameTest {
             }
             // Coral Bay: the lagoon (water, a pier out over it, eight overwater bungalows with glass floors), the beach with its
             // umbrellas, pastel shops, the lighthouse and the Ferris wheel; pictures by day and night
+            // the fitness club: treadmills, weights, the yoga studio, the changing room, the smoothie bar, the name over the
+            // door; then a workout date there: she changes into her gym set, squats, a plank, a stretch, a smoothie, and
+            // changes back at the end
+            if (TestPlan.want("fitness_club")) {
+                var fO = sp.getServer().computeOnServer(server -> buildDistrict(server, "gym"));
+                String fBuilt = sp.getServer().computeOnServer(server -> {
+                    var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, "gym");
+                    if (o == null) return "notsaved";
+                    var lvl = server.overworld();
+                    int x0 = o.getX(), g = o.getY(), z0 = o.getZ();
+                    var F = com.beckytidus.girlfriendmod.city.FitnessClub.class;
+                    int letters = 0;
+                    for (int x = x0 + 30; x <= x0 + 90; x++) for (int y = g + 10; y <= g + 16; y++)
+                        if (bid(lvl, x, y, z0 + com.beckytidus.girlfriendmod.city.FitnessClub.HZ1 + 1).equals("white_concrete")) letters++;
+                    return "treadmills=" + com.beckytidus.girlfriendmod.city.FitnessClub.treadmills + " benches=" + com.beckytidus.girlfriendmod.city.FitnessClub.benches
+                        + " racks=" + com.beckytidus.girlfriendmod.city.FitnessClub.racks + " mats=" + com.beckytidus.girlfriendmod.city.FitnessClub.mats
+                        + " stools=" + com.beckytidus.girlfriendmod.city.FitnessClub.stools + " lockers=" + com.beckytidus.girlfriendmod.city.FitnessClub.lockers
+                        + " belt=" + bid(lvl, x0 + 8, g + 1, z0 + 56) + " screen=" + bid(lvl, x0 + 8, g + 3, z0 + 59) + " studio=" + bid(lvl, x0 + 90, g, z0 + 20)
+                        + " mirror=" + bid(lvl, x0 + 20, g + 3, z0 + 7) + " bell=" + bid(lvl, x0 + 60, g + 2, z0 + 70) + " door=" + bid(lvl, x0 + 60, g + 2, z0 + 78)
+                        + " sign=" + letters + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
+                });
+                if (fO != null) {
+                    shot(ctx, sp, fO, look(60, 7, 112, 60, 9, 76), "gym_front");
+                    shot(ctx, sp, fO, look(26, 6, 76, 26, 1, 54), "gym_cardio");
+                    shot(ctx, sp, fO, look(26, 6, 46, 26, 1, 14), "gym_weights");
+                    shot(ctx, sp, fO, look(112, 6, 44, 92, 1, 22), "gym_yoga_studio");
+                    shot(ctx, sp, fO, look(93, 5, 74, 93, 3, 56), "gym_smoothie_bar");
+                    shot(ctx, sp, fO, look(60, 6, 44, 60, 2, 20), "gym_changing_room");
+                }
+                // a workout date in the yoga studio
+                StringBuilder fPath = new StringBuilder();
+                String fStart = "notbuilt", fOn = "", fOff = "";
+                if (fO != null) {
+                    fStart = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var lvl = server.overworld();
+                        com.beckytidus.girlfriendmod.util.FarMove.hold(lvl, fO.getX() + 95, fO.getZ() + 24, 200);
+                        pl.teleportTo(lvl, fO.getX() + 95.5, fO.getY() + 1, fO.getZ() + 24.5, java.util.Set.of(), 180, 0, true);
+                        var g = liveGirl(server, pl);
+                        if (g.getSession() != null) g.getSession().stop(pl);
+                        g.stopRiding();
+                        g.setNoAi(false);
+                        com.beckytidus.girlfriendmod.util.FarMove.to(g, fO.getX() + 96.5, fO.getY() + 1, fO.getZ() + 24.5);
+                        g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
+                        return "placed";
+                    });
+                    ctx.waitTicks(30);
+                    fStart = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("workout_date");
+                        if (g == null || def == null) return g == null ? "noGirl" : "noScene";
+                        String why = g.startInteraction(pl, def, true);
+                        return why == null ? "started" : why;
+                    });
+                    ctx.waitTicks(20);
+                    fOn = sp.getServer().computeOnServer(server -> {
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
+                        return g == null ? "noGirl" : "gymSet=" + com.beckytidus.girlfriendmod.interaction.SceneActions.inGymSet(g) + " wearing=" + g.getClothesSignature().contains(com.beckytidus.girlfriendmod.interaction.SceneActions.gymSetFor(g));
+                    });
+                    ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+                    ctx.waitTicks(10);
+                    ctx.takeScreenshot("gym_workout_changed");
+                    for (int idx : new int[]{0, 1, 1, 1, 0, 2}) {
+                        String r = sp.getServer().computeOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                            if (g == null || g.getSession() == null) return "none";
+                            g.getSession().choose(pl, idx);
+                            return g.getSession() == null ? "ended" : g.getSession().stage().id;
+                        });
+                        fPath.append(r).append(r.equals("ended") ? "" : ">");
+                        ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                        ctx.waitTicks(45);
+                        if (r.equals("squats") || r.equals("plank") || r.equals("floor_stretch") || r.equals("smoothie")) ctx.takeScreenshot("gym_workout_" + r);
+                    }
+                    ctx.waitTicks(10);
+                    fOff = sp.getServer().computeOnServer(server -> {
+                        var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
+                        return g == null ? "noGirl" : "gymSet=" + com.beckytidus.girlfriendmod.interaction.SceneActions.inGymSet(g) + " session=" + (g.getSession() != null);
+                    });
+                    ctx.runOnClient(SceneShots::restore);
+                }
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                    if (g != null && g.getSession() != null) g.getSession().stop(pl);
+                    dropTestGirl();
+                    var her = SceneStage.girl();
+                    if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.waitTicks(10);
+                boolean fOk = fO != null && fBuilt.contains("treadmills=20 ") && fBuilt.contains("benches=4 ") && Integer.parseInt(fBuilt.replaceAll(".*racks=(\\d+).*", "$1")) >= 8
+                    && Integer.parseInt(fBuilt.replaceAll(".*mats=(\\d+).*", "$1")) >= 20 && Integer.parseInt(fBuilt.replaceAll(".*stools=(\\d+).*", "$1")) >= 8
+                    && Integer.parseInt(fBuilt.replaceAll(".*lockers=(\\d+).*", "$1")) >= 40 && fBuilt.contains("belt=polished_blackstone_slab") && fBuilt.contains("screen=black_stained_glass")
+                    && fBuilt.contains("studio=birch_planks") && fBuilt.contains("mirror=light_gray_stained_glass") && fBuilt.contains("bell=bell") && fBuilt.contains("door=air")
+                    && Integer.parseInt(fBuilt.replaceAll(".*sign=(\\d+).*", "$1")) >= 40 && fBuilt.contains("unknown=[]")
+                    && fStart.equals("started") && fOn.equals("gymSet=true wearing=true") && fPath.toString().equals("warmup>squats>plank>floor_stretch>smoothie>ended")
+                    && fOff.equals("gymSet=false session=false");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fitness_club {} | date={} on: {} path={} off: {} {}", fBuilt, fStart, fOn, fPath, fOff, fOk ? "PASS" : "FAIL");
+            }
             if (TestPlan.want("coral_bay")) {
                 var cO = sp.getServer().computeOnServer(server -> buildDistrict(server, "coralbay"));
                 String cBuilt = sp.getServer().computeOnServer(server -> {

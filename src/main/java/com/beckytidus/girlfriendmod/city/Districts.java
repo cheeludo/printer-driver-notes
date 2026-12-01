@@ -59,6 +59,10 @@ public final class Districts {
         "Coral Bay: a tropical resort town on a turquoise lagoon. Pastel shops, a white beach, overwater bungalows on the pier, a Ferris wheel and a lighthouse.", "Coral Bay");
     public static final Kind SNOW = new Kind("snowpeak", "🏔 Snowpeak Village", Snowpeak.W, Snowpeak.D,
         "Snowpeak Village: a cosy ski village under a snowy mountain. Chalets, a lit-up tree, an ice rink, hot springs and a chairlift to the top.", "Snowpeak Village");
+    public static final Kind GYM = new Kind("gym", "🏋 Fitness club", FitnessClub.W, FitnessClub.D,
+        "The fitness club: treadmills, the weights floor, a yoga studio, the changing room and a smoothie bar. Ask her for a workout date~", "the fitness club");
+    /** Smaller places added later, each in a gap of its own (so nothing already built moves). */
+    public static final Kind[] EXTRA = {GYM};
     /** The big ones out on the far ring of the spread-out world, each in a gap of its own. */
     public static final Kind[] FAR = {NEON, CORAL, SNOW};
     public static final Kind[] ALL = {VEGAS, MUSEUM, HILLS, NEWYORK, BRIDGE, HIGHWAY, DRIFT, DOWNTOWN, THEMEPARK, SUBURBS, INDUSTRIAL, FARMLAND, MALL, SPORTS};
@@ -77,9 +81,10 @@ public final class Districts {
 
     /** Every district and every World Tour city. */
     public static Kind[] everything() {
-        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + FAR.length);
+        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + FAR.length + EXTRA.length);
         System.arraycopy(TOUR, 0, out, ALL.length, TOUR.length);
         System.arraycopy(FAR, 0, out, ALL.length + TOUR.length, FAR.length);
+        System.arraycopy(EXTRA, 0, out, ALL.length + TOUR.length + FAR.length, EXTRA.length);
         return out;
     }
 
@@ -119,6 +124,7 @@ public final class Districts {
                 case "neon" -> new BlockPos(x0 - 200, g, z0 + s + 50 + AirportBuilder.D + 30 + Vegas.D + 200); // far south, past Vegas
                 case "coralbay" -> new BlockPos(x0 + s + 1400, g, z0 + s + 600);  // far south-east, by itself
                 case "snowpeak" -> new BlockPos(x0 - 1400, g, z0 - 900);          // far north-west
+                case "gym" -> new BlockPos(x0 + s + 40, g, z0 - Museum.D - 30 - 40 - FitnessClub.D); // north-east, past the museum
                 default -> WorldTour.city(k.id()) != null ? WorldTour.slot(x0, z0, s, g, k.id()) // the World Tour: a grid far to the east
                     : new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
             };
@@ -227,6 +233,7 @@ public final class Districts {
             case "neon" -> NeonCity.build(level, p, origin, progress, done);
             case "coralbay" -> CoralBay.build(level, p, origin, progress, done);
             case "snowpeak" -> Snowpeak.build(level, p, origin, progress, done);
+            case "gym" -> FitnessClub.build(level, p, origin, progress, done);
             default -> {
                 WorldTour.City c = WorldTour.city(k.id());
                 if (c != null) WorldTour.build(level, p, c, origin, progress, done);

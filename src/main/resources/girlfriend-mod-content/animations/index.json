@@ -285,6 +285,14 @@
     "whisper_gf",
     "whisper_player",
     "workbench_fix_player",
-    "workbench_sit_gf"
+    "workbench_sit_gf",
+    "gym_squat_gf",
+    "gym_squat_player",
+    "gym_jog_gf",
+    "gym_jog_player",
+    "gym_plank_gf",
+    "gym_plank_player",
+    "gym_floor_stretch_gf",
+    "gym_floor_stretch_player"
   ]
 }

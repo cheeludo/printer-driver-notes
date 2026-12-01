@@ -88,6 +88,11 @@ past the tests, a test that would have caught it is added in the same change.
      never turning sharply, climbing gently over tall things and never past its cap, trains keeping a smooth
      timetable that stops at every station, the dining car's table for two, station names that fit their boards
      (whole words dropped before any word is cut).
+   - The fitness club (`fitness_club`, DISTRICTS): 20 treadmills (belt and screen), 4 benches and squat racks, the
+     dumbbell racks and mirror wall, 20+ yoga mats on the studio's wooden floor, 40+ lockers, 8+ smoothie stools, the
+     reception bell, an open door and the name over it; pictures of the front, cardio, weights, studio, changing room and
+     smoothie bar. Then a workout date there: she's in her gym set right after it starts, the path goes warmup > squats >
+     plank > floor stretch > smoothie > end (pictures of each), and she's out of the gym set again after.
    - Coral Bay (`coral_bay`, DISTRICTS): eight overwater bungalows (glass floors over the water), 40+ umbrellas,
      the pastel shops, a lagoon two deep that doesn't spill out, the beach, the pier, the lighthouse lamp, the Ferris
      wheel's hub; pictures from above, the pier, the bungalows, the beach and the wheel at sunset.

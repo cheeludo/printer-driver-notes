@@ -3266,6 +3266,11 @@ public class GirlFriendEntity extends PathfinderMob {
         return !tempOutfit.isEmpty() && level().getGameTime() < tempOutfitUntil ? tempOutfit : "";
     }
 
+    /** What she's wearing for now (a scene's outfit), or "" when it's her own clothes. */
+    public String getTempOutfit() {
+        return tempOutfit == null || level().getGameTime() >= tempOutfitUntil ? "" : tempOutfit;
+    }
+
     public void wearTemporarily(String signature, int ticks) {
         tempOutfit = signature;
         tempOutfitUntil = level().getGameTime() + ticks;

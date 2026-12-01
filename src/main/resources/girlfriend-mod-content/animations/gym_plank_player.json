@@ -1,0 +1,163 @@
+{
+ "_comment": "A forearm plank side by side, holding it, a little wobble, a look across.",
+ "length": 80,
+ "loop": true,
+ "hold": true,
+ "blend_in": 8,
+ "blend_out": 8,
+ "bones": {
+  "root": {
+   "rotation": {
+    "0": [
+     86,
+     0,
+     0
+    ],
+    "40": {
+     "value": [
+      87,
+      0,
+      1.5
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      86,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   },
+   "position": {
+    "0": [
+     0,
+     5,
+     0
+    ],
+    "40": {
+     "value": [
+      0,
+      4.6,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      0,
+      5,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  },
+  "right_arm": {
+   "rotation": {
+    "0": [
+     -86,
+     0,
+     10
+    ],
+    "80": [
+     -86,
+     0,
+     10
+    ]
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     -86,
+     0,
+     -10
+    ],
+    "80": [
+     -86,
+     0,
+     -10
+    ]
+   }
+  },
+  "right_leg": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     2
+    ],
+    "80": [
+     0,
+     0,
+     2
+    ]
+   }
+  },
+  "left_leg": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     -2
+    ],
+    "80": [
+     0,
+     0,
+     -2
+    ]
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     -60,
+     0,
+     0
+    ],
+    "30": {
+     "value": [
+      -60,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "40": {
+     "value": [
+      -50,
+      24,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      -50,
+      24,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "72": {
+     "value": [
+      -60,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "80": {
+     "value": [
+      -60,
+      0,
+      0
+     ],
+     "ease": "in_out_sine"
+    }
+   }
+  }
+ }
+}
