@@ -154,3 +154,8 @@ past the tests, a test that would have caught it is added in the same change.
 Waiting for the server (light spreading through a big build, her answer in chat): count server ticks or poll for
 the result, not the game's own ticks. A busy server runs fewer ticks per second than the game draws, and a check
 that waited a fixed time once failed only because of that.
+
+The builder (`build_light`): a closed, lit room built far from you must be lit inside everywhere, and the chunks
+the builder held loaded for it are let go once their light is done. (Built far from anyone, a chunk was put away
+before its light was worked out: a quarter of the car showroom stayed dark.) `real_input` checks the same in the
+mall's shops and showroom.

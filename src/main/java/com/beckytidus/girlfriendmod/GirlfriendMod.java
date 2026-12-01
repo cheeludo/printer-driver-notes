@@ -31,6 +31,8 @@ public class GirlfriendMod implements ModInitializer {
 		GirlfriendConfig.load();
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> GirlfriendContent.load());
 		// jobs, dates, races and wanted stars belong to one world: none carry over to the next one you open
+		// (chunks the builder held loaded are let go before the world is saved, so they don't stay loaded for ever)
+		ServerLifecycleEvents.SERVER_STOPPING.register(com.beckytidus.girlfriendmod.city.BuildQueue::releaseAll);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			com.beckytidus.girlfriendmod.city.Courier.forgetAll();
 			com.beckytidus.girlfriendmod.city.DateNight.forgetAll();

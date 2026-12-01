@@ -133,6 +133,7 @@ public final class BuildQueue {
 
     public static void tick(MinecraftServer server) {
         resend(server);
+        release(server);
         int budget = PER_TICK;
         long start = System.nanoTime();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
@@ -160,8 +161,12 @@ public final class BuildQueue {
             while (budget > 0 && j.next < j.size) {
                 m.set(j.pos[j.next]);
                 // send to players, no neighbour reactions: posts stay posts, water stays put while we build
+                long ck = (long) (m.getX() >> 4) & 0xFFFFFFFFL | ((long) (m.getZ() >> 4) & 0xFFFFFFFFL) << 32;
+                // a chunk nobody's near is held loaded while it's built and a little after: put away too soon,
+                // its light was never worked out (a quarter of a showroom stayed dark)
+                j.chunks.add(ck);
+                hold(j.level, ck, m, server.getTickCount());
                 j.level.setBlock(m, j.states[j.next], 2 | 16);
-                j.chunks.add((long) (m.getX() >> 4) & 0xFFFFFFFFL | ((long) (m.getZ() >> 4) & 0xFFFFFFFFL) << 32);
                 j.next++;
                 j.placedTotal++;
                 budget--;
@@ -185,6 +190,61 @@ public final class BuildQueue {
     private static final java.util.List<Resend> RESEND = new java.util.ArrayList<>();
     /** For tests: chunks sent again so far. */
     public static volatile int resent;
+
+    /** Chunks the builder is holding loaded, and the tick it last put a block in each. */
+    private static final java.util.Map<ServerLevel, java.util.Map<Long, Integer>> HELD = new java.util.HashMap<>();
+    /** How long after its last block a held chunk is let go (its light worked out by then). */
+    public static final int HOLD_TICKS = 200;
+    /** For tests: chunks held loaded for building so far, and let go of again. */
+    public static volatile int held, released;
+
+    /** True while the builder is still holding chunks loaded for their light. */
+    public static boolean holding() {
+        return HELD.values().stream().anyMatch(m -> !m.isEmpty());
+    }
+
+    /** How many chunks are held right now. */
+    public static int holdingCount() {
+        return HELD.values().stream().mapToInt(java.util.Map::size).sum();
+    }
+
+    private static void hold(ServerLevel level, long ck, BlockPos at, int now) {
+        var mine = HELD.computeIfAbsent(level, k -> new java.util.HashMap<>());
+        if (mine.containsKey(ck)) {
+            mine.put(ck, now);
+            return;
+        }
+        if (level.isPositionEntityTicking(new BlockPos((at.getX() & ~15) + 8, at.getY(), (at.getZ() & ~15) + 8))) return; // (someone's near: it's loaded anyway)
+        level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+        mine.put(ck, now);
+        held++;
+    }
+
+    /** Lets go of every held chunk now (the server is stopping). */
+    public static void releaseAll(MinecraftServer server) {
+        for (var e : HELD.entrySet()) {
+            for (long k : e.getValue().keySet()) {
+                e.getKey().setChunkForced((int) k, (int) (k >>> 32), false);
+                released++;
+            }
+            e.getValue().clear();
+        }
+        HELD.clear();
+    }
+
+    static void release(MinecraftServer server) {
+        int now = server.getTickCount();
+        for (var e : HELD.entrySet()) {
+            for (var it = e.getValue().entrySet().iterator(); it.hasNext(); ) {
+                var c = it.next();
+                if (now - c.getValue() < HOLD_TICKS) continue;
+                it.remove();
+                long k = c.getKey();
+                e.getKey().setChunkForced((int) k, (int) (k >>> 32), false);
+                released++;
+            }
+        }
+    }
 
     static void resend(MinecraftServer server) {
         if (RESEND.isEmpty()) return;

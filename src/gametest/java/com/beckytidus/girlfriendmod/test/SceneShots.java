@@ -6240,6 +6240,50 @@ public class SceneShots implements FabricClientGameTest {
             // her shapes: the Figure menu's shape pickers change her bust and rear shape (and not her sliders), the painted
             // bust changes with the shape, the round 3D bust and her rear take each shape, clothes wrap over a round bust,
             // and the shapes are written out for the editor; a picture of every shape
+            // a room built far from you (its chunks only loaded for the building): it must still be lit inside, and the
+            // chunks it held loaded let go after (a quarter of a showroom once stayed dark)
+            if (TestPlan.want("build_light")) {
+                final int lx = 900, lz = -900;
+                int held0 = com.beckytidus.girlfriendmod.city.BuildQueue.held;
+                int y0 = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    var b = new com.beckytidus.girlfriendmod.city.BuildQueue.Builder(lvl);
+                    int g = SceneStage.Y - 20;
+                    // a closed box 40 x 40 (four chunks' worth), a light every 4 blocks under the roof
+                    for (int x = lx; x < lx + 40; x++) for (int z = lz; z < lz + 40; z++) {
+                        b.set(x, g, z, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                        b.set(x, g + 6, z, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                        for (int y = g + 1; y < g + 6; y++) {
+                            boolean wall = x == lx || x == lx + 39 || z == lz || z == lz + 39;
+                            b.set(x, y, z, wall ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+                                : (y == g + 5 && (x - lx) % 4 == 2 && (z - lz) % 4 == 2) ? net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState()
+                                : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                    b.submit(null);
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    return g;
+                });
+                int heldNow = com.beckytidus.girlfriendmod.city.BuildQueue.held - held0;
+                waitServerTicks(ctx, sp, 120);
+                // you go and look: every spot of floor lit
+                String lit = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int open = 0, ok = 0;
+                    for (int x = lx + 1; x < lx + 39; x++) for (int z = lz + 1; z < lz + 39; z++) {
+                        var q = new net.minecraft.core.BlockPos(x, y0 + 1, z);
+                        lvl.getChunk(x >> 4, z >> 4);
+                        open++;
+                        if (lvl.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, q) >= 8) ok++;
+                    }
+                    return ok + "/" + open;
+                });
+                waitServerTicks(ctx, sp, com.beckytidus.girlfriendmod.city.BuildQueue.HOLD_TICKS + 20);
+                int stillHeld = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.holdingCount());
+                String[] lp = lit.split("/");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK build_light held={} lit={} heldAfter={} {}", heldNow, lit, stillHeld,
+                    heldNow >= 4 && lp[0].equals(lp[1]) && stillHeld == 0 ? "PASS" : "FAIL");
+            }
             if (TestPlan.want("figure_shapes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
