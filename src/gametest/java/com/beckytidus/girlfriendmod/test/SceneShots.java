@@ -6869,6 +6869,41 @@ public class SceneShots implements FabricClientGameTest {
                     start, path, lookLog.toString().trim(), keptId, keptCheck, tried, inTheWay.toString().trim(), back, trying, endR, after, ok ? "PASS" : "FAIL");
                 ctx.waitTicks(10);
             }
+            // her question while you're in another screen (her figure menu here; it was the cooking game once, and the
+            // question closed it): it waits, and opens when you close the menu
+            if (TestPlan.want("ask_waits")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                int gid = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getId());
+                ctx.runOnClient(mc -> {
+                    for (var e : mc.level.entitiesForRendering())
+                        if (e instanceof GirlFriendEntity g && g.getId() == gid) mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.screen.FigureScreen(g, null));
+                });
+                ctx.waitTicks(5);
+                int waited0 = com.beckytidus.girlfriendmod.client.extra.AskQueue.waited;
+                boolean[] yes = {false};
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g != null) g.asks().askNow(server.getPlayerList().getPlayers().get(0), "Quick question~ test?", () -> yes[0] = true, () -> { });
+                });
+                ctx.waitTicks(10);
+                String during = ctx.computeOnClient(mc -> (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName())
+                    + " waiting=" + com.beckytidus.girlfriendmod.client.extra.AskQueue.waiting());
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                ctx.waitTicks(5);
+                String after = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName());
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g != null) g.asks().answer(server.getPlayerList().getPlayers().get(0), g.asks().seq(), true);
+                });
+                ctx.waitTicks(5);
+                ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen) mc.gui.setScreen(null); });
+                sp.getServer().runOnServer(SceneStage::stop);
+                boolean ok = during.equals("FigureScreen waiting=true") && after.equals("AskScreen") && yes[0]
+                    && com.beckytidus.girlfriendmod.client.extra.AskQueue.waited == waited0 + 1;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK ask_waits during={} afterClosing={} answered={} {}", during, after, yes[0], ok ? "PASS" : "FAIL");
+                ctx.waitTicks(10);
+            }
             if (TestPlan.want("figure_shapes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);

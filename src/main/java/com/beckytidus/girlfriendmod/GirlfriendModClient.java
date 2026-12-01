@@ -184,17 +184,10 @@ public class GirlfriendModClient implements ClientModInitializer {
             Minecraft.getInstance().gui.setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(
                 new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess(pages)));
         });
-        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Ask.TYPE, (payload, context) -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (payload.question().equals("__close__")) {
-                if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen a && a.seq() == payload.seq()) mc.gui.setScreen(null);
-                return;
-            }
-            if (mc.level != null && mc.level.getEntity(payload.entity()) instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity gf) {
-                mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.AskScreen(gf, payload.seq(), payload.question()));
-                if (mc.player != null) mc.player.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.5f);
-            }
-        });
+        // her questions: one that comes while you're in another screen waits for you to close it
+        ClientPlayNetworking.registerGlobalReceiver(com.beckytidus.girlfriendmod.phone.PhonePayloads.Ask.TYPE, (payload, context) ->
+            com.beckytidus.girlfriendmod.client.extra.AskQueue.arrive(payload.entity(), payload.seq(), payload.question()));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.beckytidus.girlfriendmod.client.extra.AskQueue::tick);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "calendar_date"), com.beckytidus.girlfriendmod.client.extra.CalendarHud::extract);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "furniture_hint"), com.beckytidus.girlfriendmod.client.extra.FurnitureHint::extract);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "where_she_is"), com.beckytidus.girlfriendmod.client.extra.WhereHud::extract);
