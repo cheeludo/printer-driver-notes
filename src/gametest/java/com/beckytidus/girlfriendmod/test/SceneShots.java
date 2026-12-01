@@ -6500,14 +6500,22 @@ public class SceneShots implements FabricClientGameTest {
                         g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
                         g.setMoodLevel(0); // (her date still starts: saying yes puts her in the mood for it)
                         g.wearTemporarily("", 0);
+                        g.asks().cancel(pl, true); // (anything else she was about to ask you: a picnic of her own once got the yes)
                         com.beckytidus.girlfriendmod.interaction.DateDay.forcePlace = place;
                     });
-                    waitServerTicks(ctx, sp, 50);
+                    // her date-day question, and no other, gets the yes
+                    for (int w = 0; w < 200 && com.beckytidus.girlfriendmod.interaction.DateDay.asked == asked0; w += 10) {
+                        sp.getServer().runOnServer(server -> {
+                            var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
+                            if (g != null && com.beckytidus.girlfriendmod.interaction.DateDay.asked == asked0 && g.asks().busy()) g.asks().cancel(server.getPlayerList().getPlayers().get(0), true);
+                        });
+                        waitServerTicks(ctx, sp, 10);
+                    }
                     String asking = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
                         if (g == null) return "noGirl";
-                        boolean a = g.asks().busy();
+                        boolean a = g.asks().busy() && com.beckytidus.girlfriendmod.interaction.DateDay.asked > asked0;
                         if (a) g.asks().answer(pl, g.asks().seq(), true);
                         return "asking=" + a;
                     });

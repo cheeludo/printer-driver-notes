@@ -676,6 +676,12 @@ class LogicTest {
             assertTrue(districts.contains("case \"" + sp.place() + "\""), sp.place());
             assertTrue(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/index.json")).contains("\"" + sp.date() + "\""), sp.date());
             assertTrue(sp.from() >= 0 && sp.to() <= 24000 && sp.to() - sp.from() >= 3000, sp.place() + " hours");
+            // it starts wherever you arrive: no furniture to find (a theme park photo booth date once needed the booth),
+            // no ride, no water, and she's at least dating you when she asks
+            var date = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/" + sp.date() + ".json"))).getAsJsonObject();
+            assertFalse(date.has("anchor") || date.has("needs_ride") || date.has("needs_water"), sp.date() + " can't start just anywhere");
+            String tier = date.has("requires") && date.getAsJsonObject("requires").has("tier") ? date.getAsJsonObject("requires").get("tier").getAsString() : "JUST_MET";
+            assertTrue(java.util.List.of("JUST_MET", "CRUSH", "DATING").contains(tier), sp.date() + " needs " + tier);
             assertTrue(sp.asks().length >= 3);
             assertTrue(sp.going().endsWith("~"));
             if (!sp.outfit().isEmpty())
@@ -689,6 +695,10 @@ class LogicTest {
         // the night out is at night, the snow and the beach by day
         assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("neon").from() >= 12000);
         assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("coralbay").to() <= 6000);
+        assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.spot("vegas").from() >= 12000);
+        assertTrue(com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS.size() >= 10, "ten cities");
+        var places = new java.util.HashSet<String>();
+        for (var sp : com.beckytidus.girlfriendmod.interaction.DateDay.SPOTS) assertTrue(places.add(sp.place()), sp.place() + " twice");
         assertNotNull(D);
     }
 

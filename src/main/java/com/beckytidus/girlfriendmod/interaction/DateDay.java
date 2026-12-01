@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /**
  * Date days in the other cities: on days that aren't gym days, she picks one of the places that's built (Coral Bay, the
- * Luxe Mall, Snowpeak, Neon City, the theme park) and, at the right time of day for it, asks if you want to go. Yes: a
+ * Luxe Mall, Snowpeak, Neon City, the theme park, the hills, the museum, Vegas, the sports park, the suburbs) and, at the right time of day for it, asks if you want to go. Yes: a
  * fade, you're both there, she's dressed for it, and the date starts. At most one ask a day.
  */
 public final class DateDay {
@@ -42,10 +42,30 @@ public final class DateDay {
             "Take me out tonight? Neon City, all the lights... and a slow dance~",
             "I'm putting on my nice dress. Neon City. You're dancing with me.",
             "Night out? Neon City is so pretty after dark~"}),
-        new Spot("themepark", "photo_booth", 5000, 11000, "denim_jacket_skirt:1D1B22:1D1B22:solid;platform_boots:1E1E22:1E1E22:solid", "🎢 Off to the theme park~", new String[]{
-            "Theme park day! Rides, cotton candy, and the photo booth~",
-            "I want a photo strip of us. Theme park? Pretty please?",
-            "*shakes your arm* Roller coasters. Today. Let's go!"})
+        new Spot("themepark", "twirl", 5000, 11000, "denim_jacket_skirt:1D1B22:1D1B22:solid;platform_boots:2E3440:2E3440:solid", "🎢 Off to the theme park~", new String[]{
+            "Theme park day! Rides, cotton candy, and you spinning me round by the carousel~",
+            "I want cotton candy and a ride on the big wheel. Theme park? Pretty please?",
+            "*shakes your arm* Roller coasters. Today. Let's go!"}),
+        new Spot("hills", "date_picnic", 5000, 10000, "floral_sundress:F6BD60:F6BD60:solid;ballet_flats:E5989B:E5989B:solid", "🧺 Off to the hills~", new String[]{
+            "I packed a picnic! Up in the hills, on the grass, just us~",
+            "Sandwiches, strawberries, a blanket... picnic in the hills?",
+            "It's such a nice day. Picnic date? I'll wear my sundress~"}),
+        new Spot("museum", "date_walk", 3000, 9000, "off_shoulder_knit_dress:C9A98E:C9A98E:solid;ballet_flats:E5989B:E5989B:solid", "🏛 Off to the museum~", new String[]{
+            "Museum date? I want to look at old things and hold your hand~",
+            "Let's be fancy today. Museum, then a slow walk?",
+            "I want to walk around the museum with you and pretend we know about art."}),
+        new Spot("vegas", "dance", 14000, 20000, "sequin_mini_dress:B8B8C8:B8B8C8:solid;strappy_stilettos:F5E6CC:F5E6CC:solid", "🎰 Off to Vegas~", new String[]{
+            "Vegas night! Lights, music... and you're dancing with me on the Strip~",
+            "I have a sparkly dress and nowhere to wear it. Vegas?",
+            "Let's go out out. Vegas. Tonight. Dance with me?"}),
+        new Spot("sports", "stretch_together", 0, 4000, "scrunch_biker_set:1E2A5E:1E2A5E:solid;chunky_sneakers:ECEFF4:ECEFF4:solid", "🏟 Off to the sports park~", new String[]{
+            "Morning run at the sports park? Stretches first, I promise~",
+            "Track day! Come stretch with me at the sports park.",
+            "*ties her sneakers* Sports park. Let's get moving~"}),
+        new Spot("suburbs", "sunset", 9500, 12500, "oversized_hoodie_set:B9A7D6:B9A7D6:solid;hightop_sneakers:2E3440:2E3440:solid", "🌇 Off to the suburbs~", new String[]{
+            "Let's watch the sunset from the suburbs. Quiet streets, just us~",
+            "I stole your hoodie. Now take me to watch the sunset.",
+            "Sunset walk in the suburbs? It's so peaceful there."})
     );
 
     /** For tests: asked, said yes and started. Set forcePlace to ask for that place whatever the day and time. */
