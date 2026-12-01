@@ -35,7 +35,7 @@ public final class GymDay {
         if (server.getTickCount() % 40 != 0) return;
         if (com.beckytidus.girlfriendmod.city.Districts.origin(server, "gym") == null) return;
         ServerLevel level = server.overworld();
-        long time = level.getDayTime(), day = time / 24000;
+        long time = level.getOverworldClockTime(), day = time / 24000;
         int t = (int) (time % 24000);
         if (!force && (t < FROM || t > TO || !gymDay(day))) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
