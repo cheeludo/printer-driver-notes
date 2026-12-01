@@ -6725,7 +6725,7 @@ public class SceneShots implements FabricClientGameTest {
                 String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
                     "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress",
                     "string_bikini", "micro_string_bikini", "leopard_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt",
-                    "tube_top:D9A55B:2B1A10:leopard;crop_cami_micro_skirt:1E1E22:1E1E22:solid"}; // (a whole look: the leopard pattern on a top)
+                    "tube_top:D9A55B:2B1A10:leopard;skirt:1E1E22:FFFFFF:solid"}; // (a look: the leopard pattern on a top, with a plain skirt)
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;
                 for (String id : gym) {
@@ -6737,6 +6737,8 @@ public class SceneShots implements FabricClientGameTest {
                         String c = String.format("%06X", def.defaultColor & 0xFFFFFF);
                         g.setHairDirect("");
                         g.setBustSize(1.4f);
+                        g.asks().cancel(pl, true); // (no question of hers, and no begging pose, in the pictures)
+                        g.triggerEmote(GirlFriendEntity.EMOTE_NONE, 0);
                         g.wearTemporarily(id.contains(":") ? id : id + ":" + c + ":" + c + ":solid", 2400);
                         if (!pl.isPassenger()) pl.teleportTo(server.overworld(), g.getX() + 5, pl.getY(), g.getZ() - 3, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
                         return g.getClothesSignature();
@@ -8001,6 +8003,11 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     static void checkedShot(ClientGameTestContext ctx, String name) {
+        // (one of her own questions popping up mid-test once covered a row of outfit pictures: never in a picture)
+        if (ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen)) {
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
+            ctx.waitTicks(2);
+        }
         java.nio.file.Path f = ctx.takeScreenshot(name);
         String why = emptyPicture(f);
         if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying") || name.equals("jet_takeoff") || name.equals("jet_flying")) return;
