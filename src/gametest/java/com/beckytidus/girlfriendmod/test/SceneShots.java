@@ -7501,6 +7501,16 @@ public class SceneShots implements FabricClientGameTest {
 
     /** Sends the world round (x, z) to your game again and has it rebuild its whole view (after a big build). */
     static void refreshView(ClientGameTestContext ctx, TestSingleplayerContext sp, double x, double z) {
+        // the server's light worked out first (your game only draws a part of the world once its light has come)
+        int lightWait = 0;
+        while (lightWait < 600 && sp.getServer().computeOnServer(server -> server.overworld().getChunkSource().getLightEngine().hasLightWork())) {
+            waitServerTicks(ctx, sp, 10);
+            lightWait += 10;
+        }
+        // then the chunks round the camera sent again, with their light
+        sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), x, z, 10));
+        waitServerTicks(ctx, sp, 10);
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SYNC light work done after {} ticks", lightWait);
         String before = mismatch(ctx, sp, x, z), after = before;
         for (int tries = 0; tries < 4 && !after.startsWith("0"); tries++) {
             sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.BuildQueue.resendAround(server.getPlayerList().getPlayers().get(0), x, z, 10));
