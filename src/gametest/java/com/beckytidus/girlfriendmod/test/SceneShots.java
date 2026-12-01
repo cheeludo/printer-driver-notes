@@ -6507,6 +6507,7 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
                 String[] before = new String[1];
+                int tried0 = com.beckytidus.girlfriendmod.interaction.SceneActions.triedOn; // (before the show: her first try-on comes right as it starts)
                 net.minecraft.world.item.ItemStack[] hers = new net.minecraft.world.item.ItemStack[6];
                 String start = sp.getServer().computeOnServer(server -> {
                     var g = SceneStage.girl();
@@ -6533,8 +6534,8 @@ public class SceneShots implements FabricClientGameTest {
                     return g == null ? "" : g.getClothesSignature();
                 });
                 java.util.Set<String> looks = new java.util.LinkedHashSet<>();
+                StringBuilder inTheWay = new StringBuilder();
                 StringBuilder path = new StringBuilder(), lookLog = new StringBuilder();
-                int tried0 = com.beckytidus.girlfriendmod.interaction.SceneActions.triedOn;
                 for (int round = 0; round < 4; round++) {
                     String r = pick.apply(0); // "Show me!"
                     path.append(r).append('>');
@@ -6543,9 +6544,12 @@ public class SceneShots implements FabricClientGameTest {
                     String first = sig.contains(":") ? sig.substring(0, sig.indexOf(':')) : sig;
                     looks.add(first);
                     lookLog.append(first).append(' ');
-                    ctx.runOnClient(mc -> { mc.gui.setScreen(null); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); around(mc, 10, 3.0); });
+                    // (from her front-left: straight in front of her, you'd be standing in the way)
+                    ctx.runOnClient(mc -> { mc.gui.setScreen(null); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); around(mc, 45, 2.6); });
                     ctx.waitTicks(3);
-                    ctx.runOnClient(mc -> around(mc, 10, 3.0));
+                    ctx.runOnClient(mc -> around(mc, 45, 2.6));
+                    double gap = ctx.computeOnClient(SceneShots::nearestInTheWay);
+                    if (gap < 0.7) inTheWay.append(round + 1).append('=').append(String.format(java.util.Locale.ROOT, "%.2f", gap)).append(' ');
                     checkedShot(ctx, "fashion_show_look" + (round + 1));
                     if (round < 3) {
                         path.append(pick.apply(0)).append('>'); // "Next one!"
@@ -6566,9 +6570,11 @@ public class SceneShots implements FabricClientGameTest {
                     return "inWardrobe=" + (slot != null && slot.template().equals(keptId)) + " temp=" + !g.getTempOutfit().isEmpty()
                         + " stillOn=" + g.getClothesSignature().contains(keptId + ":") + " session=" + (g.getSession() != null);
                 });
-                ctx.runOnClient(mc -> around(mc, 200, 3.0));
+                ctx.runOnClient(mc -> around(mc, 200, 2.4));
                 ctx.waitTicks(3);
-                ctx.runOnClient(mc -> around(mc, 200, 3.0));
+                ctx.runOnClient(mc -> around(mc, 200, 2.4));
+                double gapBack = ctx.computeOnClient(SceneShots::nearestInTheWay);
+                if (gapBack < 0.7) inTheWay.append("back=").append(String.format(java.util.Locale.ROOT, "%.2f", gapBack));
                 checkedShot(ctx, "fashion_show_kept_back");
                 // the second show: one look, then back to her own clothes
                 String back = sp.getServer().computeOnServer(server -> {
@@ -6600,9 +6606,9 @@ public class SceneShots implements FabricClientGameTest {
                 boolean ok = start.equals("started") && path.toString().equals("show>changing>show>changing>show>changing>show>keep>ended")
                     && looks.size() == 4 && !keptId.isEmpty() && com.beckytidus.girlfriendmod.interaction.SceneActions.kept == kept0 + 1
                     && keptCheck.equals("inWardrobe=true temp=false stillOn=true session=false")
-                    && !back.startsWith("notStarted") && !trying.equals(back) && endR.equals("ended") && after.equals(back) && tried >= 5;
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fashion_show start={} path={} looks={} kept={} {} tried={} second: own={} trying={} end={} after={} {}",
-                    start, path, lookLog.toString().trim(), keptId, keptCheck, tried, back, trying, endR, after, ok ? "PASS" : "FAIL");
+                    && !back.startsWith("notStarted") && !trying.equals(back) && endR.equals("ended") && after.equals(back) && tried == 5 && inTheWay.isEmpty(); // (four looks, then one in the second show: no look put on twice)
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fashion_show start={} path={} looks={} kept={} {} tried={} inTheWay=[{}] second: own={} trying={} end={} after={} {}",
+                    start, path, lookLog.toString().trim(), keptId, keptCheck, tried, inTheWay.toString().trim(), back, trying, endR, after, ok ? "PASS" : "FAIL");
                 ctx.waitTicks(10);
             }
             if (TestPlan.want("figure_shapes")) {
@@ -7157,6 +7163,29 @@ public class SceneShots implements FabricClientGameTest {
 
     /** The point between you and her, about waist high. */
     /** Camera close around her alone: off = degrees around her from straight in front (90 = her left side). */
+    /**
+     * How close anyone else (you, a friend) comes to the line from the picture camera to her middle: under about 0.7 they
+     * stand in front of her in the picture (a fashion show's pictures were once all the back of your head).
+     */
+    static double nearestInTheWay(Minecraft mc) {
+        var stage = SceneStage.girl();
+        GirlFriendEntity her = null;
+        for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity g && (her == null || stage != null && g.getId() == stage.getId())) her = g;
+        if (her == null || !com.beckytidus.girlfriendmod.client.extra.ShotCamera.active) return 99;
+        Vec3 a = com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos, b = her.position().add(0, 1.0, 0);
+        double best = 99;
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e == her || !(e instanceof net.minecraft.world.entity.LivingEntity)) continue;
+            for (double up : new double[]{0.3, 1.0, 1.6}) {
+                Vec3 p = e.position().add(0, up, 0), ab = b.subtract(a);
+                double t = Math.max(0, Math.min(1, p.subtract(a).dot(ab) / ab.lengthSqr()));
+                if (t <= 0 || t >= 0.95) continue; // (behind the camera, or behind her)
+                best = Math.min(best, a.add(ab.scale(t)).distanceTo(p));
+            }
+        }
+        return best;
+    }
+
     private static void around(Minecraft mc, float off, double dist) {
         // the stage girl if she's here (someone else may be about: a visiting friend, his own girlfriend)
         var stage = SceneStage.girl();
