@@ -7220,6 +7220,7 @@ public class SceneShots implements FabricClientGameTest {
         server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend " + id);
         com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
         FRESH_BUILD = true;
+        FRESH_SHOTS = 10;
         // she came along: send her back to the stage (it stays loaded), so she isn't left out here when you go
         var her = SceneStage.girl();
         if (her != null && !her.isRemoved()) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
@@ -7316,7 +7317,8 @@ public class SceneShots implements FabricClientGameTest {
         if (FRESH_BUILD) {
             FRESH_BUILD = false;
             refreshView(ctx, sp, o.getX() + v[0], o.getZ() + v[2]);
-        }
+        } else if (FRESH_SHOTS > 0) rebuildView(ctx);
+        if (FRESH_SHOTS > 0) FRESH_SHOTS--;
         ctx.runOnClient(mc -> mc.gui.setScreen(null));
         long cars0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.CarRenderer.drawn);
         ctx.waitTicks(4);
@@ -7400,7 +7402,21 @@ public class SceneShots implements FabricClientGameTest {
     static int retakeRebuilds;
     /** A district was just built: the next picture gets the world round its camera sent again and drawn again first. */
     static volatile boolean FRESH_BUILD;
+    /** Pictures after a build that still get the whole view rebuilt first (parts of a new place could stay undrawn). */
+    static volatile int FRESH_SHOTS;
     static int freshRefreshes;
+
+    /** Has your game rebuild its whole view, as F3+A does (the render distance down one and back), then waits for it. */
+    static void rebuildView(ClientGameTestContext ctx) {
+        int rdWas = ctx.computeOnClient(mc -> {
+            int rd = mc.options.renderDistance().get();
+            mc.options.renderDistance().set(Math.max(2, rd - 1));
+            return rd;
+        });
+        ctx.waitTicks(5);
+        ctx.runOnClient(mc -> mc.options.renderDistance().set(rdWas));
+        settle(ctx, 20, 400);
+    }
 
     /**
      * How many blocks round (x, z) your game has differently from the server (a grid every 3 blocks, 48 out, from just
