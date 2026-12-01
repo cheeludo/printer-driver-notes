@@ -2734,11 +2734,11 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     com.beckytidus.girlfriendmod.util.FarMove.hold(server.overworld(), at[0] - ddz / l * 6, at[2] + ddx / l * 6, 100);
                     pl.teleportTo(server.overworld(), at[0] - ddz / l * 6, at[1] + 1, at[2] + ddx / l * 6, java.util.Set.of(), 0, 0, true);
-                    var g = SceneStage.girl();
-                    if (g != null) {
-                        g.setNoAi(false);
-                        com.beckytidus.girlfriendmod.util.FarMove.to(g, pl.getX() + 1, pl.getY(), pl.getZ());
-                    }
+                    var g = liveGirl(server, pl);
+                    g.setNoAi(false);
+                    if (g.getSession() != null) g.getSession().stop(pl);
+                    g.stopRiding();
+                    com.beckytidus.girlfriendmod.util.FarMove.to(g, pl.getX() + 1, pl.getY(), pl.getZ());
                     return "ok";
                 });
                 ctx.waitTicks(30);
@@ -2846,8 +2846,9 @@ public class SceneShots implements FabricClientGameTest {
                     com.beckytidus.girlfriendmod.util.FarMove.hold(lvl, fx, fz, 100);
                     int fy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz);
                     pl.teleportTo(lvl, fx + 0.5, fy, fz + 0.5, java.util.Set.of(), 0, 0, true);
-                    var g = SceneStage.girl();
-                    if (g != null) { g.stopRiding(); com.beckytidus.girlfriendmod.util.FarMove.to(g, fx + 1.5, fy, fz + 0.5); }
+                    var g = liveGirl(server, pl);
+                    g.stopRiding();
+                    com.beckytidus.girlfriendmod.util.FarMove.to(g, fx + 1.5, fy, fz + 0.5);
                     return "ok";
                 });
                 ctx.waitTicks(40);
