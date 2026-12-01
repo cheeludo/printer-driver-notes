@@ -106,6 +106,8 @@ public class SceneShots implements FabricClientGameTest {
 
     /** The world being tested (for the render wait). */
     private static TestSingleplayerContext SP;
+    /** Your game mode before a district picture (you're a spectator while it's taken). */
+    private static final net.minecraft.world.level.GameType[] DIST_MODE = new net.minecraft.world.level.GameType[1];
     private static boolean settleWarned;
     /** Where the test's pictures go (other pictures, like the postcards, are copied in so the report looks at them too). */
     static java.nio.file.Path SHOTS_DIR;
@@ -3654,7 +3656,10 @@ public class SceneShots implements FabricClientGameTest {
                             double[] v = views[vi];
                             sp.getServer().runOnServer(server -> {
                                 // (on the district's own ground: a fall from too high, or into the void, ends the run)
-                                standOnTop(server.getPlayerList().getPlayers().get(0), o.getX() + v[5], o.getZ() + v[6], o.getY() + 1);
+                                var dpl = server.getPlayerList().getPlayers().get(0);
+                                if (DIST_MODE[0] == null) DIST_MODE[0] = dpl.gameMode.getGameModeForPlayer();
+                                dpl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                                standOnTop(dpl, o.getX() + v[5], o.getZ() + v[6], o.getY() + 1);
                             });
                             ctx.runOnClient(mc -> {
                                 mc.gui.setScreen(null);
@@ -3670,6 +3675,10 @@ public class SceneShots implements FabricClientGameTest {
                             ctx.waitTicks(10);
                             settle(ctx, 5, 200);
                             checkedShot(ctx, "district_" + id + "_" + (vi + 1));
+                            sp.getServer().runOnServer(server -> {
+                                if (DIST_MODE[0] != null && DIST_MODE[0] != net.minecraft.world.level.GameType.SPECTATOR) server.getPlayerList().getPlayers().get(0).setGameMode(DIST_MODE[0]);
+                                DIST_MODE[0] = null;
+                            });
                             if (vi == 0 && (id.equals("vegas") || id.equals("newyork") || id.equals("hills"))) {
                                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
                                 ctx.waitTicks(30);
@@ -7004,10 +7013,14 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     private static void shot(ClientGameTestContext ctx, TestSingleplayerContext sp, net.minecraft.core.BlockPos o, double[] v, String name) {
-        sp.getServer().runOnServer(server -> {
+        net.minecraft.world.level.GameType modeWas = sp.getServer().computeOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
-            // you stand by the camera, on top of whatever's there (inside a wall, the game would cover the picture with it)
+            // you stand by the camera, on top of whatever's there; and a spectator while the picture's taken (your
+            // game and the server once put you two blocks apart, inside the floor, and the floor covered the picture)
+            var was = pl.gameMode.getGameModeForPlayer();
+            pl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             standOnTop(pl, o.getX() + v[5], o.getZ() + v[6], o.getY() + 1);
+            return was;
         });
         ctx.runOnClient(mc -> {
             mc.gui.setScreen(null);
@@ -7037,7 +7050,8 @@ public class SceneShots implements FabricClientGameTest {
         // your eyes in a block paint it over the whole picture
         // your eyes in a block paint it over the whole picture (your game and the server must agree it's air)
         String eyes = onScreen.replaceAll(".*eyesIn=", "");
-        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?")) {
+        boolean overlayPossible = ctx.computeOnClient(mc -> mc.player != null && !mc.player.isSpectator());
+        if (!eyes.equals("air") && !eyes.equals("cave_air") && !eyes.equals("void_air") && !eyes.equals("?") && overlayPossible) {
             String srv = sp.getServer().computeOnServer(server -> {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 var at = net.minecraft.core.BlockPos.containing(pl.getEyePosition());
@@ -7049,6 +7063,8 @@ public class SceneShots implements FabricClientGameTest {
         }
         checkedShot(ctx, name);
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
+        if (modeWas != net.minecraft.world.level.GameType.SPECTATOR)
+            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setGameMode(modeWas));
     }
 
     /** A picture from your seat in a ride (any question she's popped up closed first, so it doesn't cover the view). */
