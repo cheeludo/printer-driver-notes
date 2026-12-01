@@ -1,0 +1,10 @@
+{
+  "name": "Tube Top",
+  "slot": "top",
+  "cost": 1,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#F0569B",
+  "texture": "tube_top"
+}

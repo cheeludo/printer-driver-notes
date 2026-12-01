@@ -210,8 +210,8 @@ changes pixels there and nowhere else (Keep inside the part) with red in the mid
 again. (The placing bar sits over the sheet: its buttons once never got their clicks.) A 64-wide square picture
 becomes her whole skin.
 
-The skimpier clothes (logic test): the string bikini, cut-out monokini, tube top & micro shorts and cami & micro skirt
-cover both cups fully, the front of her hips down between her legs, the middle of her seat, and the inside top of
+The skimpier clothes (logic test): the string bikini, micro string bikini, cut-out monokini, tube top & micro shorts
+and cami & micro skirt cover both cups fully (the tube top on its own too), the front of her hips down between her legs, the middle of her seat, and the inside top of
 each leg. No clothes picture has the stray triangle of fabric by her shoulder (a helper once put the left leg's bit
 of a bottom there: seven pieces had it). In the game they're pictured on her front, side and back with the gym sets
 (`gym_outfits`).

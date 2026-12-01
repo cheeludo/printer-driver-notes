@@ -6724,7 +6724,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(20);
                 String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
                     "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress",
-                    "string_bikini", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt"};
+                    "string_bikini", "micro_string_bikini", "tube_top", "cutout_monokini", "tube_top_micro_shorts", "crop_cami_micro_skirt"};
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;
                 for (String id : gym) {
