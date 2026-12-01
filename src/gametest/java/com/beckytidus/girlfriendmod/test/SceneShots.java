@@ -4509,6 +4509,7 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 // gym day: back at home, she asks you to go to the gym; you say yes; you're both at the club and the workout starts
                 String gymDay = "notbuilt";
+                int asked0 = com.beckytidus.girlfriendmod.interaction.GymDay.asked, acc0 = com.beckytidus.girlfriendmod.interaction.GymDay.accepted;
                 if (fO != null) {
                     sp.getServer().runOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
@@ -4519,7 +4520,6 @@ public class SceneShots implements FabricClientGameTest {
                         com.beckytidus.girlfriendmod.interaction.GymDay.force = true;
                     });
                     waitServerTicks(ctx, sp, 50);
-                    int asked0 = com.beckytidus.girlfriendmod.interaction.GymDay.asked, acc0 = com.beckytidus.girlfriendmod.interaction.GymDay.accepted;
                     String askState = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
