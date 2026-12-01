@@ -96,6 +96,11 @@ past the tests, a test that would have caught it is added in the same change.
      she's out of the gym set again after. Then a gym day: back at home she asks to go to the gym, you say yes, and
      you're both at the club with the workout started. Logic test: gym days come about every other day, never more
      than 11 days apart.
+   - The fashion show (`fashion_show`): she tries on four looks in a row (each a different one, each really worn;
+     pictures of all four), you keep the fourth: it's in her wardrobe's outfit slot, still on after the show, and not a
+     temporary outfit any more (picture from behind). A second show sent back to her own clothes leaves her exactly as
+     she was. Logic test: every look in the line-up is a real wardrobe outfit with real shoes and a picture, none twice,
+     no swimwear/pyjamas/costumes, and the show has try-on, keep and every way out.
    - Coral Bay (`coral_bay`, DISTRICTS): eight overwater bungalows (glass floors over the water), 40+ umbrellas,
      the pastel shops, a lagoon two deep that doesn't spill out, the beach, the pier, the lighthouse lamp, the Ferris
      wheel's hub; pictures from above, the pier, the bungalows, the beach and the wheel at sunset.

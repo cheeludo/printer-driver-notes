@@ -6501,6 +6501,110 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gym_outfits {} {}", worn, wornOk == gym.length ? "PASS" : "FAIL");
                 ctx.waitTicks(10);
             }
+            // the fashion show: she tries on look after look (each a different one, really worn), you keep one and it's hers
+            // (in her wardrobe, still on after the show); a second show sent back to her own clothes leaves her as she was
+            if (TestPlan.want("fashion_show")) {
+                sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+                ctx.waitTicks(20);
+                String[] before = new String[1];
+                net.minecraft.world.item.ItemStack[] hers = new net.minecraft.world.item.ItemStack[6];
+                String start = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("fashion_show");
+                    if (g == null || def == null) return g == null ? "noGirl" : "noScene";
+                    g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
+                    g.wearTemporarily("", 0);
+                    for (int i = 0; i < 6; i++) hers[i] = g.getWardrobe().getItem(i).copy();
+                    before[0] = g.getClothesSignature();
+                    String why = g.startInteraction(pl, def, true);
+                    return why == null ? "started" : why;
+                });
+                ctx.waitTicks(20);
+                java.util.function.IntFunction<String> pick = idx -> sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var g = SceneStage.girl();
+                    if (g == null || g.getSession() == null) return "none";
+                    g.getSession().choose(pl, idx);
+                    return g.getSession() == null ? "ended" : g.getSession().stage().id;
+                });
+                java.util.function.Supplier<String> wearing = () -> sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    return g == null ? "" : g.getClothesSignature();
+                });
+                java.util.Set<String> looks = new java.util.LinkedHashSet<>();
+                StringBuilder path = new StringBuilder(), lookLog = new StringBuilder();
+                int tried0 = com.beckytidus.girlfriendmod.interaction.SceneActions.triedOn;
+                for (int round = 0; round < 4; round++) {
+                    String r = pick.apply(0); // "Show me!"
+                    path.append(r).append('>');
+                    ctx.waitTicks(10);
+                    String sig = wearing.get();
+                    String first = sig.contains(":") ? sig.substring(0, sig.indexOf(':')) : sig;
+                    looks.add(first);
+                    lookLog.append(first).append(' ');
+                    ctx.runOnClient(mc -> { mc.gui.setScreen(null); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); around(mc, 10, 3.0); });
+                    ctx.waitTicks(3);
+                    ctx.runOnClient(mc -> around(mc, 10, 3.0));
+                    checkedShot(ctx, "fashion_show_look" + (round + 1));
+                    if (round < 3) {
+                        path.append(pick.apply(0)).append('>'); // "Next one!"
+                        ctx.waitTicks(10);
+                    }
+                }
+                String keptLook = wearing.get();
+                String keptId = keptLook.contains(":") ? keptLook.substring(0, keptLook.indexOf(':')) : "";
+                int kept0 = com.beckytidus.girlfriendmod.interaction.SceneActions.kept;
+                path.append(pick.apply(2)).append('>'); // "Keep that one on"
+                ctx.waitTicks(10);
+                path.append(pick.apply(0)); // "Done"
+                ctx.waitTicks(10);
+                String keptCheck = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g == null) return "noGirl";
+                    var slot = com.beckytidus.girlfriendmod.item.Clothing.read(g.getWardrobe().getItem(5));
+                    return "inWardrobe=" + (slot != null && slot.template().equals(keptId)) + " temp=" + !g.getTempOutfit().isEmpty()
+                        + " stillOn=" + g.getClothesSignature().contains(keptId + ":") + " session=" + (g.getSession() != null);
+                });
+                ctx.runOnClient(mc -> around(mc, 200, 3.0));
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> around(mc, 200, 3.0));
+                checkedShot(ctx, "fashion_show_kept_back");
+                // the second show: one look, then back to her own clothes
+                String back = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (g == null) return "noGirl";
+                    String mine = g.getClothesSignature();
+                    String why = g.startInteraction(pl, com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("fashion_show"), true);
+                    return why == null ? mine : "notStarted:" + why;
+                });
+                ctx.waitTicks(20);
+                pick.apply(0);
+                ctx.waitTicks(10);
+                String trying = wearing.get();
+                String endR = pick.apply(3); // "Back to your own clothes"
+                ctx.waitTicks(10);
+                String after = wearing.get();
+                ctx.runOnClient(SceneShots::restore);
+                sp.getServer().runOnServer(server -> {
+                    var g = SceneStage.girl();
+                    if (g != null) {
+                        if (g.getSession() != null) g.getSession().stop(server.getPlayerList().getPlayers().get(0));
+                        for (int i = 0; i < 6; i++) g.getWardrobe().setItem(i, hers[i] == null ? net.minecraft.world.item.ItemStack.EMPTY : hers[i]);
+                        g.wearTemporarily("", 0); // (back in exactly what she had on before the show)
+                    }
+                    SceneStage.stop(server);
+                });
+                int tried = com.beckytidus.girlfriendmod.interaction.SceneActions.triedOn - tried0;
+                boolean ok = start.equals("started") && path.toString().equals("show>changing>show>changing>show>changing>show>keep>ended")
+                    && looks.size() == 4 && !keptId.isEmpty() && com.beckytidus.girlfriendmod.interaction.SceneActions.kept == kept0 + 1
+                    && keptCheck.equals("inWardrobe=true temp=false stillOn=true session=false")
+                    && !back.startsWith("notStarted") && !trying.equals(back) && endR.equals("ended") && after.equals(back) && tried >= 5;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK fashion_show start={} path={} looks={} kept={} {} tried={} second: own={} trying={} end={} after={} {}",
+                    start, path, lookLog.toString().trim(), keptId, keptCheck, tried, back, trying, endR, after, ok ? "PASS" : "FAIL");
+                ctx.waitTicks(10);
+            }
             if (TestPlan.want("figure_shapes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);

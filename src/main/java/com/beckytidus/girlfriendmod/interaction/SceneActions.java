@@ -130,6 +130,56 @@ public final class SceneActions {
         selfies++;
     }
 
+    /** The fashion show's line-up: {outfit, shoes}. She goes through them in order, starting where she left off last time. */
+    public static final String[][] RUNWAY = {
+        {"off_shoulder_knit_dress", "ballet_flats"}, {"denim_jacket_skirt", "platform_boots"}, {"oversized_hoodie_set", "chunky_sneakers"},
+        {"floral_sundress", "beach_sandals"}, {"midnight_slip_dress", "strappy_stilettos"}, {"puffer_leggings_set", "snow_boots"},
+        {"halter_wrap_dress", "mary_jane_heels"}, {"scrunch_biker_set", "chunky_sneakers"}, {"puff_sleeve_dress", "ballet_flats"},
+        {"zip_jacket_gym_set", "chunky_sneakers"}, {"cocktail_dress", "classic_stilettos"}, {"seamless_leggings_set", "hightop_sneakers"},
+    };
+
+    private static final java.util.Map<java.util.UUID, Integer> runwayAt = new java.util.HashMap<>();
+    /** For tests: outfits tried on, and outfits kept. */
+    public static volatile int triedOn, kept;
+
+    /** The next outfit in her line-up, in its own colour, as a temporary outfit (for the show, or ten minutes). */
+    public static String tryOnNext(GirlFriendEntity gf) {
+        int i = runwayAt.merge(gf.getUUID(), 1, Integer::sum) - 1;
+        String[] look = RUNWAY[Math.floorMod(i, RUNWAY.length)];
+        StringBuilder sig = new StringBuilder();
+        for (String id : look) {
+            var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.clothing(id);
+            if (def == null) continue;
+            String c = String.format("%06X", def.defaultColor & 0xFFFFFF);
+            if (sig.length() > 0) sig.append(';');
+            sig.append(id).append(':').append(c).append(':').append(c).append(":solid");
+        }
+        gf.wearTemporarily(sig.toString(), 12000);
+        triedOn++;
+        return sig.toString();
+    }
+
+    public static boolean inRunwayLook(GirlFriendEntity gf) {
+        String t = gf.getTempOutfit();
+        if (t == null || t.isEmpty()) return false;
+        for (String[] look : RUNWAY) if (t.startsWith(look[0] + ":")) return true;
+        return false;
+    }
+
+    /** "Keep that one on": the outfit (and its shoes) she's showing you go into her wardrobe as what she wears. */
+    public static boolean keepOutfit(GirlFriendEntity gf) {
+        if (!inRunwayLook(gf)) return false;
+        String t = gf.getTempOutfit();
+        var pieces = new java.util.ArrayList<com.beckytidus.girlfriendmod.item.Clothing.Piece>();
+        for (String part : t.split(";")) {
+            var p = com.beckytidus.girlfriendmod.item.Clothing.Piece.decode(part);
+            if (p != null && p.def() != null) pieces.add(p);
+        }
+        for (var p : pieces) gf.dress(p.def().slotIndex(), p); // (dress() also ends the temporary outfit)
+        kept++;
+        return !pieces.isEmpty();
+    }
+
     public static boolean inGymSet(GirlFriendEntity gf) {
         String t = gf.getTempOutfit();
         if (t == null || t.isEmpty()) return false;
@@ -139,7 +189,7 @@ public final class SceneActions {
 
     public static void cleanup(GirlFriendEntity gf, ServerPlayer player) {
         // the workout's over (or stopped early): out of her gym set
-        if (inGymSet(gf)) gf.wearTemporarily("", 0);
+        if (inGymSet(gf) || inRunwayLook(gf)) gf.wearTemporarily("", 0); // (the fashion show's last look too, unless you kept it)
         if (isSceneController(gf.getMainHandItem())) gf.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
         if (player != null) {
             if (isSceneController(player.getMainHandItem())) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
@@ -311,6 +361,8 @@ public final class SceneActions {
             case "mirror_selfie" -> mirrorSelfie(gf, player); // a picture of you two in the mirror, into your phone's pictures
             case "gym_outfit" -> gymOutfit(gf, true); // into one of her gym sets for the workout
             case "gym_outfit_off" -> gymOutfit(gf, false);
+            case "try_on_next" -> tryOnNext(gf); // the fashion show: the next look in her line-up
+            case "keep_outfit" -> keepOutfit(gf);
             case "wedding_dress" -> {
                 if (gf.life().isEngaged()) gf.wearTemporarily("wedding_dress:FFFFFF:F5F0FF:solid;veil:FFFFFF:FFFFFF:solid", 6000); // ~5 minutes, or until you dress her
             }

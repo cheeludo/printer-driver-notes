@@ -1,0 +1,151 @@
+{
+ "name": "Fashion show",
+ "description": "She tries on outfits one after another (gym sets, casual, evening dresses) and shows you each one. Keep your favourite on her.",
+ "category": "fun",
+ "show_in_menu": true,
+ "menu_order": 22,
+ "requires": {
+  "tier": "DATING"
+ },
+ "cooldown": 120,
+ "position": {
+  "distance": 2.4,
+  "side": 0.0,
+  "face_each_other": true
+ },
+ "camera": "third_person_front",
+ "rewards": {
+  "affection": 3,
+  "relationship": 1,
+  "mood": 10
+ },
+ "stages": [
+  {
+   "id": "changing",
+   "girlfriend_animation": "emote_peek",
+   "player_animation": "emote_clap",
+   "duration": 70,
+   "choice_prompt": "\"Close your eyes!\" She ducks behind the curtain. A rustle, a zip, a giggle...",
+   "choices": [
+    {
+     "label": "Show me!",
+     "next": "show"
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "action": "try_on_next",
+     "say": [
+      "Okay okay, close your eyes~ no peeking!",
+      "*from behind the curtain* Ready? ...wait, not yet!",
+      "One sec, this zip is stuck. *giggles*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "girlfriend_animation": "emote_pose",
+   "player_animation": "emote_clap",
+   "duration": 120,
+   "choice_prompt": "She steps out and strikes a pose. \"Well?\"",
+   "choices": [
+    {
+     "label": "Next one!",
+     "next": "changing"
+    },
+    {
+     "label": "Spin for me",
+     "next": "spin"
+    },
+    {
+     "label": "Keep that one on",
+     "next": "keep"
+    },
+    {
+     "label": "Back to your own clothes",
+     "next": "end",
+     "say": "*twirls* Okay, but that was fun~ Thank you for being my audience."
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "Ta-da~ What do you think?",
+      "*hand on her hip* Be honest. ...no, be nice.",
+      "Is it me? I feel like it's me."
+     ],
+     "face": "happy"
+    },
+    {
+     "t": 70,
+     "say": [
+      "*checks herself out over her shoulder* Hmm. Hmm!",
+      "Does it come in another colour? Wait, it does. I can change it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spin",
+   "girlfriend_animation": "emote_spin",
+   "player_animation": "emote_clap",
+   "duration": 60,
+   "choice_prompt": "A twirl, and she nearly loses her balance laughing.",
+   "choices": [
+    {
+     "label": "Next one!",
+     "next": "changing"
+    },
+    {
+     "label": "Keep that one on",
+     "next": "keep"
+    },
+    {
+     "label": "Back to your own clothes",
+     "next": "end"
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "say": [
+      "*spins* Whee~",
+      "Runway walk! *strut strut*"
+     ],
+     "particle": "heart",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "keep",
+   "girlfriend_animation": "emote_happy",
+   "player_animation": "emote_thumbs_up",
+   "duration": 80,
+   "choice_prompt": "\"Really? This one?\" She's beaming.",
+   "choices": [
+    {
+     "label": "Done",
+     "next": "end",
+     "say": "*does a little happy dance* My new favourite!"
+    }
+   ],
+   "events": [
+    {
+     "t": 2,
+     "action": "keep_outfit",
+     "say": [
+      "You like it?! Okay, I'm keeping it on~",
+      "Sold! *hugs the outfit to herself*"
+     ],
+     "particle": "heart",
+     "count": 3,
+     "mood": 4
+    }
+   ]
+  }
+ ]
+}

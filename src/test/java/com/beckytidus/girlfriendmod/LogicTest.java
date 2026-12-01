@@ -642,6 +642,35 @@ class LogicTest {
     }
 
     @Test
+    void theFashionShowLineUpIsRealClothesAndTheShowCanKeepOne() throws Exception {
+        // every look in her line-up: an outfit she can wear (and keep: it's a wardrobe piece) with real shoes; no look twice
+        var seen = new java.util.HashSet<String>();
+        for (String[] look : com.beckytidus.girlfriendmod.interaction.SceneActions.RUNWAY) {
+            assertEquals(2, look.length);
+            assertTrue(seen.add(look[0]), look[0] + " is in the line-up twice");
+            var outfit = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/clothes/" + look[0] + ".json"))).getAsJsonObject();
+            var shoes = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/clothes/" + look[1] + ".json"))).getAsJsonObject();
+            assertEquals("outfit", outfit.get("slot").getAsString(), look[0]);
+            assertEquals("shoes", shoes.get("slot").getAsString(), look[1]);
+            assertTrue(outfit.has("default_color"), look[0] + " needs its own colour");
+            for (String id : look) assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png")), id + " has no picture");
+            var tags = outfit.has("tags") ? outfit.get("tags").toString() : "";
+            assertFalse(tags.contains("sleep") || tags.contains("swim") || tags.contains("christmas") || tags.contains("costume"), look[0] + " isn't a runway look");
+        }
+        assertTrue(seen.size() >= 10);
+        // the show itself: try-on, keep, and every way out of it
+        var j = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/fashion_show.json"))).getAsJsonObject();
+        String all = j.toString();
+        assertTrue(all.contains("\"action\":\"try_on_next\"") && all.contains("\"action\":\"keep_outfit\""));
+        var show = j.getAsJsonArray("stages").get(1).getAsJsonObject();
+        assertEquals("show", show.get("id").getAsString());
+        var labels = new java.util.ArrayList<String>();
+        for (var c : show.getAsJsonArray("choices")) labels.add(c.getAsJsonObject().get("label").getAsString());
+        assertEquals(java.util.List.of("Next one!", "Spin for me", "Keep that one on", "Back to your own clothes"), labels);
+        assertTrue(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/interactions/index.json")).contains("\"fashion_show\""));
+    }
+
+    @Test
     void theGymSetsCoverHerAndKeepTheirTrim() throws Exception {
         // (a pair of short shorts once left the round shapes of her rear bare: they take their picture from her low back
         // and the tops of the backs of her legs; and white trim came out tinted, because the game recolours anything grey)
