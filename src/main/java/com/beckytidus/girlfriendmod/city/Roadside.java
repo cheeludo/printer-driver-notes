@@ -92,7 +92,9 @@ public final class Roadside {
             n = 0;
             for (double s = 1420; s < len - 500; s += 2900, n++) place(g, out, r, i, WRECK, s, n % 2 == 0 ? -side0 : side0, 8, 6, 12, n);
             n = 0;
-            for (double s = 3400; s < len - 900; s += 5100, n++) place(g, out, r, i, TURBINE, s, n % 2 == 0 ? side0 : -side0, 9, 9, 60, n);
+            for (double s = 1900; s < len - 700; s += 3300, n++)
+                for (int t = 0; t < 4; t++) // (a few spots along, either side: a turbine needs a lot of open ground)
+                    if (place(g, out, r, i, TURBINE, s + t * 60, (n + t) % 2 == 0 ? side0 : -side0, 9, 9, 30, n)) break;
             // power poles all along one side, beyond the trees, each wired to the one before it
             int ps = -side0;
             Detail last = null;
