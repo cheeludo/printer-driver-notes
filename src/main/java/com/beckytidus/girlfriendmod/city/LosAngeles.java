@@ -57,7 +57,7 @@ public final class LosAngeles {
         t = Math.min(1, t);
         double base = t * t * (3 - 2 * t) * 42;
         double roll = 7 * Math.sin(lx * 0.021) + 4 * Math.sin(lx * 0.057 + 1.3) + 3 * Math.cos(lz * 0.09 + lx * 0.013);
-        double h = base + roll * t;
+        double h = Math.min(base + roll * t, obsTop() - 3); // (the observatory's hilltop is the highest)
         double dObs = Math.hypot(lx - OBS_X, (lz - OBS_Z) * 1.3);
         if (dObs < 46) h = obsTop();
         else if (dObs < 70) h = obsTop() + (h - obsTop()) * (dObs - 46) / 24;
@@ -65,7 +65,7 @@ public final class LosAngeles {
     }
 
     static int obsTop() {
-        return 40;
+        return 50;
     }
 
     static int[] street(int lx, int lz) {
@@ -150,12 +150,13 @@ public final class LosAngeles {
             return;
         }
         if (river(lx)) {
-            // the river: a wide concrete channel with sloping sides and a trickle of water down the middle
+            // the river: a wide concrete channel with sloping sides and a trickle of water down the middle (only three
+            // deep: on a flat world the ground is just above the bottom of the world)
             int across = lx - RIVER0, w = RIVER1 - RIVER0;
-            int depth = Math.min(7, Math.min(across, w - 1 - across) + 1);
-            for (int y = g - 7; y <= g; y++) b.set(x, y, z, y < g - depth + 1 ? mc("light_gray_concrete") : CityBuilder.AIR);
+            int depth = Math.min(3, Math.min(across, w - 1 - across) / 3 + 1);
+            for (int y = g - 3; y <= g; y++) b.set(x, y, z, y < g - depth + 1 ? mc("light_gray_concrete") : CityBuilder.AIR);
             b.set(x, g - depth, z, mc("light_gray_concrete"));
-            if (depth == 7 && Math.abs(across - w / 2) <= 3) b.set(x, g - 6, z, mc("water"));
+            if (depth == 3 && Math.abs(across - w / 2) <= 4) b.set(x, g - 2, z, mc("water"));
             if (street(lx, lz) != null) b.set(x, g, z, mc("black_concrete")); // (a bridge deck)
             return;
         }
@@ -662,7 +663,7 @@ public final class LosAngeles {
             for (int dx = -2; dx <= 2; dx++) b.set(cx + t[0] + dx, g + 33, cz + t[1], mc("sea_lantern"));
         }
         Districts.sign(b, "BALLPARK", cx, g + 22, cz + 78, Direction.SOUTH, 2, mc("blue_concrete"));
-        for (int dx = -24; dx <= 24; dx++) for (int y = g + 14; y <= g + 24; y++) b.set(cx + dx, y, cz + 77, mc("white_concrete"));
+        for (int dx = -36; dx <= 36; dx++) for (int y = g + 14; y <= g + 24; y++) b.set(cx + dx, y, cz + 77, mc("white_concrete"));
         landmarks |= 8;
     }
 
@@ -677,7 +678,7 @@ public final class LosAngeles {
                 b.set(x0 + lx, top + 1, z0 + z + side, mc("white_concrete"));
                 if (Math.floorMod(lx, 6) == 0) for (int y = g + 1; y < top; y++) b.set(x0 + lx, y, z0 + z + side, mc("iron_bars"));
             }
-            for (int y = g - 6; y < g; y++) if (river(lx) && Math.floorMod(lx - RIVER0, 12) == 0) for (int dz = -7; dz <= 7; dz++) b.set(x0 + lx, y, z0 + z + dz, mc("white_concrete"));
+            for (int y = g - 3; y < g; y++) if (river(lx) && Math.floorMod(lx - RIVER0, 12) == 0) for (int dz = -7; dz <= 7; dz++) b.set(x0 + lx, y, z0 + z + dz, mc("white_concrete"));
         }
         landmarks |= 16;
     }

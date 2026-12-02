@@ -275,6 +275,7 @@ public final class OutletMall {
             int ax0 = a == 0 ? xa : half + 1, ax1 = a == 0 ? half - 1 : xb;
             for (int z = audZ0; z <= audZ1; z++) for (int y = g + 1; y <= g + 12; y++) b.set(x0 + (a == 0 ? half : half), y, z0 + z, mc("black_concrete"));
             int screenZ = north ? audZ0 + 1 : audZ1 - 1;
+            for (int x = ax0 + 4; x <= ax1 - 4; x += 6) for (int z = audZ0 + 4; z < audZ1 - 2; z += 6) b.set(x0 + x, g + 12, z0 + z, mc("redstone_lamp[lit=true]")); // (dim house lights)
             for (int x = ax0 + 3; x <= ax1 - 3; x++) for (int y = g + 3; y <= g + 10; y++) b.set(x0 + x, y, z0 + screenZ, mc("white_concrete"));
             for (int row = 0; row < 8; row++) {
                 int z = north ? audZ0 + 8 + row * 2 : audZ1 - 8 - row * 2;

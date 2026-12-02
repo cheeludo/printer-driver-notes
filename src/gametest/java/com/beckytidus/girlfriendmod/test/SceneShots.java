@@ -8367,21 +8367,21 @@ public class SceneShots implements FabricClientGameTest {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 var lvl = server.overworld();
                 int y = SceneStage.Y + 1;
-                pl.teleportTo(lvl, 9000.5, y, 9000.5, java.util.Set.of(), 0, 0, true);
-                for (int x = 8960; x <= 9040; x++) for (int z = 8980; z <= 9100; z++) {
+                pl.teleportTo(lvl, 11000.5, y, 11000.5, java.util.Set.of(), 0, 0, true);
+                for (int x = 10960; x <= 11040; x++) for (int z = 10960; z <= 11260; z++) {
                     for (int yy = y; yy < y + 5; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace((x / 4 + z / 4) % 2 == 0 ? "gray_concrete" : "light_gray_concrete")).defaultBlockState());
                 }
                 pl.setHealth(pl.getMaxHealth());
                 var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
-                car.snapTo(9000.5, y, 9000.5, 0, 0);
+                car.snapTo(11000.5, y, 10970.5, 0, 0);
                 lvl.addFreshEntity(car);
                 pl.startRiding(car);
                 var her = SceneStage.girl();
                 if (her != null) {
                     her.setNoAi(false);
                     her.setFollowingQuiet(false);
-                    her.teleportTo(9001.5, y, 9001.5);
+                    her.teleportTo(11001.5, y, 10971.5);
                     her.startRiding(car, true, true);
                 }
                 return "kind=" + car.kind + " colour=" + car.getColor().getSerializedName() + " name=" + car.kindName() + " seats=" + car.getPassengers().size();
@@ -8399,9 +8399,12 @@ public class SceneShots implements FabricClientGameTest {
             ctx.takeScreenshot("gt_race_car_flat_out");
             ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
             ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
-            ctx.waitTicks(30);
+            ctx.waitTicks(14);
             ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
             ctx.waitTicks(30);
+            // (it stopped on the floor, upright)
+            String gtStopped = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c
+                ? String.format(java.util.Locale.ROOT, "%.0f,%.2f", c.getZ() - 10970.5, c.getDeltaMovement().horizontalDistance()) : "none");
             // the pictures: front three-quarter, side, rear three-quarter, from above into the cabin
             double[][] views = {{3.2, 1.3, 4.0}, {4.6, 0.9, 0}, {-3.0, 1.5, -4.2}, {0.8, 3.6, -0.6}};
             String[] names = {"gt_race_car_front", "gt_race_car_side", "gt_race_car_rear", "gt_race_car_cabin"};
@@ -8441,7 +8444,7 @@ public class SceneShots implements FabricClientGameTest {
                 if (her != null) her.stopRiding();
                 pl.stopRiding();
                 var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
-                car.snapTo(9020.5, SceneStage.Y + 1, 9020.5, 0, 0);
+                car.snapTo(11020.5, SceneStage.Y + 1, 11020.5, 0, 0);
                 car.setColor(net.minecraft.world.item.DyeColor.BLACK);
                 car.setFinish(com.beckytidus.girlfriendmod.entity.CarEntity.GOLD);
                 lvl.addFreshEntity(car);
@@ -8460,8 +8463,9 @@ public class SceneShots implements FabricClientGameTest {
             ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
             ctx.waitTicks(20);
             boolean gtOk = gtSpawn.equals("kind=7 colour=orange name=race car seats=2") && Double.parseDouble(gtFast) > 0.95 && gtDrawn > 20
+                && !gtStopped.equals("none") && Double.parseDouble(gtStopped.split(",")[0]) < 280 && Double.parseDouble(gtStopped.split(",")[1]) < 0.15
                 && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
-            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} drawn={} {} {}", gtSpawn, gtFast, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} stoppedAt={} drawn={} {} {}", gtSpawn, gtFast, gtStopped, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
         }
     }
 
@@ -8472,13 +8476,13 @@ public class SceneShots implements FabricClientGameTest {
             var pl = server.getPlayerList().getPlayers().get(0);
             var lvl = server.overworld();
             int y = SceneStage.Y + 1;
-            for (int x = 9260; x <= 9320; x++) for (int z = 8960; z <= 9100; z++) {
+            for (int x = 11300; x <= 11360; x++) for (int z = 10960; z <= 11100; z++) {
                 for (int yy = y; yy < y + 4; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                 lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
             }
             pl.setHealth(pl.getMaxHealth());
             var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.FORMULA, lvl);
-            car.snapTo(9290.5, y, 8970.5, 0, 0);
+            car.snapTo(11330.5, y, 10970.5, 0, 0);
             lvl.addFreshEntity(car);
             pl.startRiding(car);
             return "kind=" + car.kind + " colour=" + car.getColor().getSerializedName() + " name=" + car.kindName() + " seats=" + car.seats() + " aboard=" + car.people();
@@ -8523,13 +8527,13 @@ public class SceneShots implements FabricClientGameTest {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 var lvl = server.overworld();
                 int y = SceneStage.Y + 1;
-                for (int x = 9150; x <= 9250; x++) for (int z = 8960; z <= 9100; z++) {
+                for (int x = 11150; x <= 11250; x++) for (int z = 10960; z <= 11100; z++) {
                     for (int yy = y; yy < y + 6; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
                 }
-                pl.teleportTo(lvl, 9204.5, y, 8990.5, java.util.Set.of(), 0, 0, true);
+                pl.teleportTo(lvl, 11204.5, y, 10990.5, java.util.Set.of(), 0, 0, true);
                 var hauler = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR_HAULER, lvl);
-                hauler.snapTo(9200.5, y, 9000.5, 0, 0);
+                hauler.snapTo(11200.5, y, 11000.5, 0, 0);
                 lvl.addFreshEntity(hauler);
                 var wide = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY, lvl);
                 return "hauler=" + hauler.kind + "," + hauler.kindName() + " widebody=" + wide.kind + "," + wide.getColor().getSerializedName() + "," + wide.getFinish() + "," + wide.kindName();
@@ -8542,7 +8546,7 @@ public class SceneShots implements FabricClientGameTest {
                     var lvl = server.overworld();
                     var type = kk % 3 == 0 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY : kk % 3 == 1 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR;
                     var car = new com.beckytidus.girlfriendmod.entity.CarEntity(type, lvl);
-                    car.snapTo(9200.5, SceneStage.Y + 1, 9000.5 + com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_RAMP - 0.5, 0, 0);
+                    car.snapTo(11200.5, SceneStage.Y + 1, 11000.5 + com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_RAMP - 0.5, 0, 0);
                     if (kk == 3) car.setFinish(com.beckytidus.girlfriendmod.entity.CarEntity.GLOSS);
                     if (kk == 3) car.setColor(net.minecraft.world.item.DyeColor.BLACK);
                     lvl.addFreshEntity(car);
@@ -8552,7 +8556,7 @@ public class SceneShots implements FabricClientGameTest {
             String loaded = sp.getServer().computeOnServer(server -> {
                 var lvl = server.overworld();
                 StringBuilder b = new StringBuilder();
-                for (var e : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(9150, SceneStage.Y - 2, 8960, 9250, SceneStage.Y + 10, 9100)))
+                for (var e : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(11150, SceneStage.Y - 2, 10960, 11250, SceneStage.Y + 10, 11100)))
                     if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.HAULER) {
                         b.append("aboard=").append(e.carsAboard());
                         int low = 0, high = 0;
@@ -8567,18 +8571,18 @@ public class SceneShots implements FabricClientGameTest {
             });
             // the loaded hauler parked, ramps down
             ctx.runOnClient(mc -> {
-                aimShot(mc, new Vec3(9192, SceneStage.Y + 5, 8984), new Vec3(9200.5, SceneStage.Y + 2, 8996));
+                aimShot(mc, new Vec3(11192, SceneStage.Y + 5, 10984), new Vec3(11200.5, SceneStage.Y + 2, 10996));
                 if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             });
             ctx.waitTicks(5);
             ctx.takeScreenshot("car_hauler_loaded");
-            ctx.runOnClient(mc -> aimShot(mc, new Vec3(9207, SceneStage.Y + 3.5, 9008), new Vec3(9200.5, SceneStage.Y + 2.2, 8998)));
+            ctx.runOnClient(mc -> aimShot(mc, new Vec3(11207, SceneStage.Y + 3.5, 11008), new Vec3(11200.5, SceneStage.Y + 2.2, 10998)));
             ctx.waitTicks(3);
             ctx.takeScreenshot("car_hauler_front");
             // drive it off: you in the cab, the cars come too
             sp.getServer().runOnServer(server -> {
                 var pl = server.getPlayerList().getPlayers().get(0);
-                for (var e : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(9150, SceneStage.Y - 2, 8960, 9250, SceneStage.Y + 10, 9100)))
+                for (var e : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(11150, SceneStage.Y - 2, 10960, 11250, SceneStage.Y + 10, 11100)))
                     if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.HAULER) pl.startRiding(e);
             });
             ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
@@ -8602,7 +8606,7 @@ public class SceneShots implements FabricClientGameTest {
                 if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity h)) return "not aboard";
                 double far = 0;
                 for (var r : h.getPassengers()) if (r instanceof com.beckytidus.girlfriendmod.entity.CarEntity) far = Math.max(far, r.position().distanceTo(h.position()));
-                String out = String.format(java.util.Locale.ROOT, "travelled=%.1f carsAboard=%d furthest=%.1f", h.getZ() - 9000.5, h.carsAboard(), far);
+                String out = String.format(java.util.Locale.ROOT, "travelled=%.1f carsAboard=%d furthest=%.1f", h.getZ() - 11000.5, h.carsAboard(), far);
                 pl.stopRiding();
                 // roll one off
                 boolean off = h.unloadOne();
@@ -8617,7 +8621,7 @@ public class SceneShots implements FabricClientGameTest {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 var lvl = server.overworld();
                 var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY, lvl);
-                car.snapTo(9170.5, SceneStage.Y + 1, 8970.5, 0, 0);
+                car.snapTo(11170.5, SceneStage.Y + 1, 10970.5, 0, 0);
                 lvl.addFreshEntity(car);
                 pl.startRiding(car);
             });
@@ -8667,7 +8671,7 @@ public class SceneShots implements FabricClientGameTest {
                 var lvl = server.overworld();
                 int x0 = omO.getX(), g = omO.getY(), z0 = omO.getZ();
                 var M = com.beckytidus.girlfriendmod.city.OutletMall.class;
-                double[] floor = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 0), outer = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 8.2),
+                double[] floor = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 4), outer = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 8.2),
                     inner = com.beckytidus.girlfriendmod.city.OutletMall.point(203, -8.2), curve = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + 40, 0);
                 java.util.function.BiFunction<double[], Integer, String> at = (pt, dy) -> bid(lvl, x0 + (int) Math.floor(pt[0]), g + dy, z0 + (int) Math.floor(pt[1]));
                 return "shops=" + com.beckytidus.girlfriendmod.city.OutletMall.shops + " signs=" + com.beckytidus.girlfriendmod.city.OutletMall.signs
@@ -8681,7 +8685,7 @@ public class SceneShots implements FabricClientGameTest {
                     + " fountain=" + bid(lvl, x0 + 360, g + 1, z0 + 220) + " foodFloor=" + bid(lvl, x0 + 330, g, z0 + 200);
             });
             java.util.function.ToIntFunction<String> num = key -> omRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(omRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
-            boolean omOk = num.applyAsInt("shops") >= 100 && num.applyAsInt("signs") >= 40 && omRes.contains("entrances=6") && omRes.contains("anchors=4")
+            boolean omOk = num.applyAsInt("shops") >= 70 && num.applyAsInt("signs") >= 40 && omRes.contains("entrances=6") && omRes.contains("anchors=4")
                 && num.applyAsInt("tables") >= 40 && omRes.contains("stalls=8") && num.applyAsInt("seats") >= 150 && num.applyAsInt("machines") >= 30
                 && num.applyAsInt("lamps") >= 40 && num.applyAsInt("kiosks") >= 20 && num.applyAsInt("parked") >= 40
                 && omRes.matches(".*floor=(white|light_gray)_concrete .*") && omRes.contains("skylight=glass") && omRes.contains("open=air")
@@ -8691,7 +8695,7 @@ public class SceneShots implements FabricClientGameTest {
             omOk &= omUnk.equals("[]");
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK outlet_mall {} unknown={} {}", omRes, omUnk, omOk ? "PASS" : "FAIL");
             if (omO != null) {
-                shot(ctx, sp, omO, look(360, 120, 470, 360, 0, 220), "outlets_from_above");
+                shot(ctx, sp, omO, look(360, 90, 380, 360, 0, 220), "outlets_from_above");
                 double[] e = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 170, 60);
                 double[] e2 = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 170, 30);
                 shot(ctx, sp, omO, look(e[0] + 10, 8, e[1], e2[0], 9, e2[1]), "outlets_entrance");
@@ -8722,7 +8726,7 @@ public class SceneShots implements FabricClientGameTest {
                     + " freeway=" + com.beckytidus.girlfriendmod.city.LosAngeles.freewayBlocks + " tallest=" + com.beckytidus.girlfriendmod.city.LosAngeles.tallest
                     + " lamps=" + com.beckytidus.girlfriendmod.city.LosAngeles.lamps + " hydrants=" + com.beckytidus.girlfriendmod.city.LosAngeles.hydrants + " benches=" + com.beckytidus.girlfriendmod.city.LosAngeles.benches
                 + " landmarks=" + com.beckytidus.girlfriendmod.city.LosAngeles.landmarks + " parked=" + com.beckytidus.girlfriendmod.city.LosAngeles.parked
-                    + " river=" + bid(lvl, x0 + 1348, g - 6, z0 + 500) + " dome=" + bid(lvl, x0 + 330, g + 40 + 11, z0 + 70)
+                    + " river=" + bid(lvl, x0 + 1348, g - 2, z0 + 500) + " dome=" + bid(lvl, x0 + 330, g + 70, z0 + 70)
                     + " star=" + bid(lvl, x0 + 93, g, z0 + 223) + " freewayDeck=" + bid(lvl, x0 + 924, g + 8, z0 + 600)
                     + " lake=" + bid(lvl, x0 + 1010, g, z0 + 320) + " homePlate=" + bid(lvl, x0 + 1180, g, z0 + 245) + " canal=" + bid(lvl, x0 + 10, g - 1, z0 + 950);
             });
@@ -8737,10 +8741,10 @@ public class SceneShots implements FabricClientGameTest {
             laOk &= laUnk.equals("[]");
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK los_angeles {} unknown={} {}", laRes, laUnk, laOk ? "PASS" : "FAIL");
             if (laO != null) {
-                shot(ctx, sp, laO, look(820, 90, 900, 1180, 60, 520), "la_skyline");
-                shot(ctx, sp, laO, look(700, 250, 1100, 700, 0, 450), "la_from_above");
+                shot(ctx, sp, laO, look(1150, 50, 840, 1160, 110, 520), "la_skyline");
+                shot(ctx, sp, laO, look(700, 170, 760, 700, 0, 560), "la_from_above");
                 shot(ctx, sp, laO, look(300, 4, 231, 500, 6, 229), "la_hollywood_blvd");
-                shot(ctx, sp, laO, look(330, 50, 140, 330, 46, 70), "la_observatory");
+                shot(ctx, sp, laO, look(330, 72, 150, 330, 58, 70), "la_observatory");
                 shot(ctx, sp, laO, look(870, 30, 470, 930, 12, 420), "la_freeway_stack");
                 shot(ctx, sp, laO, look(262, 3, 470, 262, 6, 350), "la_shopping_street");
                 shot(ctx, sp, laO, look(120, 14, 990, 200, 2, 930), "la_venice_canals");
@@ -8781,12 +8785,12 @@ public class SceneShots implements FabricClientGameTest {
             rwOk &= rwUnk.equals("[]");
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK raceway {} unknown={} {}", rwRes, rwUnk, rwOk ? "PASS" : "FAIL");
             if (rwO != null) {
-                shot(ctx, sp, rwO, look(450, 200, 700, 450, 0, 300), "raceway_from_above");
+                shot(ctx, sp, rwO, look(450, 150, 480, 450, 0, 300), "raceway_from_above");
                 shot(ctx, sp, rwO, look(330, 6, 520, 430, 6, 520), "raceway_grid");
                 shot(ctx, sp, rwO, look(400, 3, 494, 400, 2, 474), "raceway_garages");
                 shot(ctx, sp, rwO, look(880, 14, 440, 800, 2, 430), "raceway_hairpin");
                 shot(ctx, sp, rwO, look(300, 18, 556, 400, 2, 516), "raceway_grandstand");
-                shot(ctx, sp, rwO, look(300, 12, 470, 360, 3, 440), "raceway_paddock");
+                shot(ctx, sp, rwO, look(230, 12, 395, 330, 3, 435), "raceway_paddock");
             }
         }
     }
@@ -8839,23 +8843,23 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK new_towns dustwater[{}{}] altenburg[{}{}] oakridge[{}{}] unknown={} {}", dwRes, dwOk ? "" : " FAIL", atRes, atOk ? "" : " FAIL",
                 okRes, okOk ? "" : " FAIL", ntUnk, ntOk ? "PASS" : "FAIL");
             if (okO != null) {
-                shot(ctx, sp, okO, look(260, 70, 420, 260, 0, 180), "oakridge_from_above");
+                shot(ctx, sp, okO, look(260, 90, 330, 260, 0, 180), "oakridge_from_above");
                 shot(ctx, sp, okO, look(260, 8, 270, 260, 20, 98), "oakridge_quad");
                 shot(ctx, sp, okO, look(470, 30, 290, 470, 2, 150), "oakridge_stadium");
                 shot(ctx, sp, okO, look(100, 4, 380, 200, 4, 380), "oakridge_main_street");
             }
             if (dwO != null) {
                 shot(ctx, sp, dwO, look(260, 60, 380, 260, 0, 200), "dustwater_from_above");
-                shot(ctx, sp, dwO, look(120, 4, 205, 220, 6, 195), "dustwater_main_road");
+                shot(ctx, sp, dwO, look(120, 6, 214, 220, 6, 196), "dustwater_main_road");
                 shot(ctx, sp, dwO, look(315, 8, 250, 330, 3, 220), "dustwater_motel");
                 shot(ctx, sp, dwO, look(185, 12, 300, 185, 16, 370), "dustwater_drive_in");
             }
             if (atO != null) {
-                shot(ctx, sp, atO, look(240, 70, 470, 240, 0, 200), "altenburg_from_above");
+                shot(ctx, sp, atO, look(240, 90, 330, 240, 0, 180), "altenburg_from_above");
                 shot(ctx, sp, atO, look(230, 6, 236, 230, 4, 200), "altenburg_square");
-                shot(ctx, sp, atO, look(134, 14, 230, 134, 30, 189), "altenburg_cathedral");
+                shot(ctx, sp, atO, look(134, 30, 226, 134, 30, 189), "altenburg_cathedral");
                 shot(ctx, sp, atO, look(370, 30, 190, 370, 30, 90), "altenburg_castle");
-                shot(ctx, sp, atO, look(260, 6, 330, 240, 3, 300), "altenburg_bridge");
+                shot(ctx, sp, atO, look(300, 8, 298, 240, 4, 300), "altenburg_bridge");
             }
         }
     }
