@@ -5747,13 +5747,13 @@ public class SceneShots implements FabricClientGameTest {
                             // (the stage's own girl if she's here, else the one nearest her spot)
                             GirlFriendEntity keep = SceneStage.girl() != null && mine.contains(SceneStage.girl()) ? SceneStage.girl() : null;
                             if (keep == null) for (var g : mine) if (keep == null || g.distanceToSqr(at.stand()) < keep.distanceToSqr(at.stand())) keep = g;
-                            int n = 0;
+                            int sent = 0;
                             for (var g : mine) if (g != keep) {
                                 g.discard();
-                                n++;
+                                sent++;
                             }
                             if (keep != null) keep.teleportTo(at.stand().x, at.stand().y, at.stand().z);
-                            return n + " extra";
+                            return sent + " extra";
                         });
                         if (!extra.isEmpty()) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour her: {} girl(s) of yours sent away (one is enough)", extra);
                         // what your game shows: every mark in sight must be there on your side too (not just on the server)
