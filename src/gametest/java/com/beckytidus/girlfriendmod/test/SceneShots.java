@@ -4708,7 +4708,7 @@ public class SceneShots implements FabricClientGameTest {
                     int[] sh = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.SunsetShores.lastShore.clone());
                     int pz0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.SunsetShores.platformZ0);
                     shot(ctx, sp, ssO, look(PX + 50, 18, wl[PX] + 10, PX + 10, 12, pz0 + 50), "sunset_pier");
-                    shot(ctx, sp, ssO, look(PX - 10, 9, pz0 + 92, PX + 20, 14, pz0 + 30), "sunset_amusement_park");
+                    shot(ctx, sp, ssO, look(PX + 80, 20, pz0 + 50, PX - 20, 10, pz0 + 40), "sunset_amusement_park");
                     shot(ctx, sp, ssO, look(300, 25, wl[300] - 70, 300, 8, wl[300] + 50), "sunset_beachfront_mansions");
                     shot(ctx, sp, ssO, look(130, 20, wl[70] - 90, 70, 25, wl[70] - 28), "sunset_lighthouse");
                     shot(ctx, sp, ssO, look(440, 4, sh[440] + 97, 560, 3, sh[560] + 96), "sunset_strand");
@@ -4727,17 +4727,25 @@ public class SceneShots implements FabricClientGameTest {
                             shipTop = Math.max(shipTop, y - g);
                         }
                     }
+                    // the FISH MARKET letters all sit on the board (none floating off its ends)
+                    int boardLetters = 0, boardGaps = 0;
+                    for (int z = 260; z < 330; z++) for (int y = g + 8; y <= g + 14; y++)
+                        if (bid(lvl, x0 + q1 + 4, y, z0 + z).equals("blue_concrete")) {
+                            boardLetters++;
+                            if (!bid(lvl, x0 + q1 + 5, y, z0 + z).equals("white_concrete")) boardGaps++;
+                        }
                     return "boats=" + com.beckytidus.girlfriendmod.city.Harbor.fishingBoats + " markets=" + com.beckytidus.girlfriendmod.city.Harbor.markets + " stalls=" + com.beckytidus.girlfriendmod.city.Harbor.stalls
                         + " cruise=" + com.beckytidus.girlfriendmod.city.Harbor.cruiseShips + " docks=" + com.beckytidus.girlfriendmod.city.Harbor.docks + " beacons=" + com.beckytidus.girlfriendmod.city.Harbor.beacons
                         + " umbrellas=" + com.beckytidus.girlfriendmod.city.Harbor.umbrellas + " basin=" + bid(lvl, x0 + q1 - 20, g - 2, z0 + 400) + " quay=" + bid(lvl, x0 + q1, g, z0 + 400)
                         + " dock=" + bid(lvl, x0 + q1 - 50, g + 1, z0 + 333) + " ice=" + bid(lvl, x0 + q1 + 11, g + 1, z0 + 273) + " beachSea=" + bid(lvl, x0 + wl[100] - 30, g, z0 + 100)
-                        + " beach=" + bid(lvl, x0 + wl[100] + 20, g, z0 + 100) + " shipBlocks=" + ship + " shipTop=" + shipTop + " gangway=" + bid(lvl, x0 + q2, g + 9, z0 + 717);
+                        + " beach=" + bid(lvl, x0 + wl[100] + 20, g, z0 + 100) + " boardLetters=" + boardLetters + " boardGaps=" + boardGaps + " shipBlocks=" + ship + " shipTop=" + shipTop + " gangway=" + bid(lvl, x0 + q2, g + 9, z0 + 717);
                 });
                 boolean hbOk = Integer.parseInt(hbRes.replaceAll(".*boats=(\\d+).*", "$1")) >= 12 && hbRes.contains("markets=2") && Integer.parseInt(hbRes.replaceAll(".*stalls=(\\d+).*", "$1")) >= 15
                     && hbRes.contains("cruise=1") && hbRes.contains("docks=2") && hbRes.contains("beacons=2") && Integer.parseInt(hbRes.replaceAll(".*umbrellas=(\\d+).*", "$1")) >= 12
                     && hbRes.contains("basin=water") && hbRes.contains("quay=stone_bricks") && hbRes.contains("dock=spruce_planks") && hbRes.contains("ice=packed_ice")
                     && hbRes.contains("beachSea=water") && hbRes.matches(".*beach=(sand|sandstone) .*") && Integer.parseInt(hbRes.replaceAll(".*shipBlocks=(\\d+).*", "$1")) >= 15000
-                    && Integer.parseInt(hbRes.replaceAll(".*shipTop=(\\d+).*", "$1")) >= 38 && hbRes.contains("gangway=white_concrete");
+                    && Integer.parseInt(hbRes.replaceAll(".*shipTop=(\\d+).*", "$1")) >= 38 && hbRes.contains("gangway=white_concrete")
+                    && Integer.parseInt(hbRes.replaceAll(".*boardLetters=(\\d+).*", "$1")) >= 60 && hbRes.contains("boardGaps=0 ");
                 cOut.append("harbor[").append(hbRes).append(hbOk ? "]" : " FAIL]").append(' ');
                 cOk &= hbOk;
                 if (hbO != null) {
@@ -4770,14 +4778,73 @@ public class SceneShots implements FabricClientGameTest {
                     if (iO != null) {
                         if (azure) {
                             shot(ctx, sp, iO, look(210, 20, 235, 210, 14, 160), "isla_azure_square");
-                            shot(ctx, sp, iO, look(72, 16, 112, 72, 10, 62), "isla_azure_windmills");
+                            shot(ctx, sp, iO, look(72, 24, 140, 72, 10, 62), "isla_azure_windmills");
                             shot(ctx, sp, iO, look(100, 30, 150, 200, 3, 250), "isla_azure_lanes");
                         } else {
-                            shot(ctx, sp, iO, look(210, 14, 200, 210, 14, 140), "palmcay_resort");
+                            shot(ctx, sp, iO, look(170, 22, 205, 210, 12, 140), "palmcay_resort");
                             shot(ctx, sp, iO, look(60, 22, 170, 130, 3, 120), "palmcay_streets");
                         }
                     }
                 }
+                // the cruise ship's name reads the right way round (not mirrored) from outside on both sides, whichever way it lies
+                String names = sp.getServer().computeOnServer(server -> {
+                    StringBuilder nb = new StringBuilder();
+                    for (int o = 0; o < 4; o++) {
+                        boolean alongX = o < 2, bow = o % 2 == 0;
+                        java.util.Map<Long, Boolean> blue = new java.util.HashMap<>();
+                        com.beckytidus.girlfriendmod.city.Ships.cruiseShip((x, y, z, st) -> {
+                            if (y >= 3 && y <= 7) blue.put(net.minecraft.core.BlockPos.asLong(x, y, z), st.is(net.minecraft.world.level.block.Blocks.BLUE_CONCRETE));
+                        }, 0, 0, 260, 40, alongX, bow, 0);
+                        for (int side = 0; side < 2; side++) {
+                            // the reader's right along the side: facing +z (side 0 lying along x) right is -x; facing -z it is +x;
+                            // facing +x (side 0 lying along z) right is +z; facing -x it is -z
+                            int sgn = alongX ? (side == 0 ? -1 : 1) : (side == 0 ? 1 : -1);
+                            java.util.TreeMap<Integer, Integer> cols = new java.util.TreeMap<>();
+                            for (var e : blue.entrySet()) {
+                                if (!e.getValue()) continue;
+                                var bp = net.minecraft.core.BlockPos.of(e.getKey());
+                                int across = alongX ? bp.getZ() : bp.getX(), along = alongX ? bp.getX() : bp.getZ();
+                                if ((across < 20) != (side == 0)) continue;
+                                cols.merge(along * sgn, 1 << (7 - bp.getY()), (a, b) -> a | b);
+                            }
+                            String first = cols.isEmpty() ? "-" : Integer.toBinaryString(cols.firstEntry().getValue() | 32).substring(1);
+                            String last = cols.isEmpty() ? "-" : Integer.toBinaryString(cols.lastEntry().getValue() | 32).substring(1);
+                            // (top row first) S's first column is 1,1,1,0,1 read down, E's last 1,0,0,0,1: the bits run top = bit 0
+                            nb.append(o).append(side).append('=').append(cols.size()).append(':').append(new StringBuilder(first).reverse()).append(':')
+                                .append(new StringBuilder(last).reverse()).append(' ');
+                        }
+                    }
+                    return nb.toString().trim();
+                });
+                boolean namesOk = names.split(" ").length == 8;
+                for (String one : names.split(" ")) namesOk &= one.endsWith("=27:11101:10001");
+                cOut.append("cruiseName[").append(names).append(namesOk ? "]" : " FAIL]").append(' ');
+                cOk &= namesOk;
+                // nothing waterlogged left dry on the beaches (a dead coral fan put down waterlogged shows as a block of water)
+                String dry = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    StringBuilder db = new StringBuilder();
+                    for (int k = 0; k < 2; k++) {
+                        var o2 = k == 0 ? ssO : hbO;
+                        if (o2 == null) continue;
+                        int n = 0, w2 = k == 0 ? com.beckytidus.girlfriendmod.city.SunsetShores.W : com.beckytidus.girlfriendmod.city.Harbor.W;
+                        int d2 = k == 0 ? com.beckytidus.girlfriendmod.city.SunsetShores.D : com.beckytidus.girlfriendmod.city.Harbor.D;
+                        for (int x = 0; x < w2; x++) for (int z = 0; z < d2; z++) for (int y = o2.getY() - 3; y <= o2.getY() + 4; y++) {
+                            var bp = new net.minecraft.core.BlockPos(o2.getX() + x, y, o2.getZ() + z);
+                            var st = lvl.getBlockState(bp);
+                            if (!st.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                                || !st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) continue;
+                            boolean wet = false;
+                            for (var d : net.minecraft.core.Direction.values()) if (lvl.getFluidState(bp.relative(d)).is(net.minecraft.tags.FluidTags.WATER) && d != net.minecraft.core.Direction.DOWN) wet = true;
+                            if (!wet) n++;
+                        }
+                        db.append(n).append(',');
+                    }
+                    return db.toString();
+                });
+                boolean dryOk = dry.matches("(0,)*");
+                cOut.append("dryWaterlogged[").append(dry).append(dryOk ? "]" : " FAIL]").append(' ');
+                cOk &= dryOk;
                 String unk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
                 cOk &= unk.equals("[]");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK coast {}unknown={} {}", cOut, unk, cOk ? "PASS" : "FAIL");
@@ -4808,7 +4875,7 @@ public class SceneShots implements FabricClientGameTest {
                         for (int z = -10000; z < 10000 && kinds.size() < 3; z += com.beckytidus.girlfriendmod.city.Countryside.SEA_CELL) {
                             var sh = land.ship(x, z);
                             if (sh == null || sh.kind() == 0 || !kinds.add(sh.kind())) continue;
-                            com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, land, sh.x() - 8, sh.z() - 8, sh.x() + sh.w() + 8, sh.z() + sh.d() + 8);
+                            com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, land, sh.x() - 60, sh.z() - 60, sh.x() + sh.w() + 60, sh.z() + sh.d() + 60);
                             int solid = 0, top = 0;
                             for (int a = sh.x(); a < sh.x() + sh.w(); a++) for (int b = sh.z(); b < sh.z() + sh.d(); b++) for (int y = g + 1; y <= g + 50; y++) {
                                 String n = bid(lvl, a, y, b);

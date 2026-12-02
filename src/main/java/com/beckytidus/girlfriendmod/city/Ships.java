@@ -180,16 +180,21 @@ public final class Ships {
         // the bridge, a band of windows across the front of the top decks
         int bu = len - 31 - 36;
         for (int v = 0; v < wid; v++) if (f.inHull(bu, v)) for (int k = 1; k <= 2; k++) f.at(bu, top - 3 + k, v, mc("black_stained_glass"));
-        // the line's name on both sides, near the bow
+        // the line's name on both sides, near the bow, reading the right way round from outside on each
         String name = "SEABREEZE";
-        int start = len - 60 - name.length() * 4;
+        int span = name.length() * 4 - 1, start = len - 60 - span;
+        int ux = f.alongX ? (f.bowPositive ? 1 : -1) : 0, uz = f.alongX ? 0 : (f.bowPositive ? 1 : -1);
         for (int side = 0; side < 2; side++) {
+            // the side's outward way (v = 0 faces -z when lying along x, -x otherwise), and a reader's right facing it
+            int nx = f.alongX ? 0 : (side == 0 ? -1 : 1), nz = f.alongX ? (side == 0 ? -1 : 1) : 0;
+            int rx = nz, rz = -nx; // (facing (-nx, -nz): right is (-(-nz), -nx) = (nz, -nx))
+            boolean forward = rx * ux + rz * uz > 0;
             for (int i = 0; i < name.length(); i++) {
-                int[][] glyph = glyph(name.charAt(side == 0 ? i : name.length() - 1 - i));
+                int[][] glyph = glyph(name.charAt(i));
                 for (int gy = 0; gy < 5; gy++)
                     for (int gx = 0; gx < 3; gx++) {
                         if (glyph[gy][gx] != 1) continue;
-                        int u = start + i * 4 + (side == 0 ? gx : 2 - gx);
+                        int k = i * 4 + gx, u = forward ? start + k : start + span - 1 - k;
                         for (int v = 0; v < wid; v++) {
                             int vv = side == 0 ? v : wid - 1 - v;
                             if (f.inHull(u, vv)) {

@@ -124,7 +124,12 @@ past the tests, a test that would have caught it is added in the same change.
      West Harbor (12+ fishing boats at 2 docks, the Fish Market's ice counters and The Catch's stalls, the dredged
      basin, the stone quay, the cruise ship at the terminal: 15,000+ blocks and 38+ high, the gangway; 2 harbour
      lights, beaches either side), Isla Azure (80+ houses, 10+ blue domes, 3 windmills, the church's dome, the fountain,
-     paved lanes) and Palm Cay (80+ houses, 20+ palms, the resort); no unknown block names. Pictures of each.
+     paved lanes) and Palm Cay (80+ houses, 20+ palms, the resort); the FISH MARKET letters all on their board (60+,
+     none hanging off the ends); the cruise ship's name reading the right way round from outside on both sides in all
+     four ways it can lie (27 columns, starting with S's first column, ending with E's last); nothing waterlogged left
+     dry anywhere in Sunset Shores or West Harbor; no unknown block names. Pictures of each. The lint also refuses a
+     coral or coral fan put down without saying whether it is waterlogged (it defaults to waterlogged: a block of water
+     on the sand).
    - The ocean (`ocean`, DISTRICTS): the land with its coastline running through a patch far out, built: water two deep past the
      shore, a beach (sand, wet sand or rocks) at it, land inland; a yacht, a mega yacht and a cruise ship found off the
      coast and drawn, each its real size (300+ blocks and 9+ high; 3,000+ and 18+; 30,000+ and 38+). Pictures of the

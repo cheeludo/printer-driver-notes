@@ -150,6 +150,15 @@ for jf in _glob.glob("src/main/java/**/*.java", recursive=True):
             if "%" in inner and "floorMod" not in inner and re.search(r"\b(x|y|z|wx|wz|bx|bz|cx|cz|ax|az|tx|tz)\b", inner):
                 bad(f"{jf}:{n} picks from an array with % of a position (use Math.floorMod): {inner.strip()[:80]}")
 
+# builders: corals and coral fans are waterlogged unless told otherwise, so one put on a beach shows as a block of water
+for jf in _glob.glob("src/main/java/**/*.java", recursive=True):
+    for n, line in enumerate(open(jf, encoding="utf-8"), 1):
+        for m in re.finditer(r'"((?:dead_)?\w*coral(?:_fan|_wall_fan)?)(\[[^\]"]*\])?"', line):
+            if m.group(1).endswith("coral_block"):
+                continue
+            if "waterlogged" not in (m.group(2) or ""):
+                bad(f"{jf}:{n} puts {m.group(1)} down without saying waterlogged=false/true (it defaults to waterlogged)")
+
 print(f"lint: {len(anims)} animations, {len(inters)} interactions, {len(os.listdir(os.path.join(A, 'items')))} items, {len(topics)} talk sections checked")
 if problems:
     print(f"{len(problems)} problem(s):")

@@ -120,7 +120,7 @@ public final class SunsetShores {
                 else if (Math.abs(lx - AVE) <= AVE_HALF) top = lx == AVE ? ((lz % 10) < 6 ? "yellow_concrete" : "gray_concrete") : Math.abs(lx - AVE) == AVE_HALF ? "light_gray_concrete" : "gray_concrete";
                 else top = "grass_block";
                 b.set(x, g, z, mc(top));
-                if (r < 92 && t > 6 && h % 53 == 0) b.set(x, g + 1, z, mc(h % 3 == 0 ? "dead_brain_coral_fan" : h % 3 == 1 ? "dead_tube_coral_fan" : "dead_fire_coral_fan"));
+                if (r < 92 && t > 6 && h % 53 == 0) b.set(x, g + 1, z, mc(h % 3 == 0 ? "dead_brain_coral_fan[waterlogged=false]" : h % 3 == 1 ? "dead_tube_coral_fan[waterlogged=false]" : "dead_fire_coral_fan[waterlogged=false]"));
                 else if (top.equals("grass_block") && h % 9 == 0) b.set(x, g + 1, z, mc(h % 5 == 0 ? "poppy" : "short_grass"));
             }
     }

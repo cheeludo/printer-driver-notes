@@ -639,7 +639,7 @@ public final class Countryside {
             if (rocky && (r >>> 8) % 11 == 0) s.set(x, g + 1, z, mc((r & 1) == 0 ? "mossy_cobblestone" : "stone"));
             else if (!rocky && sea > 22 && (r >>> 8) % 5 == 0) s.set(x, g + 1, z, mc((r >>> 12) % 3 == 0 ? "tall_dry_grass" : "short_dry_grass"));
             else if (!rocky && sea > 8 && (r >>> 8) % 97 == 0) s.set(x, g + 1, z, mc("dead_bush"));
-            else if (!rocky && sea < 8 && (r >>> 8) % 211 == 0) s.set(x, g + 1, z, mc("dead_brain_coral_fan"));
+            else if (!rocky && sea < 8 && (r >>> 8) % 211 == 0) s.set(x, g + 1, z, mc("dead_brain_coral_fan[waterlogged=false]"));
             return;
         }
         boolean field = zone == FIELDS && l.field(x, z) && slope <= 1;

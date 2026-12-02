@@ -114,7 +114,7 @@ public final class SandyPoint {
                     if (h % 3 == 0 && du > 0) b.set(x, top + 1, z, mc(h % 2 == 0 ? "short_dry_grass" : "tall_dry_grass"));
                     else if (h % 41 == 0) b.set(x, top + 1, z, mc("dead_bush"));
                 } else if (t > 0 && t < 7 && h % 37 == 0) {
-                    b.set(x, g + 1, z, mc(h % 3 == 0 ? "dead_brain_coral_fan" : h % 3 == 1 ? "dead_tube_coral_fan" : "dead_fire_coral_fan"));
+                    b.set(x, g + 1, z, mc(h % 3 == 0 ? "dead_brain_coral_fan[waterlogged=false]" : h % 3 == 1 ? "dead_tube_coral_fan[waterlogged=false]" : "dead_fire_coral_fan[waterlogged=false]"));
                     shells++;
                 }
             }

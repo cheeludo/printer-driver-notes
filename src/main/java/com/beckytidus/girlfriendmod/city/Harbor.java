@@ -122,7 +122,7 @@ public final class Harbor {
                 else top = "grass_block";
                 b.set(x, g, z, mc(top));
                 if (q < 0 && r >= 45 && r < 57 && h % 3 == 0) b.set(x, g + 1, z, mc(h % 2 == 0 ? "short_dry_grass" : "tall_dry_grass"));
-                else if (q < 0 && r < 45 && t > 6 && h % 61 == 0) b.set(x, g + 1, z, mc(h % 3 == 0 ? "dead_brain_coral_fan" : "dead_tube_coral_fan"));
+                else if (q < 0 && r < 45 && t > 6 && h % 61 == 0) b.set(x, g + 1, z, mc(h % 3 == 0 ? "dead_brain_coral_fan[waterlogged=false]" : "dead_tube_coral_fan[waterlogged=false]"));
                 else if (top.equals("grass_block") && h % 11 == 0) b.set(x, g + 1, z, mc("short_grass"));
             }
         }
@@ -187,7 +187,7 @@ public final class Harbor {
 
     /** The Fish Market: a long timber hall open along the quay, ice counters with the catch on them, barrels, the name. */
     static void fishMarket(BuildQueue.Builder b, int x, int z, int g) {
-        int w = 44, d = 30;
+        int w = 44, d = 52; // (deep enough for the name board along its front)
         for (int dx = 0; dx < w; dx++) for (int dz = 0; dz < d; dz++) {
             b.set(x + dx, g, z + dz, mc("polished_andesite"));
             boolean post = (dx % 6 == 0 || dx == w - 1) && (dz == 0 || dz == d - 1);
@@ -206,7 +206,8 @@ public final class Harbor {
         }
         for (int dz = 2; dz < d - 2; dz += 4) b.set(x + w - 2, g + 1, z + dz, mc("blue_ice"));
         // the name on a board along the front (toward the sea)
-        for (int dz = 2; dz < d - 2; dz++) for (int y = g + 8; y <= g + 14; y++) b.set(x - 1, y, z + dz, mc("white_concrete"));
+        int half = Districts.textWidth("FISH MARKET", 1) / 2 + 3;
+        for (int dz = d / 2 - half; dz <= d / 2 + half; dz++) for (int y = g + 8; y <= g + 14; y++) b.set(x - 1, y, z + dz, mc("white_concrete"));
         Districts.sign(b, "FISH MARKET", z + d / 2, g + 13, x - 2, Direction.WEST, 1, mc("blue_concrete"));
         markets++;
     }
