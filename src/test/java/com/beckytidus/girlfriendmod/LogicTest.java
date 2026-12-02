@@ -1370,6 +1370,28 @@ class LogicTest {
     }
 
     @Test
+    void onASmallMapNoPlaceIsBuiltOnTopOfAnother() {
+        // (the newer places once all fell through to the bridge's spot: built over each other, and over the bridge)
+        var every = com.beckytidus.girlfriendmod.city.Districts.everything();
+        for (int span : new int[]{256, 384, 512}) {
+            java.util.List<String> clashes = new java.util.ArrayList<>();
+            int[][] box = new int[every.length][];
+            for (int i = 0; i < every.length; i++) {
+                var k = every[i];
+                var o = com.beckytidus.girlfriendmod.city.Districts.nearCity(k.id(), 0, 0, span, 0);
+                box[i] = new int[]{o.getX(), o.getZ(), o.getX() + k.w(), o.getZ() + k.d()};
+                // not on the city itself either
+                if (box[i][0] < span && 0 < box[i][2] && box[i][1] < span && 0 < box[i][3]) clashes.add(k.id() + " on the city");
+            }
+            for (int i = 0; i < every.length; i++)
+                for (int j = i + 1; j < every.length; j++)
+                    if (box[i][0] < box[j][2] + 10 && box[j][0] < box[i][2] + 10 && box[i][1] < box[j][3] + 10 && box[j][1] < box[i][3] + 10)
+                        clashes.add(every[i].id() + " / " + every[j].id());
+            assertTrue(clashes.isEmpty(), "span " + span + ": " + clashes);
+        }
+    }
+
+    @Test
     void theOutletMallsLoopIsOneShape() {
         var M = com.beckytidus.girlfriendmod.city.OutletMall.class;
         double loop = com.beckytidus.girlfriendmod.city.OutletMall.LOOP;

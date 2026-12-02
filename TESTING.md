@@ -122,7 +122,7 @@ past the tests, a test that would have caught it is added in the same change.
      farmsteads and cabins each on level ground.
    - The GT race car (`gt_race_car`): kind 7, papaya orange by default, called a "race car", you and her both
      seated; foot down for 2 s reaches over 0.95 blocks a tick; it's really drawn by its own model (20+ frames);
-     braking leaves it on the floor (on the ground, short of the end); the pictures are of a parked one with her in
+     braking leaves it on the floor (on the ground, short of the end); the pictures are of a parked one with you both in
      it that mustn't move under 0.3 blocks (a driven one crept out of the frame): front, side, back, above into the
      cabin, and in the gold and chrome finishes;
      punched into keys it keeps its colour and finish (a black gold-finish car gives black keys with Finish 1). Pink
@@ -141,6 +141,9 @@ past the tests, a test that would have caught it is added in the same change.
      40+ different ways with a few flashing and darker rims; both keep her colour. The nine gold and metallic pieces
      (`tools/make_clothes11.py`) pass the coverage check and are worn in `gym_outfits`, with the metallic and sequin
      finishes on a plain top and skirt.
+   - Small maps (a city without the spread-out world): every place has its own spot round the city, none on top of
+     another or on the city, for cities of 256, 384 and 512 (logic test `onASmallMapNoPlaceIsBuiltOnTopOfAnother`;
+     the newer places once all fell through to the bridge's spot).
    - Sunrise Outlets (`outlet_mall`, DISTRICTS; logic test `theOutletMallsLoopIsOneShape`): 100+ shops, 40+ shop
      names, 6 entrances, 4 anchors (cinema, sports, home, arcade), 40+ food court tables and its 8 counters, 150+
      cinema seats, 30+ arcade machines, 40+ car park lamps, 20+ kiosks, 40+ parked cars; the concourse's floor (on a

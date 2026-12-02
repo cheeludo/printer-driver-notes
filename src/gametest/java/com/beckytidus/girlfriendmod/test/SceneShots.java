@@ -3714,6 +3714,8 @@ public class SceneShots implements FabricClientGameTest {
                         server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend " + id);
                         long t0 = System.currentTimeMillis();
                         com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                        // (the first picture checks your game has every block of it: twice a whole view came out empty)
+                        FRESH_BUILD = true;
                         var lvl = server.overworld();
                         java.util.function.Function<net.minecraft.core.BlockPos, String> bid = q -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(q).getBlock()).getPath();
                         var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, id);
@@ -5770,7 +5772,7 @@ public class SceneShots implements FabricClientGameTest {
                 String spLap = "", spSwim = "", spArch = "", spSkate = "";
                 if (spO != null) {
                     shot(ctx, sp, spO, new double[]{120, 40, 172, 180, 32, 120, 150}, "sports_stadium");
-                    shot(ctx, sp, spO, new double[]{294, 16, 96, 180, 24, 294, 92}, "sports_football");
+                    shot(ctx, sp, spO, look(294, 34, 104, 294, 0, 48), "sports_football"); // (high: over the stand along the field)
                     shot(ctx, sp, spO, new double[]{362, 12, 140, -135, 14, 366, 136}, "sports_baseball");
                     shot(ctx, sp, spO, new double[]{520, 16, 74, 180, 30, 520, 70}, "sports_courts");
                     shot(ctx, sp, spO, new double[]{80, 10, 210, 180, 25, 80, 206}, "sports_pools");
@@ -6628,6 +6630,7 @@ public class SceneShots implements FabricClientGameTest {
             if (TestPlan.want("life_emotes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(30);
+                settle(ctx, 10, 300); // (back from far away: the stage drawn before the first picture)
                 String[] names = {"sip", "phone_check", "phone_call", "water_plants", "read_book", "sweep", "yoga", "jumping_jacks", "air_guitar", "heart_hands",
                     "thumbs_up", "facepalm", "shiver", "sneeze", "head_bob", "rub_eyes", "check_watch", "look_up", "hands_hips", "tiptoe", "bow", "knock",
                     "count_fingers", "kick_pebble", "shuffle", "hug_self", "pat_belly", "wave_both", "brush_hair", "stir"};
@@ -8437,7 +8440,8 @@ public class SceneShots implements FabricClientGameTest {
                 var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
                 car.snapTo(11000.5, y, 11150.5, 0, 0);
                 lvl.addFreshEntity(car);
-                pl.teleportTo(lvl, 11008.5, y, 11150.5, java.util.Set.of(), 90, 0, true);
+                pl.teleportTo(lvl, 11000.5, y, 11150.5, java.util.Set.of(), 0, 0, true);
+                pl.startRiding(car); // (you at the wheel, hands off: she's in her own seat beside you)
                 if (her != null) {
                     her.teleportTo(11001.5, y, 11150.5);
                     her.startRiding(car, true, true);
@@ -9390,6 +9394,18 @@ public class SceneShots implements FabricClientGameTest {
                 still = emptyPicture(f);
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} once more: {}", name, still == null ? "fine now" : still);
             }
+            // still sky with everything said to be drawn (twice the same first view of a district, while the views just
+            // after were fine): the camera a few blocks over, into other sections of the world's grid, and again
+            Vec3[] nudges = {new Vec3(0, 7, 0), new Vec3(6, 3, 6), new Vec3(-6, 3, -6)};
+            for (int k = 0; k < nudges.length && still != null && shotCam; k++) {
+                Vec3 nudged = camNow.add(nudges[k]);
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = nudged);
+                settle(ctx, 40, 400);
+                f = ctx.takeScreenshot(name);
+                still = emptyPicture(f);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} from a few blocks over ({}): {}", name, nudges[k], still == null ? "fine now" : still);
+            }
+            if (shotCam) ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow);
         }
     }
 

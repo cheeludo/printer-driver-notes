@@ -150,7 +150,18 @@ public final class Districts {
             // a world with everything in it: spread out wide, joined by highways
             BlockPos spread = WorldMap.spreadOrigin(p.level().getServer(), k);
             if (spread != null) return spread;
-            return switch (k.id()) {
+            return nearCity(k.id(), x0, z0, s, g);
+        }
+        return inFront(p, k);
+    }
+
+    /**
+     * Where a place goes on a small map (a city, without the spread-out world): each has its own spot round the city,
+     * none on top of another (LogicTest checks every pair).
+     */
+    public static BlockPos nearCity(String id, int x0, int z0, int s, int g) {
+        {
+            return switch (id) {
                 case "vegas" -> new BlockPos(x0 - 10, g, z0 + s + 50 + AirportBuilder.D + 30); // south of the city (past the airport)
                 case "museum" -> new BlockPos(x0 + s + 40, g, z0 - Museum.D - 30);  // north-east, past the beach
                 case "hills" -> new BlockPos(x0 - 10, g, z0 - Hills.D - 40);        // north
@@ -181,10 +192,21 @@ public final class Districts {
                 case "harbor" -> new BlockPos(x0 - 3800, g, z0 - 600);
                 case "isla_azure" -> new BlockPos(x0 - 3800, g, z0 + 2600);
                 case "palmcay" -> new BlockPos(x0 - 3200, g, z0 + 2600);
-                default -> WorldTour.city(k.id()) != null ? WorldTour.slot(x0, z0, s, g, k.id()) // the World Tour: a grid far to the east
+                // the newer places: the outlets, the raceway and the three towns far to the north-east (north of the World
+                // Tour's grid), Los Angeles far to the north on its own
+                case "outlets" -> new BlockPos(x0 + s + 1400, g, z0 - 2100);
+                case "raceway" -> new BlockPos(x0 + s + 2300, g, z0 - 2200);
+                case "dustwater" -> new BlockPos(x0 + s + 1400, g, z0 - 2800);
+                case "altenburg" -> new BlockPos(x0 + s + 2100, g, z0 - 2800);
+                case "oakridge" -> new BlockPos(x0 + s + 2800, g, z0 - 2800);
+                case "losangeles" -> new BlockPos(x0 - 700, g, z0 - 4600);
+                default -> WorldTour.city(id) != null ? WorldTour.slot(x0, z0, s, g, id) // the World Tour: a grid far to the east
                     : new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
             };
         }
+    }
+
+    private static BlockPos inFront(ServerPlayer p, Kind k) {
         // no city: in front of you, but never on top of a place you've already built (it would be flattened): moved
         // along east, past anything in the way, with a gap of 40 between
         BlockPos at = p.blockPosition();
