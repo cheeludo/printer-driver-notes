@@ -20,8 +20,12 @@ import java.util.function.Consumer;
  * arithmetic, tested on its own) and {@link #steps} builds it.
  */
 public final class Roadside {
-    public static final int TREE = 0, BILLBOARD = 1, REST_STOP = 2, FARM_STAND = 3, FARM = 4;
-    public static final String[] KINDS = {"trees", "billboards", "rest stops", "farm stands", "farms"};
+    public static final int TREE = 0, BILLBOARD = 1, REST_STOP = 2, FARM_STAND = 3, FARM = 4, BUS_STOP = 5, PICNIC = 6, POWER = 7, HOMESTEAD = 8, HAY = 9,
+        CAMP = 10, CHAPEL = 11, WRECK = 12, TURBINE = 13;
+    public static final String[] KINDS = {"trees", "billboards", "rest stops", "farm stands", "farms", "bus stops", "picnic spots", "power poles", "homesteads",
+        "hay fields", "campsites", "chapels", "old wrecks", "wind turbines"};
+    /** Power poles: how far apart, and how far out from the road's middle (beyond the trees). */
+    public static final int POLE_EVERY = 40, POLE_OUT = Highways.W / 2 + 15;
     /** Trees: how far apart along the road, how far out from its middle, how long a stretch of one kind is. */
     public static final int TREE_EVERY = 16, TREE_OUT = Highways.W / 2 + 9, STRETCH = 240;
     /** Details built in one step of the world map. */
@@ -72,6 +76,41 @@ public final class Roadside {
             for (double s = 950; s < len - 400; s += 1500, n++) place(g, out, r, i, FARM_STAND, s, n % 2 == 0 ? -side0 : side0, 30, 34, 8, 0);
             n = 0;
             for (double s = 1500; s < len - 700; s += 2600, n++) place(g, out, r, i, FARM, s, n % 2 == 0 ? side0 : -side0, 100, 80, 40, n);
+            // the smaller things, each at its own rhythm, alternating sides
+            n = 0;
+            for (double s = 520; s < len - 300; s += 1150, n++) place(g, out, r, i, BUS_STOP, s, n % 2 == 0 ? -side0 : side0, 10, 5, 3, n);
+            n = 0;
+            for (double s = 760; s < len - 300; s += 1700, n++) place(g, out, r, i, PICNIC, s, n % 2 == 0 ? side0 : -side0, 26, 20, 8, n);
+            n = 0;
+            for (double s = 1180; s < len - 500; s += 2100, n++) place(g, out, r, i, HOMESTEAD, s, n % 2 == 0 ? -side0 : side0, 34, 36, 10, n);
+            n = 0;
+            for (double s = 1840; s < len - 700; s += 3100, n++) place(g, out, r, i, HAY, s, n % 2 == 0 ? side0 : -side0, 60, 46, 14, n);
+            n = 0;
+            for (double s = 2300; s < len - 600; s += 3700, n++) place(g, out, r, i, CAMP, s, n % 2 == 0 ? -side0 : side0, 40, 34, 26, n);
+            n = 0;
+            for (double s = 2800; s < len - 600; s += 4300, n++) place(g, out, r, i, CHAPEL, s, n % 2 == 0 ? side0 : -side0, 22, 30, 14, n);
+            n = 0;
+            for (double s = 1420; s < len - 500; s += 2900, n++) place(g, out, r, i, WRECK, s, n % 2 == 0 ? -side0 : side0, 8, 6, 12, n);
+            n = 0;
+            for (double s = 3400; s < len - 900; s += 5100, n++) place(g, out, r, i, TURBINE, s, n % 2 == 0 ? side0 : -side0, 9, 9, 60, n);
+            // power poles all along one side, beyond the trees, each wired to the one before it
+            int ps = -side0;
+            Detail last = null;
+            for (double s = 140; s < len - 140; s += POLE_EVERY) {
+                if (r.height(s) > 0 || r.height(s - 20) > 0 || r.height(s + 20) > 0) {
+                    last = null;
+                    continue;
+                }
+                Highways.P p = r.at(s);
+                double nx = -r.dz() * ps, nz = r.dx() * ps;
+                int px = (int) Math.floor(p.x() + nx * POLE_OUT), pz = (int) Math.floor(p.z() + nz * POLE_OUT);
+                Detail pole = new Detail(POWER, px - 1, pz - 1, 3, 3, 0, 0, last == null ? Double.NaN : last.x() + 1, last == null ? Double.NaN : last.z() + 1);
+                if (g.clear(pole, i, 10, 2)) {
+                    out.add(pole);
+                    g.add(pole);
+                    last = pole;
+                } else last = null;
+            }
         }
         for (int i = 0; i < roads.size(); i++) {
             Highways.Road r = roads.get(i);
@@ -227,6 +266,15 @@ public final class Roadside {
             case REST_STOP -> restStop(l, d);
             case FARM_STAND -> farmStand(l, d);
             case FARM -> farm(l, d);
+            case BUS_STOP -> busStop(l, d);
+            case PICNIC -> picnic(l, d);
+            case POWER -> pole(b, d, g);
+            case HOMESTEAD -> homestead(l, d);
+            case HAY -> hayField(l, d);
+            case CAMP -> campsite(l, d);
+            case CHAPEL -> chapel(l, d);
+            case WRECK -> wreck(l, d);
+            case TURBINE -> turbine(b, d, g);
             default -> {
             }
         }
@@ -334,6 +382,196 @@ public final class Roadside {
                     if (t > len - 3) for (int y = g + 1; y <= g + 2; y++) b.set(x, y, z, CityBuilder.AIR); // (through the road's barrier)
                 }
         }
+    }
+
+    // ---------------------------------------------------------------- the smaller things
+
+    /** A bus stop: a little glass shelter with a bench, a timetable post with its sign, a bin. */
+    static void busStop(Local l, Detail d) {
+        int g = l.g;
+        l.box(0, g, 0, l.along - 1, g, l.depth - 1, mc("smooth_stone"));
+        l.box(1, g + 1, 3, l.along - 2, g + 3, 3, mc("glass_pane"));
+        for (int u : new int[]{1, l.along - 2}) l.box(u, g + 1, 1, u, g + 3, 3, mc("glass_pane"));
+        l.box(1, g + 4, 0, l.along - 2, g + 4, 3, mc("smooth_stone_slab"));
+        for (int u = 2; u < l.along - 2; u++) l.set(u, g + 1, 2, mc("spruce_stairs[facing=north]"));
+        l.box(l.along - 1, g + 1, 0, l.along - 1, g + 3, 0, mc("iron_bars"));
+        l.set(l.along - 1, g + 4, 0, mc("blue_concrete"));
+        l.set(0, g + 1, 0, mc("composter"));
+        l.drive(l.along / 2, 3, "smooth_stone");
+    }
+
+    /** A picnic spot: tables with benches under shade trees, a grill, a bin, a little gravel parking. */
+    static void picnic(Local l, Detail d) {
+        int g = l.g;
+        l.box(0, g, 0, l.along - 1, g, 5, mc("gravel"));
+        l.drive(l.along / 2, 5, "gravel");
+        for (int k = 0; k < 3; k++) {
+            int u = 4 + k * 8, v = 10 + (k % 2) * 4;
+            l.box(u, g + 1, v, u + 3, g + 1, v, mc("spruce_planks")); // (the table top sits on the legs below)
+            l.set(u, g + 1, v, mc("spruce_fence"));
+            l.set(u + 3, g + 1, v, mc("spruce_fence"));
+            l.box(u, g + 2, v, u + 3, g + 2, v, mc("spruce_slab"));
+            l.box(u, g + 1, v - 1, u + 3, g + 1, v - 1, mc("spruce_slab"));
+            l.box(u, g + 1, v + 1, u + 3, g + 1, v + 1, mc("spruce_slab"));
+            tree(l.b, l.x(u + 1, v + 4), l.z(u + 1, v + 4), g, 0, k);
+        }
+        l.set(l.along - 3, g + 1, 8, mc("blast_furnace"));
+        l.set(2, g + 1, 8, mc("composter"));
+    }
+
+    /** A wooden power pole: a crossarm with three insulators, and wires sagging back to the pole before it. */
+    static void pole(BuildQueue.Builder b, Detail d, int g) {
+        int x = d.x() + 1, z = d.z() + 1, top = g + 11;
+        for (int y = g + 1; y <= top; y++) b.set(x, y, z, mc("stripped_spruce_log"));
+        boolean prevAlongX = !Double.isNaN(d.ax()) && Math.abs(d.ax() - x) > Math.abs(d.az() - z);
+        for (int k = -2; k <= 2; k++) b.set(x + (prevAlongX ? 0 : k), top - 1, z + (prevAlongX ? k : 0), mc("spruce_planks"));
+        for (int k : new int[]{-2, 0, 2}) b.set(x + (prevAlongX ? 0 : k), top, z + (prevAlongX ? k : 0), mc("end_rod"));
+        if (Double.isNaN(d.ax())) return;
+        // the wires: three, each sagging a little in the middle, from this pole's insulators to the last one's
+        double px = d.ax(), pz = d.az(), len = Math.hypot(px - x, pz - z);
+        if (len < 4 || len > 80) return;
+        for (int k : new int[]{-2, 0, 2})
+            for (double t = 0.05; t < 0.96; t += 1.0 / (len * 1.5)) {
+                double sag = 2.2 * 4 * t * (1 - t);
+                int wx = (int) Math.floor(x + (px - x) * t + (prevAlongX ? 0 : k) + 0.5), wz = (int) Math.floor(z + (pz - z) * t + (prevAlongX ? k : 0) + 0.5);
+                b.set(wx, (int) Math.round(top - sag), wz, mc("iron_bars"));
+            }
+    }
+
+    /** A homestead: a small farmhouse with a porch, a picket fence round the yard, the mailbox by the road, a dog house, a garden. */
+    static void homestead(Local l, Detail d) {
+        int g = l.g;
+        String[] walls = {"white_concrete", "light_blue_terracotta", "yellow_terracotta", "white_terracotta"};
+        BlockState wall = mc(walls[Math.floorMod(d.variant(), walls.length)]);
+        // the fence round the yard (a gate at the front)
+        for (int u = 0; u < l.along; u++) for (int v = 0; v < l.depth; v++) {
+            boolean edge = u == 0 || u == l.along - 1 || v == 0 || v == l.depth - 1;
+            l.set(u, g, v, mc("grass_block"));
+            if (edge && !(v == 0 && Math.abs(u - l.along / 2) < 2)) l.set(u, g + 1, v, mc("birch_fence"));
+        }
+        l.drive(l.along / 2, 3, "dirt_path");
+        for (int v = 0; v < 12; v++) for (int u = l.along / 2 - 1; u <= l.along / 2 + 1; u++) l.set(u, g, v, mc("dirt_path"));
+        // the mailbox by the gate
+        l.set(l.along / 2 + 3, g + 1, 0, mc("spruce_fence"));
+        l.set(l.along / 2 + 3, g + 2, 0, mc("blue_concrete"));
+        // the house: one storey and an attic, a porch along the front
+        int u0 = 7, u1 = l.along - 8, v0 = 12, v1 = 26;
+        for (int u = u0; u <= u1; u++)
+            for (int v = v0; v <= v1; v++) {
+                boolean edge = u == u0 || u == u1 || v == v0 || v == v1;
+                l.set(u, g, v, mc("oak_planks"));
+                for (int y = g + 1; y <= g + 4 && edge; y++) l.set(u, y, v, y == g + 2 && (u + v) % 4 == 0 ? mc("glass_pane") : wall);
+            }
+        for (int k = 0; k <= (v1 - v0) / 2; k++) for (int u = u0 - 1; u <= u1 + 1; u++) {
+            l.set(u, g + 5 + k, v0 + k, mc("dark_oak_planks"));
+            l.set(u, g + 5 + k, v1 - k, mc("dark_oak_planks"));
+        }
+        for (int u = u0; u <= u1; u++) l.set(u, g + 4, v0 - 3, mc("spruce_slab"));
+        for (int u = u0; u <= u1; u += 4) l.box(u, g + 1, v0 - 3, u, g + 3, v0 - 3, mc("spruce_fence"));
+        l.box(l.along / 2, g + 1, v0, l.along / 2, g + 2, v0, CityBuilder.AIR);
+        // a dog house, a vegetable patch, a tree
+        l.box(2, g + 1, 28, 4, g + 2, 30, mc("red_terracotta"));
+        l.set(3, g + 1, 28, CityBuilder.AIR);
+        for (int u = l.along - 9; u < l.along - 2; u++) for (int v = 28; v < l.depth - 2; v++) {
+            l.set(u, g, v, mc("farmland[moisture=7]"));
+            l.set(u, g + 1, v, mc(v % 2 == 0 ? "carrots[age=7]" : "potatoes[age=7]"));
+        }
+        tree(l.b, l.x(4, 6), l.z(4, 6), g, 0, d.variant());
+    }
+
+    /** A mown hay field: stripes of cut grass, round bales here and there, a little stack of square bales by the gate. */
+    static void hayField(Local l, Detail d) {
+        int g = l.g;
+        for (int u = 0; u < l.along; u++) for (int v = 0; v < l.depth; v++) {
+            boolean edge = u == 0 || u == l.along - 1 || v == 0 || v == l.depth - 1;
+            l.set(u, g, v, mc(u % 6 < 3 ? "grass_block" : "moss_block"));
+            if (edge && !(v == 0 && u > 2 && u < 8)) l.set(u, g + 1, v, mc("oak_fence"));
+        }
+        long h = Countryside.hash(d.x(), d.z());
+        for (int k = 0; k < 9; k++) {
+            int u = 6 + (int) ((h >>> (k * 5)) % (l.along - 12)), v = 6 + (int) ((h >>> (k * 3 + 1)) % (l.depth - 12));
+            l.box(u, g + 1, v, u + 1, g + 2, v + 1, mc("hay_block"));
+        }
+        l.box(3, g + 1, 3, 6, g + 1, 4, mc("hay_block"));
+        l.box(4, g + 2, 3, 5, g + 2, 4, mc("hay_block"));
+        l.drive(5, 4, "dirt_path");
+    }
+
+    /** A campsite in the trees: tents in colours, a campfire ringed with log seats, a picnic table, a car spot. */
+    static void campsite(Local l, Detail d) {
+        int g = l.g;
+        l.drive(l.along / 2, 4, "dirt_path");
+        for (int v = 0; v < 10; v++) for (int u = l.along / 2 - 2; u <= l.along / 2 + 2; u++) l.set(u, g, v, mc("dirt_path"));
+        String[] colours = {"orange", "green", "blue", "red"};
+        for (int k = 0; k < 4; k++) {
+            int u = 3 + k * 9, v = 18 + (k % 2) * 6;
+            String c = colours[(k + d.variant()) % colours.length];
+            for (int du = 0; du < 5; du++) for (int dv = 0; dv < 5; dv++) {
+                int hgt = 3 - Math.abs(du - 2);
+                if (hgt < 1) continue;
+                l.set(u + du, g + hgt, v + dv, mc(c + "_wool"));
+            }
+            l.set(u + 2, g + 1, v, CityBuilder.AIR);
+        }
+        int cu = l.along / 2, cv = 13;
+        l.set(cu, g + 1, cv, mc("campfire"));
+        for (int[] o : new int[][]{{-3, 0}, {3, 0}, {0, 3}}) l.set(cu + o[0], g + 1, cv + o[1], mc("spruce_log[axis=" + (o[0] == 0 ? "x" : "z") + "]"));
+        for (int k = 0; k < 5; k++) tree(l.b, l.x(1 + k * 9, l.depth - 2), l.z(1 + k * 9, l.depth - 2), g, 2, k);
+    }
+
+    /** A little white country chapel: a steep roof, a steeple with a bell over the door, a few gravestones beside it. */
+    static void chapel(Local l, Detail d) {
+        int g = l.g;
+        l.drive(l.along / 2, 3, "gravel");
+        int u0 = 5, u1 = 16, v0 = 6, v1 = 26;
+        for (int u = u0; u <= u1; u++)
+            for (int v = v0; v <= v1; v++) {
+                boolean edge = u == u0 || u == u1 || v == v0 || v == v1;
+                l.set(u, g, v, mc("spruce_planks"));
+                for (int y = g + 1; y <= g + 6 && edge; y++) l.set(u, y, v, (u == u0 || u == u1) && v % 4 == 0 && y >= g + 2 && y <= g + 4 ? mc("light_blue_stained_glass") : mc("white_concrete"));
+                int k = Math.min(u - u0, u1 - u);
+                l.set(u, g + 7 + k, v, mc("gray_concrete"));
+            }
+        l.box((u0 + u1) / 2, g + 1, v0, (u0 + u1) / 2, g + 3, v0, CityBuilder.AIR);
+        int su = (u0 + u1) / 2;
+        l.box(su - 1, g + 7, v0, su + 1, g + 16, v0 + 2, mc("white_concrete"));
+        l.set(su, g + 15, v0 - 1, mc("bell[attachment=ceiling]"));
+        for (int k = 0; k < 5; k++) l.set(su, g + 17 + k, v0 + 1, mc("white_concrete"));
+        l.set(su, g + 22, v0 + 1, mc("gold_block"));
+        for (int k = 0; k < 4; k++) l.set(1 + (k % 2) * 2, g + 1, 10 + k * 4, mc("andesite_wall"));
+    }
+
+    /** An old wreck in the grass: a rusty car body sunk on its wheels, weeds through it. */
+    static void wreck(Local l, Detail d) {
+        int g = l.g;
+        String body = d.variant() % 2 == 0 ? "brown_terracotta" : "orange_terracotta";
+        l.box(1, g + 1, 1, 6, g + 1, 4, mc(body));
+        l.box(2, g + 2, 1, 5, g + 2, 4, mc(body));
+        l.box(3, g + 3, 1, 4, g + 3, 4, mc("exposed_copper"));
+        for (int[] w : new int[][]{{1, 1}, {6, 1}, {1, 4}, {6, 4}}) l.set(w[0], g + 1, w[1], mc("black_concrete"));
+        l.set(4, g + 2, 1, CityBuilder.AIR);
+        l.set(3, g + 4, 2, mc("tall_grass[half=lower]"));
+        l.set(0, g + 1, 5, mc("dead_bush"));
+    }
+
+    /** A wind turbine: a tall white tower, the nacelle, three long blades (one pointing up), a little hut at its foot. */
+    static void turbine(BuildQueue.Builder b, Detail d, int g) {
+        int x = d.x() + 4, z = d.z() + 4, top = g + 46;
+        for (int y = g + 1; y <= top; y++) {
+            b.set(x, y, z, mc("white_concrete"));
+            if (y < g + 20) {
+                b.set(x + 1, y, z, mc("white_concrete"));
+                b.set(x, y, z + 1, mc("white_concrete"));
+                b.set(x + 1, y, z + 1, mc("white_concrete"));
+            }
+        }
+        for (int k = -1; k <= 2; k++) b.set(x, top + 1, z + k, mc("white_concrete"));
+        for (int t = 0; t < 3; t++) {
+            double a = Math.PI / 2 + t * 2 * Math.PI / 3;
+            for (int r = 1; r <= 18; r++) b.set(x + (int) Math.round(Math.cos(a) * r), top + 1 + (int) Math.round(Math.sin(a) * r), z - 2, mc("white_concrete"));
+        }
+        b.set(x, top + 2, z + 2, mc("red_concrete"));
+        for (int dx = -3; dx <= -1; dx++) for (int dz = 2; dz <= 4; dz++) for (int y = g + 1; y <= g + 3; y++) b.set(x + dx, y, z + dz, mc("light_gray_concrete"));
     }
 
     /** A billboard on two posts, facing the road: a white board in a dark frame, two lines of words, lights under it. */

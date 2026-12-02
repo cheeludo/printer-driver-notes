@@ -510,10 +510,19 @@ class LogicTest {
         places.addAll(coastPlaces());
         var rail = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces()).paths();
         var ds = com.beckytidus.girlfriendmod.city.Roadside.plan(plan, places, rail, 165, 165);
-        int[] n = new int[5];
+        int[] n = new int[com.beckytidus.girlfriendmod.city.Roadside.KINDS.length];
         for (var d : ds) n[d.kind()]++;
         String counts = com.beckytidus.girlfriendmod.city.Roadside.summary(ds);
         assertTrue(n[0] >= 2000 && n[1] >= 20 && n[2] >= 5 && n[3] >= 5 && n[4] >= 3, "roadside: " + counts);
+        // the small things all round: bus stops, picnic spots, power poles (wired up), homesteads, hay fields, campsites,
+        // chapels, old wrecks and wind turbines
+        assertTrue(n[5] >= 15 && n[6] >= 10 && n[7] >= 800 && n[8] >= 8 && n[9] >= 5 && n[10] >= 3 && n[11] >= 2 && n[12] >= 6 && n[13] >= 2, "the smaller things: " + counts);
+        int wired = 0;
+        for (var d : ds) if (d.kind() == com.beckytidus.girlfriendmod.city.Roadside.POWER && !Double.isNaN(d.ax())) {
+            wired++;
+            assertTrue(Math.hypot(d.ax() - d.x() - 1, d.az() - d.z() - 1) <= com.beckytidus.girlfriendmod.city.Roadside.POLE_EVERY + 2, "a wire longer than the gap between poles");
+        }
+        assertTrue(wired >= n[7] * 7 / 10, "most poles are wired to the one before: " + wired + " of " + n[7]);
         for (int i = 0; i < ds.size(); i++) {
             var d = ds.get(i);
             int pad = d.kind() == 0 ? 10 : 18;

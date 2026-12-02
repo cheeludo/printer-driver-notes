@@ -161,6 +161,11 @@ past the tests, a test that would have caught it is added in the same change.
      a butte are there. Altenburg has 80+ houses, 20+ towers, 10 market stalls, 150+ flower boxes; its wall, an open
      gate, the fountain, the river, the castle's keep and a cobbled lane. No unknown block names. Pictures of both from
      above and their main sights.
+   - The small roadside things (`roadside_small`; logic test `theRoadsideDetailsLineTheHighwaysAndNeverLandOnAnything`):
+     along the whole map's highways 15+ bus stops, 10+ picnic spots, 800+ power poles (70%+ wired to the one before,
+     no wire longer than the gap), 8+ homesteads, 5+ hay fields, 3+ campsites, 2+ chapels, 6+ old wrecks and 2+ wind
+     turbines, none on a road, the railway, a place, the beach or each other; in the game one of each is built (the bus
+     shelter's glass and bench, a pole, 300+ blocks of wire between five poles; no unknown block names) and pictured.
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the

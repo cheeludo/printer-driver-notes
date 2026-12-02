@@ -5270,6 +5270,49 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, atO, look(260, 6, 330, 240, 3, 300), "altenburg_bridge");
                 }
             }
+            // the small roadside things, one of each, built beside a strip of road far out (facing it), and pictured
+            if (TestPlan.want("roadside_small")) {
+                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+                final int rx = 60000, rz = 60000;
+                String rsRes = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int g = SceneStage.Y;
+                    for (int x = rx - 10; x < rx + 330; x++) for (int z = rz - 20; z < rz + 70; z++) {
+                        for (int y = g + 1; y < g + 70; y++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, g, z), (z < rz - 2 ? net.minecraft.world.level.block.Blocks.SMOOTH_STONE : net.minecraft.world.level.block.Blocks.GRASS_BLOCK).defaultBlockState());
+                    }
+                    var R = com.beckytidus.girlfriendmod.city.Roadside.class;
+                    java.util.List<com.beckytidus.girlfriendmod.city.Roadside.Detail> ds = new java.util.ArrayList<>();
+                    int[][] kinds = {{5, 10, 5}, {6, 26, 20}, {8, 34, 36}, {9, 60, 46}, {10, 40, 34}, {11, 22, 30}, {12, 8, 6}, {13, 9, 9}};
+                    int x = rx;
+                    for (int[] k : kinds) {
+                        // facing north (toward the road along z = rz - 10), the drive out to it
+                        ds.add(new com.beckytidus.girlfriendmod.city.Roadside.Detail(k[0], x, rz, k[1], k[2], 0, 1, x + k[1] / 2.0, rz - 4));
+                        x += k[1] + 6;
+                    }
+                    // five power poles in a row, each wired to the one before
+                    for (int k = 0; k < 5; k++) {
+                        int px = rx + k * 40, pz = rz - 16;
+                        ds.add(new com.beckytidus.girlfriendmod.city.Roadside.Detail(7, px - 1, pz - 1, 3, 3, 0, 0, k == 0 ? Double.NaN : px - 40, k == 0 ? Double.NaN : pz));
+                    }
+                    com.beckytidus.girlfriendmod.city.BuildQueue.submit(lvl, com.beckytidus.girlfriendmod.city.Roadside.steps(ds, g), null, null);
+                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                    int wires = 0;
+                    for (int xx = rx; xx < rx + 160; xx++) for (int y = g + 7; y <= g + 12; y++) for (int wz : new int[]{rz - 18, rz - 16, rz - 14}) if (bid(lvl, xx, y, wz).equals("iron_bars")) wires++;
+                    return "busShelter=" + bid(lvl, rx + 1, g + 2, rz + 3) + " bench=" + bid(lvl, rx + 4, g + 1, rz + 2) + " wires=" + wires + " pole=" + bid(lvl, rx + 40, g + 5, rz - 16)
+                        + " details=" + ds.size();
+                });
+                int wires = rsRes.matches(".*wires=(\\d+).*") ? Integer.parseInt(rsRes.replaceAll(".*wires=(\\d+).*", "$1")) : 0;
+                String rsUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+                boolean rsOk = rsRes.contains("busShelter=glass_pane") && rsRes.contains("bench=spruce_stairs") && wires >= 300 && rsRes.contains("pole=stripped_spruce_log") && rsUnk.equals("[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK roadside_small {} unknown={} {}", rsRes, rsUnk, rsOk ? "PASS" : "FAIL");
+                net.minecraft.core.BlockPos ro = new net.minecraft.core.BlockPos(rx, SceneStage.Y, rz);
+                shot(ctx, sp, ro, look(20, 8, -14, 60, 3, 20), "roadside_bus_picnic_homestead");
+                shot(ctx, sp, ro, look(110, 14, -18, 160, 3, 30), "roadside_hay_campsite");
+                shot(ctx, sp, ro, look(220, 10, -16, 270, 4, 20), "roadside_chapel_wreck");
+                shot(ctx, sp, ro, look(270, 30, -40, 295, 40, 10), "roadside_turbine");
+                shot(ctx, sp, ro, look(-10, 10, -30, 80, 9, -16), "roadside_power_lines");
+            }
             // the ocean: the land with the coast running through a patch far out, built as the world map builds it: the land coming
             // down to a beach, the sea beyond (deeper further out), and the ships at anchor off the coast (a yacht, a
             // mega yacht and a cruise ship, each the size it really is); pictures of the shore and each ship
