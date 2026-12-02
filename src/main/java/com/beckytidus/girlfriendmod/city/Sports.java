@@ -252,9 +252,12 @@ public final class Sports {
                     skates++;
                 } else if ((!c.onIce || now - c.iceSince < 100) && gf.getCloseness() == Closeness.NONE && !gf.isSulking()) {
                     if (gf.distanceToSqr(p) > 5 * 5) {
-                        // a few blocks behind you: she skates over to you first (the moment to take your hand waits for her)
-                        gf.getNavigation().moveTo(p, 1.3);
-                        if (c.iceSince != -1000) c.iceSince = now;
+                        // a few blocks behind you: she skates over to you first (the moment to take your hand waits for her);
+                        // told to wait, or sitting down, she stays put
+                        if (gf.isFollowingOwner() && !gf.isSitting()) {
+                            if (now % 10 == 0 || gf.getNavigation().isDone()) gf.getNavigation().moveTo(p, 1.3);
+                            if (c.iceSince != -1000) c.iceSince = now;
+                        }
                     } else if (Closeness.start(gf, p, Closeness.SKATE) == null) {
                         skates++;
                         c.iceSince = -1000; // (once she's skated with you, letting go on the ice is up to you)

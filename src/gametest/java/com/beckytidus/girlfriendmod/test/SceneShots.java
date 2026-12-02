@@ -5965,6 +5965,8 @@ public class SceneShots implements FabricClientGameTest {
                         g.life().settle(); // (not pouting from something earlier)
                         g.asks().cancel(pl, true);
                         g.teleportTo(pl.getX() + 2, pl.getY(), pl.getZ() + 7); // (a few blocks behind you: she has to skate over to you)
+                        g.setSittingState(false); // (walking with you, as at the rink: not sat down or told to wait from an earlier scene)
+                        if (!g.isFollowingOwner()) g.toggle();
                     });
                     ctx.waitTicks(40);
                     ctx.runOnClient(mc -> {
@@ -6002,6 +6004,8 @@ public class SceneShots implements FabricClientGameTest {
                             pl.blockPosition().toShortString(), pl.level().getBlockState(pl.blockPosition().below()).getBlock(),
                             mine == lg, mine == null ? "none" : mine.blockPosition().toShortString(), mine == null ? -1 : String.format(java.util.Locale.ROOT, "%.1f", mine.distanceTo(pl)),
                             mine == null ? -1 : mine.getCloseness(), mine != null && mine.isInInteraction(), mine != null && mine.isSulking(), on);
+                        if (mine != null) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input skate: her following={} sitting={} navDone={} path={}",
+                            mine.isFollowingOwner(), mine.isSitting(), mine.getNavigation().isDone(), mine.getNavigation().getPath() == null ? "none" : mine.getNavigation().getPath().getEndNode());
                         if (mine != null) com.beckytidus.girlfriendmod.interaction.Closeness.stop(mine, pl, false);
                         return on;
                     }));
