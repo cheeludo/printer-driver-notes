@@ -1,0 +1,9 @@
+{
+  "name": "Bow Corset, Garters & Stockings",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [],
+  "default_color": "#1E1E22",
+  "category": "Full Body/Lingerie",
+  "texture": "bow_corset_garter_set"
+}

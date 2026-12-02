@@ -1,0 +1,11 @@
+{
+  "name": "Metallic Triangle Bikini",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#C2186B",
+  "texture": "metallic_triangle_bikini"
+}

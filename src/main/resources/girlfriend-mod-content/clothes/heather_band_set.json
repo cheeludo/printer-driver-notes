@@ -1,0 +1,11 @@
+{
+  "name": "Heather Bralette & Band Briefs",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#B0B4BE",
+  "category": "Full Body/Activewear",
+  "texture": "heather_band_set"
+}

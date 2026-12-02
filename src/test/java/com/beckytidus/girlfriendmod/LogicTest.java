@@ -1215,7 +1215,9 @@ class LogicTest {
             "sling_swimsuit", "leopard_micro_bikini", "cutout_trim_micro_bikini", "plunge_ladder_monokini", "latex_zip_catsuit", "latex_halter_mini_dress",
             "lace_trim_bodysuit", "latex_corset_garter_shorts", "latex_corset_leather_leggings", "crop_tank_laceup_shorts", "delivery_crop_uniform",
             // (from his pictures of 2 December)
-            "side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "crop_tee_lounge_set"}) {
+            "side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "crop_tee_lounge_set",
+            // (his second set of 2 December: no brand names or logos, the superhero suits plain bodysuits)
+            "bow_corset_garter_set", "high_neck_bodysuit", "high_neck_sleeveless_bodysuit", "scoop_highcut_bodysuit", "tie_front_crop_set", "zip_long_sleeve_set", "collar_tee_pleated_skirt", "pastel_print_bikini", "striped_micro_bikini", "tricolour_flag_bikini", "banded_bralette_set", "heather_band_set", "floral_underwire_set", "metallic_triangle_bikini", "sparkle_plunge_sling", "coral_lace_garter_set", "oring_halter_lace_set"}) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);
             java.util.function.BiPredicate<Integer, Integer> on = (x, y) -> ((im.getRGB(x, y) >>> 24) & 0xFF) == 255;
@@ -1330,7 +1332,7 @@ class LogicTest {
         // and the tops of the backs of her legs; and white trim came out tinted, because the game recolours anything grey)
         String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
             "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress",
-            "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans"};
+            "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "zip_long_sleeve_set"};
         for (String id : gym) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);

@@ -1,0 +1,11 @@
+{
+  "name": "Tricolour Flag Bikini",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#F7F5EE",
+  "texture": "tricolour_flag_bikini"
+}

@@ -291,7 +291,12 @@ monokini, latex zip catsuit, latex halter mini dress, lace-trim bodysuit, the tw
 shorts, delivery crop uniform), cut-out monokini, tube top & micro shorts
 and cami & micro skirt, and the six from his pictures of 2 December (side-tie triangle bikini, halter crop & biker
 shorts, lace-up slit gown, floral pajama romper, fitted top & skinny jeans, crop tee lounge set; the four fuller ones
-also cover her whole rear) cover both cups fully (the tube top on its own too), the front of her hips down between her legs, the middle of her seat, and the inside top of
+also cover her whole rear), and the seventeen from his second set (bow corset with garters and stockings, high-neck
+bodysuits long-sleeved and sleeveless, scoop high-cut bodysuit, tie-front crop & band briefs, zip-front top & leggings
+(its rear covered too), collared crop tee & pleated mini, pastel print, striped micro, tricolour flag and metallic
+triangle bikinis, banded bralette & briefs, heather bralette & band briefs, rosebud underwire set & leg warmers,
+sparkle plunge sling suit, coral lace garter set, O-ring halter lace set: no brand names or logos, the superhero suits
+plain bodysuits in one colour) cover both cups fully (the tube top on its own too), the front of her hips down between her legs, the middle of her seat, and the inside top of
 each leg. No clothes picture has the stray triangle of fabric by her shoulder (a helper once put the left leg's bit
 of a bottom there: seven pieces had it). In the game they're pictured on her front, side and back with the gym sets
 (`gym_outfits`), the six from 2 December with her hair two-tone (black roots into orange ends: the "Black & orange"

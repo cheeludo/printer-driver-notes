@@ -1,0 +1,11 @@
+{
+  "name": "Banded Bralette & Briefs",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#E8432E",
+  "category": "Full Body/Lingerie",
+  "texture": "banded_bralette_set"
+}

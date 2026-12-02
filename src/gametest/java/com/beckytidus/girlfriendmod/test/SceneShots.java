@@ -7223,7 +7223,9 @@ public class SceneShots implements FabricClientGameTest {
                     "tube_top:F4F0E8:F4F0E8:solid;skirt:1E1E22:1E1E22:latex",
                     // from his pictures of 2 December (the gown with the gothic choker), each also with her hair black and orange
                     "side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown:1E1E22:1E1E22:solid;gothic_lace_choker:1E1E22:1E1E22:solid", "floral_pajama_romper",
-                    "fitted_top_skinny_jeans", "crop_tee_lounge_set"};
+                    "fitted_top_skinny_jeans", "crop_tee_lounge_set",
+                    // his second set of 2 December (the long-sleeve bodysuit with fishnet tights, as in his picture)
+                    "bow_corset_garter_set", "high_neck_bodysuit:2C2E36:2C2E36:solid;thin_fishnet_tights:1E1E22:1E1E22:solid", "high_neck_sleeveless_bodysuit", "scoop_highcut_bodysuit", "tie_front_crop_set", "zip_long_sleeve_set", "collar_tee_pleated_skirt", "pastel_print_bikini", "striped_micro_bikini", "tricolour_flag_bikini", "banded_bralette_set", "heather_band_set", "floral_underwire_set", "metallic_triangle_bikini", "sparkle_plunge_sling", "coral_lace_garter_set", "oring_halter_lace_set"};
                 java.util.Set<String> twoTone = java.util.Set.of("side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "crop_tee_lounge_set");
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;

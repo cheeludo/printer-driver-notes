@@ -1,0 +1,11 @@
+{
+  "name": "Scoop High-Cut Bodysuit",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#1E1E22",
+  "category": "Full Body/Casual",
+  "texture": "scoop_highcut_bodysuit"
+}

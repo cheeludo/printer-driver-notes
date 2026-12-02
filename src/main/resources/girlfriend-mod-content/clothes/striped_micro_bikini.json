@@ -1,0 +1,11 @@
+{
+  "name": "Striped Micro Bikini",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#2C70D6",
+  "texture": "striped_micro_bikini"
+}

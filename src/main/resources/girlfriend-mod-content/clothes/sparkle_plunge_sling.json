@@ -1,0 +1,11 @@
+{
+  "name": "Sparkle Plunge Sling Suit",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#F05AA8",
+  "texture": "sparkle_plunge_sling"
+}

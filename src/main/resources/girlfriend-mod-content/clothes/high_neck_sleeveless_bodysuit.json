@@ -1,0 +1,11 @@
+{
+  "name": "High-Neck Sleeveless Bodysuit",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#D0262E",
+  "category": "Full Body/Casual",
+  "texture": "high_neck_sleeveless_bodysuit"
+}

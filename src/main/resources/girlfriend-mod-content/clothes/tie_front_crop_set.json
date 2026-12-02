@@ -1,0 +1,11 @@
+{
+  "name": "Tie-Front Crop & Band Briefs",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#F4F0E8",
+  "category": "Full Body/Lingerie",
+  "texture": "tie_front_crop_set"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Pastel Print Bikini",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#F6A6C4",
+  "texture": "pastel_print_bikini"
+}
