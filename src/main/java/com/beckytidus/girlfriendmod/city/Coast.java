@@ -33,8 +33,30 @@ public final class Coast {
     private Coast() {
     }
 
-    /** The coast's distance from the middle, in the direction {@code ang} (radians; 0 = east, pi/2 = south). */
+    /** The places on the shore (by id): where each sits, the coast runs nearly straight across it. */
+    static final String[] SHORE = {"sunsetshores", "harbor"};
+    /** Either side of a shore place (radians): straight this far, then blending back into the wild coast over BLEND. */
+    static final double STRAIGHT = 0.078, BLEND = 0.06;
+
+    /**
+     * The coast's distance from the middle, in the direction {@code ang} (radians; 0 = east, pi/2 = south): big lobes
+     * and bays, coves and points on top; and where a place sits on the shore, a nearly straight stretch across it (a
+     * gentle wiggle left in), easing back into the wild coast either side.
+     */
     public static double radius(double ang) {
+        double r = natural(ang);
+        for (String id : SHORE) {
+            double a0 = shoreAngle(id), d = Math.abs(Math.IEEEremainder(ang - a0, 2 * Math.PI));
+            if (d >= STRAIGHT + BLEND) continue;
+            double line = natural(a0) / Math.cos(d) + 10 * Countryside.noise(Math.cos(ang) * 60 + 7.7, Math.sin(ang) * 60 - 3.1);
+            double t = Countryside.smooth((d - STRAIGHT) / BLEND);
+            r = line + (r - line) * t;
+        }
+        return r;
+    }
+
+    /** The wild coast: lobes and bays, coves and points. */
+    static double natural(double ang) {
         double cx = Math.cos(ang), sz = Math.sin(ang);
         double lobes = Countryside.fbm(cx * 2.2 + 31.7, sz * 2.2 - 12.9, 3);
         double coves = Countryside.noise(cx * 11 + 5.3, sz * 11 + 77.1) * 0.7 + Countryside.noise(cx * 29 - 3.1, sz * 29 + 41.9) * 0.3;
