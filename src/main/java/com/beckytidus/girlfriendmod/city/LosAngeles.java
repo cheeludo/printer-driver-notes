@@ -38,7 +38,7 @@ public final class LosAngeles {
     static final int OBS_X = 330, OBS_Z = 70, LAKE_X = 1010, LAKE_Z = 320, PARK_X = 1180, PARK_Z = 285;
     public static BlockPos lastOrigin;
     /** For tests. */
-    public static int towers, palms, stars, mansions, canalHouses, bungalows, billboards, landmarks, theatres, parked, shops, apartments, freewayBlocks;
+    public static int lamps, hydrants, benches, towers, palms, stars, mansions, canalHouses, bungalows, billboards, landmarks, theatres, parked, shops, apartments, freewayBlocks;
     public static int tallest;
 
     private LosAngeles() {
@@ -93,7 +93,7 @@ public final class LosAngeles {
         int x0 = origin.getX(), z0 = origin.getZ();
         int g = Districts.ground(level, origin, W, D);
         lastOrigin = new BlockPos(x0, g, z0);
-        towers = palms = stars = mansions = canalHouses = bungalows = billboards = landmarks = theatres = parked = shops = apartments = freewayBlocks = 0;
+        lamps = hydrants = benches = towers = palms = stars = mansions = canalHouses = bungalows = billboards = landmarks = theatres = parked = shops = apartments = freewayBlocks = 0;
         tallest = 0;
         List<Consumer<BuildQueue.Builder>> steps = new ArrayList<>();
         Districts.flatten(steps, level, x0, z0, W, D, g, 60, mc("grass_block"));
@@ -116,6 +116,7 @@ public final class LosAngeles {
         steps.add(b -> LaLandmarks.unionStation(b, x0, z0, g));
         steps.add(b -> viaduct(b, x0, z0, g));
         steps.add(b -> streetPalms(b, x0, z0, g));
+        steps.add(b -> streetFurniture(b, x0, z0, g));
         for (int f = 0; f < 3; f++) {
             int k = f;
             steps.add(b -> freeway(b, x0, z0, g, k));
@@ -702,6 +703,58 @@ public final class LosAngeles {
                     Districts.palm(b, x0 + lx, g, z0 + lz, 14 + r.nextInt(7));
                     palms++;
                 }
+    }
+
+    /**
+     * The little things on the pavements between the palms: tall street lamps with an arm out over the road, red
+     * hydrants, bus benches with an ad on the back, newspaper boxes, bins.
+     */
+    static void streetFurniture(BuildQueue.Builder b, int x0, int z0, int g) {
+        for (int[] e : EW)
+            for (int lx = e[1] + 14; lx < e[2]; lx += 14)
+                for (int side : new int[]{-1, 1}) {
+                    int lz = e[0] + side * (e[3] - 1);
+                    if (river(lx) || street(lx, lz) == null || crossingNear(lx, lz) || hill(lx, lz) > 0 || Math.abs(lx - FWY_110) < 14) continue;
+                    furniture(b, x0 + lx, z0 + lz, g, Math.floorMod(lx / 14 + side, 4), side, true);
+                }
+        for (int[] n : NS)
+            for (int lz = n[1] + 14; lz < n[2]; lz += 14)
+                for (int side : new int[]{-1, 1}) {
+                    int lx = n[0] + side * (n[3] - 1);
+                    if (street(lx, lz) == null || crossingNear(lx, lz) || hill(lx, lz) > 0 || Math.abs(lz - FWY_10) < 14) continue;
+                    furniture(b, x0 + lx, z0 + lz, g, Math.floorMod(lz / 14 + side, 4), side, false);
+                }
+    }
+
+    /** One thing on a pavement at (x, z): 0 a lamp, 1 a hydrant, 2 a bench, 3 a bin and a newspaper box. side: which kerb. */
+    static void furniture(BuildQueue.Builder b, int x, int z, int g, int kind, int side, boolean alongX) {
+        int ox = alongX ? 0 : -side, oz = alongX ? -side : 0; // (toward the road)
+        switch (kind) {
+            case 0 -> {
+                for (int y = g + 1; y <= g + 8; y++) b.set(x, y, z, mc("gray_concrete"));
+                b.set(x + ox, g + 8, z + oz, mc("gray_concrete"));
+                b.set(x + 2 * ox, g + 8, z + 2 * oz, mc("gray_concrete"));
+                b.set(x + 2 * ox, g + 7, z + 2 * oz, mc("ochre_froglight"));
+                lamps++;
+            }
+            case 1 -> {
+                b.set(x, g + 1, z, mc("red_terracotta"));
+                b.set(x, g + 2, z, mc("red_nether_brick_wall"));
+                hydrants++;
+            }
+            case 2 -> {
+                for (int k = -1; k <= 1; k++) {
+                    int bx = x + (alongX ? k : 0), bz = z + (alongX ? 0 : k);
+                    b.set(bx, g + 1, bz, mc("spruce_stairs[facing=" + (alongX ? (side < 0 ? "north" : "south") : (side < 0 ? "west" : "east")) + "]"));
+                    b.set(bx - ox, g + 2, bz - oz, mc(k == 0 ? "yellow_concrete" : "white_concrete"));
+                }
+                benches++;
+            }
+            default -> {
+                b.set(x, g + 1, z, mc("green_terracotta"));
+                b.set(x + (alongX ? 1 : 0), g + 1, z + (alongX ? 0 : 1), mc("blue_concrete"));
+            }
+        }
     }
 
     static boolean crossingNear(int lx, int lz) {

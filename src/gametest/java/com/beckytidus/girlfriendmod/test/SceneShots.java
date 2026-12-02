@@ -8720,7 +8720,8 @@ public class SceneShots implements FabricClientGameTest {
                     + " billboards=" + com.beckytidus.girlfriendmod.city.LosAngeles.billboards + " theatres=" + com.beckytidus.girlfriendmod.city.LosAngeles.theatres
                     + " shops=" + com.beckytidus.girlfriendmod.city.LosAngeles.shops + " apartments=" + com.beckytidus.girlfriendmod.city.LosAngeles.apartments
                     + " freeway=" + com.beckytidus.girlfriendmod.city.LosAngeles.freewayBlocks + " tallest=" + com.beckytidus.girlfriendmod.city.LosAngeles.tallest
-                    + " landmarks=" + com.beckytidus.girlfriendmod.city.LosAngeles.landmarks + " parked=" + com.beckytidus.girlfriendmod.city.LosAngeles.parked
+                    + " lamps=" + com.beckytidus.girlfriendmod.city.LosAngeles.lamps + " hydrants=" + com.beckytidus.girlfriendmod.city.LosAngeles.hydrants + " benches=" + com.beckytidus.girlfriendmod.city.LosAngeles.benches
+                + " landmarks=" + com.beckytidus.girlfriendmod.city.LosAngeles.landmarks + " parked=" + com.beckytidus.girlfriendmod.city.LosAngeles.parked
                     + " river=" + bid(lvl, x0 + 1348, g - 6, z0 + 500) + " dome=" + bid(lvl, x0 + 330, g + 40 + 11, z0 + 70)
                     + " star=" + bid(lvl, x0 + 93, g, z0 + 223) + " freewayDeck=" + bid(lvl, x0 + 924, g + 8, z0 + 600)
                     + " lake=" + bid(lvl, x0 + 1010, g, z0 + 320) + " homePlate=" + bid(lvl, x0 + 1180, g, z0 + 245) + " canal=" + bid(lvl, x0 + 10, g - 1, z0 + 950);
@@ -8729,7 +8730,7 @@ public class SceneShots implements FabricClientGameTest {
             boolean laOk = laNum.applyAsInt("towers") >= 40 && laNum.applyAsInt("palms") >= 300 && laNum.applyAsInt("stars") >= 300 && laNum.applyAsInt("mansions") >= 10
                 && laNum.applyAsInt("canalHouses") >= 20 && laNum.applyAsInt("bungalows") >= 100 && laNum.applyAsInt("billboards") >= 5 && laNum.applyAsInt("theatres") >= 3
                 && laNum.applyAsInt("shops") >= 30 && laNum.applyAsInt("apartments") >= 30 && laNum.applyAsInt("freeway") >= 30000 && laNum.applyAsInt("tallest") >= 220
-                && laRes.contains("landmarks=1023 ") && laNum.applyAsInt("parked") >= 50 && laRes.contains("river=water") && laRes.contains("dome=oxidized_cut_copper")
+                && laNum.applyAsInt("lamps") >= 200 && laNum.applyAsInt("hydrants") >= 150 && laNum.applyAsInt("benches") >= 150 && laRes.contains("landmarks=1023 ") && laNum.applyAsInt("parked") >= 50 && laRes.contains("river=water") && laRes.contains("dome=oxidized_cut_copper")
                 && laRes.contains("star=pink_terracotta") && laRes.matches(".*freewayDeck=(black|white|yellow)_concrete .*") && laRes.contains("lake=water")
                 && laRes.contains("homePlate=red_sand") && laRes.contains("canal=water");
             String laUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();

@@ -146,7 +146,7 @@ past the tests, a test that would have caught it is added in the same change.
      the cinema and the arcade.
    - Los Angeles (`los_angeles`, DISTRICTS): 40+ towers (the tallest 220+ high), 300+ palms, 300+ stars on the walk
      of fame, 10+ mansions, 20+ canal houses, 100+ bungalows, 5+ billboards, 3+ movie palaces, 30+ shops, 30+
-     apartment buildings, 30,000+ blocks of freeway, 50+ parked cars, and every landmark (the observatory, the record
+     apartment buildings, 30,000+ blocks of freeway, 50+ parked cars, 200+ street lamps, 150+ hydrants, 150+ bus benches, and every landmark (the observatory, the record
      tower, Echo Park, the ballpark, the viaduct, downtown's towers, City Hall, the concert hall, the arena, Union
      Station); the river's water, the observatory's copper dome, a star, the freeway's deck, the lake, home plate, a
      canal; no unknown block names. Pictures: the skyline, from above, Hollywood Boulevard, the observatory, the
