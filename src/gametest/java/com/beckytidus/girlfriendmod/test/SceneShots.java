@@ -1683,7 +1683,7 @@ public class SceneShots implements FabricClientGameTest {
                     pl.teleportTo(lvl, 9000.5, y, 9000.5, java.util.Set.of(), 0, 0, true);
                     for (int x = 8960; x <= 9040; x++) for (int z = 8980; z <= 9100; z++) {
                         for (int yy = y; yy < y + 5; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), ((x / 4 + z / 4) % 2 == 0 ? net.minecraft.world.level.block.Blocks.GRAY_CONCRETE : net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE).defaultBlockState());
+                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace((x / 4 + z / 4) % 2 == 0 ? "gray_concrete" : "light_gray_concrete")).defaultBlockState());
                     }
                     pl.setHealth(pl.getMaxHealth());
                     var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
@@ -4898,7 +4898,7 @@ public class SceneShots implements FabricClientGameTest {
                         boolean alongX = o < 2, bow = o % 2 == 0;
                         java.util.Map<Long, Boolean> blue = new java.util.HashMap<>();
                         com.beckytidus.girlfriendmod.city.Ships.cruiseShip((x, y, z, st) -> {
-                            if (y >= 3 && y <= 7) blue.put(net.minecraft.core.BlockPos.asLong(x, y, z), st.is(net.minecraft.world.level.block.Blocks.BLUE_CONCRETE));
+                            if (y >= 3 && y <= 7) blue.put(net.minecraft.core.BlockPos.asLong(x, y, z), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath().equals("blue_concrete"));
                         }, 0, 0, 260, 40, alongX, bow, 0);
                         for (int side = 0; side < 2; side++) {
                             // the reader's right along the side: facing +z (side 0 lying along x) right is -x; facing -z it is +x;
