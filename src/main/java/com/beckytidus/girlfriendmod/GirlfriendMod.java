@@ -71,9 +71,6 @@ public class GirlfriendMod implements ModInitializer {
 		GirlfriendChatHandler.register();
 		GirlfriendActions.register();
 		ServerTickEvents.END_SERVER_TICK.register(DelayedChatReply::tick);
-		// the land between the places of the world map: drawn a chunk at a time as the world loads it
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> com.beckytidus.girlfriendmod.city.Countryside.onLoad(level, chunk));
-		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Countryside::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.BuildQueue::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.CityLife::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.city.Traffic::tick);

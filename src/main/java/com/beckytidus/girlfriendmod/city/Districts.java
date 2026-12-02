@@ -73,6 +73,16 @@ public final class Districts {
         "Golden Plains: farm country as far as you can see. Huge fields of wheat, sunflowers, pumpkins and melons, an apple orchard, farmsteads with red barns and silos, a windmill and the grain elevator.", "Golden Plains");
     public static final Kind SANDYPOINT = new Kind("sandypoint", "🏖 Sandy Point Beach", SandyPoint.W, SandyPoint.D,
         "Sandy Point Beach: a long beach of soft sand on a clear lagoon. Dunes and beach grass, umbrellas and towels, lifeguard towers, the boardwalk, a pier and the breakwater.", "Sandy Point Beach");
+    public static final Kind SUNSET = new Kind("sunsetshores", "🎡 Sunset Shores", SunsetShores.W, SunsetShores.D,
+        "Sunset Shores, on the north coast: the pier with its little amusement park on the end (the Ferris wheel, the coaster, the carousel and the game stalls), the long beach, the palm-lined Strand, beachfront mansions, and the lighthouse out on the point.", "Sunset Shores");
+    public static final Kind HARBOR = new Kind("harbor", "⚓ West Harbor", Harbor.W, Harbor.D,
+        "West Harbor, on the west coast: fishing boats tied up at the docks, the Fish Market and The Catch, the cruise ship alongside the terminal, and beaches either side.", "West Harbor");
+    public static final Kind AZURE = new Kind("isla_azure", "🏛 Isla Azure", IslandTown.W, IslandTown.D,
+        "Isla Azure, out at sea: a whitewashed island town. Blue domes, flowers over the walls, the church on the square and the windmills on the hill.", "Isla Azure");
+    public static final Kind PALMCAY = new Kind("palmcay", "🌴 Palm Cay", IslandTown.W, IslandTown.D,
+        "Palm Cay, out at sea: a tropical island town in pastel colours, palms everywhere, and the resort on the square with its pool and tiki bar.", "Palm Cay");
+    /** The coast: the places on the shore, and the island towns out at sea. */
+    public static final Kind[] COAST = {SUNSET, HARBOR, AZURE, PALMCAY};
     /** The countryside towns: a ring of their own between the districts and the World Tour. */
     public static final Kind[] TOWNS = {BROOKFIELD, RIVERTON, ESTATES, PINEHOLLOW, PLAINS, SANDYPOINT};
     /** Smaller places added later, each in a gap of its own (so nothing already built moves). */
@@ -95,11 +105,12 @@ public final class Districts {
 
     /** Every district and every World Tour city. */
     public static Kind[] everything() {
-        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + FAR.length + EXTRA.length + TOWNS.length);
+        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + FAR.length + EXTRA.length + TOWNS.length + COAST.length);
         System.arraycopy(TOUR, 0, out, ALL.length, TOUR.length);
         System.arraycopy(FAR, 0, out, ALL.length + TOUR.length, FAR.length);
         System.arraycopy(EXTRA, 0, out, ALL.length + TOUR.length + FAR.length, EXTRA.length);
         System.arraycopy(TOWNS, 0, out, ALL.length + TOUR.length + FAR.length + EXTRA.length, TOWNS.length);
+        System.arraycopy(COAST, 0, out, ALL.length + TOUR.length + FAR.length + EXTRA.length + TOWNS.length, COAST.length);
         return out;
     }
 
@@ -147,6 +158,11 @@ public final class Districts {
                 case "pinehollow" -> new BlockPos(x0 - 1040, g, z0 + 1400);
                 case "plains" -> new BlockPos(x0 - 2600, g, z0 + 1900);
                 case "sandypoint" -> new BlockPos(x0 - 1860, g, z0 + 1900);
+                // the coast, on a small map: further out again, each with its own stretch of sea
+                case "sunsetshores" -> new BlockPos(x0 - 1000, g, z0 - 2600);
+                case "harbor" -> new BlockPos(x0 - 3800, g, z0 - 600);
+                case "isla_azure" -> new BlockPos(x0 - 3800, g, z0 + 2600);
+                case "palmcay" -> new BlockPos(x0 - 3200, g, z0 + 2600);
                 default -> WorldTour.city(k.id()) != null ? WorldTour.slot(x0, z0, s, g, k.id()) // the World Tour: a grid far to the east
                     : new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
             };
@@ -262,6 +278,9 @@ public final class Districts {
             case "pinehollow" -> PineHollow.build(level, p, origin, progress, done);
             case "plains" -> GoldenPlains.build(level, p, origin, progress, done);
             case "sandypoint" -> SandyPoint.build(level, p, origin, progress, done);
+            case "sunsetshores" -> SunsetShores.build(level, p, origin, progress, done);
+            case "harbor" -> Harbor.build(level, p, origin, progress, done);
+            case "isla_azure", "palmcay" -> IslandTown.build(level, p, k.id(), origin, progress, done);
             default -> {
                 WorldTour.City c = WorldTour.city(k.id());
                 if (c != null) WorldTour.build(level, p, c, origin, progress, done);

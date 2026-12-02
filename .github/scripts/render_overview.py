@@ -8,7 +8,10 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-ZONE = {0: (126, 178, 92), 1: (58, 112, 58), 2: (214, 186, 92), 3: (138, 136, 130), 4: (70, 130, 200)}
+ZONE = {0: (126, 178, 92), 1: (58, 112, 58), 2: (214, 186, 92), 3: (138, 136, 130), 4: (40, 104, 182), 5: (234, 216, 164)}
+SHALLOW = (64, 160, 206)
+COAST = (70, 150, 196)
+SHORE_IDS = ("sunsetshores", "harbor", "isla_azure", "palmcay")
 FLAT = (150, 192, 110)
 
 
@@ -66,8 +69,10 @@ def main(src, out):
             base = (236, 240, 244)
         elif zn == 3 and h > 38:
             base = (150, 150, 146)
-        if h == 0 and zn != 4:
+        if h == 0 and zn not in (4, 5):
             base = FLAT
+        if zn == 4 and h >= -1:
+            base = SHALLOW
         # light from the north-west: brighter on slopes facing it
         shade = 1.0 + 0.045 * ((hs[3] - hs[0]) + (hs[1] - hs[0]) * -0.5) - 0.03 * (hs[2] - hs[0])
         shade = max(0.6, min(1.35, shade))
@@ -91,7 +96,7 @@ def main(src, out):
     labels = []
     for bid, bx0, bz0, bx1, bz1, label in sorted(boxes, key=lambda b: b[1] + b[2] + b[3] + b[4]):
         tall = 40 if bid == "city" else 9 if bid in ("airport", "beach", "club", "garage") else 14
-        colour = (90, 96, 120) if bid == "city" else (196, 120, 96) if bid in ("brookfield", "riverton", "estates", "pinehollow", "plains", "sandypoint") else (128, 112, 168)
+        colour = (90, 96, 120) if bid == "city" else (196, 120, 96) if bid in ("brookfield", "riverton", "estates", "pinehollow", "plains", "sandypoint") else COAST if bid in SHORE_IDS else (128, 112, 168)
         top = [proj(bx0, bz0, tall), proj(bx1, bz0, tall), proj(bx1, bz1, tall), proj(bx0, bz1, tall)]
         right = [proj(bx1, bz0, 0), proj(bx1, bz1, 0), proj(bx1, bz1, tall), proj(bx1, bz0, tall)]
         front = [proj(bx0, bz1, 0), proj(bx1, bz1, 0), proj(bx1, bz1, tall), proj(bx0, bz1, tall)]
@@ -107,7 +112,8 @@ def main(src, out):
         d.text((x - w / 2, y - 32), text, fill=(30, 30, 40), font=f)
     # the key
     key = [("Highways", (52, 52, 58)), ("Regional train", (30, 200, 200)), ("High-speed train", (230, 60, 60)), ("Forest", ZONE[1]), ("Fields", ZONE[2]),
-           ("Mountains", ZONE[3]), ("Ponds", ZONE[4]), ("New towns", (196, 120, 96)), ("Districts & World Tour", (128, 112, 168))]
+           ("Mountains", ZONE[3]), ("Sea & ponds", ZONE[4]), ("Beach", ZONE[5]), ("Countryside towns", (196, 120, 96)), ("Coast & islands", COAST),
+           ("Districts & World Tour", (128, 112, 168))]
     kx, ky = 40, 40
     d.rounded_rectangle([kx - 16, ky - 16, kx + 420, ky + len(key) * 40 + 4], radius=12, fill=(255, 255, 255))
     for i, (name, col) in enumerate(key):

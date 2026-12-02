@@ -66,6 +66,7 @@ public final class WorldMap {
         QUEUE.add("@garage");
         QUEUE.add("#roads");
         QUEUE.add("#rails");
+        QUEUE.add("#details");
         QUEUE.add("#land");
         who = p;
         roadsQueued = false;
@@ -170,7 +171,7 @@ public final class WorldMap {
             return;
         }
         if (cmd.equals("#rails")) {
-            lastRail = Railway.prepare(server.overworld(), boxes(server), lastGround != 0 ? lastGround : groundOf(server));
+            lastRail = Railway.prepare(server.overworld(), inland(boxes(server)), lastGround != 0 ? lastGround : groundOf(server));
             GirlfriendMod.LOGGER.info("[world map] railway: {}", railSummary());
             // each line in stretches, each a build of its own (a whole line at once held every chunk it crossed: out of memory)
             if (lastRail != null) for (int i = lastRail.lines().size() - 1; i >= 0; i--)
@@ -178,10 +179,37 @@ public final class WorldMap {
             return;
         }
         if (cmd.equals("#land")) {
-            // the land in between: hills, forests, fields and ponds, kept flat round everything just built
-            var fs = Countryside.features(server);
-            Countryside.save(server, fs, lastGround != 0 ? lastGround : groundOf(server));
-            GirlfriendMod.LOGGER.info("[world map] land: {} places, roads and railway kept flat round", fs.size());
+            // the land between and the coast round it, built in stretches: the hills, forests, fields, mountains,
+            // farmsteads and cabins, the beach, the sea out past it and the ships, round the islands too
+            lastLand = coastLand(server);
+            lastCoast = lastLand == null ? List.of() : lastLand.chunks();
+            GirlfriendMod.LOGGER.info("[world map] land: {} chunks to build, {} places, roads and details kept flat round", lastCoast.size(), lastLand == null ? 0 : lastLand.features.size());
+            for (int k = (lastCoast.size() - 1) / Countryside.STRETCH; k >= 0 && !lastCoast.isEmpty(); k--) QUEUE.add(0, "#land " + k);
+            return;
+        }
+        if (cmd.startsWith("#land ")) {
+            int k = Integer.parseInt(cmd.substring(6).trim());
+            if (lastLand == null || k * Countryside.STRETCH >= lastCoast.size()) return;
+            List<int[]> part = lastCoast.subList(k * Countryside.STRETCH, Math.min(lastCoast.size(), (k + 1) * Countryside.STRETCH));
+            GirlfriendMod.LOGGER.info("[world map] land stretch {} of {}", k + 1, (lastCoast.size() - 1) / Countryside.STRETCH + 1);
+            BuildQueue.submit(server.overworld(), Countryside.steps(server.overworld(), lastLand, part), null, null);
+            return;
+        }
+        if (cmd.equals("#details")) {
+            // the little things between the places, along the highways: tree rows, rest stops, billboards, farms
+            var rail = Railway.built(server);
+            var place = CityLife.place(server);
+            lastDetails = lastPlan == null ? List.of() : Roadside.plan(lastPlan, boxes(server), rail == null ? List.of() : rail.paths(),
+                place == null ? Double.NaN : place.x0() + place.span() / 2, place == null ? Double.NaN : place.z0() + place.span() / 2);
+            GirlfriendMod.LOGGER.info("[world map] roadside: {}", Roadside.summary(lastDetails));
+            for (int k = (lastDetails.size() - 1) / Roadside.PER_STEP; k >= 0 && !lastDetails.isEmpty(); k--) QUEUE.add(0, "#details " + k);
+            return;
+        }
+        if (cmd.startsWith("#details ")) {
+            int k = Integer.parseInt(cmd.substring(9).trim());
+            if (k * Roadside.PER_STEP >= lastDetails.size()) return;
+            int g = lastGround != 0 ? lastGround : groundOf(server);
+            BuildQueue.submit(server.overworld(), Roadside.steps(lastDetails.subList(k * Roadside.PER_STEP, Math.min(lastDetails.size(), (k + 1) * Roadside.PER_STEP)), g), null, null);
             return;
         }
         if (cmd.startsWith("#rail ")) {
@@ -261,6 +289,20 @@ public final class WorldMap {
 
     // ---------------------------------------------------------------- roads
 
+    /** The land built last (its shape and the chunks it's built in), and the roadside details. */
+    public static volatile Countryside.Land lastLand;
+    public static volatile List<int[]> lastCoast = List.of();
+    public static volatile List<Roadside.Detail> lastDetails = List.of();
+
+    /** This world's land: kept flat round everything built, the coast round the city's middle, the shore places building their own stretch. */
+    public static Countryside.Land coastLand(MinecraftServer server) {
+        var place = CityLife.place(server);
+        if (place == null || place.span() <= 0) return null;
+        Countryside.Land l = new Countryside.Land(Countryside.features(server), lastGround != 0 ? lastGround : groundOf(server), place.x0() + place.span() / 2, place.z0() + place.span() / 2);
+        for (Box b : boxes(server)) if (!Double.isNaN(Coast.shoreAngle(b.id()))) l.shore.add(new double[]{b.x0(), b.z0(), b.x1(), b.z1()});
+        return l;
+    }
+
     /** The railway laid last. */
     public static volatile Railway.Built lastRail;
 
@@ -290,7 +332,7 @@ public final class WorldMap {
     /** /girlfriend rails: lays the railway between everything built in this world (again, if it's there already). */
     public static String rails(ServerPlayer p) {
         MinecraftServer server = p.level().getServer();
-        List<Box> every = boxes(server);
+        List<Box> every = inland(boxes(server));
         if (every.size() < 4) return "Build a few places first (the railway joins them): /girlfriend everything builds them all.";
         int g = groundOf(server);
         lastGround = g;
@@ -324,6 +366,27 @@ public final class WorldMap {
         return out;
     }
 
+    /** The places inland: all but the islands and the places on the shore (the railway's, and the highways' first plan). */
+    public static List<Box> inland(List<Box> all) {
+        List<Box> out = new ArrayList<>();
+        for (Box b : all) if (!Coast.onIsland(b.id()) && Double.isNaN(Coast.shoreAngle(b.id()))) out.add(b);
+        return out;
+    }
+
+    /** The places on the shore (each joined by highways of its own, added on after the rest). */
+    public static List<Box> onShore(List<Box> all) {
+        List<Box> out = new ArrayList<>();
+        for (Box b : all) if (!Double.isNaN(Coast.shoreAngle(b.id()))) out.add(b);
+        return out;
+    }
+
+    /** The places roads and the railway reach: all but the islands (boats, or the travel menu, for those). */
+    public static List<Box> connected(List<Box> all) {
+        List<Box> out = new ArrayList<>();
+        for (Box b : all) if (!Coast.onIsland(b.id())) out.add(b);
+        return out;
+    }
+
     /** The ring road round some places (the box it runs along). */
     public static Box ring(List<Box> some) {
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -339,7 +402,7 @@ public final class WorldMap {
     /** Plans every road: the city's own streets now, the highways as steps after. Returns a summary. */
     public static String roads(ServerLevel level) {
         MinecraftServer server = level.getServer();
-        List<Box> every = boxes(server);
+        List<Box> every = inland(boxes(server)), shore = onShore(boxes(server));
         if (every.size() < 2) return "nothing to join";
         var place = CityLife.place(server);
         int g = place != null ? place.ground() : Districts.origin(server, every.get(0).id()) != null ? Districts.origin(server, every.get(0).id()).getY() : level.getSeaLevel();
@@ -349,6 +412,7 @@ public final class WorldMap {
         far.removeAll(all);
         lastGround = g;
         lastPlan = far.isEmpty() ? null : Highways.plan(far, all.isEmpty() ? null : ring(all));
+        if (lastPlan != null && !shore.isEmpty()) Highways.addShore(lastPlan, far, all.isEmpty() ? null : ring(all), shore);
         List<Line> lines = all.size() < 2 ? new ArrayList<>() : plan(all);
         lastLines.clear();
         lastLines.addAll(lines);

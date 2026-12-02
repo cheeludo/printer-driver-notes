@@ -276,6 +276,19 @@ class LogicTest {
     /** The places of a spread-out world round a city at (0, 0)-(330, 330) with its airport south of it. */
     static List<WorldMap.Box> spreadPlaces() {
         List<WorldMap.Box> out = new java.util.ArrayList<>();
+        for (WorldMap.Box b : allSpreadPlaces()) if (!coastIds().contains(b.id())) out.add(b);
+        return out;
+    }
+
+    static Set<String> coastIds() {
+        Set<String> ids = new HashSet<>();
+        for (Districts.Kind k : Districts.COAST) ids.add(k.id());
+        return ids;
+    }
+
+    /** Every place, the coast's too. */
+    static List<WorldMap.Box> allSpreadPlaces() {
+        List<WorldMap.Box> out = new java.util.ArrayList<>();
         var at = Highways.spread(165, 165);
         for (Districts.Kind k : Districts.everything()) {
             int[] o = at.get(k.id());
@@ -285,6 +298,277 @@ class LogicTest {
         return out;
     }
 
+    /** The places on the coast: the shore places and the island towns. */
+    static List<WorldMap.Box> coastPlaces() {
+        List<WorldMap.Box> out = new java.util.ArrayList<>();
+        for (WorldMap.Box b : allSpreadPlaces()) if (coastIds().contains(b.id())) out.add(b);
+        return out;
+    }
+
+    /** How far inland a spot is (negative: at sea) in the spread-out world round (165, 165). */
+    static double inlandAt(double x, double z) {
+        return com.beckytidus.girlfriendmod.city.Coast.inland(x - 165, z - 165);
+    }
+
+    /** Points round a box's edge, every {@code step}. */
+    static List<double[]> edge(WorldMap.Box b, int step) {
+        List<double[]> out = new java.util.ArrayList<>();
+        for (int x = b.x0(); x <= b.x1(); x += step) {
+            out.add(new double[]{x, b.z0()});
+            out.add(new double[]{x, b.z1()});
+        }
+        for (int z = b.z0(); z <= b.z1(); z += step) {
+            out.add(new double[]{b.x0(), z});
+            out.add(new double[]{b.x1(), z});
+        }
+        return out;
+    }
+
+    // ---------------------------------------------------------------- the coast
+
+    @Test
+    void theCoastlineIsImperfectSmoothAndClearOfEverythingInland() {
+        var C = com.beckytidus.girlfriendmod.city.Coast.class;
+        double lo = 1e9, hi = -1e9, prev = com.beckytidus.girlfriendmod.city.Coast.radius(0), maxStep = 0;
+        int turns = 0;
+        double lastD = 0;
+        for (int i = 1; i <= 7200; i++) {
+            double r = com.beckytidus.girlfriendmod.city.Coast.radius(2 * Math.PI * i / 7200);
+            lo = Math.min(lo, r);
+            hi = Math.max(hi, r);
+            maxStep = Math.max(maxStep, Math.abs(r - prev));
+            double d = r - prev;
+            if (d * lastD < 0) turns++;
+            if (d != 0) lastD = d;
+            prev = r;
+        }
+        // not a circle: big bays and headlands, and coves and points along it
+        assertTrue(hi - lo > 700, "the coast is nearly round: it only swings " + (int) (hi - lo));
+        assertTrue(turns > 40, "hardly any coves: " + turns);
+        // but no cliffs in it (one step round, 7 blocks of shore, moves it less than 12)
+        assertTrue(maxStep < 12, "a jump of " + maxStep + " in the coastline");
+        // every place inland (the city's neighbours, the districts, the towns, the World Tour) at least 300 from the sea
+        for (WorldMap.Box b : railPlaces())
+            for (double[] q : edge(b, 20)) assertTrue(inlandAt(q[0], q[1]) >= 300, b.id() + " is only " + (int) inlandAt(q[0], q[1]) + " from the sea");
+        // the railway too
+        var rail = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces());
+        for (var p : rail.paths()) for (int i = 0; i < p.n; i += 10) assertTrue(inlandAt(p.x[i], p.z[i]) >= 300, "the railway runs " + (int) inlandAt(p.x[i], p.z[i]) + " from the sea at " + (int) p.x[i] + "," + (int) p.z[i]);
+        // and the highways: the ones between inland places 300 from the sea, the shore places' own on land the whole way
+        Highways.Plan plan = Highways.plan(spreadPlaces(), spreadMetro());
+        List<WorldMap.Box> shore = new java.util.ArrayList<>();
+        for (WorldMap.Box b : coastPlaces()) if (!Double.isNaN(com.beckytidus.girlfriendmod.city.Coast.shoreAngle(b.id()))) shore.add(b);
+        assertEquals(2, shore.size(), "two places on the shore");
+        Highways.addShore(plan, spreadPlaces(), spreadMetro(), shore);
+        for (Highways.Road r : plan.roads()) {
+            boolean spur = r.a().equals("sunsetshores") || r.a().equals("harbor") || r.b().equals("sunsetshores") || r.b().equals("harbor");
+            for (Highways.P[] piece : r.pieces()) {
+                double len = piece[0].dist(piece[1]);
+                for (double t = 0; t <= len; t += 20) {
+                    double x = piece[0].x() + (piece[1].x() - piece[0].x()) * t / Math.max(1, len), z = piece[0].z() + (piece[1].z() - piece[0].z()) * t / Math.max(1, len);
+                    double s = inlandAt(x, z);
+                    assertTrue(spur ? s >= 60 : s >= 300, r.a() + " to " + r.b() + " runs " + (int) s + " from the sea at " + (int) x + "," + (int) z);
+                }
+            }
+        }
+    }
+
+    @Test
+    void theShorePlacesSitAstrideTheCoastWithTheSeaOnTheirOpenSide() {
+        for (WorldMap.Box b : coastPlaces()) {
+            double a = com.beckytidus.girlfriendmod.city.Coast.shoreAngle(b.id());
+            if (Double.isNaN(a)) continue;
+            int w = b.x1() - b.x0(), d = b.z1() - b.z0();
+            boolean north = com.beckytidus.girlfriendmod.city.Coast.seaAlongZ(b.id());
+            // the north shore's to the north, the harbour's to the west (east and south kept clear for later)
+            if (b.id().equals("sunsetshores")) assertTrue(north && Math.sin(a) < -0.9, "Sunset Shores isn't on the north coast");
+            else assertTrue(!north && Math.cos(a) < -0.9, b.id() + " isn't on the west coast");
+            // the coast it draws is the land's own (its stand-in is the city's middle exactly)
+            var sh = com.beckytidus.girlfriendmod.city.Shore.stand(b.id(), b.x0(), b.z0(), w, d);
+            assertEquals(165, sh.cx, 0.01, b.id() + "'s coast");
+            assertEquals(165, sh.cz, 0.01, b.id() + "'s coast");
+            assertTrue(sh.straddles(b.x0(), b.z0(), w, d), b.id() + " isn't on the coast");
+            int n = north ? w : d, depth = north ? d : w;
+            int[] wl = sh.waterline(b.x0(), b.z0(), n, depth, north);
+            // the water starts about two fifths of the way across, all along (never all sea or all land)
+            int in = 0;
+            for (int v : wl) if (v > depth * 0.15 && v < depth * 0.65) in++;
+            assertTrue(in > n * 0.95, b.id() + ": the shore wanders off the place (" + in + " of " + n + ")");
+            assertTrue(Math.abs(wl[n / 2] - depth * (1 - com.beckytidus.girlfriendmod.city.Coast.LAND)) < 40, b.id() + ": the shore at the middle is " + wl[n / 2]);
+            // and it isn't ruled straight: it wanders a little
+            int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+            for (int v : wl) {
+                lo = Math.min(lo, v);
+                hi = Math.max(hi, v);
+            }
+            assertTrue(hi - lo >= 6, b.id() + ": a dead straight shore");
+            // built anywhere else (a world with no city), it brings the same stretch of coast along
+            var away = com.beckytidus.girlfriendmod.city.Shore.stand(b.id(), 7000, -9000, w, d);
+            assertArrayEquals(wl, away.waterline(7000, -9000, n, depth, north), b.id() + "'s coast built elsewhere");
+        }
+    }
+
+    @Test
+    void theIslandsAreOutAtSeaWithTheirTownsOnDryLand() {
+        var isles = com.beckytidus.girlfriendmod.city.Coast.ISLES;
+        assertEquals(2, isles.size());
+        for (var i : isles) {
+            assertTrue(com.beckytidus.girlfriendmod.city.Coast.mainland(i.x(), i.z()) < -1500, i.id() + " is too close to the mainland");
+            assertTrue(com.beckytidus.girlfriendmod.city.Coast.inland(i.x(), i.z()) > 300, i.id() + " is hardly an island");
+            for (var j : isles) if (j != i) assertTrue(Math.hypot(i.x() - j.x(), i.z() - j.z()) > i.r() + j.r() + 1000, "the islands run together");
+        }
+        for (WorldMap.Box b : coastPlaces()) {
+            if (!com.beckytidus.girlfriendmod.city.Coast.onIsland(b.id())) continue;
+            for (double[] q : edge(b, 10)) assertTrue(inlandAt(q[0], q[1]) >= 80, b.id() + " runs down to " + (int) inlandAt(q[0], q[1]) + " from the sea");
+        }
+        // no road or railway out to them (boats and the travel menu)
+        List<WorldMap.Box> all = allSpreadPlaces();
+        for (WorldMap.Box b : WorldMap.connected(all)) assertFalse(com.beckytidus.girlfriendmod.city.Coast.onIsland(b.id()), b.id() + " joined by road");
+        for (WorldMap.Box b : WorldMap.inland(all)) assertTrue(!coastIds().contains(b.id()), b.id() + " on the railway");
+        assertEquals(2, WorldMap.onShore(all).size());
+    }
+
+    @Test
+    void shipsAnchorOnlyOutAtSeaAndAreTheirRealSizes() {
+        var land = new com.beckytidus.girlfriendmod.city.Countryside.Land(List.of(), -61, 0, 0);
+        // a stretch of shore that's a place's own: no ship lies in front of it
+        land.shore.add(new double[]{-500, -9300, 500, -8000});
+        int[] count = new int[4];
+        int cell = com.beckytidus.girlfriendmod.city.Countryside.SEA_CELL;
+        int band = com.beckytidus.girlfriendmod.city.Countryside.BAND;
+        for (int cx = -28; cx <= 28; cx++)
+            for (int cz = -28; cz <= 28; cz++) {
+                var sh = land.ship(cx * cell + 3, cz * cell + 3);
+                if (sh == null) continue;
+                count[sh.kind()]++;
+                // inside its own sea square (so two never overlap)
+                assertTrue(sh.x() >= cx * cell && sh.x() + sh.w() <= (cx + 1) * cell && sh.z() >= cz * cell && sh.z() + sh.d() <= (cz + 1) * cell, "a ship off its square");
+                // the size it really is
+                int len = Math.max(sh.w(), sh.d()), wid = Math.min(sh.w(), sh.d());
+                switch (sh.kind()) {
+                    case 1 -> assertTrue(len == 44 && wid == 10, "a yacht " + len + " by " + wid);
+                    case 2 -> assertTrue(len == 110 && wid == 20, "a mega yacht " + len + " by " + wid);
+                    case 3 -> assertTrue(len == 260 && wid == 40, "a cruise ship " + len + " by " + wid);
+                    default -> assertEquals(20, len);
+                }
+                // all of it out at sea, clear of the shore and its places
+                for (int x = sh.x() - 4; x <= sh.x() + sh.w() + 4; x += 4)
+                    for (int z = sh.z() - 4; z <= sh.z() + sh.d() + 4; z += 4) {
+                        assertTrue(land.coast(x, z) < -60, "a ship " + (int) land.coast(x, z) + " from the shore at " + x + "," + z);
+                        assertTrue(land.coast(x, z) > -band, "a ship out past the sea that's built, at " + x + "," + z);
+                        assertFalse(land.inShore(x, z), "a ship in front of a shore place");
+                    }
+                // lying along the coast (its length across the way out)
+                double ax = sh.x() + sh.w() / 2.0, az = sh.z() + sh.d() / 2.0, out = Math.atan2(az, ax);
+                double along = sh.alongX() ? Math.abs(Math.sin(out)) : Math.abs(Math.cos(out));
+                assertTrue(along >= Math.sqrt(0.5) - 1e-9, "a ship pointing out to sea");
+            }
+        // plenty of each, cruise ships the rarest
+        assertTrue(count[0] >= 5 && count[1] >= 5 && count[2] >= 3 && count[3] >= 2, "ships: " + java.util.Arrays.toString(count));
+        assertTrue(count[3] <= count[1], "more cruise ships than yachts");
+    }
+
+    @Test
+    void theWholeLandAndTheSeaRoundItAreBuiltAStretchAtATime() {
+        var land = new com.beckytidus.girlfriendmod.city.Countryside.Land(List.of(), -61, 165, 165);
+        var chunks = land.chunks();
+        Set<Long> seen = new HashSet<>();
+        for (int[] c : chunks) assertTrue(seen.add(((long) c[0] << 32) ^ (c[1] & 0xffffffffL)), "a chunk built twice: " + c[0] + "," + c[1]);
+        // every bit of land, the beach and the sea out to the band's edge (round the islands too)
+        int band = com.beckytidus.girlfriendmod.city.Countryside.BAND;
+        for (int x = -11000; x <= 11000; x += 97)
+            for (int z = -11000; z <= 11000; z += 89) {
+                double s = com.beckytidus.girlfriendmod.city.Coast.inland(x - 165, z - 165);
+                if (s < -band + 20) continue;
+                long k = ((long) Math.floorDiv(x, 16) << 32) ^ (Math.floorDiv(z, 16) & 0xffffffffL);
+                assertTrue(seen.contains(k), "not built at " + x + "," + z + " (" + (int) s + " from the shore)");
+            }
+        // and nothing further out
+        for (int[] c : chunks) assertTrue(com.beckytidus.girlfriendmod.city.Coast.inland(c[0] * 16 + 8 - 165, c[1] * 16 + 8 - 165) > -band - 13, "built far out at sea");
+        // each stretch all in one place (a band of regions, not spread round the map)
+        int st = com.beckytidus.girlfriendmod.city.Countryside.STRETCH;
+        for (int i = 0; i < chunks.size(); i += st) {
+            int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+            for (int j = i; j < Math.min(chunks.size(), i + st); j++) {
+                lo = Math.min(lo, chunks.get(j)[1]);
+                hi = Math.max(hi, chunks.get(j)[1]);
+            }
+            assertTrue(hi - lo < 64, "a stretch spread over " + (hi - lo) + " chunks");
+        }
+        // the same every time
+        var again = new com.beckytidus.girlfriendmod.city.Countryside.Land(List.of(), -61, 165, 165).chunks();
+        assertEquals(chunks.size(), again.size());
+        for (int i = 0; i < chunks.size(); i += 101) assertArrayEquals(chunks.get(i), again.get(i));
+    }
+
+    @Test
+    void theRoadsideDetailsLineTheHighwaysAndNeverLandOnAnything() {
+        Highways.Plan plan = Highways.plan(spreadPlaces(), spreadMetro());
+        List<WorldMap.Box> shore = new java.util.ArrayList<>();
+        for (WorldMap.Box b : coastPlaces()) if (!Double.isNaN(com.beckytidus.girlfriendmod.city.Coast.shoreAngle(b.id()))) shore.add(b);
+        Highways.addShore(plan, spreadPlaces(), spreadMetro(), shore);
+        List<WorldMap.Box> places = new java.util.ArrayList<>(railPlaces());
+        places.addAll(coastPlaces());
+        var rail = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces()).paths();
+        var ds = com.beckytidus.girlfriendmod.city.Roadside.plan(plan, places, rail, 165, 165);
+        int[] n = new int[5];
+        for (var d : ds) n[d.kind()]++;
+        String counts = com.beckytidus.girlfriendmod.city.Roadside.summary(ds);
+        assertTrue(n[0] >= 2000 && n[1] >= 20 && n[2] >= 5 && n[3] >= 5 && n[4] >= 3, "roadside: " + counts);
+        for (int i = 0; i < ds.size(); i++) {
+            var d = ds.get(i);
+            int pad = d.kind() == 0 ? 10 : 18;
+            for (WorldMap.Box p : places) assertFalse(p.hits(d.x(), d.z(), d.x() + d.w(), d.z() + d.d(), pad), KIND(d) + " in " + p.id() + " at " + d.x() + "," + d.z());
+            WorldMap.Box b = new WorldMap.Box("d", d.x(), d.z(), d.x() + d.w(), d.z() + d.d());
+            for (Highways.Road r : plan.roads())
+                for (Highways.P[] piece : r.pieces()) {
+                    double gap = com.beckytidus.girlfriendmod.city.Roadside.pointBoxForTests(piece[0], piece[1], b);
+                    assertTrue(gap >= Highways.W / 2.0 + 3, KIND(d) + " on a highway at " + d.x() + "," + d.z());
+                }
+            for (var p : rail)
+                for (int k = 0; k < p.n; k += 3) {
+                    if (Math.abs(p.x[k] - d.x()) > 200 || Math.abs(p.z[k] - d.z()) > 200) continue;
+                    double dx = Math.max(Math.max(d.x() - p.x[k], 0), p.x[k] - (d.x() + d.w())), dz = Math.max(Math.max(d.z() - p.z[k], 0), p.z[k] - (d.z() + d.d()));
+                    assertTrue(Math.hypot(dx, dz) >= 9, KIND(d) + " under the railway at " + d.x() + "," + d.z());
+                }
+            assertTrue(inlandAt(d.x() + d.w() / 2.0, d.z() + d.d() / 2.0) >= 80, KIND(d) + " on the beach");
+            if (d.kind() != 0) for (int j = i + 1; j < ds.size(); j++) {
+                var o = ds.get(j);
+                assertFalse(o.hits(d.x(), d.z(), d.x() + d.w(), d.z() + d.d(), 2), KIND(d) + " and " + KIND(o) + " on top of each other at " + d.x() + "," + d.z());
+            }
+        }
+        // the same every time
+        var again = com.beckytidus.girlfriendmod.city.Roadside.plan(plan, places, rail, 165, 165);
+        assertEquals(ds, again);
+    }
+
+    private static String KIND(com.beckytidus.girlfriendmod.city.Roadside.Detail d) {
+        return com.beckytidus.girlfriendmod.city.Roadside.KINDS[d.kind()];
+    }
+
+    @Test
+    void theSeaLiesBeyondTheCoastWithABeachBetween() {
+        var land = new com.beckytidus.girlfriendmod.city.Countryside.Land(List.of(), -61, 0, 0);
+        int SEA = com.beckytidus.girlfriendmod.city.Countryside.SEA, BEACH = com.beckytidus.girlfriendmod.city.Countryside.BEACH;
+        for (int deg = 0; deg < 360; deg += 7) {
+            double a = Math.toRadians(deg), r = com.beckytidus.girlfriendmod.city.Coast.radius(a);
+            int[] sea = {(int) Math.round(Math.cos(a) * (r + 90)), (int) Math.round(Math.sin(a) * (r + 90))};
+            int[] deep = {(int) Math.round(Math.cos(a) * (r + 300)), (int) Math.round(Math.sin(a) * (r + 300))};
+            int[] beach = {(int) Math.round(Math.cos(a) * (r - 15)), (int) Math.round(Math.sin(a) * (r - 15))};
+            int[] in = {(int) Math.round(Math.cos(a) * (r - 250)), (int) Math.round(Math.sin(a) * (r - 250))};
+            if (com.beckytidus.girlfriendmod.city.Coast.island(sea[0], sea[1]) > -200 || com.beckytidus.girlfriendmod.city.Coast.island(deep[0], deep[1]) > -200) continue;
+            int hs = land.height(sea[0], sea[1]), hd = land.height(deep[0], deep[1]), hb = land.height(beach[0], beach[1]), hi = land.height(in[0], in[1]);
+            assertTrue(hs < 0 && land.zone(sea[0], sea[1], hs) == SEA, "no sea at " + deg + "°");
+            assertEquals(-3, hd, "the open sea's depth at " + deg + "°");
+            assertEquals(0, hb, "the beach isn't flat at " + deg + "°");
+            assertEquals(BEACH, land.zone(beach[0], beach[1], hb), "no beach at " + deg + "°");
+            assertTrue(hi >= 0 && land.zone(in[0], in[1], hi) != SEA && land.zone(in[0], in[1], hi) != BEACH, "inland is sea at " + deg + "°");
+        }
+        for (var i : com.beckytidus.girlfriendmod.city.Coast.ISLES) {
+            int h = land.height((int) i.x(), (int) i.z());
+            assertTrue(h >= 0 && land.zone((int) i.x(), (int) i.z(), h) != SEA, i.id() + " drawn as sea");
+        }
+    }
+
     static WorldMap.Box spreadMetro() {
         return WorldMap.ring(List.of(new WorldMap.Box("city", -320, -320, 650, 650), new WorldMap.Box("airport", -35, 700, 365, 852),
             new WorldMap.Box("beach", 690, 125, 970, 325), new WorldMap.Box("club", 760, 500, 840, 564), new WorldMap.Box("garage", 700, -200, 780, -140)));
@@ -292,7 +576,7 @@ class LogicTest {
 
     @Test
     void theSpreadOutWorldKeepsEverythingFarApart() {
-        List<WorldMap.Box> all = spreadPlaces();
+        List<WorldMap.Box> all = allSpreadPlaces();
         WorldMap.Box metro = spreadMetro();
         for (int i = 0; i < all.size(); i++) {
             WorldMap.Box a = all.get(i);
@@ -1315,7 +1599,7 @@ class LogicTest {
     void theRailwaysGapIsLeftFreeOfPlaces() {
         // the lanes the line goes out and back in by, north of the city: no place within 150 of them
         double cx = 165, cz = 165;
-        for (var b : spreadPlaces())
+        for (var b : allSpreadPlaces())
             for (double u : new double[]{-com.beckytidus.girlfriendmod.city.Railway.LANE_D, -com.beckytidus.girlfriendmod.city.Railway.LANE_A,
                 com.beckytidus.girlfriendmod.city.Railway.LANE_A, com.beckytidus.girlfriendmod.city.Railway.LANE_C})
                 for (double v = 600; v < Highways.R_OUTER + 600; v += 20) {

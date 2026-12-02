@@ -204,7 +204,7 @@ public final class ThemePark {
     }
 
     /** The carousel: a round platform under a striped tent roof, horses on poles, lights round the edge. */
-    private static void carousel(BuildQueue.Builder b, int cx, int cz, int g) {
+    static void carousel(BuildQueue.Builder b, int cx, int cz, int g) {
         for (int dx = -9; dx <= 9; dx++) for (int dz = -9; dz <= 9; dz++) {
             double r = Math.hypot(dx, dz);
             if (r > 9.4) continue;

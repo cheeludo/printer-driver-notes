@@ -110,13 +110,35 @@ past the tests, a test that would have caught it is added in the same change.
      pines, canoes, the lake), Golden Plains (100,000+ crops, 3 farmsteads, animals, 4 tractors, the orchard, dirt
      roads), Sandy Point (umbrellas, 2 lifeguard towers, buoys, shells; dry sand, wet sand at the water, water 1 deep
      on sand at the edge and deeper further out, rocks at the far end); no unknown block names. Pictures of each.
-   - The countryside (`countryside`, DISTRICTS): a land file for a patch far out with a road through it and a pillar
-     already standing: the 256 chunks drawn have hills (8+ blocks of rise), trees, few steps over 3 blocks, every
-     column by the road left flat, the pillar and the ground beside it untouched, and a chunk loaded later is drawn on
-     its own. Logic tests: flat in and by places and roads, real hills and ponds away from them, the same land every
+   - The countryside (`countryside`, DISTRICTS): the land for a patch far out with a road through it and a pillar
+     already standing, built the way the world map builds it: the 256 chunks have hills (8+ blocks of rise), trees, few
+     steps over 3 blocks, every column by the road left flat, the pillar and the ground beside it untouched; and a
+     chunk loaded later (walking into it) is left exactly as it was: nothing is ever drawn while you play. Logic tests: flat in and by places and roads, real hills and ponds away from them, the same land every
      time (and looking only at what's near changes nothing), hardly any cliffs outside the mountains, every kind of
      country (meadow, forest, fields, mountains), trees one per grid square and never in ponds or by roads,
      farmsteads and cabins each on level ground.
+   - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
+     umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
+     shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the
+     sea with air under it, the platform, the Ferris wheel's hub, the carousel's pole, 400+ blocks of coaster track),
+     West Harbor (12+ fishing boats at 2 docks, the Fish Market's ice counters and The Catch's stalls, the dredged
+     basin, the stone quay, the cruise ship at the terminal: 15,000+ blocks and 38+ high, the gangway; 2 harbour
+     lights, beaches either side), Isla Azure (80+ houses, 10+ blue domes, 3 windmills, the church's dome, the fountain,
+     paved lanes) and Palm Cay (80+ houses, 20+ palms, the resort); no unknown block names. Pictures of each.
+   - The ocean (`ocean`, DISTRICTS): the land with its coastline running through a patch far out, built: water two deep past the
+     shore, a beach (sand, wet sand or rocks) at it, land inland; a yacht, a mega yacht and a cruise ship found off the
+     coast and drawn, each its real size (300+ blocks and 9+ high; 3,000+ and 18+; 30,000+ and 38+). Pictures of the
+     shoreline and each ship. Logic tests: the coastline swings 700+ blocks in and out with 40+ coves and points and no
+     jumps; every inland place, the railway and the inland highways 300+ from the sea, the shore places' highways on
+     land the whole way; the shore places astride the coast (the north one north, the harbour west), their coast the
+     land's own (and the same if built anywhere else), the water two fifths across and wandering; the islands well out
+     to sea with their towns on dry land and no road or railway to them; ships only out at sea, never in front of a
+     shore place, in their own squares, lying along the coast, each kind its real size and cruise ships the rarest;
+     the sea, its depth, the beach and the land in every direction; every chunk of the land and of the sea out to the
+     band's edge built once (round the islands too, nothing further out), each stretch all in one place, the same
+     every time. Roadside details (logic test): 2,000+ trees, 20+ billboards, 5+ rest stops, 5+ farm stands, 3+ farms
+     along the highways, none in a place, on a highway, under the railway, on the beach or on top of another; the
+     same every time.
    - The fitness club (`fitness_club`, DISTRICTS): 20 treadmills (belt and screen), 4 benches and squat racks, the
      dumbbell racks and mirror wall, 20+ yoga mats on the studio's wooden floor, 40+ lockers, 8+ smoothie stools, the
      reception bell, an open door and the name over it; pictures of the front, cardio, weights, studio, changing room and
@@ -171,10 +193,16 @@ past the tests, a test that would have caught it is added in the same change.
      under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a
      highway sign, and publishes girlfriend-world.zip. It also checks the railway: track laid at 97% of the points
      every 250 blocks round every loop, a station for every place and Central Station, and takes pictures of a
-     station on each line and the viaduct. Last it switches on the land between (the land file, from every place,
-     street, highway and the railway), draws three patches of it to photograph, and writes map_overview.txt (every
+     station on each line and the viaduct. Then the roadside details along every highway, and last the land between,
+     built into the world everywhere (every chunk inside the coast and the sea out to the band's edge: kept flat round
+     every place, street, highway, detail and the railway); checked against its plan at 200+ spots all over the map
+     (97%+ as planned, a tenth or more raised into hills, trees), and writes map_overview.txt (every
      place, highway, the railway and the land on a 40-block grid), from which the 3D overview picture is drawn
-     (`.github/scripts/render_overview.py`). Logic test for the highways: every place has at least two.
+     (`.github/scripts/render_overview.py`). Logic test for the highways: every place has at least two. The coast:
+     sea and a beach (or rocks) on the open shore east and south, land on both islands round their towns, a yacht, a
+     mega yacht and a cruise ship at anchor (their decks there); pictures of the coast places from the air, the open
+     shore, the islands' beaches, each ship, and a billboard, a rest stop, a farm stand and a farm. The world goes up
+     in parts under 2 GB (a release file can't be bigger). The coast's places have no station (a highway, or the travel menu and boats for the islands).
 5. **Report** (`.github/scripts/test_report.py`): puts the parts together and writes REPORT.md on the
    scene-shots branch. The run fails on:
    - any failed check;

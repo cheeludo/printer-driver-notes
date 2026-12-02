@@ -4576,9 +4576,10 @@ public class SceneShots implements FabricClientGameTest {
                 npOk &= unk.equals("[]");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK new_places {}unknown={} {}", npOut, unk, npOk ? "PASS" : "FAIL");
             }
-            // the countryside: a land file for a patch far out (a road through it, a little building already there),
-            // the chunks drawn as they load: hills, trees, the flat margin by the road, the building left alone and
-            // the ground round it untouched, then switched off again
+            // the countryside: the land for a patch far out (a road through it, a little building already there), built
+            // the way the world map builds it: hills, trees, the flat margin by the road, the building left alone and the
+            // ground round it untouched; and a chunk you walk into later is left exactly as it is (nothing's drawn while
+            // you play)
             if (TestPlan.want("countryside")) {
                 final int lx0 = 30000, lz0 = 30000;
                 String land = sp.getServer().computeOnServer(server -> {
@@ -4591,7 +4592,7 @@ public class SceneShots implements FabricClientGameTest {
                     List<com.beckytidus.girlfriendmod.city.Countryside.Feature> fs = new ArrayList<>();
                     fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(false, -3000, -3000, 3000, 3000, 0)); // (the stage)
                     fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(true, lx0 - 1000, lz0 + 40, lx0 + 1000, lz0 + 40, 12));
-                    com.beckytidus.girlfriendmod.city.Countryside.save(server, fs, g);
+                    var plan = new com.beckytidus.girlfriendmod.city.Countryside.Land(fs, g);
                     // (a horse standing where a hill will rise: lifted out on top, not buried)
                     lvl.getChunk((lx0 + 200) >> 4, (lz0 + 200) >> 4); // (its chunk loaded first, so it's really there)
                     var horse0 = net.minecraft.world.entity.EntityTypes.HORSE.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
@@ -4601,7 +4602,7 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     var horse = horse0 != null && lvl.addFreshEntity(horse0) ? horse0 : null;
                     int c0 = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn;
-                    com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, lx0, lz0, lx0 + 255, lz0 + 255);
+                    com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, plan, lx0, lz0, lx0 + 255, lz0 + 255);
                     int chunks = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn - c0;
                     int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, logs = 0, leaves = 0, steep = 0, water = 0, flatRoad = 0, roadN = 0;
                     var q = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -4634,22 +4635,23 @@ public class SceneShots implements FabricClientGameTest {
                     String horseOk = horse == null ? "none" : (lvl.getBlockState(horse.blockPosition()).isAir() || !lvl.getBlockState(horse.blockPosition()).isSolid()) ? "onTop" : "buried";
                     if (horse != null) horse.discard();
                     boolean besideUntouched = bid(lvl, lx0 + 130, g, lz0 + 160).equals("grass_block") && bid(lvl, lx0 + 130, g + 1, lz0 + 160).equals("air");
-                    // a chunk loaded later (as you'd walk into it) is drawn too, on its own
+                    // a chunk loaded later (as you'd walk into it) is left as it was: flat grass, nothing on it
                     lvl.getChunk((lx0 + 600) >> 4, (lz0 + 600) >> 4);
-                    com.beckytidus.girlfriendmod.city.Countryside.finishAll(server);
-                    boolean later = lvl.getBlockState(new net.minecraft.core.BlockPos(((lx0 + 600) >> 4) << 4, lvl.getMinY(), ((lz0 + 600) >> 4) << 4)).is(net.minecraft.world.level.block.Blocks.REINFORCED_DEEPSLATE);
+                    int lxs = ((lx0 + 600) >> 4) << 4, lzs = ((lz0 + 600) >> 4) << 4, changed = 0;
+                    for (int dx = 0; dx < 16; dx++) for (int dz = 0; dz < 16; dz++)
+                        if (!bid(lvl, lxs + dx, g, lzs + dz).equals("grass_block") || !bid(lvl, lxs + dx, g + 1, lzs + dz).equals("air")) changed++;
+                    boolean later = changed == 0;
                     return "g=" + g + " chunks=" + chunks + " range=" + (hi - lo) + " logs=" + logs + " leaves=" + leaves + " steep=" + steep + " water=" + water
-                        + " flatByRoad=" + flatRoad + "/" + roadN + " pillar=" + pillar + " besideUntouched=" + besideUntouched + " laterDrawn=" + later + " horse=" + horseOk
+                        + " flatByRoad=" + flatRoad + "/" + roadN + " pillar=" + pillar + " besideUntouched=" + besideUntouched + " laterUntouched=" + later + " horse=" + horseOk
                         + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
                 });
                 var landO = new net.minecraft.core.BlockPos(lx0, Integer.parseInt(land.replaceAll("^g=(-?\\d+).*", "$1")), lz0);
                 shot(ctx, sp, landO, look(128, 70, 20, 128, 10, 160), "countryside_hills");
                 shot(ctx, sp, landO, look(20, 45, 60, 150, 15, 180), "countryside_low");
-                sp.getServer().runOnServer(com.beckytidus.girlfriendmod.city.Countryside::forget);
                 String[] fr = land.replaceAll(".*flatByRoad=(\\d+)/(\\d+).*", "$1 $2").split(" ");
                 boolean lOk = Integer.parseInt(land.replaceAll(".*chunks=(\\d+).*", "$1")) >= 256 && Integer.parseInt(land.replaceAll(".*range=(\\d+).*", "$1")) >= 8
                     && Integer.parseInt(land.replaceAll(".*logs=(\\d+).*", "$1")) >= 20 && Integer.parseInt(land.replaceAll(".*steep=(\\d+).*", "$1")) < 300 && fr[0].equals(fr[1])
-                    && land.contains("pillar=true") && land.contains("besideUntouched=true") && land.contains("laterDrawn=true") && land.contains("unknown=[]")
+                    && land.contains("pillar=true") && land.contains("besideUntouched=true") && land.contains("laterUntouched=true") && land.contains("unknown=[]")
                     && land.contains("horse=onTop");
                 // you, after the pictures out there (a picture spot's chunk drawn while you hovered in it once buried you)
                 String you = sp.getServer().computeOnServer(server -> {
@@ -4658,6 +4660,191 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 lOk &= you.equals("alive=true inBlock=false");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK countryside {} | you: {} {}", land, you, lOk ? "PASS" : "FAIL");
+            }
+            // the coast: Sunset Shores (the sea along its north side, the beach, the Strand, Ocean Avenue, six beachfront
+            // mansions, the pier with its amusement park, the lighthouse on the point), West Harbor (the quays, two docks
+            // with fishing boats, the Fish Market and The Catch, the cruise ship at the terminal), the island towns (Isla
+            // Azure's domes, church and windmills, Palm Cay's resort and palms); every block name real; pictures of each
+            if (TestPlan.want("coast")) {
+                StringBuilder cOut = new StringBuilder();
+                boolean cOk = true;
+                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+                final int PX = com.beckytidus.girlfriendmod.city.SunsetShores.PX;
+                var ssO = sp.getServer().computeOnServer(server -> buildDistrict(server, "sunsetshores"));
+                String ssRes = ssO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = ssO.getX(), g = ssO.getY(), z0 = ssO.getZ();
+                    var S = com.beckytidus.girlfriendmod.city.SunsetShores.class;
+                    int[] wl = com.beckytidus.girlfriendmod.city.SunsetShores.lastWaterline, sh = com.beckytidus.girlfriendmod.city.SunsetShores.lastShore;
+                    int pz0 = com.beckytidus.girlfriendmod.city.SunsetShores.platformZ0;
+                    // the shoreline really follows the coast: not one straight line
+                    int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                    for (int v : wl) {
+                        lo = Math.min(lo, v);
+                        hi = Math.max(hi, v);
+                    }
+                    int red = 0;
+                    for (int x = PX - 70; x <= PX - 20; x++) for (int z = pz0; z <= pz0 + 70; z++) for (int y = g + 4; y <= g + 30; y++) if (bid(lvl, x0 + x, y, z0 + z).equals("red_concrete")) red++;
+                    return "mansions=" + com.beckytidus.girlfriendmod.city.SunsetShores.mansions + " umbrellas=" + com.beckytidus.girlfriendmod.city.SunsetShores.umbrellas
+                        + " lifeguards=" + com.beckytidus.girlfriendmod.city.SunsetShores.lifeguards + " stalls=" + com.beckytidus.girlfriendmod.city.SunsetShores.stalls
+                        + " lighthouses=" + com.beckytidus.girlfriendmod.city.SunsetShores.lighthouses + " boats=" + com.beckytidus.girlfriendmod.city.SunsetShores.boats
+                        + " palms=" + com.beckytidus.girlfriendmod.city.SunsetShores.palms + " shoreWiggle=" + (hi - lo)
+                        + " sea=" + bid(lvl, x0 + 900, g, z0 + 20) + " beach=" + bid(lvl, x0 + 720, g, z0 + wl[720] + 30) + " road=" + bid(lvl, x0 + 720, g, z0 + sh[720] + 108)
+                        + " pierDeck=" + bid(lvl, x0 + PX, g + 3, z0 + wl[PX] - 20) + " platform=" + bid(lvl, x0 + PX - 60, g + 3, z0 + pz0 + 5)
+                        + " wheelHub=" + bid(lvl, x0 + PX + 46, g + 22, z0 + pz0 + 38) + " carousel=" + bid(lvl, x0 + PX, g + 8, z0 + pz0 + 30) + " coaster=" + red
+                        + " lamp=" + bid(lvl, x0 + 70, g + 39, z0 + wl[70] - 28) + " underPier=" + bid(lvl, x0 + PX - 3, g + 1, z0 + wl[PX] - 20);
+                });
+                boolean ssOk = ssRes.contains("mansions=6") && Integer.parseInt(ssRes.replaceAll(".*umbrellas=(\\d+).*", "$1")) >= 20 && ssRes.contains("lifeguards=3")
+                    && ssRes.contains("stalls=8") && ssRes.contains("lighthouses=1") && Integer.parseInt(ssRes.replaceAll(".*boats=(\\d+).*", "$1")) >= 4
+                    && Integer.parseInt(ssRes.replaceAll(".*palms=(\\d+).*", "$1")) >= 60 && Integer.parseInt(ssRes.replaceAll(".*shoreWiggle=(\\d+).*", "$1")) >= 8
+                    && ssRes.contains("sea=water") && ssRes.matches(".*beach=(sand|sandstone) .*") && ssRes.matches(".*road=(gray|yellow|white)_concrete .*")
+                    && ssRes.contains("pierDeck=spruce_planks") && ssRes.contains("platform=spruce_planks") && ssRes.contains("wheelHub=iron_block")
+                    && ssRes.contains("carousel=gold_block") && Integer.parseInt(ssRes.replaceAll(".*coaster=(\\d+).*", "$1")) >= 400 && ssRes.contains("lamp=sea_lantern")
+                    && ssRes.contains("underPier=air");
+                cOut.append("sunsetshores[").append(ssRes).append(ssOk ? "]" : " FAIL]").append(' ');
+                cOk &= ssOk;
+                if (ssO != null) {
+                    int[] wl = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.SunsetShores.lastWaterline.clone());
+                    int[] sh = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.SunsetShores.lastShore.clone());
+                    int pz0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.SunsetShores.platformZ0);
+                    shot(ctx, sp, ssO, look(PX + 50, 18, wl[PX] + 10, PX + 10, 12, pz0 + 50), "sunset_pier");
+                    shot(ctx, sp, ssO, look(PX - 10, 9, pz0 + 92, PX + 20, 14, pz0 + 30), "sunset_amusement_park");
+                    shot(ctx, sp, ssO, look(300, 25, wl[300] - 70, 300, 8, wl[300] + 50), "sunset_beachfront_mansions");
+                    shot(ctx, sp, ssO, look(130, 20, wl[70] - 90, 70, 25, wl[70] - 28), "sunset_lighthouse");
+                    shot(ctx, sp, ssO, look(440, 4, sh[440] + 97, 560, 3, sh[560] + 96), "sunset_strand");
+                }
+                var hbO = sp.getServer().computeOnServer(server -> buildDistrict(server, "harbor"));
+                String hbRes = hbO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = hbO.getX(), g = hbO.getY(), z0 = hbO.getZ();
+                    int q1 = com.beckytidus.girlfriendmod.city.Harbor.harbourQuay, q2 = com.beckytidus.girlfriendmod.city.Harbor.cruiseQuay;
+                    int[] wl = com.beckytidus.girlfriendmod.city.Harbor.lastWaterline;
+                    int ship = 0, shipTop = 0;
+                    for (int x = q2 - 47; x < q2 - 7; x += 2) for (int z = 610; z < 840; z += 2) for (int y = g + 1; y <= g + 45; y++) {
+                        String b = bid(lvl, x0 + x, y, z0 + z);
+                        if (!b.equals("air") && !b.equals("water")) {
+                            ship++;
+                            shipTop = Math.max(shipTop, y - g);
+                        }
+                    }
+                    return "boats=" + com.beckytidus.girlfriendmod.city.Harbor.fishingBoats + " markets=" + com.beckytidus.girlfriendmod.city.Harbor.markets + " stalls=" + com.beckytidus.girlfriendmod.city.Harbor.stalls
+                        + " cruise=" + com.beckytidus.girlfriendmod.city.Harbor.cruiseShips + " docks=" + com.beckytidus.girlfriendmod.city.Harbor.docks + " beacons=" + com.beckytidus.girlfriendmod.city.Harbor.beacons
+                        + " umbrellas=" + com.beckytidus.girlfriendmod.city.Harbor.umbrellas + " basin=" + bid(lvl, x0 + q1 - 20, g - 2, z0 + 400) + " quay=" + bid(lvl, x0 + q1, g, z0 + 400)
+                        + " dock=" + bid(lvl, x0 + q1 - 50, g + 1, z0 + 333) + " ice=" + bid(lvl, x0 + q1 + 11, g + 1, z0 + 273) + " beachSea=" + bid(lvl, x0 + wl[100] - 30, g, z0 + 100)
+                        + " beach=" + bid(lvl, x0 + wl[100] + 20, g, z0 + 100) + " shipBlocks=" + ship + " shipTop=" + shipTop + " gangway=" + bid(lvl, x0 + q2, g + 9, z0 + 717);
+                });
+                boolean hbOk = Integer.parseInt(hbRes.replaceAll(".*boats=(\\d+).*", "$1")) >= 12 && hbRes.contains("markets=2") && Integer.parseInt(hbRes.replaceAll(".*stalls=(\\d+).*", "$1")) >= 15
+                    && hbRes.contains("cruise=1") && hbRes.contains("docks=2") && hbRes.contains("beacons=2") && Integer.parseInt(hbRes.replaceAll(".*umbrellas=(\\d+).*", "$1")) >= 12
+                    && hbRes.contains("basin=water") && hbRes.contains("quay=stone_bricks") && hbRes.contains("dock=spruce_planks") && hbRes.contains("ice=packed_ice")
+                    && hbRes.contains("beachSea=water") && hbRes.matches(".*beach=(sand|sandstone) .*") && Integer.parseInt(hbRes.replaceAll(".*shipBlocks=(\\d+).*", "$1")) >= 15000
+                    && Integer.parseInt(hbRes.replaceAll(".*shipTop=(\\d+).*", "$1")) >= 38 && hbRes.contains("gangway=white_concrete");
+                cOut.append("harbor[").append(hbRes).append(hbOk ? "]" : " FAIL]").append(' ');
+                cOk &= hbOk;
+                if (hbO != null) {
+                    int q1 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Harbor.harbourQuay);
+                    int q2 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Harbor.cruiseQuay);
+                    shot(ctx, sp, hbO, look(q1 + 30, 25, 300, q1 - 55, 2, 395), "harbor_docks");
+                    shot(ctx, sp, hbO, look(q1 - 25, 8, 283, q1 + 20, 6, 283), "harbor_fish_market");
+                    shot(ctx, sp, hbO, look(q1 + 24, 14, 355, q1 + 24, 3, 395), "harbor_the_catch");
+                    shot(ctx, sp, hbO, look(q2 - 140, 30, 650, q2 - 27, 20, 725), "harbor_cruise_ship");
+                }
+                for (String isle : new String[]{"isla_azure", "palmcay"}) {
+                    var iO = sp.getServer().computeOnServer(server -> buildDistrict(server, isle));
+                    String iRes = iO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                        var lvl = server.overworld();
+                        int x0 = iO.getX(), g = iO.getY(), z0 = iO.getZ();
+                        int blue = 0;
+                        for (int y = g + 18; y <= g + 28; y++) if (bid(lvl, x0 + 210, y, z0 + 146).equals("blue_concrete")) blue++;
+                        return "houses=" + com.beckytidus.girlfriendmod.city.IslandTown.houses + " domes=" + com.beckytidus.girlfriendmod.city.IslandTown.domes
+                            + " windmills=" + com.beckytidus.girlfriendmod.city.IslandTown.windmills + " palms=" + com.beckytidus.girlfriendmod.city.IslandTown.palms
+                            + " landmarks=" + com.beckytidus.girlfriendmod.city.IslandTown.landmarks + " fountain=" + bid(lvl, x0 + 210, g + 1, z0 + 200)
+                            + " lane=" + bid(lvl, x0 + 140, g, z0 + 60) + " churchDome=" + blue + " resort=" + bid(lvl, x0 + 170, g + 7, z0 + 140);
+                    });
+                    boolean azure = isle.equals("isla_azure");
+                    boolean iOk = Integer.parseInt(iRes.replaceAll(".*houses=(\\d+).*", "$1")) >= 80 && iRes.contains("landmarks=1") && iRes.contains("fountain=water")
+                        && !iRes.contains("lane=grass_block") && !iRes.contains("lane=air")
+                        && (azure ? Integer.parseInt(iRes.replaceAll(".*domes=(\\d+).*", "$1")) >= 10 && iRes.contains("windmills=3") && !iRes.contains("churchDome=0")
+                        : Integer.parseInt(iRes.replaceAll(".*palms=(\\d+).*", "$1")) >= 20 && !iRes.contains("resort=air"));
+                    cOut.append(isle).append('[').append(iRes).append(iOk ? "]" : " FAIL]").append(' ');
+                    cOk &= iOk;
+                    if (iO != null) {
+                        if (azure) {
+                            shot(ctx, sp, iO, look(210, 20, 235, 210, 14, 160), "isla_azure_square");
+                            shot(ctx, sp, iO, look(72, 16, 112, 72, 10, 62), "isla_azure_windmills");
+                            shot(ctx, sp, iO, look(100, 30, 150, 200, 3, 250), "isla_azure_lanes");
+                        } else {
+                            shot(ctx, sp, iO, look(210, 14, 200, 210, 14, 140), "palmcay_resort");
+                            shot(ctx, sp, iO, look(60, 22, 170, 130, 3, 120), "palmcay_streets");
+                        }
+                    }
+                }
+                String unk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+                cOk &= unk.equals("[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK coast {}unknown={} {}", cOut, unk, cOk ? "PASS" : "FAIL");
+            }
+            // the ocean: the land with the coast running through a patch far out, built as the world map builds it: the land coming
+            // down to a beach, the sea beyond (deeper further out), and the ships at anchor off the coast (a yacht, a
+            // mega yacht and a cruise ship, each the size it really is); pictures of the shore and each ship
+            if (TestPlan.want("ocean")) {
+                final int ox = 80000;
+                String ocean = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    lvl.getChunk(ox >> 4, 0);
+                    int g = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ox, 0) - 1;
+                    double r0 = com.beckytidus.girlfriendmod.city.Coast.radius(0);
+                    int cx = ox - (int) Math.round(r0), cz = 0;
+                    List<com.beckytidus.girlfriendmod.city.Countryside.Feature> fs = new ArrayList<>();
+                    fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(false, -3000, -3000, 3000, 3000, 0)); // (the stage)
+                    var land = new com.beckytidus.girlfriendmod.city.Countryside.Land(fs, g, cx, cz);
+                    int s0 = com.beckytidus.girlfriendmod.city.Countryside.shipsDrawn;
+                    com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, land, ox - 240, -120, ox + 240, 120);
+                    // along z = 0: where the land ends, and what's either side of it
+                    int coastAt = ox;
+                    while (coastAt > ox - 1000 && land.coast(coastAt, 0) < 0) coastAt--;
+                    while (coastAt < ox + 1000 && land.coast(coastAt + 1, 0) >= 0) coastAt++;
+                    StringBuilder ships = new StringBuilder();
+                    java.util.Set<Integer> kinds = new java.util.TreeSet<>();
+                    for (int x = cx - 10000; x < cx + 10000 && kinds.size() < 3; x += com.beckytidus.girlfriendmod.city.Countryside.SEA_CELL)
+                        for (int z = -10000; z < 10000 && kinds.size() < 3; z += com.beckytidus.girlfriendmod.city.Countryside.SEA_CELL) {
+                            var sh = land.ship(x, z);
+                            if (sh == null || sh.kind() == 0 || !kinds.add(sh.kind())) continue;
+                            com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, land, sh.x() - 8, sh.z() - 8, sh.x() + sh.w() + 8, sh.z() + sh.d() + 8);
+                            int solid = 0, top = 0;
+                            for (int a = sh.x(); a < sh.x() + sh.w(); a++) for (int b = sh.z(); b < sh.z() + sh.d(); b++) for (int y = g + 1; y <= g + 50; y++) {
+                                String n = bid(lvl, a, y, b);
+                                if (!n.equals("air") && !n.equals("water")) {
+                                    solid++;
+                                    top = Math.max(top, y - g);
+                                }
+                            }
+                            ships.append(" ship").append(sh.kind()).append('=').append(sh.x()).append(',').append(sh.z()).append(',').append(sh.w()).append(',').append(sh.d())
+                                .append(',').append(sh.alongX() ? 1 : 0).append(" solid").append(sh.kind()).append('=').append(solid).append(" top").append(sh.kind()).append('=').append(top);
+                        }
+                    return "g=" + g + " coastAt=" + coastAt + " sea=" + bid(lvl, coastAt + 60, g, 0) + " seaBelow=" + bid(lvl, coastAt + 60, g - 1, 0) + " shore=" + bid(lvl, coastAt - 12, g, 0)
+                        + " inland=" + bid(lvl, coastAt - 200, g + land.height(coastAt - 200, 0), 0) + " drawnShips=" + (com.beckytidus.girlfriendmod.city.Countryside.shipsDrawn - s0)
+                        + ships + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
+                });
+                int g = Integer.parseInt(ocean.replaceAll("^g=(-?\\d+).*", "$1")), coastAt = Integer.parseInt(ocean.replaceAll(".*coastAt=(-?\\d+).*", "$1"));
+                shot(ctx, sp, new net.minecraft.core.BlockPos(coastAt, g, 0), look(70, 14, -45, -50, 2, 25), "ocean_shoreline");
+                for (int kind = 1; kind <= 3; kind++) {
+                    if (!ocean.contains(" ship" + kind + "=")) continue;
+                    String[] f = ocean.replaceAll(".* ship" + kind + "=(-?\\d+),(-?\\d+),(\\d+),(\\d+),(\\d).*", "$1 $2 $3 $4 $5").split(" ");
+                    int w = Integer.parseInt(f[2]), d = Integer.parseInt(f[3]);
+                    boolean ax = f[4].equals("1");
+                    var so = new net.minecraft.core.BlockPos(Integer.parseInt(f[0]), g, Integer.parseInt(f[1]));
+                    double back = kind == 1 ? 34 : kind == 2 ? 75 : 140, up = kind == 1 ? 10 : kind == 2 ? 24 : 45, ty = kind == 1 ? 4 : kind == 2 ? 9 : 18;
+                    double[] v = ax ? look(w / 2.0 - back * 0.4, up, d + back, w / 2.0, ty, d / 2.0) : look(w + back, up, d / 2.0 - back * 0.4, w / 2.0, ty, d / 2.0);
+                    shot(ctx, sp, so, v, kind == 1 ? "ocean_yacht" : kind == 2 ? "ocean_mega_yacht" : "ocean_cruise_ship");
+                }
+                boolean oOk = ocean.contains("sea=water") && ocean.contains("seaBelow=water") && ocean.matches(".*shore=(sand|sandstone|gravel|andesite|stone) .*")
+                    && !ocean.contains("inland=water") && !ocean.contains("inland=air") && Integer.parseInt(ocean.replaceAll(".*drawnShips=(\\d+).*", "$1")) >= 3
+                    && ocean.contains(" ship1=") && ocean.contains(" ship2=") && ocean.contains(" ship3=") && ocean.contains("unknown=[]");
+                for (int kind = 1; kind <= 3 && oOk; kind++) {
+                    int solid = Integer.parseInt(ocean.replaceAll(".* solid" + kind + "=(\\d+).*", "$1")), top = Integer.parseInt(ocean.replaceAll(".* top" + kind + "=(\\d+).*", "$1"));
+                    // each the size it really is: a yacht a couple of decks, a mega yacht towering, a cruise ship a block of flats
+                    oOk &= kind == 1 ? solid >= 300 && top >= 9 : kind == 2 ? solid >= 3000 && top >= 18 : solid >= 30000 && top >= 38;
+                }
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK ocean {} {}", ocean, oOk ? "PASS" : "FAIL");
             }
             if (TestPlan.want("fitness_club")) {
                 var fO = sp.getServer().computeOnServer(server -> buildDistrict(server, "gym"));
@@ -8625,7 +8812,7 @@ public class SceneShots implements FabricClientGameTest {
             o.append(line).append('\n');
             for (int s = 0; s < p.stopAt.length; s++) o.append("station ").append(l).append(' ').append((int) p.x[p.stopAt[s]]).append(' ').append((int) p.z[p.stopAt[s]]).append('\n');
         }
-        var land = com.beckytidus.girlfriendmod.city.Countryside.land(server);
+        var land = com.beckytidus.girlfriendmod.city.WorldMap.lastLand;
         if (land != null) {
             int step = 40, pad = 600;
             int x0 = minX - pad, z0 = minZ - pad, cols = (maxX - minX + 2 * pad) / step, rows = (maxZ - minZ + 2 * pad) / step;
@@ -8675,13 +8862,13 @@ public class SceneShots implements FabricClientGameTest {
             return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize();
         });
         // one place at a time, with a pause between so the game saves and lets go of the ground it just built
-        for (int guard = 0; guard < 300; guard++) {
+        for (int guard = 0; guard < 2000; guard++) {
             String next = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.WorldMap.nextStep());
             if (next.isEmpty()) break;
             long t0 = System.currentTimeMillis();
             int left = sp.getServer().computeOnServer(com.beckytidus.girlfriendmod.city.WorldMap::stepNow);
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF world map built {} in {}s, {} to go", next, (System.currentTimeMillis() - t0) / 1000, left);
-            ctx.waitTicks(60);
+            ctx.waitTicks(next.startsWith("#land ") ? 30 : 60);
         }
         // a payphone at every place (as the travel map puts them up), so the world's ready to fast travel round
         int phones = sp.getServer().computeOnServer(server -> {
@@ -8757,7 +8944,8 @@ public class SceneShots implements FabricClientGameTest {
                 }
             }
             StringBuilder unserved = new StringBuilder();
-            for (var k : com.beckytidus.girlfriendmod.city.Districts.everything()) if (!served.contains(k.id())) unserved.append(' ').append(k.id());
+            for (var k : com.beckytidus.girlfriendmod.city.Districts.everything())
+                if (!served.contains(k.id()) && !java.util.List.of(com.beckytidus.girlfriendmod.city.Districts.COAST).contains(k)) unserved.append(' ').append(k.id()); // (the coast's: by highway, or boat)
             return "railLines=" + built.lines().size() + " trackLaid=" + laid + "/" + n + (firstMiss.isEmpty() ? "" : " (" + firstMiss + ")") + " noStation=[" + unserved.toString().trim() + "] central=" + served.contains("city")
                 + " stationsBuilt=" + com.beckytidus.girlfriendmod.city.Railway.stationsBuilt;
         });
@@ -8767,29 +8955,104 @@ public class SceneShots implements FabricClientGameTest {
         boolean ok = phones >= 30 && summary.contains("missing=[]") && summary.contains("roadsNotLaid=0") && summary.contains("hwNotLaid=0 ") && summary.contains("bridgeBlocked=0 ")
             && summary.contains("unreached=[] ") && !summary.contains("highways=0 ") && !summary.contains("bridges=0 ") && railOk;
         int furthest = Integer.parseInt(summary.replaceAll(".*furthest=(\\d+).*", "$1"));
-        // the land between: switched on, and drawn in a few spots out in the country to look at (the rest is drawn as you go)
+        // the land between, built into the world everywhere (nothing's drawn while you play): checked against its plan at
+        // spots all over the map; the coast all round (the open shore east and south, the islands' land), and a ship of
+        // each kind at anchor
         String landSum = sp.getServer().computeOnServer(server -> {
-            var land = com.beckytidus.girlfriendmod.city.Countryside.land(server);
+            var land = com.beckytidus.girlfriendmod.city.WorldMap.lastLand;
             if (land == null) return "land=none";
             var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
-            int cx = place.x0() + place.span() / 2, cz = place.z0() + place.span() / 2;
-            int c0 = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn;
-            for (int a : new int[]{30, 150, 260}) {
-                double r = (com.beckytidus.girlfriendmod.city.Highways.R_DISTRICTS + com.beckytidus.girlfriendmod.city.Highways.R_TOWNS) / 2.0;
-                int x = cx + (int) (Math.cos(Math.toRadians(a)) * r), z = cz + (int) (Math.sin(Math.toRadians(a)) * r);
-                com.beckytidus.girlfriendmod.city.Countryside.drawArea(server.overworld(), x - 160, z - 160, x + 160, z + 160);
+            int cx = place.x0() + place.span() / 2, cz = place.z0() + place.span() / 2, g = land.g;
+            var lvl = server.overworld();
+            java.util.Set<String> ground = java.util.Set.of("grass_block", "podzol", "coarse_dirt", "stone", "andesite", "cobblestone", "gravel", "snow_block", "farmland", "dirt_path", "sand",
+                "sandstone", "water", "dirt", "clay", "hay_block", "pumpkin", "melon");
+            int samples = 0, match = 0, raised = 0, trees = 0;
+            String firstOff = "";
+            var q = new net.minecraft.core.BlockPos.MutableBlockPos();
+            for (int sx = -8000; sx <= 8000; sx += 700)
+                for (int sz = -8000; sz <= 8000; sz += 700) {
+                    int x = cx + sx + 37, z = cz + sz + 23;
+                    if (land.coast(x, z) < 60 || land.distance(x, z) < com.beckytidus.girlfriendmod.city.Countryside.PAD + com.beckytidus.girlfriendmod.city.Countryside.RAMP + 10) continue;
+                    int h = land.height(x, z);
+                    String top = bid(lvl, x, g + h, z), above = bid(lvl, x, g + h + 1, z);
+                    samples++;
+                    boolean ok1 = ground.contains(top) && !java.util.Set.of("grass_block", "dirt", "stone", "andesite", "snow_block", "sand", "podzol").contains(above);
+                    if (ok1) match++;
+                    else if (firstOff.isEmpty()) firstOff = x + "," + (g + h) + "," + z + "=" + top + "/" + above;
+                    if (h > 3) raised++;
+                    boolean tree = false;
+                    for (int dx = -3; dx <= 3 && !tree; dx++) for (int dz = -3; dz <= 3 && !tree; dz++)
+                        tree = lvl.getBlockState(q.set(x + dx, g + land.height(x + dx, z + dz) + 2, z + dz)).is(net.minecraft.tags.BlockTags.LOGS);
+                    if (tree) trees++;
+                }
+            COAST_VIEWS.clear();
+            StringBuilder coast = new StringBuilder();
+            for (int a : new int[]{0, 90}) {
+                double r = com.beckytidus.girlfriendmod.city.Coast.radius(Math.toRadians(a));
+                int sx = cx + (int) (Math.cos(Math.toRadians(a)) * (r + 90)), sz = cz + (int) (Math.sin(Math.toRadians(a)) * (r + 90));
+                int bx = cx + (int) (Math.cos(Math.toRadians(a)) * (r - 15)), bz = cz + (int) (Math.sin(Math.toRadians(a)) * (r - 15));
+                coast.append(" sea").append(a).append('=').append(bid(lvl, sx, g, sz)).append(" beach").append(a).append('=').append(bid(lvl, bx, g, bz));
+                COAST_VIEWS.add(view(sx + Math.cos(Math.toRadians(a)) * 40 - Math.sin(Math.toRadians(a)) * 60, g + 16, sz + Math.sin(Math.toRadians(a)) * 40 + Math.cos(Math.toRadians(a)) * 60,
+                    bx, g + 2, bz));
+            }
+            for (var b : com.beckytidus.girlfriendmod.city.WorldMap.boxes(server)) {
+                var isle = com.beckytidus.girlfriendmod.city.Coast.isle(b.id());
+                if (isle == null) continue;
+                int icx = cx + (int) isle.x(), icz = cz + (int) isle.z();
+                int lz = icz + (int) (isle.r() * 0.6);
+                coast.append(' ').append(b.id()).append("Land=").append(land.coast(icx, lz) > 0 && !bid(lvl, icx, g, lz).equals("water") && !bid(lvl, icx, g, lz).equals("air"));
+                COAST_VIEWS.add(view(icx + 60, g + 45, icz + isle.r() + 90, icx, g + 2, icz + isle.r() - 60));
+            }
+            java.util.Set<Integer> kinds = new java.util.TreeSet<>();
+            StringBuilder shipBlocks = new StringBuilder();
+            for (int a = 0; a < 360 && kinds.size() < 3; a += 2)
+                for (int out = 170; out < com.beckytidus.girlfriendmod.city.Countryside.BAND && kinds.size() < 3; out += 60) {
+                    double r = com.beckytidus.girlfriendmod.city.Coast.radius(Math.toRadians(a)) + out;
+                    var sh = land.ship(cx + (int) (Math.cos(Math.toRadians(a)) * r), cz + (int) (Math.sin(Math.toRadians(a)) * r));
+                    if (sh == null || sh.kind() == 0 || !kinds.add(sh.kind())) continue;
+                    int solid = 0;
+                    for (int x = sh.x(); x < sh.x() + sh.w(); x += 2) for (int z = sh.z(); z < sh.z() + sh.d(); z += 2) {
+                        String n = bid(lvl, x, g + 3, z);
+                        if (!n.equals("air") && !n.equals("water")) solid++;
+                    }
+                    shipBlocks.append(" ship").append(sh.kind()).append('=').append(solid);
+                    double back = sh.kind() == 1 ? 40 : sh.kind() == 2 ? 80 : 130, mx = sh.x() + sh.w() / 2.0, mz = sh.z() + sh.d() / 2.0;
+                    COAST_VIEWS.add(sh.alongX() ? view(mx - back * 0.4, g + back * 0.35, sh.z() + sh.d() + back, mx, g + 6, mz)
+                        : view(sh.x() + sh.w() + back, g + back * 0.35, mz - back * 0.4, mx, g + 6, mz));
+                }
+            coast.append(" shipKinds=").append(kinds).append(shipBlocks);
+            // the roadside: the first of each (from the road's edge, looking at it)
+            boolean[] got = new boolean[5];
+            for (var d : com.beckytidus.girlfriendmod.city.WorldMap.lastDetails) {
+                if (d.kind() == com.beckytidus.girlfriendmod.city.Roadside.TREE || got[d.kind()]) continue;
+                got[d.kind()] = true;
+                double mx = d.x() + d.w() / 2.0, mz = d.z() + d.d() / 2.0, ex = d.ax() - mx, ez = d.az() - mz, el = Math.max(1, Math.hypot(ex, ez));
+                COAST_VIEWS.add(view(d.ax() + ex / el * 12, g + (d.kind() == com.beckytidus.girlfriendmod.city.Roadside.FARM ? 22 : 12), d.az() + ez / el * 12, mx, g + 4, mz));
             }
             writeOverview(server);
-            return "land=" + land.features.size() + " features, drawn " + (com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn - c0) + " chunks to look at";
+            return "land=" + land.features.size() + " features, " + com.beckytidus.girlfriendmod.city.WorldMap.lastCoast.size() + " chunks built; samples=" + samples + " matchPlan=" + match
+                + (firstOff.isEmpty() ? "" : " (" + firstOff + ")") + " raised=" + raised + " trees=" + trees + " roadside=[" + com.beckytidus.girlfriendmod.city.Roadside.summary(com.beckytidus.girlfriendmod.city.WorldMap.lastDetails) + "] |" + coast;
         });
         summary = summary + " | " + landSum;
-        ok &= landSum.startsWith("land=") && !landSum.equals("land=none");
+        boolean landOk = landSum.startsWith("land=") && !landSum.equals("land=none") && landSum.contains("sea0=water") && landSum.contains("sea90=water")
+            && landSum.matches(".*beach0=(sand|sandstone|gravel|andesite|stone) .*") && landSum.matches(".*beach90=(sand|sandstone|gravel|andesite|stone) .*")
+            && landSum.contains("isla_azureLand=true") && landSum.contains("palmcayLand=true") && landSum.contains("shipKinds=[1, 2, 3]");
+        if (landOk) {
+            int samples = Integer.parseInt(landSum.replaceAll(".*samples=(\\d+).*", "$1")), match = Integer.parseInt(landSum.replaceAll(".*matchPlan=(\\d+).*", "$1"));
+            int raised = Integer.parseInt(landSum.replaceAll(".*raised=(\\d+).*", "$1")), trees = Integer.parseInt(landSum.replaceAll(".*trees=(\\d+).*", "$1"));
+            // the land built everywhere as planned (all but a few spots), with real hills and trees out in the country
+            landOk = samples >= 200 && match >= samples * 0.97 && raised >= samples / 10 && trees >= samples / 20;
+            for (int k = 1; k <= 3; k++) landOk &= Integer.parseInt(landSum.replaceAll(".* ship" + k + "=(\\d+).*", "$1")) >= (k == 1 ? 60 : k == 2 ? 300 : 1500);
+            landOk &= !landSum.matches(".*roadside=\\[0 trees.*") && !landSum.contains(" 0 rest stops") && !landSum.contains(" 0 billboards") && !landSum.contains(" 0 farms");
+        }
+        ok &= landOk;
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_export {} payphones={} {}", summary, phones, ok && furthest > 5000 ? "PASS" : "FAIL");
         // pictures from the air: over the city, the districts, the World Tour
         java.util.List<double[]> views = sp.getServer().computeOnServer(server -> {
             java.util.List<double[]> v = new java.util.ArrayList<>();
             for (var b : com.beckytidus.girlfriendmod.city.WorldMap.boxes(server)) {
-                if (!java.util.Set.of("city", "sports", "paris", "tokyo", "vegas", "egypt", "neon", "brookfield", "riverton", "estates", "pinehollow", "plains", "sandypoint").contains(b.id())) continue;
+                if (!java.util.Set.of("city", "sports", "paris", "tokyo", "vegas", "egypt", "neon", "brookfield", "riverton", "estates", "pinehollow", "plains", "sandypoint",
+                    "sunsetshores", "harbor", "isla_azure", "palmcay").contains(b.id())) continue;
                 v.add(new double[]{(b.x0() + b.x1()) / 2.0, (b.z0() + b.z1()) / 2.0});
             }
             return v;
@@ -8882,6 +9145,17 @@ public class SceneShots implements FabricClientGameTest {
             settle(ctx, 40, 400);
             ctx.takeScreenshot(String.format(java.util.Locale.ROOT, "map_railway_%.0f_%.0f", v[0], v[2]));
         }
+        // the coast: the open shore, the islands from the sea, and the ships
+        for (float[] v : COAST_VIEWS) {
+            sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], v[1], v[2], java.util.Set.of(), v[3], v[4], true));
+            ctx.runOnClient(mc -> {
+                mc.player.setYRot(v[3]);
+                mc.player.setXRot(v[4]);
+            });
+            ctx.waitTicks(20);
+            settle(ctx, 40, 400);
+            ctx.takeScreenshot(String.format(java.util.Locale.ROOT, "map_coast_%.0f_%.0f", v[0], v[2]));
+        }
         sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
         ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
         // you start in front of the city, in creative
@@ -8911,6 +9185,9 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_zip {} FAIL", e.toString());
         }
     }
+
+    /** The world map's pictures of the coast (worked out where the land's drawn, taken with the rest from the air). */
+    static final java.util.List<float[]> COAST_VIEWS = new java.util.ArrayList<>();
 
     /** A camera at (x, y, z) looking at (tx, ty, tz): {x, y, z, yaw, pitch}. */
     static float[] view(double x, double y, double z, double tx, double ty, double tz) {

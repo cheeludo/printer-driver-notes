@@ -11,8 +11,10 @@ permissions:
 jobs:
   build-world:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 355
     steps:
+      - name: room on the disk (the land makes the world several GB)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost && df -h /
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
         with:
@@ -28,7 +30,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon help > /dev/null 2>&1 || ./gradlew --no-daemon help > /dev/null 2>&1 || true
-          xvfb-run -a -s "-screen 0 1280x720x24" timeout 13800 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 20100 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
           grep -E "GF CHECK|GF world map|What went wrong" shots.log | sed -E 's/^.*(GF )/\1/' | cut -c1-400 || true
           ls -la build/run/clientGameTest/girlfriend-world.zip || true
       - name: publish the world and its pictures
@@ -42,6 +44,12 @@ jobs:
           cp shots.log out/ || true
           (cd out && zip -q ../world-map-pictures.zip *) || true
           gh release view world-map > /dev/null 2>&1 || gh release create world-map --title "World map" --notes "A superflat world with everything the mod builds, joined by roads. Needs the mod to open."
-          if [ -f build/run/clientGameTest/girlfriend-world.zip ]; then gh release upload world-map build/run/clientGameTest/girlfriend-world.zip --clobber; fi
+          # (a release file can't be over 2 GB: a big world goes up in parts, joined again after download)
+          for old in $(gh release view world-map --json assets -q '.assets[].name' | grep '^girlfriend-world' || true); do gh release delete-asset world-map "$old" -y || true; done
+          if [ -f build/run/clientGameTest/girlfriend-world.zip ]; then
+            ls -la build/run/clientGameTest/girlfriend-world.zip
+            (cd build/run/clientGameTest && split -b 1900m -d -a 2 girlfriend-world.zip girlfriend-world.zip.part)
+            for f in build/run/clientGameTest/girlfriend-world.zip.part*; do gh release upload world-map "$f" --clobber; done
+          fi
           gh release upload world-map world-map-pictures.zip --clobber || true
           grep -q "GF CHECK world_export .* PASS" shots.log

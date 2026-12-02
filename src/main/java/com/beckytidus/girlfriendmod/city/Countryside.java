@@ -1,6 +1,5 @@
 package com.beckytidus.girlfriendmod.city;
 
-import com.beckytidus.girlfriendmod.GirlfriendMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -10,22 +9,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * The land between the places of the world map, so it isn't a flat world: rolling hills, forests, meadows of flowers,
- * huge patchwork fields of crops with hedgerows, ponds with reeds, rocky mountains with snow on top, and here and there
- * a farmstead or a cabin in the woods. Every place, every highway, every street and the railway keep a flat margin
- * round them, and the land rises gently away from them.
+ * huge patchwork fields of crops with hedgerows, ponds, rocky mountains with snow on top, here and there a farmstead or
+ * a cabin in the woods; and the coast all round: the beach, the sea past it with the ships at anchor, the islands.
+ * Every place, every highway, every street, every roadside detail and the railway keep a flat margin round them, and
+ * the land rises gently away from them.
  * <p>
- * The land is one fixed design (the same every time, no randomness: a fixed pattern of noise), drawn a chunk at a time
- * as the world loads it, and only onto untouched superflat ground (a column anyone has built on is left alone). Each
- * chunk is drawn once: a marker in its bedrock says it's done. It's switched on for a world by the land file, which
- * the world map writes when everything's built (where the places and roads are).
+ * It's one fixed design (the same every time: a fixed pattern, no dice), and it's built into the world with everything
+ * else, before you ever play in it: nothing is drawn while you play. All of it, out to the coast and {@link #BAND} out
+ * to sea past it, a stretch at a time. Only untouched ground is built on (anything built is left alone).
  * <p>
  * The shape of the land ({@link Land}) is pure arithmetic and tested on its own.
  */
@@ -34,6 +33,12 @@ public final class Countryside {
     public static final int PAD = 10, RAMP = 80;
     /** Mountains only start this far from anything. */
     public static final int MOUNTAIN_FROM = 220, MOUNTAIN_RAMP = 260;
+    /** How far out to sea the coast is built (past it you'd never see from the shore). */
+    public static final int BAND = 420;
+    /** One ship (or bunch of boats) at most per sea square this big. */
+    public static final int SEA_CELL = 400;
+    /** Chunks built in one step of the world map (each its own build, so the game lets go of them between). */
+    public static final int STRETCH = 2000;
     /** One farmstead or cabin at most per cell this big; trees on a grid this fine. */
     public static final int CELL = 384, TREE = 7;
 
@@ -66,7 +71,12 @@ public final class Countryside {
     }
 
     /** What the land is like at a spot. */
-    public static final int MEADOW = 0, FOREST = 1, FIELDS = 2, MOUNTAIN = 3;
+    public static final int MEADOW = 0, FOREST = 1, FIELDS = 2, MOUNTAIN = 3, SEA = 4, BEACH = 5;
+
+    /** Something out on the water: its kind, its corner and size, which way it lies and which way its bow points. */
+    public record Ship(int kind, int x, int z, int w, int d, boolean alongX, boolean bowPositive) {
+        public static final int BOATS = 0, YACHT = 1, MEGA = 2, CRUISE = 3;
+    }
 
     /** The land round a set of places and roads, at ground level {@code g}. */
     public static final class Land {
@@ -75,10 +85,33 @@ public final class Countryside {
         private List<Feature> near = List.of();
         private double nx0 = 1, nz0 = 1, nx1 = 0, nz1 = 0;
 
+        /** The coast's middle (the city's middle), or NaN for land with no sea; the places on the shore (they build their own). */
+        public double coastX = Double.NaN, coastZ = Double.NaN;
+        public final List<double[]> shore = new ArrayList<>();
+
         public Land(List<Feature> features, int g) {
             this.features = features;
             this.g = g;
         }
+
+        /** The same, with the sea round it. */
+        public Land(List<Feature> features, int g, double coastX, double coastZ) {
+            this(features, g);
+            this.coastX = coastX;
+            this.coastZ = coastZ;
+        }
+
+        /** How far inland a spot is (negative: out at sea); a long way inland for land with no coast. */
+        public double coast(int x, int z) {
+            return Double.isNaN(coastX) ? 1e9 : Coast.inland(x - coastX, z - coastZ);
+        }
+
+        /** Whether a spot is in one of the places on the shore. */
+        public boolean inShore(int x, int z) {
+            for (double[] b : shore) if (x >= b[0] && x < b[2] && z >= b[1] && z < b[3]) return true;
+            return false;
+        }
+
 
         /** Only look at what's near this area (a chunk and its surroundings): much quicker. */
         public void focus(double x0, double z0, double x1, double z1) {
@@ -128,24 +161,92 @@ public final class Countryside {
 
         /** The height of the land itself, ignoring farmsteads and cabins: blocks above ground (negative: a pond that deep). */
         public double raw(int x, int z) {
+            double sea = coast(x, z);
+            // the places on the shore lie flat (they build their own beach and sea, from the same coastline)
+            if (inShore(x, z)) return sea < 0 ? -Coast.depth(sea) : 0;
             double d = distance(x, z), f = fade(d);
+            // the sea (a road or the railway running out across a bay stays on its causeway)
+            if (sea < 0) return d < PAD ? 0 : -Coast.depth(sea);
+            if (sea < Coast.BEACH) return 0; // the beach: flat sand down to the water
             if (f <= 0) return 0;
+            // the land comes down gently to the beach
+            f *= smooth((sea - Coast.BEACH) / 220);
             double hills = (fbm(x / 260.0, z / 260.0, 4) * 0.5 + 0.5);
             hills = Math.pow(Math.clamp(hills, 0, 1), 1.4) * 18;
             hills *= 1 - 0.75 * fieldness(x, z);
             double detail = fbm(x / 38.0 + 7.1, z / 38.0 - 3.3, 2) * 1.6;
             double mm = mountains(x, z) * smooth((d - MOUNTAIN_FROM) / MOUNTAIN_RAMP);
             double ridge = 1 - Math.abs(fbm(x / 210.0 - 55.5, z / 210.0 + 12.2, 4));
-            double mtn = mm * 62 * ridge * ridge;
+            double mtn = mm * 62 * ridge * ridge * smooth((sea - Coast.BEACH) / 400);
             double h = f * (hills + detail) + mtn;
-            // ponds: the land slopes down to them, then water two deep
+            // ponds: the land slopes down to them, then water two deep (not by the sea)
             double p = pond(x, z);
-            if (p > -0.08 && mm < 0.05) {
+            if (p > -0.08 && mm < 0.05 && sea > 300) {
                 double t = smooth((p + 0.08) / 0.08);
                 h *= 1 - t;
                 if (p > 0 && f > 0.95) h = -Math.min(2, 1 + p / 0.04);
             }
             return Math.max(-2, h);
+        }
+
+        /** A ship at anchor (or boats tied together) in the sea square holding (x, z), or null. */
+        public Ship ship(int x, int z) {
+            int cx = Math.floorDiv(x, SEA_CELL), cz = Math.floorDiv(z, SEA_CELL);
+            long h = hash(cx * 4243L - 91, cz * 6173L + 17);
+            if (Double.isNaN(coastX) || h % 5 == 0) return null;
+            int px = cx * SEA_CELL + 150 + (int) ((h >>> 9) % (SEA_CELL - 300)), pz = cz * SEA_CELL + 150 + (int) ((h >>> 27) % (SEA_CELL - 300));
+            double s0 = coast(px, pz);
+            if (s0 > -160 || s0 < -BAND + 60) return null; // (off the coast, inside the band that's built)
+            int roll = (int) ((h >>> 40) % 100);
+            int kind = roll < 35 ? Ship.BOATS : roll < 65 ? Ship.YACHT : roll < 85 ? Ship.MEGA : Ship.CRUISE;
+            int len = switch (kind) {
+                case Ship.YACHT -> 44;
+                case Ship.MEGA -> 110;
+                case Ship.CRUISE -> 260;
+                default -> 20;
+            }, wid = switch (kind) {
+                case Ship.YACHT -> 10;
+                case Ship.MEGA -> 20;
+                case Ship.CRUISE -> 40;
+                default -> 20;
+            };
+            // lying along the coast
+            double a = Math.atan2(pz - coastZ, px - coastX);
+            boolean alongX = Math.abs(Math.sin(a)) > Math.abs(Math.cos(a));
+            boolean bowPositive = ((h >>> 50) & 1) == 0;
+            int w = alongX ? len : wid, d = alongX ? wid : len;
+            int x0 = px - w / 2, z0 = pz - d / 2;
+            for (int[] c : new int[][]{{x0 - 8, z0 - 8}, {x0 + w + 8, z0 - 8}, {x0 - 8, z0 + d + 8}, {x0 + w + 8, z0 + d + 8}, {px, pz}}) {
+                double s = coast(c[0], c[1]);
+                if (s > -90 || s < -BAND + 10 || inShore(c[0], c[1])) return null;
+            }
+            return new Ship(kind, x0, z0, w, d, alongX, bowPositive);
+        }
+
+        /**
+         * Every chunk to build: all the land inside the coast and the sea out to the band's edge (round the islands
+         * too), a region at a time (so each stretch is all in one place): {chunk x, chunk z} each.
+         */
+        public List<int[]> chunks() {
+            double reach = Coast.R + Coast.LOBES + Coast.COVES + BAND + 64;
+            for (Coast.Isle i : Coast.ISLES) reach = Math.max(reach, Math.hypot(i.x(), i.z()) + i.r() * 1.3 + BAND + 64);
+            int c0x = (int) Math.floor((coastX - reach) / 16), c1x = (int) Math.floor((coastX + reach) / 16);
+            int c0z = (int) Math.floor((coastZ - reach) / 16), c1z = (int) Math.floor((coastZ + reach) / 16);
+            List<int[]> out = new ArrayList<>();
+            // region by region (32 chunks square), back and forth, so one stretch is never spread round the map
+            for (int rz = Math.floorDiv(c0z, 32); rz <= Math.floorDiv(c1z, 32); rz++) {
+                boolean back = (rz & 1) == 1;
+                for (int k = 0, nx = Math.floorDiv(c1x, 32) - Math.floorDiv(c0x, 32); k <= nx; k++) {
+                    int rx = back ? Math.floorDiv(c1x, 32) - k : Math.floorDiv(c0x, 32) + k;
+                    for (int cx = rx * 32; cx < rx * 32 + 32; cx++)
+                        for (int cz = rz * 32; cz < rz * 32 + 32; cz++) {
+                            if (cx < c0x || cx > c1x || cz < c0z || cz > c1z) continue;
+                            double s = Coast.inland(cx * 16 + 8 - coastX, cz * 16 + 8 - coastZ);
+                            if (s > -BAND - 12) out.add(new int[]{cx, cz});
+                        }
+                }
+            }
+            return out;
         }
 
         private final java.util.Map<Long, Spot[]> spots = new java.util.LinkedHashMap<>(64, 0.75f, true) {
@@ -177,7 +278,7 @@ public final class Countryside {
             int w = kind == Spot.FARMSTEAD ? 40 : 16, d = kind == Spot.FARMSTEAD ? 30 : 14;
             // clear of everything and on gentle ground
             for (int[] c : new int[][]{{px - 12, pz - 12}, {px + w + 12, pz - 12}, {px - 12, pz + d + 12}, {px + w + 12, pz + d + 12}, {px + w / 2, pz + d / 2}})
-                if (fade(distance(c[0], c[1])) < 0.999 || mountains(c[0], c[1]) * smooth((distance(c[0], c[1]) - MOUNTAIN_FROM) / MOUNTAIN_RAMP) > 0.05 || pond(c[0], c[1]) > -0.1)
+                if (fade(distance(c[0], c[1])) < 0.999 || coast(c[0], c[1]) < 300 || inShore(c[0], c[1]) || mountains(c[0], c[1]) * smooth((distance(c[0], c[1]) - MOUNTAIN_FROM) / MOUNTAIN_RAMP) > 0.05 || pond(c[0], c[1]) > -0.1)
                     return null;
             int y = (int) Math.round(Math.max(0, raw(px + w / 2, pz + d / 2)));
             return new Spot(kind, px, pz, w, d, y);
@@ -197,6 +298,9 @@ public final class Countryside {
 
         /** What the land's like here. */
         public int zone(int x, int z, int h) {
+            double sea = coast(x, z);
+            if (sea < 0 || h < 0) return SEA;
+            if (sea < Coast.BEACH && !inShore(x, z)) return BEACH;
             if (h >= 30) return MOUNTAIN;
             if (fieldness(x, z) > 0.55) return FIELDS;
             if (forestness(x, z) > 0.45) return FOREST;
@@ -212,7 +316,7 @@ public final class Countryside {
             long h = hash(cx * 31337L + 5, cz * 271828L + 3);
             int tx = cx * TREE + 1 + (int) ((h >>> 4) % (TREE - 2)), tz = cz * TREE + 1 + (int) ((h >>> 12) % (TREE - 2));
             double d = distance(tx, tz);
-            if (fade(d) < 0.35) return null;
+            if (fade(d) < 0.35 || coast(tx, tz) < Coast.BEACH + 30 || inShore(tx, tz)) return null;
             int ht = height(tx, tz);
             if (ht < 0 || pond(tx, tz) > -0.03) return null;
             Spot s = spot(tx, tz);
@@ -320,75 +424,15 @@ public final class Countryside {
         return h & Long.MAX_VALUE;
     }
 
-    // ================================================================ the land file: which world has it, and where everything is
+    // ================================================================ what the world map built
 
-    private static Path file(MinecraftServer server) {
-        return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_land.txt");
-    }
-
-    private static Land land;
-    private static Path landFor;
-
-    /** This world's land, or null if it hasn't any (only the world map does). */
-    public static Land land(MinecraftServer server) {
-        Path f = file(server);
-        if (f.equals(landFor)) return land;
-        landFor = f;
-        land = null;
-        if (!Files.exists(f)) return null;
-        try {
-            List<Feature> fs = new ArrayList<>();
-            int g = 0;
-            for (String line : Files.readAllLines(f)) {
-                String[] p = line.trim().split("\\s+");
-                if (p.length == 0 || p[0].isEmpty()) continue;
-                switch (p[0]) {
-                    case "g" -> g = Integer.parseInt(p[1]);
-                    case "box" -> fs.add(new Feature(false, Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), 0));
-                    case "seg" -> fs.add(new Feature(true, Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5])));
-                    default -> {
-                    }
-                }
-            }
-            land = new Land(fs, g);
-        } catch (Exception e) {
-            GirlfriendMod.LOGGER.warn("[countryside] couldn't read the land file", e);
-        }
-        return land;
-    }
-
-    /** Writes the land file (switching the land on for this world). */
-    public static void save(MinecraftServer server, List<Feature> features, int g) {
-        StringBuilder b = new StringBuilder("g " + g + "\n");
-        for (Feature f : features)
-            b.append(f.seg() ? "seg " : "box ").append(f.x0()).append(' ').append(f.z0()).append(' ').append(f.x1()).append(' ').append(f.z1())
-                .append(f.seg() ? " " + f.half() : "").append('\n');
-        try {
-            Files.writeString(file(server), b.toString());
-        } catch (java.io.IOException e) {
-            GirlfriendMod.LOGGER.warn("[countryside] couldn't save the land file", e);
-        }
-        landFor = null;
-        QUEUE.clear();
-        QUEUED.clear();
-    }
-
-    /** Switches it off again (tests). */
-    public static void forget(MinecraftServer server) {
-        try {
-            Files.deleteIfExists(file(server));
-        } catch (java.io.IOException ignored) {
-        }
-        landFor = null;
-        land = null;
-        QUEUE.clear();
-        QUEUED.clear();
-    }
-
-    /** What the world map built: every place, its streets, the highways and the railway. */
+    /** What the world map built: every place (not the shore's: they're listed apart), its streets, the highways, the roadside details and the railway. */
     public static List<Feature> features(MinecraftServer server) {
         List<Feature> out = new ArrayList<>();
-        for (WorldMap.Box b : WorldMap.boxes(server)) out.add(new Feature(false, b.x0(), b.z0(), b.x1(), b.z1(), 0));
+        for (WorldMap.Box b : WorldMap.boxes(server))
+            if (Double.isNaN(Coast.shoreAngle(b.id()))) out.add(new Feature(false, b.x0(), b.z0(), b.x1(), b.z1(), 0));
+        for (Roadside.Detail d : WorldMap.lastDetails)
+            if (d.kind() != Roadside.TREE) out.add(new Feature(false, d.x(), d.z(), d.x() + d.w(), d.z() + d.d(), 0));
         for (WorldMap.Line l : WorldMap.lastLines)
             out.add(l.alongX() ? new Feature(true, l.lo(), l.fixed(), l.hi(), l.fixed(), WorldMap.ROAD_W / 2.0 + 2)
                 : new Feature(true, l.fixed(), l.lo(), l.fixed(), l.hi(), WorldMap.ROAD_W / 2.0 + 2));
@@ -406,60 +450,25 @@ public final class Countryside {
 
     // ================================================================ drawing it, a chunk at a time
 
-    private static final ArrayDeque<long[]> QUEUE = new ArrayDeque<>();
-    private static final java.util.Set<Long> QUEUED = new java.util.HashSet<>();
-    /** For tests: chunks drawn, columns raised, trees, farmsteads and cabins drawn. */
-    public static volatile int chunksDrawn, columnsRaised, treesDrawn, spotsDrawn, liftedOut;
+    /** For tests: chunks drawn, columns raised, trees, farmsteads and cabins, ships drawn. */
+    public static volatile int chunksDrawn, columnsRaised, treesDrawn, spotsDrawn, shipsDrawn, liftedOut;
 
-    /** A chunk has loaded: if this world has land and the chunk hasn't been drawn, it's next. */
-    public static void onLoad(ServerLevel level, LevelChunk chunk) {
-        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
-        if (land(level.getServer()) == null) return;
-        ChunkPos cp = chunk.getPos();
-        if (drawn(chunk)) return;
-        if (QUEUED.add(key(cp.x(), cp.z()))) QUEUE.add(new long[]{cp.x(), cp.z()});
-    }
-
-    private static boolean drawn(LevelChunk chunk) {
-        ChunkPos cp = chunk.getPos();
-        return chunk.getBlockState(new BlockPos(cp.x() << 4, chunk.getMinY(), cp.z() << 4)).is(Blocks.REINFORCED_DEEPSLATE);
-    }
-
-    private static long key(int cx, int cz) {
-        return ((long) cx << 32) ^ (cz & 0xffffffffL);
-    }
-
-    /** Every tick: draw waiting chunks for up to a few milliseconds. */
-    public static void tick(MinecraftServer server) {
-        if (QUEUE.isEmpty()) return;
-        long until = System.nanoTime() + 8_000_000L;
-        ServerLevel level = server.overworld();
-        while (!QUEUE.isEmpty() && System.nanoTime() < until) {
-            long[] c = QUEUE.poll();
-            QUEUED.remove(key((int) c[0], (int) c[1]));
-            LevelChunk chunk = level.getChunkSource().getChunkNow((int) c[0], (int) c[1]);
-            if (chunk != null) draw(level, chunk);
+    /** Steps that build these chunks (16 chunks a step). */
+    public static List<Consumer<BuildQueue.Builder>> steps(ServerLevel level, Land l, List<int[]> chunks) {
+        List<Consumer<BuildQueue.Builder>> out = new ArrayList<>();
+        for (int i = 0; i < chunks.size(); i += 16) {
+            List<int[]> part = chunks.subList(i, Math.min(chunks.size(), i + 16));
+            out.add(b -> {
+                for (int[] c : part) draw(level, level.getChunk(c[0], c[1]), l);
+            });
         }
+        return out;
     }
 
-    /** Draws everything waiting now (tests). */
-    public static void finishAll(MinecraftServer server) {
-        for (int guard = 0; guard < 100000 && !QUEUE.isEmpty(); guard++) {
-            long[] c = QUEUE.poll();
-            QUEUED.remove(key((int) c[0], (int) c[1]));
-            LevelChunk chunk = server.overworld().getChunkSource().getChunkNow((int) c[0], (int) c[1]);
-            if (chunk != null) draw(server.overworld(), chunk);
-        }
-    }
-
-    /** Loads (and draws) the chunks in an area right now (tests and the world map's pictures). */
-    public static void drawArea(ServerLevel level, int x0, int z0, int x1, int z1) {
+    /** Builds the land in an area right now (tests, and pictures). */
+    public static void drawArea(ServerLevel level, Land l, int x0, int z0, int x1, int z1) {
         for (int cx = x0 >> 4; cx <= x1 >> 4; cx++)
-            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
-                LevelChunk ch = level.getChunk(cx, cz);
-                if (land(level.getServer()) != null && !drawn(ch)) draw(level, ch);
-            }
-        finishAll(level.getServer());
+            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) draw(level, level.getChunk(cx, cz), l);
     }
 
     /** Where blocks go while drawing one chunk: only into it, and only onto columns that were untouched. */
@@ -502,13 +511,10 @@ public final class Countryside {
     }
 
     /** Draws one chunk's land. */
-    static void draw(ServerLevel level, LevelChunk chunk) {
-        Land l = land(level.getServer());
+    static void draw(ServerLevel level, LevelChunk chunk, Land l) {
         if (l == null) return;
         ChunkPos cp = chunk.getPos();
         int x0 = cp.x() << 4, z0 = cp.z() << 4, g = l.g, minY = chunk.getMinY();
-        // mark it first (so a chunk that goes wrong isn't tried over and over)
-        level.setBlock(new BlockPos(x0, minY, z0), Blocks.REINFORCED_DEEPSLATE.defaultBlockState(), 2 | 16);
         chunksDrawn++;
         l.focus(x0, z0, x0 + 16, z0 + 16);
         Sink s = new Sink(level, x0, z0, g);
@@ -562,6 +568,15 @@ public final class Countryside {
                 tree(s, t, g + l.height(t[0], t[1]) + 1);
                 if (s.mine(t[0], t[1])) treesDrawn++;
             }
+        // ships at anchor off the coast that reach into this chunk
+        if (!Double.isNaN(l.coastX))
+            for (int cx = Math.floorDiv(x0 - 300, SEA_CELL); cx <= Math.floorDiv(x0 + 316, SEA_CELL); cx++)
+                for (int cz = Math.floorDiv(z0 - 300, SEA_CELL); cz <= Math.floorDiv(z0 + 316, SEA_CELL); cz++) {
+                    Ship sh = l.ship(cx * SEA_CELL, cz * SEA_CELL);
+                    if (sh == null || sh.x() > x0 + 16 || sh.x() + sh.w() < x0 || sh.z() > z0 + 16 || sh.z() + sh.d() < z0) continue;
+                    ship(s, sh, g);
+                    shipsDrawn++;
+                }
         // anyone standing here when the ground rose (you, her, an animal): lifted out onto the top, never buried
         for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(x0, minY, z0, x0 + 16, level.getMaxY(), z0 + 16))) {
             BlockPos feet = e.blockPosition();
@@ -572,6 +587,22 @@ public final class Countryside {
         }
     }
 
+    /** One ship (or a cluster of sailboats) at anchor, the part of it in this chunk. */
+    static void ship(Sink s, Ship sh, int g) {
+        Ships.Put p = s::set;
+        int len = sh.alongX() ? sh.w() : sh.d(), wid = sh.alongX() ? sh.d() : sh.w();
+        switch (sh.kind()) {
+            case Ship.YACHT -> Ships.yacht(p, sh.x(), sh.z(), len, wid, sh.alongX(), sh.bowPositive(), g);
+            case Ship.MEGA -> Ships.megaYacht(p, sh.x(), sh.z(), len, wid, sh.alongX(), sh.bowPositive(), g);
+            case Ship.CRUISE -> Ships.cruiseShip(p, sh.x(), sh.z(), len, wid, sh.alongX(), sh.bowPositive(), g);
+            default -> {
+                Ships.sailboat(p, sh.x() + 2, sh.z() + 2, sh.alongX(), g);
+                Ships.sailboat(p, sh.x() + 11, sh.z() + 6, sh.alongX(), g);
+                Ships.sailboat(p, sh.x() + 4, sh.z() + 13, !sh.alongX(), g);
+            }
+        }
+    }
+
     private static final String[] FLOWERS = {"dandelion", "poppy", "cornflower", "oxeye_daisy", "azure_bluet", "allium", "red_tulip", "white_tulip", "orange_tulip", "pink_tulip"};
     private static final String[] CROPS = {"wheat[age=7]", "wheat[age=7]", "carrots[age=7]", "potatoes[age=7]", "beetroots[age=3]", "wheat[age=5]", "hay", "pumpkins"};
 
@@ -579,6 +610,17 @@ public final class Countryside {
     private static void column(Sink s, Land l, int x, int z, int h, int slope) {
         int g = l.g;
         long r = hash(x * 92821L + 7, z * 68917L + 3);
+        if (h < 0 && l.coast(x, z) < 0) {
+            // the sea: water to ground level over sand and gravel; seagrass and kelp swaying on the bottom
+            for (int y = g + h + 1; y <= g; y++) s.set(x, y, z, mc("water"));
+            if (g + h > s.level.getMinY()) s.set(x, g + h, z, mc(h == -1 ? "sand" : (r & 7) == 0 ? "gravel" : (r & 7) == 1 ? "clay" : "sand"));
+            if (h <= -2 && (r >>> 6) % 9 == 0) s.set(x, g + h + 1, z, mc("seagrass"));
+            else if (h == -3 && (r >>> 6) % 31 == 1) {
+                s.set(x, g + h + 1, z, mc("kelp_plant"));
+                s.set(x, g + h + 2, z, mc("kelp"));
+            }
+            return;
+        }
         if (h < 0) {
             // a pond: water to ground level, clay and sand on the bottom, lily pads here and there
             for (int y = g + h + 1; y <= g; y++) s.set(x, y, z, mc("water"));
@@ -587,6 +629,19 @@ public final class Countryside {
             return;
         }
         int zone = l.zone(x, z, h);
+        if (zone == BEACH) {
+            // the beach: sand, darker wet sand at the water, rocky stretches here and there, drift and dry grass at the back
+            double sea = l.coast(x, z);
+            double a = Math.atan2(z - l.coastZ, x - l.coastX);
+            boolean rocky = noise(Math.cos(a) * 40 + 3.3, Math.sin(a) * 40 - 8.8) > 0.38;
+            String surface = rocky ? ((r & 3) == 0 ? "gravel" : (r & 3) == 1 ? "andesite" : "stone") : sea < 5 ? "sandstone" : "sand";
+            s.set(x, g, z, mc(surface));
+            if (rocky && (r >>> 8) % 11 == 0) s.set(x, g + 1, z, mc((r & 1) == 0 ? "mossy_cobblestone" : "stone"));
+            else if (!rocky && sea > 22 && (r >>> 8) % 5 == 0) s.set(x, g + 1, z, mc((r >>> 12) % 3 == 0 ? "tall_dry_grass" : "short_dry_grass"));
+            else if (!rocky && sea > 8 && (r >>> 8) % 97 == 0) s.set(x, g + 1, z, mc("dead_bush"));
+            else if (!rocky && sea < 8 && (r >>> 8) % 211 == 0) s.set(x, g + 1, z, mc("dead_brain_coral_fan"));
+            return;
+        }
         boolean field = zone == FIELDS && l.field(x, z) && slope <= 1;
         int top = g + h;
         boolean rock = slope >= 3 || (zone == MOUNTAIN && (slope >= 2 || h > 50 && (r & 3) == 0));

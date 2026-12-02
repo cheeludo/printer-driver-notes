@@ -122,6 +122,11 @@ public final class Highways {
         Districts.Kind[] ring4 = java.util.Arrays.copyOf(java.util.Arrays.copyOfRange(tour, ni, tour.length), tour.length - ni + 1);
         ring4[ring4.length - 1] = Districts.NEON;
         ring(out, ring4, cx, cz, R_OUTER);
+        // the coast: the shore places astride the coastline, the island towns out at sea
+        for (Districts.Kind k : Districts.COAST) {
+            double[] c = Coast.placeCentre(k.id(), k.w(), k.d());
+            if (c != null) out.put(k.id(), new int[]{(int) Math.round(cx + c[0]) - k.w() / 2, (int) Math.round(cz + c[1]) - k.d() / 2});
+        }
         return out;
     }
 
@@ -248,6 +253,57 @@ public final class Highways {
         int root = n == 0 ? 0 : find(parent, 0);
         for (int i = 0; i < n; i++) if (find(parent, i) != root) unreached.add(ids.get(i));
         return new Plan(ids, roads, crossings, unreached);
+    }
+
+    /**
+     * The shore places' highways, added to a plan already made (so nothing else moves): from the middle of each one's
+     * land side (never its sea side) to the two nearest places it can reach tidily, over bridges where it crosses.
+     */
+    public static void addShore(Plan plan, List<WorldMap.Box> nodes, WorldMap.Box metro, List<WorldMap.Box> shore) {
+        List<WorldMap.Box> all = new ArrayList<>(nodes);
+        if (metro != null) all.add(metro);
+        all.addAll(shore);
+        for (WorldMap.Box c : shore) {
+            P[] cd = landDoor(c);
+            List<Road> cand = new ArrayList<>();
+            List<WorldMap.Box> others = new ArrayList<>(nodes);
+            if (metro != null) others.add(metro);
+            for (WorldMap.Box o : others) {
+                P[] od = door(o, cd[1], o == metro);
+                Road r = new Road(c.id(), o.id(), cd[0], cd[1], od[1], od[0], true, new ArrayList<>());
+                if (r.length() < 2 * END_FLAT + 40 || !clearOfPlaces(r, all)) continue;
+                // (heading inland: never back along the shore past the place's own sides)
+                if ((r.outB().x() - r.outA().x()) * (cd[1].x() - cd[0].x()) + (r.outB().z() - r.outA().z()) * (cd[1].z() - cd[0].z()) <= 0) continue;
+                cand.add(r);
+            }
+            cand.sort(java.util.Comparator.comparingDouble(Road::length));
+            int added = 0;
+            for (Road r : cand) {
+                if (added >= MIN_LINKS) break;
+                if (!spreadOut(r, plan.roads(), 20)) continue;
+                Road placed = withBridges(r, plan.roads(), plan.crossings(), true, true, false);
+                if (placed == null) continue;
+                plan.roads().add(placed);
+                added++;
+            }
+            plan.nodes().add(c.id());
+            if (added == 0) plan.unreached().add(c.id());
+        }
+    }
+
+    /** A shore place's door: the middle of its land side (the sea's to the north or west), the slip road heading inland. */
+    static P[] landDoor(WorldMap.Box b) {
+        boolean seaNorth = Coast.seaAlongZ(b.id());
+        double a = Coast.shoreAngle(b.id());
+        P c = centre(b);
+        if (seaNorth) {
+            double nz = Math.sin(a) < 0 ? 1 : -1; // (sea to the north: out of the south side)
+            double z = nz > 0 ? b.z1() : b.z0();
+            return new P[]{new P(Math.floor(c.x()) + 0.5, z - nz * 2), new P(Math.floor(c.x()) + 0.5, z + nz * OUT)};
+        }
+        double nx = Math.cos(a) < 0 ? 1 : -1; // (sea to the west: out of the east side)
+        double x = nx > 0 ? b.x1() : b.x0();
+        return new P[]{new P(x - nx * 2, Math.floor(c.z()) + 0.5), new P(x + nx * OUT, Math.floor(c.z()) + 0.5)};
     }
 
     static int links(List<Road> roads, String id) {
