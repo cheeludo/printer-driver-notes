@@ -51,7 +51,7 @@ public final class KnotModel {
             y = bcy + ry - 20f + 0.2f;
         }
         y = Math.max(4.8f, Math.min(7.2f, y));
-        return new float[]{y, -2f - 0.62f};
+        return new float[]{y, -2f - KNOT[2] - 0.03f}; // (its back just touching her)
     }
 
     /**
