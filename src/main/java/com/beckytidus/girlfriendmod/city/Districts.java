@@ -177,7 +177,7 @@ public final class Districts {
                 case "downtown" -> new BlockPos(x0 - NewYork.W - 130 - Downtown.W, g, z0 + s / 2 - Downtown.D / 2); // west, past New York
                 case "bridge" -> new BlockPos(x0 + s + 40, g, z0 + s + 240);         // south-east (past the airport)
                 case "neon" -> new BlockPos(x0 - 200, g, z0 + s + 50 + AirportBuilder.D + 30 + Vegas.D + 200); // far south, past Vegas
-                case "coralbay" -> new BlockPos(x0 + s + 1400, g, z0 + s + 600);  // far south-east, by itself
+                case "coralbay" -> new BlockPos(x0 + s + 1100, g, z0 + s + 600);  // far south-east, by itself (clear of the World Tour's grid)
                 case "snowpeak" -> new BlockPos(x0 - 1400, g, z0 - 900);          // far north-west
                 case "gym" -> new BlockPos(x0 + s + 40, g, z0 - Museum.D - 30 - 40 - FitnessClub.D); // north-east, past the museum
                 // the countryside towns, out past everything else on a small map: a row far to the south-west
