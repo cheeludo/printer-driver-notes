@@ -5097,6 +5097,51 @@ public class SceneShots implements FabricClientGameTest {
                 cOk &= unk.equals("[]");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK coast {}unknown={} {}", cOut, unk, cOk ? "PASS" : "FAIL");
             }
+            // Sunrise Outlets: the loop of shops under its skylight, six entrances, four anchors, the food court, parking
+            if (TestPlan.want("outlet_mall")) {
+                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+                var omO = sp.getServer().computeOnServer(server -> buildDistrict(server, "outlets"));
+                String omRes = omO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = omO.getX(), g = omO.getY(), z0 = omO.getZ();
+                    var M = com.beckytidus.girlfriendmod.city.OutletMall.class;
+                    double[] floor = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 0), outer = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 8.2),
+                        inner = com.beckytidus.girlfriendmod.city.OutletMall.point(203, -8.2), curve = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + 40, 0);
+                    java.util.function.BiFunction<double[], Integer, String> at = (pt, dy) -> bid(lvl, x0 + (int) Math.floor(pt[0]), g + dy, z0 + (int) Math.floor(pt[1]));
+                    return "shops=" + com.beckytidus.girlfriendmod.city.OutletMall.shops + " signs=" + com.beckytidus.girlfriendmod.city.OutletMall.signs
+                        + " entrances=" + com.beckytidus.girlfriendmod.city.OutletMall.entrances + " anchors=" + com.beckytidus.girlfriendmod.city.OutletMall.anchors
+                        + " tables=" + com.beckytidus.girlfriendmod.city.OutletMall.tables + " stalls=" + com.beckytidus.girlfriendmod.city.OutletMall.stalls
+                        + " seats=" + com.beckytidus.girlfriendmod.city.OutletMall.seats + " machines=" + com.beckytidus.girlfriendmod.city.OutletMall.machines
+                        + " lamps=" + com.beckytidus.girlfriendmod.city.OutletMall.lamps + " kiosks=" + com.beckytidus.girlfriendmod.city.OutletMall.kiosks
+                        + " parked=" + com.beckytidus.girlfriendmod.city.OutletMall.parked
+                        + " floor=" + at.apply(floor, 0) + " skylight=" + at.apply(floor, 10) + " open=" + at.apply(floor, 5) + " curveFloor=" + at.apply(curve, 0)
+                        + " outerFront=" + at.apply(outer, 2) + " innerFront=" + at.apply(inner, 2)
+                        + " fountain=" + bid(lvl, x0 + 360, g + 1, z0 + 220) + " foodFloor=" + bid(lvl, x0 + 330, g, z0 + 200);
+                });
+                java.util.function.ToIntFunction<String> num = key -> omRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(omRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+                boolean omOk = num.applyAsInt("shops") >= 100 && num.applyAsInt("signs") >= 40 && omRes.contains("entrances=6") && omRes.contains("anchors=4")
+                    && num.applyAsInt("tables") >= 40 && omRes.contains("stalls=8") && num.applyAsInt("seats") >= 150 && num.applyAsInt("machines") >= 30
+                    && num.applyAsInt("lamps") >= 40 && num.applyAsInt("kiosks") >= 20 && num.applyAsInt("parked") >= 40
+                    && omRes.matches(".*floor=(white|light_gray)_concrete .*") && omRes.contains("skylight=glass") && omRes.contains("open=air")
+                    && omRes.matches(".*curveFloor=(white|light_gray)_concrete .*") && omRes.contains("outerFront=glass") && omRes.contains("innerFront=glass")
+                    && omRes.contains("fountain=water") && omRes.matches(".*foodFloor=(white_concrete|yellow_terracotta)$");
+                String omUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+                omOk &= omUnk.equals("[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK outlet_mall {} unknown={} {}", omRes, omUnk, omOk ? "PASS" : "FAIL");
+                if (omO != null) {
+                    shot(ctx, sp, omO, look(360, 120, 470, 360, 0, 220), "outlets_from_above");
+                    double[] e = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 170, 60);
+                    double[] e2 = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 170, 30);
+                    shot(ctx, sp, omO, look(e[0] + 10, 8, e[1], e2[0], 9, e2[1]), "outlets_entrance");
+                    double[] c0 = com.beckytidus.girlfriendmod.city.OutletMall.point(200, 0), c1 = com.beckytidus.girlfriendmod.city.OutletMall.point(300, 0);
+                    shot(ctx, sp, omO, look(c0[0], 3, c0[1] + 2, c1[0], 2.5, c1[1]), "outlets_concourse");
+                    shot(ctx, sp, omO, look(330, 6, 245, 375, 2, 205), "outlets_food_court");
+                    shot(ctx, sp, omO, look(300, 5, 100, 300, 3, 92), "outlets_cinema");
+                    double[] a = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 250, 20);
+                    double[] a2 = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 230, 40);
+                    shot(ctx, sp, omO, look(a[0], 4, a[1], a2[0], 2, a2[1]), "outlets_arcade");
+                }
+            }
             // the ocean: the land with the coast running through a patch far out, built as the world map builds it: the land coming
             // down to a beach, the sea beyond (deeper further out), and the ships at anchor off the coast (a yacht, a
             // mega yacht and a cruise ship, each the size it really is); pictures of the shore and each ship

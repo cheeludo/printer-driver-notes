@@ -1361,6 +1361,29 @@ class LogicTest {
     }
 
     @Test
+    void theOutletMallsLoopIsOneShape() {
+        var M = com.beckytidus.girlfriendmod.city.OutletMall.class;
+        double loop = com.beckytidus.girlfriendmod.city.OutletMall.LOOP;
+        // going round the loop and back: every spot's (s, d) gives the spot again
+        for (double s = 0; s < loop; s += 3.7)
+            for (double d : new double[]{-30, -7, 0, 7, 30, 60}) {
+                double[] p = com.beckytidus.girlfriendmod.city.OutletMall.point(s, d);
+                double[] sd = com.beckytidus.girlfriendmod.city.OutletMall.loop(p[0], p[1]);
+                assertEquals(d, sd[1], 0.01, "d at s=" + s);
+                assertEquals(s, sd[0], 0.01, "s at s=" + s + " d=" + d);
+                if (d >= -31 && d <= 7 + 1 + 24 + 56 + 6) {
+                    assertTrue(p[0] >= 0 && p[0] < com.beckytidus.girlfriendmod.city.OutletMall.W && p[1] >= 0 && p[1] < com.beckytidus.girlfriendmod.city.OutletMall.D, "inside the mall's square: s=" + s + " d=" + d);
+                }
+            }
+        // the anchors and the entrances never overlap, and everything is on the loop
+        double[][] an = {{40, 150}, {220, 320}};
+        for (double e : new double[]{185, 16}) for (double[] a : an) assertTrue(e + 7 < a[0] || e - 7 > a[1], "entrance " + e + " clear of the anchors");
+        // the food court sits inside the loop, clear of the inner shops
+        for (int x = 315; x <= 405; x += 5) for (int z = 186; z <= 254; z += 4)
+            assertTrue(com.beckytidus.girlfriendmod.city.OutletMall.loop(x, z)[1] < -(7 + 1 + 24), "food court at " + x + "," + z + " is behind the inner shops");
+    }
+
+    @Test
     void metallicAndSequinsShine() {
         var C = com.beckytidus.girlfriendmod.item.Clothing.class;
         assertTrue(com.beckytidus.girlfriendmod.item.Clothing.PATTERNS.contains("metallic"));

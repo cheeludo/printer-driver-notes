@@ -81,6 +81,10 @@ public final class Districts {
         "Isla Azure, out at sea: a whitewashed island town. Blue domes, flowers over the walls, the church on the square and the windmills on the hill.", "Isla Azure");
     public static final Kind PALMCAY = new Kind("palmcay", "🌴 Palm Cay", IslandTown.W, IslandTown.D,
         "Palm Cay, out at sea: a tropical island town in pastel colours, palms everywhere, and the resort on the square with its pool and tiki bar.", "Palm Cay");
+    public static final Kind OUTLETS = new Kind("outlets", "🛍 Sunrise Outlets", OutletMall.W, OutletMall.D,
+        "Sunrise Outlets: a huge outlet mall, one long loop of shops under a skylight in six colourful neighbourhoods, a 30-screen cinema, an arcade with bowling, the sports store and the home store, the food court under a glass dome, and parking as far as you can see.", "Sunrise Outlets");
+    /** Places added on 2 December (more cities and things all around): on the countryside towns' ring. */
+    public static final Kind[] MORE = {OUTLETS};
     /** The coast: the places on the shore, and the island towns out at sea. */
     public static final Kind[] COAST = {SUNSET, HARBOR, AZURE, PALMCAY};
     /** The countryside towns: a ring of their own between the districts and the World Tour. */
@@ -105,12 +109,13 @@ public final class Districts {
 
     /** Every district and every World Tour city. */
     public static Kind[] everything() {
-        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + FAR.length + EXTRA.length + TOWNS.length + COAST.length);
+        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + FAR.length + EXTRA.length + TOWNS.length + COAST.length + MORE.length);
         System.arraycopy(TOUR, 0, out, ALL.length, TOUR.length);
         System.arraycopy(FAR, 0, out, ALL.length + TOUR.length, FAR.length);
         System.arraycopy(EXTRA, 0, out, ALL.length + TOUR.length + FAR.length, EXTRA.length);
         System.arraycopy(TOWNS, 0, out, ALL.length + TOUR.length + FAR.length + EXTRA.length, TOWNS.length);
         System.arraycopy(COAST, 0, out, ALL.length + TOUR.length + FAR.length + EXTRA.length + TOWNS.length, COAST.length);
+        System.arraycopy(MORE, 0, out, ALL.length + TOUR.length + FAR.length + EXTRA.length + TOWNS.length + COAST.length, MORE.length);
         return out;
     }
 
@@ -281,6 +286,7 @@ public final class Districts {
             case "sunsetshores" -> SunsetShores.build(level, p, origin, progress, done);
             case "harbor" -> Harbor.build(level, p, origin, progress, done);
             case "isla_azure", "palmcay" -> IslandTown.build(level, p, k.id(), origin, progress, done);
+            case "outlets" -> OutletMall.build(level, p, origin, progress, done);
             default -> {
                 WorldTour.City c = WorldTour.city(k.id());
                 if (c != null) WorldTour.build(level, p, c, origin, progress, done);

@@ -136,6 +136,14 @@ past the tests, a test that would have caught it is added in the same change.
      40+ different ways with a few flashing and darker rims; both keep her colour. The nine gold and metallic pieces
      (`tools/make_clothes11.py`) pass the coverage check and are worn in `gym_outfits`, with the metallic and sequin
      finishes on a plain top and skirt.
+   - Sunrise Outlets (`outlet_mall`, DISTRICTS; logic test `theOutletMallsLoopIsOneShape`): 100+ shops, 40+ shop
+     names, 6 entrances, 4 anchors (cinema, sports, home, arcade), 40+ food court tables and its 8 counters, 150+
+     cinema seats, 30+ arcade machines, 40+ car park lamps, 20+ kiosks, 40+ parked cars; the concourse's floor (on a
+     straight and on a round end), the skylight over it, open air down it, glass shop fronts on both sides, the food
+     court's fountain and floor; no unknown block names. The loop's geometry round-trips (every spot's place along the
+     loop gives the spot back), the anchors and entrances never overlap, everything fits the mall's square, and the
+     food court sits behind the inner shops. Pictures: from above, an entrance arch, the concourse, the food court,
+     the cinema and the arcade.
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the

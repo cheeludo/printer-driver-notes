@@ -112,9 +112,12 @@ public final class Highways {
         Districts.Kind[] ring1 = java.util.Arrays.copyOf(Districts.ALL, Districts.ALL.length + Districts.EXTRA.length);
         System.arraycopy(Districts.EXTRA, 0, ring1, Districts.ALL.length, Districts.EXTRA.length);
         ring(out, ring1, cx, cz, R_DISTRICTS);
-        Districts.Kind[] ring2 = java.util.Arrays.copyOf(Districts.TOWNS, Districts.TOWNS.length + 2);
+        Districts.Kind[] ring2 = java.util.Arrays.copyOf(Districts.TOWNS, Districts.TOWNS.length + 2 + Districts.MORE.length);
         ring2[Districts.TOWNS.length] = Districts.CORAL;
         ring2[Districts.TOWNS.length + 1] = Districts.SNOW;
+        // the newer places go round the same ring, each between two older ones (so the ring stays mixed)
+        for (int i = 0; i < Districts.MORE.length; i++) ring2[Districts.TOWNS.length + 2 + i] = Districts.MORE[i];
+        ring2 = interleave(ring2, Districts.TOWNS.length + 2);
         ring(out, ring2, cx, cz, R_TOWNS);
         Districts.Kind[] tour = Districts.TOUR;
         int ni = Math.min(INNER_COUNT, tour.length);
@@ -128,6 +131,21 @@ public final class Highways {
             if (c != null) out.put(k.id(), new int[]{(int) Math.round(cx + c[0]) - k.w() / 2, (int) Math.round(cz + c[1]) - k.d() / 2});
         }
         return out;
+    }
+
+    /** The first n places with the rest dealt in between them, one after every so many (so new ones spread round). */
+    static Districts.Kind[] interleave(Districts.Kind[] ks, int n) {
+        int extra = ks.length - n;
+        if (extra <= 0) return ks;
+        java.util.List<Districts.Kind> out = new java.util.ArrayList<>();
+        int e = 0;
+        for (int i = 0; i < n; i++) {
+            out.add(ks[i]);
+            // after the i-th old place, as many new ones as bring the count up to (i + 1) * extra / n
+            while (e < extra && e < (long) (i + 1) * extra / n) out.add(ks[n + e++]);
+        }
+        while (e < extra) out.add(ks[n + e++]);
+        return out.toArray(new Districts.Kind[0]);
     }
 
     /**
