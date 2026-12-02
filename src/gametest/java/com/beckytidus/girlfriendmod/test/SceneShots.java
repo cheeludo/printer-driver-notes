@@ -6760,7 +6760,11 @@ public class SceneShots implements FabricClientGameTest {
                     // the ones made with Gemini
                     "sling_swimsuit", "leopard_micro_bikini", "cutout_trim_micro_bikini", "plunge_ladder_monokini", "latex_zip_catsuit", "latex_halter_mini_dress",
                     "lace_trim_bodysuit", "latex_corset_garter_shorts", "latex_corset_leather_leggings", "crop_tank_laceup_shorts", "delivery_crop_uniform",
-                    "latex_corset_garter_shorts:1E1E22:1E1E22:solid;lace_top_fishnets:1E1E22:1E1E22:solid;gothic_lace_choker:1E1E22:1E1E22:solid;delivery_cap:5B3A22:5B3A22:solid"};
+                    "latex_corset_garter_shorts:1E1E22:1E1E22:solid;lace_top_fishnets:1E1E22:1E1E22:solid;gothic_lace_choker:1E1E22:1E1E22:solid;delivery_cap:5B3A22:5B3A22:solid",
+                    // the latex finish: glossy and skin-tight, on a catsuit (black, and red) with boots, and on a skirt
+                    "latex_zip_catsuit:141418:141418:latex;buckle_platform_boots:1E1E22:1E1E22:latex",
+                    "latex_catsuit:C8102E:C8102E:latex",
+                    "tube_top:F4F0E8:F4F0E8:solid;skirt:1E1E22:1E1E22:latex"};
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;
                 for (String id : gym) {
@@ -6778,7 +6782,8 @@ public class SceneShots implements FabricClientGameTest {
                         if (!pl.isPassenger()) pl.teleportTo(server.overworld(), g.getX() + 5, pl.getY(), g.getZ() - 3, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
                         return g.getClothesSignature();
                     });
-                    String shotName = !id.contains(":") ? id : id.contains(":leopard") ? "leopard_" + id.split(":")[0] : "look_" + id.split(":")[0];
+                    String shotName = !id.contains(":") ? id : id.contains(":leopard") ? "leopard_" + id.split(":")[0]
+                        : id.contains(":latex") ? "latex_" + id.split(":")[0] : "look_" + id.split(":")[0];
                     if (sig.contains(id)) wornOk++;
                     worn.append(shotName).append(sig.contains(id) ? " on" : " NOT ON").append("; ");
                     ctx.waitTicks(10);
@@ -6968,6 +6973,23 @@ public class SceneShots implements FabricClientGameTest {
                     && com.beckytidus.girlfriendmod.client.extra.AskQueue.waited == waited0 + 1;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK ask_waits asked={} during={} afterClosing={} answered={} {}", asked[0], during, after, yes[0], ok ? "PASS" : "FAIL");
                 ctx.waitTicks(10);
+            }
+            // the latex finish: skin-tight (a skirt's flare, drawn on the layer that sits out from her, comes in onto her body:
+            // nothing of it left out there) and glossy (a latex catsuit looks clearly different from the same one plain)
+            if (TestPlan.want("latex_finish")) {
+                int[] lx = ctx.computeOnClient(mc -> {
+                    var skin = net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "textures/entity/girlfriend_base.png");
+                    String ref = "tube_top:F4F0E8:F4F0E8:solid", plain = ref + ";skirt:1E1E22:1E1E22:solid", latex = ref + ";skirt:1E1E22:1E1E22:latex";
+                    return new int[]{
+                        com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differOn(skin, ref, plain, true),
+                        com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differOn(skin, ref, latex, true),
+                        com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differOn(skin, ref, plain, false),
+                        com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differOn(skin, ref, latex, false),
+                        com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.differOn(skin, "latex_zip_catsuit:141418:141418:solid", "latex_zip_catsuit:141418:141418:latex", false)};
+                });
+                boolean ok = lx[0] > 200 && lx[1] == 0 && lx[3] > lx[2] && lx[4] > 2000;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK latex_finish skirtOuter plain={} latex={} skirtOnHer plain={} latex={} catsuitShine={} {}",
+                    lx[0], lx[1], lx[2], lx[3], lx[4], ok ? "PASS" : "FAIL");
             }
             if (TestPlan.want("figure_shapes")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));

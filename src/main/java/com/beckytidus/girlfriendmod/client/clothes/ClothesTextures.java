@@ -222,6 +222,29 @@ public final class ClothesTextures {
         return out;
     }
 
+    /**
+     * For tests: how many pixels differ between her skin painted with two signatures, counting only her body and limbs
+     * (outer false) or only the layer that sits out from them (outer true). -1 if it couldn't paint.
+     */
+    public static int differOn(Identifier skin, String a, String b, boolean outer) {
+        NativeImage ia = paintImage(skin, a, 0), ib = paintImage(skin, b, 0);
+        if (ia == null || ib == null || ia.getWidth() != ib.getWidth() || ia.getHeight() != ib.getHeight()) {
+            if (ia != null) ia.close();
+            if (ib != null) ib.close();
+            return -1;
+        }
+        int n = 0, w = ia.getWidth(), h = ia.getHeight();
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                int sx = x * 64 / w, sy = y * 64 / h;
+                boolean onOuter = Clothing.onOuterLayer(sx, sy), onBody = Clothing.outerOf(sx, sy) != null;
+                if ((outer ? onOuter : onBody) && ia.getPixel(x, y) != ib.getPixel(x, y)) n++;
+            }
+        ia.close();
+        ib.close();
+        return n;
+    }
+
     /** For tests: how many pixels differ between her skin painted with two signatures (-1 if it couldn't paint). */
     public static int differ(Identifier skin, String a, String b) {
         NativeImage ia = paintImage(skin, a, 0), ib = paintImage(skin, b, 0);
@@ -240,20 +263,38 @@ public final class ClothesTextures {
     private static void paint(NativeImage out, NativeImage base, NativeImage t, Clothing.Piece piece, boolean overHair) {
         int w = out.getWidth(), h = out.getHeight();
         int tw = t.getWidth(), th = t.getHeight();
+        // latex is skin-tight: what the piece draws on the layer that sits out from her is drawn on her body instead
+        boolean tight = piece.pattern().equals("latex");
         for (int y = 0; y < h; y++) {
             int sy = y * 64 / h;
             for (int x = 0; x < w; x++) {
                 int sx = x * 64 / w;
+                if (tight && Clothing.onOuterLayer(sx, sy)) continue;
                 int tp = t.getPixel(x * tw / w, y * th / h);
                 int ta = (tp >>> 24) & 0xFF;
+                if (ta == 0 && tight) {
+                    int[] o = Clothing.outerOf(sx, sy);
+                    if (o != null) {
+                        int ox = x + (o[0] - sx) * w / 64, oy = y + (o[1] - sy) * h / 64;
+                        tp = t.getPixel(ox * tw / w, oy * th / h);
+                        ta = (tp >>> 24) & 0xFF;
+                    }
+                }
                 if (ta == 0) continue;
                 if (!overHair && (isHead(sx, sy) || (isOuterLayer(sx, sy) && ((base.getPixel(x, y) >>> 24) & 0xFF) > 0))) continue;
                 int r = (tp >> 16) & 0xFF, g = (tp >> 8) & 0xFF, b = tp & 0xFF;
                 if (Math.abs(r - g) < 4 && Math.abs(g - b) < 4) {
                     int c = Clothing.patternColor(piece, x * 64.0 / w, y * 64.0 / h);
-                    r = ((c >> 16) & 0xFF) * r / 255;
-                    g = ((c >> 8) & 0xFF) * g / 255;
-                    b = (c & 0xFF) * b / 255;
+                    if (tight) {
+                        int lc = Clothing.latexShade(c, r, x * 64.0 / w, y * 64.0 / h);
+                        r = (lc >> 16) & 0xFF;
+                        g = (lc >> 8) & 0xFF;
+                        b = lc & 0xFF;
+                    } else {
+                        r = ((c >> 16) & 0xFF) * r / 255;
+                        g = ((c >> 8) & 0xFF) * g / 255;
+                        b = (c & 0xFF) * b / 255;
+                    }
                 }
                 int under = out.getPixel(x, y);
                 if (ta < 255 && ((under >>> 24) & 0xFF) > 0) {

@@ -919,6 +919,71 @@ class LogicTest {
     }
 
     @Test
+    void noClothesDrawAStrayLineOnTheLayerOutFromHer() throws Exception {
+        // bottoms drawn down to y 256 (of 512) also filled that row: the first row of the outer layer, a thin line on her.
+        // Every picture: that row is either empty or the piece really goes on under it.
+        var bad = new java.util.ArrayList<String>();
+        try (var files = java.nio.file.Files.list(java.nio.file.Path.of("src/main/resources/assets/girlfriend-mod/textures/clothes"))) {
+            for (var f : files.filter(p -> p.toString().endsWith(".png")).sorted().toList()) {
+                var im = javax.imageio.ImageIO.read(f.toFile());
+                if (im == null || im.getWidth() != im.getHeight() || im.getWidth() % 64 != 0) continue;
+                int sc = im.getWidth() / 64, y = 32 * sc;
+                boolean line = false, under = false;
+                for (int x = 16 * sc; x < 40 * sc; x++)
+                    if (((im.getRGB(x, y) >>> 24) & 0xFF) > 0) {
+                        line = true;
+                        if (((im.getRGB(x, y + 1) >>> 24) & 0xFF) > 0) under = true;
+                    }
+                if (line && !under) bad.add(f.getFileName().toString());
+            }
+        }
+        assertTrue(bad.isEmpty(), "a stray line on the outer layer in " + bad);
+    }
+
+    @Test
+    void latexIsGlossyAndSkinTight() {
+        // the shine: on a black piece in even light, most of it stays dark and a streak down each side catches the light
+        int dark = 0, bright = 0, n = 0;
+        for (int i = 0; i < 64; i++)
+            for (int j = 0; j < 12; j++) {
+                double fx = 20 + i / 8.0, fy = 20 + j;
+                int c = com.beckytidus.girlfriendmod.item.Clothing.latexShade(0x141418, 200, fx, fy);
+                int v = Math.max(c >> 16 & 0xFF, Math.max(c >> 8 & 0xFF, c & 0xFF));
+                n++;
+                if (v < 40) dark++;
+                if (v > 150) bright++;
+            }
+        assertTrue(dark > n / 2, "mostly dark: " + dark + "/" + n);
+        assertTrue(bright > n / 20 && bright < n / 3, "a streak of shine: " + bright + "/" + n);
+        // in shadow (the piece's own shading dark) it goes deeper than plain tinting would
+        int red = 0xC8102E, plain = (0xC8 * 90 / 255) << 16 | (0x10 * 90 / 255) << 8 | 0x2E * 90 / 255;
+        int sh = com.beckytidus.girlfriendmod.item.Clothing.latexShade(red, 90, 20.1, 25);
+        assertTrue((sh >> 16 & 0xFF) < (plain >> 16 & 0xFF), "deeper shadows");
+        // a red piece's shine stays warm (red the strongest), not grey
+        int best = 0;
+        for (int i = 0; i < 64; i++) {
+            int c = com.beckytidus.girlfriendmod.item.Clothing.latexShade(red, 220, 20 + i / 8.0, 24);
+            if ((c >> 16 & 0xFF) > (best >> 16 & 0xFF)) best = c;
+        }
+        assertTrue((best >> 16 & 0xFF) > 200 && (best >> 16 & 0xFF) > (best >> 8 & 0xFF) && (best >> 16 & 0xFF) > (best & 0xFF), "warm shine " + Integer.toHexString(best));
+        // skin-tight: every bit of the layer out from her body has the spot on her body it's pulled onto, and back
+        for (int sy = 0; sy < 64; sy++)
+            for (int sx = 0; sx < 64; sx++) {
+                int[] o = com.beckytidus.girlfriendmod.item.Clothing.outerOf(sx, sy);
+                if (o != null) assertTrue(com.beckytidus.girlfriendmod.item.Clothing.onOuterLayer(o[0], o[1]), sx + "," + sy + " -> " + o[0] + "," + o[1]);
+                if (o != null) assertFalse(com.beckytidus.girlfriendmod.item.Clothing.onOuterLayer(sx, sy));
+            }
+        int pulled = 0;
+        for (int sy = 32; sy < 64; sy++)
+            for (int sx = 0; sx < 64; sx++)
+                if (com.beckytidus.girlfriendmod.item.Clothing.onOuterLayer(sx, sy)) pulled++;
+        assertEquals(56 * 16 + 2 * 16 * 16, pulled);
+        assertTrue(com.beckytidus.girlfriendmod.item.Clothing.PATTERNS.contains("latex"));
+        var p = new com.beckytidus.girlfriendmod.item.Clothing.Piece("latex_zip_catsuit", 0x141418, 0xFFFFFF, "solid");
+        assertEquals(0x141418, com.beckytidus.girlfriendmod.item.Clothing.withPattern(p, "latex").color(), "latex keeps her colour");
+    }
+
+    @Test
     void noClothesHaveTheStrayTriangleByHerShoulder() throws Exception {
         // briefs() once drew the left leg's gusset at the top corner of her body's front (y 160 instead of 416): a little
         // triangle of fabric by her shoulder. Find that exact shape in any picture.

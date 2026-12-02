@@ -95,7 +95,7 @@ public class SewingScreen extends Screen {
             Button b = Button.builder(Component.literal(label(p)), btn -> {
                 pattern = p;
                 refresh();
-            }).bounds(swatchX + i * 14, py, 13, 14).build();
+            }).bounds(swatchX + i * 13, py, 12, 14).build(); // (13 patterns fit inside the panel: 169 of its 180)
             patternButtons.add(addRenderableWidget(b));
         }
         swatch2Y = py + 30;
@@ -127,6 +127,7 @@ public class SewingScreen extends Screen {
             case "stars" -> "✦";
             case "lace" -> "✕";
             case "floral" -> "❀";
+            case "latex" -> "◆";
             default -> "▢";
         };
     }

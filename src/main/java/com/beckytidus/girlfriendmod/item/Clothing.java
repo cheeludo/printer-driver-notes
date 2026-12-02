@@ -17,7 +17,7 @@ import java.util.Locale;
 /** Clothing items made at the Sewing Table: which template, its colours and pattern. */
 public final class Clothing {
     public static final String TAG = "gf_clothing";
-    public static final List<String> PATTERNS = List.of("solid", "stripes", "dots", "plaid", "hearts", "checker", "gingham", "leopard", "zebra", "stars", "lace", "floral");
+    public static final List<String> PATTERNS = List.of("solid", "stripes", "dots", "plaid", "hearts", "checker", "gingham", "leopard", "zebra", "stars", "lace", "floral", "latex");
 
     /** Sewing palette: name, RGB. */
     public static final String[] COLOR_NAMES = {
@@ -195,8 +195,67 @@ public final class Clothing {
         return new Piece(p.template(), p.color(), p.color2(), pattern);
     }
 
+    /**
+     * Latex: the piece's colour, deep in the shadows and glossy, with a bright streak of shine down each side of her
+     * (a strong one a third of the way across, a fainter one near the far edge) and darker edges where it turns away.
+     * grey is the piece's own shading (0-255) at that spot; (fx, fy) where it is, in skin units.
+     */
+    public static int latexShade(int rgb, int grey, double fx, double fy) {
+        double g = grey / 255.0;
+        double lu = local(fx, fy);
+        // deeper shadows, a little more colour in the lit parts
+        double body = 0.28 + 0.82 * g * g;
+        double edge = 1 - 0.32 * Math.pow(Math.abs(lu - 0.5) * 2, 3);
+        // the shine: two streaks, wavering a little down her
+        double wob = 0.06 * Math.sin(fy * 1.7 + Math.floor(fx / 4) * 2.1);
+        double s1 = Math.exp(-Math.pow((lu - 0.3 - wob) / 0.085, 2)), s2 = 0.45 * Math.exp(-Math.pow((lu - 0.78 + wob) / 0.06, 2));
+        double spec = Math.min(1, (s1 + s2) * (0.65 + 0.35 * g));
+        int out = 0;
+        for (int sh : new int[]{16, 8, 0}) {
+            double c = ((rgb >> sh) & 0xFF) * body * edge;
+            c = c + (245 - c) * 0.78 * spec;
+            out |= (int) Math.max(0, Math.min(255, Math.round(c))) << sh;
+        }
+        return out;
+    }
+
+    /** Across one side of a part, 0 at its left edge to 1 at its right (skin units; arms are 3 wide, the rest 4 or 8). */
+    static double local(double fx, double fy) {
+        int x = (int) Math.floor(fx), y = (int) Math.floor(fy);
+        double w = 4;
+        if ((y >= 20 && y < 32 && x >= 20 && x < 28) || (y >= 20 && y < 32 && x >= 32 && x < 40) || (y >= 36 && y < 48 && x >= 20 && x < 28) || (y >= 36 && y < 48 && x >= 32 && x < 40)) {
+            double start = x < 28 ? 20 : 32;
+            return (fx - start) / 8;
+        }
+        if ((y >= 20 && y < 32 && x >= 44 && x < 54) || (y >= 52 && x >= 36 && x < 46) || (y >= 36 && y < 48 && x >= 44 && x < 54) || (y >= 52 && x >= 52 && x < 62)) {
+            // the arms' front and back are 3 wide: 44-47 and 51-54 (and the same 8 or 16 further on)
+            double base = (y >= 52) ? (x >= 52 ? 52 : 36) : 44;
+            double off = fx - base;
+            if (off < 3) return off / 3;
+            if (off >= 7 && off < 10) return (off - 7) / 3;
+        }
+        return ((fx % w) + w) % w / w;
+    }
+
+    /**
+     * Skin-tight: where a pixel on her body takes its piece's outer-layer drawing from (the layer that sits a little out
+     * from her), or null for her head or anywhere without one. (sx, sy) in skin units.
+     */
+    public static int[] outerOf(int sx, int sy) {
+        if (sy >= 16 && sy < 32 && sx >= 0 && sx < 56) return new int[]{sx, sy + 16};   // right leg, body, right arm
+        if (sy >= 48 && sx >= 16 && sx < 32) return new int[]{sx - 16, sy};              // left leg
+        if (sy >= 48 && sx >= 32 && sx < 48) return new int[]{sx + 16, sy};              // left arm
+        return null;
+    }
+
+    /** The outer layer of her body and limbs (not her head's hat layer). */
+    public static boolean onOuterLayer(int sx, int sy) {
+        return (sy >= 32 && sy < 48 && sx < 56) || (sy >= 48 && (sx < 16 || sx >= 48));
+    }
+
     /** The colour a pattern puts at (fx, fy): a leopard rosette's middle is between its two colours, a little warmer. */
     public static int patternColor(Piece p, double fx, double fy) {
+        if (p.pattern().equals("latex")) return p.color(); // (its shine is laid on with latexShade)
         if (p.pattern().equals("leopard")) {
             int t = leopardTone(fx, fy);
             if (t == 1) return p.color2();
