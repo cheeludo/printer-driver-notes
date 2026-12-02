@@ -151,6 +151,11 @@ past the tests, a test that would have caught it is added in the same change.
      Station); the river's water, the observatory's copper dome, a star, the freeway's deck, the lake, home plate, a
      canal; no unknown block names. Pictures: the skyline, from above, Hollywood Boulevard, the observatory, the
      freeway stack, the shopping street, the canals, Echo Park, the ballpark, the viaduct, the concert hall, City Hall.
+   - Apex Raceway (`raceway`, DISTRICTS): a track of 3,000+ points round 22 corners, 12 garages with a race car each
+     and 6 more on the grid (17+ GT cars), 2,000+ seats, 200+ tyres and 5,000+ gravel in the run-off, 8+ marshal
+     posts, the 5 start lights, 4 haulers, 2,000+ kerb blocks; the straight's tarmac, the start line, the pit lane, a
+     start light, the winner's step; no unknown block names. Pictures: from above, the grid, the garages, the
+     hairpin, the grandstand, the paddock.
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the

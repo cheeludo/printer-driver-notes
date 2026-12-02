@@ -85,8 +85,10 @@ public final class Districts {
         "Sunrise Outlets: a huge outlet mall, one long loop of shops under a skylight in six colourful neighbourhoods, a 30-screen cinema, an arcade with bowling, the sports store and the home store, the food court under a glass dome, and parking as far as you can see.", "Sunrise Outlets");
     public static final Kind LA = new Kind("losangeles", "🌴 Los Angeles", LosAngeles.W, LosAngeles.D,
         "Los Angeles: the observatory up in the hills, Hollywood Boulevard's stars and movie palaces, the billboards on Sunset, Beverly Hills' shops and mansions, the Venice canals, downtown's towers (City Hall, the steel concert hall, the arena, Union Station), Echo Park, the ballpark, the concrete river and the freeways on legs. Palms down every street.", "Los Angeles");
+    public static final Kind RACEWAY = new Kind("raceway", "🏁 Apex Raceway", Raceway.W, Raceway.D,
+        "Apex Raceway: a real race circuit. The grid and the start lights on the main straight, a hairpin, a chicane and fast sweepers, kerbs, gravel traps and tyre walls; the pit lane and twelve garages with a race car in each, the control tower and the podium, the haulers in the paddock and the grandstands.", "Apex Raceway");
     /** Places added on 2 December (more cities and things all around): on the countryside towns' ring. */
-    public static final Kind[] MORE = {OUTLETS};
+    public static final Kind[] MORE = {OUTLETS, RACEWAY};
     /** The big new ones, out on the far ring with the World Tour (they need the room). */
     public static final Kind[] MORE_FAR = {LA};
     /** The coast: the places on the shore, and the island towns out at sea. */
@@ -292,6 +294,7 @@ public final class Districts {
             case "harbor" -> Harbor.build(level, p, origin, progress, done);
             case "isla_azure", "palmcay" -> IslandTown.build(level, p, k.id(), origin, progress, done);
             case "outlets" -> OutletMall.build(level, p, origin, progress, done);
+            case "raceway" -> Raceway.build(level, p, origin, progress, done);
             case "losangeles" -> LosAngeles.build(level, p, origin, progress, done);
             default -> {
                 WorldTour.City c = WorldTour.city(k.id());

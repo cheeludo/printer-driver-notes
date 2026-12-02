@@ -5186,6 +5186,42 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, laO, look(1245, 20, 580, 1245, 40, 510), "la_city_hall");
                 }
             }
+            // Apex Raceway: the circuit, its run-off, the pits with a race car in every garage, the grid, the stands
+            if (TestPlan.want("raceway")) {
+                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+                var rwO = sp.getServer().computeOnServer(server -> buildDistrict(server, "raceway"));
+                String rwRes = rwO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = rwO.getX(), g = rwO.getY(), z0 = rwO.getZ();
+                    int gtNear = 0;
+                    for (var e : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(x0, g - 2, z0, x0 + 900, g + 10, z0 + 620)))
+                        if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.GT) gtNear++;
+                    return "points=" + com.beckytidus.girlfriendmod.city.Raceway.trackPoints + " garages=" + com.beckytidus.girlfriendmod.city.Raceway.garages
+                        + " raceCars=" + com.beckytidus.girlfriendmod.city.Raceway.raceCars + " gtCars=" + gtNear + " seats=" + com.beckytidus.girlfriendmod.city.Raceway.seats
+                        + " tyres=" + com.beckytidus.girlfriendmod.city.Raceway.tyres + " gravel=" + com.beckytidus.girlfriendmod.city.Raceway.gravel
+                        + " posts=" + com.beckytidus.girlfriendmod.city.Raceway.posts + " lights=" + com.beckytidus.girlfriendmod.city.Raceway.lights
+                        + " haulers=" + com.beckytidus.girlfriendmod.city.Raceway.haulers + " kerbs=" + com.beckytidus.girlfriendmod.city.Raceway.kerbBlocks
+                        + " straight=" + bid(lvl, x0 + 300, g, z0 + 520) + " startLine=" + bid(lvl, x0 + 420, g, z0 + 515) + " pitLane=" + bid(lvl, x0 + 400, g, z0 + 492)
+                        + " lamp=" + bid(lvl, x0 + 421, g + 9, z0 + 516) + " podium=" + bid(lvl, x0 + 628, g + 3, z0 + 475);
+                });
+                java.util.function.ToIntFunction<String> rwNum = key -> rwRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(rwRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+                boolean rwOk = rwNum.applyAsInt("points") >= 3000 && rwRes.contains("garages=12") && rwNum.applyAsInt("raceCars") >= 18 && rwNum.applyAsInt("gtCars") >= 17
+                    && rwNum.applyAsInt("seats") >= 2000 && rwNum.applyAsInt("tyres") >= 200 && rwNum.applyAsInt("gravel") >= 5000 && rwNum.applyAsInt("posts") >= 8
+                    && rwRes.contains("lights=5") && rwRes.contains("haulers=4") && rwNum.applyAsInt("kerbs") >= 2000 && rwRes.contains("straight=black_concrete")
+                    && rwRes.matches(".*startLine=(white|black)_concrete .*") && rwRes.contains("pitLane=gray_concrete") && rwRes.contains("lamp=redstone_lamp")
+                    && rwRes.contains("podium=gold_block");
+                String rwUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+                rwOk &= rwUnk.equals("[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK raceway {} unknown={} {}", rwRes, rwUnk, rwOk ? "PASS" : "FAIL");
+                if (rwO != null) {
+                    shot(ctx, sp, rwO, look(450, 200, 700, 450, 0, 300), "raceway_from_above");
+                    shot(ctx, sp, rwO, look(330, 6, 520, 430, 6, 520), "raceway_grid");
+                    shot(ctx, sp, rwO, look(400, 3, 494, 400, 2, 474), "raceway_garages");
+                    shot(ctx, sp, rwO, look(880, 14, 440, 800, 2, 430), "raceway_hairpin");
+                    shot(ctx, sp, rwO, look(300, 18, 556, 400, 2, 516), "raceway_grandstand");
+                    shot(ctx, sp, rwO, look(300, 12, 470, 360, 3, 440), "raceway_paddock");
+                }
+            }
             // the ocean: the land with the coast running through a patch far out, built as the world map builds it: the land coming
             // down to a beach, the sea beyond (deeper further out), and the ships at anchor off the coast (a yacht, a
             // mega yacht and a cruise ship, each the size it really is); pictures of the shore and each ship
