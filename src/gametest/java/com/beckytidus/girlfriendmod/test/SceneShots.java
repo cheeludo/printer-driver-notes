@@ -8376,7 +8376,8 @@ public class SceneShots implements FabricClientGameTest {
         }
         java.nio.file.Path f = ctx.takeScreenshot(name);
         String why = emptyPicture(f);
-        if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying") || name.equals("jet_takeoff") || name.equals("jet_flying")) return;
+        if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying") || name.equals("jet_takeoff") || name.equals("jet_flying")
+            || name.contains("video_cam") || name.startsWith("dream_together_")) return; // (meant to look like that: the report's own list)
         retakes++;
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} ({}): redrawing everything and taking it again", name, why);
         Vec3 camNow = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active ? com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos : mc.player.position());
@@ -8441,6 +8442,19 @@ public class SceneShots implements FabricClientGameTest {
             f = ctx.takeScreenshot(name);
             still = emptyPicture(f);
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} a third time: {}", name, still == null ? "fine now" : still);
+            // (once, after coming back from away, the picture caught the view half rebuilt: a little longer and again)
+            for (int more = 0; more < 2 && still != null; more++) {
+                ctx.runOnClient(mc -> {
+                    try {
+                        mc.levelRenderer.getClass().getMethod("allChanged").invoke(mc.levelRenderer);
+                    } catch (Exception ignored) {
+                    }
+                });
+                settle(ctx, 100, 600);
+                f = ctx.takeScreenshot(name);
+                still = emptyPicture(f);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} once more: {}", name, still == null ? "fine now" : still);
+            }
         }
     }
 
@@ -8462,6 +8476,29 @@ public class SceneShots implements FabricClientGameTest {
             if (n == 0) return null;
             if (sky > 0.8 * n) return "mostly sky";
             if (colours.size() < 12) return "almost one colour (" + colours.size() + ")";
+            // (the report's detail rule too: how often neighbouring pixels differ clearly, at 480 wide; a picture half
+            // drawn, or the camera up against something, has almost none)
+            double bright = 0;
+            int bn = 0;
+            for (int y = 0; y < im.getHeight(); y += 6)
+                for (int x = 0; x < im.getWidth(); x += 6) {
+                    int c = im.getRGB(x, y);
+                    bright += ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
+                    bn++;
+                }
+            bright /= 3.0 * Math.max(1, bn);
+            int edges = 0, cells = 480 * 270;
+            for (int row = 0; row < 270; row++) {
+                int y = Math.min(im.getHeight() - 1, row * im.getHeight() / 270), last = -1;
+                for (int col = 0; col < 480; col++) {
+                    int c = im.getRGB(Math.min(im.getWidth() - 1, col * im.getWidth() / 480), y);
+                    int l = (int) Math.round(0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255));
+                    if (last >= 0 && Math.abs(l - last) > 12) edges++;
+                    last = l;
+                }
+            }
+            double detail = edges / (double) cells;
+            if (detail < 0.005 && bright > 40 && sky < 0.5 * n) return String.format(java.util.Locale.ROOT, "almost no detail (%.4f)", detail);
             return null;
         } catch (Exception e) {
             return null;
