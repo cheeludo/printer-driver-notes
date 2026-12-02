@@ -4519,7 +4519,7 @@ public class SceneShots implements FabricClientGameTest {
                 npOk &= pOk;
                 if (pO != null) {
                     shot(ctx, sp, pO, look(160, 35, 215, 160, 0, 120), "pinehollow_lake");
-                    shot(ctx, sp, pO, look(160, 8, 292, 160, 6, 240), "pinehollow_trading_post");
+                    shot(ctx, sp, pO, look(160, 12, 266, 160, 5, 236), "pinehollow_trading_post");
                     shot(ctx, sp, pO, look(70, 8, 85, 110, 3, 110), "pinehollow_cabins");
                 }
                 // Golden Plains
@@ -4584,12 +4584,13 @@ public class SceneShots implements FabricClientGameTest {
                     fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(true, lx0 - 1000, lz0 + 40, lx0 + 1000, lz0 + 40, 12));
                     com.beckytidus.girlfriendmod.city.Countryside.save(server, fs, g);
                     // (a horse standing where a hill will rise: lifted out on top, not buried)
-                    var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-                    if (horse != null) {
-                        horse.snapTo(lx0 + 200.5, g + 1, lz0 + 200.5, 0, 0);
-                        horse.setPersistenceRequired();
-                        lvl.addFreshEntity(horse);
+                    lvl.getChunk((lx0 + 200) >> 4, (lz0 + 200) >> 4); // (its chunk loaded first, so it's really there)
+                    var horse0 = net.minecraft.world.entity.EntityTypes.HORSE.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    if (horse0 != null) {
+                        horse0.snapTo(lx0 + 200.5, g + 1, lz0 + 200.5, 0, 0);
+                        horse0.setPersistenceRequired();
                     }
+                    var horse = horse0 != null && lvl.addFreshEntity(horse0) ? horse0 : null;
                     int c0 = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn;
                     com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, lx0, lz0, lx0 + 255, lz0 + 255);
                     int chunks = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn - c0;
@@ -4640,7 +4641,7 @@ public class SceneShots implements FabricClientGameTest {
                 boolean lOk = Integer.parseInt(land.replaceAll(".*chunks=(\\d+).*", "$1")) >= 256 && Integer.parseInt(land.replaceAll(".*range=(\\d+).*", "$1")) >= 8
                     && Integer.parseInt(land.replaceAll(".*logs=(\\d+).*", "$1")) >= 20 && Integer.parseInt(land.replaceAll(".*steep=(\\d+).*", "$1")) < 300 && fr[0].equals(fr[1])
                     && land.contains("pillar=true") && land.contains("besideUntouched=true") && land.contains("laterDrawn=true") && land.contains("unknown=[]")
-                    && (land.contains("horse=onTop") || land.contains("horse=none"));
+                    && land.contains("horse=onTop");
                 // you, after the pictures out there (a picture spot's chunk drawn while you hovered in it once buried you)
                 String you = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
