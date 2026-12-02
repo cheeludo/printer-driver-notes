@@ -19,8 +19,10 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   town), Altenburg (walled old town), 9 new roadside detail kinds incl. wired power poles. Tests for all in
   SceneShots/LogicTest/TESTING.md. Also: formula car (kind 10), Oakridge college town, LA street furniture,
   scenes split into 7 parts. Run 46949720544 (e0e1861) pictures looked at and fixed (cameras, LA river/observatory on a
-  flat world, GT test ground). Build 5f8c493 passed (logic + startup). Full scenes run 46965727732 and world-map run
-  46965733641 started on 5f8c493 (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
+  flat world, GT test ground). Build 5f8c493 passed (logic + startup). Full scenes run 46965727732 (5f8c493): 200/202, found a real crash
+  (travel menu buttons off the screen with the many new places: scissor 130x0; it was the "GLX" part-2 stop before
+  too), fixed in e57d96b with a check. World-map run 46965733641 on 5f8c493 (world content is final there). Full
+  scenes run on e57d96b dispatched 21:45Z (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
   wait for the push's own build, or dispatch build.yml by hand). Still to do: check CI, full scenes run + look at every picture, world-map run (the
   world must be rebuilt with all the new places), then deliver jar + world (Desktop\claude, mods, saves) when his PC
   is on. Honest note for him: shader reflections work on the cars (LabPBR maps) with Iris + a LabPBR shader pack; her

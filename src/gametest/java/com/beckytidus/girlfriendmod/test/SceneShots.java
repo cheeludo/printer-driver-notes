@@ -1765,6 +1765,20 @@ public class SceneShots implements FabricClientGameTest {
                 String menu = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.TravelScreen ? "open" : "closed");
                 int travelHidden = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.TravelScreen.lastHidden);
                 ctx.takeScreenshot("travel_menu");
+                // every place is on some page, and the columns stay wide enough to read
+                int travelPages = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.TravelScreen.lastPages);
+                int travelShown = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.TravelScreen.lastShown);
+                int travelNarrowest = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.TravelScreen.lastColW);
+                for (int pg = 1; pg < travelPages; pg++) {
+                    ctx.runOnClient(mc -> { if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.TravelScreen t) t.turnPage(1); });
+                    ctx.waitTicks(5);
+                    travelShown += ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.TravelScreen.lastShown);
+                    travelHidden += ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.TravelScreen.lastHidden);
+                    travelNarrowest = Math.min(travelNarrowest, ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.TravelScreen.lastColW));
+                    if (pg == 1) ctx.takeScreenshot("travel_menu_page2");
+                }
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK travel_pages pages={} shown={} rows={} narrowestColumn={} hidden={} {}", travelPages, travelShown, rows, travelNarrowest, travelHidden,
+                    travelShown == rows && travelNarrowest >= 110 && travelHidden == 0 ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 String jetWasLoaded = sp.getServer().computeOnServer(server -> String.valueOf(server.overworld().getEntity(java.util.UUID.fromString(valetIds.split(" ")[1])) != null));
                 // the K key opens it too
@@ -8409,13 +8423,41 @@ public class SceneShots implements FabricClientGameTest {
             // (it's still on the floor: on the ground, short of the floor's end)
             String gtStopped = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c
                 ? String.format(java.util.Locale.ROOT, "%.0f,%.2f", c.getZ() - 10970.5, Math.abs(c.getY() - (SceneStage.Y + 1))) : "none");
+            // the pictures are of a parked one (a driven car keeps creeping on, and is out of the frame by the picture):
+            // you get out, it's parked further down the floor with her in it, and the camera finds it there
+            String gtParked = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var lvl = server.overworld();
+                int y = SceneStage.Y + 1;
+                var her = SceneStage.girl();
+                if (her != null) her.stopRiding();
+                var driven = pl.getVehicle();
+                pl.stopRiding();
+                if (driven != null) driven.discard();
+                var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
+                car.snapTo(11000.5, y, 11150.5, 0, 0);
+                lvl.addFreshEntity(car);
+                pl.teleportTo(lvl, 11008.5, y, 11150.5, java.util.Set.of(), 90, 0, true);
+                if (her != null) {
+                    her.teleportTo(11001.5, y, 11150.5);
+                    her.startRiding(car, true, true);
+                }
+                return car.getUUID().toString();
+            });
+            ctx.waitTicks(30);
+            final java.util.UUID parkedId = java.util.UUID.fromString(gtParked);
+            java.util.function.Function<Minecraft, net.minecraft.world.entity.Entity> parked = mc -> {
+                for (var e : mc.level.entitiesForRendering()) if (e.getUUID().equals(parkedId)) return e;
+                return null;
+            };
+            String gtStill = ctx.computeOnClient(mc -> { var v = parked.apply(mc); return v == null ? "none" : String.format(java.util.Locale.ROOT, "%.2f", v.position().distanceTo(new Vec3(11000.5, SceneStage.Y + 1, 11150.5))); });
             // the pictures: front three-quarter, side, rear three-quarter, from above into the cabin
             double[][] views = {{3.2, 1.3, 4.0}, {4.6, 0.9, 0}, {-3.0, 1.5, -4.2}, {0.8, 3.6, -0.6}};
             String[] names = {"gt_race_car_front", "gt_race_car_side", "gt_race_car_rear", "gt_race_car_cabin"};
             for (int i = 0; i < views.length; i++) {
                 double[] vw = views[i];
                 ctx.runOnClient(mc -> {
-                    var v = mc.player.getVehicle();
+                    var v = parked.apply(mc);
                     if (v != null) {
                         aimShot(mc, v.position().add(new Vec3(vw[0], vw[1], vw[2]).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
                         if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
@@ -8429,11 +8471,10 @@ public class SceneShots implements FabricClientGameTest {
             for (int f = 0; f < 2; f++) {
                 int fin = f + 1;
                 sp.getServer().runOnServer(server -> {
-                    var v = server.getPlayerList().getPlayers().get(0).getVehicle();
-                    if (v instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) c.setFinish(fin);
+                    if (server.overworld().getEntity(parkedId) instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) c.setFinish(fin);
                 });
                 ctx.runOnClient(mc -> {
-                    var v = mc.player.getVehicle();
+                    var v = parked.apply(mc);
                     if (v != null) aimShot(mc, v.position().add(new Vec3(3.4, 1.4, 3.6).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
                 });
                 ctx.waitTicks(5);
@@ -8447,6 +8488,7 @@ public class SceneShots implements FabricClientGameTest {
                 var her = SceneStage.girl();
                 if (her != null) her.stopRiding();
                 pl.stopRiding();
+                if (lvl.getEntity(parkedId) != null) lvl.getEntity(parkedId).discard();
                 var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
                 car.snapTo(11020.5, SceneStage.Y + 1, 11020.5, 0, 0);
                 car.setColor(net.minecraft.world.item.DyeColor.BLACK);
@@ -8467,9 +8509,10 @@ public class SceneShots implements FabricClientGameTest {
             ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
             ctx.waitTicks(20);
             boolean gtOk = gtSpawn.equals("kind=7 colour=orange name=race car seats=2") && Double.parseDouble(gtFast) > 0.95 && gtDrawn > 20
+                && !gtStill.equals("none") && Double.parseDouble(gtStill) < 0.3
                 && !gtStopped.equals("none") && Double.parseDouble(gtStopped.split(",")[0]) < 280 && Double.parseDouble(gtStopped.split(",")[1]) < 0.5
                 && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
-            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} stoppedAt={} drawn={} {} {}", gtSpawn, gtFast, gtStopped, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} stoppedAt={} parkedMoved={} drawn={} {} {}", gtSpawn, gtFast, gtStopped, gtStill, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
         }
     }
 
@@ -8747,7 +8790,7 @@ public class SceneShots implements FabricClientGameTest {
             if (laO != null) {
                 shot(ctx, sp, laO, look(1170, 60, 640, 1120, 140, 450), "la_skyline");
                 shot(ctx, sp, laO, look(700, 170, 760, 700, 0, 560), "la_from_above");
-                shot(ctx, sp, laO, look(300, 4, 231, 500, 6, 229), "la_hollywood_blvd");
+                shot(ctx, sp, laO, look(300, 5, 231, 380, 0, 230), "la_hollywood_blvd");
                 shot(ctx, sp, laO, look(330, 72, 150, 330, 58, 70), "la_observatory");
                 shot(ctx, sp, laO, look(870, 30, 470, 930, 12, 420), "la_freeway_stack");
                 shot(ctx, sp, laO, look(262, 3, 470, 262, 6, 350), "la_shopping_street");
@@ -8790,7 +8833,7 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK raceway {} unknown={} {}", rwRes, rwUnk, rwOk ? "PASS" : "FAIL");
             if (rwO != null) {
                 shot(ctx, sp, rwO, look(450, 150, 480, 450, 0, 300), "raceway_from_above");
-                shot(ctx, sp, rwO, look(330, 6, 520, 430, 6, 520), "raceway_grid");
+                shot(ctx, sp, rwO, look(330, 6, 520, 400, 0, 520), "raceway_grid");
                 shot(ctx, sp, rwO, look(400, 3, 494, 400, 2, 474), "raceway_garages");
                 shot(ctx, sp, rwO, look(860, 25, 520, 800, 0, 440), "raceway_hairpin");
                 shot(ctx, sp, rwO, look(300, 18, 556, 400, 2, 516), "raceway_grandstand");
@@ -8850,7 +8893,7 @@ public class SceneShots implements FabricClientGameTest {
                 shot(ctx, sp, okO, look(260, 90, 330, 260, 0, 180), "oakridge_from_above");
                 shot(ctx, sp, okO, look(260, 8, 270, 260, 20, 98), "oakridge_quad");
                 shot(ctx, sp, okO, look(470, 30, 290, 470, 2, 150), "oakridge_stadium");
-                shot(ctx, sp, okO, look(100, 4, 380, 200, 4, 380), "oakridge_main_street");
+                shot(ctx, sp, okO, look(100, 5, 380, 160, 0, 380), "oakridge_main_street");
             }
             if (dwO != null) {
                 shot(ctx, sp, dwO, look(260, 60, 380, 260, 0, 200), "dustwater_from_above");
@@ -8861,7 +8904,7 @@ public class SceneShots implements FabricClientGameTest {
             if (atO != null) {
                 shot(ctx, sp, atO, look(240, 90, 330, 240, 0, 180), "altenburg_from_above");
                 shot(ctx, sp, atO, look(230, 6, 236, 230, 4, 200), "altenburg_square");
-                shot(ctx, sp, atO, look(134, 30, 226, 134, 30, 189), "altenburg_cathedral");
+                shot(ctx, sp, atO, look(134, 30, 226, 134, 18, 189), "altenburg_cathedral");
                 shot(ctx, sp, atO, look(370, 30, 190, 370, 30, 90), "altenburg_castle");
                 shot(ctx, sp, atO, look(300, 8, 298, 240, 4, 300), "altenburg_bridge");
             }
@@ -8907,8 +8950,8 @@ public class SceneShots implements FabricClientGameTest {
             net.minecraft.core.BlockPos ro = new net.minecraft.core.BlockPos(rx, SceneStage.Y, rz);
             shot(ctx, sp, ro, look(20, 8, -14, 60, 3, 20), "roadside_bus_picnic_homestead");
             shot(ctx, sp, ro, look(110, 14, -18, 160, 3, 30), "roadside_hay_campsite");
-            shot(ctx, sp, ro, look(220, 10, -16, 270, 4, 20), "roadside_chapel_wreck");
-            shot(ctx, sp, ro, look(270, 30, -40, 295, 40, 10), "roadside_turbine");
+            shot(ctx, sp, ro, look(220, 10, -24, 270, 4, 20), "roadside_chapel_wreck");
+            shot(ctx, sp, ro, look(246, 28, -40, 246, 24, 4), "roadside_turbine");
             shot(ctx, sp, ro, look(-10, 10, -30, 80, 9, -16), "roadside_power_lines");
         }
     }

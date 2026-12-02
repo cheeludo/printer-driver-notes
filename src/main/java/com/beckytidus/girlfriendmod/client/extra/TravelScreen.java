@@ -20,7 +20,19 @@ public class TravelScreen extends Screen {
     private int left, top;
     private static final int W = 260, ROW = 24;
     /** The footer's width without Back: Map, Properties, World Tour, the gap, Close, and the margins. */
-    static final int FOOTER_W = 10 + 66 + 90 + 90 + 10 + 46 + 10;
+    static final int FOOTER_W = 10 + 66 + 90 + 90 + 10 + 48 + 46 + 10;
+    /** Which page of places (when there are more than four columns' worth), kept while the menu is open. */
+    private int page;
+    private int pages = 1;
+    /** For tests: how many pages the last layout needed. */
+    public static int lastPages = 1;
+    /** For tests: how many places the last layout put on its page, and how wide its columns were. */
+    public static int lastShown, lastColW;
+    /** For tests: turn the page. */
+    public void turnPage(int by) {
+        page = Math.max(0, Math.min(pages - 1, page + by));
+        rebuildWidgets();
+    }
 
     public TravelScreen(Screen parent) {
         super(Component.literal("Travel"));
@@ -59,7 +71,9 @@ public class TravelScreen extends Screen {
         shown = data;
         notes.clear();
         lastHidden = 0;
-        String[] all = rows();
+        pages = 1;
+        String[] everything = rows();
+        String[] all = everything;
         // one column if it fits on the screen, otherwise two side by side
         cols = 1;
         perCol = Math.max(1, all.length);
@@ -76,13 +90,19 @@ public class TravelScreen extends Screen {
             perCol = (all.length + 2) / 3;
             colW = Math.min(170, (width - 44) / 3);
             compact = true;
-            // still too tall: four columns, five, six... (the map keeps growing)
-            while (panelH() > height - 8 && cols < 8 && all.length > cols) {
-                cols++;
-                perCol = (all.length + cols - 1) / cols;
-                colW = Math.min(150, (width - 14 - cols * 10) / cols);
+            if (panelH() > height - 8) {
+                // still too tall (the map keeps growing): pages of three readable columns, as many rows as fit
+                int fit = Math.max(1, (height - 8 - 26 - 32) / rowH());
+                int perPage = 3 * fit;
+                pages = (everything.length + perPage - 1) / perPage;
+                page = Math.min(page, pages - 1);
+                all = java.util.Arrays.copyOfRange(everything, page * perPage, Math.min(everything.length, (page + 1) * perPage));
+                perCol = fit;
             }
         }
+        lastPages = pages;
+        lastShown = all.length;
+        lastColW = colW;
         panelW = cols * colW + (cols - 1) * 10 + 20;
         panelW = Math.max(panelW, FOOTER_W + (parent != null ? 54 : 0)); // (the footer buttons always fit, never overlap)
         left = (width - panelW) / 2;
@@ -148,6 +168,22 @@ public class TravelScreen extends Screen {
         tour.setTooltip(Tooltip.create(Component.literal("Mini Paris, Mini Hollywood, Mini London and more: huge landmarks and photo spots for the two of you")));
         addRenderableWidget(tour);
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(left + panelW - 56, fy, 46, 18).build());
+        if (pages > 1) {
+            Button prev = Button.builder(Component.literal("◀"), b -> {
+                page = Math.max(0, page - 1);
+                rebuildWidgets();
+            }).bounds(left + panelW - 104, fy, 22, 18).build();
+            Button next = Button.builder(Component.literal("▶"), b -> {
+                page = Math.min(pages - 1, page + 1);
+                rebuildWidgets();
+            }).bounds(left + panelW - 80, fy, 22, 18).build();
+            prev.active = page > 0;
+            next.active = page < pages - 1;
+            prev.setTooltip(Tooltip.create(Component.literal("Page " + page + " of " + pages)));
+            next.setTooltip(Tooltip.create(Component.literal("Page " + (page + 2) + " of " + pages)));
+            addRenderableWidget(prev);
+            addRenderableWidget(next);
+        }
     }
 
     private void run(String cmd) {
