@@ -7540,7 +7540,11 @@ public class SceneShots implements FabricClientGameTest {
                     "side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown:1E1E22:1E1E22:solid;gothic_lace_choker:1E1E22:1E1E22:solid", "floral_pajama_romper",
                     "fitted_top_skinny_jeans", "crop_tee_lounge_set", "seaweed_tie_front_set",
                     // his second set of 2 December (the long-sleeve bodysuit with fishnet tights, as in his picture)
-                    "bow_corset_garter_set", "high_neck_bodysuit:2C2E36:2C2E36:solid;thin_fishnet_tights:1E1E22:1E1E22:solid", "high_neck_sleeveless_bodysuit", "scoop_highcut_bodysuit", "tie_front_crop_set", "zip_long_sleeve_set", "collar_tee_pleated_skirt", "pastel_print_bikini", "striped_micro_bikini", "tricolour_flag_bikini", "banded_bralette_set", "heather_band_set", "floral_underwire_set", "metallic_triangle_bikini", "sparkle_plunge_sling", "coral_lace_garter_set", "oring_halter_lace_set"};
+                    "bow_corset_garter_set", "high_neck_bodysuit:2C2E36:2C2E36:solid;thin_fishnet_tights:1E1E22:1E1E22:solid", "high_neck_sleeveless_bodysuit", "scoop_highcut_bodysuit", "tie_front_crop_set", "zip_long_sleeve_set", "collar_tee_pleated_skirt", "pastel_print_bikini", "striped_micro_bikini", "tricolour_flag_bikini", "banded_bralette_set", "heather_band_set", "floral_underwire_set", "metallic_triangle_bikini", "sparkle_plunge_sling", "coral_lace_garter_set", "oring_halter_lace_set",
+                    // gold and metallic (2 December): baked-in metal, and the metallic and sequin finishes on plain pieces
+                    "liquid_gold_slip_dress", "gold_sequin_mini_dress", "chrome_halter_top:C6CCDE:C6CCDE:solid;chrome_mini_skirt:C6CCDE:C6CCDE:solid", "rose_gold_bikini",
+                    "black_gold_trim_bodysuit", "gold_gym_set", "silver_sequin_jumpsuit", "champagne_satin_set",
+                    "tube_top:E0B040:E0B040:metallic;skirt:C6CCDE:C6CCDE:metallic", "tshirt:E8A0B8:E8A0B8:sequins;skirt:1E1E22:1E1E22:sequins"};
                 java.util.Set<String> twoTone = java.util.Set.of("side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "crop_tee_lounge_set");
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;

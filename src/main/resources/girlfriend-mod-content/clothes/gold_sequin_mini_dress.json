@@ -1,0 +1,11 @@
+{
+  "name": "Gold Sequin Mini Dress",
+  "slot": "outfit",
+  "cost": 6,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#E2B03E",
+  "category": "Full Body/Evening",
+  "texture": "gold_sequin_mini_dress"
+}

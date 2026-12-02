@@ -90,12 +90,13 @@ public class SewingScreen extends Screen {
             }).bounds(swatchX + (i % 9) * (SW + 1), swatch1Y + (i / 9) * (SW + 1), SW, SW).build());
         }
         int py = swatch1Y + 3 * (SW + 1) + 14;
+        final int PATTERN_STEP = Math.min(13, 180 / Clothing.PATTERNS.size());
         for (int i = 0; i < Clothing.PATTERNS.size(); i++) {
             String p = Clothing.PATTERNS.get(i);
             Button b = Button.builder(Component.literal(label(p)), btn -> {
                 pattern = p;
                 refresh();
-            }).bounds(swatchX + i * 13, py, 12, 14).build(); // (13 patterns fit inside the panel: 169 of its 180)
+            }).bounds(swatchX + i * PATTERN_STEP, py, PATTERN_STEP - 1, 14).build(); // (all the patterns fit inside the panel's 180)
             patternButtons.add(addRenderableWidget(b));
         }
         swatch2Y = py + 30;
@@ -128,6 +129,8 @@ public class SewingScreen extends Screen {
             case "lace" -> "✕";
             case "floral" -> "❀";
             case "latex" -> "◆";
+            case "metallic" -> "◈";
+            case "sequins" -> "✧";
             default -> "▢";
         };
     }

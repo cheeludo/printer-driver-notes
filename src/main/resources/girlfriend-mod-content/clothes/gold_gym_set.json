@@ -1,0 +1,12 @@
+{
+  "name": "Metallic Gold Gym Set",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [
+    "light",
+    "sport"
+  ],
+  "default_color": "#E2B03E",
+  "category": "Full Body/Activewear",
+  "texture": "gold_gym_set"
+}

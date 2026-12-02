@@ -1,0 +1,10 @@
+{
+  "name": "Chrome Mini Skirt",
+  "slot": "bottom",
+  "cost": 4,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#C6CCDE",
+  "texture": "chrome_mini_skirt"
+}

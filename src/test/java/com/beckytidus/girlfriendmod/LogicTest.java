@@ -1361,6 +1361,41 @@ class LogicTest {
     }
 
     @Test
+    void metallicAndSequinsShine() {
+        var C = com.beckytidus.girlfriendmod.item.Clothing.class;
+        assertTrue(com.beckytidus.girlfriendmod.item.Clothing.PATTERNS.contains("metallic"));
+        assertTrue(com.beckytidus.girlfriendmod.item.Clothing.PATTERNS.contains("sequins"));
+        int gold = 0xE0B040;
+        // down the front of her body (u 20..28, v 20..32): the sky high up, a dark horizon across the middle, ground below
+        int sky = com.beckytidus.girlfriendmod.item.Clothing.metallicShade(gold, 205, 25.0, 21.5);
+        int horizon = com.beckytidus.girlfriendmod.item.Clothing.metallicShade(gold, 205, 25.0, 26.3);
+        int ground = com.beckytidus.girlfriendmod.item.Clothing.metallicShade(gold, 205, 25.0, 30.5);
+        java.util.function.IntUnaryOperator lum = c -> ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF);
+        assertTrue(lum.applyAsInt(sky) > lum.applyAsInt(horizon) * 2, "the sky is far brighter than the horizon line");
+        assertTrue(lum.applyAsInt(ground) > lum.applyAsInt(horizon), "the ground is lighter than the horizon");
+        // the hard highlight down the front is near white but still gold; everywhere stays gold (red > green > blue)
+        int spec = com.beckytidus.girlfriendmod.item.Clothing.metallicShade(gold, 205, 20.0 + 8 * 0.3, 21.5);
+        assertTrue(lum.applyAsInt(spec) > lum.applyAsInt(sky), "the highlight is the brightest");
+        for (int c : new int[]{sky, horizon, ground, spec})
+            assertTrue(((c >> 16) & 0xFF) >= ((c >> 8) & 0xFF) && ((c >> 8) & 0xFF) > (c & 0xFF), Integer.toHexString(c) + " is still gold");
+        // sequins: neighbouring discs differ, some flash bright, there's a dark rim
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        int bright = 0, dark = 0;
+        for (double fx = 20; fx < 28; fx += 0.5)
+            for (double fy = 20; fy < 32; fy += 0.5) {
+                int c = com.beckytidus.girlfriendmod.item.Clothing.sequinShade(gold, 205, fx + 0.25, fy + 0.25);
+                seen.add(c);
+                if (lum.applyAsInt(c) > 600) bright++;
+                if (lum.applyAsInt(com.beckytidus.girlfriendmod.item.Clothing.sequinShade(gold, 205, fx + 0.02, fy + 0.25)) < lum.applyAsInt(c)) dark++;
+            }
+        assertTrue(seen.size() > 40, "sequins catch the light differently: " + seen.size());
+        assertTrue(bright >= 4, "a few flash: " + bright);
+        assertTrue(dark > 150, "their rims are darker: " + dark);
+        var p = new com.beckytidus.girlfriendmod.item.Clothing.Piece("tshirt", gold, 0xFFFFFF, "solid");
+        assertEquals(gold, com.beckytidus.girlfriendmod.item.Clothing.withPattern(p, "metallic").color(), "metallic keeps her colour");
+    }
+
+    @Test
     void noClothesHaveTheStrayTriangleByHerShoulder() throws Exception {
         // briefs() once drew the left leg's gusset at the top corner of her body's front (y 160 instead of 416): a little
         // triangle of fabric by her shoulder. Find that exact shape in any picture.

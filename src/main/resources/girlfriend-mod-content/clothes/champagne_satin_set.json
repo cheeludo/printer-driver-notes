@@ -1,0 +1,11 @@
+{
+  "name": "Champagne Satin Set",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#E8CE9C",
+  "category": "Full Body/Nightwear",
+  "texture": "champagne_satin_set"
+}

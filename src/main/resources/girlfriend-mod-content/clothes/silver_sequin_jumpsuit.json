@@ -1,0 +1,11 @@
+{
+  "name": "Silver Sequin Jumpsuit",
+  "slot": "outfit",
+  "cost": 6,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#C6CCDE",
+  "category": "Full Body/Evening",
+  "texture": "silver_sequin_jumpsuit"
+}

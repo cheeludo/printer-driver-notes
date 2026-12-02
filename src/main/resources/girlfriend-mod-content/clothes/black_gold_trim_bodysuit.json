@@ -1,0 +1,11 @@
+{
+  "name": "Black & Gold Trim Bodysuit",
+  "slot": "outfit",
+  "cost": 6,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#18141C",
+  "category": "Full Body/Evening",
+  "texture": "black_gold_trim_bodysuit"
+}

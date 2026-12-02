@@ -1,0 +1,10 @@
+{
+  "name": "Chrome Halter Top",
+  "slot": "top",
+  "cost": 4,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#C6CCDE",
+  "texture": "chrome_halter_top"
+}

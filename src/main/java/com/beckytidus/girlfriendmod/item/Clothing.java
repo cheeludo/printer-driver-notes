@@ -17,7 +17,7 @@ import java.util.Locale;
 /** Clothing items made at the Sewing Table: which template, its colours and pattern. */
 public final class Clothing {
     public static final String TAG = "gf_clothing";
-    public static final List<String> PATTERNS = List.of("solid", "stripes", "dots", "plaid", "hearts", "checker", "gingham", "leopard", "zebra", "stars", "lace", "floral", "latex");
+    public static final List<String> PATTERNS = List.of("solid", "stripes", "dots", "plaid", "hearts", "checker", "gingham", "leopard", "zebra", "stars", "lace", "floral", "latex", "metallic", "sequins");
 
     /** Sewing palette: name, RGB. */
     public static final String[] COLOR_NAMES = {
@@ -225,6 +225,69 @@ public final class Clothing {
         return out;
     }
 
+    /**
+     * Metallic: the piece's colour as polished metal (gold in gold, silver in grey or white, rose gold in pink...). Like
+     * chrome it shows the world around it: a bright sky reflected high on each part, a dark horizon line across the
+     * middle, the warmer ground below, a hard narrow highlight down the front and a softer one on the back, and its
+     * own colour in every reflection (metal tints what it reflects). grey is the piece's own shading (0-255).
+     */
+    public static int metallicShade(int rgb, int grey, double fx, double fy) {
+        double g = grey / 255.0;
+        double[] f = face(fx, fy);
+        double lu = f[1], lv = f[2];
+        // the reflected world, top to bottom of each part
+        double env;
+        if (lv < 0.4) env = 1.25 - 0.55 * lv;                        // the sky
+        else if (lv < 0.5) env = 1.03 - 5.3 * (lv - 0.4);           // into the horizon
+        else if (lv < 0.56) env = 0.5;                               // the horizon line
+        else env = 0.62 + 0.45 * (lv - 0.56);                          // the ground, lighter toward her feet
+        if (f[0] == 2) env *= 0.78;                                   // her sides see less sky
+        if (f[0] == 3) env = 1.1;
+        double edge = 1 - 0.4 * Math.pow(Math.abs(lu - 0.5) * 2, 3);
+        double spec = switch ((int) f[0]) {
+            case 0 -> 1.0 * gauss(lu - 0.3, 0.07) + 0.45 * gauss(lu - 0.78, 0.05);
+            case 1 -> 0.6 * gauss(lu - 0.4, 0.08);
+            case 2 -> 0.3 * gauss(lu - 0.5, 0.12);
+            default -> 0.4;
+        } * (lv < 0.45 ? 1 : 0.45);
+        spec = Math.min(1, spec);
+        int out = 0;
+        for (int sh : new int[]{16, 8, 0}) {
+            double c = (rgb >> sh) & 0xFF;
+            double tint = c * 0.55 + 115;                            // a highlight on metal is pale, but still its colour
+            double v = c * env * edge * (0.62 + 0.38 * g);
+            v = v + (Math.min(255, tint * 1.25) - v) * spec;
+            out |= (int) Math.max(0, Math.min(255, Math.round(v))) << sh;
+        }
+        return out;
+    }
+
+    /**
+     * Sequins: little discs of the piece's colour, each catching the light a bit differently (some bright, some dim, a
+     * few flashing nearly white), a fine dark line where they overlap, over the piece's own shading.
+     */
+    public static int sequinShade(int rgb, int grey, double fx, double fy) {
+        double g = grey / 255.0;
+        int cx = (int) Math.floor(fx * 2), cy = (int) Math.floor(fy * 2);   // a sequin every half skin unit
+        long h = (cx * 73856093L) ^ (cy * 19349663L);
+        h ^= (h >>> 13);
+        h *= 0x5DEECE66DL;
+        double r = ((h >>> 16) & 0xFFFF) / 65535.0;
+        double lit = 0.78 + 0.4 * r;
+        boolean glint = ((h >>> 33) & 7) == 0;
+        double ux = fx * 2 - cx, uy = fy * 2 - cy;
+        boolean rim = ux < 0.12 || uy < 0.12;                                    // where the next row overlaps
+        int out = 0;
+        for (int sh : new int[]{16, 8, 0}) {
+            double c = (rgb >> sh) & 0xFF;
+            double v = c * lit * (0.55 + 0.45 * g);
+            if (glint) v = v + (Math.min(255, c * 0.4 + 170) - v) * 0.85;
+            if (rim) v *= 0.55;
+            out |= (int) Math.max(0, Math.min(255, Math.round(v))) << sh;
+        }
+        return out;
+    }
+
     private static double gauss(double d, double w) {
         return Math.exp(-(d * d) / (w * w));
     }
@@ -270,7 +333,7 @@ public final class Clothing {
 
     /** The colour a pattern puts at (fx, fy): a leopard rosette's middle is between its two colours, a little warmer. */
     public static int patternColor(Piece p, double fx, double fy) {
-        if (p.pattern().equals("latex")) return p.color(); // (its shine is laid on with latexShade)
+        if (p.pattern().equals("latex") || p.pattern().equals("metallic") || p.pattern().equals("sequins")) return p.color(); // (their shine is laid on: latexShade, metallicShade, sequinShade)
         if (p.pattern().equals("leopard")) {
             int t = leopardTone(fx, fy);
             if (t == 1) return p.color2();

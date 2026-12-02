@@ -1,0 +1,12 @@
+{
+  "name": "Rose Gold Bikini",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [
+    "light",
+    "swim"
+  ],
+  "default_color": "#E29688",
+  "category": "Full Body/Casual",
+  "texture": "rose_gold_bikini"
+}

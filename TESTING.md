@@ -130,6 +130,12 @@ past the tests, a test that would have caught it is added in the same change.
      blocks with all six still aboard and none further than 8 from it; rolling one off leaves five and puts it 9+
      behind; the widebody does over 0.9 a tick after 2 s; both models really drawn (20+ frames each). Pictures: the
      loaded hauler parked (ramps down) and from the front, driving, and the gold widebody's front, side and back.
+   - Gold and metallic (logic test `metallicAndSequinsShine`; pictures in `gym_outfits`): the metallic finish shows
+     a sky high up that is over twice as bright as the horizon line across the middle, lighter ground below, the hard
+     highlight the brightest of all, and gold stays gold everywhere (red, then green, then blue); sequins catch the light
+     40+ different ways with a few flashing and darker rims; both keep her colour. The nine gold and metallic pieces
+     (`tools/make_clothes11.py`) pass the coverage check and are worn in `gym_outfits`, with the metallic and sequin
+     finishes on a plain top and skirt.
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the

@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
  * each, side rails in the truck's paint, posts and braces, yellow wheel straps, and the loading ramps at the back
  * (down when it's parked, folded up when it's driving). The cars themselves ride on it as passengers.
  */
-final class Hauler {
+public final class Hauler {
     static final Identifier STEEL = CarRenderer.car("trim_chrome"), DARK = CarRenderer.vanilla("gray_concrete"), BLACK = CarRenderer.vanilla("black_concrete"),
         STRAP = CarRenderer.vanilla("yellow_concrete");
     private static final int GLOW = 0xF000F0;

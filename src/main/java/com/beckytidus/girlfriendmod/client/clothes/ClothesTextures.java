@@ -287,8 +287,10 @@ public final class ClothesTextures {
                 int r = (tp >> 16) & 0xFF, g = (tp >> 8) & 0xFF, b = tp & 0xFF;
                 if (Math.abs(r - g) < 4 && Math.abs(g - b) < 4) {
                     int c = Clothing.patternColor(piece, x * 64.0 / w, y * 64.0 / h);
-                    if (tight) {
-                        int lc = Clothing.latexShade(c, r, x * 64.0 / w, y * 64.0 / h);
+                    String pat = piece.pattern();
+                    if (tight || pat.equals("metallic") || pat.equals("sequins")) {
+                        double fx = x * 64.0 / w, fy = y * 64.0 / h;
+                        int lc = tight ? Clothing.latexShade(c, r, fx, fy) : pat.equals("metallic") ? Clothing.metallicShade(c, r, fx, fy) : Clothing.sequinShade(c, r, fx, fy);
                         r = (lc >> 16) & 0xFF;
                         g = (lc >> 8) & 0xFF;
                         b = lc & 0xFF;

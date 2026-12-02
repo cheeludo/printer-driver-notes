@@ -222,7 +222,7 @@ public class DressUpScreen extends Screen {
         for (int i = 0; i < Clothing.PATTERNS.size(); i++) {
             String p = Clothing.PATTERNS.get(i);
             int step = Math.max(12, Math.min(22, (midW - 52) / Clothing.PATTERNS.size()));
-            Button b = Button.builder(Component.literal(patternLabel(p)), x -> repattern(p)).bounds(midX + 52 + i * step, patternY, step - 2, 14).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(p.equals("latex") ? "Latex: glossy and skin-tight" : p.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + p.substring(1)))).build();
+            Button b = Button.builder(Component.literal(patternLabel(p)), x -> repattern(p)).bounds(midX + 52 + i * step, patternY, step - 2, 14).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(p.equals("latex") ? "Latex: glossy and skin-tight" : p.equals("metallic") ? "Metallic: polished like gold or chrome (pick gold, grey or pink)" : p.equals("sequins") ? "Sequins: sparkly" : p.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + p.substring(1)))).build();
             b.active = pieces[slot] != null && !pieces[slot].pattern().equals(p);
             addRenderableWidget(b);
         }
@@ -419,6 +419,8 @@ public class DressUpScreen extends Screen {
             case "lace" -> "✕";
             case "floral" -> "❀";
             case "latex" -> "◆";
+            case "metallic" -> "◈";
+            case "sequins" -> "✧";
             default -> "▢";
         };
     }
