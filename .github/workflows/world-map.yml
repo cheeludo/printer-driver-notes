@@ -38,6 +38,7 @@ jobs:
         run: |
           mkdir -p out
           cp build/run/clientGameTest/screenshots/*.png out/ 2>/dev/null || true
+          cp build/run/clientGameTest/screenshots/*.txt out/ 2>/dev/null || true
           cp shots.log out/ || true
           (cd out && zip -q ../world-map-pictures.zip *) || true
           gh release view world-map > /dev/null 2>&1 || gh release create world-map --title "World map" --notes "A superflat world with everything the mod builds, joined by roads. Needs the mod to open."

@@ -86,6 +86,13 @@ public class TrainRenderer extends EntityRenderer<TrainCarEntity, TrainRenderer.
         pose.translate(0, -1.6, 0);
         boolean engine = s.car == 0;
         float front = 4.5f, back = -4.5f;
+        if (s.line == 1) {
+            highSpeed(c, pose, engine, stripe, light);
+            bogies(s, pose, c, light);
+            pose.popPose();
+            super.submit(s, pose, c, camera);
+            return;
+        }
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(GREEN), (p, vc) -> {
             Quads.box(p, vc, -1.45f, 0.55f, back, 1.45f, 1.75f, engine ? 2.6f : front, 0xFF2E5A3E, light);
             if (engine) {
@@ -138,6 +145,54 @@ public class TrainRenderer extends EntityRenderer<TrainCarEntity, TrainRenderer.
             Quads.box(p, vc, -0.3f, 0.75f, 4.8f, 0.3f, 1.0f, 4.84f, 0xFFFFF6D8, GLOW);
             Quads.box(p, vc, -0.12f, 2.9f, 2.7f, 0.12f, 3.05f, 2.75f, 0xFFFFF6D8, GLOW);
         });
+        bogies(s, pose, c, light);
+        pose.popPose();
+        super.submit(s, pose, c, camera);
+    }
+
+    /**
+     * The high-speed train: sleek and white, a long pointed nose sloping down to the front on the engine, a dark band of
+     * windows the whole length, the line's red down the side, a silver roof.
+     */
+    private static void highSpeed(SubmitNodeCollector c, PoseStack pose, boolean engine, int stripe, int light) {
+        float back = -4.5f, front = 4.5f, body = engine ? 0.8f : front;
+        int white = 0xFFF2F4F6, silver = 0xFFB8BEC6, glassCol = 0xFF1A2430;
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(LIGHT), (p, vc) -> {
+            Quads.box(p, vc, -1.45f, 0.55f, back, 1.45f, 3.35f, body, white, light);
+            if (engine) {
+                // the nose: lower and narrower toward the front, in steps that read as one long slope
+                float[][] nose = {{0.8f, 1.8f, 1.44f, 3.1f}, {1.8f, 2.7f, 1.4f, 2.7f}, {2.7f, 3.5f, 1.3f, 2.25f}, {3.5f, 4.2f, 1.12f, 1.8f}, {4.2f, 4.75f, 0.85f, 1.4f}, {4.75f, 5.05f, 0.5f, 1.05f}};
+                for (float[] n : nose) Quads.box(p, vc, -n[2], 0.55f, n[0], n[2], n[3], n[1], white, light);
+            }
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(DARK), (p, vc) -> {
+            // the windows, a dark band along both sides; the windscreen on the nose
+            Quads.box(p, vc, -1.465f, 2.05f, back + 0.3f, 1.465f, 2.75f, body - (engine ? 0.1f : 0.3f), glassCol, light);
+            if (engine) Quads.quad(p, vc, new float[]{-1.1f, 3.05f, 1.0f}, new float[]{-0.95f, 2.3f, 2.9f}, new float[]{0.95f, 2.3f, 2.9f}, new float[]{1.1f, 3.05f, 1.0f}, 0, 0, 1, 1, glassCol, light);
+            Quads.box(p, vc, -1.2f, 0.45f, back + 0.4f, 1.2f, 0.55f, front - 0.4f, -1, light);
+            Quads.box(p, vc, -0.7f, 0.7f, back - 0.25f, 0.7f, 3.2f, back, -1, light);
+            if (!engine) Quads.box(p, vc, -0.7f, 0.7f, front, 0.7f, 3.2f, front + 0.25f, -1, light);
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(STRIPE), (p, vc) -> {
+            Quads.box(p, vc, -1.47f, 1.0f, back, 1.47f, 1.35f, body, stripe, light);
+            Quads.box(p, vc, -1.47f, 1.9f, back, 1.47f, 1.98f, body, stripe, light);
+            if (engine) {
+                Quads.box(p, vc, -1.42f, 1.0f, 0.8f, 1.42f, 1.35f, 2.7f, stripe, light);
+                Quads.box(p, vc, -1.32f, 1.0f, 2.7f, 1.32f, 1.3f, 3.5f, stripe, light);
+                Quads.box(p, vc, -1.14f, 0.95f, 3.5f, 1.14f, 1.2f, 4.2f, stripe, light);
+            }
+        });
+        c.submitCustomGeometry(pose, RenderTypes.entityCutout(METAL), (p, vc) -> {
+            Quads.box(p, vc, -1.25f, 3.35f, back, 1.25f, 3.55f, engine ? 0.8f : front, silver, light);
+            if (!engine) Quads.box(p, vc, -0.3f, 3.55f, -1.2f, 0.3f, 3.75f, 1.2f, silver, light); // (the pantograph's base)
+        });
+        if (engine) c.submitCustomGeometry(pose, RenderTypes.entityCutout(LIGHT), (p, vc) -> {
+            Quads.box(p, vc, -0.75f, 0.85f, 4.5f, -0.45f, 1.05f, 4.78f, 0xFFFFF6D8, GLOW);
+            Quads.box(p, vc, 0.45f, 0.85f, 4.5f, 0.75f, 1.05f, 4.78f, 0xFFFFF6D8, GLOW);
+        });
+    }
+
+    private static void bogies(State s, PoseStack pose, SubmitNodeCollector c, int light) {
         // bogies: a frame and four wheels each, turning
         for (float bz : new float[]{-3.2f, 3.2f}) {
             c.submitCustomGeometry(pose, RenderTypes.entityCutout(DARK), (p, vc) -> Quads.box(p, vc, -1.05f, 0.25f, bz - 1.0f, 1.05f, 0.45f, bz + 1.0f, -1, light));
@@ -153,7 +208,5 @@ public class TrainRenderer extends EntityRenderer<TrainCarEntity, TrainRenderer.
                     pose.popPose();
                 }
         }
-        pose.popPose();
-        super.submit(s, pose, c, camera);
     }
 }

@@ -2723,59 +2723,52 @@ public class SceneShots implements FabricClientGameTest {
                         int bx = cx + (int) (Math.cos(a) * 450), bz = cz + (int) (Math.sin(a) * 450);
                         boxes.add(new com.beckytidus.girlfriendmod.city.WorldMap.Box(railIds[i], bx - 60, bz - 60, bx + 60, bz + 60));
                     }
-                    // a tower in the first place, right where the track will run
-                    var b0 = boxes.get(0);
-                    var plan0 = com.beckytidus.girlfriendmod.city.Railway.plan(boxes);
-                    var path0 = com.beckytidus.girlfriendmod.city.Railway.path(plan0.lines().get(0).via());
-                    int i0 = path0.stopAt[plan0.lines().get(0).stops().indexOf("rail_a")];
-                    int tx = (int) Math.floor(path0.x[i0]), tz = (int) Math.floor(path0.z[i0]);
-                    for (int x = tx - 3; x <= tx + 3; x++) for (int z = tz - 3; z <= tz + 3; z++) for (int y = g; y < g + 40; y++)
-                        lvl.setBlock(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
                     var rail = com.beckytidus.girlfriendmod.city.Railway.prepare(lvl, boxes, g);
                     if (rail == null) return "no plan";
                     for (int i = 0; i < rail.lines().size(); i++)
                         com.beckytidus.girlfriendmod.city.BuildQueue.submit(lvl, com.beckytidus.girlfriendmod.city.Railway.steps(rail, i, g, boxes, java.util.Map.of()), null, null);
                     com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
-                    var p = rail.paths().get(0);
-                    int deck = 0, n = 0, pillars = 0;
-                    for (int i = 0; i < p.n; i += 25) {
-                        n++;
-                        var st = lvl.getBlockState(new net.minecraft.core.BlockPos((int) Math.floor(p.x[i]), (int) p.y[i], (int) Math.floor(p.z[i])));
-                        if (com.beckytidus.girlfriendmod.city.Railway.TRACK.contains(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath())) deck++;
+                    // both tracks: the deck laid all the way, legs under it, level, clear of the places, a platform and a
+                    // readable name board at every station
+                    int deck = 0, n = 0, pillars = 0, platforms = 0, stations = 0, boardsReadable = 0, widest = 0, level = 0, nearest = Integer.MAX_VALUE;
+                    for (var p : rail.paths()) {
+                        for (int i = 0; i < p.n; i += 25) {
+                            n++;
+                            var st = lvl.getBlockState(new net.minecraft.core.BlockPos((int) Math.floor(p.x[i]), (int) p.y[i], (int) Math.floor(p.z[i])));
+                            if (com.beckytidus.girlfriendmod.city.Railway.TRACK.contains(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath())) deck++;
+                            if ((int) p.y[i] == g + com.beckytidus.girlfriendmod.city.Railway.UP) level++;
+                            for (var bx : boxes) {
+                                double ddx = Math.max(Math.max(bx.x0() - p.x[i], 0), p.x[i] - bx.x1()), ddz = Math.max(Math.max(bx.z0() - p.z[i], 0), p.z[i] - bx.z1());
+                                nearest = Math.min(nearest, (int) Math.hypot(ddx, ddz));
+                            }
+                        }
+                        for (int i = 0; i < p.n; i += com.beckytidus.girlfriendmod.city.Railway.PILLAR_EVERY)
+                            if (lvl.getBlockState(new net.minecraft.core.BlockPos((int) Math.floor(p.x[i]), g + 2, (int) Math.floor(p.z[i]))).is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)) pillars++;
+                        for (int s0 : p.stopAt) {
+                            stations++;
+                            double[] at = p.at(s0), ah = p.at(s0 + 1);
+                            double ddx = ah[0] - at[0], ddz = ah[2] - at[2], l = Math.hypot(ddx, ddz);
+                            int px = (int) Math.floor(at[0] - ddz / l * 6), pz = (int) Math.floor(at[2] + ddx / l * 6);
+                            if (lvl.getBlockState(new net.minecraft.core.BlockPos(px, (int) at[1], pz)).is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)) platforms++;
+                            int[] f = com.beckytidus.girlfriendmod.city.Railway.boardFront(p, s0);
+                            int letters = 0, backing = 0;
+                            for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) for (int y = f[4]; y <= f[5]; y++)
+                                if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).getBlock()).getPath().equals("white_concrete")) letters++;
+                            var dir = net.minecraft.core.Direction.from2DDataValue(f[6]);
+                            boolean ns = dir.getAxis() == net.minecraft.core.Direction.Axis.Z;
+                            for (int t = -60; t <= 60; t++)
+                                if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(ns ? f[7] + t : f[7], f[4] + 3, ns ? f[8] : f[8] + t)).getBlock()).getPath().equals("black_concrete")) backing++;
+                            widest = Math.max(widest, backing);
+                            int backLetters = 0, bx0 = dir.getStepX() * 2, bz0 = dir.getStepZ() * 2;
+                            for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) for (int y = f[4]; y <= f[5]; y++)
+                                if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(x - bx0, y, z - bz0)).getBlock()).getPath().equals("white_concrete")) backLetters++;
+                            if (letters >= 20 && backLetters == letters) boardsReadable++;
+                        }
                     }
-                    for (int i = 0; i < p.n; i += com.beckytidus.girlfriendmod.city.Railway.PILLAR_EVERY)
-                        if (lvl.getBlockState(new net.minecraft.core.BlockPos((int) Math.floor(p.x[i]), g + 2, (int) Math.floor(p.z[i]))).is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)) pillars++;
-                    // over the tower: the deck high above it, the tower still there
-                    int overTower = -1;
-                    for (int i = 0; i < p.n; i++) if (Math.abs(p.x[i] - tx) < 1 && Math.abs(p.z[i] - tz) < 1) overTower = (int) p.y[i];
-                    boolean towerStands = lvl.getBlockState(new net.minecraft.core.BlockPos(tx, g + 39, tz)).is(net.minecraft.world.level.block.Blocks.STONE);
-                    int platforms = 0;
-                    for (int s0 : p.stopAt) {
-                        double[] at = p.at(s0), ah = p.at(s0 + 1);
-                        double ddx = ah[0] - at[0], ddz = ah[2] - at[2], l = Math.hypot(ddx, ddz);
-                        int px = (int) Math.floor(at[0] - ddz / l * 6), pz = (int) Math.floor(at[2] + ddx / l * 6);
-                        if (lvl.getBlockState(new net.minecraft.core.BlockPos(px, (int) at[1], pz)).is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)) platforms++;
-                    }
-                    // every station's name board: letters really on the track side, the board no wider than the platform
-                    int boardsReadable = 0, widest = 0;
-                    for (int s0 : p.stopAt) {
-                        int[] f = com.beckytidus.girlfriendmod.city.Railway.boardFront(p, s0);
-                        int letters = 0, backing = 0;
-                        for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) for (int y = f[4]; y <= f[5]; y++)
-                            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).getBlock()).getPath().equals("white_concrete")) letters++;
-                        var dir = net.minecraft.core.Direction.from2DDataValue(f[6]);
-                        boolean ns = dir.getAxis() == net.minecraft.core.Direction.Axis.Z;
-                        for (int t = -60; t <= 60; t++)
-                            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(ns ? f[7] + t : f[7], f[4] + 3, ns ? f[8] : f[8] + t)).getBlock()).getPath().equals("black_concrete")) backing++;
-                        widest = Math.max(widest, backing);
-                        // the same name on the back (two blocks behind the front letters)
-                        int backLetters = 0, bx0 = dir.getStepX() * 2, bz0 = dir.getStepZ() * 2;
-                        for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) for (int y = f[4]; y <= f[5]; y++)
-                            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new net.minecraft.core.BlockPos(x - bx0, y, z - bz0)).getBlock()).getPath().equals("white_concrete")) backLetters++;
-                        if (letters >= 20 && backLetters == letters) boardsReadable++;
-                    }
-                    return "g=" + g + " lines=" + rail.lines().size() + " length=" + p.n + " deck=" + deck + "/" + n + " pillars=" + pillars + " overTower=" + (overTower - g) + " towerStands=" + towerStands
-                        + " platforms=" + platforms + "/" + p.stopAt.length + " boards=" + boardsReadable + "/" + p.stopAt.length + " widestBoard=" + widest;
+                    return "g=" + g + " lines=" + rail.lines().size() + " names=" + rail.lines().get(0).name() + "," + rail.lines().get(rail.lines().size() - 1).name()
+                        + " length=" + rail.paths().get(0).n + " deck=" + deck + "/" + n + " level=" + level + "/" + n + " pillars=" + pillars + " nearestPlace=" + nearest
+                        + " platforms=" + platforms + "/" + stations + " boards=" + boardsReadable + "/" + stations + " widestBoard=" + widest
+                        + " fast=" + (rail.paths().get(rail.paths().size() - 1).speed > rail.paths().get(0).speed);
                 });
                 // a train standing at the second station, you on the platform beside it
                 String boarding = sp.getServer().computeOnServer(server -> {
@@ -2885,9 +2878,10 @@ public class SceneShots implements FabricClientGameTest {
                 double offH = off.contains("height=") ? Double.parseDouble(off.replaceAll(".*height=(-?[0-9.]+).*", "$1")) : 99;
                 double offD = off.contains("fromTrack=") ? Double.parseDouble(off.replaceAll(".*fromTrack=([0-9.]+).*", "$1")) : 99;
                 int deckOk = Integer.parseInt(built.replaceAll(".*deck=(\\d+)/.*", "$1")), deckN = Integer.parseInt(built.replaceAll(".*deck=\\d+/(\\d+).*", "$1"));
-                boolean ok = built.contains("lines=1") && deckOk >= deckN * 0.95 && Integer.parseInt(built.replaceAll(".*pillars=(\\d+).*", "$1")) > 20
-                    && Integer.parseInt(built.replaceAll(".*overTower=(-?\\d+).*", "$1")) >= 40 + com.beckytidus.girlfriendmod.city.Railway.CLEAR - 1 && built.contains("towerStands=true")
-                    && built.contains("platforms=4/4") && built.contains("boards=4/4")
+                boolean ok = built.contains("lines=2 names=Regional,High-Speed") && deckOk >= deckN * 0.95 && Integer.parseInt(built.replaceAll(".*pillars=(\\d+).*", "$1")) > 40
+                    && built.replaceAll(".*level=(\\d+)/(\\d+).*", "$1").equals(built.replaceAll(".*level=(\\d+)/(\\d+).*", "$2"))
+                    && Integer.parseInt(built.replaceAll(".*nearestPlace=(-?\\d+).*", "$1")) >= 30 && built.contains("fast=true")
+                    && built.contains("platforms=8/8") && built.contains("boards=8/8")
                     && Integer.parseInt(built.replaceAll(".*widestBoard=(\\d+).*", "$1")) <= com.beckytidus.girlfriendmod.city.Railway.BOARD_MAX && onBoard.equals("why=null you=true her=true stopped=1")
                     && Double.parseDouble(moving.replaceAll(".*moved=([0-9]+).*", "$1")) > 60 && moving.contains("cars=4") && cabinDrawn && date.equals("started")
                     && path.toString().equals("talk>dinner>feed>tipsy>beside>kiss>cuddle>ended") && outsideDrawn > 0 && off.startsWith("riding=false") && Math.abs(offH - 1) < 1.2 && offD < 4 && off.endsWith("herOff=true");
@@ -4445,6 +4439,196 @@ public class SceneShots implements FabricClientGameTest {
             // the fitness club: treadmills, weights, the yoga studio, the changing room, the smoothie bar, the name over the
             // door; then a workout date there: she changes into her gym set, squats, a plank, a stretch, a smoothie, and
             // changes back at the end
+            // the countryside towns: Brookfield (houses, the square, the grand library inside and out), Riverton (the
+            // river, its bridges, the towers, the glass library), Crestview Estates (the terraces and six mansions),
+            // Pine Hollow (the lake, cabins and docks, the pines), Golden Plains (the fields, farmsteads, the windmill,
+            // animals and tractors), Sandy Point (sand, dunes, wet sand, water getting deeper, umbrellas, lifeguard
+            // towers, buoys); every block name real; pictures of each
+            if (TestPlan.want("new_places")) {
+                StringBuilder npOut = new StringBuilder();
+                boolean npOk = true;
+                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+                // Brookfield
+                var bO = sp.getServer().computeOnServer(server -> buildDistrict(server, "brookfield"));
+                String bRes = bO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = bO.getX(), g = bO.getY(), z0 = bO.getZ();
+                    int dome = 0;
+                    for (int y = g + 14; y < g + 40; y++) if (bid(lvl, x0 + 200, y, z0 + 70).equals("oxidized_cut_copper")) dome++;
+                    return "shelves=" + com.beckytidus.girlfriendmod.city.Towns.shelves + " tables=" + com.beckytidus.girlfriendmod.city.Towns.tables + " lecterns=" + com.beckytidus.girlfriendmod.city.Towns.lecterns
+                        + " houses=" + com.beckytidus.girlfriendmod.city.Towns.houses + " shops=" + com.beckytidus.girlfriendmod.city.Towns.shops + " dome=" + (dome > 0) + " fountain=" + bid(lvl, x0 + 200, g + 1, z0 + 160)
+                        + " street=" + bid(lvl, x0 + 200, g, z0 + 112) + " libraryDoor=" + bid(lvl, x0 + 200, g + 2, z0 + 99);
+                });
+                boolean bOk = bRes.matches(".*shelves=([3-9]\\d\\d|\\d{4,}) .*") && bRes.contains("lecterns=4") && bRes.contains("houses=32") && bRes.contains("shops=4") && bRes.contains("dome=true")
+                    && bRes.contains("fountain=water") && bRes.contains("libraryDoor=air") && !bRes.contains("street=grass_block") && Integer.parseInt(bRes.replaceAll(".*tables=(\\d+).*", "$1")) >= 8;
+                npOut.append("brookfield[").append(bRes).append(bOk ? "]" : " FAIL]").append(' ');
+                npOk &= bOk;
+                if (bO != null) {
+                    shot(ctx, sp, bO, look(360, 70, 380, 200, 0, 150), "brookfield_town");
+                    shot(ctx, sp, bO, look(200, 12, 150, 200, 12, 70), "brookfield_library");
+                    shot(ctx, sp, bO, look(200, 4.5, 90, 200, 4, 50), "brookfield_reading_room");
+                    shot(ctx, sp, bO, look(120, 25, 230, 200, 18, 240), "brookfield_town_hall");
+                }
+                // Riverton
+                var rO = sp.getServer().computeOnServer(server -> buildDistrict(server, "riverton"));
+                String rRes = rO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = rO.getX(), g = rO.getY(), z0 = rO.getZ();
+                    return "river=" + bid(lvl, x0 + 100, g - 1, z0 + 180) + " bridge=" + bid(lvl, x0 + 160, g, z0 + 180) + " overBridge=" + bid(lvl, x0 + 160, g + 1, z0 + 170)
+                        + " shelves=" + com.beckytidus.girlfriendmod.city.Towns.shelves + " towers=" + com.beckytidus.girlfriendmod.city.Towns.towers + " bridges=" + com.beckytidus.girlfriendmod.city.Towns.bridges
+                        + " lecterns=" + com.beckytidus.girlfriendmod.city.Towns.lecterns + " shops=" + com.beckytidus.girlfriendmod.city.Towns.shops;
+                });
+                boolean rOk = rRes.contains("river=water") && !rRes.contains("bridge=water") && !rRes.contains("bridge=air") && rRes.contains("overBridge=air") && rRes.contains("bridges=4")
+                    && Integer.parseInt(rRes.replaceAll(".*shelves=(\\d+).*", "$1")) >= 300 && Integer.parseInt(rRes.replaceAll(".*towers=(\\d+).*", "$1")) >= 14 && rRes.contains("lecterns=2");
+                npOut.append("riverton[").append(rRes).append(rOk ? "]" : " FAIL]").append(' ');
+                npOk &= rOk;
+                if (rO != null) {
+                    shot(ctx, sp, rO, look(440, 60, 250, 220, 0, 180), "riverton_river");
+                    shot(ctx, sp, rO, look(221, 10, 236, 221, 8, 290), "riverton_library");
+                    shot(ctx, sp, rO, look(196, 3.5, 300, 250, 6, 285), "riverton_library_inside");
+                }
+                // Crestview Estates
+                var eO = sp.getServer().computeOnServer(server -> buildDistrict(server, "estates"));
+                String eRes = eO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = eO.getX(), g = eO.getY(), z0 = eO.getZ();
+                    return "mansions=" + com.beckytidus.girlfriendmod.city.Estates.mansions + " pools=" + com.beckytidus.girlfriendmod.city.Estates.pools + " cars=" + com.beckytidus.girlfriendmod.city.Estates.cars
+                        + " top=" + bid(lvl, x0 + 5, g + 16, z0 + 50) + " middle=" + bid(lvl, x0 + 5, g + 8, z0 + 150) + " wall=" + bid(lvl, x0 + 5, g + 4, z0 + 199)
+                        + " drive=" + bid(lvl, x0 + 210, g + 16, z0 + 50) + " gate=" + bid(lvl, x0 + 198, g + 3, z0 + 294);
+                });
+                boolean eOk = eRes.contains("mansions=6") && Integer.parseInt(eRes.replaceAll(".*pools=(\\d+).*", "$1")) >= 3 && eRes.contains("cars=6") && eRes.contains("top=grass_block")
+                    && eRes.contains("middle=grass_block") && eRes.contains("stone_bricks") && (eRes.contains("drive=smooth_stone") || eRes.contains("drive=gray_concrete"));
+                npOut.append("estates[").append(eRes).append(eOk ? "]" : " FAIL]").append(' ');
+                npOk &= eOk;
+                if (eO != null) {
+                    shot(ctx, sp, eO, look(210, 45, 345, 210, 10, 130), "estates_hill");
+                    shot(ctx, sp, eO, look(150, 30, 110, 75, 20, 30), "estates_glass_villa");
+                    shot(ctx, sp, eO, look(330, 32, 115, 290, 20, 30), "estates_chateau");
+                }
+                // Pine Hollow
+                var pO = sp.getServer().computeOnServer(server -> buildDistrict(server, "pinehollow"));
+                String pRes = pO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = pO.getX(), g = pO.getY(), z0 = pO.getZ();
+                    return "cabins=" + com.beckytidus.girlfriendmod.city.PineHollow.cabins + " docks=" + com.beckytidus.girlfriendmod.city.PineHollow.docks + " pines=" + com.beckytidus.girlfriendmod.city.PineHollow.pines
+                        + " canoes=" + com.beckytidus.girlfriendmod.city.PineHollow.canoes + " lake=" + bid(lvl, x0 + 160, g - 1, z0 + 130) + " shore=" + bid(lvl, x0 + 160 + 84 + 3, g, z0 + 130);
+                });
+                boolean pOk = pRes.contains("cabins=9") && pRes.contains("docks=9") && Integer.parseInt(pRes.replaceAll(".*pines=(\\d+).*", "$1")) >= 300 && pRes.contains("lake=water")
+                    && Integer.parseInt(pRes.replaceAll(".*canoes=(\\d+).*", "$1")) >= 3;
+                npOut.append("pinehollow[").append(pRes).append(pOk ? "]" : " FAIL]").append(' ');
+                npOk &= pOk;
+                if (pO != null) {
+                    shot(ctx, sp, pO, look(160, 40, 300, 160, 0, 120), "pinehollow_lake");
+                    shot(ctx, sp, pO, look(160, 6, 272, 160, 5, 236), "pinehollow_trading_post");
+                    shot(ctx, sp, pO, look(70, 8, 85, 110, 3, 110), "pinehollow_cabins");
+                }
+                // Golden Plains
+                var gO = sp.getServer().computeOnServer(server -> buildDistrict(server, "plains"));
+                String gRes = gO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = gO.getX(), g = gO.getY(), z0 = gO.getZ();
+                    return "crops=" + com.beckytidus.girlfriendmod.city.GoldenPlains.crops + " farmsteads=" + com.beckytidus.girlfriendmod.city.GoldenPlains.farmsteads + " animals=" + com.beckytidus.girlfriendmod.city.GoldenPlains.animals
+                        + " tractors=" + com.beckytidus.girlfriendmod.city.GoldenPlains.tractors + " trees=" + com.beckytidus.girlfriendmod.city.GoldenPlains.trees + " road=" + bid(lvl, x0 + 160, g, z0 + 300)
+                        + " wheat=" + bid(lvl, x0 + 200, g + 1, z0 + 180);
+                });
+                boolean gOk = Integer.parseInt(gRes.replaceAll(".*crops=(\\d+).*", "$1")) >= 100000 && gRes.contains("farmsteads=3") && Integer.parseInt(gRes.replaceAll(".*animals=(\\d+).*", "$1")) >= 20
+                    && gRes.contains("tractors=4") && Integer.parseInt(gRes.replaceAll(".*trees=(\\d+).*", "$1")) >= 100 && gRes.contains("road=dirt_path");
+                npOut.append("plains[").append(gRes).append(gOk ? "]" : " FAIL]").append(' ');
+                npOk &= gOk;
+                if (gO != null) {
+                    shot(ctx, sp, gO, look(320, 90, 580, 320, 0, 260), "plains_fields");
+                    shot(ctx, sp, gO, look(400, 14, 80, 400, 16, 28), "plains_windmill");
+                    shot(ctx, sp, gO, look(110, 20, 110, 60, 6, 30), "plains_farmstead");
+                }
+                // Sandy Point
+                var sO = sp.getServer().computeOnServer(server -> buildDistrict(server, "sandypoint"));
+                String sRes = sO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = sO.getX(), g = sO.getY(), z0 = sO.getZ();
+                    int s180 = com.beckytidus.girlfriendmod.city.SandyPoint.shore(180);
+                    return "umbrellas=" + com.beckytidus.girlfriendmod.city.SandyPoint.umbrellas + " lifeguards=" + com.beckytidus.girlfriendmod.city.SandyPoint.lifeguards
+                        + " buoys=" + com.beckytidus.girlfriendmod.city.SandyPoint.buoys + " shells=" + com.beckytidus.girlfriendmod.city.SandyPoint.shells
+                        + " dry=" + bid(lvl, x0 + 180, g, z0 + s180 - 20) + " wet=" + bid(lvl, x0 + 180, g, z0 + s180 - 2) + " edge=" + bid(lvl, x0 + 180, g, z0 + s180 + 2)
+                        + " shallowBed=" + bid(lvl, x0 + 180, g - 1, z0 + s180 + 2) + " deep=" + bid(lvl, x0 + 180, g - 2, z0 + s180 + 40) + " deepBed=" + bid(lvl, x0 + 180, g - 3, z0 + s180 + 40)
+                        + " rocks=" + bid(lvl, x0 + 180, g, z0 + 255);
+                });
+                boolean sOk = Integer.parseInt(sRes.replaceAll(".*umbrellas=(\\d+).*", "$1")) >= 18 && sRes.contains("lifeguards=2") && Integer.parseInt(sRes.replaceAll(".*buoys=(\\d+).*", "$1")) >= 30
+                    && sRes.contains("dry=sand") && sRes.contains("wet=sandstone") && sRes.contains("edge=water") && sRes.contains("shallowBed=sand")
+                    && (sRes.contains("deep=water") || sRes.contains("deep=seagrass") || sRes.contains("deep=tall_seagrass")) && !sRes.contains("deepBed=water") && !sRes.contains("rocks=air")
+                    && Integer.parseInt(sRes.replaceAll(".*shells=(\\d+).*", "$1")) >= 10;
+                npOut.append("sandypoint[").append(sRes).append(sOk ? "]" : " FAIL]").append(' ');
+                npOk &= sOk;
+                if (sO != null) {
+                    shot(ctx, sp, sO, look(180, 16, 245, 180, 2, 110), "sandypoint_from_the_water");
+                    shot(ctx, sp, sO, look(40, 5, 128, 200, 1, 160), "sandypoint_shoreline");
+                    shot(ctx, sp, sO, look(180, 30, 10, 180, 0, 150), "sandypoint_boardwalk_view");
+                }
+                String unk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+                npOk &= unk.equals("[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK new_places {}unknown={} {}", npOut, unk, npOk ? "PASS" : "FAIL");
+            }
+            // the countryside: a land file for a patch far out (a road through it, a little building already there),
+            // the chunks drawn as they load: hills, trees, the flat margin by the road, the building left alone and
+            // the ground round it untouched, then switched off again
+            if (TestPlan.want("countryside")) {
+                final int lx0 = 30000, lz0 = 30000;
+                String land = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    lvl.getChunk(lx0 >> 4, lz0 >> 4);
+                    int g = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lx0 + 300, lz0 + 300) - 1;
+                    // something built already (a stone pillar), before the land's switched on
+                    lvl.getChunk((lx0 + 128) >> 4, (lz0 + 160) >> 4);
+                    for (int y = g + 1; y <= g + 5; y++) lvl.setBlock(new net.minecraft.core.BlockPos(lx0 + 128, y, lz0 + 160), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    List<com.beckytidus.girlfriendmod.city.Countryside.Feature> fs = new ArrayList<>();
+                    fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(false, -3000, -3000, 3000, 3000, 0)); // (the stage)
+                    fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(true, lx0 - 1000, lz0 + 40, lx0 + 1000, lz0 + 40, 12));
+                    com.beckytidus.girlfriendmod.city.Countryside.save(server, fs, g);
+                    int c0 = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn;
+                    com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, lx0, lz0, lx0 + 255, lz0 + 255);
+                    int chunks = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn - c0;
+                    int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, logs = 0, leaves = 0, steep = 0, water = 0, flatRoad = 0, roadN = 0;
+                    var q = new net.minecraft.core.BlockPos.MutableBlockPos();
+                    int[][] top = new int[256][256];
+                    for (int dx = 0; dx < 256; dx++) for (int dz = 0; dz < 256; dz++) {
+                        int x = lx0 + dx, z = lz0 + dz;
+                        int t = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                        // (the ground: down past anything growing on it)
+                        while (t > g - 3 && !lvl.getBlockState(q.set(x, t, z)).isSolid() && !lvl.getFluidState(q).isSource()) t--;
+                        top[dx][dz] = t - g;
+                        lo = Math.min(lo, t);
+                        hi = Math.max(hi, t);
+                        if (lvl.getFluidState(q.set(x, t, z)).isSource()) water++;
+                        for (int y = t + 1; y < t + 16; y++) {
+                            var st = lvl.getBlockState(q.set(x, y, z));
+                            if (st.is(net.minecraft.tags.BlockTags.LOGS)) logs++;
+                            if (st.is(net.minecraft.tags.BlockTags.LEAVES)) leaves++;
+                        }
+                        if (Math.abs(z - (lz0 + 40)) <= 12) {
+                            roadN++;
+                            if (t == g) flatRoad++;
+                        }
+                    }
+                    for (int dx = 0; dx < 255; dx++) for (int dz = 0; dz < 255; dz++) if (Math.abs(top[dx + 1][dz] - top[dx][dz]) > 3 || Math.abs(top[dx][dz + 1] - top[dx][dz]) > 3) steep++;
+                    boolean pillar = lvl.getBlockState(new net.minecraft.core.BlockPos(lx0 + 128, g + 5, lz0 + 160)).is(net.minecraft.world.level.block.Blocks.STONE);
+                    boolean besideUntouched = bid(lvl, lx0 + 130, g, lz0 + 160).equals("grass_block") && bid(lvl, lx0 + 130, g + 1, lz0 + 160).equals("air");
+                    // a chunk loaded later (as you'd walk into it) is drawn too, on its own
+                    lvl.getChunk((lx0 + 600) >> 4, (lz0 + 600) >> 4);
+                    com.beckytidus.girlfriendmod.city.Countryside.finishAll(server);
+                    boolean later = lvl.getBlockState(new net.minecraft.core.BlockPos(((lx0 + 600) >> 4) << 4, lvl.getMinY(), ((lz0 + 600) >> 4) << 4)).is(net.minecraft.world.level.block.Blocks.REINFORCED_DEEPSLATE);
+                    return "g=" + g + " chunks=" + chunks + " range=" + (hi - lo) + " logs=" + logs + " leaves=" + leaves + " steep=" + steep + " water=" + water
+                        + " flatByRoad=" + flatRoad + "/" + roadN + " pillar=" + pillar + " besideUntouched=" + besideUntouched + " laterDrawn=" + later
+                        + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
+                });
+                var landO = new net.minecraft.core.BlockPos(lx0, Integer.parseInt(land.replaceAll("^g=(-?\\d+).*", "$1")), lz0);
+                shot(ctx, sp, landO, look(128, 60, -60, 128, 10, 140), "countryside_hills");
+                shot(ctx, sp, landO, look(20, 18, 60, 160, 8, 200), "countryside_low");
+                sp.getServer().runOnServer(com.beckytidus.girlfriendmod.city.Countryside::forget);
+                String[] fr = land.replaceAll(".*flatByRoad=(\\d+)/(\\d+).*", "$1 $2").split(" ");
+                boolean lOk = Integer.parseInt(land.replaceAll(".*chunks=(\\d+).*", "$1")) == 256 && Integer.parseInt(land.replaceAll(".*range=(\\d+).*", "$1")) >= 8
+                    && Integer.parseInt(land.replaceAll(".*logs=(\\d+).*", "$1")) >= 20 && Integer.parseInt(land.replaceAll(".*steep=(\\d+).*", "$1")) < 300 && fr[0].equals(fr[1])
+                    && land.contains("pillar=true") && land.contains("besideUntouched=true") && land.contains("laterDrawn=true") && land.contains("unknown=[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK countryside {} {}", land, lOk ? "PASS" : "FAIL");
+            }
             if (TestPlan.want("fitness_club")) {
                 var fO = sp.getServer().computeOnServer(server -> buildDistrict(server, "gym"));
                 String fBuilt = sp.getServer().computeOnServer(server -> {
@@ -8219,6 +8403,62 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /**
+     * The whole map as numbers, for drawing an overview of it afterwards (screenshots/map_overview.txt): every place,
+     * every highway, the railway, and the lie of the land on a coarse grid (its height and what it's like).
+     */
+    static void writeOverview(net.minecraft.server.MinecraftServer server) {
+        StringBuilder o = new StringBuilder();
+        java.util.Map<String, String> labels = new java.util.HashMap<>();
+        for (var k : com.beckytidus.girlfriendmod.city.Districts.everything()) labels.put(k.id(), k.label().replaceAll("^[^A-Za-z]+", ""));
+        int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (var b : com.beckytidus.girlfriendmod.city.WorldMap.boxes(server)) {
+            o.append("box ").append(b.id()).append(' ').append(b.x0()).append(' ').append(b.z0()).append(' ').append(b.x1()).append(' ').append(b.z1()).append(' ')
+                .append(labels.getOrDefault(b.id(), b.id()).replace(' ', '_')).append('\n');
+            minX = Math.min(minX, b.x0());
+            minZ = Math.min(minZ, b.z0());
+            maxX = Math.max(maxX, b.x1());
+            maxZ = Math.max(maxZ, b.z1());
+        }
+        var hp = com.beckytidus.girlfriendmod.city.WorldMap.lastPlan;
+        if (hp != null) for (var r : hp.roads()) for (var piece : r.pieces())
+            o.append("hw ").append((int) piece[0].x()).append(' ').append((int) piece[0].z()).append(' ').append((int) piece[1].x()).append(' ').append((int) piece[1].z()).append('\n');
+        var rail = com.beckytidus.girlfriendmod.city.Railway.built(server);
+        if (rail != null) for (int l = 0; l < rail.paths().size(); l++) {
+            var p = rail.paths().get(l);
+            StringBuilder line = new StringBuilder("rail " + l);
+            for (int i = 0; i < p.n; i += 30) line.append(' ').append((int) p.x[i]).append(',').append((int) p.z[i]);
+            o.append(line).append('\n');
+            for (int s = 0; s < p.stopAt.length; s++) o.append("station ").append(l).append(' ').append((int) p.x[p.stopAt[s]]).append(' ').append((int) p.z[p.stopAt[s]]).append('\n');
+        }
+        var land = com.beckytidus.girlfriendmod.city.Countryside.land(server);
+        if (land != null) {
+            int step = 40, pad = 600;
+            int x0 = minX - pad, z0 = minZ - pad, cols = (maxX - minX + 2 * pad) / step, rows = (maxZ - minZ + 2 * pad) / step;
+            o.append("grid ").append(x0).append(' ').append(z0).append(' ').append(step).append(' ').append(cols).append(' ').append(rows).append('\n');
+            int[][] h = new int[rows][cols], zone = new int[rows][cols];
+            for (int tz = 0; tz < rows; tz += 16) for (int tx = 0; tx < cols; tx += 16) {
+                land.focus(x0 + tx * step, z0 + tz * step, x0 + (tx + 16) * step, z0 + (tz + 16) * step);
+                for (int r = tz; r < Math.min(rows, tz + 16); r++) for (int c = tx; c < Math.min(cols, tx + 16); c++) {
+                    int x = x0 + c * step, z = z0 + r * step;
+                    h[r][c] = land.height(x, z);
+                    zone[r][c] = h[r][c] < 0 ? 4 : land.zone(x, z, h[r][c]);
+                }
+            }
+            for (int r = 0; r < rows; r++) {
+                StringBuilder line = new StringBuilder("g");
+                for (int c = 0; c < cols; c++) line.append(' ').append(h[r][c]).append(':').append(zone[r][c]);
+                o.append(line).append('\n');
+            }
+        }
+        try {
+            java.nio.file.Files.createDirectories(java.nio.file.Path.of("screenshots"));
+            java.nio.file.Files.writeString(java.nio.file.Path.of("screenshots", "map_overview.txt"), o.toString());
+        } catch (Exception e) {
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.warn("GF couldn't write the map overview", e);
+        }
+    }
+
+    /**
      * The world map: a fresh superflat world with the city, the airport, the beach, every district and every World
      * Tour city, joined by roads; checked, photographed from the air, saved and zipped (girlfriend-world.zip).
      */
@@ -8332,15 +8572,41 @@ public class SceneShots implements FabricClientGameTest {
         boolean ok = phones >= 30 && summary.contains("missing=[]") && summary.contains("roadsNotLaid=0") && summary.contains("hwNotLaid=0 ") && summary.contains("bridgeBlocked=0 ")
             && summary.contains("unreached=[] ") && !summary.contains("highways=0 ") && !summary.contains("bridges=0 ") && railOk;
         int furthest = Integer.parseInt(summary.replaceAll(".*furthest=(\\d+).*", "$1"));
+        // the land between: switched on, and drawn in a few spots out in the country to look at (the rest is drawn as you go)
+        String landSum = sp.getServer().computeOnServer(server -> {
+            var land = com.beckytidus.girlfriendmod.city.Countryside.land(server);
+            if (land == null) return "land=none";
+            var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+            int cx = place.x0() + place.span() / 2, cz = place.z0() + place.span() / 2;
+            int c0 = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn;
+            for (int a : new int[]{30, 150, 260}) {
+                double r = (com.beckytidus.girlfriendmod.city.Highways.R_DISTRICTS + com.beckytidus.girlfriendmod.city.Highways.R_TOWNS) / 2.0;
+                int x = cx + (int) (Math.cos(Math.toRadians(a)) * r), z = cz + (int) (Math.sin(Math.toRadians(a)) * r);
+                com.beckytidus.girlfriendmod.city.Countryside.drawArea(server.overworld(), x - 160, z - 160, x + 160, z + 160);
+            }
+            writeOverview(server);
+            return "land=" + land.features.size() + " features, drawn " + (com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn - c0) + " chunks to look at";
+        });
+        summary = summary + " | " + landSum;
+        ok &= landSum.startsWith("land=") && !landSum.equals("land=none");
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK world_export {} payphones={} {}", summary, phones, ok && furthest > 5000 ? "PASS" : "FAIL");
         // pictures from the air: over the city, the districts, the World Tour
         java.util.List<double[]> views = sp.getServer().computeOnServer(server -> {
             java.util.List<double[]> v = new java.util.ArrayList<>();
             for (var b : com.beckytidus.girlfriendmod.city.WorldMap.boxes(server)) {
-                if (!(b.id().equals("city") || b.id().equals("sports") || b.id().equals("paris") || b.id().equals("tokyo") || b.id().equals("vegas") || b.id().equals("egypt") || b.id().equals("neon"))) continue;
+                if (!java.util.Set.of("city", "sports", "paris", "tokyo", "vegas", "egypt", "neon", "brookfield", "riverton", "estates", "pinehollow", "plains", "sandypoint").contains(b.id())) continue;
                 v.add(new double[]{(b.x0() + b.x1()) / 2.0, (b.z0() + b.z1()) / 2.0});
             }
             return v;
+        });
+        sp.getServer().runOnServer(server -> {
+            var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+            if (place == null) return;
+            int cx = place.x0() + place.span() / 2, cz = place.z0() + place.span() / 2;
+            for (int a : new int[]{30, 150, 260}) {
+                double r = (com.beckytidus.girlfriendmod.city.Highways.R_DISTRICTS + com.beckytidus.girlfriendmod.city.Highways.R_TOWNS) / 2.0;
+                views.add(new double[]{cx + Math.cos(Math.toRadians(a)) * r, cz + Math.sin(Math.toRadians(a)) * r - 120});
+            }
         });
         int gy = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.CityLife.place(server) == null ? 0 : com.beckytidus.girlfriendmod.city.CityLife.place(server).ground());
         // (through your own eyes, flying high above each place as a spectator)
