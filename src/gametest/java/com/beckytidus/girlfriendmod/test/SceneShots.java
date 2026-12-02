@@ -4545,7 +4545,7 @@ public class SceneShots implements FabricClientGameTest {
                 npOut.append("plains[").append(gRes).append(gOk ? "]" : " FAIL]").append(' ');
                 npOk &= gOk;
                 if (gO != null) {
-                    shot(ctx, sp, gO, look(320, 50, 470, 320, 0, 360), "plains_fields");
+                    shot(ctx, sp, gO, look(320, 28, 400, 320, 0, 320), "plains_fields");
                     shot(ctx, sp, gO, look(400, 18, 96, 400, 16, 28), "plains_windmill");
                     shot(ctx, sp, gO, look(110, 20, 110, 60, 6, 30), "plains_farmstead");
                 }
@@ -8097,6 +8097,21 @@ public class SceneShots implements FabricClientGameTest {
         pl.setHealth(pl.getMaxHealth());
         server.getCommands().performPrefixedCommand(pl.createCommandSourceStack(), "girlfriend " + id);
         com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+        // (with no city, the test builds districts on top of each other: one built over another is gone, so it's
+        // forgotten too; its streets were once still counted, and a stop sign in the suburbs read as Riverton's lights)
+        var made = com.beckytidus.girlfriendmod.city.Districts.origin(server, id);
+        var mk = com.beckytidus.girlfriendmod.city.Districts.kind(id);
+        // (only the countryside towns, whose streets are counted: the older checks rely on the others' records)
+        if (made != null && mk != null) for (var k : com.beckytidus.girlfriendmod.city.Districts.TOWNS) {
+            if (k.id().equals(id)) continue;
+            var o = com.beckytidus.girlfriendmod.city.Districts.origin(server, k.id());
+            if (o == null) continue;
+            boolean overlaps = o.getX() < made.getX() + mk.w() && made.getX() < o.getX() + k.w() && o.getZ() < made.getZ() + mk.d() && made.getZ() < o.getZ() + k.d();
+            if (!overlaps) continue;
+            try { java.nio.file.Files.deleteIfExists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("girlfriend_" + k.id() + ".txt")); } catch (Exception ignored) { }
+            com.beckytidus.girlfriendmod.city.Districts.reload();
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF built {} over {}: forgotten", id, k.id());
+        }
         FRESH_BUILD = true;
         FRESH_SHOTS = 10;
         // she came along: send her back to the stage (it stays loaded), so she isn't left out here when you go
