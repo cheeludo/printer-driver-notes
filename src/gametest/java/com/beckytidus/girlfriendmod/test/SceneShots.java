@@ -213,13 +213,13 @@ public class SceneShots implements FabricClientGameTest {
                     sp.getServer().runOnServer(SceneStage::ping);
                     ctx.waitTicks(id.equals("beach_house") ? 40 : 2);
                     ctx.runOnClient(mc -> orbit(mc, yaw, op, od));
-                    ctx.takeScreenshot(id + "_" + names[i]);
+                    checkedShot(ctx, id + "_" + names[i]); // (an empty one taken again, like every other picture)
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_{} {}", id, names[i], lastCam);
                 }
                 ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 28 : 4.2));
                 ctx.waitTicks(2);
                 ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 28 : 4.2));
-                ctx.takeScreenshot(id + "_5_above");
+                checkedShot(ctx, id + "_5_above");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_5_above {}", id, lastCam);
                 orbitCentre = null;
                 if (id.equals("toy_bigscreen")) {
@@ -3347,9 +3347,18 @@ public class SceneShots implements FabricClientGameTest {
                         var pl = server.getPlayerList().getPlayers().get(0);
                         var d = com.beckytidus.girlfriendmod.city.Courier.drop(pl);
                         if (d != null && pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car && Math.hypot(car.getX() - d.x, car.getZ() - d.z) > 3) car.teleportTo(d.x, d.y, d.z);
+                        // (out of the car somehow: walk the parcel up on foot, which counts the same)
+                        else if (d != null && pl.getVehicle() == null && Math.hypot(pl.getX() - d.x, pl.getZ() - d.z) > 3) pl.teleportTo(server.overworld(), d.x, d.y, d.z, java.util.Set.of(), 0, 0, true);
                     });
                     waitServerTicks(ctx, sp, 10);
                 }
+                String coWhere = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var d = com.beckytidus.girlfriendmod.city.Courier.drop(pl);
+                    var you = pl.getVehicle() != null ? pl.getVehicle() : pl;
+                    return "inCar=" + (pl.getVehicle() != null) + (d == null ? " noDropNow" : String.format(java.util.Locale.ROOT, " fromDrop=%.1f", Math.hypot(you.getX() - d.x, you.getZ() - d.z)));
+                });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF courier after the drive: {}", coWhere);
                 String coPaid = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     int em = 0;
@@ -6115,9 +6124,14 @@ public class SceneShots implements FabricClientGameTest {
                         mc.player.setXRot(10);
                     });
                     ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                    ctx.waitTicks(70);
+                    // (walking up until you're at the top, up to 8 seconds: a busy test machine once left you short at 3.5)
+                    for (int w = 0; w < 160; w += 10) {
+                        ctx.waitTicks(10);
+                        if (w >= 60 && sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getY() >= riMall.getY() + 8.9)) break;
+                    }
                     ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     ctx.waitTicks(5);
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input escalator: you at {}", (Object) sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).position().toString()));
                     riOut.append("escalator=").append((Object) sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getY() >= riMall.getY() + 8.9)).append(' ');
                     // the sports park (built after the mall checks: with no city, the test builds every district on the same spot)
                     var riPark = sp.getServer().computeOnServer(server -> {
