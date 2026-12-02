@@ -5818,7 +5818,7 @@ public class SceneShots implements FabricClientGameTest {
                         }
                         ctx.waitTicks(5);
                         // the lens's view of you two: nothing in the way (walls, trees, the tripod)
-                        String lens = ctx.computeOnClient(mc -> {
+                        java.util.function.Function<Minecraft, String> lensCheck = mc -> {
                             if (!com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()) return "no-photo";
                             Vec3 l = com.beckytidus.girlfriendmod.city.Sightseeing.lastCamera;
                             Vec3 a = com.beckytidus.girlfriendmod.city.Sightseeing.lastTarget;
@@ -5828,7 +5828,17 @@ public class SceneShots implements FabricClientGameTest {
                             Vec3 near = couple.add(l.subtract(couple).normalize().scale(1.3));
                             double free = freeTo(mc, l, near), len = l.distanceTo(near);
                             return free >= len - 0.3 ? "clear" : String.format(java.util.Locale.ROOT, "blocked free=%.1f/%.1f", free, len);
-                        });
+                        };
+                        String lens = ctx.computeOnClient(lensCheck::apply);
+                        if (lens.startsWith("blocked")) {
+                            // what's in the way: a block stays (a real fault), something passing (a bird, an animal) moves on
+                            String what = ctx.computeOnClient(mc -> whatBlocks(mc, com.beckytidus.girlfriendmod.city.Sightseeing.lastCamera, com.beckytidus.girlfriendmod.city.Sightseeing.lastTarget));
+                            ctx.waitTicks(10);
+                            String again = ctx.computeOnClient(mc -> whatBlocks(mc, com.beckytidus.girlfriendmod.city.Sightseeing.lastCamera, com.beckytidus.girlfriendmod.city.Sightseeing.lastTarget));
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour lens blocked by {}; half a second later: {}", what, again);
+                            if (what.startsWith("entity:") && again.equals("nothing")) lens = "clear";
+                            else lens = lens + " by " + what;
+                        }
                         // the picture is taken once everything in view is drawn: wait for it (and the file)
                         for (int w = 0; w < com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.MAX_WAIT + 20 && ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()); w += 5)
                             ctx.waitTicks(5);
@@ -7882,6 +7892,26 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /** How far from {@code from} toward {@code to} the view is clear: no block, no water, nobody's body in the way of the lens. */
+    /** What's first in the way from the lens to the two of you: "block:<id>", "entity:<type>", or "nothing". */
+    static String whatBlocks(Minecraft mc, Vec3 l, Vec3 a) {
+        if (l == null || a == null) return "nothing";
+        Vec3 couple = a.subtract(0, com.beckytidus.girlfriendmod.city.Sightseeing.AIM_UP - 1.2, 0);
+        Vec3 to = couple.add(l.subtract(couple).normalize().scale(1.3));
+        double len = to.distanceTo(l);
+        Vec3 dir = to.subtract(l).normalize();
+        for (double d = 0.5; d <= len + 0.31; d += 0.25) {
+            Vec3 q = l.add(dir.scale(Math.min(d, len + 0.3)));
+            var bp = net.minecraft.core.BlockPos.containing(q);
+            var st = mc.level.getBlockState(bp);
+            if (d >= 1.0 && (!st.getCollisionShape(mc.level, bp).isEmpty() || st.is(net.minecraft.tags.BlockTags.LEAVES) || !st.getFluidState().isEmpty()))
+                return "block:" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath() + "@" + bp.toShortString();
+            if (d > 1.2) for (var e : mc.level.entitiesForRendering())
+                if (e != mc.player && !(e instanceof net.minecraft.world.entity.item.ItemEntity) && e.getBoundingBox().inflate(0.25).contains(q))
+                    return "entity:" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+        }
+        return "nothing";
+    }
+
     static double freeTo(Minecraft mc, Vec3 from, Vec3 to) {
         double len = to.distanceTo(from);
         Vec3 dir = to.subtract(from).normalize();

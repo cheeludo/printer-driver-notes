@@ -62,7 +62,8 @@ past the tests, a test that would have caught it is added in the same change.
    - `save_reload` saves, quits and reopens the world, then compares districts, girls and emeralds.
    - `world_tour` builds every mini city and checks each photo spot (square, bell, room to stand, something at the
      landmark), takes every spot's postcard (the first by right-clicking the bell) with her in it and nothing
-     between the lens and you two, checks every block name a landmark uses is real, and copies every postcard
+     between the lens and you two (a block in the way fails it; an animal or bird that happened to cross the view is
+     named and looked for again half a second later, and fails it only if it's still there), checks every block name a landmark uses is real, and copies every postcard
      into the pictures so the report looks at them too.
    - Every picture logs what the camera had in its way (`GF CAM`), and city pictures log what the middle of the
      picture is looking at (`aim=block@distance`, or `aim=miss`). The scene cameras move round walls, trees,
