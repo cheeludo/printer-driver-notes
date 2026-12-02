@@ -246,7 +246,7 @@ public final class Sports {
         GirlFriendEntity gf = GirlFriendCommand.findMine(p);
         if (onIce) {
             p.addEffect(new MobEffectInstance(MobEffects.SPEED, 12, 0, true, false));
-            if (gf != null && !gf.isInInteraction() && gf.distanceToSqr(p) < 14 * 14) {
+            if (gf != null && !gf.isInInteraction() && gf.distanceToSqr(p) < 20 * 20) { // (at the rink with you, even a little way back)
                 if (gf.getCloseness() == Closeness.HAND && gf.getClosenessPartner() == p.getId()) {
                     gf.setCloseness(Closeness.SKATE, p.getId());
                     skates++;

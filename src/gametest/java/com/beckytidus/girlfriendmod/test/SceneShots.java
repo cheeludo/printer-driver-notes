@@ -5975,12 +5975,17 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     ctx.waitTicks(2);
                     ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                    // (walk onto the ice and a little way in, until she has your hand or 3 seconds; then stand and give her up to
+                    // (walk onto the ice and a few steps in, until she has your hand or 3 seconds; then stand and give her up to
                     // 6 more seconds to skate over: she started further back than she can reach, so she has to come to you)
                     boolean got = false;
-                    for (int w = 0; w < 60 && !got; w += 5) {
+                    int onIceFor = 0;
+                    for (int w = 0; w < 60 && !got && onIceFor < 10; w += 5) {
                         ctx.waitTicks(5);
                         got = sp.getServer().computeOnServer(server -> skating(server));
+                        if (sp.getServer().computeOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            return pl.level().getBlockState(net.minecraft.core.BlockPos.containing(pl.getX(), pl.getY() - 0.2, pl.getZ())).is(net.minecraft.world.level.block.Blocks.ICE);
+                        })) onIceFor += 5;
                     }
                     ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     for (int w = 0; w < 120 && !got; w += 5) {
