@@ -5735,6 +5735,27 @@ public class SceneShots implements FabricClientGameTest {
                             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour her: {}", came);
                             ctx.waitTicks(30); // (she's on her way: a moment for her to arrive)
                         }
+                        // one girl of yours here, never two: the one left behind in ground that was let go can come back
+                        // when it loads again, beside the new one, and wander into the picture (it once stood in front of
+                        // the lens with its back to it)
+                        String extra = sp.getServer().computeOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            var at = com.beckytidus.girlfriendmod.city.Sightseeing.all(server).stream().filter(a -> a.city().id().equals(cid)).toList().get(idx);
+                            var mine = server.overworld().getEntitiesOfClass(GirlFriendEntity.class, pl.getBoundingBox().inflate(256),
+                                g -> !(g instanceof com.beckytidus.girlfriendmod.entity.FriendEntity) && !g.isRemoved() && pl.getUUID().equals(g.getOwnerUUID()));
+                            if (mine.size() < 2) return "";
+                            // (the stage's own girl if she's here, else the one nearest her spot)
+                            GirlFriendEntity keep = SceneStage.girl() != null && mine.contains(SceneStage.girl()) ? SceneStage.girl() : null;
+                            if (keep == null) for (var g : mine) if (keep == null || g.distanceToSqr(at.stand()) < keep.distanceToSqr(at.stand())) keep = g;
+                            int n = 0;
+                            for (var g : mine) if (g != keep) {
+                                g.discard();
+                                n++;
+                            }
+                            if (keep != null) keep.teleportTo(at.stand().x, at.stand().y, at.stand().z);
+                            return n + " extra";
+                        });
+                        if (!extra.isEmpty()) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour her: {} girl(s) of yours sent away (one is enough)", extra);
                         // what your game shows: every mark in sight must be there on your side too (not just on the server)
                         ctx.runOnClient(mc -> {
                             for (var mk : marks) {
