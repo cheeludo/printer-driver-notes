@@ -168,6 +168,9 @@ past the tests, a test that would have caught it is added in the same change.
      no wire longer than the gap), 8+ homesteads, 5+ hay fields, 3+ campsites, 2+ chapels, 6+ old wrecks and 2+ wind
      turbines, none on a road, the railway, a place, the beach or each other; in the game one of each is built (the bus
      shelter's glass and bench, a pole, 300+ blocks of wire between five poles; no unknown block names) and pictured.
+   - The formula car (`formula_car`): kind 10, red, one seat (just you aboard), over 1.0 a tick after 2 s, really
+     drawn (20+ frames); pictures from the front, the side and the back. Four wait at the back of the raceway's grid.
+     She only hops into a car with a free seat (the hauler's cars don't count as people).
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the

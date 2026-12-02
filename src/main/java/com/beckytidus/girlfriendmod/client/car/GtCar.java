@@ -200,6 +200,24 @@ public final class GtCar {
         }
     }
 
+    /** The same shell moved dx across (a sidepod beside the tub). */
+    static void loft(PoseStack.Pose p, VertexConsumer vc, float[][] st, float dx, int color, int light) {
+        for (int i = 0; i + 1 < st.length; i++) {
+            float[][] a = shift(ring(st[i]), dx), b = shift(ring(st[i + 1]), dx);
+            for (int k = 0; k + 1 < a.length; k++) Quads.quad(p, vc, a[k], b[k], b[k + 1], a[k + 1], 0, 0, 1, 1, color, light);
+        }
+        for (float[] end : new float[][]{st[0], st[st.length - 1]}) {
+            float[][] r = shift(ring(end), dx);
+            Quads.quad(p, vc, r[0], r[1], r[4], r[5], 0, 0, 1, 1, color, light);
+            Quads.quad(p, vc, r[1], r[2], r[3], r[4], 0, 0, 1, 1, color, light);
+        }
+    }
+
+    static float[][] shift(float[][] pts, float dx) {
+        for (float[] q : pts) q[0] += dx;
+        return pts;
+    }
+
     /** An end of the shell, closed flat. */
     static void cap(PoseStack.Pose p, VertexConsumer vc, float[] st, int color, int light) {
         float[][] r = ring(st);

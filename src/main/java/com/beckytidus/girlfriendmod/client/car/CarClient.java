@@ -26,6 +26,7 @@ public final class CarClient {
         EntityRendererRegistry.register(EntityRegistry.GT_CAR, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.CAR_HAULER, CarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.WIDEBODY, CarRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.FORMULA, CarRenderer::new);
     }
 
     /** The animation for someone sitting in a car (null = not in one): the driver steers, the passenger rides along. */

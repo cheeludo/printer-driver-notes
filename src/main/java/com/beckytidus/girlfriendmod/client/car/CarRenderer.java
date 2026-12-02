@@ -113,7 +113,12 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         else if (s.kind == 2) van(s, pose, c);
         else if (s.kind == 4 || s.kind == CarEntity.HAULER) semi(s, pose, c);
         else if (s.kind == 5) tractor(s, pose, c);
-        else if (s.kind == CarEntity.WIDEBODY) {
+        else if (s.kind == CarEntity.FORMULA) {
+            pose.pushPose();
+            pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+            FormulaCar.draw(s, pose, c);
+            pose.popPose();
+        } else if (s.kind == CarEntity.WIDEBODY) {
             pose.pushPose();
             pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
             WidebodyCar.draw(s, pose, c);

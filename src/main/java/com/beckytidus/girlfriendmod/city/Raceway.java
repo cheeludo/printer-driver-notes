@@ -297,6 +297,13 @@ public final class Raceway {
             car.setColor(team[(k * 5) % team.length]);
             if (level.addFreshEntity(car)) raceCars++;
         }
+        // formula cars at the back of the grid
+        for (int k = 6; k < 10; k++) {
+            var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.FORMULA, level);
+            car.snapTo(x0 + 420 - 8 - k * 9 - 2.5, g + 1, z0 + STRAIGHT_Z + (k % 2 == 0 ? -4 : 4) + 0.5, 270, 0);
+            car.setColor(team[(k * 7) % team.length]);
+            if (level.addFreshEntity(car)) raceCars++;
+        }
         // the haulers, side by side in the paddock
         for (int k = 0; k < 4; k++) {
             var h = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR_HAULER, level);

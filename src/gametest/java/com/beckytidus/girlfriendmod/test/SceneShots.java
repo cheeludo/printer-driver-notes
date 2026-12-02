@@ -1678,6 +1678,8 @@ public class SceneShots implements FabricClientGameTest {
             // the widebody classic (gold by default) and the car hauler: six cars driven to the foot of its ramps load
             // themselves (three on each deck), they ride along when it drives off, and one rolls off again on request
             test_car_hauler(ctx, sp);
+            // the formula car: one seat, the quickest of all
+            test_formula_car(ctx, sp);
             // the travel menu (K) and the valet: your car and jet come to you, whether they're close by or parked out of reach
             // the travel map: payphones go up at every place, the mini 3D world draws quickly, and a payphone takes you there
             if (TestPlan.want("fast_travel")) {
@@ -8461,6 +8463,56 @@ public class SceneShots implements FabricClientGameTest {
                 && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} drawn={} {} {}", gtSpawn, gtFast, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
         }
+    }
+
+    private static void test_formula_car(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (!TestPlan.want("formula_car")) return;
+        long f0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.FormulaCar.drawn);
+        String fSpawn = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var lvl = server.overworld();
+            int y = SceneStage.Y + 1;
+            for (int x = 9260; x <= 9320; x++) for (int z = 8960; z <= 9100; z++) {
+                for (int yy = y; yy < y + 4; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
+            }
+            pl.setHealth(pl.getMaxHealth());
+            var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.FORMULA, lvl);
+            car.snapTo(9290.5, y, 8970.5, 0, 0);
+            lvl.addFreshEntity(car);
+            pl.startRiding(car);
+            return "kind=" + car.kind + " colour=" + car.getColor().getSerializedName() + " name=" + car.kindName() + " seats=" + car.seats() + " aboard=" + car.people();
+        });
+        ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+        ctx.waitTicks(15);
+        double[][] views = {{3.0, 1.2, 3.6}, {4.2, 0.8, 0}, {-2.8, 1.4, -3.9}};
+        String[] names = {"formula_car_front", "formula_car_side", "formula_car_rear"};
+        for (int i = 0; i < 3; i++) {
+            double[] vw = views[i];
+            ctx.runOnClient(mc -> {
+                var v = mc.player.getVehicle();
+                if (v != null) aimShot(mc, v.position().add(new Vec3(vw[0], vw[1], vw[2]).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.4, 0));
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            });
+            ctx.waitTicks(3);
+            ctx.takeScreenshot(names[i]);
+        }
+        ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+        ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+        ctx.waitTicks(40);
+        String fFast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");
+        ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+        ctx.waitTicks(40);
+        long fDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.FormulaCar.drawn) - f0;
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            pl.stopRiding();
+            pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+        });
+        ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+        ctx.waitTicks(20);
+        boolean fOk = fSpawn.equals("kind=10 colour=red name=formula car seats=1 aboard=1") && Double.parseDouble(fFast) > 1.0 && fDrawn > 20;
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK formula_car {} speed={} drawn={} {}", fSpawn, fFast, fDrawn, fOk ? "PASS" : "FAIL");
     }
 
     private static void test_car_hauler(ClientGameTestContext ctx, TestSingleplayerContext sp) {

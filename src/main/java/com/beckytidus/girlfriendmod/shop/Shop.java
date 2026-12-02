@@ -102,6 +102,9 @@ public final class Shop {
                     for (DyeColor col : fin.equals("gold") ? new DyeColor[]{DyeColor.YELLOW} : new DyeColor[]{DyeColor.BLACK, DyeColor.WHITE, DyeColor.RED, DyeColor.LIGHT_BLUE, DyeColor.ORANGE})
                         out.add(new Line("keys:girlfriend-mod:widebody_keys:" + col.getSerializedName() + (fin.equals("gold") ? ":gold" : ""),
                             "Widebody classic, " + (fin.equals("gold") ? "gold" : col.getSerializedName().replace('_', ' ')), 80, "An 80s coupe on a riveted widebody kit"));
+                for (DyeColor col : new DyeColor[]{DyeColor.RED, DyeColor.ORANGE, DyeColor.LIGHT_BLUE, DyeColor.WHITE, DyeColor.BLACK, DyeColor.GREEN})
+                    out.add(new Line("keys:girlfriend-mod:formula_car_keys:" + col.getSerializedName(), "Formula car, " + col.getSerializedName().replace('_', ' '), 110,
+                        "A single-seat open-wheel racer: the fastest thing on four wheels"));
                 for (DyeColor col : new DyeColor[]{DyeColor.BLACK, DyeColor.WHITE, DyeColor.RED, DyeColor.YELLOW})
                     out.add(new Line("keys:girlfriend-mod:car_hauler_keys:" + col.getSerializedName(), "Car hauler, " + col.getSerializedName(), 120,
                         "Carries six cars: park it, drive one to the ramps and get out"));
