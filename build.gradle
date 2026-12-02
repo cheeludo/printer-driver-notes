@@ -56,6 +56,8 @@ fabricApi {
 
 tasks.matching { it.name == "runClientGameTest" }.configureEach {
 	jvmArgs("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
+	// (the world map holds a huge city and its railway: more room than the default quarter of the machine)
+	maxHeapSize = "9g"
 	environment("GF_SCENES", System.getenv("GF_SCENES") ?: "")
 	environment("GF_SHARD", System.getenv("GF_SHARD") ?: "")
 }

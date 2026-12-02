@@ -172,7 +172,9 @@ public final class WorldMap {
         if (cmd.equals("#rails")) {
             lastRail = Railway.prepare(server.overworld(), boxes(server), lastGround != 0 ? lastGround : groundOf(server));
             GirlfriendMod.LOGGER.info("[world map] railway: {}", railSummary());
-            if (lastRail != null) for (int i = lastRail.lines().size() - 1; i >= 0; i--) QUEUE.add(0, "#rail " + i);
+            // each line in stretches, each a build of its own (a whole line at once held every chunk it crossed: out of memory)
+            if (lastRail != null) for (int i = lastRail.lines().size() - 1; i >= 0; i--)
+                for (int k = (lastRail.paths().get(i).n - 1) / Railway.PART; k >= 0; k--) QUEUE.add(0, "#rail " + i + " " + k);
             return;
         }
         if (cmd.equals("#land")) {
@@ -183,11 +185,13 @@ public final class WorldMap {
             return;
         }
         if (cmd.startsWith("#rail ")) {
-            int i = Integer.parseInt(cmd.substring(6).trim());
+            String[] a = cmd.substring(6).trim().split(" ");
+            int i = Integer.parseInt(a[0]), k = a.length > 1 ? Integer.parseInt(a[1]) : -1;
             if (lastRail == null || i >= lastRail.lines().size()) return;
-            GirlfriendMod.LOGGER.info("[world map] railway line {} of {}: {} ({} blocks, {} stations)", i + 1, lastRail.lines().size(), lastRail.lines().get(i).name(), lastRail.paths().get(i).n,
-                lastRail.lines().get(i).stops().size());
-            BuildQueue.submit(server.overworld(), Railway.steps(lastRail, i, lastGround != 0 ? lastGround : groundOf(server), boxes(server), names()), null, null);
+            int from = k < 0 ? 0 : k * Railway.PART, to = k < 0 ? Integer.MAX_VALUE : (k + 1) * Railway.PART;
+            GirlfriendMod.LOGGER.info("[world map] railway line {} of {}: {} ({} blocks, {} stations), stretch {}", i + 1, lastRail.lines().size(), lastRail.lines().get(i).name(), lastRail.paths().get(i).n,
+                lastRail.lines().get(i).stops().size(), k < 0 ? "all" : k);
+            BuildQueue.submit(server.overworld(), Railway.steps(lastRail, i, lastGround != 0 ? lastGround : groundOf(server), boxes(server), names(), from, to), null, null);
             return;
         }
         if (cmd.startsWith("#hw ")) {

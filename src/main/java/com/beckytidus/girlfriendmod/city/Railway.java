@@ -638,11 +638,20 @@ public final class Railway {
 
     /** The track's blocks for points [from, to) of a line, as build steps (the station platforms with them). */
     public static List<Consumer<BuildQueue.Builder>> steps(Built built, int line, int g, List<WorldMap.Box> places, Map<String, String> names) {
+        return steps(built, line, g, places, names, 0, Integer.MAX_VALUE);
+    }
+
+    /** How many points of track go in one build of the world map (so the ground it crosses can be let go of between them). */
+    public static final int PART = 6000;
+
+    /** The same for points [start, end) of a line only (and the stations in that stretch). */
+    public static List<Consumer<BuildQueue.Builder>> steps(Built built, int line, int g, List<WorldMap.Box> places, Map<String, String> names, int start, int end) {
         Path p = built.paths().get(line);
         Line l = built.lines().get(line);
+        int stop = Math.min(p.n, end);
         List<Consumer<BuildQueue.Builder>> steps = new ArrayList<>();
-        for (int a = 0; a < p.n; a += 160) {
-            int from = a, to = Math.min(p.n, a + 160);
+        for (int a = Math.max(0, start); a < stop; a += 160) {
+            int from = a, to = Math.min(stop, a + 160);
             steps.add(b -> {
                 track(b, p, from, to, g, places);
                 piecesBuilt++;
@@ -650,6 +659,7 @@ public final class Railway {
         }
         for (int s = 0; s < l.stops().size(); s++) {
             int at = p.stopAt[s];
+            if (at < start || at >= stop) continue;
             String name = names.getOrDefault(l.stops().get(s), l.stops().get(s));
             String title = l.stops().get(s).equals("city") ? "Central Station" : Highways.signName(name);
             int colour = LINE_COLOURS[Math.min(line, LINE_COLOURS.length - 1)];
