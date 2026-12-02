@@ -506,11 +506,12 @@ public final class Towns {
         for (int dx = 0; dx < w; dx++) for (int dz = 0; dz < d; dz++) {
             int px = x + dx, pz = z + dz;
             boolean edge = dx == 0 || dx == w - 1 || dz == 0 || dz == d - 1, atrium = dx > ax0 && dx < ax1 && dz > az0 && dz < az1;
+            boolean lamp = dx % 6 == 3 && dz % 6 == 3;
             for (int f = 0; f <= floors; f++) {
                 int y = g + f * fh;
                 if (f == 0) b.set(px, y, pz, mc((dx + dz) % 2 == 0 ? "white_concrete" : "light_gray_concrete"));
-                else if (f == floors) b.set(px, y, pz, atrium ? mc("glass") : frame);
-                else b.set(px, y, pz, atrium ? CityBuilder.AIR : mc("birch_planks"));
+                else if (f == floors) b.set(px, y, pz, atrium ? mc("glass") : lamp ? mc("sea_lantern") : frame);
+                else b.set(px, y, pz, atrium ? CityBuilder.AIR : lamp ? mc("sea_lantern") : mc("birch_planks"));
                 if (f < floors) for (int yy = y + 1; yy < y + fh; yy++) b.set(px, yy, pz, edge ? ((dx % 9 == 0 || dz % 9 == 0) ? frame : glass) : CityBuilder.AIR);
             }
             // a glass rail round the atrium on the upper floors

@@ -86,17 +86,36 @@ past the tests, a test that would have caught it is added in the same change.
      above, there are windows at eye height.
    - The limo's trip downtown (in `limo`) also logs `move=`: "ok" only if the car, you and her all made it there and
      back in; the downtown chunk is held loaded while you arrive (a car moved into an unloaded chunk was put away).
-   - The train (`train`, CITY): a loop laid between four places, with a tower on the track that the viaduct
-     climbs over and leaves standing; the track is there all the way round, on pillars, with a platform at every
-     station, and every station's name board readable from the track and from behind (the same white letters on both sides) and no wider
-     than the platform (one once stood on the roof like a black wall); a train standing at a station takes you and her into its dining car, pulls away (four carriages,
+   - The train (`train`, CITY): the main line laid between four places: two tracks side by side (the Regional and the
+     High-Speed, the high-speed faster), level all the way on legs, going round the places (never nearer than 30 to
+     one), a platform at every station on both tracks (eight), and every station's name board readable from the track
+     and from behind (the same white letters on both sides) and no wider than the platform (one once stood on the roof
+     like a black wall); a train standing at a station takes you and her into its dining car, pulls away (four carriages,
      evenly spaced), the dining car is drawn round you, dinner on the train goes wine > talk > dinner > feeding her >
      tipsy > beside > kiss > cuddle > end, and you get off onto the walkway with her. Pictures: at the station, inside
-     (the table, the window, the bar), the night, the train passing, from above. Logic tests: a loop for every ring
-     through every place and in to Central Station, every station inside its place, the track one block a step and
-     never turning sharply, climbing gently over tall things and never past its cap, trains keeping a smooth
-     timetable that stops at every station, the dining car's table for two, station names that fit their boards
-     (whole words dropped before any word is cut).
+     (the table, the window, the bar), the night, the train passing, from above. Logic tests: one line through every
+     place and Central Station on both tracks (two stations at every place), the tightest curve anywhere at least 300
+     round (measured over every 20 blocks too: never under 280), the tracks side by side all the way, the line never
+     coming back near itself (so it never crosses itself), never through a place, every station within 160 of its
+     place, the railway's gap north of the city left free of places, the high-speed train faster and never past its
+     top speed, trains keeping a smooth timetable that stops at every station, the dining car's table for two, station
+     names that fit their boards (whole words dropped before any word is cut). (The old loops climbed over the city's
+     skyscrapers on tall thin legs and turned sharply into it: that's what the tightest-curve and never-through-a-place
+     tests are for.)
+   - The countryside towns (`new_places`, DISTRICTS): Brookfield (32 houses, 4 shops, the square's fountain, the
+     library's shelves, tables, 4 lecterns, its dome and open doors), Riverton (water in the river, road on its 4
+     bridges with nothing standing on them, 14+ towers, the glass library's shelves and lecterns), Crestview Estates
+     (6 mansions, pools, cars, grass on each terrace, the stone walls, the drive), Pine Hollow (9 cabins and docks, 300+
+     pines, canoes, the lake), Golden Plains (100,000+ crops, 3 farmsteads, animals, 4 tractors, the orchard, dirt
+     roads), Sandy Point (umbrellas, 2 lifeguard towers, buoys, shells; dry sand, wet sand at the water, water 1 deep
+     on sand at the edge and deeper further out, rocks at the far end); no unknown block names. Pictures of each.
+   - The countryside (`countryside`, DISTRICTS): a land file for a patch far out with a road through it and a pillar
+     already standing: the 256 chunks drawn have hills (8+ blocks of rise), trees, few steps over 3 blocks, every
+     column by the road left flat, the pillar and the ground beside it untouched, and a chunk loaded later is drawn on
+     its own. Logic tests: flat in and by places and roads, real hills and ponds away from them, the same land every
+     time (and looking only at what's near changes nothing), hardly any cliffs outside the mountains, every kind of
+     country (meadow, forest, fields, mountains), trees one per grid square and never in ponds or by roads,
+     farmsteads and cabins each on level ground.
    - The fitness club (`fitness_club`, DISTRICTS): 20 treadmills (belt and screen), 4 benches and squat racks, the
      dumbbell racks and mirror wall, 20+ yoga mats on the studio's wooden floor, 40+ lockers, 8+ smoothie stools, the
      reception bell, an open door and the name over it; pictures of the front, cardio, weights, studio, changing room and
@@ -151,7 +170,10 @@ past the tests, a test that would have caught it is added in the same change.
      under every bridge and how far out it all reaches, takes pictures from the air, of the bridges, a skyway and a
      highway sign, and publishes girlfriend-world.zip. It also checks the railway: track laid at 97% of the points
      every 250 blocks round every loop, a station for every place and Central Station, and takes pictures of a
-     station on each line and the viaduct.
+     station on each line and the viaduct. Last it switches on the land between (the land file, from every place,
+     street, highway and the railway), draws three patches of it to photograph, and writes map_overview.txt (every
+     place, highway, the railway and the land on a 40-block grid), from which the 3D overview picture is drawn
+     (`.github/scripts/render_overview.py`). Logic test for the highways: every place has at least two.
 5. **Report** (`.github/scripts/test_report.py`): puts the parts together and writes REPORT.md on the
    scene-shots branch. The run fails on:
    - any failed check;

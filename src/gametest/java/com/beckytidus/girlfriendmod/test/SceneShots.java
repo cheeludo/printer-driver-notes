@@ -4464,7 +4464,7 @@ public class SceneShots implements FabricClientGameTest {
                 npOut.append("brookfield[").append(bRes).append(bOk ? "]" : " FAIL]").append(' ');
                 npOk &= bOk;
                 if (bO != null) {
-                    shot(ctx, sp, bO, look(360, 70, 380, 200, 0, 150), "brookfield_town");
+                    shot(ctx, sp, bO, look(300, 50, 260, 200, 0, 160), "brookfield_town");
                     shot(ctx, sp, bO, look(200, 12, 150, 200, 12, 70), "brookfield_library");
                     shot(ctx, sp, bO, look(200, 4.5, 90, 200, 4, 50), "brookfield_reading_room");
                     shot(ctx, sp, bO, look(120, 25, 230, 200, 18, 240), "brookfield_town_hall");
@@ -4483,7 +4483,7 @@ public class SceneShots implements FabricClientGameTest {
                 npOut.append("riverton[").append(rRes).append(rOk ? "]" : " FAIL]").append(' ');
                 npOk &= rOk;
                 if (rO != null) {
-                    shot(ctx, sp, rO, look(-40, 35, 180, 220, 0, 180), "riverton_river");
+                    shot(ctx, sp, rO, look(30, 30, 180, 190, 0, 180), "riverton_river");
                     shot(ctx, sp, rO, look(221, 10, 236, 221, 8, 290), "riverton_library");
                     shot(ctx, sp, rO, look(198, 3.5, 300, 250, 6, 285), "riverton_library_inside");
                 }
@@ -4501,8 +4501,8 @@ public class SceneShots implements FabricClientGameTest {
                 npOut.append("estates[").append(eRes).append(eOk ? "]" : " FAIL]").append(' ');
                 npOk &= eOk;
                 if (eO != null) {
-                    shot(ctx, sp, eO, look(210, 45, 345, 210, 10, 130), "estates_hill");
-                    shot(ctx, sp, eO, look(150, 30, 110, 75, 20, 30), "estates_glass_villa");
+                    shot(ctx, sp, eO, look(210, 50, 300, 210, 10, 160), "estates_hill");
+                    shot(ctx, sp, eO, look(140, 45, 120, 70, 18, 40), "estates_glass_villa");
                     shot(ctx, sp, eO, look(330, 32, 115, 290, 20, 30), "estates_chateau");
                 }
                 // Pine Hollow
@@ -4518,8 +4518,8 @@ public class SceneShots implements FabricClientGameTest {
                 npOut.append("pinehollow[").append(pRes).append(pOk ? "]" : " FAIL]").append(' ');
                 npOk &= pOk;
                 if (pO != null) {
-                    shot(ctx, sp, pO, look(160, 40, 300, 160, 0, 120), "pinehollow_lake");
-                    shot(ctx, sp, pO, look(160, 6, 272, 160, 5, 236), "pinehollow_trading_post");
+                    shot(ctx, sp, pO, look(160, 35, 215, 160, 0, 120), "pinehollow_lake");
+                    shot(ctx, sp, pO, look(160, 8, 292, 160, 6, 240), "pinehollow_trading_post");
                     shot(ctx, sp, pO, look(70, 8, 85, 110, 3, 110), "pinehollow_cabins");
                 }
                 // Golden Plains
@@ -4536,7 +4536,7 @@ public class SceneShots implements FabricClientGameTest {
                 npOut.append("plains[").append(gRes).append(gOk ? "]" : " FAIL]").append(' ');
                 npOk &= gOk;
                 if (gO != null) {
-                    shot(ctx, sp, gO, look(320, 90, 580, 320, 0, 260), "plains_fields");
+                    shot(ctx, sp, gO, look(320, 50, 470, 320, 0, 360), "plains_fields");
                     shot(ctx, sp, gO, look(400, 14, 80, 400, 16, 28), "plains_windmill");
                     shot(ctx, sp, gO, look(110, 20, 110, 60, 6, 30), "plains_farmstead");
                 }
@@ -4583,6 +4583,13 @@ public class SceneShots implements FabricClientGameTest {
                     fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(false, -3000, -3000, 3000, 3000, 0)); // (the stage)
                     fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(true, lx0 - 1000, lz0 + 40, lx0 + 1000, lz0 + 40, 12));
                     com.beckytidus.girlfriendmod.city.Countryside.save(server, fs, g);
+                    // (a horse standing where a hill will rise: lifted out on top, not buried)
+                    var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    if (horse != null) {
+                        horse.snapTo(lx0 + 200.5, g + 1, lz0 + 200.5, 0, 0);
+                        horse.setPersistenceRequired();
+                        lvl.addFreshEntity(horse);
+                    }
                     int c0 = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn;
                     com.beckytidus.girlfriendmod.city.Countryside.drawArea(lvl, lx0, lz0, lx0 + 255, lz0 + 255);
                     int chunks = com.beckytidus.girlfriendmod.city.Countryside.chunksDrawn - c0;
@@ -4593,7 +4600,11 @@ public class SceneShots implements FabricClientGameTest {
                         int x = lx0 + dx, z = lz0 + dz;
                         int t = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
                         // (the ground: down past anything growing on it)
-                        while (t > g - 3 && !lvl.getBlockState(q.set(x, t, z)).isSolid() && !lvl.getFluidState(q).isSource()) t--;
+                        while (t > g - 3) {
+                            var st0 = lvl.getBlockState(q.set(x, t, z));
+                            if (lvl.getFluidState(q).isSource() || (st0.isSolid() && !st0.is(net.minecraft.tags.BlockTags.LOGS) && !st0.is(net.minecraft.tags.BlockTags.LEAVES))) break;
+                            t--;
+                        }
                         top[dx][dz] = t - g;
                         lo = Math.min(lo, t);
                         hi = Math.max(hi, t);
@@ -4610,24 +4621,33 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     for (int dx = 0; dx < 255; dx++) for (int dz = 0; dz < 255; dz++) if (Math.abs(top[dx + 1][dz] - top[dx][dz]) > 3 || Math.abs(top[dx][dz + 1] - top[dx][dz]) > 3) steep++;
                     boolean pillar = lvl.getBlockState(new net.minecraft.core.BlockPos(lx0 + 128, g + 5, lz0 + 160)).is(net.minecraft.world.level.block.Blocks.STONE);
+                    String horseOk = horse == null ? "none" : (lvl.getBlockState(horse.blockPosition()).isAir() || !lvl.getBlockState(horse.blockPosition()).isSolid()) ? "onTop" : "buried";
+                    if (horse != null) horse.discard();
                     boolean besideUntouched = bid(lvl, lx0 + 130, g, lz0 + 160).equals("grass_block") && bid(lvl, lx0 + 130, g + 1, lz0 + 160).equals("air");
                     // a chunk loaded later (as you'd walk into it) is drawn too, on its own
                     lvl.getChunk((lx0 + 600) >> 4, (lz0 + 600) >> 4);
                     com.beckytidus.girlfriendmod.city.Countryside.finishAll(server);
                     boolean later = lvl.getBlockState(new net.minecraft.core.BlockPos(((lx0 + 600) >> 4) << 4, lvl.getMinY(), ((lz0 + 600) >> 4) << 4)).is(net.minecraft.world.level.block.Blocks.REINFORCED_DEEPSLATE);
                     return "g=" + g + " chunks=" + chunks + " range=" + (hi - lo) + " logs=" + logs + " leaves=" + leaves + " steep=" + steep + " water=" + water
-                        + " flatByRoad=" + flatRoad + "/" + roadN + " pillar=" + pillar + " besideUntouched=" + besideUntouched + " laterDrawn=" + later
+                        + " flatByRoad=" + flatRoad + "/" + roadN + " pillar=" + pillar + " besideUntouched=" + besideUntouched + " laterDrawn=" + later + " horse=" + horseOk
                         + " unknown=" + com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN;
                 });
                 var landO = new net.minecraft.core.BlockPos(lx0, Integer.parseInt(land.replaceAll("^g=(-?\\d+).*", "$1")), lz0);
-                shot(ctx, sp, landO, look(128, 60, -60, 128, 10, 140), "countryside_hills");
-                shot(ctx, sp, landO, look(20, 18, 60, 160, 8, 200), "countryside_low");
+                shot(ctx, sp, landO, look(128, 70, 20, 128, 10, 160), "countryside_hills");
+                shot(ctx, sp, landO, look(20, 45, 60, 150, 15, 180), "countryside_low");
                 sp.getServer().runOnServer(com.beckytidus.girlfriendmod.city.Countryside::forget);
                 String[] fr = land.replaceAll(".*flatByRoad=(\\d+)/(\\d+).*", "$1 $2").split(" ");
                 boolean lOk = Integer.parseInt(land.replaceAll(".*chunks=(\\d+).*", "$1")) >= 256 && Integer.parseInt(land.replaceAll(".*range=(\\d+).*", "$1")) >= 8
                     && Integer.parseInt(land.replaceAll(".*logs=(\\d+).*", "$1")) >= 20 && Integer.parseInt(land.replaceAll(".*steep=(\\d+).*", "$1")) < 300 && fr[0].equals(fr[1])
-                    && land.contains("pillar=true") && land.contains("besideUntouched=true") && land.contains("laterDrawn=true") && land.contains("unknown=[]");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK countryside {} {}", land, lOk ? "PASS" : "FAIL");
+                    && land.contains("pillar=true") && land.contains("besideUntouched=true") && land.contains("laterDrawn=true") && land.contains("unknown=[]")
+                    && (land.contains("horse=onTop") || land.contains("horse=none"));
+                // you, after the pictures out there (a picture spot's chunk drawn while you hovered in it once buried you)
+                String you = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    return "alive=" + pl.isAlive() + " inBlock=" + !pl.level().getBlockState(pl.blockPosition().above()).isAir();
+                });
+                lOk &= you.equals("alive=true inBlock=false");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK countryside {} | you: {} {}", land, you, lOk ? "PASS" : "FAIL");
             }
             if (TestPlan.want("fitness_club")) {
                 var fO = sp.getServer().computeOnServer(server -> buildDistrict(server, "gym"));
@@ -8318,11 +8338,19 @@ public class SceneShots implements FabricClientGameTest {
         // still empty (the game said everything was drawn, and the picture was sky): you brought right up beside the
         // camera, the view rebuilt from scratch, a longer wait, and once more
         if (still != null) {
+            // (away out of range first, so your game lets go of every chunk here and loads them all afresh on the way back)
+            if (SP != null) SP.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                pl.teleportTo(server.overworld(), camNow.x + 4000, camNow.y, camNow.z, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
+            });
+            ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow.add(4000, 0, 0));
+            ctx.waitTicks(60);
+            ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow);
             if (SP != null) SP.getServer().runOnServer(server -> {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 pl.teleportTo(server.overworld(), camNow.x, camNow.y, camNow.z, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
             });
-            ctx.waitTicks(20);
+            ctx.waitTicks(40);
             ctx.runOnClient(mc -> {
                 try {
                     mc.levelRenderer.getClass().getMethod("allChanged").invoke(mc.levelRenderer); // (as F3+A)

@@ -409,7 +409,7 @@ public final class Countryside {
     private static final ArrayDeque<long[]> QUEUE = new ArrayDeque<>();
     private static final java.util.Set<Long> QUEUED = new java.util.HashSet<>();
     /** For tests: chunks drawn, columns raised, trees, farmsteads and cabins drawn. */
-    public static volatile int chunksDrawn, columnsRaised, treesDrawn, spotsDrawn;
+    public static volatile int chunksDrawn, columnsRaised, treesDrawn, spotsDrawn, liftedOut;
 
     /** A chunk has loaded: if this world has land and the chunk hasn't been drawn, it's next. */
     public static void onLoad(ServerLevel level, LevelChunk chunk) {
@@ -562,6 +562,14 @@ public final class Countryside {
                 tree(s, t, g + l.height(t[0], t[1]) + 1);
                 if (s.mine(t[0], t[1])) treesDrawn++;
             }
+        // anyone standing here when the ground rose (you, her, an animal): lifted out onto the top, never buried
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(x0, minY, z0, x0 + 16, level.getMaxY(), z0 + 16))) {
+            BlockPos feet = e.blockPosition();
+            if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()) continue;
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, feet.getX(), feet.getZ());
+            if (top > feet.getY()) e.teleportTo(e.getX(), top, e.getZ());
+            liftedOut++;
+        }
     }
 
     private static final String[] FLOWERS = {"dandelion", "poppy", "cornflower", "oxeye_daisy", "azure_bluet", "allium", "red_tulip", "white_tulip", "orange_tulip", "pink_tulip"};
