@@ -123,8 +123,8 @@ public final class OldTown {
                 if (outer && Math.floorMod(lx + lz, 2) == 0) b.set(x, base + h + 1, z, mc("stone_brick_wall"));
             }
         // round towers at the corners and every 80 along
-        for (int lx = 3; lx < W; lx += 79) for (int lz : new int[]{3, D - 4}) tower(b, x0 + lx, z0 + lz, g + hill(lx, lz), 6, h + 8);
-        for (int lz = 82; lz < D - 40; lz += 79) for (int lx : new int[]{3, W - 4}) tower(b, x0 + lx, z0 + lz, g + hill(lx, lz), 6, h + 8);
+        for (int lx = 3; lx < W; lx += 79) for (int lz : new int[]{3, D - 4}) if (Math.abs(lx - W / 2) > 20) tower(b, x0 + lx, z0 + lz, g + hill(lx, lz), 6, h + 8);
+        for (int lz = 82; lz < D - 40; lz += 79) for (int lx : new int[]{3, W - 4}) if (Math.abs(lz - 230) > 20) tower(b, x0 + lx, z0 + lz, g + hill(lx, lz), 6, h + 8);
         // the gatehouses: twin towers either side of each gate, a portcullis half up
         int[][] gates = {{W / 2, 3}, {W / 2, D - 4}, {3, 230}, {W - 4, 230}};
         for (int[] gt : gates) {
