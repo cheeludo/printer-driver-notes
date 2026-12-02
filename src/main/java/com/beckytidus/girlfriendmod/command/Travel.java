@@ -72,6 +72,7 @@ public final class Travel {
         listed.addAll(java.util.List.of(com.beckytidus.girlfriendmod.city.Districts.TOWNS));
         listed.addAll(java.util.List.of(com.beckytidus.girlfriendmod.city.Districts.COAST));
         listed.addAll(java.util.List.of(com.beckytidus.girlfriendmod.city.Districts.MORE));
+        listed.addAll(java.util.List.of(com.beckytidus.girlfriendmod.city.Districts.MORE_FAR));
         for (var k : listed) {
             BlockPos d = com.beckytidus.girlfriendmod.city.Districts.load(server, k.id());
             if (d != null) out.add(new Spot(k.id(), k.label(), true, far(p, d.getX(), d.getZ()), d.getX() + 0.5, d.getZ() + 0.5));

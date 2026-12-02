@@ -5142,6 +5142,50 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, omO, look(a[0], 4, a[1], a2[0], 2, a2[1]), "outlets_arcade");
                 }
             }
+            // Los Angeles: every part of town built, the landmarks there, palms everywhere, the freeways up on legs
+            if (TestPlan.want("los_angeles")) {
+                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+                var laO = sp.getServer().computeOnServer(server -> buildDistrict(server, "losangeles"));
+                String laRes = laO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = laO.getX(), g = laO.getY(), z0 = laO.getZ();
+                    var L = com.beckytidus.girlfriendmod.city.LosAngeles.class;
+                    return "towers=" + com.beckytidus.girlfriendmod.city.LosAngeles.towers + " palms=" + com.beckytidus.girlfriendmod.city.LosAngeles.palms
+                        + " stars=" + com.beckytidus.girlfriendmod.city.LosAngeles.stars + " mansions=" + com.beckytidus.girlfriendmod.city.LosAngeles.mansions
+                        + " canalHouses=" + com.beckytidus.girlfriendmod.city.LosAngeles.canalHouses + " bungalows=" + com.beckytidus.girlfriendmod.city.LosAngeles.bungalows
+                        + " billboards=" + com.beckytidus.girlfriendmod.city.LosAngeles.billboards + " theatres=" + com.beckytidus.girlfriendmod.city.LosAngeles.theatres
+                        + " shops=" + com.beckytidus.girlfriendmod.city.LosAngeles.shops + " apartments=" + com.beckytidus.girlfriendmod.city.LosAngeles.apartments
+                        + " freeway=" + com.beckytidus.girlfriendmod.city.LosAngeles.freewayBlocks + " tallest=" + com.beckytidus.girlfriendmod.city.LosAngeles.tallest
+                        + " landmarks=" + com.beckytidus.girlfriendmod.city.LosAngeles.landmarks + " parked=" + com.beckytidus.girlfriendmod.city.LosAngeles.parked
+                        + " river=" + bid(lvl, x0 + 1348, g - 6, z0 + 500) + " dome=" + bid(lvl, x0 + 330, g + 40 + 11, z0 + 70)
+                        + " star=" + bid(lvl, x0 + 93, g, z0 + 223) + " freewayDeck=" + bid(lvl, x0 + 924, g + 8, z0 + 600)
+                        + " lake=" + bid(lvl, x0 + 1010, g, z0 + 320) + " homePlate=" + bid(lvl, x0 + 1180, g, z0 + 245) + " canal=" + bid(lvl, x0 + 10, g - 1, z0 + 950);
+                });
+                java.util.function.ToIntFunction<String> laNum = key -> laRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(laRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+                boolean laOk = laNum.applyAsInt("towers") >= 40 && laNum.applyAsInt("palms") >= 300 && laNum.applyAsInt("stars") >= 300 && laNum.applyAsInt("mansions") >= 10
+                    && laNum.applyAsInt("canalHouses") >= 20 && laNum.applyAsInt("bungalows") >= 100 && laNum.applyAsInt("billboards") >= 5 && laNum.applyAsInt("theatres") >= 3
+                    && laNum.applyAsInt("shops") >= 30 && laNum.applyAsInt("apartments") >= 30 && laNum.applyAsInt("freeway") >= 30000 && laNum.applyAsInt("tallest") >= 220
+                    && laRes.contains("landmarks=1023 ") && laNum.applyAsInt("parked") >= 50 && laRes.contains("river=water") && laRes.contains("dome=oxidized_cut_copper")
+                    && laRes.contains("star=pink_terracotta") && laRes.matches(".*freewayDeck=(black|white|yellow)_concrete .*") && laRes.contains("lake=water")
+                    && laRes.contains("homePlate=red_sand") && laRes.contains("canal=water");
+                String laUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+                laOk &= laUnk.equals("[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK los_angeles {} unknown={} {}", laRes, laUnk, laOk ? "PASS" : "FAIL");
+                if (laO != null) {
+                    shot(ctx, sp, laO, look(820, 90, 900, 1180, 60, 520), "la_skyline");
+                    shot(ctx, sp, laO, look(700, 250, 1100, 700, 0, 450), "la_from_above");
+                    shot(ctx, sp, laO, look(300, 4, 231, 500, 6, 229), "la_hollywood_blvd");
+                    shot(ctx, sp, laO, look(330, 50, 140, 330, 46, 70), "la_observatory");
+                    shot(ctx, sp, laO, look(870, 30, 470, 930, 12, 420), "la_freeway_stack");
+                    shot(ctx, sp, laO, look(262, 3, 470, 262, 6, 350), "la_shopping_street");
+                    shot(ctx, sp, laO, look(120, 14, 990, 200, 2, 930), "la_venice_canals");
+                    shot(ctx, sp, laO, look(1010, 14, 380, 1010, 4, 320), "la_echo_park");
+                    shot(ctx, sp, laO, look(1180, 40, 390, 1180, 5, 280), "la_ballpark");
+                    shot(ctx, sp, laO, look(1300, 12, 600, 1348, 6, 640), "la_river_viaduct");
+                    shot(ctx, sp, laO, look(1160, 10, 560, 1100, 14, 515), "la_concert_hall");
+                    shot(ctx, sp, laO, look(1245, 20, 580, 1245, 40, 510), "la_city_hall");
+                }
+            }
             // the ocean: the land with the coast running through a patch far out, built as the world map builds it: the land coming
             // down to a beach, the sea beyond (deeper further out), and the ships at anchor off the coast (a yacht, a
             // mega yacht and a cruise ship, each the size it really is); pictures of the shore and each ship

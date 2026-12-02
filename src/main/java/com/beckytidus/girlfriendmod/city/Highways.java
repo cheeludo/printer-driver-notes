@@ -122,8 +122,10 @@ public final class Highways {
         Districts.Kind[] tour = Districts.TOUR;
         int ni = Math.min(INNER_COUNT, tour.length);
         ring(out, java.util.Arrays.copyOfRange(tour, 0, ni), cx, cz, R_INNER);
-        Districts.Kind[] ring4 = java.util.Arrays.copyOf(java.util.Arrays.copyOfRange(tour, ni, tour.length), tour.length - ni + 1);
-        ring4[ring4.length - 1] = Districts.NEON;
+        Districts.Kind[] ring4 = java.util.Arrays.copyOf(java.util.Arrays.copyOfRange(tour, ni, tour.length), tour.length - ni + 1 + Districts.MORE_FAR.length);
+        ring4[tour.length - ni] = Districts.NEON;
+        for (int i = 0; i < Districts.MORE_FAR.length; i++) ring4[tour.length - ni + 1 + i] = Districts.MORE_FAR[i];
+        ring4 = interleave(ring4, tour.length - ni + 1);
         ring(out, ring4, cx, cz, R_OUTER);
         // the coast: the shore places astride the coastline, the island towns out at sea
         for (Districts.Kind k : Districts.COAST) {

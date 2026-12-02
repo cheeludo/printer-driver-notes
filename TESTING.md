@@ -144,6 +144,13 @@ past the tests, a test that would have caught it is added in the same change.
      loop gives the spot back), the anchors and entrances never overlap, everything fits the mall's square, and the
      food court sits behind the inner shops. Pictures: from above, an entrance arch, the concourse, the food court,
      the cinema and the arcade.
+   - Los Angeles (`los_angeles`, DISTRICTS): 40+ towers (the tallest 220+ high), 300+ palms, 300+ stars on the walk
+     of fame, 10+ mansions, 20+ canal houses, 100+ bungalows, 5+ billboards, 3+ movie palaces, 30+ shops, 30+
+     apartment buildings, 30,000+ blocks of freeway, 50+ parked cars, and every landmark (the observatory, the record
+     tower, Echo Park, the ballpark, the viaduct, downtown's towers, City Hall, the concert hall, the arena, Union
+     Station); the river's water, the observatory's copper dome, a star, the freeway's deck, the lake, home plate, a
+     canal; no unknown block names. Pictures: the skyline, from above, Hollywood Boulevard, the observatory, the
+     freeway stack, the shopping street, the canals, Echo Park, the ballpark, the viaduct, the concert hall, City Hall.
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the

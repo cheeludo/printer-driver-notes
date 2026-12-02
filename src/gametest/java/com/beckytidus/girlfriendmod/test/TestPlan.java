@@ -21,7 +21,7 @@ final class TestPlan {
         "city_traffic", "car_customs", "heli_fly", "city_club", "chauffeur", "limo", "private_jet", "train", "street_race", "city_beach", "city_police", "city_courier", "city_date",
         "city_properties", "night_drive", "city_map", "city_districts", "city_roads");
     /** The districts and their features: each builds its own. */
-    static final List<String> DISTRICTS = List.of("new_places", "countryside", "coast", "ocean", "outlet_mall", "neon_city", "fitness_club", "coral_bay", "snowpeak", "drift_park", "downtown", "sky_planes", "theme_park", "suburbs", "makeout", "big_rigs", "street_signals",
+    static final List<String> DISTRICTS = List.of("new_places", "countryside", "coast", "ocean", "outlet_mall", "los_angeles", "neon_city", "fitness_club", "coral_bay", "snowpeak", "drift_park", "downtown", "sky_planes", "theme_park", "suburbs", "makeout", "big_rigs", "street_signals",
         "industry_farms", "city_talk", "luxe_mall", "phone_apps", "sports_park", "civic_help", "real_input", "save_reload", "date_days");
 
     /** The World Tour: every mini city built and every photo spot's postcard taken (big: a part of its own). */
