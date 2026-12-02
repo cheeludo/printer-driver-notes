@@ -1,0 +1,11 @@
+{
+  "name": "Crop Tee & Thigh-High Lounge Set",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#34363E",
+  "category": "Full Body/Nightwear",
+  "texture": "crop_tee_lounge_set"
+}

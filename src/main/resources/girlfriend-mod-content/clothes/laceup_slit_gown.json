@@ -1,0 +1,11 @@
+{
+  "name": "Lace-Up Slit Gown",
+  "slot": "outfit",
+  "cost": 5,
+  "tags": [
+    "formal"
+  ],
+  "default_color": "#1E1E22",
+  "category": "Full Body/Evening",
+  "texture": "laceup_slit_gown"
+}

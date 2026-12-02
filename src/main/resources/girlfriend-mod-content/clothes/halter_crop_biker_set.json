@@ -1,0 +1,11 @@
+{
+  "name": "Halter Crop & Biker Shorts",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#B39A84",
+  "category": "Full Body/Activewear",
+  "texture": "halter_crop_biker_set"
+}

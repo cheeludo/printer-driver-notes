@@ -31,7 +31,10 @@ public class HairScreen extends Screen {
     private int left, top, w, h;
     private EditBox hex;
     private String style = "original";
-    private int color = -1;
+    private int color = -1, ends = -1;
+    /** The two-tone looks: {name, roots, ends}. */
+    private static final String[] TWO_TONE_NAMES = {"Black & orange", "Black & copper", "Black & red", "Brown & blonde"};
+    private static final int[][] TWO_TONES = {{0x1A1618, 0xE0601C}, {0x1A1618, 0xB8562A}, {0x1A1618, 0xB01830}, {0x3E2A22, 0xE2C48C}};
 
     public HairScreen(GirlFriendEntity girlfriend, Screen parent) {
         super(Component.literal("Hair"));
@@ -46,22 +49,21 @@ public class HairScreen extends Screen {
             if (!enc.startsWith("hair=")) continue;
             String[] f = enc.split("=", -1);
             style = f.length > 1 ? f[1] : "original";
-            try {
-                color = f.length > 2 && !f[2].isEmpty() ? Integer.parseInt(f[2], 16) : -1;
-            } catch (NumberFormatException e) {
-                color = -1;
-            }
+            int[] cs = com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.hairColors(f.length > 2 ? f[2] : "");
+            color = cs[0];
+            ends = cs[1];
         }
     }
 
     private void apply() {
-        ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "hair", style + "|" + (color < 0 ? "" : String.format(Locale.ROOT, "%06X", color))));
+        ClientPlayNetworking.send(new GirlfriendActionPayload(girlfriend.getId(), "hair", style + "|" + (color < 0 ? "" : String.format(Locale.ROOT, "%06X", color)
+            + (ends < 0 ? "" : String.format(Locale.ROOT, "-%06X", ends)))));
     }
 
     @Override
     protected void init() {
         w = Math.min(width - 8, 330);
-        h = Math.min(height - 8, 214);
+        h = Math.min(height - 8, 254);
         left = (width - w) / 2;
         top = (height - h) / 2;
         int x = left + 104, y = top + 22;
@@ -80,13 +82,26 @@ public class HairScreen extends Screen {
         for (int i = 0; i < COLORS.length; i++) {
             int c = COLORS[i];
             int bx = x + (i % 4) * (sw + 2), by = y + (i / 4) * 20;
-            addRenderableWidget(Button.builder(Component.literal((c == color ? "♥" : "") + COLOR_NAMES[i]), btn -> {
+            addRenderableWidget(Button.builder(Component.literal((c == color && ends < 0 ? "♥" : "") + COLOR_NAMES[i]), btn -> {
                 color = c;
+                ends = -1;
                 apply();
                 rebuildWidgets();
             }).bounds(bx, by, sw, 18).build());
         }
-        y += ((COLORS.length + 3) / 4) * 20 + 2;
+        y += ((COLORS.length + 3) / 4) * 20;
+        // two-tone: dark roots into bright ends
+        int tw = (w - 110 - 2) / 2;
+        for (int i = 0; i < TWO_TONES.length; i++) {
+            int[] tt = TWO_TONES[i];
+            addRenderableWidget(Button.builder(Component.literal((tt[0] == color && tt[1] == ends ? "♥" : "") + TWO_TONE_NAMES[i]), btn -> {
+                color = tt[0];
+                ends = tt[1];
+                apply();
+                rebuildWidgets();
+            }).bounds(x + (i % 2) * (tw + 2), y + (i / 2) * 20, tw, 18).build());
+        }
+        y += ((TWO_TONES.length + 1) / 2) * 20 + 2;
         hex = addRenderableWidget(new EditBox(font, x, y, 70, 16, Component.literal("Colour")));
         hex.setMaxLength(7);
         hex.setHint(Component.literal("#RRGGBB"));
@@ -96,6 +111,7 @@ public class HairScreen extends Screen {
             try {
                 if (v.length() == 6) {
                     color = Integer.parseInt(v, 16);
+                    ends = -1;
                     apply();
                     rebuildWidgets();
                 }
@@ -125,9 +141,12 @@ public class HairScreen extends Screen {
         graphics.text(font, "♥ " + girlfriend.getDisplayNameForChat() + "'s Hair", left + 6, top + 7, PINK, true);
         HerPreview.draw(graphics, left + 8, top + 22, left + 96, top + h - 8, 40, girlfriend);
         int x = left + 104;
-        graphics.text(font, "Colour", x, top + 22 + STYLES.length * 20 + 3, MUTED, false);
+        int colours = top + 22 + ((STYLES.length + 1) / 2) * 20;
+        graphics.text(font, "Colour", x, colours + 3, MUTED, false);
         graphics.text(font, "With a vanity nearby she does it there~", x, top + h - 14, MUTED, false);
-        if (color >= 0) graphics.fill(x + 148, top + 22 + STYLES.length * 20 + 14 + 42, x + 164, top + 22 + STYLES.length * 20 + 14 + 58, 0xFF000000 | color);
+        int sy = colours + 14 + ((COLORS.length + 3) / 4) * 20 + ((TWO_TONES.length + 1) / 2) * 20 + 2;
+        if (color >= 0) graphics.fill(x + 148, sy, x + 164, sy + 16, 0xFF000000 | color);
+        if (color >= 0 && ends >= 0) graphics.fill(x + 156, sy, x + 164, sy + 16, 0xFF000000 | ends); // (the ends, beside the roots)
         graphics.text(font, "", x, top, TEXT, false);
     }
 

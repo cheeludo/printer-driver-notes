@@ -1,0 +1,11 @@
+{
+  "name": "Floral Pajama Romper",
+  "slot": "outfit",
+  "cost": 3,
+  "tags": [
+    "sleep"
+  ],
+  "default_color": "#F6F3EE",
+  "category": "Full Body/Nightwear",
+  "texture": "floral_pajama_romper"
+}

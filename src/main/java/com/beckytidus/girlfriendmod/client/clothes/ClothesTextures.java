@@ -166,13 +166,15 @@ public final class ClothesTextures {
         }
         // her hairstyle and hair colour ("hair=style=RRGGBB" in the signature)
         String hairStyle = null;
-        int hairColor = -1;
+        int hairColor = -1, hairEnds = -1;
         for (String enc : signature.isEmpty() ? new String[0] : signature.split(";")) {
             if (!enc.startsWith("hair=")) continue;
             String[] hp = enc.split("=", -1);
             hairStyle = hp.length > 1 ? hp[1] : "original";
             try {
-                hairColor = hp.length > 2 && !hp[2].isEmpty() ? Integer.parseInt(hp[2], 16) : -1;
+                int[] cs = hairColors(hp.length > 2 ? hp[2] : "");
+                hairColor = cs[0];
+                hairEnds = cs[1];
             } catch (NumberFormatException ignored) {
             }
         }
@@ -187,7 +189,7 @@ public final class ClothesTextures {
         }
         NativeImage hairBase = base;
         boolean any = false;
-        if (hairStyle != null && applyHair(out, hairStyle, hairColor)) {
+        if (hairStyle != null && applyHair(out, hairStyle, hairColor, hairEnds)) {
             any = true;
             hairBase = new NativeImage(w, h, true);
             hairBase.copyFrom(out);
@@ -619,7 +621,7 @@ public final class ClothesTextures {
      * painted in the hair colour. "original" keeps her own hair and only recolours it. Her face is never touched,
      * apart from recolouring the fringe. False if nothing changed.
      */
-    private static boolean applyHair(NativeImage out, String style, int color) {
+    private static boolean applyHair(NativeImage out, String style, int color, int ends) {
         int w = out.getWidth(), h = out.getHeight();
         int s = Math.max(1, w / 64);
         // her own hair colour, from the top of her head
@@ -644,7 +646,8 @@ public final class ClothesTextures {
                     }
                     if (!hair) continue;
                     float k = lum((p >> 16) & 0xFF, (p >> 8) & 0xFF, p & 0xFF) / refLum;
-                    out.setPixel(x, y, (p & 0xFF000000) | (clamp(cr * k) << 16) | (clamp(cg * k) << 8) | clamp(cb * k));
+                    int c = ends < 0 ? (cr << 16) | (cg << 8) | cb : twoTone(color, ends, tx, ty);
+                    out.setPixel(x, y, (p & 0xFF000000) | (clamp(((c >> 16) & 0xFF) * k) << 16) | (clamp(((c >> 8) & 0xFF) * k) << 8) | clamp((c & 0xFF) * k));
                 }
             }
             return true;
@@ -666,7 +669,8 @@ public final class ClothesTextures {
                     boolean fringe = (ty < 11 || tx == 8 || tx == 15) && dist(p, ref) < 115;
                     if (fringe && color >= 0 && refLum >= 1) {
                         float k = lum((p >> 16) & 0xFF, (p >> 8) & 0xFF, p & 0xFF) / refLum;
-                        out.setPixel(x, y, (p & 0xFF000000) | (clamp(cr * k) << 16) | (clamp(cg * k) << 8) | clamp(cb * k));
+                        int c = ends < 0 ? (cr << 16) | (cg << 8) | cb : twoTone(color, ends, tx, ty);
+                        out.setPixel(x, y, (p & 0xFF000000) | (clamp(((c >> 16) & 0xFF) * k) << 16) | (clamp(((c >> 8) & 0xFF) * k) << 8) | clamp((c & 0xFF) * k));
                     }
                     continue;
                 }
@@ -675,14 +679,48 @@ public final class ClothesTextures {
                 int r = (tp >> 16) & 0xFF, g = (tp >> 8) & 0xFF, b = tp & 0xFF;
                 if (Math.abs(r - g) < 3 && Math.abs(g - b) < 3) {
                     float k = r / 200f;
-                    r = clamp(cr * k);
-                    g = clamp(cg * k);
-                    b = clamp(cb * k);
+                    int c = ends < 0 ? (cr << 16) | (cg << 8) | cb : twoTone(color, ends, tx, ty);
+                    r = clamp(((c >> 16) & 0xFF) * k);
+                    g = clamp(((c >> 8) & 0xFF) * k);
+                    b = clamp((c & 0xFF) * k);
                 }
                 out.setPixel(x, y, 0xFF000000 | (r << 16) | (g << 8) | b);
             }
         }
         return true;
+    }
+
+    /**
+     * Her hair's colours from the look ("RRGGBB", or two-tone "RRGGBB-RRGGBB": the roots, then the ends), as {colour,
+     * ends}; -1 for none (her natural colour, or one colour all over).
+     */
+    public static int[] hairColors(String enc) {
+        int[] out = {-1, -1};
+        if (enc == null || enc.isEmpty()) return out;
+        String[] f = enc.split("-");
+        try {
+            out[0] = Integer.parseInt(f[0], 16);
+            if (f.length > 1 && f[1].length() == 6) out[1] = Integer.parseInt(f[1], 16);
+        } catch (NumberFormatException e) {
+            return new int[]{-1, -1};
+        }
+        return out;
+    }
+
+    /**
+     * Two-tone hair: the roots' colour on the top of her head, blending down into the ends' colour by her jaw, and the
+     * ends' colour all down the long strands on her back and shoulders (texel x, y on the 64 skin).
+     */
+    public static int twoTone(int roots, int ends, int tx, int ty) {
+        float t;
+        if (ty >= 32) t = 1f;                          // the strands on her body's outer layer: the ends
+        else if (ty < 8) t = 0f;                        // the top of her head
+        else t = Math.max(0f, Math.min(1f, (ty - 10.5f) / 4f)); // the sides and back of her head: roots, then the ends
+        t = t * t * (3 - 2 * t);
+        int r = Math.round(((roots >> 16) & 0xFF) * (1 - t) + ((ends >> 16) & 0xFF) * t);
+        int g = Math.round(((roots >> 8) & 0xFF) * (1 - t) + ((ends >> 8) & 0xFF) * t);
+        int b = Math.round((roots & 0xFF) * (1 - t) + (ends & 0xFF) * t);
+        return (r << 16) | (g << 8) | b;
     }
 
     private static float lum(int r, int g, int b) {

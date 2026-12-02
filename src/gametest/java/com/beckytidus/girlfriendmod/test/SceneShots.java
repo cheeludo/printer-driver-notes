@@ -7220,7 +7220,11 @@ public class SceneShots implements FabricClientGameTest {
                     // the latex finish: glossy and skin-tight, on a catsuit (black, and red) with boots, and on a skirt
                     "latex_zip_catsuit:141418:141418:latex;buckle_platform_boots:1E1E22:1E1E22:latex",
                     "latex_catsuit:C8102E:C8102E:latex",
-                    "tube_top:F4F0E8:F4F0E8:solid;skirt:1E1E22:1E1E22:latex"};
+                    "tube_top:F4F0E8:F4F0E8:solid;skirt:1E1E22:1E1E22:latex",
+                    // from his pictures of 2 December (the gown with the gothic choker), each also with her hair black and orange
+                    "side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown:1E1E22:1E1E22:solid;gothic_lace_choker:1E1E22:1E1E22:solid", "floral_pajama_romper",
+                    "fitted_top_skinny_jeans", "crop_tee_lounge_set"};
+                java.util.Set<String> twoTone = java.util.Set.of("side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "crop_tee_lounge_set");
                 StringBuilder worn = new StringBuilder();
                 int wornOk = 0;
                 for (String id : gym) {
@@ -7230,7 +7234,7 @@ public class SceneShots implements FabricClientGameTest {
                         var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.clothing(id.split(":")[0]);
                         if (g == null || def == null) return "missing";
                         String c = String.format("%06X", def.defaultColor & 0xFFFFFF);
-                        g.setHairDirect("");
+                        g.setHairDirect(twoTone.contains(id.split(":")[0]) ? "layered=1A1618-E0601C" : "");
                         g.setBustSize(1.4f);
                         g.asks().cancel(pl, true); // (no question of hers, and no begging pose, in the pictures)
                         g.triggerEmote(GirlFriendEntity.EMOTE_NONE, 0);
@@ -7240,8 +7244,9 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     String shotName = !id.contains(":") ? id : id.contains(":leopard") ? "leopard_" + id.split(":")[0]
                         : id.contains(":latex") ? "latex_" + id.split(":")[0] : "look_" + id.split(":")[0];
-                    if (sig.contains(id)) wornOk++;
-                    worn.append(shotName).append(sig.contains(id) ? " on" : " NOT ON").append("; ");
+                    boolean on = sig.contains(id) && (!twoTone.contains(id.split(":")[0]) || sig.contains("hair=layered=1A1618-E0601C"));
+                    if (on) wornOk++;
+                    worn.append(shotName).append(on ? " on" : " NOT ON").append("; ");
                     ctx.waitTicks(10);
                     float[] views = {15, 80, 195};
                     String[] names = {"front", "side", "back"};

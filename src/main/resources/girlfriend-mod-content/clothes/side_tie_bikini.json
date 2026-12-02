@@ -1,0 +1,11 @@
+{
+  "name": "Side-Tie Triangle Bikini",
+  "slot": "outfit",
+  "cost": 2,
+  "tags": [
+    "swim",
+    "light"
+  ],
+  "default_color": "#F2561D",
+  "texture": "side_tie_bikini"
+}

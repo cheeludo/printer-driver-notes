@@ -3217,11 +3217,19 @@ public class GirlFriendEntity extends PathfinderMob {
         refreshClothes();
     }
 
+    /**
+     * What her hair's set to for a style and colour from her Hair menu: "style=RRGGBB", two-tone "style=RRGGBB-RRGGBB"
+     * (the roots, then the ends), or "" for her own hair as it is. Anything else in the colour is dropped.
+     */
+    public static String hairValue(String style, String colorHex) {
+        String color = colorHex != null && colorHex.matches("[0-9A-Fa-f]{6}(-[0-9A-Fa-f]{6})?") ? colorHex.toUpperCase(java.util.Locale.ROOT) : "";
+        return style.equals("original") && color.isEmpty() ? "" : style + "=" + color;
+    }
+
     /** From her Hair menu: with a vanity nearby she walks over and does it there, otherwise right where she is. */
     public void changeHair(ServerPlayer player, String style, String colorHex) {
         if (!isOwnedBy(player) || !HAIR_STYLES.contains(style)) return;
-        String color = colorHex.matches("[0-9A-Fa-f]{6}") ? colorHex.toUpperCase(java.util.Locale.ROOT) : "";
-        String next = style.equals("original") && color.isEmpty() ? "" : style + "=" + color;
+        String next = hairValue(style, colorHex);
         if (next.equals(hair)) return;
         if (!(level() instanceof net.minecraft.server.level.ServerLevel sl) || isInInteraction() || isSleeping()) {
             setHairNow(next, false);

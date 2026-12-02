@@ -1176,6 +1176,33 @@ class LogicTest {
     }
 
     @Test
+    void twoToneHairGoesFromItsRootsToItsEnds() {
+        var CT = com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.class;
+        int roots = 0x1A1618, ends = 0xE0601C;
+        // the top of her head the roots' colour, the long strands on her back and shoulders the ends'
+        assertEquals(roots, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.twoTone(roots, ends, 40, 2));
+        assertEquals(roots, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.twoTone(roots, ends, 0, 9));
+        assertEquals(ends, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.twoTone(roots, ends, 20, 40));
+        assertEquals(ends, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.twoTone(roots, ends, 0, 15));
+        // in between, a smooth blend down the sides of her head (never stepping back)
+        int last = -1;
+        for (int ty = 8; ty < 16; ty++) {
+            int c = com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.twoTone(roots, ends, 4, ty), r = (c >> 16) & 0xFF;
+            assertTrue(r >= last, "the blend steps back at row " + ty);
+            last = r;
+        }
+        // the look's colour: one colour, two, or none; anything else is dropped
+        assertArrayEquals(new int[]{roots, ends}, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.hairColors("1A1618-E0601C"));
+        assertArrayEquals(new int[]{roots, -1}, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.hairColors("1A1618"));
+        assertArrayEquals(new int[]{-1, -1}, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.hairColors(""));
+        assertArrayEquals(new int[]{-1, -1}, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.hairColors("zz"));
+        assertEquals("layered=1A1618-E0601C", com.beckytidus.girlfriendmod.entity.GirlFriendEntity.hairValue("layered", "1a1618-e0601c"));
+        assertEquals("bob=342C30", com.beckytidus.girlfriendmod.entity.GirlFriendEntity.hairValue("bob", "342C30"));
+        assertEquals("bob=", com.beckytidus.girlfriendmod.entity.GirlFriendEntity.hairValue("bob", "1A1618-"));
+        assertEquals("", com.beckytidus.girlfriendmod.entity.GirlFriendEntity.hairValue("original", ""));
+    }
+
+    @Test
     void theSkimpyPiecesStillCoverHer() throws Exception {
         // revealing, never bare: both cups fully covered, the front of her hips down between her legs, and the middle of
         // her seat (in the game's own 512 picture: her body's front is x 160-224, y 160-256; its back x 256-320)
@@ -1186,7 +1213,9 @@ class LogicTest {
             "laceup_shorts_crop_tank", "vinyl_corset_set", "corset_vinyl_leggings", "latex_catsuit", "plunge_monokini",
             // (the ones made with Gemini)
             "sling_swimsuit", "leopard_micro_bikini", "cutout_trim_micro_bikini", "plunge_ladder_monokini", "latex_zip_catsuit", "latex_halter_mini_dress",
-            "lace_trim_bodysuit", "latex_corset_garter_shorts", "latex_corset_leather_leggings", "crop_tank_laceup_shorts", "delivery_crop_uniform"}) {
+            "lace_trim_bodysuit", "latex_corset_garter_shorts", "latex_corset_leather_leggings", "crop_tank_laceup_shorts", "delivery_crop_uniform",
+            // (from his pictures of 2 December)
+            "side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "crop_tee_lounge_set"}) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);
             java.util.function.BiPredicate<Integer, Integer> on = (x, y) -> ((im.getRGB(x, y) >>> 24) & 0xFF) == 255;
@@ -1300,7 +1329,8 @@ class LogicTest {
         // (a pair of short shorts once left the round shapes of her rear bare: they take their picture from her low back
         // and the tops of the backs of her legs; and white trim came out tinted, because the game recolours anything grey)
         String[] gym = {"scrunch_dolphin_set", "scrunch_biker_set", "retro_booty_shorts", "seamless_leggings_set", "zip_jacket_gym_set",
-            "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress"};
+            "oversized_hoodie_set", "puffer_leggings_set", "denim_jacket_skirt", "off_shoulder_knit_dress",
+            "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans"};
         for (String id : gym) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);
