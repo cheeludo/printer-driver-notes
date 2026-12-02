@@ -176,7 +176,7 @@ public class SceneShots implements FabricClientGameTest {
                     if (mc.gui.screen() != null) mc.gui.setScreen(null);
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
-                ctx.takeScreenshot(id + "_0_as_you_see_it" + (why == null ? "" : "_NOT_STARTED"));
+                quietRetake(ctx, id + "_0_as_you_see_it" + (why == null ? "" : "_NOT_STARTED"));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_0_as_you_see_it {}", id, ctx.computeOnClient(SceneShots::eyeBlocked));
                 if (id.equals("beach_house")) {
                     // the house she built is in your game too (blocks on your side), not only on the server
@@ -8272,7 +8272,7 @@ public class SceneShots implements FabricClientGameTest {
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
         });
         ctx.waitTicks(8);
-        ctx.takeScreenshot(name);
+        quietRetake(ctx, name);
         ctx.runOnClient(mc -> {
             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
             if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
@@ -8378,6 +8378,22 @@ public class SceneShots implements FabricClientGameTest {
         ctx.runOnClient(mc -> mc.options.renderDistance().set(rdWas));
         settle(ctx, 20, 400);
         freshRefreshes++;
+    }
+
+    /**
+     * A picture taken mid-scene or mid-ride: if it comes out empty (the view not drawn yet), a short wait for the
+     * drawing to finish and once more, nothing moved (moving you or the camera would change the scene).
+     */
+    static void quietRetake(ClientGameTestContext ctx, String name) {
+        java.nio.file.Path f = ctx.takeScreenshot(name);
+        for (int k = 0; k < 2; k++) {
+            String why = emptyPicture(f);
+            if (why == null) return;
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} ({}): a moment for the view to finish drawing", name, why);
+            settle(ctx, 20, 200);
+            f = ctx.takeScreenshot(name);
+        }
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {}: {}", name, emptyPicture(f) == null ? "fine now" : emptyPicture(f));
     }
 
     /** Whether a retake may move you away and back (only while picturing places: shot() sets it). */
