@@ -1196,10 +1196,10 @@ class LogicTest {
         assertArrayEquals(new int[]{roots, -1}, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.hairColors("1A1618"));
         assertArrayEquals(new int[]{-1, -1}, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.hairColors(""));
         assertArrayEquals(new int[]{-1, -1}, com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.hairColors("zz"));
-        assertEquals("layered=1A1618-E0601C", com.beckytidus.girlfriendmod.entity.GirlFriendEntity.hairValue("layered", "1a1618-e0601c"));
-        assertEquals("bob=342C30", com.beckytidus.girlfriendmod.entity.GirlFriendEntity.hairValue("bob", "342C30"));
-        assertEquals("bob=", com.beckytidus.girlfriendmod.entity.GirlFriendEntity.hairValue("bob", "1A1618-"));
-        assertEquals("", com.beckytidus.girlfriendmod.entity.GirlFriendEntity.hairValue("original", ""));
+        assertEquals("layered=1A1618-E0601C", com.beckytidus.girlfriendmod.content.HairLook.value("layered", "1a1618-e0601c"));
+        assertEquals("bob=342C30", com.beckytidus.girlfriendmod.content.HairLook.value("bob", "342C30"));
+        assertEquals("bob=", com.beckytidus.girlfriendmod.content.HairLook.value("bob", "1A1618-"));
+        assertEquals("", com.beckytidus.girlfriendmod.content.HairLook.value("original", ""));
     }
 
     @Test
