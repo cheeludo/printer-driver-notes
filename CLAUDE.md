@@ -12,6 +12,9 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   roadside details) and the land is now built INTO the world everywhere (no lazy drawing: he wants it static and fixed;
   he said a multi-GB world is fine). 23 outfits from his pictures (make_clothes8/9) and two-tone hair (Black & orange).
   Desktop\claude refreshed (editor, skins, README, outfit previews; the editor also directly on the Desktop).
-  Full scenes run 46927376348 and world-map run 46927382308 (world zip comes in <2 GB parts) started. When both pass:
+  Full scenes run 46927376348 passed 193/193 but part 2 crashed (GLX); its pictures showed blue squares on the beaches
+  (waterlogged coral fans), the cruise name mirrored, the Fish Market letters off their board: fixed in 2c24b03 with
+  tests. Now: full scenes run 46934190096 and world-map run 46934194196 on 2c24b03 (world zip comes in <2 GB parts;
+  the older world-map run 46927382308 on bf2f6b9 still has those faults: don't deliver its world). When both pass:
   deliver the jar (Desktop\claude\mod + installations mods folder), and unzip the world straight into
   .minecraft\saves for him; update this note.
