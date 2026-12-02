@@ -48,27 +48,40 @@ public final class Trains {
 
     /** Time to run d blocks from a standstill to a standstill: up to speed, along, back down. */
     public static double runTime(double d) {
-        double ramp = SPEED * SPEED / ACCEL; // (distance to speed up and slow down again)
-        if (d >= ramp) return d / SPEED + SPEED / ACCEL;
-        return 2 * Math.sqrt(d / ACCEL);
+        return runTime(d, SPEED);
+    }
+
+    /** The same at another top speed (the high-speed train's): it speeds up and slows down harder in proportion. */
+    public static double runTime(double d, double speed) {
+        double acc = accel(speed), ramp = speed * speed / acc; // (distance to speed up and slow down again)
+        if (d >= ramp) return d / speed + speed / acc;
+        return 2 * Math.sqrt(d / acc);
+    }
+
+    static double accel(double speed) {
+        return ACCEL * Math.max(1, speed / SPEED);
     }
 
     /** How far it's got, t ticks into a run of d blocks. */
     public static double runDistance(double d, double t) {
-        double ramp = SPEED * SPEED / ACCEL, T = runTime(d);
+        return runDistance(d, t, SPEED);
+    }
+
+    public static double runDistance(double d, double t, double speed) {
+        double acc = accel(speed), ramp = speed * speed / acc, T = runTime(d, speed);
         if (t <= 0) return 0;
         if (t >= T) return d;
         if (d >= ramp) {
-            double ta = SPEED / ACCEL;
-            if (t < ta) return 0.5 * ACCEL * t * t;
-            if (t < T - ta) return 0.5 * ACCEL * ta * ta + SPEED * (t - ta);
+            double ta = speed / acc;
+            if (t < ta) return 0.5 * acc * t * t;
+            if (t < T - ta) return 0.5 * acc * ta * ta + speed * (t - ta);
             double left = T - t;
-            return d - 0.5 * ACCEL * left * left;
+            return d - 0.5 * acc * left * left;
         }
         double half = T / 2;
-        if (t < half) return 0.5 * ACCEL * t * t;
+        if (t < half) return 0.5 * acc * t * t;
         double left = T - t;
-        return d - 0.5 * ACCEL * left * left;
+        return d - 0.5 * acc * left * left;
     }
 
     public static Timetable timetable(Railway.Path p) {
@@ -82,7 +95,7 @@ public final class Trains {
                 if (d == 0) d = path.n;
                 start[i] = t;
                 len[i] = d;
-                t += DWELL + runTime(d);
+                t += DWELL + runTime(d, path.speed);
             }
             int trains = Math.max(1, (int) Math.round(path.n / 5000.0));
             return new Timetable(start, len, t, trains);
@@ -104,8 +117,8 @@ public final class Trains {
         // the train stands centred on the platform: its front a little past the stop
         double front = p.stopAt[i] + LENGTH / 2;
         if (into < DWELL) return new double[]{front, i, 0};
-        double run = into - DWELL, d = runDistance(tt.legLength()[i], run);
-        double v = runDistance(tt.legLength()[i], run + 1) - d;
+        double run = into - DWELL, d = runDistance(tt.legLength()[i], run, p.speed);
+        double v = runDistance(tt.legLength()[i], run + 1, p.speed) - d;
         return new double[]{front + d, -1, v};
     }
 

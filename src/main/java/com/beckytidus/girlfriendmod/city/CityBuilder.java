@@ -27,7 +27,8 @@ import java.util.function.Consumer;
 public final class CityBuilder {
     public static final int CELL = 26, ROAD = 11, P = CELL + ROAD;
     public static final int HIGHWAY_HEIGHT = 9, RAMP = 40;
-    public static final int MAX_SIZE = 14;
+    /** The biggest city (blocks of streets each way): the world map's is nearly this, about a thousand blocks across. */
+    public static final int MAX_SIZE = 28;
 
     // results of the last build, for the tests and the chat message
     public static BlockPos lastOrigin;
@@ -222,8 +223,10 @@ public final class CityBuilder {
                 if (kinds[i] != null) continue;
                 double d = distance(n, a, c);
                 int roll = r.nextInt(10);
-                if (d <= 0.45) kinds[i] = roll < 9 ? "sky" : "plaza";
-                else if (d <= 0.7) kinds[i] = roll < 4 ? "office" : roll < 7 ? "apartments" : roll < 8 ? "sky" : roll < 9 ? "plaza" : "shops";
+                // (a big city: the skyscrapers in its heart, towers round them, then a wide ring of lower town)
+                double core = n > 14 ? 0.3 : 0.45, mid = n > 14 ? 0.6 : 0.7;
+                if (d <= core) kinds[i] = roll < 9 ? "sky" : "plaza";
+                else if (d <= mid) kinds[i] = roll < 4 ? "office" : roll < 7 ? "apartments" : roll < 8 ? "sky" : roll < 9 ? "plaza" : "shops";
                 else kinds[i] = roll < 3 ? "shops" : roll < 5 ? "apartments" : roll < 8 ? "houses" : roll < 9 ? "garden" : "parking";
                 plaza |= kinds[i].equals("plaza");
                 parking |= kinds[i].equals("parking");

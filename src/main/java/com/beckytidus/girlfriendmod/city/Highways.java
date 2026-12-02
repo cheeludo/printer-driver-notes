@@ -27,18 +27,17 @@ import java.util.function.Consumer;
 public final class Highways {
     /** Deck width, how high a bridge is, the length of a ramp, how far out of a place its slip road runs, and the flat bit at each end. */
     public static final int W = 19, UP = 10, RAMP = 120, OUT = 40, END_FLAT = 40;
-    /** The rings: districts, then the World Tour (the first eight on the inner ring). */
-    public static final int R_DISTRICTS = 1600, R_INNER = 3600, R_OUTER = 6000, INNER_COUNT = 8;
-    /** Where Neon City sits on the outer ring (degrees, 0 = east, 90 = south). */
-    public static final double NEON_ANGLE = 100;
-    /** Coral Bay and Snowpeak, out on the far ring too (each in a gap between World Tour cities). */
-    public static final double CORAL_ANGLE = 20, SNOW_ANGLE = 220;
-    /** The fitness club, on the districts' ring, halfway between the first two (Vegas and the museum, both small). */
-    public static final double GYM_ANGLE = -90 + 180.0 / Districts.ALL.length;
+    /**
+     * The rings, round the (big) city: the districts, the countryside towns, then the World Tour (the first eight on
+     * the inner ring, the rest and Neon City on the outer one).
+     */
+    public static final int R_DISTRICTS = 2300, R_TOWNS = 3300, R_INNER = 4400, R_OUTER = 6400, INNER_COUNT = 8;
     /** Extra links on top of the ones that reach everything. */
-    public static final int MAX_EXTRAS = 24, MAX_EXPRESS = 6;
+    public static final int MAX_EXTRAS = 60, MAX_EXPRESS = 8;
     /** Places this close to the city's middle are part of it (joined by its own streets, not highways). */
-    public static final int METRO_R = 1000;
+    public static final int METRO_R = 1300;
+    /** Every place gets at least this many highways (so the network's woven together, not a tree with loose ends). */
+    public static final int MIN_LINKS = 2;
 
     private Highways() {
     }
@@ -110,29 +109,43 @@ public final class Highways {
     /** Where each district and World Tour city goes, round a city whose middle is (cx, cz): id → {x0, z0} (the corner). */
     public static Map<String, int[]> spread(int cx, int cz) {
         Map<String, int[]> out = new LinkedHashMap<>();
-        ring(out, Districts.ALL, cx, cz, R_DISTRICTS, -90);
+        Districts.Kind[] ring1 = java.util.Arrays.copyOf(Districts.ALL, Districts.ALL.length + Districts.EXTRA.length);
+        System.arraycopy(Districts.EXTRA, 0, ring1, Districts.ALL.length, Districts.EXTRA.length);
+        ring(out, ring1, cx, cz, R_DISTRICTS);
+        Districts.Kind[] ring2 = java.util.Arrays.copyOf(Districts.TOWNS, Districts.TOWNS.length + 2);
+        ring2[Districts.TOWNS.length] = Districts.CORAL;
+        ring2[Districts.TOWNS.length + 1] = Districts.SNOW;
+        ring(out, ring2, cx, cz, R_TOWNS);
         Districts.Kind[] tour = Districts.TOUR;
         int ni = Math.min(INNER_COUNT, tour.length);
-        ring(out, java.util.Arrays.copyOfRange(tour, 0, ni), cx, cz, R_INNER, -90 + 180.0 / Math.max(1, ni));
-        ring(out, java.util.Arrays.copyOfRange(tour, ni, tour.length), cx, cz, R_OUTER, -90 + 90.0 / Math.max(1, tour.length - ni));
-        // Neon City, huge, out on the outer ring in the gap between two World Tour cities
-        double a = Math.toRadians(NEON_ANGLE);
-        out.put(Districts.NEON.id(), new int[]{(int) Math.round(cx + Math.cos(a) * R_OUTER) - Districts.NEON.w() / 2, (int) Math.round(cz + Math.sin(a) * R_OUTER) - Districts.NEON.d() / 2});
-        double ga = Math.toRadians(GYM_ANGLE);
-        out.put(Districts.GYM.id(), new int[]{(int) Math.round(cx + Math.cos(ga) * R_DISTRICTS) - Districts.GYM.w() / 2, (int) Math.round(cz + Math.sin(ga) * R_DISTRICTS) - Districts.GYM.d() / 2});
-        for (Object[] f : new Object[][]{{Districts.CORAL, CORAL_ANGLE}, {Districts.SNOW, SNOW_ANGLE}}) {
-            Districts.Kind k = (Districts.Kind) f[0];
-            double fa = Math.toRadians((Double) f[1]);
-            out.put(k.id(), new int[]{(int) Math.round(cx + Math.cos(fa) * R_OUTER) - k.w() / 2, (int) Math.round(cz + Math.sin(fa) * R_OUTER) - k.d() / 2});
-        }
+        ring(out, java.util.Arrays.copyOfRange(tour, 0, ni), cx, cz, R_INNER);
+        Districts.Kind[] ring4 = java.util.Arrays.copyOf(java.util.Arrays.copyOfRange(tour, ni, tour.length), tour.length - ni + 1);
+        ring4[ring4.length - 1] = Districts.NEON;
+        ring(out, ring4, cx, cz, R_OUTER);
         return out;
     }
 
-    private static void ring(Map<String, int[]> out, Districts.Kind[] ks, int cx, int cz, int r, double a0) {
+    /**
+     * Places round a ring, packed by their widths with equal gaps between, leaving the railway's gap free (to the
+     * north: the lanes it goes out and comes back in by, with room for its wide turns either side).
+     */
+    private static void ring(Map<String, int[]> out, Districts.Kind[] ks, int cx, int cz, int r) {
+        double inner = r - 520; // (about where the railway passes inside them)
+        double east = Math.asin(Railway.LANE_C / inner) + Railway.GAP_MARGIN / inner, west = Math.asin(Railway.LANE_D / inner) + Railway.GAP_MARGIN / inner;
+        double from = Math.toRadians(Railway.GAP_ANGLE) + east, to = Math.toRadians(Railway.GAP_ANGLE) + 2 * Math.PI - west;
+        double[] half = new double[ks.length];
+        double total = 0;
         for (int i = 0; i < ks.length; i++) {
-            double a = Math.toRadians(a0 + 360.0 * i / ks.length);
+            half[i] = Math.hypot(ks[i].w(), ks[i].d()) / 2.0 / r; // (as wide as it could be, whichever way it faces)
+            total += 2 * half[i];
+        }
+        double gap = ks.length > 1 ? Math.max(0, (to - from - total) / (ks.length - 1)) : 0;
+        double a = from + (ks.length == 1 ? (to - from) / 2 - half[0] : 0);
+        for (int i = 0; i < ks.length; i++) {
+            a += half[i];
             int x = (int) Math.round(cx + Math.cos(a) * r) - ks[i].w() / 2, z = (int) Math.round(cz + Math.sin(a) * r) - ks[i].d() / 2;
             out.put(ks[i].id(), new int[]{x, z});
+            a += half[i] + gap;
         }
     }
 
@@ -209,17 +222,38 @@ public final class Highways {
                 continue;
             }
             double around = network(ids, roads, r.a(), r.b());
-            if (around < 1.6 * (r.length() + 2 * OUT)) continue;
-            if (!spreadOut(r, roads, 25)) continue;
+            if (around < 1.35 * (r.length() + 2 * OUT)) continue;
+            if (!spreadOut(r, roads, 22)) continue;
             Road placed = withBridges(r, roads, crossings, true, true, false);
             if (placed == null) continue;
             roads.add(placed);
             extras++;
         }
+        // every place at least MIN_LINKS highways: the shortest more for any with fewer (bridges where they cross)
+        for (int pass = 0; pass < MIN_LINKS; pass++)
+            for (String id : ids) {
+                if (links(roads, id) >= MIN_LINKS) continue;
+                for (Road r : rest) {
+                    if (roads.contains(r) || !(r.a().equals(id) || r.b().equals(id))) continue;
+                    boolean dup = false;
+                    for (Road o : roads) if ((o.a().equals(r.a()) && o.b().equals(r.b())) || (o.a().equals(r.b()) && o.b().equals(r.a()))) dup = true;
+                    if (dup || !spreadOut(r, roads, 20)) continue;
+                    Road placed = withBridges(r, roads, crossings, true, true, false);
+                    if (placed == null) continue;
+                    roads.add(placed);
+                    break;
+                }
+            }
         List<String> unreached = new ArrayList<>();
         int root = n == 0 ? 0 : find(parent, 0);
         for (int i = 0; i < n; i++) if (find(parent, i) != root) unreached.add(ids.get(i));
         return new Plan(ids, roads, crossings, unreached);
+    }
+
+    static int links(List<Road> roads, String id) {
+        int n = 0;
+        for (Road r : roads) if (r.a().equals(id) || r.b().equals(id)) n++;
+        return n;
     }
 
     private static int find(int[] p, int i) {

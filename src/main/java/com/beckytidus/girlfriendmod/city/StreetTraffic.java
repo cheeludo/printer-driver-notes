@@ -82,7 +82,7 @@ public final class StreetTraffic {
     /** Every district's network (worked out from where it was built). */
     public static List<Net> nets(MinecraftServer server) {
         List<Net> out = new ArrayList<>();
-        for (Districts.Kind k : Districts.ALL) {
+        for (Districts.Kind k : Districts.everything()) {
             BlockPos o = Districts.origin(server, k.id());
             if (o == null) continue;
             Net n = switch (k.id()) {
@@ -90,6 +90,8 @@ public final class StreetTraffic {
                 case "suburbs" -> Suburbs.net(o);
                 case "industrial" -> Industrial.net(o);
                 case "farmland" -> Farmland.net(o);
+                case "brookfield" -> Towns.brookfieldNet(o);
+                case "riverton" -> Towns.rivertonNet(o);
                 default -> null;
             };
             if (n != null) out.add(n);

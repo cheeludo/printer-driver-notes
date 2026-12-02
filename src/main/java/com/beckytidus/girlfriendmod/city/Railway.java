@@ -13,14 +13,18 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The railway: loops of elevated track across the whole map, one for each ring of places (the districts, the inner
- * World Tour cities, the outer ones), every loop running through each of its places and in through the city to
- * Central Station, where they all meet. The track rides on a viaduct (high enough to clear the highways) and climbs
- * over the cities it runs through, high enough to clear their buildings, with ramps either side. Each place has a
- * station: a platform with a canopy and the place's name. Trains (see ride.Trains) run round each loop on a timetable.
+ * The railway: one main line through every place on the map, two tracks side by side on a viaduct: the regional
+ * train on one, the high-speed train on the other, running opposite ways. From Central Station (by the edge of the
+ * city) it runs out and round each ring of places in turn (the districts, the countryside towns, the World Tour
+ * cities near and far), weaving to pass close by each place, out from one ring to the next through a gap left free
+ * for it, and at the end straight back home through that gap, so it never crosses itself. Every place has two
+ * stations, one on each side: the regional platform by its track, the high-speed platform by the other.
  * <p>
- * The plan (which places, in which order) is pure geometry and tested on its own; the heights come from the world
- * as it's built.
+ * Curves are long and gentle everywhere (every corner of the route is a true circular sweep, as wide as the straights
+ * either side allow), the deck keeps one height above the countryside on legs all the way along, and the line goes
+ * round places instead of over them. Trains (see ride.Trains) run round on a timetable; the high-speed ones faster.
+ * <p>
+ * The plan is pure geometry and tested on its own; the heights come from the world as it's built.
  */
 public final class Railway {
     /** The deck's height over the ground in the countryside, the room above buildings, the steepest climb, the cap. */
@@ -28,9 +32,17 @@ public final class Railway {
     public static final double GRADE = 1.0 / 8;
     /** The longest a curve may reach back along the track before a stop (so a sharp turn, like into the city, still passes right by it). */
     public static final double MAX_TURN = 80;
-    public static final String[] LINE_NAMES = {"District Loop", "Tour Loop", "Grand Loop", "Far Loop"};
-    /** Line colours (for the map and the trains' stripes): teal, violet, gold, coral. */
-    public static final int[] LINE_COLOURS = {0x1EC8C8, 0x8A5CFF, 0xE2BA5C, 0xFF7A6A};
+    /** The two lines (by the track they run on) and their colours: teal for the regional, red for the high-speed. */
+    public static final String[] LINE_NAMES = {"Regional", "High-Speed"};
+    public static final int[] LINE_COLOURS = {0x1EC8C8, 0xE23B3B};
+    /** Centre to centre of the two tracks; how far inside a place's near edge the line passes; the gentlest-curve cap. */
+    public static final double TRACK_GAP = 7, PASS_BY = 70, R_CAP = 9000, CITY_GAP = 120;
+    /** The lanes through the gap (how far either side of the gap's middle): out of the city, back in, and between rings. */
+    public static final double LANE_A = 250, LANE_C = 650, LANE_D = 450;
+    /** The gap the line uses to go out and come back: this way from the city (degrees; -90 = north). */
+    public static final double GAP_ANGLE = -90;
+    /** How far round a ring (blocks) a place must be from the gap's lanes, so the turns either side can be wide. */
+    public static final double GAP_MARGIN = 650;
     /** For tests and the world check. */
     public static volatile int stationsBuilt, piecesBuilt;
 
@@ -40,11 +52,12 @@ public final class Railway {
     public record P(double x, double z) {
     }
 
-    /** A loop: its name, the places it stops at (ids, in order), and where it passes each one. */
+    /** A line: its name, the places it stops at (ids, in the order it reaches them), and where each station is. */
     public record Line(String name, List<String> stops, List<P> via) {
     }
 
-    public record Plan(P centre, List<Line> lines) {
+    /** The plan: the city's middle, the two lines and their tracks, and the tightest curve anywhere (blocks). */
+    public record Plan(P centre, List<Line> lines, List<Path> paths, double tightest) {
         public int stations() {
             int n = 0;
             for (Line l : lines) n += l.stops.size();
@@ -58,12 +71,43 @@ public final class Railway {
         return new P((b.x0() + b.x1()) / 2.0, (b.z0() + b.z1()) / 2.0);
     }
 
+    /** How far a box reaches from its middle in direction (dx, dz) (a unit vector). */
+    static double reach(WorldMap.Box b, double dx, double dz) {
+        return Math.abs(dx) * (b.x1() - b.x0()) / 2.0 + Math.abs(dz) * (b.z1() - b.z0()) / 2.0;
+    }
+
+    /** Places far enough out to have stations of their own, in rings (by how far out they are), inner first. */
+    static List<List<WorldMap.Box>> rings(List<WorldMap.Box> places, WorldMap.Box city, P cc) {
+        List<WorldMap.Box> far = new ArrayList<>();
+        for (WorldMap.Box b : places) {
+            if (b == city) continue;
+            P p = centre(b);
+            if (city != null && Math.hypot(p.x - cc.x, p.z - cc.z) <= Highways.METRO_R) continue; // (the city's neighbours share Central Station)
+            far.add(b);
+        }
+        far.sort(Comparator.comparingDouble(b -> Math.hypot(centre(b).x - cc.x, centre(b).z - cc.z)));
+        List<List<WorldMap.Box>> rings = new ArrayList<>();
+        List<WorldMap.Box> cur = new ArrayList<>();
+        double last = -1;
+        for (WorldMap.Box b : far) {
+            double r = Math.hypot(centre(b).x - cc.x, centre(b).z - cc.z);
+            if (!cur.isEmpty() && r > last * 1.25) {
+                rings.add(cur);
+                cur = new ArrayList<>();
+            }
+            cur.add(b);
+            last = r;
+        }
+        if (!cur.isEmpty()) rings.add(cur);
+        return rings;
+    }
+
     /**
-     * The loops. Places further out than the city's surroundings are grouped into rings by how far out they are (a new
-     * ring where the distance jumps by more than a third); each ring of three or more is a loop in compass order,
-     * and each loop also goes in to the city (between the two of its places that face a different way for each loop).
+     * The route's corners, round the loop in the direction the high-speed train runs: along Central Station, out of the
+     * city through the gap, round the first ring, out to the next, round it the other way, and so on, then straight
+     * back in. Coordinates: u across the gap (positive to the east of its middle when it's north), v out along it.
      */
-    public static Plan plan(List<WorldMap.Box> places) {
+    public static List<P> route(List<WorldMap.Box> places) {
         WorldMap.Box city = null;
         for (WorldMap.Box b : places) if (b.id().equals("city")) city = b;
         P c;
@@ -76,74 +120,248 @@ public final class Railway {
             }
             c = new P(sx / Math.max(1, places.size()), sz / Math.max(1, places.size()));
         }
-        final P cc = c;
-        List<WorldMap.Box> far = new ArrayList<>();
-        for (WorldMap.Box b : places) {
-            if (b.id().equals("city")) continue;
-            P p = centre(b);
-            if (city != null && Math.hypot(p.x - cc.x, p.z - cc.z) <= Highways.METRO_R) continue; // (the city's neighbours share Central Station)
-            far.add(b);
-        }
-        far.sort(Comparator.comparingDouble(b -> Math.hypot(centre(b).x - cc.x, centre(b).z - cc.z)));
-        // rings
-        List<List<WorldMap.Box>> rings = new ArrayList<>();
-        List<WorldMap.Box> cur = new ArrayList<>();
-        double last = -1;
-        for (WorldMap.Box b : far) {
-            double r = Math.hypot(centre(b).x - cc.x, centre(b).z - cc.z);
-            if (!cur.isEmpty() && r > last * 1.33) {
-                rings.add(cur);
-                cur = new ArrayList<>();
-            }
-            cur.add(b);
-            last = r;
-        }
-        if (!cur.isEmpty()) rings.add(cur);
-        // a ring too small for a loop joins the one inside it (or the next)
-        for (int i = 0; i < rings.size(); i++) {
-            if (rings.size() > 1 && rings.get(i).size() < 3) {
-                int into = i > 0 ? i - 1 : i + 1;
-                rings.get(into).addAll(rings.get(i));
-                rings.remove(i);
-                i = -1;
-            }
-        }
-        List<Line> lines = new ArrayList<>();
-        for (int k = 0; k < rings.size(); k++) {
-            List<WorldMap.Box> ring = rings.get(k);
-            if (ring.size() < 2 && city == null) continue;
-            ring.sort(Comparator.comparingDouble(b -> angle(cc, centre(b))));
-            List<String> stops = new ArrayList<>();
-            List<P> via = new ArrayList<>();
+        double ga = Math.toRadians(GAP_ANGLE);
+        double dx = Math.cos(ga), dz = Math.sin(ga), px = -dz, pz = dx; // (out along the gap; across it)
+        List<List<WorldMap.Box>> rings = rings(places, city, c);
+        if (rings.isEmpty()) return List.of();
+        // each ring: its places' corners (inside each place, by PASS_BY), and how near the city it comes
+        int K = rings.size();
+        List<List<double[]>> ringPts = new ArrayList<>(); // {psi, r}
+        double rMin0 = Double.MAX_VALUE;
+        for (List<WorldMap.Box> ring : rings) {
+            List<double[]> pts = new ArrayList<>();
             for (WorldMap.Box b : ring) {
-                stops.add(b.id());
-                via.add(centre(b));
+                P q = centre(b);
+                double ox = q.x - c.x, oz = q.z - c.z, R = Math.hypot(ox, oz);
+                double u = ox * px + oz * pz, v = ox * dx + oz * dz;
+                double psi = Math.atan2(-u, v);
+                double r = R - reach(b, ox / R, oz / R) - PASS_BY;
+                pts.add(new double[]{psi, r});
             }
-            if (city != null) {
-                // in to Central Station between the two neighbours facing this loop's own direction
-                double want = Math.toRadians(30 + k * 120);
+            ringPts.add(pts);
+        }
+        for (double[] q : ringPts.get(0)) rMin0 = Math.min(rMin0, q[1]);
+        // the lanes, narrower for a small map
+        double a = Math.min(LANE_A, 0.15 * rMin0), lc = Math.min(LANE_C, 0.4 * rMin0), ld = Math.min(LANE_D, 0.28 * rMin0);
+        double vs = (city == null ? 0 : reach(city, dx, dz)) + CITY_GAP;
+        List<double[]> uv = new ArrayList<>();
+        // Central Station: along the city's edge, east to west
+        uv.add(new double[]{a, vs});
+        uv.add(new double[]{-a, vs});
+        double start = -a;
+        for (int k = 0; k < K; k++) {
+            boolean west = k % 2 == 0; // (round the ring with psi rising: to the west first)
+            double end = k == K - 1 ? a : west ? lc : -ld;
+            List<double[]> pts = ringPts.get(k);
+            double rr = Double.MAX_VALUE;
+            for (double[] q : pts) rr = Math.min(rr, q[1]);
+            double psS = Math.asin(Math.clamp(-start / rr, -1, 1)), psE = Math.asin(Math.clamp(-end / rr, -1, 1));
+            psE += west ? 2 * Math.PI : -2 * Math.PI;
+            // the places, in order round from the start
+            List<double[]> ord = new ArrayList<>();
+            for (double[] q : pts) {
+                double p = q[0];
+                if (west) {
+                    while (p < psS) p += 2 * Math.PI;
+                    while (p >= psS + 2 * Math.PI) p -= 2 * Math.PI;
+                } else {
+                    while (p > psS) p -= 2 * Math.PI;
+                    while (p <= psS - 2 * Math.PI) p += 2 * Math.PI;
+                }
+                ord.add(new double[]{p, q[1]});
+            }
+            ord.sort((x, y) -> west ? Double.compare(x[0], y[0]) : Double.compare(y[0], x[0]));
+            // the corners: the start, then round (a corner at least every 12 degrees, none within the margin of either end), the end
+            List<double[]> arc = new ArrayList<>();
+            arc.add(new double[]{psS, rr});
+            arc.addAll(ord);
+            arc.add(new double[]{psE, rr});
+            uv.add(new double[]{-rr * Math.sin(psS), rr * Math.cos(psS)});
+            double margin = Math.min(GAP_MARGIN / rr, Math.abs(psE - psS) / 6);
+            for (int i = 0; i + 1 < arc.size(); i++) {
+                double[] p0 = arc.get(i), p1 = arc.get(i + 1);
+                int steps = Math.max(1, (int) Math.ceil(Math.abs(p1[0] - p0[0]) / Math.toRadians(12)));
+                for (int q = 1; q <= steps; q++) {
+                    double t = q / (double) steps;
+                    double psi = p0[0] + (p1[0] - p0[0]) * t, r = p0[1] + (p1[1] - p0[1]) * t;
+                    if (i + 1 == arc.size() - 1 && q == steps) break; // (the end is added below)
+                    if (Math.abs(psi - psS) < margin || Math.abs(psi - psE) < margin) continue;
+                    uv.add(new double[]{-r * Math.sin(psi), r * Math.cos(psi)});
+                }
+            }
+            uv.add(new double[]{-rr * Math.sin(psE), rr * Math.cos(psE)});
+            start = end;
+        }
+        // and back in to Central Station (the last ring ended in the return lane, u = a)
+        List<P> out = new ArrayList<>();
+        for (double[] q : uv) out.add(new P(c.x + dx * q[1] + px * q[0], c.z + dz * q[1] + pz * q[0]));
+        // (no two corners on top of each other)
+        for (int i = out.size() - 1; i > 0; i--) if (Math.hypot(out.get(i).x - out.get(i - 1).x, out.get(i).z - out.get(i - 1).z) < 1) out.remove(i);
+        return out;
+    }
+
+    /**
+     * The route as a smooth closed curve: each corner rounded off by a true circular sweep, as wide as it can be (up to
+     * {@link #R_CAP}) sharing each straight between the corners at its two ends by how much each one turns. Returns the
+     * points (about a block apart) and, in {@code tightest[0]}, the smallest radius of any sweep.
+     */
+    public static List<double[]> smooth(List<P> v, double[] tightest) {
+        int m = v.size();
+        double[] want = new double[m], theta = new double[m], len = new double[m];
+        for (int i = 0; i < m; i++) {
+            P a = v.get((i - 1 + m) % m), b = v.get(i), c = v.get((i + 1) % m);
+            double l1 = Math.hypot(b.x - a.x, b.z - a.z), l2 = Math.hypot(c.x - b.x, c.z - b.z);
+            len[i] = l2;
+            double cos = ((b.x - a.x) * (c.x - b.x) + (b.z - a.z) * (c.z - b.z)) / Math.max(1e-9, l1 * l2);
+            theta[i] = Math.acos(Math.clamp(cos, -1, 1));
+            want[i] = theta[i] < 1e-4 ? 0 : R_CAP * Math.tan(Math.min(theta[i], 3.0) / 2);
+        }
+        double[] t = new double[m];
+        for (int i = 0; i < m; i++) {
+            int p = (i - 1 + m) % m;
+            double before = want[i] + want[p] <= 0 ? 0 : len[p] * want[i] / (want[i] + want[p]);
+            double after = want[i] + want[(i + 1) % m] <= 0 ? 0 : len[i] * want[i] / (want[i] + want[(i + 1) % m]);
+            t[i] = Math.min(want[i], Math.min(before, after));
+        }
+        double tight = Double.MAX_VALUE;
+        List<double[]> pts = new ArrayList<>();
+        for (int i = 0; i < m; i++) {
+            P a = v.get((i - 1 + m) % m), b = v.get(i), c = v.get((i + 1) % m);
+            double l1 = Math.hypot(b.x - a.x, b.z - a.z), l2 = Math.hypot(c.x - b.x, c.z - b.z);
+            double d1x = (b.x - a.x) / l1, d1z = (b.z - a.z) / l1, d2x = (c.x - b.x) / l2, d2z = (c.z - b.z) / l2;
+            if (t[i] < 1e-6) {
+                pts.add(new double[]{b.x, b.z});
+                continue;
+            }
+            double r = t[i] / Math.tan(theta[i] / 2);
+            tight = Math.min(tight, r);
+            double sx = b.x - d1x * t[i], sz = b.z - d1z * t[i];
+            double turn = Math.signum(d1x * d2z - d1z * d2x);
+            if (turn == 0) turn = 1;
+            double nx = turn > 0 ? -d1z : d1z, nz = turn > 0 ? d1x : -d1x;
+            double cx = sx + nx * r, cz = sz + nz * r;
+            double a0 = Math.atan2(sz - cz, sx - cx);
+            int k = Math.max(2, (int) Math.ceil(r * theta[i] / 2));
+            for (int q = 0; q <= k; q++) {
+                double ang = a0 + turn * theta[i] * q / k;
+                pts.add(new double[]{cx + Math.cos(ang) * r, cz + Math.sin(ang) * r});
+            }
+        }
+        if (tightest != null) tightest[0] = tight;
+        return pts;
+    }
+
+    /** Points measured out a block apart round a closed curve. */
+    static float[][] even(List<double[]> pts) {
+        int np = pts.size();
+        double total = 0;
+        double[] cum = new double[np + 1];
+        for (int i = 0; i < np; i++) {
+            double[] a = pts.get(i), b = pts.get((i + 1) % np);
+            total += Math.hypot(b[0] - a[0], b[1] - a[1]);
+            cum[i + 1] = total;
+        }
+        int steps = Math.max(3, (int) Math.round(total));
+        double step = total / steps;
+        float[] xs = new float[steps], zs = new float[steps];
+        int seg = 0;
+        for (int q = 0; q < steps; q++) {
+            double d = q * step;
+            while (seg < np - 1 && cum[seg + 1] < d) seg++;
+            double[] a = pts.get(seg), b = pts.get((seg + 1) % np);
+            double l = cum[seg + 1] - cum[seg], f = l < 1e-9 ? 0 : (d - cum[seg]) / l;
+            xs[q] = (float) (a[0] + (b[0] - a[0]) * f);
+            zs[q] = (float) (a[1] + (b[1] - a[1]) * f);
+        }
+        return new float[][]{xs, zs};
+    }
+
+    /** One track: the route moved sideways by {@code off} (to the right of the way the route runs), run forwards or backwards. */
+    static Path offsetTrack(List<double[]> curve, double off, boolean backwards) {
+        int n = curve.size();
+        List<double[]> pts = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            double[] a = curve.get((i - 1 + n) % n), b = curve.get((i + 1) % n), p = curve.get(i);
+            double tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz);
+            if (l < 1e-9) continue;
+            pts.add(new double[]{p[0] - tz / l * off, p[1] + tx / l * off});
+        }
+        if (backwards) java.util.Collections.reverse(pts);
+        float[][] e = even(pts);
+        return new Path(e[0], e[1], new int[0]);
+    }
+
+    /** How far a point is from a box (0 inside). */
+    static double toBox(WorldMap.Box b, double x, double z) {
+        double ddx = Math.max(Math.max(b.x0() - x, 0), x - b.x1()), ddz = Math.max(Math.max(b.z0() - z, 0), z - b.z1());
+        return Math.hypot(ddx, ddz);
+    }
+
+    /** The plan: the route, smoothed, its two tracks, and a station on each for every place (the city's at Central Station). */
+    public static Plan plan(List<WorldMap.Box> places) {
+        List<P> corners = route(places);
+        WorldMap.Box city = null;
+        for (WorldMap.Box b : places) if (b.id().equals("city")) city = b;
+        P c = city != null ? centre(city) : new P(0, 0);
+        if (corners.size() < 3) return new Plan(c, List.of(), List.of(), 0);
+        double[] tight = new double[1];
+        List<double[]> curve = smooth(corners, tight);
+        // who gets a station: every place far enough out, and the city
+        List<WorldMap.Box> served = new ArrayList<>();
+        if (city != null) served.add(city);
+        for (List<WorldMap.Box> ring : rings(places, city, city != null ? c : centreOf(places))) served.addAll(ring);
+        List<Line> lines = new ArrayList<>();
+        List<Path> paths = new ArrayList<>();
+        for (int line = 0; line < 2; line++) {
+            // the regional on the left of the route, run backwards; the high-speed on the right, run forwards: each
+            // one's platforms on its own outer side
+            Path p = offsetTrack(curve, line == 0 ? -TRACK_GAP / 2 : TRACK_GAP / 2, line == 0);
+            p.speed = line == 0 ? REGIONAL_SPEED : FAST_SPEED;
+            List<Object[]> st = new ArrayList<>();
+            for (WorldMap.Box b : served) {
+                P q = centre(b);
                 int best = 0;
                 double bd = Double.MAX_VALUE;
-                for (int i = 0; i < via.size(); i++) {
-                    P a = via.get(i), b = via.get((i + 1) % via.size());
-                    double mid = Math.atan2((a.z + b.z) / 2 - cc.z, (a.x + b.x) / 2 - cc.x);
-                    double d = Math.abs(Math.atan2(Math.sin(mid - want), Math.cos(mid - want)));
+                for (int i = 0; i < p.n; i++) {
+                    double d = toBox(b, p.x[i], p.z[i]) * 1000 + Math.hypot(p.x[i] - q.x, p.z[i] - q.z);
                     if (d < bd) {
                         bd = d;
                         best = i;
                     }
                 }
-                double off = 34, oa = Math.toRadians(90 + k * 120);
-                stops.add(best + 1, "city");
-                via.add(best + 1, new P(cc.x + Math.cos(oa) * off, cc.z + Math.sin(oa) * off));
+                st.add(new Object[]{b.id(), best});
             }
-            if (via.size() >= 3) lines.add(new Line(LINE_NAMES[Math.min(k, LINE_NAMES.length - 1)], stops, via));
+            st.sort(Comparator.comparingInt(o -> (Integer) o[1]));
+            List<String> stops = new ArrayList<>();
+            List<P> via = new ArrayList<>();
+            int[] at = new int[st.size()];
+            for (int i = 0; i < st.size(); i++) {
+                stops.add((String) st.get(i)[0]);
+                at[i] = (Integer) st.get(i)[1];
+                via.add(new P(p.x[at[i]], p.z[at[i]]));
+            }
+            Path withStops = new Path(p.x, p.z, at);
+            withStops.speed = p.speed;
+            lines.add(new Line(LINE_NAMES[line], stops, via));
+            paths.add(withStops);
         }
-        return new Plan(cc, lines);
+        return new Plan(c, lines, paths, tight[0]);
     }
 
-    static double angle(P c, P p) {
-        return Math.atan2(p.z - c.z, p.x - c.x);
+    private static P centreOf(List<WorldMap.Box> places) {
+        double sx = 0, sz = 0;
+        for (WorldMap.Box b : places) {
+            sx += centre(b).x;
+            sz += centre(b).z;
+        }
+        return new P(sx / Math.max(1, places.size()), sz / Math.max(1, places.size()));
+    }
+
+    /** Top speeds (blocks a tick): the regional, and the high-speed (about 230 km/h). */
+    public static final double REGIONAL_SPEED = 1.4, FAST_SPEED = 3.2;
+
+    static double speedOf(String line) {
+        return line.equals(LINE_NAMES[1]) ? FAST_SPEED : REGIONAL_SPEED;
     }
 
     // ---------------------------------------------------------------- the path a train follows
@@ -154,6 +372,8 @@ public final class Railway {
         public final int n;
         /** Where along the path each stop is (index into the points), in the line's order. */
         public final int[] stopAt;
+        /** The trains' top speed on it (blocks a tick). */
+        public double speed = REGIONAL_SPEED;
 
         Path(float[] x, float[] z, int[] stopAt) {
             this.x = x;
@@ -337,6 +557,7 @@ public final class Railway {
                     z[i] = in.readFloat();
                     p.y[i] = in.readFloat();
                 }
+                p.speed = speedOf(name);
                 lines.add(new Line(name, stops, via));
                 paths.add(p);
             }
@@ -405,13 +626,8 @@ public final class Railway {
     public static Built prepare(net.minecraft.server.level.ServerLevel level, List<WorldMap.Box> places, int g) {
         Plan plan = plan(places);
         if (plan.lines().isEmpty()) return null;
-        List<Path> paths = new ArrayList<>();
-        for (Line l : plan.lines()) {
-            Path p = path(l.via());
-            heights(p, g, i -> tallest(level, p, i, places, g));
-            paths.add(p);
-        }
-        Built b = new Built(plan.lines(), paths);
+        for (Path p : plan.paths()) heights(p, g, i -> tallest(level, p, i, places, g));
+        Built b = new Built(plan.lines(), plan.paths());
         save(level.getServer(), b);
         return b;
     }
@@ -605,6 +821,7 @@ public final class Railway {
             case 0x1EC8C8 -> "cyan_concrete";
             case 0x8A5CFF -> "purple_concrete";
             case 0xE2BA5C -> "yellow_concrete";
+            case 0xE23B3B -> "red_concrete";
             default -> "orange_concrete";
         };
     }

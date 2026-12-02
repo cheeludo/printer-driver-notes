@@ -37,6 +37,8 @@ public final class WorldMap {
     }
 
     public static final int ROAD_W = 9, RING_PAD = 60;
+    /** The world map's city: blocks of streets each way (a big one, about a thousand blocks across). */
+    public static final int CITY_SIZE = 26;
     /** For tests: what the last run did. */
     public static volatile String lastResult = "";
     public static final List<Line> lastLines = new ArrayList<>();
@@ -56,7 +58,7 @@ public final class WorldMap {
         if (!QUEUE.isEmpty()) return "Already building everything: " + QUEUE.size() + " places to go.";
         QUEUE.clear();
         var place = CityLife.place(server);
-        if (place == null || place.span() <= 0) QUEUE.add("city 8");
+        if (place == null || place.span() <= 0) QUEUE.add("city " + CITY_SIZE);
         QUEUE.add("airport");
         QUEUE.add("beach");
         for (Districts.Kind k : Districts.everything()) QUEUE.add(k.id());
@@ -64,6 +66,7 @@ public final class WorldMap {
         QUEUE.add("@garage");
         QUEUE.add("#roads");
         QUEUE.add("#rails");
+        QUEUE.add("#land");
         who = p;
         roadsQueued = false;
         // from now on this world's places are spread out wide (the districts on a ring 1600 out, the World Tour further)
@@ -172,6 +175,13 @@ public final class WorldMap {
             if (lastRail != null) for (int i = lastRail.lines().size() - 1; i >= 0; i--) QUEUE.add(0, "#rail " + i);
             return;
         }
+        if (cmd.equals("#land")) {
+            // the land in between: hills, forests, fields and ponds, kept flat round everything just built
+            var fs = Countryside.features(server);
+            Countryside.save(server, fs, lastGround != 0 ? lastGround : groundOf(server));
+            GirlfriendMod.LOGGER.info("[world map] land: {} places, roads and railway kept flat round", fs.size());
+            return;
+        }
         if (cmd.startsWith("#rail ")) {
             int i = Integer.parseInt(cmd.substring(6).trim());
             if (lastRail == null || i >= lastRail.lines().size()) return;
@@ -233,6 +243,7 @@ public final class WorldMap {
         int g = place != null ? place.ground() : who.blockPosition().getY() - 1;
         for (int r = 200; r < 6000; r += 100)
             for (int a = 0; a < 360; a += 15) {
+                if (a > 220 && a < 320) continue; // (north of the city: the railway's way out)
                 int x = cx + (int) Math.round(Math.cos(Math.toRadians(a)) * r) - w / 2, z = cz + (int) Math.round(Math.sin(Math.toRadians(a)) * r) - d / 2;
                 boolean ok = true;
                 for (Box b : all) if (b.hits(x, z, x + w, z + d, 50)) {

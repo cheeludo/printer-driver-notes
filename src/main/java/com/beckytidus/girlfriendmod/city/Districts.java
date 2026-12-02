@@ -61,6 +61,20 @@ public final class Districts {
         "Snowpeak Village: a cosy ski village under a snowy mountain. Chalets, a lit-up tree, an ice rink, hot springs and a chairlift to the top.", "Snowpeak Village");
     public static final Kind GYM = new Kind("gym", "🏋 Fitness club", FitnessClub.W, FitnessClub.D,
         "The fitness club: treadmills, the weights floor, a yoga studio, the changing room and a smoothie bar. Ask her for a workout date~", "the fitness club");
+    public static final Kind BROOKFIELD = new Kind("brookfield", "🏘 Brookfield", Towns.BW, Towns.BD,
+        "Brookfield: a classic small town. Main street shops, the town square with its bandstand, the town hall's clock tower, a church, houses on leafy streets, and the grand public library.", "Brookfield");
+    public static final Kind RIVERTON = new Kind("riverton", "🌉 Riverton", Towns.RW, Towns.RD,
+        "Riverton: a city on a river. Towers along the water, bridges across it, the riverwalk, and the glass Central Library by the park.", "Riverton");
+    public static final Kind ESTATES = new Kind("estates", "🏰 Crestview Estates", Estates.W, Estates.D,
+        "Crestview Estates: mansions on the hill behind the gates. A glass villa with an infinity pool, a Mediterranean villa, a white-columned manor, a stone chateau and more.", "Crestview Estates");
+    public static final Kind PINEHOLLOW = new Kind("pinehollow", "🌲 Pine Hollow", PineHollow.W, PineHollow.D,
+        "Pine Hollow: log cabins round a lake in the pines. Docks and canoes, a campfire circle, the trading post and the fire lookout tower.", "Pine Hollow");
+    public static final Kind PLAINS = new Kind("plains", "🌻 Golden Plains", GoldenPlains.W, GoldenPlains.D,
+        "Golden Plains: farm country as far as you can see. Huge fields of wheat, sunflowers, pumpkins and melons, an apple orchard, farmsteads with red barns and silos, a windmill and the grain elevator.", "Golden Plains");
+    public static final Kind SANDYPOINT = new Kind("sandypoint", "🏖 Sandy Point Beach", SandyPoint.W, SandyPoint.D,
+        "Sandy Point Beach: a long beach of soft sand on a clear lagoon. Dunes and beach grass, umbrellas and towels, lifeguard towers, the boardwalk, a pier and the breakwater.", "Sandy Point Beach");
+    /** The countryside towns: a ring of their own between the districts and the World Tour. */
+    public static final Kind[] TOWNS = {BROOKFIELD, RIVERTON, ESTATES, PINEHOLLOW, PLAINS, SANDYPOINT};
     /** Smaller places added later, each in a gap of its own (so nothing already built moves). */
     public static final Kind[] EXTRA = {GYM};
     /** The big ones out on the far ring of the spread-out world, each in a gap of its own. */
@@ -81,10 +95,11 @@ public final class Districts {
 
     /** Every district and every World Tour city. */
     public static Kind[] everything() {
-        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + FAR.length + EXTRA.length);
+        Kind[] out = java.util.Arrays.copyOf(ALL, ALL.length + TOUR.length + FAR.length + EXTRA.length + TOWNS.length);
         System.arraycopy(TOUR, 0, out, ALL.length, TOUR.length);
         System.arraycopy(FAR, 0, out, ALL.length + TOUR.length, FAR.length);
         System.arraycopy(EXTRA, 0, out, ALL.length + TOUR.length + FAR.length, EXTRA.length);
+        System.arraycopy(TOWNS, 0, out, ALL.length + TOUR.length + FAR.length + EXTRA.length, TOWNS.length);
         return out;
     }
 
@@ -125,6 +140,13 @@ public final class Districts {
                 case "coralbay" -> new BlockPos(x0 + s + 1400, g, z0 + s + 600);  // far south-east, by itself
                 case "snowpeak" -> new BlockPos(x0 - 1400, g, z0 - 900);          // far north-west
                 case "gym" -> new BlockPos(x0 + s + 40, g, z0 - Museum.D - 30 - 40 - FitnessClub.D); // north-east, past the museum
+                // the countryside towns, out past everything else on a small map: a row far to the south-west
+                case "brookfield" -> new BlockPos(x0 - 2600, g, z0 + 1400);
+                case "riverton" -> new BlockPos(x0 - 2100, g, z0 + 1400);
+                case "estates" -> new BlockPos(x0 - 1560, g, z0 + 1400);
+                case "pinehollow" -> new BlockPos(x0 - 1040, g, z0 + 1400);
+                case "plains" -> new BlockPos(x0 - 2600, g, z0 + 1900);
+                case "sandypoint" -> new BlockPos(x0 - 1860, g, z0 + 1900);
                 default -> WorldTour.city(k.id()) != null ? WorldTour.slot(x0, z0, s, g, k.id()) // the World Tour: a grid far to the east
                     : new BlockPos(x0 + s + 40, g, z0 + s + 240);              // the bridge: south-east (past the airport)
             };
@@ -234,6 +256,12 @@ public final class Districts {
             case "coralbay" -> CoralBay.build(level, p, origin, progress, done);
             case "snowpeak" -> Snowpeak.build(level, p, origin, progress, done);
             case "gym" -> FitnessClub.build(level, p, origin, progress, done);
+            case "brookfield" -> Towns.buildBrookfield(level, p, origin, progress, done);
+            case "riverton" -> Towns.buildRiverton(level, p, origin, progress, done);
+            case "estates" -> Estates.build(level, p, origin, progress, done);
+            case "pinehollow" -> PineHollow.build(level, p, origin, progress, done);
+            case "plains" -> GoldenPlains.build(level, p, origin, progress, done);
+            case "sandypoint" -> SandyPoint.build(level, p, origin, progress, done);
             default -> {
                 WorldTour.City c = WorldTour.city(k.id());
                 if (c != null) WorldTour.build(level, p, c, origin, progress, done);
