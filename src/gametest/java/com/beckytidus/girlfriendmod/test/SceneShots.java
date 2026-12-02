@@ -213,13 +213,13 @@ public class SceneShots implements FabricClientGameTest {
                     sp.getServer().runOnServer(SceneStage::ping);
                     ctx.waitTicks(id.equals("beach_house") ? 40 : 2);
                     ctx.runOnClient(mc -> orbit(mc, yaw, op, od));
-                    checkedShot(ctx, id + "_" + names[i]); // (an empty one taken again, like every other picture)
+                    ctx.takeScreenshot(id + "_" + names[i]);
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_{} {}", id, names[i], lastCam);
                 }
                 ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 28 : 4.2));
                 ctx.waitTicks(2);
                 ctx.runOnClient(mc -> orbit(mc, 45, 55, id.equals("beach_house") ? 28 : 4.2));
-                checkedShot(ctx, id + "_5_above");
+                ctx.takeScreenshot(id + "_5_above");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_5_above {}", id, lastCam);
                 orbitCentre = null;
                 if (id.equals("toy_bigscreen")) {
@@ -4546,7 +4546,7 @@ public class SceneShots implements FabricClientGameTest {
                 npOk &= gOk;
                 if (gO != null) {
                     shot(ctx, sp, gO, look(320, 50, 470, 320, 0, 360), "plains_fields");
-                    shot(ctx, sp, gO, look(400, 14, 80, 400, 16, 28), "plains_windmill");
+                    shot(ctx, sp, gO, look(400, 18, 96, 400, 16, 28), "plains_windmill");
                     shot(ctx, sp, gO, look(110, 20, 110, 60, 6, 30), "plains_farmstead");
                 }
                 // Sandy Point
@@ -8199,7 +8199,12 @@ public class SceneShots implements FabricClientGameTest {
             String cli = ctx.computeOnClient(mc -> mc.player == null ? "?" : String.format(java.util.Locale.ROOT, "game you=%.1f,%.1f,%.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ()));
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK eyes_clear {} eyesIn={} | {} | {} FAIL", name, eyes, srv, cli);
         }
-        checkedShot(ctx, name);
+        retakeMayMoveYou = true;
+        try {
+            checkedShot(ctx, name);
+        } finally {
+            retakeMayMoveYou = false;
+        }
         if (TestPlan.debugRender()) rebuiltShot(ctx, name);
         sp.getServer().runOnServer(server -> hover(server.getPlayerList().getPlayers().get(0), false, flyWas));
     }
@@ -8339,6 +8344,9 @@ public class SceneShots implements FabricClientGameTest {
         freshRefreshes++;
     }
 
+    /** Whether a retake may move you away and back (only while picturing places: shot() sets it). */
+    static boolean retakeMayMoveYou;
+
     static void checkedShot(ClientGameTestContext ctx, String name) {
         // (one of her own questions popping up mid-test once covered a row of outfit pictures: never in a picture)
         if (ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen)) {
@@ -8383,15 +8391,18 @@ public class SceneShots implements FabricClientGameTest {
         // still empty (the game said everything was drawn, and the picture was sky): you brought right up beside the
         // camera, the view rebuilt from scratch, a longer wait, and once more
         if (still != null) {
-            // (away out of range first, so your game lets go of every chunk here and loads them all afresh on the way back)
-            if (SP != null) SP.getServer().runOnServer(server -> {
+            // (away out of range first, so your game lets go of every chunk here and loads them all afresh on the way
+            // back: only for pictures of places, where you're just the camera; in a scene, moving you would break it)
+            if (SP != null && retakeMayMoveYou) SP.getServer().runOnServer(server -> {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 pl.teleportTo(server.overworld(), camNow.x + 4000, camNow.y, camNow.z, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
             });
-            ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow.add(4000, 0, 0));
-            ctx.waitTicks(60);
-            ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow);
-            if (SP != null) SP.getServer().runOnServer(server -> {
+            if (retakeMayMoveYou) {
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow.add(4000, 0, 0));
+                ctx.waitTicks(60);
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camNow);
+            }
+            if (SP != null && retakeMayMoveYou) SP.getServer().runOnServer(server -> {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 pl.teleportTo(server.overworld(), camNow.x, camNow.y, camNow.z, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
             });
