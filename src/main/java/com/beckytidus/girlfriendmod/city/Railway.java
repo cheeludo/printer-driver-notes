@@ -38,7 +38,7 @@ public final class Railway {
     /** Centre to centre of the two tracks; how far inside a place's near edge the line passes; the gentlest-curve cap. */
     public static final double TRACK_GAP = 7, PASS_BY = 70, R_CAP = 9000, CITY_GAP = 120;
     /** The lanes through the gap (how far either side of the gap's middle): out of the city, back in, and between rings. */
-    public static final double LANE_A = 250, LANE_C = 650, LANE_D = 450;
+    public static final double LANE_A = 330, LANE_C = 650, LANE_D = 450;
     /** The gap the line uses to go out and come back: this way from the city (degrees; -90 = north). */
     public static final double GAP_ANGLE = -90;
     /** How far round a ring (blocks) a place must be from the gap's lanes, so the turns either side can be wide. */
@@ -142,7 +142,7 @@ public final class Railway {
         }
         for (double[] q : ringPts.get(0)) rMin0 = Math.min(rMin0, q[1]);
         // the lanes, narrower for a small map
-        double a = Math.min(LANE_A, 0.15 * rMin0), lc = Math.min(LANE_C, 0.4 * rMin0), ld = Math.min(LANE_D, 0.28 * rMin0);
+        double a = Math.min(LANE_A, 0.2 * rMin0), lc = Math.min(LANE_C, 0.4 * rMin0), ld = Math.min(LANE_D, 0.28 * rMin0);
         double vs = (city == null ? 0 : reach(city, dx, dz)) + CITY_GAP;
         List<double[]> uv = new ArrayList<>();
         // Central Station: along the city's edge, east to west
