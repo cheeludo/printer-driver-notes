@@ -250,9 +250,15 @@ public final class Sports {
                 if (gf.getCloseness() == Closeness.HAND && gf.getClosenessPartner() == p.getId()) {
                     gf.setCloseness(Closeness.SKATE, p.getId());
                     skates++;
-                } else if ((!c.onIce || now - c.iceSince < 100) && gf.getCloseness() == Closeness.NONE && Closeness.start(gf, p, Closeness.SKATE) == null) {
-                    skates++;
-                    c.iceSince = -1000; // (once she's skated with you, letting go on the ice is up to you)
+                } else if ((!c.onIce || now - c.iceSince < 100) && gf.getCloseness() == Closeness.NONE && !gf.isSulking()) {
+                    if (gf.distanceToSqr(p) > 5 * 5) {
+                        // a few blocks behind you: she skates over to you first (the moment to take your hand waits for her)
+                        gf.getNavigation().moveTo(p, 1.3);
+                        if (c.iceSince != -1000) c.iceSince = now;
+                    } else if (Closeness.start(gf, p, Closeness.SKATE) == null) {
+                        skates++;
+                        c.iceSince = -1000; // (once she's skated with you, letting go on the ice is up to you)
+                    }
                 }
             }
         } else if (gf != null && gf.getCloseness() == Closeness.SKATE && gf.getClosenessPartner() == p.getId()) {

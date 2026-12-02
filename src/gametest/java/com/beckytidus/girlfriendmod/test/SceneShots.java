@@ -5964,7 +5964,7 @@ public class SceneShots implements FabricClientGameTest {
                         com.beckytidus.girlfriendmod.interaction.Closeness.stop(g, pl, false);
                         g.life().settle(); // (not pouting from something earlier)
                         g.asks().cancel(pl, true);
-                        g.teleportTo(pl.getX() + 1, pl.getY(), pl.getZ() + 1);
+                        g.teleportTo(pl.getX() + 2, pl.getY(), pl.getZ() + 7); // (a few blocks behind you: she has to skate over to you)
                     });
                     ctx.waitTicks(40);
                     ctx.runOnClient(mc -> {
@@ -5975,18 +5975,28 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     ctx.waitTicks(2);
                     ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                    // (walk until she has your hand, up to 6 seconds: a busy server takes longer)
-                    for (int w = 0; w < 120; w += 5) {
+                    // (walk onto the ice and a little way in, until she has your hand or 3 seconds; then stand and give her up to
+                    // 6 more seconds to skate over: she started further back than she can reach, so she has to come to you)
+                    boolean got = false;
+                    for (int w = 0; w < 60 && !got; w += 5) {
                         ctx.waitTicks(5);
-                        if (sp.getServer().computeOnServer(server -> skating(server))) break;
+                        got = sp.getServer().computeOnServer(server -> skating(server));
                     }
                     ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                    for (int w = 0; w < 120 && !got; w += 5) {
+                        ctx.waitTicks(5);
+                        got = sp.getServer().computeOnServer(server -> skating(server));
+                    }
                     ctx.waitTicks(10);
                     riOut.append("skate=").append((Object) sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
-                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input skate: you at {} on ice={}", pl.blockPosition().toShortString(), pl.level().getBlockState(pl.blockPosition().below()).getBlock());
                         boolean on = skating(server);
                         var mine = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+                        var lg = liveGirl(server, pl);
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input skate: you at {} on ice={} | her: same={} at {} dist={} closeness={} busy={} sulking={} skating={}",
+                            pl.blockPosition().toShortString(), pl.level().getBlockState(pl.blockPosition().below()).getBlock(),
+                            mine == lg, mine == null ? "none" : mine.blockPosition().toShortString(), mine == null ? -1 : String.format(java.util.Locale.ROOT, "%.1f", mine.distanceTo(pl)),
+                            mine == null ? -1 : mine.getCloseness(), mine != null && mine.isInInteraction(), mine != null && mine.isSulking(), on);
                         if (mine != null) com.beckytidus.girlfriendmod.interaction.Closeness.stop(mine, pl, false);
                         return on;
                     }));
