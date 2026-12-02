@@ -111,7 +111,7 @@ public final class DesertTown {
                 if (d <= r) top = h;
                 else if (d <= r + 8) top = (int) Math.round(h * 0.35 * (1 - (d - r) / 8)); // the scree slope at its foot
                 else continue;
-                for (int y = 1; y <= top; y++) b.set(cx + dx, g + y, cz + dz, mc(layers[(y / 3) % layers.length]));
+                for (int y = 1; y <= top; y++) b.set(cx + dx, g + y, cz + dz, mc(layers[Math.floorMod(y / 3, layers.length)]));
             }
         buttes++;
     }

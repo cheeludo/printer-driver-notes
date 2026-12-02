@@ -8,7 +8,21 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
 - Desktop\claude: mod\girlfriend-mod-2.4.0.jar (fb75d47, full run 245/245, no empty pictures), world\girlfriend-world.zip (big
   city, the six countryside towns, countryside land, twin-track railway), README.txt, map overview.png, Valerie Editor.html,
   HOW TO ADD HER VOICE.txt (also on the Desktop). The jar is in installations\Fabric Loader 26.3\mods too.
-- In progress (Dec 2, 08:40): the ocean update is built (Sunset Shores, West Harbor, Isla Azure, Palm Cay, ships,
+- Dec 2 evening/night (his asks: "add more things all around, small details, more cities, racecars, an F1 GTR in papaya
+  (regular short tail, not longtail)", "golden/metallic clothes that reflect with RTX", "RTX vehicles", "gold widebody
+  911s (RWB-style) with trucks that carry them", "a city nearly identical to Los Angeles", "a mall like Ontario Mills",
+  "add buildings of whatever you'd like"; his PC is OFF tonight: build and test in CI, deliver when he's back on).
+  Done and pushed (all fictional names, no logos): GT race car (kind 7, GtCar.java), LabPBR car paint textures
+  (tools/make_car_paint.py; gloss/gold/chrome finishes, Customs "finish"), widebody classic (kind 9) + car hauler
+  (kind 8, loads 6 cars off its ramps), metallic + sequins clothing patterns and 9 gold/chrome pieces (make_clothes11),
+  Sunrise Outlets (OutletMall), Los Angeles (LosAngeles + LaLandmarks, far ring), Apex Raceway, Dustwater (desert
+  town), Altenburg (walled old town), 9 new roadside detail kinds incl. wired power poles. Tests for all in
+  SceneShots/LogicTest/TESTING.md. Still to do: check CI, full scenes run + look at every picture, world-map run (the
+  world must be rebuilt with all the new places), then deliver jar + world (Desktop\claude, mods, saves) when his PC
+  is on. Honest note for him: shader reflections work on the cars (LabPBR maps) with Iris + a LabPBR shader pack; her
+  clothes are drawn as one combined picture at runtime so shaders can't give them real reflections (the metal is
+  painted in).
+- Earlier (Dec 2, 08:40): the ocean update is built (Sunset Shores, West Harbor, Isla Azure, Palm Cay, ships,
   roadside details) and the land is now built INTO the world everywhere (no lazy drawing: he wants it static and fixed;
   he said a multi-GB world is fine). 23 outfits from his pictures (make_clothes8/9) and two-tone hair (Black & orange).
   Desktop\claude refreshed (editor, skins, README, outfit previews; the editor also directly on the Desktop).
