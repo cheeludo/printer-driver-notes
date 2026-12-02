@@ -8315,6 +8315,28 @@ public class SceneShots implements FabricClientGameTest {
         f = ctx.takeScreenshot(name);
         String still = emptyPicture(f);
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} again: {}", name, still == null ? "fine now" : still);
+        // still empty (the game said everything was drawn, and the picture was sky): you brought right up beside the
+        // camera, the view rebuilt from scratch, a longer wait, and once more
+        if (still != null) {
+            if (SP != null) SP.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                pl.teleportTo(server.overworld(), camNow.x, camNow.y, camNow.z, java.util.Set.of(), pl.getYRot(), pl.getXRot(), true);
+            });
+            ctx.waitTicks(20);
+            ctx.runOnClient(mc -> {
+                try {
+                    mc.levelRenderer.getClass().getMethod("allChanged").invoke(mc.levelRenderer); // (as F3+A)
+                } catch (Exception e) {
+                    int rd = mc.options.renderDistance().get();
+                    mc.options.renderDistance().set(Math.max(2, rd - 2));
+                    mc.options.renderDistance().set(rd);
+                }
+            });
+            settle(ctx, 200, 800);
+            f = ctx.takeScreenshot(name);
+            still = emptyPicture(f);
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} a third time: {}", name, still == null ? "fine now" : still);
+        }
     }
 
     /** Null if the picture has something in it, or what's wrong (the same rule as the report's). */
