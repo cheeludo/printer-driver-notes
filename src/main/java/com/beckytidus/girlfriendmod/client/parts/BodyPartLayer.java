@@ -156,6 +156,11 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             float sx = g.hairSwingX, sz = g.hairSwingZ;
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.torso(pose, vc, shape, true, true, light, overlay));
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.hairPanel(pose, vc, shape, sx, sz, light, overlay));
+            // a tie-front top's knot: real cloth tied under her bust (wherever her bust's size and shape put it)
+            if (g.knot) {
+                float[] kc = KnotModel.centre(g.bustSize, com.beckytidus.girlfriendmod.content.FigureShapes.paintedBust(g.bustShape), FigureLook.isRound());
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> KnotModel.draw(pose, vc, kc[0], kc[1], light, overlay));
+            }
             // a skirt that flows: real cloth round her hips
             if (g.skirtLength > 0) {
                 int len = g.skirtLength, layer = g.skirtLayer;

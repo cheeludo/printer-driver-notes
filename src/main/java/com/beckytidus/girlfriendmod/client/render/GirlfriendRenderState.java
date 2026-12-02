@@ -24,6 +24,8 @@ public class GirlfriendRenderState extends AvatarRenderState {
     public float hairSwingX, hairSwingZ, landSquash;
     /** Her flowing skirt: how long (pixels, 0 = none), which layer it's painted on, how full, its flare round the hem and its twist. */
     public int skirtLength, skirtLayer;
+    /** A tie-front top's knot this frame (drawn as real cloth under her bust). */
+    public boolean knot;
     /** What she's wearing this frame (for the skirt). */
     public String skirtLook = "";
     public float skirtFullness, skirtTwist;

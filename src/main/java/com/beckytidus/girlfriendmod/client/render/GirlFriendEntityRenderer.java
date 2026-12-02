@@ -188,6 +188,7 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
         state.squish = Math.min(1f, sq + 0.65f * entity.clientSquish);
         HairPhysics.update(entity, state, now, partialTick);
         SkirtPhysics.update(entity, state, state.skirtLook, now, partialTick);
+        state.knot = com.beckytidus.girlfriendmod.client.parts.KnotModel.knotIn(state.skirtLook);
     }
 
     /**

@@ -7223,7 +7223,7 @@ public class SceneShots implements FabricClientGameTest {
                     "tube_top:F4F0E8:F4F0E8:solid;skirt:1E1E22:1E1E22:latex",
                     // from his pictures of 2 December (the gown with the gothic choker), each also with her hair black and orange
                     "side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown:1E1E22:1E1E22:solid;gothic_lace_choker:1E1E22:1E1E22:solid", "floral_pajama_romper",
-                    "fitted_top_skinny_jeans", "crop_tee_lounge_set",
+                    "fitted_top_skinny_jeans", "crop_tee_lounge_set", "seaweed_tie_front_set",
                     // his second set of 2 December (the long-sleeve bodysuit with fishnet tights, as in his picture)
                     "bow_corset_garter_set", "high_neck_bodysuit:2C2E36:2C2E36:solid;thin_fishnet_tights:1E1E22:1E1E22:solid", "high_neck_sleeveless_bodysuit", "scoop_highcut_bodysuit", "tie_front_crop_set", "zip_long_sleeve_set", "collar_tee_pleated_skirt", "pastel_print_bikini", "striped_micro_bikini", "tricolour_flag_bikini", "banded_bralette_set", "heather_band_set", "floral_underwire_set", "metallic_triangle_bikini", "sparkle_plunge_sling", "coral_lace_garter_set", "oring_halter_lace_set"};
                 java.util.Set<String> twoTone = java.util.Set.of("side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "crop_tee_lounge_set");
@@ -7260,6 +7260,29 @@ public class SceneShots implements FabricClientGameTest {
                         checkedShot(ctx, "gym_" + shotName + "_" + names[v]);
                     }
                 }
+                // the Seaweed top's knot: real cloth under her bust, close up, at two bust sizes; drawn by the game each frame
+                StringBuilder knot = new StringBuilder();
+                boolean knotOk = true;
+                for (float bs : new float[]{1.0f, 2.2f}) {
+                    sp.getServer().runOnServer(server -> {
+                        var g = SceneStage.girl();
+                        if (g == null) return;
+                        g.setHairDirect("");
+                        g.setBustSize(bs);
+                        g.wearTemporarily("seaweed_tie_front_set:F4F0E8:F4F0E8:solid", 2400);
+                    });
+                    ctx.waitTicks(10);
+                    long k0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.KnotModel.drawn);
+                    for (float off : new float[]{8, 60}) {
+                        ctx.runOnClient(mc -> around(mc, off, 1.25));
+                        ctx.waitTicks(3);
+                        ctx.runOnClient(mc -> around(mc, off, 1.25));
+                        checkedShot(ctx, "gym_seaweed_knot_" + (bs > 1.5f ? "full" : "natural") + "_" + (off < 30 ? "front" : "side"));
+                    }
+                    long k1 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.KnotModel.drawn);
+                    knot.append(" bust").append(bs).append(" knotsDrawn=").append(k1 - k0);
+                    knotOk &= k1 - k0 > 0;
+                }
                 ctx.runOnClient(SceneShots::restore);
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
@@ -7269,6 +7292,7 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     SceneStage.stop(server);
                 });
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK seaweed_knot{} {}", knot, knotOk ? "PASS" : "FAIL");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gym_outfits {} {}", worn, wornOk == gym.length ? "PASS" : "FAIL");
                 ctx.waitTicks(10);
             }

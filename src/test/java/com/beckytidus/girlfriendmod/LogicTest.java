@@ -1176,6 +1176,58 @@ class LogicTest {
     }
 
     @Test
+    void theSeaweedTopsKnotIsRealClothUnderHerBust() throws Exception {
+        var KM = com.beckytidus.girlfriendmod.client.parts.KnotModel.class;
+        var def = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/girlfriend-mod-content/clothes/seaweed_tie_front_set.json"))).getAsJsonObject();
+        assertTrue(def.get("knot").getAsBoolean(), "the knot isn't switched on");
+        assertEquals("Special/Special Clothing", def.get("category").getAsString());
+        float[][] pieces = com.beckytidus.girlfriendmod.client.parts.KnotModel.pieces();
+        assertEquals(4, pieces.length, "two flaps and two ends");
+        for (float bust = 0.5f; bust <= 3.01f; bust += 0.25f)
+            for (int shape = 0; shape <= 4; shape++)
+                for (boolean round : new boolean[]{false, true}) {
+                    float[] painted = com.beckytidus.girlfriendmod.content.FigureShapes.paintedBust(shape);
+                    float[] c = com.beckytidus.girlfriendmod.client.parts.KnotModel.centre(bust, painted, round);
+                    String at = "bust " + bust + " shape " + shape + (round ? " round" : "");
+                    // right under her bust, on the top's hem (rows 4.8..7.2 of her body)
+                    assertTrue(c[0] >= 4.8f && c[0] <= 7.2f, at + ": the knot at row " + c[0]);
+                    if (!round) {
+                        float k = Math.max(0.5f, bust), under = 22.4f + 0.45f * k + painted[2] + (1.3f + 0.5f * k) * painted[1] - 20f;
+                        assertTrue(c[0] >= Math.min(7.2f, under) - 0.05f, at + ": the knot rides up onto her bust (" + c[0] + " vs " + under + ")");
+                    }
+                    // every bit of the cloth in front of her body, and within her width there
+                    float kz = c[1] + com.beckytidus.girlfriendmod.client.parts.KnotModel.KNOT[2];
+                    assertTrue(kz < -2f, at + ": the knot's middle goes into her (" + kz + ")");
+                    for (float[] p : pieces)
+                        for (float t = 0; t <= 1.0001f; t += 0.05f) {
+                            float u = 1 - t, a = u * u * u, b = 3 * u * u * t, cc = 3 * u * t * t, d = t * t * t;
+                            float x = a * p[0] + b * p[3] + cc * p[6] + d * p[9], y = a * p[1] + b * p[4] + cc * p[7] + d * p[10], z = a * p[2] + b * p[5] + cc * p[8] + d * p[11];
+                            float depth = (p[14] + (p[15] - p[14]) * t) / 2, width = (p[12] + (p[13] - p[12]) * t) / 2;
+                            assertTrue(c[1] + z + depth < -2f + 1e-4f, at + ": the cloth goes into her at t=" + t);
+                            float halfHere = com.beckytidus.girlfriendmod.client.parts.FigureModel.width(c[0] + y, new com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape(1, 1, 1, 1)) / 2;
+                            assertTrue(Math.abs(x) + width < halfHere, at + ": the cloth hangs off her side at t=" + t);
+                        }
+                }
+        // flaps fan up and out, ends hang down; the two sides mirror each other
+        for (int i = 0; i < 4; i += 2) {
+            assertTrue(pieces[i][10] < pieces[i][1] && Math.abs(pieces[i][9]) > Math.abs(pieces[i][0]), "a flap doesn't go up and out");
+            assertTrue(pieces[i + 1][10] > pieces[i + 1][1] + 2, "an end doesn't hang down");
+        }
+        for (int j = 0; j < 16; j++) assertEquals(j % 3 == 0 && j < 12 ? -pieces[2][j] : pieces[2][j], pieces[0][j], 1e-6, "the two flaps aren't mirrored at " + j);
+        // its picture: the word on the band all the way round, the swatch the knot's cloth comes from
+        var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/seaweed_tie_front_set.png"));
+        int ink = 0;
+        for (int y = 231; y < 236; y++) for (int x = 128; x < 320; x++) if ((im.getRGB(x, y) & 0xFFFFFF) == 0x18141C) ink++;
+        assertTrue(ink > 250, "SEAWEED isn't written round the band (" + ink + " pixels)");
+        float[] sw = com.beckytidus.girlfriendmod.client.parts.KnotModel.SWATCH;
+        for (int y = (int) (sw[1] * 8); y < sw[3] * 8; y++)
+            for (int x = (int) (sw[0] * 8); x < sw[2] * 8; x++) {
+                int px = im.getRGB(x, y), r = (px >> 16) & 0xFF, g = (px >> 8) & 0xFF, b = px & 0xFF;
+                assertTrue(((px >>> 24) & 0xFF) == 255 && Math.abs(r - g) < 3 && Math.abs(g - b) < 3 && r > 150, "the knot's swatch isn't plain fabric at " + x + "," + y);
+            }
+    }
+
+    @Test
     void twoToneHairGoesFromItsRootsToItsEnds() {
         var CT = com.beckytidus.girlfriendmod.client.clothes.ClothesTextures.class;
         int roots = 0x1A1618, ends = 0xE0601C;
@@ -1217,7 +1269,7 @@ class LogicTest {
             // (from his pictures of 2 December)
             "side_tie_bikini", "halter_crop_biker_set", "laceup_slit_gown", "floral_pajama_romper", "fitted_top_skinny_jeans", "crop_tee_lounge_set",
             // (his second set of 2 December: no brand names or logos, the superhero suits plain bodysuits)
-            "bow_corset_garter_set", "high_neck_bodysuit", "high_neck_sleeveless_bodysuit", "scoop_highcut_bodysuit", "tie_front_crop_set", "zip_long_sleeve_set", "collar_tee_pleated_skirt", "pastel_print_bikini", "striped_micro_bikini", "tricolour_flag_bikini", "banded_bralette_set", "heather_band_set", "floral_underwire_set", "metallic_triangle_bikini", "sparkle_plunge_sling", "coral_lace_garter_set", "oring_halter_lace_set"}) {
+            "seaweed_tie_front_set", "bow_corset_garter_set", "high_neck_bodysuit", "high_neck_sleeveless_bodysuit", "scoop_highcut_bodysuit", "tie_front_crop_set", "zip_long_sleeve_set", "collar_tee_pleated_skirt", "pastel_print_bikini", "striped_micro_bikini", "tricolour_flag_bikini", "banded_bralette_set", "heather_band_set", "floral_underwire_set", "metallic_triangle_bikini", "sparkle_plunge_sling", "coral_lace_garter_set", "oring_halter_lace_set"}) {
             var im = javax.imageio.ImageIO.read(new java.io.File("src/main/resources/assets/girlfriend-mod/textures/clothes/" + id + ".png"));
             assertNotNull(im, id);
             java.util.function.BiPredicate<Integer, Integer> on = (x, y) -> ((im.getRGB(x, y) >>> 24) & 0xFF) == 255;

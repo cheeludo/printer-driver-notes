@@ -28,6 +28,8 @@ public final class ClothingDef {
     public final String category;
     /** A real skirt that flows (it flares when she twirls and blows in the wind): how full it is, 0 = painted on only. */
     public final float flow;
+    /** A tie-front top's knot, drawn as real 3D cloth under her bust (client.parts.KnotModel). */
+    public final boolean knot;
 
     private ClothingDef(String id, JsonObject j) {
         this.id = id;
@@ -42,6 +44,8 @@ public final class ClothingDef {
         this.overHair = j.has("over_hair") && j.get("over_hair").getAsBoolean();
         this.flow = j.has("flow") ? Math.clamp(j.get("flow").getAsFloat(), 0f, 2f) : 0f;
         if (flow > 0 && !slot.equals("bottom") && !slot.equals("outfit")) throw new IllegalArgumentException("only bottoms and outfits can flow");
+        this.knot = j.has("knot") && j.get("knot").getAsBoolean();
+        if (knot && !slot.equals("top") && !slot.equals("outfit")) throw new IllegalArgumentException("only tops and outfits can have a knot");
         String cat = j.has("category") ? j.get("category").getAsString().trim() : "";
         this.category = cat.contains("/") ? cat : group(slot) + "/" + (cat.isEmpty() ? autoShelf(slot, tags, (id + " " + name).toLowerCase(Locale.ROOT)) : cat);
     }

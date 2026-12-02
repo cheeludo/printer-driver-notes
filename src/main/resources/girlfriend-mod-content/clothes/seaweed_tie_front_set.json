@@ -1,0 +1,12 @@
+{
+  "name": "Seaweed Tie-Front Set",
+  "slot": "outfit",
+  "cost": 4,
+  "tags": [
+    "light"
+  ],
+  "default_color": "#F4F0E8",
+  "category": "Special/Special Clothing",
+  "knot": true,
+  "texture": "seaweed_tie_front_set"
+}

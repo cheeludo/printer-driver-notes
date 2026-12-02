@@ -299,6 +299,8 @@ sparkle plunge sling suit, coral lace garter set, O-ring halter lace set: no bra
 plain bodysuits in one colour) cover both cups fully (the tube top on its own too), the front of her hips down between her legs, the middle of her seat, and the inside top of
 each leg. No clothes picture has the stray triangle of fabric by her shoulder (a helper once put the left leg's bit
 of a bottom there: seven pieces had it). In the game they're pictured on her front, side and back with the gym sets
-(`gym_outfits`), the six from 2 December with her hair two-tone (black roots into orange ends: the "Black & orange"
+(`gym_outfits`), the Seaweed tie-front set (its knot real 3D cloth: `seaweed_knot` checks the game draws it, close-up pictures at a natural and a full bust, front and side;
+logic test: right under her painted or round bust at every size and shape, all of it in front of her body and within
+her width, flaps up and out, ends down, mirrored, SEAWEED written round the band, the knot's fabric swatch plain), the six from 2 December with her hair two-tone (black roots into orange ends: the "Black & orange"
 look in her Hair menu; logic test: the roots on top of her head, the ends on her long strands, a smooth blend down
 the sides that never steps back, and the look's colour read as one colour, two, or none).
