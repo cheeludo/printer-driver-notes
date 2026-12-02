@@ -1,5 +1,5 @@
 # The game tests: the real game client (under a virtual display) runs every scene and every feature check and
-# takes pictures. A full run is split into 5 parts that run at the same time; a report job then puts the parts
+# takes pictures. A full run is split into 7 parts that run at the same time; a report job then puts the parts
 # together, looks at every picture, and fails if any check failed, crashed, gave no verdict, or a picture is empty.
 # Results (REPORT.md, logs, pictures) go to the scene-shots branch.
 name: scene-screenshots
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: "Only these tests (comma-separated names). Empty = everything, in 5 parts at once."
+        description: "Only these tests (comma-separated names). Empty = everything, in 7 parts at once."
         required: false
         default: ""
 
@@ -35,7 +35,7 @@ jobs:
     steps:
       - id: p
         run: |
-          if [ -n "${{ inputs.scenes }}" ]; then echo 'parts=["0/1"]' >> "$GITHUB_OUTPUT"; else echo 'parts=["0/5","1/5","2/5","3/5","4/5"]' >> "$GITHUB_OUTPUT"; fi
+          if [ -n "${{ inputs.scenes }}" ]; then echo 'parts=["0/1"]' >> "$GITHUB_OUTPUT"; else echo 'parts=["0/7","1/7","2/7","3/7","4/7","5/7","6/7"]' >> "$GITHUB_OUTPUT"; fi
 
   shots:
     needs: plan

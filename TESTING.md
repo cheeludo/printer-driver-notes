@@ -46,7 +46,7 @@ past the tests, a test that would have caught it is added in the same change.
    - Every interaction is acted out on the picture stage. A scene she says no to fails `stage_scenes` (only the limo,
      jet and train nights, which need the ride and are started by their own tests, may). Each staged scene starts with her
      calm: a fight that started on its own between scenes once left her pouting and refusing 20 scenes unnoticed.
-   - A full run is split into 5 parts that run at the same time (`TestPlan`); the World Tour has the fifth to itself. Any test can also run alone:
+   - A full run is split into 7 parts that run at the same time (`TestPlan`); the World Tour has the fifth to itself, the places added on 2 December the sixth, Los Angeles the seventh. Any test can also run alone:
      `GF_SCENES=name` pulls in what it needs, e.g. the city for city tests.
    - Real input is used for the main actions (`real_input`):
      - right-click a shop bell;

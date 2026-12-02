@@ -12,7 +12,8 @@ import java.util.stream.Collectors;
  * the city built).</li>
  * <li>GF_SHARD=k/n: the full run split across n machines at once; this one does part k. The stage scenes are dealt
  * out between the first two parts, the city tests (which build on each other) stay together in one part, and the
- * districts and the rest go to the others, the World Tour to a fifth.</li>
+ * districts and the rest go to the others, the World Tour to a fifth, the places added on 2 December to a sixth and
+ * Los Angeles to a seventh.</li>
  * </ul>
  */
 final class TestPlan {
@@ -21,8 +22,12 @@ final class TestPlan {
         "city_traffic", "car_customs", "heli_fly", "city_club", "chauffeur", "limo", "private_jet", "train", "street_race", "city_beach", "city_police", "city_courier", "city_date",
         "city_properties", "night_drive", "city_map", "city_districts", "city_roads");
     /** The districts and their features: each builds its own. */
-    static final List<String> DISTRICTS = List.of("new_places", "countryside", "coast", "ocean", "outlet_mall", "los_angeles", "raceway", "new_towns", "neon_city", "fitness_club", "coral_bay", "snowpeak", "drift_park", "downtown", "sky_planes", "theme_park", "suburbs", "makeout", "big_rigs", "street_signals",
+    static final List<String> DISTRICTS = List.of("new_places", "countryside", "coast", "ocean", "neon_city", "fitness_club", "coral_bay", "snowpeak", "drift_park", "downtown", "sky_planes", "theme_park", "suburbs", "makeout", "big_rigs", "street_signals",
         "industry_farms", "city_talk", "luxe_mall", "phone_apps", "sports_park", "civic_help", "real_input", "save_reload", "date_days");
+
+    /** The places added on 2 December (big builds): a part of their own, and Los Angeles (the biggest) another. */
+    static final List<String> NEW_PLACES = List.of("outlet_mall", "raceway", "new_towns");
+    static final List<String> BIG = List.of("los_angeles");
 
     /** The World Tour: every mini city built and every photo spot's postcard taken (big: a part of its own). */
     static final List<String> TOUR = List.of("world_tour");
@@ -60,6 +65,8 @@ final class TestPlan {
         if (CITY.contains(name)) return 2 % N;
         if (DISTRICTS.contains(name)) return 3 % N;
         if (TOUR.contains(name)) return 4 % N;
+        if (NEW_PLACES.contains(name)) return (N >= 7 ? 5 : 3) % N;
+        if (BIG.contains(name)) return (N >= 7 ? 6 : 3) % N;
         return (N >= 4 ? 2 : 1) % N; // the UI and life checks: small, they go with the city part
     }
 
