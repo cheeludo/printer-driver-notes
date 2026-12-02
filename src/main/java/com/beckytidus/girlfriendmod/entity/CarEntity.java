@@ -36,6 +36,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CarEntity extends Mob {
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    /** The paint's finish over its colour: {@link #GLOSS}, {@link #GOLD} (metallic gold, whatever the colour) or {@link #CHROME}. */
+    private static final EntityDataAccessor<Integer> FINISH = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    public static final int GLOSS = 0, GOLD = 1, CHROME = 2;
+    public static final String[] FINISHES = {"Gloss", "Gold", "Chrome"};
     /** Neon underglow colour (a dye id), or -1 for none; and which horn it has (see {@link #HORNS}). */
     private static final EntityDataAccessor<Integer> UNDERGLOW = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> HORN = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
@@ -52,6 +56,8 @@ public class CarEntity extends Mob {
     /** A hired limo (see {@link com.beckytidus.girlfriendmod.ride.Limo}): its driver drives, it can't be taken, it leaves when you're done. */
     private static final EntityDataAccessor<Boolean> RENTAL = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     public static final int LIMO = 6;
+    /** The GT race car: a 90s endurance racer, the driver in the middle, a passenger seat set back on the right. */
+    public static final int GT = 7;
     /** For the limo: ticks it's stood empty, ticks you've been riding, and who hired it. */
     public int limoIdle, limoRide;
     /** The champagne's been offered this ride (it waits for her if she was busy asking something else). */
@@ -77,17 +83,19 @@ public class CarEntity extends Mob {
         setPersistenceRequired();
         kind = type == com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN ? 2 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR ? 1
             : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? 3 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SEMI ? 4
-            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR ? 5 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.LIMO ? LIMO : 0;
-        maxSpeed = kind == LIMO ? 0.5 : kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : kind == 4 ? 0.7 : kind == 5 ? 0.3 : 0.55;
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR ? 5 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.LIMO ? LIMO
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR ? GT : 0;
+        maxSpeed = kind == GT ? 0.95 : kind == LIMO ? 0.5 : kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : kind == 4 ? 0.7 : kind == 5 ? 0.3 : 0.55;
         reverse = kind == 2 ? 0.14 : kind == 4 ? 0.1 : kind == 5 ? 0.12 : 0.18;
-        accel = kind == 1 ? 0.04 : kind == 2 ? 0.018 : kind == 4 ? 0.011 : kind == 5 ? 0.014 : 0.025;
+        accel = kind == 1 || kind == GT ? 0.04 : kind == 2 ? 0.018 : kind == 4 ? 0.011 : kind == 5 ? 0.014 : 0.025;
         if (kind == 4) entityData.set(COLOR, DyeColor.RED.getId());
         if (kind == 5) entityData.set(COLOR, DyeColor.GREEN.getId());
         if (kind == LIMO) entityData.set(COLOR, DyeColor.BLACK.getId());
+        if (kind == GT) entityData.set(COLOR, DyeColor.ORANGE.getId()); // (papaya orange)
     }
 
     public String kindName() {
-        return kind == LIMO ? "limo" : kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : kind == 4 ? "semi truck" : kind == 5 ? "tractor" : "car";
+        return kind == GT ? "race car" : kind == LIMO ? "limo" : kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : kind == 4 ? "semi truck" : kind == 5 ? "tractor" : "car";
     }
 
     public int cargoRows() {
@@ -103,6 +111,7 @@ public class CarEntity extends Mob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(COLOR, getType() == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? DyeColor.BLACK.getId() : DyeColor.PINK.getId());
+        builder.define(FINISH, GLOSS);
         builder.define(DRIVE_IN, false);
         builder.define(UNDERGLOW, -1);
         builder.define(CHAUFFEUR, false);
@@ -207,7 +216,7 @@ public class CarEntity extends Mob {
     /** A spot on the hood, in world space: side = + to the car's left (driver side), forward = blocks toward the nose. */
     public Vec3 hoodSpot(double side, double forward) {
         if (kind == 2) return position().add(new Vec3(side, 2.05, forward - 1.2).yRot(-getYRot() * ((float) Math.PI / 180F))); // up on the van's roof
-        return position().add(new Vec3(side, kind == 1 ? 0.55 : 0.7, forward).yRot(-getYRot() * ((float) Math.PI / 180F)));
+        return position().add(new Vec3(side, kind == 1 || kind == GT ? 0.55 : 0.7, forward).yRot(-getYRot() * ((float) Math.PI / 180F)));
     }
 
     public DyeColor getColor() {
@@ -218,10 +227,19 @@ public class CarEntity extends Mob {
         entityData.set(COLOR, c.getId());
     }
 
+    public int getFinish() {
+        return entityData.get(FINISH);
+    }
+
+    public void setFinish(int f) {
+        entityData.set(FINISH, Math.floorMod(f, FINISHES.length));
+    }
+
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("CarColor", entityData.get(COLOR));
+        if (getFinish() != GLOSS) output.putInt("CarFinish", getFinish());
         output.putInt("Underglow", getUnderglow());
         output.putInt("Horn", getHorn());
         if (isPolice()) output.putBoolean("Police", true);
@@ -238,7 +256,8 @@ public class CarEntity extends Mob {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        entityData.set(COLOR, input.getIntOr("CarColor", kind == 3 ? DyeColor.BLACK.getId() : kind == 4 ? DyeColor.RED.getId() : kind == 5 ? DyeColor.GREEN.getId() : DyeColor.PINK.getId()));
+        setFinish(input.getIntOr("CarFinish", GLOSS));
+        entityData.set(COLOR, input.getIntOr("CarColor", kind == GT ? DyeColor.ORANGE.getId() : kind == 3 ? DyeColor.BLACK.getId() : kind == 4 ? DyeColor.RED.getId() : kind == 5 ? DyeColor.GREEN.getId() : DyeColor.PINK.getId()));
         setUnderglow(input.getIntOr("Underglow", -1));
         setHorn(input.getIntOr("Horn", 0));
         setPolice(input.getBooleanOr("Police", false)); // (a police car you took stays one)
@@ -360,6 +379,8 @@ public class CarEntity extends Mob {
         if (entityData.get(CHAUFFEUR) && getPassengers().size() > 1) i = 1 - Math.min(1, i); // she's at the wheel: swap seats
         if (kind == 5) // the tractor: you in the seat, her perched on the left fender
             return new Vec3(i <= 0 ? 0 : 0.82, i <= 0 ? 1.2 : 1.62, i <= 0 ? -0.35 : -0.55).yRot(-getYRot() * ((float) Math.PI / 180F));
+        if (kind == GT) // the driver in the middle; the passenger seat set back a little on the right
+            return new Vec3(i <= 0 ? 0 : -0.44, 0.26, i <= 0 ? 0.02 : -0.34).yRot(-getYRot() * ((float) Math.PI / 180F));
         double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 4 ? 0.52 : kind == 1 || kind == 3 ? 0.34 : 0.36); // +x is the car's left when it faces +z
         double up = kind == 2 ? 0.62 : kind == 4 ? 1.45 : kind == 1 ? 0.3 : kind == 3 ? 0.34 : 0.42, fwd = kind == 2 ? 0.45 : kind == 4 ? 3.3 : kind == 1 ? -0.15 : kind == 3 ? -0.25 : -0.05;
         return new Vec3(side, up, fwd).yRot(-getYRot() * ((float) Math.PI / 180F));
@@ -424,12 +445,12 @@ public class CarEntity extends Mob {
 
     /** Every car but the van slides: momentum, grip, the handbrake (Space) and drifting. The van just drives. */
     public boolean slides() {
-        return kind == 0 || kind == 1 || kind == 3; // (not the van, the semi or the tractor)
+        return kind == 0 || kind == 1 || kind == 3 || kind == GT; // (not the van, the semi or the tractor)
     }
 
     /** Top speed (blocks a tick) in the sliding model: the muscle car, the sports car, the convertible. */
     private double slideTop() {
-        return kind == 3 ? 1.55 : kind == 1 ? 1.7 : 1.15;
+        return kind == GT ? 1.95 : kind == 3 ? 1.55 : kind == 1 ? 1.7 : 1.15;
     }
 
     private void muscleTick(Player driver) {
@@ -439,7 +460,7 @@ public class CarEntity extends Mob {
         boolean handbrake = handbrakeKey && level().isClientSide();
         double top = slideTop();
         // engine and brakes: the muscle car has lots of torque low down; the sports car pulls hard; the convertible is gentle
-        double low = kind == 3 ? 0.07 : kind == 1 ? 0.06 : 0.045, high = kind == 3 ? 0.035 : kind == 1 ? 0.032 : 0.022;
+        double low = kind == GT ? 0.068 : kind == 3 ? 0.07 : kind == 1 ? 0.06 : 0.045, high = kind == GT ? 0.04 : kind == 3 ? 0.035 : kind == 1 ? 0.032 : 0.022;
         if (driver.zza > 0) vf += (vf < 0.6 ? low : high) * (1 - vf / top);
         else if (driver.zza < 0) vf = vf > 0.05 ? vf - 0.09 : Math.max(-0.35, vf - 0.03);
         else vf *= 0.985;
@@ -447,7 +468,7 @@ public class CarEntity extends Mob {
         // grip: the tyres kill sideways motion, less so at speed, much less on the handbrake or with the throttle pinned mid-turn
         double speedFrac = Math.min(1, Math.abs(vf) / top);
         // (the sports car grips hardest; the muscle car's back end steps out under power)
-        double keep = handbrake ? (kind == 1 ? 0.955 : 0.965) : (kind == 1 ? 0.45 : kind == 3 ? 0.55 : 0.5) + 0.33 * speedFrac;
+        double keep = handbrake ? (kind == 1 || kind == GT ? 0.955 : 0.965) : (kind == GT ? 0.4 : kind == 1 ? 0.45 : kind == 3 ? 0.55 : 0.5) + 0.33 * speedFrac;
         if (kind == 3 && driver.zza > 0 && Math.abs(driver.xxa) > 0 && speedFrac > 0.35) keep = Math.max(keep, 0.9); // power oversteer
         vs *= keep;
         // steering: quick at low speed, calmer at high speed, sharper on the handbrake
@@ -728,11 +749,11 @@ public class CarEntity extends Mob {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (isRental()) return false; // (a hired limo isn't yours to take)
         if (source.getEntity() instanceof Player p && getPassengers().isEmpty() && !(isPolice() && isTraffic())) {
-            ItemStack keys = new ItemStack(kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS
+            ItemStack keys = new ItemStack(kind == GT ? ItemRegistry.GT_CAR_KEYS : kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS
                 : kind == 4 ? ItemRegistry.SEMI_KEYS : kind == 5 ? ItemRegistry.TRACTOR_KEYS : ItemRegistry.CAR_KEYS);
-            if (kind == 2) {
-                keys.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(cargoTag()));
-            }
+            net.minecraft.nbt.CompoundTag keyTag = kind == 2 ? cargoTag() : new net.minecraft.nbt.CompoundTag();
+            if (getFinish() != GLOSS) keyTag.putInt("Finish", getFinish());
+            if (!keyTag.isEmpty()) keys.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(keyTag));
             keys.set(net.minecraft.core.component.DataComponents.BASE_COLOR, getColor());
             if (!p.getInventory().add(keys)) spawnAtLocation(level, keys);
             playSound(SoundEvents.IRON_TRAPDOOR_CLOSE, 1f, 1.2f);

@@ -517,10 +517,10 @@ public final class LuxeMall {
         int n = 0;
         Random r = new Random(x0 * 17L + z0);
         DyeColor[] col = {DyeColor.RED, DyeColor.BLACK, DyeColor.WHITE, DyeColor.BLUE, DyeColor.PINK, DyeColor.YELLOW, DyeColor.GREEN, DyeColor.PURPLE, DyeColor.ORANGE, DyeColor.LIGHT_BLUE, DyeColor.GRAY};
-        List<EntityType<CarEntity>> kinds = List.of(EntityRegistry.SPORTS_CAR, EntityRegistry.MUSCLE_CAR, EntityRegistry.CAR, EntityRegistry.VAN);
+        List<EntityType<CarEntity>> kinds = List.of(EntityRegistry.SPORTS_CAR, EntityRegistry.MUSCLE_CAR, EntityRegistry.CAR, EntityRegistry.VAN, EntityRegistry.GT_CAR);
         int ax = x0 + 250, bz = z0 + 66;
         // the showroom: the star of the show on the podium, five more round it
-        n += put(level, EntityRegistry.SPORTS_CAR, ax + 23.5, g + 1, z0 + 24 + 21.5, 135, DyeColor.RED) ? 1 : 0;
+        n += put(level, EntityRegistry.GT_CAR, ax + 23.5, g + 1, z0 + 24 + 21.5, 135, DyeColor.ORANGE) ? 1 : 0; // (the race car, in papaya)
         double[][] show = {{8, 10, 150}, {38, 10, 210}, {8, 32, 30}, {38, 32, 330}, {23, 36, 0}};
         for (int i = 0; i < show.length; i++)
             n += put(level, kinds.get(i % kinds.size()), ax + show[i][0] + 0.5, g + 1, z0 + 24 + show[i][1] + 0.5, (float) show[i][2], col[Math.floorMod(i * 3 + 1, col.length)]) ? 1 : 0;

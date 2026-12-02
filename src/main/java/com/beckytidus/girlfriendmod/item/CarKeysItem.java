@@ -33,6 +33,7 @@ public class CarKeysItem extends Item {
         if (c != null) car.setColor(c);
         var data = ctx.getItemInHand().get(DataComponents.CUSTOM_DATA);
         if (data != null && car.kind == 2) car.loadCargoTag(data.copyTag());
+        if (data != null) car.setFinish(data.copyTag().getIntOr("Finish", CarEntity.GLOSS));
         if (!level.noCollision(car)) return InteractionResult.FAIL;
         level.addFreshEntity(car);
         level.playSound(null, at, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.NEUTRAL, 1f, 1.4f);

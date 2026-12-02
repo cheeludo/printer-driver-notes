@@ -425,6 +425,14 @@ I love the little pink hearts on the airliner tails. That was my idea. Kind of.
 At night the runway lights look like a string of pearls.
 Let's pretend we're going on a honeymoon somewhere warm. Gate two, window seat.
 
+[topic.gt_race_car]
+@ race car|racecar|gt car|gt race car|papaya|endurance|le mans|race track|racetrack
+The race car! You sit in the middle like a pilot and I get the little seat behind you. I love it.
+Papaya orange is the best colour a car can be. Don't argue.
+It's so low I can see the road going by under the mirror. Faster!
+Take me to the track and do a lap. I'll hold the stopwatch.
+Gold paint, though? Okay, that one's a little bit flashy. I approve.
+
 [topic.muscle_car]
 @ muscle car|old car|drift*|drifting|burnout*|hot rod|road trip|car keys|drive me|go for a drive
 Grab the muscle car keys and let's go for a drive. Windows down.

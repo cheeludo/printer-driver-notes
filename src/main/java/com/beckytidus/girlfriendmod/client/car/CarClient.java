@@ -23,6 +23,7 @@ public final class CarClient {
         EntityRendererRegistry.register(EntityRegistry.PRIVATE_JET, com.beckytidus.girlfriendmod.client.ride.PrivateJetRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.TRAIN_CAR, com.beckytidus.girlfriendmod.client.ride.TrainRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MUSCLE_CAR, CarRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.GT_CAR, CarRenderer::new);
     }
 
     /** The animation for someone sitting in a car (null = not in one): the driver steers, the passenger rides along. */

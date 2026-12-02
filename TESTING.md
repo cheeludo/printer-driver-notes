@@ -117,6 +117,13 @@ past the tests, a test that would have caught it is added in the same change.
      time (and looking only at what's near changes nothing), hardly any cliffs outside the mountains, every kind of
      country (meadow, forest, fields, mountains), trees one per grid square and never in ponds or by roads,
      farmsteads and cabins each on level ground.
+   - The GT race car (`gt_race_car`): kind 7, papaya orange by default, called a "race car", you and her both
+     seated; foot down for 2 s reaches over 0.95 blocks a tick; it's really drawn by its own model (20+ frames);
+     pictures from the front, the side, the back and above into the cabin, and in the gold and chrome finishes;
+     punched into keys it keeps its colour and finish (a black gold-finish car gives black keys with Finish 1). Pink
+     Customs (`car_customs`) also sets the gold finish. The drift park has 6 cars (one GT); the Luxe's podium car is
+     the GT. The car paint, chrome, glass, rubber and carbon textures (`tools/make_car_paint.py`) each come with a
+     LabPBR `_s` map; the data check refuses one without it.
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the

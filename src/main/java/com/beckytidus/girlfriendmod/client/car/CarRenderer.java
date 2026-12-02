@@ -23,11 +23,21 @@ import net.minecraft.world.item.DyeColor;
  */
 @Environment(EnvType.CLIENT)
 public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
-    private static Identifier vanilla(String n) {
+    /** One of the mod's car textures (paint, chrome, glass, rubber, carbon: each with a LabPBR map for shaders). */
+    static Identifier car(String n) {
+        return Identifier.fromNamespaceAndPath("girlfriend-mod", "textures/entity/car/" + n + ".png");
+    }
+
+    /** The car's paint: its colour in gloss, or the gold or chrome finish. */
+    static Identifier paint(State s) {
+        return car(s.finish == CarEntity.GOLD ? "paint_gold" : s.finish == CarEntity.CHROME ? "paint_chrome" : "paint_" + s.color.getSerializedName());
+    }
+
+    static Identifier vanilla(String n) {
         return Identifier.withDefaultNamespace("textures/block/" + n + ".png");
     }
 
-    private static final Identifier TIRE = vanilla("black_concrete"), CHROME = vanilla("iron_block"), SEAT = vanilla("white_wool"), DARK = vanilla("gray_concrete"),
+    private static final Identifier TIRE = car("tire"), CHROME = car("trim_chrome"), SEAT = vanilla("white_wool"), DARK = vanilla("gray_concrete"),
         GLASS = vanilla("glass"), LIGHT = vanilla("white_concrete"), TAIL = vanilla("red_concrete"), HEART = Identifier.fromNamespaceAndPath("girlfriend-mod", "textures/block/heart_sign.png");
     private static final int GLOW = 0xF000F0;
 
@@ -35,7 +45,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         float yaw, spin, steer;
         DyeColor color = DyeColor.PINK;
         boolean hasDriver;
-        int kind, glow = -1;
+        int kind, glow = -1, finish;
         float age;
         boolean police;
         /** The limo: you're in it (draw the cabin around you), her seat, the sunroof, a hired driver at the wheel. */
@@ -59,6 +69,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         state.spin = Mth.lerp(pt, car.wheelSpinO, car.wheelSpin);
         state.steer = Mth.lerp(pt, car.steerO, car.steer);
         state.color = car.getColor();
+        state.finish = car.getFinish();
         state.hasDriver = car.getControllingPassenger() != null;
         state.kind = car.kind;
         state.glow = car.getUnderglow();
@@ -97,6 +108,12 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         else if (s.kind == 2) van(s, pose, c);
         else if (s.kind == 4) semi(s, pose, c);
         else if (s.kind == 5) tractor(s, pose, c);
+        else if (s.kind == CarEntity.GT) {
+            pose.pushPose();
+            pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+            GtCar.draw(s, pose, c);
+            pose.popPose();
+        }
         else convertible(s, pose, c);
         if (s.police) police(s, pose, c);
         super.submit(s, pose, c, camera);
@@ -106,7 +123,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         int light = s.lightCoords;
         pose.pushPose();
         pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
-        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        Identifier paint = paint(s);
         // ---- body: a low tub with a rounded nose and tail
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
             Quads.box(p, vc, -0.82f, 0.22f, -1.38f, 0.82f, 0.52f, 1.38f, -1, light);         // the floor pan / lower body
@@ -260,7 +277,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         int light = s.lightCoords;
         pose.pushPose();
         pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
-        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        Identifier paint = paint(s);
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
             Quads.box(p, vc, -0.9f, 0.2f, -1.75f, 0.9f, 0.56f, 1.85f, -1, light);            // the long body
             Quads.box(p, vc, -0.88f, 0.56f, 0.25f, 0.88f, 0.66f, 1.8f, -1, light);           // the long flat hood
@@ -324,7 +341,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         int light = s.lightCoords;
         pose.pushPose();
         pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
-        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        Identifier paint = paint(s);
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
             Quads.box(p, vc, -0.84f, 0.16f, -1.45f, 0.84f, 0.48f, 1.45f, -1, light);           // body
             Quads.box(p, vc, -0.8f, 0.48f, 0.55f, 0.8f, 0.58f, 1.4f, -1, light);             // long low hood
@@ -365,7 +382,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         int light = s.lightCoords;
         pose.pushPose();
         pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
-        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        Identifier paint = paint(s);
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
             Quads.box(p, vc, -0.92f, 0.28f, -1.6f, 0.92f, 2.0f, 0.0f, -1, light);            // the cargo box
             Quads.box(p, vc, -0.92f, 1.9f, 0.0f, 0.92f, 2.0f, 0.85f, -1, light);             // the cab roof
@@ -431,7 +448,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         int light = s.lightCoords;
         pose.pushPose();
         pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
-        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        Identifier paint = paint(s);
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(DARK), (p, vc) -> {
             Quads.box(p, vc, -0.95f, 0.55f, 0.6f, 0.95f, 0.95f, 5.2f, -1, light);           // the cab's frame rails
             Quads.box(p, vc, -1.0f, 0.95f, -7.4f, 1.0f, 1.35f, 2.4f, -1, light);            // the trailer's chassis
@@ -492,7 +509,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         int light = s.lightCoords;
         pose.pushPose();
         pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
-        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        Identifier paint = paint(s);
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
             Quads.box(p, vc, -0.42f, 0.75f, 0.1f, 0.42f, 1.55f, 2.05f, -1, light);          // the hood
             Quads.box(p, vc, -0.5f, 0.7f, -1.2f, 0.5f, 1.15f, 0.15f, -1, light);            // the body under the seat
@@ -538,7 +555,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         float sx = com.beckytidus.girlfriendmod.ride.Cabin.SUNROOF_X, sz0 = com.beckytidus.girlfriendmod.ride.Cabin.SUNROOF_Z0, sz1 = com.beckytidus.girlfriendmod.ride.Cabin.SUNROOF_Z1;
         pose.pushPose();
         pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
-        Identifier paint = vanilla(s.color.getSerializedName() + "_concrete");
+        Identifier paint = paint(s);
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
             Quads.box(p, vc, -W, 0.22f, -L + 0.05f, W, 0.95f, 2.55f, -1, light);              // the long body
             Quads.box(p, vc, -W + 0.02f, 0.3f, 2.55f, W - 0.02f, 0.92f, L - 0.08f, -1, light); // the hood

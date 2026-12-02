@@ -159,6 +159,15 @@ for jf in _glob.glob("src/main/java/**/*.java", recursive=True):
             if "waterlogged" not in (m.group(2) or ""):
                 bad(f"{jf}:{n} puts {m.group(1)} down without saying waterlogged=false/true (it defaults to waterlogged)")
 
+# the car textures: every one has its LabPBR material map (_s) so shader packs make it shine
+_car = os.path.join(A, "textures", "entity", "car")
+if os.path.isdir(_car):
+    for f in os.listdir(_car):
+        if f.endswith(".png") and not f.endswith("_s.png") and not os.path.exists(os.path.join(_car, f[:-4] + "_s.png")):
+            bad(f"textures/entity/car/{f} has no LabPBR map ({f[:-4]}_s.png)")
+else:
+    bad("textures/entity/car is missing")
+
 print(f"lint: {len(anims)} animations, {len(inters)} interactions, {len(os.listdir(os.path.join(A, 'items')))} items, {len(topics)} talk sections checked")
 if problems:
     print(f"{len(problems)} problem(s):")

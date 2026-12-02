@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:iron_block", "minecraft:iron_block", "minecraft:redstone_block", "minecraft:minecart", "minecraft:orange_dye", "minecraft:gold_ingot", "minecraft:blaze_powder"],
+  "result": {"id": "girlfriend-mod:gt_race_car_keys", "count": 1}
+}

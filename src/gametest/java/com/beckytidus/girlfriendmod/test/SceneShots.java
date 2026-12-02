@@ -1672,6 +1672,110 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 ctx.waitTicks(30);
             }
+            // the GT race car: papaya orange, the driver in the middle and her set back on the right; foot down (it's the
+            // quickest thing on wheels), pictures from every side, the gold and chrome finishes, and the keys keep the finish
+            if (TestPlan.want("gt_race_car")) {
+                long drawn0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.GtCar.drawn);
+                String gtSpawn = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    int y = SceneStage.Y + 1;
+                    pl.teleportTo(lvl, 9000.5, y, 9000.5, java.util.Set.of(), 0, 0, true);
+                    for (int x = 8960; x <= 9040; x++) for (int z = 8980; z <= 9100; z++) {
+                        for (int yy = y; yy < y + 5; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), ((x / 4 + z / 4) % 2 == 0 ? net.minecraft.world.level.block.Blocks.GRAY_CONCRETE : net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE).defaultBlockState());
+                    }
+                    pl.setHealth(pl.getMaxHealth());
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
+                    car.snapTo(9000.5, y, 9000.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    pl.startRiding(car);
+                    var her = SceneStage.girl();
+                    if (her != null) {
+                        her.setNoAi(false);
+                        her.setFollowingQuiet(false);
+                        her.teleportTo(9001.5, y, 9001.5);
+                        her.startRiding(car, true, true);
+                    }
+                    return "kind=" + car.kind + " colour=" + car.getColor().getSerializedName() + " name=" + car.kindName() + " seats=" + car.getPassengers().size();
+                });
+                ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(20);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(40);
+                String gtFast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) aimShot(mc, v.position().add(new Vec3(-4.5, 1.6, 2.5).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.5, 0));
+                });
+                ctx.waitTicks(2);
+                ctx.takeScreenshot("gt_race_car_flat_out");
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+                ctx.waitTicks(30);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+                ctx.waitTicks(30);
+                // the pictures: front three-quarter, side, rear three-quarter, from above into the cabin
+                double[][] views = {{3.2, 1.3, 4.0}, {4.6, 0.9, 0}, {-3.0, 1.5, -4.2}, {0.8, 3.6, -0.6}};
+                String[] names = {"gt_race_car_front", "gt_race_car_side", "gt_race_car_rear", "gt_race_car_cabin"};
+                for (int i = 0; i < views.length; i++) {
+                    double[] vw = views[i];
+                    ctx.runOnClient(mc -> {
+                        var v = mc.player.getVehicle();
+                        if (v != null) {
+                            aimShot(mc, v.position().add(new Vec3(vw[0], vw[1], vw[2]).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
+                            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                        }
+                    });
+                    ctx.waitTicks(3);
+                    ctx.takeScreenshot(names[i]);
+                }
+                // the finishes
+                String[] finishes = {"gold", "chrome"};
+                for (int f = 0; f < 2; f++) {
+                    int fin = f + 1;
+                    sp.getServer().runOnServer(server -> {
+                        var v = server.getPlayerList().getPlayers().get(0).getVehicle();
+                        if (v instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) c.setFinish(fin);
+                    });
+                    ctx.runOnClient(mc -> {
+                        var v = mc.player.getVehicle();
+                        if (v != null) aimShot(mc, v.position().add(new Vec3(3.4, 1.4, 3.6).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
+                    });
+                    ctx.waitTicks(5);
+                    ctx.takeScreenshot("gt_race_car_" + finishes[f]);
+                }
+                long gtDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.GtCar.drawn) - drawn0;
+                // the keys keep the colour and the finish
+                String gtKeys = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var her = SceneStage.girl();
+                    if (her != null) her.stopRiding();
+                    pl.stopRiding();
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
+                    car.snapTo(9020.5, SceneStage.Y + 1, 9020.5, 0, 0);
+                    car.setColor(net.minecraft.world.item.DyeColor.BLACK);
+                    car.setFinish(com.beckytidus.girlfriendmod.entity.CarEntity.GOLD);
+                    lvl.addFreshEntity(car);
+                    pl.getInventory().clearContent();
+                    car.hurtServer(lvl, lvl.damageSources().playerAttack(pl), 1);
+                    var keys = net.minecraft.world.item.ItemStack.EMPTY;
+                    for (int i = 0; i < pl.getInventory().getContainerSize(); i++)
+                        if (pl.getInventory().getItem(i).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.GT_CAR_KEYS)) keys = pl.getInventory().getItem(i);
+                    var data = keys.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                    String out = "keys=" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(keys.getItem()).getPath() + " colour=" + (keys.get(net.minecraft.core.component.DataComponents.BASE_COLOR) == null ? "none" : keys.get(net.minecraft.core.component.DataComponents.BASE_COLOR).getSerializedName())
+                        + " finish=" + (data == null ? -1 : data.copyTag().getIntOr("Finish", -1)) + " gone=" + car.isRemoved();
+                    pl.teleportTo(lvl, 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                    if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                    return out;
+                });
+                ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+                boolean gtOk = gtSpawn.equals("kind=7 colour=orange name=race car seats=2") && Double.parseDouble(gtFast) > 0.95 && gtDrawn > 20
+                    && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} drawn={} {} {}", gtSpawn, gtFast, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
+            }
             // the travel menu (K) and the valet: your car and jet come to you, whether they're close by or parked out of reach
             // the travel map: payphones go up at every place, the mini 3D world draws quickly, and a payphone takes you there
             if (TestPlan.want("fast_travel")) {
@@ -2018,6 +2122,7 @@ public class SceneShots implements FabricClientGameTest {
                     mc.player.connection.sendCommand("girlfriend customs paint black");
                     mc.player.connection.sendCommand("girlfriend customs underglow magenta");
                     mc.player.connection.sendCommand("girlfriend customs horn 3");
+                    mc.player.connection.sendCommand("girlfriend customs finish gold");
                     mc.gui.setScreen(null);
                 });
                 ctx.waitTicks(20);
@@ -2027,7 +2132,7 @@ public class SceneShots implements FabricClientGameTest {
                 String applied = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c)) return "not in car";
-                    return "color=" + c.getColor().getSerializedName() + " glow=" + c.getUnderglow() + " horn=" + c.getHorn() + " honked=" + (com.beckytidus.girlfriendmod.entity.CarEntity.honks - honks0);
+                    return "color=" + c.getColor().getSerializedName() + " glow=" + c.getUnderglow() + " horn=" + c.getHorn() + " finish=" + c.getFinish() + " honked=" + (com.beckytidus.girlfriendmod.entity.CarEntity.honks - honks0);
                 });
                 // a night picture of the underglow
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000"));
@@ -2057,7 +2162,7 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"));
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK car_customs {} menu={} {} {}", setup.split(" ")[0], menu, applied,
                     setup.startsWith("ok") && menu.startsWith("open") && applied.contains("color=black") && applied.contains("glow=" + net.minecraft.world.item.DyeColor.MAGENTA.getId())
-                        && applied.contains("horn=3") && !applied.contains("honked=0") ? "PASS" : "FAIL");
+                        && applied.contains("horn=3") && applied.contains("finish=1") && !applied.contains("honked=0") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var v = pl.getVehicle();
@@ -4074,7 +4179,7 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 boolean dpBuiltOk = dpBuilt.contains("bridge=black_concrete") && dpBuilt.matches(".*under=(black|red|white)_concrete.*") && dpBuilt.contains("clear=5")
                     && dpBuilt.contains("island=grass_block") && dpBuilt.contains("light=sea_lantern") && !dpBuilt.matches(".*sign=[0-2]?[0-9] .*") && dpBuilt.contains("pad=white_concrete")
-                    && dpBuilt.contains("cone=orange_terracotta") && dpBuilt.contains("parked=5");
+                    && dpBuilt.contains("cone=orange_terracotta") && dpBuilt.contains("parked=6");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK drift_park {} | {} {}", dpBuilt, dpRes, dpOk && dpBuiltOk ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.options.renderDistance().set(dpView));
                 sp.getServer().runOnServer(server -> {
@@ -9519,6 +9624,15 @@ public class SceneShots implements FabricClientGameTest {
             if (w instanceof net.minecraft.client.gui.components.AbstractWidget b && b.visible && b.active && b.getMessage().getString().contains(textContains))
                 return new double[]{(b.getX() + b.getWidth() / 2.0) * sc, (b.getY() + b.getHeight() / 2.0) * sc};
         return null;
+    }
+
+    /** The picture camera at {@code cam}, looking at {@code at}. */
+    private static void aimShot(Minecraft mc, Vec3 cam, Vec3 at) {
+        Vec3 d = at.subtract(cam);
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
     }
 
     private static void restore(Minecraft mc) {

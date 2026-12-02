@@ -284,7 +284,8 @@ public final class DriftPark {
             {159, 15, 0, com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR, DyeColor.ORANGE},
             {171, 15, 0, com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, DyeColor.LIGHT_BLUE},
             {96, 35, 0, com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, DyeColor.WHITE},
-            {84, 35, 0, com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR, DyeColor.BLACK}};
+            {84, 35, 0, com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR, DyeColor.BLACK},
+            {108, 35, 0, com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, DyeColor.ORANGE}};
         for (Object[] c : cars) {
             @SuppressWarnings("unchecked")
             var type = (net.minecraft.world.entity.EntityType<CarEntity>) c[3];

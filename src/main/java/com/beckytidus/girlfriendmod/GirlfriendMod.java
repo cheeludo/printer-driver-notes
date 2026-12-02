@@ -60,6 +60,7 @@ public class GirlfriendMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(EntityRegistry.SEMI, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.TRACTOR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.LIMO, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
+		FabricDefaultAttributeRegistry.register(EntityRegistry.GT_CAR, com.beckytidus.girlfriendmod.entity.CarEntity.createCarAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.PRIVATE_JET, com.beckytidus.girlfriendmod.entity.PrivateJetEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.TRAIN_CAR, com.beckytidus.girlfriendmod.entity.TrainCarEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(EntityRegistry.JET, com.beckytidus.girlfriendmod.entity.JetEntity.createJetAttributes());
@@ -167,6 +168,7 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.CAR_KEYS);
 			output.accept(ItemRegistry.SPORTS_CAR_KEYS);
 			output.accept(ItemRegistry.MUSCLE_CAR_KEYS);
+			output.accept(ItemRegistry.GT_CAR_KEYS);
 			output.accept(ItemRegistry.SEMI_KEYS);
 			output.accept(ItemRegistry.TRACTOR_KEYS);
 			output.accept(ItemRegistry.FIGHTER_JET);

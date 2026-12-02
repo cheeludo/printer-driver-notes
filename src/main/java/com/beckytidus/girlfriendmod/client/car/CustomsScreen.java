@@ -13,7 +13,7 @@ import net.minecraft.world.item.DyeColor;
 /** Pink Customs: paint, neon underglow and horn for the car you're sitting in. */
 @Environment(EnvType.CLIENT)
 public class CustomsScreen extends Screen {
-    private static final int W = 300, H = 190;
+    private static final int W = 300, H = 204;
     private int left, top;
 
     public CustomsScreen() {
@@ -43,12 +43,17 @@ public class CustomsScreen extends Screen {
             addRenderableWidget(Button.builder(swatch(c), b -> send("paint", c.getSerializedName())).tooltip(Tooltip.create(Component.literal(name(c))))
                 .bounds(left + 10 + i * 17, top + 38, 16, 16).build());
             addRenderableWidget(Button.builder(swatch(c), b -> send("underglow", c.getSerializedName())).tooltip(Tooltip.create(Component.literal(name(c) + " neon")))
-                .bounds(left + 10 + i * 17, top + 84, 16, 16).build());
+                .bounds(left + 10 + i * 17, top + 92, 16, 16).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("No underglow"), b -> send("underglow", "off")).bounds(left + 10, top + 104, 90, 16).build());
+        for (int f = 0; f < CarEntity.FINISHES.length; f++) {
+            String fn = CarEntity.FINISHES[f];
+            int fc = f == CarEntity.GOLD ? 0xFFE8B840 : f == CarEntity.CHROME ? 0xFFD8DEE6 : 0xFFEDE3F0;
+            addRenderableWidget(Button.builder(Component.literal(fn).withColor(fc & 0xFFFFFF), b -> send("finish", fn.toLowerCase())).bounds(left + 100 + f * 64, top + 58, 60, 16).build());
+        }
+        addRenderableWidget(Button.builder(Component.literal("No underglow"), b -> send("underglow", "off")).bounds(left + 10, top + 112, 90, 16).build());
         for (int h = 0; h < CarEntity.HORNS.length; h++) {
             int hh = h;
-            addRenderableWidget(Button.builder(Component.literal(CarEntity.HORNS[h]), b -> send("horn", String.valueOf(hh))).bounds(left + 10 + h * 70, top + 140, 68, 18).build());
+            addRenderableWidget(Button.builder(Component.literal(CarEntity.HORNS[h]), b -> send("horn", String.valueOf(hh))).bounds(left + 10 + h * 70, top + 150, 68, 18).build());
         }
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + W - 70, top + H - 24, 60, 18).build());
     }
@@ -66,8 +71,9 @@ public class CustomsScreen extends Screen {
         g.text(font, "🔧 Pink Customs", left + 10, top + 9, 0xFFFF7EB6, true);
         g.text(font, "Free for you, handsome", left + W - 10 - font.width("Free for you, handsome"), top + 10, 0xFFA99BB0, false);
         g.text(font, "Paint", left + 10, top + 26, 0xFFEDE3F0, false);
-        g.text(font, "Neon underglow", left + 10, top + 72, 0xFFEDE3F0, false);
-        g.text(font, "Horn (press B to honk while driving)", left + 10, top + 128, 0xFFEDE3F0, false);
+        g.text(font, "Finish", left + 10, top + 62, 0xFFEDE3F0, false);
+        g.text(font, "Neon underglow", left + 10, top + 80, 0xFFEDE3F0, false);
+        g.text(font, "Horn (press B to honk while driving)", left + 10, top + 138, 0xFFEDE3F0, false);
     }
 
     @Override

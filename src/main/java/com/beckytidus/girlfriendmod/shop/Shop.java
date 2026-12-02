@@ -94,6 +94,10 @@ public final class Shop {
                     {"semi_keys", "Semi truck", "60"}, {"tractor_keys", "Tractor", "18"}};
                 for (String[] c : cars) for (DyeColor col : new DyeColor[]{DyeColor.RED, DyeColor.BLACK, DyeColor.WHITE, DyeColor.BLUE, DyeColor.PINK, DyeColor.YELLOW, DyeColor.GREEN, DyeColor.PURPLE})
                     out.add(new Line("keys:girlfriend-mod:" + c[0] + ":" + col.getSerializedName(), c[1] + ", " + col.getSerializedName().replace('_', ' '), Integer.parseInt(c[2]), "Keys to drive it away"));
+                // the GT race car: papaya orange first, then classic racing colours
+                for (DyeColor col : new DyeColor[]{DyeColor.ORANGE, DyeColor.WHITE, DyeColor.BLACK, DyeColor.LIGHT_BLUE, DyeColor.RED, DyeColor.YELLOW, DyeColor.GREEN, DyeColor.BLUE})
+                    out.add(new Line("keys:girlfriend-mod:gt_race_car_keys:" + col.getSerializedName(), "GT race car, " + (col == DyeColor.ORANGE ? "papaya orange" : col.getSerializedName().replace('_', ' ')),
+                        90, "A 90s endurance racer: the driver sits in the middle"));
             }
             default -> {
             }
