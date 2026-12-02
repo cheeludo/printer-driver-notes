@@ -196,45 +196,60 @@ public final class Clothing {
     }
 
     /**
-     * Latex: the piece's colour, deep in the shadows and glossy, with a bright streak of shine down each side of her
-     * (a strong one a third of the way across, a fainter one near the far edge) and darker edges where it turns away.
-     * grey is the piece's own shading (0-255) at that spot; (fx, fy) where it is, in skin units.
+     * Latex: the piece's colour, deep in the shadows and glossy. One broad, soft highlight runs down the front of each
+     * part (where the light falls), a narrow second one near its far edge, a fainter one on the back, hardly any on her
+     * sides, and the edges darken where the surface turns away. grey is the piece's own shading (0-255) at that spot;
+     * (fx, fy) where it is, in skin units.
      */
     public static int latexShade(int rgb, int grey, double fx, double fy) {
         double g = grey / 255.0;
-        double lu = local(fx, fy);
-        // deeper shadows, a little more colour in the lit parts
+        double[] f = face(fx, fy); // {kind, across 0..1, down 0..1}
+        double lu = f[1], lv = f[2];
         double body = 0.28 + 0.82 * g * g;
-        double edge = 1 - 0.32 * Math.pow(Math.abs(lu - 0.5) * 2, 3);
-        // the shine: two streaks, wavering a little down her
-        double wob = 0.06 * Math.sin(fy * 1.7 + Math.floor(fx / 4) * 2.1);
-        double s1 = Math.exp(-Math.pow((lu - 0.3 - wob) / 0.085, 2)), s2 = 0.45 * Math.exp(-Math.pow((lu - 0.78 + wob) / 0.06, 2));
-        double spec = Math.min(1, (s1 + s2) * (0.65 + 0.35 * g));
+        double edge = 1 - 0.35 * Math.pow(Math.abs(lu - 0.5) * 2, 3);
+        double spec = switch ((int) f[0]) {
+            case 0 -> 0.95 * gauss(lu - 0.33, 0.17) + 0.4 * gauss(lu - 0.82, 0.06);  // front
+            case 1 -> 0.55 * gauss(lu - 0.4, 0.16);                                  // back
+            case 2 -> 0.22 * gauss(lu - 0.5, 0.22);                                  // her sides
+            default -> 0.3;                                                           // tops and soles
+        };
+        // brightest up high on each part, easing off lower down
+        spec *= (0.72 + 0.28 * Math.cos(lv * Math.PI * 0.9)) * (0.75 + 0.25 * g);
+        spec = Math.min(1, spec);
         int out = 0;
         for (int sh : new int[]{16, 8, 0}) {
             double c = ((rgb >> sh) & 0xFF) * body * edge;
-            c = c + (245 - c) * 0.78 * spec;
+            c = c + (245 - c) * 0.85 * spec;
             out |= (int) Math.max(0, Math.min(255, Math.round(c))) << sh;
         }
         return out;
     }
 
-    /** Across one side of a part, 0 at its left edge to 1 at its right (skin units; arms are 3 wide, the rest 4 or 8). */
-    static double local(double fx, double fy) {
-        int x = (int) Math.floor(fx), y = (int) Math.floor(fy);
-        double w = 4;
-        if ((y >= 20 && y < 32 && x >= 20 && x < 28) || (y >= 20 && y < 32 && x >= 32 && x < 40) || (y >= 36 && y < 48 && x >= 20 && x < 28) || (y >= 36 && y < 48 && x >= 32 && x < 40)) {
-            double start = x < 28 ? 20 : 32;
-            return (fx - start) / 8;
+    private static double gauss(double d, double w) {
+        return Math.exp(-(d * d) / (w * w));
+    }
+
+    /** The parts of her (and the layer out from each): u, v of the box's corner in the skin, and its width, height, depth. */
+    private static final int[][] BOXES = {
+        {16, 16, 8, 12, 4}, {0, 16, 4, 12, 4}, {40, 16, 3, 12, 4}, {16, 48, 4, 12, 4}, {32, 48, 3, 12, 4},
+        {16, 32, 8, 12, 4}, {0, 32, 4, 12, 4}, {40, 32, 3, 12, 4}, {0, 48, 4, 12, 4}, {48, 48, 3, 12, 4}};
+
+    /**
+     * Which side of her a spot of skin is on (0 front, 1 back, 2 her sides, 3 the top or bottom of a part), and where on
+     * that side: across it 0 to 1 (left to right as you look at it) and down it 0 to 1.
+     */
+    static double[] face(double fx, double fy) {
+        for (int[] b : BOXES) {
+            int u = b[0], v = b[1], w = b[2], h = b[3], d = b[4];
+            if (fx < u || fx >= u + 2 * d + 2 * w || fy < v || fy >= v + d + h) continue;
+            if (fy < v + d) return new double[]{3, 0.5, 0.5};
+            double x = fx - u, down = (fy - v - d) / h;
+            if (x < d) return new double[]{2, x / d, down};
+            if (x < d + w) return new double[]{0, (x - d) / w, down};
+            if (x < 2 * d + w) return new double[]{2, (x - d - w) / d, down};
+            return new double[]{1, (x - 2 * d - w) / w, down};
         }
-        if ((y >= 20 && y < 32 && x >= 44 && x < 54) || (y >= 52 && x >= 36 && x < 46) || (y >= 36 && y < 48 && x >= 44 && x < 54) || (y >= 52 && x >= 52 && x < 62)) {
-            // the arms' front and back are 3 wide: 44-47 and 51-54 (and the same 8 or 16 further on)
-            double base = (y >= 52) ? (x >= 52 ? 52 : 36) : 44;
-            double off = fx - base;
-            if (off < 3) return off / 3;
-            if (off >= 7 && off < 10) return (off - 7) / 3;
-        }
-        return ((fx % w) + w) % w / w;
+        return new double[]{0, ((fx % 4) + 4) % 4 / 4, 0.5};
     }
 
     /**

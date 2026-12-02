@@ -213,8 +213,8 @@ changes pixels there and nowhere else (Keep inside the part) with red in the mid
 again. (The placing bar sits over the sheet: its buttons once never got their clicks.) A 64-wide square picture
 becomes her whole skin.
 
-Latex (`latex_finish`, and a logic test): the finish is glossy (on black in even light, mostly dark with a streak of
-shine down each side; deeper shadows than plain tinting; a red piece's shine stays red) and skin-tight (every bit of
+Latex (`latex_finish`, and a logic test): the finish is glossy (on the front of a black piece in even light, mostly dark with
+one broad soft highlight; brightest on her front, fainter on her back, least on her sides; deeper shadows than plain tinting; a red piece's shine stays red) and skin-tight (every bit of
 the layer out from her has its spot on her body; a latex skirt leaves nothing on that layer and puts more on her than
 the plain one; a latex catsuit differs from the plain one by thousands of pixels). Pictured on her: black and red
 catsuits and a skirt in latex (`gym_outfits`). No clothes picture leaves a stray line on that outer layer's first row

@@ -942,7 +942,7 @@ class LogicTest {
 
     @Test
     void latexIsGlossyAndSkinTight() {
-        // the shine: on a black piece in even light, most of it stays dark and a streak down each side catches the light
+        // the shine: on the front of a black piece in even light, mostly dark, with one broad soft highlight
         int dark = 0, bright = 0, n = 0;
         for (int i = 0; i < 64; i++)
             for (int j = 0; j < 12; j++) {
@@ -953,8 +953,13 @@ class LogicTest {
                 if (v < 40) dark++;
                 if (v > 150) bright++;
             }
-        assertTrue(dark > n / 2, "mostly dark: " + dark + "/" + n);
-        assertTrue(bright > n / 20 && bright < n / 3, "a streak of shine: " + bright + "/" + n);
+        assertTrue(dark > n * 2 / 5, "mostly dark: " + dark + "/" + n);
+        assertTrue(bright > n / 20 && bright < n / 3, "a highlight: " + bright + "/" + n);
+        // brightest on her front, fainter on her back, least on her sides (the same spot across each)
+        int front = Math.max(com.beckytidus.girlfriendmod.item.Clothing.latexShade(0x141418, 200, 22.6, 21) >> 16 & 0xFF, 0);
+        int back = com.beckytidus.girlfriendmod.item.Clothing.latexShade(0x141418, 200, 35.0, 21) >> 16 & 0xFF;
+        int side = com.beckytidus.girlfriendmod.item.Clothing.latexShade(0x141418, 200, 18.0, 21) >> 16 & 0xFF;
+        assertTrue(front > back && back > side, "front " + front + " back " + back + " side " + side);
         // in shadow (the piece's own shading dark) it goes deeper than plain tinting would
         int red = 0xC8102E, plain = (0xC8 * 90 / 255) << 16 | (0x10 * 90 / 255) << 8 | 0x2E * 90 / 255;
         int sh = com.beckytidus.girlfriendmod.item.Clothing.latexShade(red, 90, 20.1, 25);
