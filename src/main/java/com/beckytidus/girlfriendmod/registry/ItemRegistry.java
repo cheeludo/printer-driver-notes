@@ -52,7 +52,7 @@ public class ItemRegistry {
     /** Bar drinks (no alcohol): pink lemonade, cherry cola, strawberry milkshake, sparkling grape juice. */
     public static final java.util.List<Item> DRINKS = new java.util.ArrayList<>();
     public static Item PINK_LEMONADE, CHERRY_COLA, STRAWBERRY_SHAKE, GRAPE_FIZZ;
-    public static Item DIRTY_PLATES, SPEAKER_CABLE, CAR_KEYS, SPORTS_CAR_KEYS, GT_CAR_KEYS, VAN_KEYS, VAN_UPGRADE, REASONS_JAR, MUSCLE_CAR_KEYS, SEMI_KEYS, TRACTOR_KEYS, FIGHTER_JET, HELICOPTER;
+    public static Item DIRTY_PLATES, SPEAKER_CABLE, CAR_KEYS, SPORTS_CAR_KEYS, GT_CAR_KEYS, CAR_HAULER_KEYS, WIDEBODY_KEYS, VAN_KEYS, VAN_UPGRADE, REASONS_JAR, MUSCLE_CAR_KEYS, SEMI_KEYS, TRACTOR_KEYS, FIGHTER_JET, HELICOPTER;
     public static net.minecraft.world.level.block.entity.BlockEntityType<com.beckytidus.girlfriendmod.block.CasinoBlockEntity> CASINO_BLOCK_ENTITY;
     public static Block SLOT_MACHINE, ROULETTE_TABLE, POOL_LOUNGER, PHOTO_BOOTH;
     public static Block AMPLIFIER, SPEAKER, SUBWOOFER, WALL_TV;
@@ -163,6 +163,12 @@ public class ItemRegistry {
         Identifier gtKeys = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "gt_race_car_keys");
         GT_CAR_KEYS = Registry.register(BuiltInRegistries.ITEM, gtKeys, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), gtKeys)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR));
+        Identifier haulerKeys = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "car_hauler_keys");
+        CAR_HAULER_KEYS = Registry.register(BuiltInRegistries.ITEM, haulerKeys, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), haulerKeys)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR_HAULER));
+        Identifier wideKeys = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "widebody_keys");
+        WIDEBODY_KEYS = Registry.register(BuiltInRegistries.ITEM, wideKeys, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
+            .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), wideKeys)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY));
         Identifier vanKeys = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "van_keys");
         VAN_KEYS = Registry.register(BuiltInRegistries.ITEM, vanKeys, new com.beckytidus.girlfriendmod.item.CarKeysItem(new Item.Properties().stacksTo(1)
             .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), vanKeys)), () -> com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN));

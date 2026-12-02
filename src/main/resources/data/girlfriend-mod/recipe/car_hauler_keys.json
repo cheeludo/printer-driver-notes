@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:iron_block", "minecraft:iron_block", "minecraft:iron_block", "minecraft:redstone_block", "minecraft:minecart", "minecraft:minecart", "minecraft:iron_bars"],
+  "result": {"id": "girlfriend-mod:car_hauler_keys", "count": 1}
+}

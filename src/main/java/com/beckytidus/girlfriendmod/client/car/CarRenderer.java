@@ -46,6 +46,9 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         DyeColor color = DyeColor.PINK;
         boolean hasDriver;
         int kind, glow = -1, finish;
+        /** The car hauler: whether its ramps are down (parked, nobody at the wheel) and how many cars it carries. */
+        boolean rampsDown;
+        int loaded;
         float age;
         boolean police;
         /** The limo: you're in it (draw the cabin around you), her seat, the sunroof, a hired driver at the wheel. */
@@ -70,6 +73,8 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         state.steer = Mth.lerp(pt, car.steerO, car.steer);
         state.color = car.getColor();
         state.finish = car.getFinish();
+        state.rampsDown = car.getControllingPassenger() == null;
+        state.loaded = car.carsAboard();
         state.hasDriver = car.getControllingPassenger() != null;
         state.kind = car.kind;
         state.glow = car.getUnderglow();
@@ -106,9 +111,14 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         if (s.kind == 3) muscle(s, pose, c);
         else if (s.kind == 1) sports(s, pose, c);
         else if (s.kind == 2) van(s, pose, c);
-        else if (s.kind == 4) semi(s, pose, c);
+        else if (s.kind == 4 || s.kind == CarEntity.HAULER) semi(s, pose, c);
         else if (s.kind == 5) tractor(s, pose, c);
-        else if (s.kind == CarEntity.GT) {
+        else if (s.kind == CarEntity.WIDEBODY) {
+            pose.pushPose();
+            pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
+            WidebodyCar.draw(s, pose, c);
+            pose.popPose();
+        } else if (s.kind == CarEntity.GT) {
             pose.pushPose();
             pose.mulPose(new org.joml.Matrix4f().rotationY((float) Math.toRadians(-s.yaw)));
             GtCar.draw(s, pose, c);
@@ -451,11 +461,12 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
         Identifier paint = paint(s);
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(DARK), (p, vc) -> {
             Quads.box(p, vc, -0.95f, 0.55f, 0.6f, 0.95f, 0.95f, 5.2f, -1, light);           // the cab's frame rails
-            Quads.box(p, vc, -1.0f, 0.95f, -7.4f, 1.0f, 1.35f, 2.4f, -1, light);            // the trailer's chassis
+            if (s.kind == 4) Quads.box(p, vc, -1.0f, 0.95f, -7.4f, 1.0f, 1.35f, 2.4f, -1, light); // the trailer's chassis
             Quads.box(p, vc, -0.5f, 0.95f, 1.2f, 0.5f, 1.05f, 2.3f, -1, light);             // the fifth wheel
             Quads.box(p, vc, -1.05f, 0.85f, 4.4f, 1.05f, 2.1f, 4.42f, -1, light);           // the firewall seen through the glass
             Quads.box(p, vc, -1.1f, 0.6f, -7.5f, 1.1f, 0.75f, -7.4f, -1, light);           // the rear bumper
         });
+        if (s.kind == CarEntity.HAULER) Hauler.trailer(s, pose, c);
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
             Quads.box(p, vc, -1.15f, 0.95f, 2.7f, 1.15f, 3.05f, 4.4f, -1, light);           // the cab
             Quads.box(p, vc, -1.1f, 3.05f, 2.7f, 1.1f, 3.55f, 3.8f, -1, light);             // the sleeper's roof fairing
@@ -463,12 +474,14 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderer.State> {
             Quads.box(p, vc, -1.15f, 0.95f, 4.4f, -0.95f, 1.35f, 5.3f, -1, light);          // fenders over the front wheels
             Quads.box(p, vc, 0.95f, 0.95f, 4.4f, 1.15f, 1.35f, 5.3f, -1, light);
         });
-        c.submitCustomGeometry(pose, RenderTypes.entityCutout(vanilla("white_concrete")), (p, vc) -> {
-            Quads.box(p, vc, -1.25f, 1.35f, -7.35f, 1.25f, 4.05f, 2.3f, -1, light);         // the box trailer
-        });
-        c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
-            Quads.box(p, vc, -1.27f, 2.4f, -7.0f, 1.27f, 2.75f, 1.9f, -1, light);           // its stripe
-        });
+        if (s.kind == 4) {
+            c.submitCustomGeometry(pose, RenderTypes.entityCutout(vanilla("white_concrete")), (p, vc) -> {
+                Quads.box(p, vc, -1.25f, 1.35f, -7.35f, 1.25f, 4.05f, 2.3f, -1, light);     // the box trailer
+            });
+            c.submitCustomGeometry(pose, RenderTypes.entityCutout(paint), (p, vc) -> {
+                Quads.box(p, vc, -1.27f, 2.4f, -7.0f, 1.27f, 2.75f, 1.9f, -1, light);       // its stripe
+            });
+        }
         c.submitCustomGeometry(pose, RenderTypes.entityCutout(CHROME), (p, vc) -> {
             Quads.box(p, vc, -0.8f, 1.0f, 5.55f, 0.8f, 1.95f, 5.62f, -1, light);            // the grille
             Quads.box(p, vc, -1.15f, 0.6f, 5.5f, 1.15f, 0.95f, 5.75f, -1, light);           // the bumper

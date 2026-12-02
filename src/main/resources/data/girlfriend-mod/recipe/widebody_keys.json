@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:iron_block", "minecraft:iron_block", "minecraft:redstone_block", "minecraft:minecart", "minecraft:gold_block", "minecraft:blaze_powder"],
+  "result": {"id": "girlfriend-mod:widebody_keys", "count": 1}
+}

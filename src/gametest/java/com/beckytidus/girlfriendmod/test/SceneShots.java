@@ -1776,6 +1776,149 @@ public class SceneShots implements FabricClientGameTest {
                     && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} drawn={} {} {}", gtSpawn, gtFast, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
             }
+            // the widebody classic (gold by default) and the car hauler: six cars driven to the foot of its ramps load
+            // themselves (three on each deck), they ride along when it drives off, and one rolls off again on request
+            if (TestPlan.want("car_hauler")) {
+                long wb0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.WidebodyCar.drawn);
+                long hl0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Hauler.drawn);
+                String setup = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    int y = SceneStage.Y + 1;
+                    for (int x = 9150; x <= 9250; x++) for (int z = 8960; z <= 9100; z++) {
+                        for (int yy = y; yy < y + 6; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
+                    }
+                    pl.teleportTo(lvl, 9204.5, y, 8990.5, java.util.Set.of(), 0, 0, true);
+                    var hauler = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR_HAULER, lvl);
+                    hauler.snapTo(9200.5, y, 9000.5, 0, 0);
+                    lvl.addFreshEntity(hauler);
+                    var wide = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY, lvl);
+                    return "hauler=" + hauler.kind + "," + hauler.kindName() + " widebody=" + wide.kind + "," + wide.getColor().getSerializedName() + "," + wide.getFinish() + "," + wide.kindName();
+                });
+                // six cars, one at a time, to the foot of the ramps
+                com.beckytidus.girlfriendmod.entity.CarEntity.hauled = 0;
+                for (int k = 0; k < 6; k++) {
+                    int kk = k;
+                    sp.getServer().runOnServer(server -> {
+                        var lvl = server.overworld();
+                        var type = kk % 3 == 0 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY : kk % 3 == 1 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR;
+                        var car = new com.beckytidus.girlfriendmod.entity.CarEntity(type, lvl);
+                        car.snapTo(9200.5, SceneStage.Y + 1, 9000.5 + com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_RAMP - 0.5, 0, 0);
+                        if (kk == 3) car.setFinish(com.beckytidus.girlfriendmod.entity.CarEntity.GLOSS);
+                        if (kk == 3) car.setColor(net.minecraft.world.item.DyeColor.BLACK);
+                        lvl.addFreshEntity(car);
+                    });
+                    ctx.waitTicks(12);
+                }
+                String loaded = sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    StringBuilder b = new StringBuilder();
+                    for (var e : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(9150, SceneStage.Y - 2, 8960, 9250, SceneStage.Y + 10, 9100)))
+                        if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.HAULER) {
+                            b.append("aboard=").append(e.carsAboard());
+                            int low = 0, high = 0;
+                            for (var r : e.getPassengers()) {
+                                double dy = r.getY() - e.getY();
+                                if (Math.abs(dy - com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_LOW) < 0.2) low++;
+                                if (Math.abs(dy - com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_HIGH) < 0.2) high++;
+                            }
+                            b.append(" low=").append(low).append(" high=").append(high);
+                        }
+                    return b + " hauled=" + com.beckytidus.girlfriendmod.entity.CarEntity.hauled;
+                });
+                // the loaded hauler parked, ramps down
+                ctx.runOnClient(mc -> {
+                    aimShot(mc, new Vec3(9192, SceneStage.Y + 5, 8984), new Vec3(9200.5, SceneStage.Y + 2, 8996));
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("car_hauler_loaded");
+                ctx.runOnClient(mc -> aimShot(mc, new Vec3(9207, SceneStage.Y + 3.5, 9008), new Vec3(9200.5, SceneStage.Y + 2.2, 8998)));
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("car_hauler_front");
+                // drive it off: you in the cab, the cars come too
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    for (var e : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(9150, SceneStage.Y - 2, 8960, 9250, SceneStage.Y + 10, 9100)))
+                        if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.HAULER) pl.startRiding(e);
+                });
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.waitTicks(10);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(60);
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) aimShot(mc, v.position().add(new Vec3(9, 4, -4).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(new Vec3(0, 2, -2.5).yRot((float) Math.toRadians(-v.getYRot()))));
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(2);
+                ctx.takeScreenshot("car_hauler_driving");
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+                ctx.waitTicks(40);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+                ctx.waitTicks(20);
+                String moved = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity h)) return "not aboard";
+                    double far = 0;
+                    for (var r : h.getPassengers()) if (r instanceof com.beckytidus.girlfriendmod.entity.CarEntity) far = Math.max(far, r.position().distanceTo(h.position()));
+                    String out = String.format(java.util.Locale.ROOT, "travelled=%.1f carsAboard=%d furthest=%.1f", h.getZ() - 9000.5, h.carsAboard(), far);
+                    pl.stopRiding();
+                    // roll one off
+                    boolean off = h.unloadOne();
+                    com.beckytidus.girlfriendmod.entity.CarEntity got = null;
+                    for (var e : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, h.getBoundingBox().inflate(16)))
+                        if (e != h && !e.isPassenger()) got = e;
+                    return out + " unloaded=" + off + " left=" + h.carsAboard() + " behind=" + (got == null ? "none" : String.format(java.util.Locale.ROOT, "%.1f", h.getZ() - got.getZ()));
+                });
+                // the widebody close up: front, side and back, then drive it
+                String wbFast = "0";
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var lvl = server.overworld();
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY, lvl);
+                    car.snapTo(9170.5, SceneStage.Y + 1, 8970.5, 0, 0);
+                    lvl.addFreshEntity(car);
+                    pl.startRiding(car);
+                });
+                ctx.waitTicks(10);
+                double[][] wviews = {{2.9, 1.1, 3.6}, {4.2, 0.8, 0}, {-2.8, 1.4, -3.9}};
+                String[] wnames = {"widebody_gold_front", "widebody_gold_side", "widebody_gold_rear"};
+                for (int i = 0; i < 3; i++) {
+                    double[] vw = wviews[i];
+                    ctx.runOnClient(mc -> {
+                        var v = mc.player.getVehicle();
+                        if (v != null) aimShot(mc, v.position().add(new Vec3(vw[0], vw[1], vw[2]).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
+                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    });
+                    ctx.waitTicks(3);
+                    ctx.takeScreenshot(wnames[i]);
+                }
+                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(40);
+                wbFast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(40);
+                long wbDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.WidebodyCar.drawn) - wb0;
+                long hlDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Hauler.drawn) - hl0;
+                sp.getServer().runOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    pl.stopRiding();
+                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+                ctx.waitTicks(20);
+                double travelled = moved.startsWith("travelled=") ? Double.parseDouble(moved.replaceAll("^travelled=(-?[0-9.]+).*", "$1")) : 0;
+                double furthest = moved.contains("furthest=") ? Double.parseDouble(moved.replaceAll(".*furthest=([0-9.]+).*", "$1")) : 99;
+                double behind = moved.matches(".*behind=[0-9.]+$") ? Double.parseDouble(moved.replaceAll(".*behind=([0-9.]+)$", "$1")) : 0;
+                boolean haulOk = setup.equals("hauler=8,car hauler widebody=9,yellow,1,widebody classic") && loaded.startsWith("aboard=6 low=3 high=3") && travelled > 8
+                    && moved.contains("carsAboard=6") && furthest < 8 && moved.contains("unloaded=true left=5") && behind > 9 && Double.parseDouble(wbFast) > 0.9
+                    && wbDrawn > 20 && hlDrawn > 20;
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK car_hauler {} | {} | {} | widebodySpeed={} drawn={},{} {}", setup, loaded, moved, wbFast, wbDrawn, hlDrawn, haulOk ? "PASS" : "FAIL");
+            }
             // the travel menu (K) and the valet: your car and jet come to you, whether they're close by or parked out of reach
             // the travel map: payphones go up at every place, the mini 3D world draws quickly, and a payphone takes you there
             if (TestPlan.want("fast_travel")) {

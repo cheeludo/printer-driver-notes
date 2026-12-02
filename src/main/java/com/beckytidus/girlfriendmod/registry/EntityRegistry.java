@@ -12,7 +12,7 @@ import net.minecraft.world.entity.MobCategory;
 public class EntityRegistry {
     public static EntityType<GirlFriendEntity> GIRLFRIEND;
     public static EntityType<com.beckytidus.girlfriendmod.entity.FriendEntity> FRIEND;
-    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN, MUSCLE_CAR, SEMI, TRACTOR, LIMO, GT_CAR;
+    public static EntityType<com.beckytidus.girlfriendmod.entity.CarEntity> CAR, SPORTS_CAR, VAN, MUSCLE_CAR, SEMI, TRACTOR, LIMO, GT_CAR, CAR_HAULER, WIDEBODY;
     public static EntityType<com.beckytidus.girlfriendmod.entity.JetEntity> JET;
     public static EntityType<com.beckytidus.girlfriendmod.entity.PrivateJetEntity> PRIVATE_JET;
     public static EntityType<com.beckytidus.girlfriendmod.entity.TrainCarEntity> TRAIN_CAR;
@@ -63,6 +63,14 @@ public class EntityRegistry {
         GT_CAR = Registry.register(BuiltInRegistries.ENTITY_TYPE, gtId,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(1.9f, 0.95f).clientTrackingRange(10)
                 .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), gtId)));
+        Identifier haulerId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "car_hauler");
+        CAR_HAULER = Registry.register(BuiltInRegistries.ENTITY_TYPE, haulerId,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(2.6f, 3.4f).clientTrackingRange(12)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), haulerId)));
+        Identifier wideId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "widebody");
+        WIDEBODY = Registry.register(BuiltInRegistries.ENTITY_TYPE, wideId,
+            EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.CarEntity::new, MobCategory.MISC).sized(1.95f, 0.95f).clientTrackingRange(10)
+                .build(ResourceKey.create(BuiltInRegistries.ENTITY_TYPE.key(), wideId)));
         Identifier pjId = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "private_jet");
         PRIVATE_JET = Registry.register(BuiltInRegistries.ENTITY_TYPE, pjId,
             EntityType.Builder.of(com.beckytidus.girlfriendmod.entity.PrivateJetEntity::new, MobCategory.MISC).sized(3.0f, 3.2f).clientTrackingRange(16).updateInterval(1)

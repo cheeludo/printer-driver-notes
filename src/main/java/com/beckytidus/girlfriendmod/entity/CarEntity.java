@@ -58,6 +58,18 @@ public class CarEntity extends Mob {
     public static final int LIMO = 6;
     /** The GT race car: a 90s endurance racer, the driver in the middle, a passenger seat set back on the right. */
     public static final int GT = 7;
+    /**
+     * The car hauler: the semi with an open two-deck trailer that carries six cars. Park it, drive a car up to the foot of
+     * its ramps and get out: it's loaded (the lower deck first). Sneak and right-click the hauler to roll the last one off.
+     */
+    public static final int HAULER = 8;
+    /** The widebody classic: an 80s rear-engined coupe on a bolt-on widebody kit, gold by default. */
+    public static final int WIDEBODY = 9;
+    /** The hauler's layout (the truck faces +z): the trailer's back, its decks' heights, the ramps' foot, the car slots. */
+    public static final float HAULER_BACK = -7.4f, HAULER_LOW = 1.1f, HAULER_HIGH = 2.66f, HAULER_RAMP = -9.8f;
+    public static final float[] HAULER_SLOTS = {-5.6f, -2.3f, 1.0f};
+    /** For tests: cars loaded and unloaded. */
+    public static int hauled, unhauled;
     /** For the limo: ticks it's stood empty, ticks you've been riding, and who hired it. */
     public int limoIdle, limoRide;
     /** The champagne's been offered this ride (it waits for her if she was busy asking something else). */
@@ -84,18 +96,25 @@ public class CarEntity extends Mob {
         kind = type == com.beckytidus.girlfriendmod.registry.EntityRegistry.VAN ? 2 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR ? 1
             : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.MUSCLE_CAR ? 3 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.SEMI ? 4
             : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.TRACTOR ? 5 : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.LIMO ? LIMO
-            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR ? GT : 0;
-        maxSpeed = kind == GT ? 0.95 : kind == LIMO ? 0.5 : kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : kind == 4 ? 0.7 : kind == 5 ? 0.3 : 0.55;
-        reverse = kind == 2 ? 0.14 : kind == 4 ? 0.1 : kind == 5 ? 0.12 : 0.18;
-        accel = kind == 1 || kind == GT ? 0.04 : kind == 2 ? 0.018 : kind == 4 ? 0.011 : kind == 5 ? 0.014 : 0.025;
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR ? GT
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR_HAULER ? HAULER
+            : type == com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY ? WIDEBODY : 0;
+        maxSpeed = kind == GT ? 0.95 : kind == WIDEBODY ? 0.9 : kind == HAULER ? 0.62 : kind == LIMO ? 0.5 : kind == 3 ? 1.55 : kind == 1 ? 0.85 : kind == 2 ? 0.42 : kind == 4 ? 0.7 : kind == 5 ? 0.3 : 0.55;
+        reverse = kind == 2 ? 0.14 : kind == 4 || kind == HAULER ? 0.1 : kind == 5 ? 0.12 : 0.18;
+        accel = kind == 1 || kind == GT || kind == WIDEBODY ? 0.04 : kind == 2 ? 0.018 : kind == 4 || kind == HAULER ? 0.011 : kind == 5 ? 0.014 : 0.025;
         if (kind == 4) entityData.set(COLOR, DyeColor.RED.getId());
         if (kind == 5) entityData.set(COLOR, DyeColor.GREEN.getId());
         if (kind == LIMO) entityData.set(COLOR, DyeColor.BLACK.getId());
         if (kind == GT) entityData.set(COLOR, DyeColor.ORANGE.getId()); // (papaya orange)
+        if (kind == HAULER) entityData.set(COLOR, DyeColor.BLACK.getId());
+        if (kind == WIDEBODY) {
+            entityData.set(COLOR, DyeColor.YELLOW.getId());
+            entityData.set(FINISH, GOLD);
+        }
     }
 
     public String kindName() {
-        return kind == GT ? "race car" : kind == LIMO ? "limo" : kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : kind == 4 ? "semi truck" : kind == 5 ? "tractor" : "car";
+        return kind == GT ? "race car" : kind == HAULER ? "car hauler" : kind == WIDEBODY ? "widebody classic" : kind == LIMO ? "limo" : kind == 3 ? "muscle car" : kind == 1 ? "sports car" : kind == 2 ? "van" : kind == 4 ? "semi truck" : kind == 5 ? "tractor" : "car";
     }
 
     public int cargoRows() {
@@ -239,7 +258,7 @@ public class CarEntity extends Mob {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("CarColor", entityData.get(COLOR));
-        if (getFinish() != GLOSS) output.putInt("CarFinish", getFinish());
+        output.putInt("CarFinish", getFinish());
         output.putInt("Underglow", getUnderglow());
         output.putInt("Horn", getHorn());
         if (isPolice()) output.putBoolean("Police", true);
@@ -256,8 +275,8 @@ public class CarEntity extends Mob {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        setFinish(input.getIntOr("CarFinish", GLOSS));
-        entityData.set(COLOR, input.getIntOr("CarColor", kind == GT ? DyeColor.ORANGE.getId() : kind == 3 ? DyeColor.BLACK.getId() : kind == 4 ? DyeColor.RED.getId() : kind == 5 ? DyeColor.GREEN.getId() : DyeColor.PINK.getId()));
+        setFinish(input.getIntOr("CarFinish", kind == WIDEBODY ? GOLD : GLOSS));
+        entityData.set(COLOR, input.getIntOr("CarColor", kind == GT ? DyeColor.ORANGE.getId() : kind == WIDEBODY ? DyeColor.YELLOW.getId() : kind == 3 || kind == HAULER ? DyeColor.BLACK.getId() : kind == 4 ? DyeColor.RED.getId() : kind == 5 ? DyeColor.GREEN.getId() : DyeColor.PINK.getId()));
         setUnderglow(input.getIntOr("Underglow", -1));
         setHorn(input.getIntOr("Horn", 0));
         setPolice(input.getBooleanOr("Police", false)); // (a police car you took stays one)
@@ -343,32 +362,102 @@ public class CarEntity extends Mob {
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) openCargo(sp);
             return InteractionResult.SUCCESS;
         }
+        if (kind == HAULER && player.isSecondaryUseActive() && carsAboard() > 0) {
+            if (!level().isClientSide()) unloadOne();
+            return InteractionResult.SUCCESS;
+        }
         if (player.isSecondaryUseActive()) {
             // honk!
             honk();
             return InteractionResult.SUCCESS;
         }
-        if (getPassengers().size() >= 2) return InteractionResult.PASS;
+        if (people() >= 2) return InteractionResult.PASS;
         if (!level().isClientSide()) player.startRiding(this);
         return InteractionResult.SUCCESS;
     }
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return getPassengers().size() < 2;
+        if (kind == HAULER && passenger instanceof CarEntity) return carsAboard() < 2 * HAULER_SLOTS.length;
+        return people() < 2;
     }
+
+    /** People aboard (the hauler's cars don't count). */
+    public int people() {
+        int n = 0;
+        for (Entity e : getPassengers()) if (!(e instanceof CarEntity)) n++;
+        return n;
+    }
+
+    /** Cars on the hauler's decks. */
+    public int carsAboard() {
+        int n = 0;
+        for (Entity e : getPassengers()) if (e instanceof CarEntity) n++;
+        return n;
+    }
+
+    /** Can this car go on a hauler? (Cars, not the van, the trucks, the tractor or the limo.) */
+    public boolean haulable() {
+        return kind == 0 || kind == 1 || kind == 3 || kind == GT || kind == WIDEBODY;
+    }
+
+    /** The hauler, parked: load an empty car waiting at the foot of its ramps. */
+    private void loadFromRamp() {
+        if (carsAboard() >= 2 * HAULER_SLOTS.length || getControllingPassenger() != null) return;
+        Vec3 foot = position().add(new Vec3(0, 0, HAULER_RAMP + 0.4).yRot(-getYRot() * ((float) Math.PI / 180F)));
+        for (CarEntity c : level().getEntitiesOfClass(CarEntity.class, new net.minecraft.world.phys.AABB(foot, foot).inflate(2.6, 1.5, 2.6))) {
+            if (c == this || !c.haulable() || c.isVehicle() || c.isPassenger() || c.traffic != null || c.isRental()) continue;
+            if (c.startRiding(this, true, true)) {
+                hauled++;
+                playSound(SoundEvents.PISTON_EXTEND, 1f, 0.8f);
+                return;
+            }
+        }
+    }
+
+    /** The hauler: roll the last car off, down the ramps and out behind. Returns false if there's none. */
+    public boolean unloadOne() {
+        CarEntity last = null;
+        for (Entity e : getPassengers()) if (e instanceof CarEntity c) last = c;
+        if (last == null) return false;
+        last.stopRiding();
+        Vec3 at = position().add(new Vec3(0, 0, HAULER_RAMP - 2.2).yRot(-getYRot() * ((float) Math.PI / 180F)));
+        last.snapTo(at.x, getY(), at.z, getYRot() + 180, 0);
+        unloadCooldown = 60;
+        unhauled++;
+        playSound(SoundEvents.IRON_TRAPDOOR_OPEN, 1f, 0.9f);
+        return true;
+    }
+
+    /** Ticks after an unload before the ramps take a car again (so it isn't loaded straight back). */
+    private int unloadCooldown;
 
     /** The driver is whoever got in first (if it's a player). */
     @Override
     public LivingEntity getControllingPassenger() {
         if (entityData.get(CHAUFFEUR) || isRental()) return null;
-        return getFirstPassenger() instanceof Player p ? p : null;
+        for (Entity e : getPassengers()) if (e instanceof Player p) return p; // (on the hauler, a loaded car can come first)
+        return null;
     }
 
     /** Driver on the left, passenger on the right, both low in the seats. */
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         int i = getPassengers().indexOf(passenger);
+        if (kind == HAULER) {
+            // the cars on the decks (the lower deck first, back to front); people count among themselves
+            int car = 0, person = 0;
+            for (Entity e : getPassengers()) {
+                if (e == passenger) break;
+                if (e instanceof CarEntity) car++;
+                else person++;
+            }
+            if (passenger instanceof CarEntity) {
+                int slot = Math.min(car, 2 * HAULER_SLOTS.length - 1);
+                return new Vec3(0, slot < HAULER_SLOTS.length ? HAULER_LOW : HAULER_HIGH, HAULER_SLOTS[slot % HAULER_SLOTS.length]).yRot(-getYRot() * ((float) Math.PI / 180F));
+            }
+            i = person;
+        }
         if (kind == LIMO) {
             // you on the back seat; her across from you (facing you) or beside you on your right
             boolean you = passenger instanceof Player;
@@ -381,8 +470,8 @@ public class CarEntity extends Mob {
             return new Vec3(i <= 0 ? 0 : 0.82, i <= 0 ? 1.2 : 1.62, i <= 0 ? -0.35 : -0.55).yRot(-getYRot() * ((float) Math.PI / 180F));
         if (kind == GT) // the driver in the middle; the passenger seat set back a little on the right
             return new Vec3(i <= 0 ? 0 : -0.44, 0.26, i <= 0 ? 0.02 : -0.34).yRot(-getYRot() * ((float) Math.PI / 180F));
-        double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 4 ? 0.52 : kind == 1 || kind == 3 ? 0.34 : 0.36); // +x is the car's left when it faces +z
-        double up = kind == 2 ? 0.62 : kind == 4 ? 1.45 : kind == 1 ? 0.3 : kind == 3 ? 0.34 : 0.42, fwd = kind == 2 ? 0.45 : kind == 4 ? 3.3 : kind == 1 ? -0.15 : kind == 3 ? -0.25 : -0.05;
+        double side = (i <= 0 ? 1 : -1) * (kind == 2 ? 0.42 : kind == 4 || kind == HAULER ? 0.52 : kind == 1 || kind == 3 ? 0.34 : 0.36); // +x is the car's left when it faces +z
+        double up = kind == 2 ? 0.62 : kind == 4 || kind == HAULER ? 1.45 : kind == 1 ? 0.3 : kind == 3 ? 0.34 : 0.42, fwd = kind == 2 ? 0.45 : kind == 4 || kind == HAULER ? 3.3 : kind == 1 ? -0.15 : kind == 3 ? -0.25 : -0.05;
         return new Vec3(side, up, fwd).yRot(-getYRot() * ((float) Math.PI / 180F));
     }
 
@@ -390,6 +479,13 @@ public class CarEntity extends Mob {
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction move) {
         super.positionRider(passenger, move);
+        if (passenger instanceof CarEntity c) { // a car on the hauler points the way the hauler does
+            c.setYRot(getYRot());
+            c.yRotO = yRotO;
+            c.setYBodyRot(getYRot());
+            c.setYHeadRot(getYRot());
+            return;
+        }
         if (kind == LIMO && !(passenger instanceof Player) && !herBeside()) {
             // across from you: she faces the back of the car
             float face = getYRot() + 180;
@@ -445,12 +541,12 @@ public class CarEntity extends Mob {
 
     /** Every car but the van slides: momentum, grip, the handbrake (Space) and drifting. The van just drives. */
     public boolean slides() {
-        return kind == 0 || kind == 1 || kind == 3 || kind == GT; // (not the van, the semi or the tractor)
+        return kind == 0 || kind == 1 || kind == 3 || kind == GT || kind == WIDEBODY; // (not the van, the semi or the tractor)
     }
 
     /** Top speed (blocks a tick) in the sliding model: the muscle car, the sports car, the convertible. */
     private double slideTop() {
-        return kind == GT ? 1.95 : kind == 3 ? 1.55 : kind == 1 ? 1.7 : 1.15;
+        return kind == GT ? 1.95 : kind == WIDEBODY ? 1.75 : kind == 3 ? 1.55 : kind == 1 ? 1.7 : 1.15;
     }
 
     private void muscleTick(Player driver) {
@@ -460,7 +556,7 @@ public class CarEntity extends Mob {
         boolean handbrake = handbrakeKey && level().isClientSide();
         double top = slideTop();
         // engine and brakes: the muscle car has lots of torque low down; the sports car pulls hard; the convertible is gentle
-        double low = kind == GT ? 0.068 : kind == 3 ? 0.07 : kind == 1 ? 0.06 : 0.045, high = kind == GT ? 0.04 : kind == 3 ? 0.035 : kind == 1 ? 0.032 : 0.022;
+        double low = kind == WIDEBODY ? 0.064 : kind == GT ? 0.068 : kind == 3 ? 0.07 : kind == 1 ? 0.06 : 0.045, high = kind == WIDEBODY ? 0.034 : kind == GT ? 0.04 : kind == 3 ? 0.035 : kind == 1 ? 0.032 : 0.022;
         if (driver.zza > 0) vf += (vf < 0.6 ? low : high) * (1 - vf / top);
         else if (driver.zza < 0) vf = vf > 0.05 ? vf - 0.09 : Math.max(-0.35, vf - 0.03);
         else vf *= 0.985;
@@ -468,7 +564,7 @@ public class CarEntity extends Mob {
         // grip: the tyres kill sideways motion, less so at speed, much less on the handbrake or with the throttle pinned mid-turn
         double speedFrac = Math.min(1, Math.abs(vf) / top);
         // (the sports car grips hardest; the muscle car's back end steps out under power)
-        double keep = handbrake ? (kind == 1 || kind == GT ? 0.955 : 0.965) : (kind == GT ? 0.4 : kind == 1 ? 0.45 : kind == 3 ? 0.55 : 0.5) + 0.33 * speedFrac;
+        double keep = handbrake ? (kind == 1 || kind == GT ? 0.955 : 0.965) : (kind == GT ? 0.4 : kind == WIDEBODY ? 0.5 : kind == 1 ? 0.45 : kind == 3 ? 0.55 : 0.5) + 0.33 * speedFrac;
         if (kind == 3 && driver.zza > 0 && Math.abs(driver.xxa) > 0 && speedFrac > 0.35) keep = Math.max(keep, 0.9); // power oversteer
         vs *= keep;
         // steering: quick at low speed, calmer at high speed, sharper on the handbrake
@@ -529,7 +625,7 @@ public class CarEntity extends Mob {
         if (horizontalCollision) speed *= 0.5;
         // steer: only while rolling, the other way when reversing
         float grip = (float) Math.min(1, Math.abs(speed) / 0.12);
-        float turn = driver.xxa * (kind == 2 ? 3.4f : kind == 4 ? 2.4f : kind == 5 ? 3.8f : kind == 1 ? 4.6f : 4.2f) * grip * (speed >= 0 ? 1 : -1);
+        float turn = driver.xxa * (kind == 2 ? 3.4f : kind == 4 || kind == HAULER ? 2.2f : kind == 5 ? 3.8f : kind == 1 ? 4.6f : 4.2f) * grip * (speed >= 0 ? 1 : -1);
         setYRot(getYRot() - turn);
         yRotO = getYRot() + turn;
         setXRot(0);
@@ -637,6 +733,10 @@ public class CarEntity extends Mob {
                 }
             }
             if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver && tickCount % 20 == 0) Valet.remember(driver, this);
+            if (kind == HAULER) {
+                if (unloadCooldown > 0) unloadCooldown--;
+                else if (tickCount % 5 == 0) loadFromRamp();
+            }
         }
         for (Entity e : getPassengers()) e.resetFallDistance();
         super.tick();
@@ -749,11 +849,11 @@ public class CarEntity extends Mob {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (isRental()) return false; // (a hired limo isn't yours to take)
         if (source.getEntity() instanceof Player p && getPassengers().isEmpty() && !(isPolice() && isTraffic())) {
-            ItemStack keys = new ItemStack(kind == GT ? ItemRegistry.GT_CAR_KEYS : kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS
+            ItemStack keys = new ItemStack(kind == HAULER ? ItemRegistry.CAR_HAULER_KEYS : kind == WIDEBODY ? ItemRegistry.WIDEBODY_KEYS : kind == GT ? ItemRegistry.GT_CAR_KEYS : kind == 3 ? ItemRegistry.MUSCLE_CAR_KEYS : kind == 2 ? ItemRegistry.VAN_KEYS : kind == 1 ? ItemRegistry.SPORTS_CAR_KEYS
                 : kind == 4 ? ItemRegistry.SEMI_KEYS : kind == 5 ? ItemRegistry.TRACTOR_KEYS : ItemRegistry.CAR_KEYS);
             net.minecraft.nbt.CompoundTag keyTag = kind == 2 ? cargoTag() : new net.minecraft.nbt.CompoundTag();
-            if (getFinish() != GLOSS) keyTag.putInt("Finish", getFinish());
-            if (!keyTag.isEmpty()) keys.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(keyTag));
+            keyTag.putInt("Finish", getFinish());
+            keys.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(keyTag));
             keys.set(net.minecraft.core.component.DataComponents.BASE_COLOR, getColor());
             if (!p.getInventory().add(keys)) spawnAtLocation(level, keys);
             playSound(SoundEvents.IRON_TRAPDOOR_CLOSE, 1f, 1.2f);

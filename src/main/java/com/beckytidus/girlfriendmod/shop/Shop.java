@@ -98,6 +98,13 @@ public final class Shop {
                 for (DyeColor col : new DyeColor[]{DyeColor.ORANGE, DyeColor.WHITE, DyeColor.BLACK, DyeColor.LIGHT_BLUE, DyeColor.RED, DyeColor.YELLOW, DyeColor.GREEN, DyeColor.BLUE})
                     out.add(new Line("keys:girlfriend-mod:gt_race_car_keys:" + col.getSerializedName(), "GT race car, " + (col == DyeColor.ORANGE ? "papaya orange" : col.getSerializedName().replace('_', ' ')),
                         90, "A 90s endurance racer: the driver sits in the middle"));
+                for (String fin : new String[]{"gold", "gloss"})
+                    for (DyeColor col : fin.equals("gold") ? new DyeColor[]{DyeColor.YELLOW} : new DyeColor[]{DyeColor.BLACK, DyeColor.WHITE, DyeColor.RED, DyeColor.LIGHT_BLUE, DyeColor.ORANGE})
+                        out.add(new Line("keys:girlfriend-mod:widebody_keys:" + col.getSerializedName() + (fin.equals("gold") ? ":gold" : ""),
+                            "Widebody classic, " + (fin.equals("gold") ? "gold" : col.getSerializedName().replace('_', ' ')), 80, "An 80s coupe on a riveted widebody kit"));
+                for (DyeColor col : new DyeColor[]{DyeColor.BLACK, DyeColor.WHITE, DyeColor.RED, DyeColor.YELLOW})
+                    out.add(new Line("keys:girlfriend-mod:car_hauler_keys:" + col.getSerializedName(), "Car hauler, " + col.getSerializedName(), 120,
+                        "Carries six cars: park it, drive one to the ramps and get out"));
             }
             default -> {
             }
@@ -122,6 +129,12 @@ public final class Shop {
                     Item it = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(p[1], p[2])).orElse(Items.AIR);
                     ItemStack s = new ItemStack(it);
                     s.set(net.minecraft.core.component.DataComponents.BASE_COLOR, DyeColor.byName(p[3], DyeColor.RED));
+                    // the finish ("keys:item:colour:gold"), gloss if none is named
+                    int fin = p.length > 4 ? Math.max(0, java.util.Arrays.asList(com.beckytidus.girlfriendmod.entity.CarEntity.FINISHES).indexOf(
+                        Character.toUpperCase(p[4].charAt(0)) + p[4].substring(1))) : com.beckytidus.girlfriendmod.entity.CarEntity.GLOSS;
+                    net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+                    t.putInt("Finish", fin);
+                    s.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t));
                     return s;
                 }
                 case "theme" -> {

@@ -124,6 +124,12 @@ past the tests, a test that would have caught it is added in the same change.
      Customs (`car_customs`) also sets the gold finish. The drift park has 6 cars (one GT); the Luxe's podium car is
      the GT. The car paint, chrome, glass, rubber and carbon textures (`tools/make_car_paint.py`) each come with a
      LabPBR `_s` map; the data check refuses one without it.
+   - The widebody classic and the car hauler (`car_hauler`): the hauler is kind 8 and the widebody kind 9, yellow
+     with the gold finish by default; six cars put down one after another at the foot of the parked hauler's ramps all
+     load themselves, three on the lower deck and three on the upper (by their height on it); driven off, it goes 8+
+     blocks with all six still aboard and none further than 8 from it; rolling one off leaves five and puts it 9+
+     behind; the widebody does over 0.9 a tick after 2 s; both models really drawn (20+ frames each). Pictures: the
+     loaded hauler parked (ramps down) and from the front, driving, and the gold widebody's front, side and back.
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the
