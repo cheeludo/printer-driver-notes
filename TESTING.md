@@ -156,6 +156,11 @@ past the tests, a test that would have caught it is added in the same change.
      posts, the 5 start lights, 4 haulers, 2,000+ kerb blocks; the straight's tarmac, the start line, the pit lane, a
      start light, the winner's step; no unknown block names. Pictures: from above, the grid, the garages, the
      hairpin, the grandstand, the paddock.
+   - Dustwater and Altenburg (`new_towns`, DISTRICTS): Dustwater has 15+ adobe houses, 60+ cacti, 5 buttes, 14 motel
+     rooms, 50+ drive-in speaker posts, 5 businesses; its road, the motel pool, the drive-in screen, the water tank and
+     a butte are there. Altenburg has 80+ houses, 20+ towers, 10 market stalls, 150+ flower boxes; its wall, an open
+     gate, the fountain, the river, the castle's keep and a cobbled lane. No unknown block names. Pictures of both from
+     above and their main sights.
    - The coast (`coast`, DISTRICTS): Sunset Shores built with its own stretch of coast (6 beachfront mansions, 20+
      umbrellas, 3 lifeguard towers, 8 stalls and food stands, the lighthouse's lamp, 4+ sailboats, 60+ palms; a
      shoreline that wanders, water on the sea side, sand on the beach, Ocean Avenue's surface, the pier's deck over the

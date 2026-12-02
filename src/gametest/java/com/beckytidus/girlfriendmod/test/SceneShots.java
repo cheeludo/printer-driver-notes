@@ -5222,6 +5222,54 @@ public class SceneShots implements FabricClientGameTest {
                     shot(ctx, sp, rwO, look(300, 12, 470, 360, 3, 440), "raceway_paddock");
                 }
             }
+            // Dustwater and Altenburg: the desert road town and the old walled town
+            if (TestPlan.want("new_towns")) {
+                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+                var dwO = sp.getServer().computeOnServer(server -> buildDistrict(server, "dustwater"));
+                String dwRes = dwO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = dwO.getX(), g = dwO.getY(), z0 = dwO.getZ();
+                    return "adobes=" + com.beckytidus.girlfriendmod.city.DesertTown.adobes + " cacti=" + com.beckytidus.girlfriendmod.city.DesertTown.cacti
+                        + " buttes=" + com.beckytidus.girlfriendmod.city.DesertTown.buttes + " rooms=" + com.beckytidus.girlfriendmod.city.DesertTown.motelRooms
+                        + " speakers=" + com.beckytidus.girlfriendmod.city.DesertTown.speakers + " shops=" + com.beckytidus.girlfriendmod.city.DesertTown.shops
+                        + " road=" + bid(lvl, x0 + 260, g, z0 + 197) + " pool=" + bid(lvl, x0 + 310, g, z0 + 240) + " screen=" + bid(lvl, x0 + 185, g + 15, z0 + 370)
+                        + " tank=" + bid(lvl, x0 + 127, g + 25, z0 + 110) + " butte=" + bid(lvl, x0 + 470, g + 20, z0 + 50);
+                });
+                java.util.function.ToIntFunction<String> dwNum = key -> dwRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(dwRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+                boolean dwOk = dwNum.applyAsInt("adobes") >= 15 && dwNum.applyAsInt("cacti") >= 60 && dwRes.contains("buttes=5") && dwRes.contains("rooms=14")
+                    && dwNum.applyAsInt("speakers") >= 50 && dwRes.contains("shops=5") && dwRes.matches(".*road=(black|gray)_concrete .*") && dwRes.contains("pool=water")
+                    && dwRes.contains("screen=white_concrete") && dwRes.contains("tank=light_gray_concrete") && dwRes.matches(".*butte=[a-z_]*terracotta$");
+                var atO = sp.getServer().computeOnServer(server -> buildDistrict(server, "altenburg"));
+                String atRes = atO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = atO.getX(), g = atO.getY(), z0 = atO.getZ();
+                    return "houses=" + com.beckytidus.girlfriendmod.city.OldTown.houses + " towers=" + com.beckytidus.girlfriendmod.city.OldTown.towers
+                        + " stalls=" + com.beckytidus.girlfriendmod.city.OldTown.stalls + " boxes=" + com.beckytidus.girlfriendmod.city.OldTown.flowerBoxes
+                        + " wall=" + bid(lvl, x0 + 100, g + 8, z0 + 2) + " gate=" + bid(lvl, x0 + 240, g + 3, z0 + 2) + " fountain=" + bid(lvl, x0 + 232, g + 1, z0 + 200)
+                        + " river=" + bid(lvl, x0 + 100, g - 1, z0 + 300 + (int) Math.round(8 * Math.sin(100 * 0.02))) + " keep=" + bid(lvl, x0 + 378, g + 16 + 10, z0 + 90)
+                        + " lane=" + bid(lvl, x0 + 240, g, z0 + 100);
+                });
+                java.util.function.ToIntFunction<String> atNum = key -> atRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(atRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+                boolean atOk = atNum.applyAsInt("houses") >= 80 && atNum.applyAsInt("towers") >= 20 && atRes.contains("stalls=10") && atNum.applyAsInt("boxes") >= 150
+                    && atRes.matches(".*wall=(mossy_)?stone_bricks .*") && atRes.contains("gate=air") && atRes.contains("fountain=water") && atRes.contains("river=water")
+                    && atRes.contains("keep=stone_bricks") && atRes.matches(".*lane=(mossy_cobblestone|stone|cobblestone)$");
+                String ntUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+                boolean ntOk = dwOk && atOk && ntUnk.equals("[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK new_towns dustwater[{}{}] altenburg[{}{}] unknown={} {}", dwRes, dwOk ? "" : " FAIL", atRes, atOk ? "" : " FAIL", ntUnk, ntOk ? "PASS" : "FAIL");
+                if (dwO != null) {
+                    shot(ctx, sp, dwO, look(260, 60, 380, 260, 0, 200), "dustwater_from_above");
+                    shot(ctx, sp, dwO, look(120, 4, 205, 220, 6, 195), "dustwater_main_road");
+                    shot(ctx, sp, dwO, look(315, 8, 250, 330, 3, 220), "dustwater_motel");
+                    shot(ctx, sp, dwO, look(185, 12, 300, 185, 16, 370), "dustwater_drive_in");
+                }
+                if (atO != null) {
+                    shot(ctx, sp, atO, look(240, 70, 470, 240, 0, 200), "altenburg_from_above");
+                    shot(ctx, sp, atO, look(230, 6, 236, 230, 4, 200), "altenburg_square");
+                    shot(ctx, sp, atO, look(134, 14, 230, 134, 30, 189), "altenburg_cathedral");
+                    shot(ctx, sp, atO, look(370, 30, 190, 370, 30, 90), "altenburg_castle");
+                    shot(ctx, sp, atO, look(260, 6, 330, 240, 3, 300), "altenburg_bridge");
+                }
+            }
             // the ocean: the land with the coast running through a patch far out, built as the world map builds it: the land coming
             // down to a beach, the sea beyond (deeper further out), and the ships at anchor off the coast (a yacht, a
             // mega yacht and a cruise ship, each the size it really is); pictures of the shore and each ship

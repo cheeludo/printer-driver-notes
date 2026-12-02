@@ -88,7 +88,11 @@ public final class Districts {
     public static final Kind RACEWAY = new Kind("raceway", "🏁 Apex Raceway", Raceway.W, Raceway.D,
         "Apex Raceway: a real race circuit. The grid and the start lights on the main straight, a hairpin, a chicane and fast sweepers, kerbs, gravel traps and tyre walls; the pit lane and twelve garages with a race car in each, the control tower and the podium, the haulers in the paddock and the grandstands.", "Apex Raceway");
     /** Places added on 2 December (more cities and things all around): on the countryside towns' ring. */
-    public static final Kind[] MORE = {OUTLETS, RACEWAY};
+    public static final Kind DUSTWATER = new Kind("dustwater", "🌵 Dustwater", DesertTown.W, DesertTown.D,
+        "Dustwater: an old desert road town. The Moonlight Diner, the Stardust Motel and its pool, the gas station, the saloon and the general store, the little mission with its bell, adobe houses, the water tower, a windpump, and the drive-in theatre. Red rock buttes all round.", "Dustwater");
+    public static final Kind ALTENBURG = new Kind("altenburg", "🏰 Altenburg", OldTown.W, OldTown.D,
+        "Altenburg: an old walled town. Towers and gatehouses round the walls, timber-framed houses on cobbled lanes, the market square and its fountain, the two-spired cathedral, the river with its stone bridge and mill wheel, and the castle on the hill.", "Altenburg");
+    public static final Kind[] MORE = {OUTLETS, RACEWAY, DUSTWATER, ALTENBURG};
     /** The big new ones, out on the far ring with the World Tour (they need the room). */
     public static final Kind[] MORE_FAR = {LA};
     /** The coast: the places on the shore, and the island towns out at sea. */
@@ -295,6 +299,8 @@ public final class Districts {
             case "isla_azure", "palmcay" -> IslandTown.build(level, p, k.id(), origin, progress, done);
             case "outlets" -> OutletMall.build(level, p, origin, progress, done);
             case "raceway" -> Raceway.build(level, p, origin, progress, done);
+            case "dustwater" -> DesertTown.build(level, p, origin, progress, done);
+            case "altenburg" -> OldTown.build(level, p, origin, progress, done);
             case "losangeles" -> LosAngeles.build(level, p, origin, progress, done);
             default -> {
                 WorldTour.City c = WorldTour.city(k.id());
