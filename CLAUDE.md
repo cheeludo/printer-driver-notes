@@ -8,6 +8,10 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
 - Desktop\claude: mod\girlfriend-mod-2.4.0.jar (fb75d47, full run 245/245, no empty pictures), world\girlfriend-world.zip (big
   city, the six countryside towns, countryside land, twin-track railway), README.txt, map overview.png, Valerie Editor.html,
   HOW TO ADD HER VOICE.txt (also on the Desktop). The jar is in installations\Fabric Loader 26.3\mods too.
-- Next: the ocean update (coastline all round, west harbour and fishing markets, Santa-Monica-style north shore with a
-  pier amusement park, lighthouse and beachfront mansions, boats, yachts, mega yachts, cruise ships, islands with
-  their own cities). When that world is built and tested, unzip it straight into .minecraft\saves for him.
+- In progress (Dec 2, 08:40): the ocean update is built (Sunset Shores, West Harbor, Isla Azure, Palm Cay, ships,
+  roadside details) and the land is now built INTO the world everywhere (no lazy drawing: he wants it static and fixed;
+  he said a multi-GB world is fine). 23 outfits from his pictures (make_clothes8/9) and two-tone hair (Black & orange).
+  Desktop\claude refreshed (editor, skins, README, outfit previews; the editor also directly on the Desktop).
+  Full scenes run 46927376348 and world-map run 46927382308 (world zip comes in <2 GB parts) started. When both pass:
+  deliver the jar (Desktop\claude\mod + installations mods folder), and unzip the world straight into
+  .minecraft\saves for him; update this note.
