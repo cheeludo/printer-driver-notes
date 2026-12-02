@@ -47,7 +47,7 @@ public final class CollegeTown {
         steps.add(b -> clockTower(b, x0 + QX + QW / 2, z0 + QZ - 22, g));
         steps.add(b -> library(b, x0 + QX + QW / 2, z0 + QZ + QD + 26, g));
         steps.add(b -> dorms(b, x0, z0, g));
-        steps.add(b -> stadium(b, x0 + 430, z0 + 150, g));
+        steps.add(b -> stadium(b, x0 + 470, z0 + 150, g));
         steps.add(b -> mainStreet(b, x0, z0, g));
         BuildQueue.Job job = BuildQueue.submit(level, steps, progress, null);
         job.done = () -> {

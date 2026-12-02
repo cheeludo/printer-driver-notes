@@ -5260,7 +5260,7 @@ public class SceneShots implements FabricClientGameTest {
                     return "halls=" + com.beckytidus.girlfriendmod.city.CollegeTown.halls + " dorms=" + com.beckytidus.girlfriendmod.city.CollegeTown.dorms
                         + " shops=" + com.beckytidus.girlfriendmod.city.CollegeTown.shops + " oaks=" + com.beckytidus.girlfriendmod.city.CollegeTown.oaks
                         + " bikes=" + com.beckytidus.girlfriendmod.city.CollegeTown.bikes + " columns=" + com.beckytidus.girlfriendmod.city.CollegeTown.columns
-                        + " spire=" + bid(lvl, x0 + 260, g + 60, z0 + 98) + " endZone=" + bid(lvl, x0 + 430, g, z0 + 95) + " path=" + bid(lvl, x0 + 260, g, z0 + 200);
+                        + " spire=" + bid(lvl, x0 + 260, g + 60, z0 + 98) + " endZone=" + bid(lvl, x0 + 470, g, z0 + 95) + " path=" + bid(lvl, x0 + 260, g, z0 + 200);
                 });
                 java.util.function.ToIntFunction<String> okNum = key -> okRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(okRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
                 boolean okOk = okRes.contains("halls=6") && okNum.applyAsInt("dorms") >= 3 && okNum.applyAsInt("shops") >= 8 && okNum.applyAsInt("oaks") >= 8 && okNum.applyAsInt("bikes") >= 24
@@ -5272,7 +5272,7 @@ public class SceneShots implements FabricClientGameTest {
                 if (okO != null) {
                     shot(ctx, sp, okO, look(260, 70, 420, 260, 0, 180), "oakridge_from_above");
                     shot(ctx, sp, okO, look(260, 8, 270, 260, 20, 98), "oakridge_quad");
-                    shot(ctx, sp, okO, look(430, 30, 290, 430, 2, 150), "oakridge_stadium");
+                    shot(ctx, sp, okO, look(470, 30, 290, 470, 2, 150), "oakridge_stadium");
                     shot(ctx, sp, okO, look(100, 4, 380, 200, 4, 380), "oakridge_main_street");
                 }
                 if (dwO != null) {
