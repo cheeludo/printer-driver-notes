@@ -183,6 +183,11 @@ public final class Trains {
         }
     }
 
+    /** Forget the worked-out timetables (tests: after changing a track's speed). */
+    public static void forgetTables() {
+        TABLES.clear();
+    }
+
     /** Forget every live carriage (a new world). */
     public static void forget() {
         LIVE.clear();

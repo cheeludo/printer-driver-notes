@@ -588,7 +588,7 @@ public final class Countryside {
         if (rock) surface = h > 52 ? "snow_block" : (r & 7) == 0 ? "gravel" : (r & 7) == 1 ? "andesite" : (r & 7) == 2 ? "cobblestone" : "stone";
         else if (shore) surface = (r & 1) == 0 ? "sand" : "grass_block";
         else if (h > 52) surface = "snow_block";
-        else if (zone == FOREST && Land.noise(x / 9.0, z / 9.0) > 0.45) surface = (r & 1) == 0 ? "podzol" : "coarse_dirt";
+        else if (zone == FOREST && noise(x / 9.0, z / 9.0) > 0.45) surface = (r & 1) == 0 ? "podzol" : "coarse_dirt";
         else if (field) surface = l.crop(x, z) < 0 ? "grass_block" : CROPS[l.crop(x, z)].startsWith("hay") || CROPS[l.crop(x, z)].startsWith("pump") ? "grass_block" : "farmland[moisture=7]";
         else surface = "grass_block";
         s.set(x, top, z, mc(surface));
@@ -628,7 +628,7 @@ public final class Countryside {
             } else s.set(x, up, z, mc(crop));
             return;
         }
-        double flowers = Land.noise(x / 24.0 + 400, z / 24.0 - 300);
+        double flowers = noise(x / 24.0 + 400, z / 24.0 - 300);
         int pick = (int) ((r >>> 11) % 1000);
         if (zone == FOREST) {
             if (pick < 120) s.set(x, up, z, mc("fern"));

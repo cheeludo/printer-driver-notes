@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -285,8 +286,8 @@ class LogicTest {
     }
 
     static WorldMap.Box spreadMetro() {
-        return WorldMap.ring(List.of(new WorldMap.Box("city", 0, 0, 330, 330), new WorldMap.Box("airport", -35, 380, 365, 532),
-            new WorldMap.Box("beach", 370, 60, 650, 260), new WorldMap.Box("club", -300, 100, -220, 164), new WorldMap.Box("garage", 100, -260, 180, -200)));
+        return WorldMap.ring(List.of(new WorldMap.Box("city", -320, -320, 650, 650), new WorldMap.Box("airport", -35, 700, 365, 852),
+            new WorldMap.Box("beach", 690, 125, 970, 325), new WorldMap.Box("club", 760, 500, 840, 564), new WorldMap.Box("garage", 700, -200, 780, -140)));
     }
 
     @Test
@@ -326,7 +327,8 @@ class LogicTest {
             degree.merge(r.a(), 1, Integer::sum);
             degree.merge(r.b(), 1, Integer::sum);
         }
-        for (String id : plan.nodes()) assertTrue(degree.getOrDefault(id, 0) >= 1, id + " has no highway");
+        // woven together: every place has at least two highways (no dead ends on the map)
+        for (String id : plan.nodes()) assertTrue(degree.getOrDefault(id, 0) >= Highways.MIN_LINKS, id + " only has " + degree.getOrDefault(id, 0) + " highway(s)");
         assertTrue(degree.get("city") >= 4, "the city only has " + degree.get("city") + " highways out");
         List<WorldMap.Box> nodes = new java.util.ArrayList<>(all);
         nodes.add(metro);
@@ -633,11 +635,14 @@ class LogicTest {
 
     // ---------------------------------------------------------------- the railway
 
+    /** The world map's places round its big city (about a thousand blocks across, centred on 165, 165) and its neighbours. */
     static List<WorldMap.Box> railPlaces() {
         List<WorldMap.Box> all = new java.util.ArrayList<>(spreadPlaces());
-        all.add(new WorldMap.Box("city", 0, 0, 330, 330));
-        all.add(new WorldMap.Box("airport", -35, 380, 365, 532));
-        all.add(new WorldMap.Box("beach", 370, 60, 650, 260));
+        all.add(new WorldMap.Box("city", -320, -320, 650, 650));
+        all.add(new WorldMap.Box("airport", -35, 700, 365, 852));
+        all.add(new WorldMap.Box("beach", 690, 125, 970, 325));
+        all.add(new WorldMap.Box("club", 760, 500, 840, 564));
+        all.add(new WorldMap.Box("garage", 700, -200, 780, -140));
         return all;
     }
 
@@ -1135,51 +1140,189 @@ class LogicTest {
         assertTrue("Lakeside Marina and Boardwalk".startsWith(m) && (m.length() == 29 || "Lakeside Marina and Boardwalk".charAt(m.length()) == ' '), m);
     }
 
-    @Test
-    void theRailwayLoopsThroughEveryPlaceAndMeetsAtCentralStation() {
-        var plan = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces());
-        assertTrue(plan.lines().size() >= 3, "a loop for each ring: " + plan.lines().size());
-        Set<String> served = new HashSet<>();
-        Set<String> names = new HashSet<>();
-        for (var l : plan.lines()) {
-            assertTrue(names.add(l.name()), "two lines called " + l.name());
-            assertEquals(1, l.stops().stream().filter(x -> x.equals("city")).count(), l.name() + " goes in to Central Station once");
-            for (String st : l.stops()) if (!st.equals("city")) assertTrue(served.add(st), st + " is on two lines");
-        }
-        for (var b : spreadPlaces()) assertTrue(served.contains(b.id()), b.id() + " has no station");
-        assertFalse(served.contains("airport") || served.contains("beach"), "the city's neighbours share Central Station");
-        assertTrue(plan.stations() >= spreadPlaces().size() + 3);
+    // ---------------------------------------------------------------- the countryside
+
+    static com.beckytidus.girlfriendmod.city.Countryside.Land testLand() {
+        List<com.beckytidus.girlfriendmod.city.Countryside.Feature> fs = new java.util.ArrayList<>();
+        fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(false, 0, 0, 200, 200, 0));
+        fs.add(new com.beckytidus.girlfriendmod.city.Countryside.Feature(true, 200, 100, 6000, 100, 12));
+        return new com.beckytidus.girlfriendmod.city.Countryside.Land(fs, -61);
     }
 
     @Test
-    void theTrackIsSmoothAndPassesEveryStation() {
+    void theLandIsFlatByPlacesAndRoadsAndRollsAwayFromThem() {
+        var land = testLand();
+        int pad = com.beckytidus.girlfriendmod.city.Countryside.PAD;
+        // flat in a place, by it, and along the road
+        for (int x = -pad + 1; x < 200 + pad; x += 7) for (int z = -pad + 1; z < 200 + pad; z += 7) assertEquals(0, land.height(x, z), "not flat by the place at " + x + "," + z);
+        for (int x = 200; x < 6000; x += 13) for (int dz = -(12 + pad) + 1; dz < 12 + pad; dz += 3) assertEquals(0, land.height(x, 100 + dz), "not flat by the road at " + x);
+        // away from them: hills, and real variety
+        double sum = 0, sum2 = 0;
+        int n = 0, most = 0, ponds = 0;
+        for (int x = -4000; x < 4000; x += 40) for (int z = 800; z < 5000; z += 40) {
+            int h = land.height(x, z);
+            sum += h;
+            sum2 += h * h;
+            n++;
+            most = Math.max(most, h);
+            if (h < 0) ponds++;
+        }
+        double sd = Math.sqrt(sum2 / n - (sum / n) * (sum / n));
+        assertTrue(sd > 4, "the land is too flat: spread " + sd);
+        assertTrue(most > 25, "no real hills or mountains: highest " + most);
+        assertTrue(ponds > 0, "no ponds anywhere");
+        // the same every time, and looking only at what's near changes nothing
+        var again = testLand();
+        again.focus(1000, 1000, 1016, 1016);
+        for (int x = 900; x < 1100; x += 3) for (int z = 900; z < 1100; z += 5) assertEquals(land.height(x, z), again.height(x, z), "different at " + x + "," + z);
+        again.focus(200, 90, 216, 106);
+        for (int x = 150; x < 300; x += 2) for (int z = 50; z < 160; z += 2) assertEquals(land.height(x, z), again.height(x, z), "different by the road at " + x + "," + z);
+        // gentle where it isn't mountains: no step of more than two blocks between neighbours
+        int steep = 0, checked = 0;
+        for (int x = -3000; x < 3000; x += 9) for (int z = 400; z < 4000; z += 11) {
+            if (com.beckytidus.girlfriendmod.city.Countryside.Land.mountains(x, z) > 0.05) continue;
+            checked++;
+            int h = land.height(x, z);
+            if (Math.abs(land.height(x + 1, z) - h) > 2 || Math.abs(land.height(x, z + 1) - h) > 2) steep++;
+        }
+        assertTrue(checked > 1000 && steep * 200 < checked, steep + " cliffs out of " + checked);
+    }
+
+    @Test
+    void theLandHasForestsFieldsFarmsteadsAndCabins() {
+        var land = testLand();
+        int trees = 0, crops = 0, hedges = 0;
+        java.util.Set<String> kinds = new java.util.HashSet<>();
+        int[] zones = new int[4];
+        for (int x = -6000; x < 6000; x += 23) for (int z = 400; z < 8000; z += 29) {
+            int h = land.height(x, z);
+            if (h >= 0) zones[land.zone(x, z, h)]++;
+            if (land.field(x, z)) {
+                int c = land.crop(x, z);
+                assertTrue(c >= -1 && c < 8);
+                if (c < 0) hedges++;
+                else crops++;
+            }
+        }
+        for (int i = 0; i < 4; i++) assertTrue(zones[i] > 20, "hardly any of zone " + i + ": " + java.util.Arrays.toString(zones));
+        assertTrue(crops > 100 && hedges > 0, "fields: " + crops + " crops, " + hedges + " hedges");
+        // trees: one at most per square of the grid, never on the flat by the road or in a pond
+        for (int x = -2000; x < 2000; x += 7) for (int z = 400; z < 3000; z += 7) {
+            int[] t = land.tree(x, z);
+            if (t == null) continue;
+            trees++;
+            assertTrue(Math.floorDiv(t[0], 7) == Math.floorDiv(x, 7) && Math.floorDiv(t[1], 7) == Math.floorDiv(z, 7), "a tree outside its square");
+            assertTrue(land.height(t[0], t[1]) >= 0, "a tree in a pond");
+            assertTrue(Math.abs(t[1] - 100) > 12 + com.beckytidus.girlfriendmod.city.Countryside.PAD, "a tree on the flat by the road");
+            assertArrayEquals(t, land.tree(t[0], t[1]), "a tree isn't the same every time");
+        }
+        assertTrue(trees > 500, "only " + trees + " trees");
+        // farmsteads and cabins, each sitting level
+        int spots = 0;
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int x = -8000; x < 8000; x += 384) for (int z = 400; z < 12000; z += 384) {
+            var sp = land.spot(x, z);
+            if (sp == null || !seen.add((long) sp.x() * 100000 + sp.z())) continue;
+            spots++;
+            kinds.add(sp.kind() == 0 ? "farmstead" : "cabin");
+            for (int dx = 0; dx < sp.w(); dx += 3) for (int dz = 0; dz < sp.d(); dz += 3)
+                assertEquals(sp.y(), land.height(sp.x() + dx, sp.z() + dz), "a " + (sp.kind() == 0 ? "farmstead" : "cabin") + " not on level ground");
+        }
+        assertTrue(spots >= 6 && kinds.size() == 2, spots + " farmsteads and cabins: " + kinds);
+    }
+
+    @Test
+    void theRailwayRunsThroughEveryPlaceWithTwoTracksAndTwoStationsEach() {
         var plan = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces());
-        long total = 0;
+        assertEquals(2, plan.lines().size(), "a regional line and a high-speed line");
+        assertEquals("Regional", plan.lines().get(0).name());
+        assertEquals("High-Speed", plan.lines().get(1).name());
+        assertTrue(plan.paths().get(1).speed > 2 * plan.paths().get(0).speed, "the high-speed train is much faster");
         for (var l : plan.lines()) {
-            var p = com.beckytidus.girlfriendmod.city.Railway.path(l.via());
-            total += p.n;
+            Set<String> seen = new HashSet<>();
+            for (String st : l.stops()) assertTrue(seen.add(st), l.name() + " stops at " + st + " twice");
+            assertTrue(seen.contains("city"), l.name() + " has no Central Station");
+            for (var b : spreadPlaces()) assertTrue(seen.contains(b.id()), l.name() + ": " + b.id() + " has no station");
+            assertFalse(seen.contains("airport") || seen.contains("beach") || seen.contains("club"), "the city's neighbours share Central Station");
+        }
+        assertEquals(2 * (spreadPlaces().size() + 1), plan.stations(), "two stations at every place: one on each track");
+    }
+
+    @Test
+    void theTrackIsSmoothSideBySideNeverCrossesItselfAndGoesRoundPlaces() {
+        var plan = com.beckytidus.girlfriendmod.city.Railway.plan(railPlaces());
+        assertTrue(plan.tightest() >= 300, "the tightest curve is only " + (int) plan.tightest() + " blocks round");
+        List<WorldMap.Box> places = railPlaces();
+        for (int li = 0; li < 2; li++) {
+            var l = plan.lines().get(li);
+            var p = plan.paths().get(li);
+            assertTrue(p.n > 60000, l.name() + ": track across the whole map: " + p.n);
+            // a block a step, and gentle everywhere: measured over 20 blocks it never turns tighter than 280 round
             for (int i = 0; i < p.n; i++) {
                 int j = (i + 1) % p.n;
                 double step = Math.hypot(p.x[j] - p.x[i], p.z[j] - p.z[i]);
                 assertTrue(step > 0.9 && step < 1.1, l.name() + ": a step of " + step + " at " + i);
             }
-            for (int i = 0; i < p.n; i++) {
-                float a = p.yaw(i), b = p.yaw(i + 1);
-                float d = Math.abs(net.minecraft.util.Mth.wrapDegrees(b - a));
-                assertTrue(d <= 8, l.name() + ": turns " + d + " degrees in a block at " + i);
+            for (int i = 0; i < p.n; i += 5) {
+                int a = Math.floorMod(i - 10, p.n), c = (i + 10) % p.n;
+                double ax = p.x[i] - p.x[a], az = p.z[i] - p.z[a], cx = p.x[c] - p.x[i], cz = p.z[c] - p.z[i];
+                double turn = Math.abs(Math.atan2(ax * cz - az * cx, ax * cx + az * cz));
+                double r = turn < 1e-9 ? 1e9 : 10 / turn;
+                assertTrue(r >= 280, l.name() + ": a curve of radius " + (int) r + " at " + (int) p.x[i] + "," + (int) p.z[i]);
             }
-            // each station is in its place (the city's in the city itself)
+            // it goes round every place, never through one
+            for (WorldMap.Box b : places)
+                for (int i = 0; i < p.n; i += 3) {
+                    double dx = Math.max(Math.max(b.x0() - p.x[i], 0), p.x[i] - b.x1()), dz = Math.max(Math.max(b.z0() - p.z[i], 0), p.z[i] - b.z1());
+                    assertTrue(Math.hypot(dx, dz) >= 30, l.name() + " runs " + (int) Math.hypot(dx, dz) + " from " + b.id() + " at " + (int) p.x[i] + "," + (int) p.z[i]);
+                }
+            // each station close by its place (the city's by its edge)
             for (int s = 0; s < l.stops().size(); s++) {
                 int at = p.stopAt[s];
                 String id = l.stops().get(s);
-                var box = railPlaces().stream().filter(b -> b.id().equals(id)).findFirst().orElseThrow();
-                assertTrue(p.x[at] >= box.x0() - 10 && p.x[at] <= box.x1() + 10 && p.z[at] >= box.z0() - 10 && p.z[at] <= box.z1() + 10,
-                    l.name() + "'s station for " + id + " is outside it, at " + (int) p.x[at] + "," + (int) p.z[at]);
+                var box = places.stream().filter(b -> b.id().equals(id)).findFirst().orElseThrow();
+                double dx = Math.max(Math.max(box.x0() - p.x[at], 0), p.x[at] - box.x1()), dz = Math.max(Math.max(box.z0() - p.z[at], 0), p.z[at] - box.z1());
+                assertTrue(Math.hypot(dx, dz) <= 160, l.name() + "'s station for " + id + " is " + (int) Math.hypot(dx, dz) + " away from it");
+                if (s > 0) assertTrue(at > p.stopAt[s - 1], l.name() + ": stops out of order");
+                if (s > 0) assertTrue(at - p.stopAt[s - 1] > 2 * com.beckytidus.girlfriendmod.city.Railway.PLATFORM + 10, l.name() + ": two stations on top of each other at " + id);
             }
-            // stops come in order round the loop
-            for (int s = 1; s < l.stops().size(); s++) assertTrue(p.stopAt[s] > p.stopAt[s - 1], l.name() + ": stops out of order");
         }
-        assertTrue(total > 50000, "track across the whole map: " + total);
+        // the two tracks side by side all the way (the gap between them steady), and the line never comes near itself
+        var a = plan.paths().get(0);
+        var h = plan.paths().get(1);
+        java.util.Map<Long, List<Integer>> grid = new java.util.HashMap<>();
+        for (int i = 0; i < h.n; i++) grid.computeIfAbsent(cell(h.x[i], h.z[i]), k -> new java.util.ArrayList<>()).add(i);
+        for (int i = 0; i < a.n; i += 7) {
+            double best = Double.MAX_VALUE;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                for (int j : grid.getOrDefault(cell(a.x[i] + dx * 40, a.z[i] + dz * 40), List.of())) best = Math.min(best, Math.hypot(a.x[i] - h.x[j], a.z[i] - h.z[j]));
+            assertEquals(com.beckytidus.girlfriendmod.city.Railway.TRACK_GAP, best, 1.2, "the tracks aren't side by side at " + (int) a.x[i] + "," + (int) a.z[i]);
+        }
+        for (int i = 0; i < h.n; i += 4)
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                for (int j : grid.getOrDefault(cell(h.x[i] + dx * 40, h.z[i] + dz * 40), List.of())) {
+                    int apart = Math.min(Math.floorMod(i - j, h.n), Math.floorMod(j - i, h.n));
+                    if (apart < 400) continue;
+                    assertTrue(Math.hypot(h.x[i] - h.x[j], h.z[i] - h.z[j]) >= 60, "the line comes back near itself at " + (int) h.x[i] + "," + (int) h.z[i]);
+                }
+    }
+
+    private static long cell(double x, double z) {
+        return ((long) Math.floorDiv((int) Math.floor(x), 40) << 32) ^ (Math.floorDiv((int) Math.floor(z), 40) & 0xffffffffL);
+    }
+
+    @Test
+    void theRailwaysGapIsLeftFreeOfPlaces() {
+        // the lanes the line goes out and back in by, north of the city: no place within 150 of them
+        double cx = 165, cz = 165;
+        for (var b : spreadPlaces())
+            for (double u : new double[]{-com.beckytidus.girlfriendmod.city.Railway.LANE_D, -com.beckytidus.girlfriendmod.city.Railway.LANE_A,
+                com.beckytidus.girlfriendmod.city.Railway.LANE_A, com.beckytidus.girlfriendmod.city.Railway.LANE_C})
+                for (double v = 600; v < Highways.R_OUTER + 600; v += 20) {
+                    double x = cx + u, z = cz - v;
+                    double dx = Math.max(Math.max(b.x0() - x, 0), x - b.x1()), dz = Math.max(Math.max(b.z0() - z, 0), z - b.z1());
+                    assertTrue(Math.hypot(dx, dz) >= 150, b.id() + " is in the railway's gap");
+                }
     }
 
     @Test
@@ -1230,6 +1373,20 @@ class LogicTest {
             prev = w[0];
         }
         assertEquals(4, stoppedAt.size(), "stops at every station each time round");
+        // the high-speed train on the same track: the same stops, never more than its top speed a tick, round much quicker
+        p.speed = com.beckytidus.girlfriendmod.city.Railway.FAST_SPEED;
+        com.beckytidus.girlfriendmod.ride.Trains.forgetTables();
+        var fast = com.beckytidus.girlfriendmod.ride.Trains.timetable(p);
+        assertTrue(fast.period() < tt.period() * 0.7, "high-speed round in " + fast.period() + " vs " + tt.period());
+        double fprev = com.beckytidus.girlfriendmod.ride.Trains.where(p, 0, 0)[0];
+        for (long t = 1; t < (long) fast.period(); t++) {
+            double[] w = com.beckytidus.girlfriendmod.ride.Trains.where(p, 0, t);
+            double moved = ((w[0] - fprev) % p.n + p.n) % p.n;
+            assertTrue(moved <= com.beckytidus.girlfriendmod.city.Railway.FAST_SPEED + 0.01, "jumped " + moved + " at " + t);
+            fprev = w[0];
+        }
+        p.speed = com.beckytidus.girlfriendmod.city.Railway.REGIONAL_SPEED;
+        com.beckytidus.girlfriendmod.ride.Trains.forgetTables();
         // its trains are spread round the loop
         if (tt.trains() > 1) {
             double a = com.beckytidus.girlfriendmod.ride.Trains.where(p, 0, 5000)[0], b = com.beckytidus.girlfriendmod.ride.Trains.where(p, 1, 5000)[0];
