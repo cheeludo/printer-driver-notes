@@ -4787,10 +4787,10 @@ public class SceneShots implements FabricClientGameTest {
                     if (iO != null) {
                         if (azure) {
                             shot(ctx, sp, iO, look(210, 20, 235, 210, 14, 160), "isla_azure_square");
-                            shot(ctx, sp, iO, look(72, 24, 140, 72, 10, 62), "isla_azure_windmills");
+                            shot(ctx, sp, iO, look(100, 45, 160, 60, 15, 60), "isla_azure_windmills");
                             shot(ctx, sp, iO, look(100, 30, 150, 200, 3, 250), "isla_azure_lanes");
                         } else {
-                            shot(ctx, sp, iO, look(170, 22, 205, 210, 12, 140), "palmcay_resort");
+                            shot(ctx, sp, iO, look(210, 40, 225, 210, 8, 140), "palmcay_resort");
                             shot(ctx, sp, iO, look(60, 22, 170, 130, 3, 120), "palmcay_streets");
                         }
                     }
