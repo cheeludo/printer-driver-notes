@@ -6903,7 +6903,8 @@ public class SceneShots implements FabricClientGameTest {
                     var g = SceneStage.girl();
                     var pl = server.getPlayerList().getPlayers().get(0);
                     if (g == null) return "noGirl";
-                    String mine = g.getClothesSignature();
+                    // (her everyday look: the weather can put her coat on partway through, as it once did)
+                    String mine = g.everydayLook();
                     String why = g.startInteraction(pl, com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("fashion_show"), true);
                     return why == null ? mine : "notStarted:" + why;
                 });
@@ -6913,7 +6914,10 @@ public class SceneShots implements FabricClientGameTest {
                 String trying = wearing.get();
                 String endR = pick.apply(3); // "Back to your own clothes"
                 ctx.waitTicks(10);
-                String after = wearing.get();
+                String after = sp.getServer().computeOnServer(server -> {
+                    var g = SceneStage.girl();
+                    return g == null ? "" : g.everydayLook() + (g.getTempOutfit().isEmpty() ? "" : " (still trying something on)");
+                });
                 ctx.runOnClient(SceneShots::restore);
                 sp.getServer().runOnServer(server -> {
                     var g = SceneStage.girl();
