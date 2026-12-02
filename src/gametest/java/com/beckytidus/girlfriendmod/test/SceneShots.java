@@ -1674,251 +1674,10 @@ public class SceneShots implements FabricClientGameTest {
             }
             // the GT race car: papaya orange, the driver in the middle and her set back on the right; foot down (it's the
             // quickest thing on wheels), pictures from every side, the gold and chrome finishes, and the keys keep the finish
-            if (TestPlan.want("gt_race_car")) {
-                long drawn0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.GtCar.drawn);
-                String gtSpawn = sp.getServer().computeOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    var lvl = server.overworld();
-                    int y = SceneStage.Y + 1;
-                    pl.teleportTo(lvl, 9000.5, y, 9000.5, java.util.Set.of(), 0, 0, true);
-                    for (int x = 8960; x <= 9040; x++) for (int z = 8980; z <= 9100; z++) {
-                        for (int yy = y; yy < y + 5; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace((x / 4 + z / 4) % 2 == 0 ? "gray_concrete" : "light_gray_concrete")).defaultBlockState());
-                    }
-                    pl.setHealth(pl.getMaxHealth());
-                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
-                    car.snapTo(9000.5, y, 9000.5, 0, 0);
-                    lvl.addFreshEntity(car);
-                    pl.startRiding(car);
-                    var her = SceneStage.girl();
-                    if (her != null) {
-                        her.setNoAi(false);
-                        her.setFollowingQuiet(false);
-                        her.teleportTo(9001.5, y, 9001.5);
-                        her.startRiding(car, true, true);
-                    }
-                    return "kind=" + car.kind + " colour=" + car.getColor().getSerializedName() + " name=" + car.kindName() + " seats=" + car.getPassengers().size();
-                });
-                ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
-                ctx.waitTicks(20);
-                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                ctx.waitTicks(40);
-                String gtFast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");
-                ctx.runOnClient(mc -> {
-                    var v = mc.player.getVehicle();
-                    if (v != null) aimShot(mc, v.position().add(new Vec3(-4.5, 1.6, 2.5).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.5, 0));
-                });
-                ctx.waitTicks(2);
-                ctx.takeScreenshot("gt_race_car_flat_out");
-                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
-                ctx.waitTicks(30);
-                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
-                ctx.waitTicks(30);
-                // the pictures: front three-quarter, side, rear three-quarter, from above into the cabin
-                double[][] views = {{3.2, 1.3, 4.0}, {4.6, 0.9, 0}, {-3.0, 1.5, -4.2}, {0.8, 3.6, -0.6}};
-                String[] names = {"gt_race_car_front", "gt_race_car_side", "gt_race_car_rear", "gt_race_car_cabin"};
-                for (int i = 0; i < views.length; i++) {
-                    double[] vw = views[i];
-                    ctx.runOnClient(mc -> {
-                        var v = mc.player.getVehicle();
-                        if (v != null) {
-                            aimShot(mc, v.position().add(new Vec3(vw[0], vw[1], vw[2]).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
-                            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                        }
-                    });
-                    ctx.waitTicks(3);
-                    ctx.takeScreenshot(names[i]);
-                }
-                // the finishes
-                String[] finishes = {"gold", "chrome"};
-                for (int f = 0; f < 2; f++) {
-                    int fin = f + 1;
-                    sp.getServer().runOnServer(server -> {
-                        var v = server.getPlayerList().getPlayers().get(0).getVehicle();
-                        if (v instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) c.setFinish(fin);
-                    });
-                    ctx.runOnClient(mc -> {
-                        var v = mc.player.getVehicle();
-                        if (v != null) aimShot(mc, v.position().add(new Vec3(3.4, 1.4, 3.6).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
-                    });
-                    ctx.waitTicks(5);
-                    ctx.takeScreenshot("gt_race_car_" + finishes[f]);
-                }
-                long gtDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.GtCar.drawn) - drawn0;
-                // the keys keep the colour and the finish
-                String gtKeys = sp.getServer().computeOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    var lvl = server.overworld();
-                    var her = SceneStage.girl();
-                    if (her != null) her.stopRiding();
-                    pl.stopRiding();
-                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
-                    car.snapTo(9020.5, SceneStage.Y + 1, 9020.5, 0, 0);
-                    car.setColor(net.minecraft.world.item.DyeColor.BLACK);
-                    car.setFinish(com.beckytidus.girlfriendmod.entity.CarEntity.GOLD);
-                    lvl.addFreshEntity(car);
-                    pl.getInventory().clearContent();
-                    car.hurtServer(lvl, lvl.damageSources().playerAttack(pl), 1);
-                    var keys = net.minecraft.world.item.ItemStack.EMPTY;
-                    for (int i = 0; i < pl.getInventory().getContainerSize(); i++)
-                        if (pl.getInventory().getItem(i).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.GT_CAR_KEYS)) keys = pl.getInventory().getItem(i);
-                    var data = keys.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-                    String out = "keys=" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(keys.getItem()).getPath() + " colour=" + (keys.get(net.minecraft.core.component.DataComponents.BASE_COLOR) == null ? "none" : keys.get(net.minecraft.core.component.DataComponents.BASE_COLOR).getSerializedName())
-                        + " finish=" + (data == null ? -1 : data.copyTag().getIntOr("Finish", -1)) + " gone=" + car.isRemoved();
-                    pl.teleportTo(lvl, 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
-                    if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
-                    return out;
-                });
-                ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
-                ctx.waitTicks(20);
-                boolean gtOk = gtSpawn.equals("kind=7 colour=orange name=race car seats=2") && Double.parseDouble(gtFast) > 0.95 && gtDrawn > 20
-                    && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} drawn={} {} {}", gtSpawn, gtFast, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
-            }
+            test_gt_race_car(ctx, sp);
             // the widebody classic (gold by default) and the car hauler: six cars driven to the foot of its ramps load
             // themselves (three on each deck), they ride along when it drives off, and one rolls off again on request
-            if (TestPlan.want("car_hauler")) {
-                long wb0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.WidebodyCar.drawn);
-                long hl0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Hauler.drawn);
-                String setup = sp.getServer().computeOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    var lvl = server.overworld();
-                    int y = SceneStage.Y + 1;
-                    for (int x = 9150; x <= 9250; x++) for (int z = 8960; z <= 9100; z++) {
-                        for (int yy = y; yy < y + 6; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
-                    }
-                    pl.teleportTo(lvl, 9204.5, y, 8990.5, java.util.Set.of(), 0, 0, true);
-                    var hauler = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR_HAULER, lvl);
-                    hauler.snapTo(9200.5, y, 9000.5, 0, 0);
-                    lvl.addFreshEntity(hauler);
-                    var wide = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY, lvl);
-                    return "hauler=" + hauler.kind + "," + hauler.kindName() + " widebody=" + wide.kind + "," + wide.getColor().getSerializedName() + "," + wide.getFinish() + "," + wide.kindName();
-                });
-                // six cars, one at a time, to the foot of the ramps
-                com.beckytidus.girlfriendmod.entity.CarEntity.hauled = 0;
-                for (int k = 0; k < 6; k++) {
-                    int kk = k;
-                    sp.getServer().runOnServer(server -> {
-                        var lvl = server.overworld();
-                        var type = kk % 3 == 0 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY : kk % 3 == 1 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR;
-                        var car = new com.beckytidus.girlfriendmod.entity.CarEntity(type, lvl);
-                        car.snapTo(9200.5, SceneStage.Y + 1, 9000.5 + com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_RAMP - 0.5, 0, 0);
-                        if (kk == 3) car.setFinish(com.beckytidus.girlfriendmod.entity.CarEntity.GLOSS);
-                        if (kk == 3) car.setColor(net.minecraft.world.item.DyeColor.BLACK);
-                        lvl.addFreshEntity(car);
-                    });
-                    ctx.waitTicks(12);
-                }
-                String loaded = sp.getServer().computeOnServer(server -> {
-                    var lvl = server.overworld();
-                    StringBuilder b = new StringBuilder();
-                    for (var e : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(9150, SceneStage.Y - 2, 8960, 9250, SceneStage.Y + 10, 9100)))
-                        if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.HAULER) {
-                            b.append("aboard=").append(e.carsAboard());
-                            int low = 0, high = 0;
-                            for (var r : e.getPassengers()) {
-                                double dy = r.getY() - e.getY();
-                                if (Math.abs(dy - com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_LOW) < 0.2) low++;
-                                if (Math.abs(dy - com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_HIGH) < 0.2) high++;
-                            }
-                            b.append(" low=").append(low).append(" high=").append(high);
-                        }
-                    return b + " hauled=" + com.beckytidus.girlfriendmod.entity.CarEntity.hauled;
-                });
-                // the loaded hauler parked, ramps down
-                ctx.runOnClient(mc -> {
-                    aimShot(mc, new Vec3(9192, SceneStage.Y + 5, 8984), new Vec3(9200.5, SceneStage.Y + 2, 8996));
-                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                });
-                ctx.waitTicks(5);
-                ctx.takeScreenshot("car_hauler_loaded");
-                ctx.runOnClient(mc -> aimShot(mc, new Vec3(9207, SceneStage.Y + 3.5, 9008), new Vec3(9200.5, SceneStage.Y + 2.2, 8998)));
-                ctx.waitTicks(3);
-                ctx.takeScreenshot("car_hauler_front");
-                // drive it off: you in the cab, the cars come too
-                sp.getServer().runOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    for (var e : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(9150, SceneStage.Y - 2, 8960, 9250, SceneStage.Y + 10, 9100)))
-                        if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.HAULER) pl.startRiding(e);
-                });
-                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
-                ctx.waitTicks(10);
-                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                ctx.waitTicks(60);
-                ctx.runOnClient(mc -> {
-                    var v = mc.player.getVehicle();
-                    if (v != null) aimShot(mc, v.position().add(new Vec3(9, 4, -4).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(new Vec3(0, 2, -2.5).yRot((float) Math.toRadians(-v.getYRot()))));
-                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                });
-                ctx.waitTicks(2);
-                ctx.takeScreenshot("car_hauler_driving");
-                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
-                ctx.waitTicks(40);
-                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
-                ctx.waitTicks(20);
-                String moved = sp.getServer().computeOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity h)) return "not aboard";
-                    double far = 0;
-                    for (var r : h.getPassengers()) if (r instanceof com.beckytidus.girlfriendmod.entity.CarEntity) far = Math.max(far, r.position().distanceTo(h.position()));
-                    String out = String.format(java.util.Locale.ROOT, "travelled=%.1f carsAboard=%d furthest=%.1f", h.getZ() - 9000.5, h.carsAboard(), far);
-                    pl.stopRiding();
-                    // roll one off
-                    boolean off = h.unloadOne();
-                    com.beckytidus.girlfriendmod.entity.CarEntity got = null;
-                    for (var e : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, h.getBoundingBox().inflate(16)))
-                        if (e != h && !e.isPassenger()) got = e;
-                    return out + " unloaded=" + off + " left=" + h.carsAboard() + " behind=" + (got == null ? "none" : String.format(java.util.Locale.ROOT, "%.1f", h.getZ() - got.getZ()));
-                });
-                // the widebody close up: front, side and back, then drive it
-                String wbFast = "0";
-                sp.getServer().runOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    var lvl = server.overworld();
-                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY, lvl);
-                    car.snapTo(9170.5, SceneStage.Y + 1, 8970.5, 0, 0);
-                    lvl.addFreshEntity(car);
-                    pl.startRiding(car);
-                });
-                ctx.waitTicks(10);
-                double[][] wviews = {{2.9, 1.1, 3.6}, {4.2, 0.8, 0}, {-2.8, 1.4, -3.9}};
-                String[] wnames = {"widebody_gold_front", "widebody_gold_side", "widebody_gold_rear"};
-                for (int i = 0; i < 3; i++) {
-                    double[] vw = wviews[i];
-                    ctx.runOnClient(mc -> {
-                        var v = mc.player.getVehicle();
-                        if (v != null) aimShot(mc, v.position().add(new Vec3(vw[0], vw[1], vw[2]).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
-                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                    });
-                    ctx.waitTicks(3);
-                    ctx.takeScreenshot(wnames[i]);
-                }
-                ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
-                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                ctx.waitTicks(40);
-                wbFast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");
-                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                ctx.waitTicks(40);
-                long wbDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.WidebodyCar.drawn) - wb0;
-                long hlDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Hauler.drawn) - hl0;
-                sp.getServer().runOnServer(server -> {
-                    var pl = server.getPlayerList().getPlayers().get(0);
-                    pl.stopRiding();
-                    pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
-                });
-                ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
-                ctx.waitTicks(20);
-                double travelled = moved.startsWith("travelled=") ? Double.parseDouble(moved.replaceAll("^travelled=(-?[0-9.]+).*", "$1")) : 0;
-                double furthest = moved.contains("furthest=") ? Double.parseDouble(moved.replaceAll(".*furthest=([0-9.]+).*", "$1")) : 99;
-                double behind = moved.matches(".*behind=[0-9.]+$") ? Double.parseDouble(moved.replaceAll(".*behind=([0-9.]+)$", "$1")) : 0;
-                boolean haulOk = setup.equals("hauler=8,car hauler widebody=9,yellow,1,widebody classic") && loaded.startsWith("aboard=6 low=3 high=3") && travelled > 8
-                    && moved.contains("carsAboard=6") && furthest < 8 && moved.contains("unloaded=true left=5") && behind > 9 && Double.parseDouble(wbFast) > 0.9
-                    && wbDrawn > 20 && hlDrawn > 20;
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK car_hauler {} | {} | {} | widebodySpeed={} drawn={},{} {}", setup, loaded, moved, wbFast, wbDrawn, hlDrawn, haulOk ? "PASS" : "FAIL");
-            }
+            test_car_hauler(ctx, sp);
             // the travel menu (K) and the valet: your car and jet come to you, whether they're close by or parked out of reach
             // the travel map: payphones go up at every place, the mini 3D world draws quickly, and a payphone takes you there
             if (TestPlan.want("fast_travel")) {
@@ -5098,240 +4857,15 @@ public class SceneShots implements FabricClientGameTest {
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK coast {}unknown={} {}", cOut, unk, cOk ? "PASS" : "FAIL");
             }
             // Sunrise Outlets: the loop of shops under its skylight, six entrances, four anchors, the food court, parking
-            if (TestPlan.want("outlet_mall")) {
-                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
-                var omO = sp.getServer().computeOnServer(server -> buildDistrict(server, "outlets"));
-                String omRes = omO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
-                    var lvl = server.overworld();
-                    int x0 = omO.getX(), g = omO.getY(), z0 = omO.getZ();
-                    var M = com.beckytidus.girlfriendmod.city.OutletMall.class;
-                    double[] floor = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 0), outer = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 8.2),
-                        inner = com.beckytidus.girlfriendmod.city.OutletMall.point(203, -8.2), curve = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + 40, 0);
-                    java.util.function.BiFunction<double[], Integer, String> at = (pt, dy) -> bid(lvl, x0 + (int) Math.floor(pt[0]), g + dy, z0 + (int) Math.floor(pt[1]));
-                    return "shops=" + com.beckytidus.girlfriendmod.city.OutletMall.shops + " signs=" + com.beckytidus.girlfriendmod.city.OutletMall.signs
-                        + " entrances=" + com.beckytidus.girlfriendmod.city.OutletMall.entrances + " anchors=" + com.beckytidus.girlfriendmod.city.OutletMall.anchors
-                        + " tables=" + com.beckytidus.girlfriendmod.city.OutletMall.tables + " stalls=" + com.beckytidus.girlfriendmod.city.OutletMall.stalls
-                        + " seats=" + com.beckytidus.girlfriendmod.city.OutletMall.seats + " machines=" + com.beckytidus.girlfriendmod.city.OutletMall.machines
-                        + " lamps=" + com.beckytidus.girlfriendmod.city.OutletMall.lamps + " kiosks=" + com.beckytidus.girlfriendmod.city.OutletMall.kiosks
-                        + " parked=" + com.beckytidus.girlfriendmod.city.OutletMall.parked
-                        + " floor=" + at.apply(floor, 0) + " skylight=" + at.apply(floor, 10) + " open=" + at.apply(floor, 5) + " curveFloor=" + at.apply(curve, 0)
-                        + " outerFront=" + at.apply(outer, 2) + " innerFront=" + at.apply(inner, 2)
-                        + " fountain=" + bid(lvl, x0 + 360, g + 1, z0 + 220) + " foodFloor=" + bid(lvl, x0 + 330, g, z0 + 200);
-                });
-                java.util.function.ToIntFunction<String> num = key -> omRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(omRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
-                boolean omOk = num.applyAsInt("shops") >= 100 && num.applyAsInt("signs") >= 40 && omRes.contains("entrances=6") && omRes.contains("anchors=4")
-                    && num.applyAsInt("tables") >= 40 && omRes.contains("stalls=8") && num.applyAsInt("seats") >= 150 && num.applyAsInt("machines") >= 30
-                    && num.applyAsInt("lamps") >= 40 && num.applyAsInt("kiosks") >= 20 && num.applyAsInt("parked") >= 40
-                    && omRes.matches(".*floor=(white|light_gray)_concrete .*") && omRes.contains("skylight=glass") && omRes.contains("open=air")
-                    && omRes.matches(".*curveFloor=(white|light_gray)_concrete .*") && omRes.contains("outerFront=glass") && omRes.contains("innerFront=glass")
-                    && omRes.contains("fountain=water") && omRes.matches(".*foodFloor=(white_concrete|yellow_terracotta)$");
-                String omUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
-                omOk &= omUnk.equals("[]");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK outlet_mall {} unknown={} {}", omRes, omUnk, omOk ? "PASS" : "FAIL");
-                if (omO != null) {
-                    shot(ctx, sp, omO, look(360, 120, 470, 360, 0, 220), "outlets_from_above");
-                    double[] e = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 170, 60);
-                    double[] e2 = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 170, 30);
-                    shot(ctx, sp, omO, look(e[0] + 10, 8, e[1], e2[0], 9, e2[1]), "outlets_entrance");
-                    double[] c0 = com.beckytidus.girlfriendmod.city.OutletMall.point(200, 0), c1 = com.beckytidus.girlfriendmod.city.OutletMall.point(300, 0);
-                    shot(ctx, sp, omO, look(c0[0], 3, c0[1] + 2, c1[0], 2.5, c1[1]), "outlets_concourse");
-                    shot(ctx, sp, omO, look(330, 6, 245, 375, 2, 205), "outlets_food_court");
-                    shot(ctx, sp, omO, look(300, 5, 100, 300, 3, 92), "outlets_cinema");
-                    double[] a = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 250, 20);
-                    double[] a2 = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 230, 40);
-                    shot(ctx, sp, omO, look(a[0], 4, a[1], a2[0], 2, a2[1]), "outlets_arcade");
-                }
-            }
+            test_outlet_mall(ctx, sp);
             // Los Angeles: every part of town built, the landmarks there, palms everywhere, the freeways up on legs
-            if (TestPlan.want("los_angeles")) {
-                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
-                var laO = sp.getServer().computeOnServer(server -> buildDistrict(server, "losangeles"));
-                String laRes = laO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
-                    var lvl = server.overworld();
-                    int x0 = laO.getX(), g = laO.getY(), z0 = laO.getZ();
-                    var L = com.beckytidus.girlfriendmod.city.LosAngeles.class;
-                    return "towers=" + com.beckytidus.girlfriendmod.city.LosAngeles.towers + " palms=" + com.beckytidus.girlfriendmod.city.LosAngeles.palms
-                        + " stars=" + com.beckytidus.girlfriendmod.city.LosAngeles.stars + " mansions=" + com.beckytidus.girlfriendmod.city.LosAngeles.mansions
-                        + " canalHouses=" + com.beckytidus.girlfriendmod.city.LosAngeles.canalHouses + " bungalows=" + com.beckytidus.girlfriendmod.city.LosAngeles.bungalows
-                        + " billboards=" + com.beckytidus.girlfriendmod.city.LosAngeles.billboards + " theatres=" + com.beckytidus.girlfriendmod.city.LosAngeles.theatres
-                        + " shops=" + com.beckytidus.girlfriendmod.city.LosAngeles.shops + " apartments=" + com.beckytidus.girlfriendmod.city.LosAngeles.apartments
-                        + " freeway=" + com.beckytidus.girlfriendmod.city.LosAngeles.freewayBlocks + " tallest=" + com.beckytidus.girlfriendmod.city.LosAngeles.tallest
-                        + " landmarks=" + com.beckytidus.girlfriendmod.city.LosAngeles.landmarks + " parked=" + com.beckytidus.girlfriendmod.city.LosAngeles.parked
-                        + " river=" + bid(lvl, x0 + 1348, g - 6, z0 + 500) + " dome=" + bid(lvl, x0 + 330, g + 40 + 11, z0 + 70)
-                        + " star=" + bid(lvl, x0 + 93, g, z0 + 223) + " freewayDeck=" + bid(lvl, x0 + 924, g + 8, z0 + 600)
-                        + " lake=" + bid(lvl, x0 + 1010, g, z0 + 320) + " homePlate=" + bid(lvl, x0 + 1180, g, z0 + 245) + " canal=" + bid(lvl, x0 + 10, g - 1, z0 + 950);
-                });
-                java.util.function.ToIntFunction<String> laNum = key -> laRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(laRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
-                boolean laOk = laNum.applyAsInt("towers") >= 40 && laNum.applyAsInt("palms") >= 300 && laNum.applyAsInt("stars") >= 300 && laNum.applyAsInt("mansions") >= 10
-                    && laNum.applyAsInt("canalHouses") >= 20 && laNum.applyAsInt("bungalows") >= 100 && laNum.applyAsInt("billboards") >= 5 && laNum.applyAsInt("theatres") >= 3
-                    && laNum.applyAsInt("shops") >= 30 && laNum.applyAsInt("apartments") >= 30 && laNum.applyAsInt("freeway") >= 30000 && laNum.applyAsInt("tallest") >= 220
-                    && laRes.contains("landmarks=1023 ") && laNum.applyAsInt("parked") >= 50 && laRes.contains("river=water") && laRes.contains("dome=oxidized_cut_copper")
-                    && laRes.contains("star=pink_terracotta") && laRes.matches(".*freewayDeck=(black|white|yellow)_concrete .*") && laRes.contains("lake=water")
-                    && laRes.contains("homePlate=red_sand") && laRes.contains("canal=water");
-                String laUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
-                laOk &= laUnk.equals("[]");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK los_angeles {} unknown={} {}", laRes, laUnk, laOk ? "PASS" : "FAIL");
-                if (laO != null) {
-                    shot(ctx, sp, laO, look(820, 90, 900, 1180, 60, 520), "la_skyline");
-                    shot(ctx, sp, laO, look(700, 250, 1100, 700, 0, 450), "la_from_above");
-                    shot(ctx, sp, laO, look(300, 4, 231, 500, 6, 229), "la_hollywood_blvd");
-                    shot(ctx, sp, laO, look(330, 50, 140, 330, 46, 70), "la_observatory");
-                    shot(ctx, sp, laO, look(870, 30, 470, 930, 12, 420), "la_freeway_stack");
-                    shot(ctx, sp, laO, look(262, 3, 470, 262, 6, 350), "la_shopping_street");
-                    shot(ctx, sp, laO, look(120, 14, 990, 200, 2, 930), "la_venice_canals");
-                    shot(ctx, sp, laO, look(1010, 14, 380, 1010, 4, 320), "la_echo_park");
-                    shot(ctx, sp, laO, look(1180, 40, 390, 1180, 5, 280), "la_ballpark");
-                    shot(ctx, sp, laO, look(1300, 12, 600, 1348, 6, 640), "la_river_viaduct");
-                    shot(ctx, sp, laO, look(1160, 10, 560, 1100, 14, 515), "la_concert_hall");
-                    shot(ctx, sp, laO, look(1245, 20, 580, 1245, 40, 510), "la_city_hall");
-                }
-            }
+            test_los_angeles(ctx, sp);
             // Apex Raceway: the circuit, its run-off, the pits with a race car in every garage, the grid, the stands
-            if (TestPlan.want("raceway")) {
-                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
-                var rwO = sp.getServer().computeOnServer(server -> buildDistrict(server, "raceway"));
-                String rwRes = rwO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
-                    var lvl = server.overworld();
-                    int x0 = rwO.getX(), g = rwO.getY(), z0 = rwO.getZ();
-                    int gtNear = 0;
-                    for (var e : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(x0, g - 2, z0, x0 + 900, g + 10, z0 + 620)))
-                        if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.GT) gtNear++;
-                    return "points=" + com.beckytidus.girlfriendmod.city.Raceway.trackPoints + " garages=" + com.beckytidus.girlfriendmod.city.Raceway.garages
-                        + " raceCars=" + com.beckytidus.girlfriendmod.city.Raceway.raceCars + " gtCars=" + gtNear + " seats=" + com.beckytidus.girlfriendmod.city.Raceway.seats
-                        + " tyres=" + com.beckytidus.girlfriendmod.city.Raceway.tyres + " gravel=" + com.beckytidus.girlfriendmod.city.Raceway.gravel
-                        + " posts=" + com.beckytidus.girlfriendmod.city.Raceway.posts + " lights=" + com.beckytidus.girlfriendmod.city.Raceway.lights
-                        + " haulers=" + com.beckytidus.girlfriendmod.city.Raceway.haulers + " kerbs=" + com.beckytidus.girlfriendmod.city.Raceway.kerbBlocks
-                        + " straight=" + bid(lvl, x0 + 300, g, z0 + 520) + " startLine=" + bid(lvl, x0 + 420, g, z0 + 515) + " pitLane=" + bid(lvl, x0 + 400, g, z0 + 492)
-                        + " lamp=" + bid(lvl, x0 + 421, g + 9, z0 + 516) + " podium=" + bid(lvl, x0 + 628, g + 3, z0 + 475);
-                });
-                java.util.function.ToIntFunction<String> rwNum = key -> rwRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(rwRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
-                boolean rwOk = rwNum.applyAsInt("points") >= 3000 && rwRes.contains("garages=12") && rwNum.applyAsInt("raceCars") >= 18 && rwNum.applyAsInt("gtCars") >= 17
-                    && rwNum.applyAsInt("seats") >= 2000 && rwNum.applyAsInt("tyres") >= 200 && rwNum.applyAsInt("gravel") >= 5000 && rwNum.applyAsInt("posts") >= 8
-                    && rwRes.contains("lights=5") && rwRes.contains("haulers=4") && rwNum.applyAsInt("kerbs") >= 2000 && rwRes.contains("straight=black_concrete")
-                    && rwRes.matches(".*startLine=(white|black)_concrete .*") && rwRes.contains("pitLane=gray_concrete") && rwRes.contains("lamp=redstone_lamp")
-                    && rwRes.contains("podium=gold_block");
-                String rwUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
-                rwOk &= rwUnk.equals("[]");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK raceway {} unknown={} {}", rwRes, rwUnk, rwOk ? "PASS" : "FAIL");
-                if (rwO != null) {
-                    shot(ctx, sp, rwO, look(450, 200, 700, 450, 0, 300), "raceway_from_above");
-                    shot(ctx, sp, rwO, look(330, 6, 520, 430, 6, 520), "raceway_grid");
-                    shot(ctx, sp, rwO, look(400, 3, 494, 400, 2, 474), "raceway_garages");
-                    shot(ctx, sp, rwO, look(880, 14, 440, 800, 2, 430), "raceway_hairpin");
-                    shot(ctx, sp, rwO, look(300, 18, 556, 400, 2, 516), "raceway_grandstand");
-                    shot(ctx, sp, rwO, look(300, 12, 470, 360, 3, 440), "raceway_paddock");
-                }
-            }
+            test_raceway(ctx, sp);
             // Dustwater and Altenburg: the desert road town and the old walled town
-            if (TestPlan.want("new_towns")) {
-                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
-                var dwO = sp.getServer().computeOnServer(server -> buildDistrict(server, "dustwater"));
-                String dwRes = dwO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
-                    var lvl = server.overworld();
-                    int x0 = dwO.getX(), g = dwO.getY(), z0 = dwO.getZ();
-                    return "adobes=" + com.beckytidus.girlfriendmod.city.DesertTown.adobes + " cacti=" + com.beckytidus.girlfriendmod.city.DesertTown.cacti
-                        + " buttes=" + com.beckytidus.girlfriendmod.city.DesertTown.buttes + " rooms=" + com.beckytidus.girlfriendmod.city.DesertTown.motelRooms
-                        + " speakers=" + com.beckytidus.girlfriendmod.city.DesertTown.speakers + " shops=" + com.beckytidus.girlfriendmod.city.DesertTown.shops
-                        + " road=" + bid(lvl, x0 + 260, g, z0 + 197) + " pool=" + bid(lvl, x0 + 310, g, z0 + 240) + " screen=" + bid(lvl, x0 + 185, g + 15, z0 + 370)
-                        + " tank=" + bid(lvl, x0 + 127, g + 25, z0 + 110) + " butte=" + bid(lvl, x0 + 470, g + 20, z0 + 50);
-                });
-                java.util.function.ToIntFunction<String> dwNum = key -> dwRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(dwRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
-                boolean dwOk = dwNum.applyAsInt("adobes") >= 15 && dwNum.applyAsInt("cacti") >= 60 && dwRes.contains("buttes=5") && dwRes.contains("rooms=14")
-                    && dwNum.applyAsInt("speakers") >= 50 && dwRes.contains("shops=5") && dwRes.matches(".*road=(black|gray)_concrete .*") && dwRes.contains("pool=water")
-                    && dwRes.contains("screen=white_concrete") && dwRes.contains("tank=light_gray_concrete") && dwRes.matches(".*butte=[a-z_]*terracotta$");
-                var atO = sp.getServer().computeOnServer(server -> buildDistrict(server, "altenburg"));
-                String atRes = atO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
-                    var lvl = server.overworld();
-                    int x0 = atO.getX(), g = atO.getY(), z0 = atO.getZ();
-                    return "houses=" + com.beckytidus.girlfriendmod.city.OldTown.houses + " towers=" + com.beckytidus.girlfriendmod.city.OldTown.towers
-                        + " stalls=" + com.beckytidus.girlfriendmod.city.OldTown.stalls + " boxes=" + com.beckytidus.girlfriendmod.city.OldTown.flowerBoxes
-                        + " wall=" + bid(lvl, x0 + 100, g + 8, z0 + 2) + " gate=" + bid(lvl, x0 + 240, g + 3, z0 + 2) + " fountain=" + bid(lvl, x0 + 232, g + 1, z0 + 200)
-                        + " river=" + bid(lvl, x0 + 100, g - 1, z0 + 300 + (int) Math.round(8 * Math.sin(100 * 0.02))) + " keep=" + bid(lvl, x0 + 378, g + 16 + 10, z0 + 90)
-                        + " lane=" + bid(lvl, x0 + 240, g, z0 + 100);
-                });
-                java.util.function.ToIntFunction<String> atNum = key -> atRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(atRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
-                boolean atOk = atNum.applyAsInt("houses") >= 80 && atNum.applyAsInt("towers") >= 20 && atRes.contains("stalls=10") && atNum.applyAsInt("boxes") >= 150
-                    && atRes.matches(".*wall=(mossy_)?stone_bricks .*") && atRes.contains("gate=air") && atRes.contains("fountain=water") && atRes.contains("river=water")
-                    && atRes.contains("keep=stone_bricks") && atRes.matches(".*lane=(mossy_cobblestone|stone|cobblestone)$");
-                var okO = sp.getServer().computeOnServer(server -> buildDistrict(server, "oakridge"));
-                String okRes = okO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
-                    var lvl = server.overworld();
-                    int x0 = okO.getX(), g = okO.getY(), z0 = okO.getZ();
-                    return "halls=" + com.beckytidus.girlfriendmod.city.CollegeTown.halls + " dorms=" + com.beckytidus.girlfriendmod.city.CollegeTown.dorms
-                        + " shops=" + com.beckytidus.girlfriendmod.city.CollegeTown.shops + " oaks=" + com.beckytidus.girlfriendmod.city.CollegeTown.oaks
-                        + " bikes=" + com.beckytidus.girlfriendmod.city.CollegeTown.bikes + " columns=" + com.beckytidus.girlfriendmod.city.CollegeTown.columns
-                        + " spire=" + bid(lvl, x0 + 260, g + 60, z0 + 98) + " endZone=" + bid(lvl, x0 + 470, g, z0 + 95) + " path=" + bid(lvl, x0 + 260, g, z0 + 200);
-                });
-                java.util.function.ToIntFunction<String> okNum = key -> okRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(okRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
-                boolean okOk = okRes.contains("halls=6") && okNum.applyAsInt("dorms") >= 3 && okNum.applyAsInt("shops") >= 8 && okNum.applyAsInt("oaks") >= 8 && okNum.applyAsInt("bikes") >= 24
-                    && okNum.applyAsInt("columns") >= 40 && okRes.contains("spire=gold_block") && okRes.contains("endZone=red_concrete") && okRes.contains("path=bricks");
-                String ntUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
-                boolean ntOk = dwOk && atOk && okOk && ntUnk.equals("[]");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK new_towns dustwater[{}{}] altenburg[{}{}] oakridge[{}{}] unknown={} {}", dwRes, dwOk ? "" : " FAIL", atRes, atOk ? "" : " FAIL",
-                    okRes, okOk ? "" : " FAIL", ntUnk, ntOk ? "PASS" : "FAIL");
-                if (okO != null) {
-                    shot(ctx, sp, okO, look(260, 70, 420, 260, 0, 180), "oakridge_from_above");
-                    shot(ctx, sp, okO, look(260, 8, 270, 260, 20, 98), "oakridge_quad");
-                    shot(ctx, sp, okO, look(470, 30, 290, 470, 2, 150), "oakridge_stadium");
-                    shot(ctx, sp, okO, look(100, 4, 380, 200, 4, 380), "oakridge_main_street");
-                }
-                if (dwO != null) {
-                    shot(ctx, sp, dwO, look(260, 60, 380, 260, 0, 200), "dustwater_from_above");
-                    shot(ctx, sp, dwO, look(120, 4, 205, 220, 6, 195), "dustwater_main_road");
-                    shot(ctx, sp, dwO, look(315, 8, 250, 330, 3, 220), "dustwater_motel");
-                    shot(ctx, sp, dwO, look(185, 12, 300, 185, 16, 370), "dustwater_drive_in");
-                }
-                if (atO != null) {
-                    shot(ctx, sp, atO, look(240, 70, 470, 240, 0, 200), "altenburg_from_above");
-                    shot(ctx, sp, atO, look(230, 6, 236, 230, 4, 200), "altenburg_square");
-                    shot(ctx, sp, atO, look(134, 14, 230, 134, 30, 189), "altenburg_cathedral");
-                    shot(ctx, sp, atO, look(370, 30, 190, 370, 30, 90), "altenburg_castle");
-                    shot(ctx, sp, atO, look(260, 6, 330, 240, 3, 300), "altenburg_bridge");
-                }
-            }
+            test_new_towns(ctx, sp);
             // the small roadside things, one of each, built beside a strip of road far out (facing it), and pictured
-            if (TestPlan.want("roadside_small")) {
-                com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
-                final int rx = 60000, rz = 60000;
-                String rsRes = sp.getServer().computeOnServer(server -> {
-                    var lvl = server.overworld();
-                    int g = SceneStage.Y;
-                    for (int x = rx - 10; x < rx + 330; x++) for (int z = rz - 20; z < rz + 70; z++) {
-                        for (int y = g + 1; y < g + 70; y++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                        lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, g, z), (z < rz - 2 ? net.minecraft.world.level.block.Blocks.SMOOTH_STONE : net.minecraft.world.level.block.Blocks.GRASS_BLOCK).defaultBlockState());
-                    }
-                    var R = com.beckytidus.girlfriendmod.city.Roadside.class;
-                    java.util.List<com.beckytidus.girlfriendmod.city.Roadside.Detail> ds = new java.util.ArrayList<>();
-                    int[][] kinds = {{5, 10, 5}, {6, 26, 20}, {8, 34, 36}, {9, 60, 46}, {10, 40, 34}, {11, 22, 30}, {12, 8, 6}, {13, 9, 9}};
-                    int x = rx;
-                    for (int[] k : kinds) {
-                        // facing north (toward the road along z = rz - 10), the drive out to it
-                        ds.add(new com.beckytidus.girlfriendmod.city.Roadside.Detail(k[0], x, rz, k[1], k[2], 0, 1, x + k[1] / 2.0, rz - 4));
-                        x += k[1] + 6;
-                    }
-                    // five power poles in a row, each wired to the one before
-                    for (int k = 0; k < 5; k++) {
-                        int px = rx + k * 40, pz = rz - 16;
-                        ds.add(new com.beckytidus.girlfriendmod.city.Roadside.Detail(7, px - 1, pz - 1, 3, 3, 0, 0, k == 0 ? Double.NaN : px - 40, k == 0 ? Double.NaN : pz));
-                    }
-                    com.beckytidus.girlfriendmod.city.BuildQueue.submit(lvl, com.beckytidus.girlfriendmod.city.Roadside.steps(ds, g), null, null);
-                    com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
-                    int wires = 0;
-                    for (int xx = rx; xx < rx + 160; xx++) for (int y = g + 7; y <= g + 12; y++) for (int wz : new int[]{rz - 18, rz - 16, rz - 14}) if (bid(lvl, xx, y, wz).equals("iron_bars")) wires++;
-                    return "busShelter=" + bid(lvl, rx + 1, g + 2, rz + 3) + " bench=" + bid(lvl, rx + 4, g + 1, rz + 2) + " wires=" + wires + " pole=" + bid(lvl, rx + 40, g + 5, rz - 16)
-                        + " details=" + ds.size();
-                });
-                int wires = rsRes.matches(".*wires=(\\d+).*") ? Integer.parseInt(rsRes.replaceAll(".*wires=(\\d+).*", "$1")) : 0;
-                String rsUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
-                boolean rsOk = rsRes.contains("busShelter=glass_pane") && rsRes.contains("bench=spruce_stairs") && wires >= 300 && rsRes.contains("pole=stripped_spruce_log") && rsUnk.equals("[]");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK roadside_small {} unknown={} {}", rsRes, rsUnk, rsOk ? "PASS" : "FAIL");
-                net.minecraft.core.BlockPos ro = new net.minecraft.core.BlockPos(rx, SceneStage.Y, rz);
-                shot(ctx, sp, ro, look(20, 8, -14, 60, 3, 20), "roadside_bus_picnic_homestead");
-                shot(ctx, sp, ro, look(110, 14, -18, 160, 3, 30), "roadside_hay_campsite");
-                shot(ctx, sp, ro, look(220, 10, -16, 270, 4, 20), "roadside_chapel_wreck");
-                shot(ctx, sp, ro, look(270, 30, -40, 295, 40, 10), "roadside_turbine");
-                shot(ctx, sp, ro, look(-10, 10, -30, 80, 9, -16), "roadside_power_lines");
-            }
+            test_roadside_small(ctx, sp);
             // the ocean: the land with the coast running through a patch far out, built as the world map builds it: the land coming
             // down to a beach, the sea beyond (deeper further out), and the ships at anchor off the coast (a yacht, a
             // mega yacht and a cruise ship, each the size it really is); pictures of the shore and each ship
@@ -8824,6 +8358,500 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /** For finding what loses her: where she is for the server and whether your game sees her. */
+    private static void test_gt_race_car(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (TestPlan.want("gt_race_car")) {
+            long drawn0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.GtCar.drawn);
+            String gtSpawn = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var lvl = server.overworld();
+                int y = SceneStage.Y + 1;
+                pl.teleportTo(lvl, 9000.5, y, 9000.5, java.util.Set.of(), 0, 0, true);
+                for (int x = 8960; x <= 9040; x++) for (int z = 8980; z <= 9100; z++) {
+                    for (int yy = y; yy < y + 5; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace((x / 4 + z / 4) % 2 == 0 ? "gray_concrete" : "light_gray_concrete")).defaultBlockState());
+                }
+                pl.setHealth(pl.getMaxHealth());
+                var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
+                car.snapTo(9000.5, y, 9000.5, 0, 0);
+                lvl.addFreshEntity(car);
+                pl.startRiding(car);
+                var her = SceneStage.girl();
+                if (her != null) {
+                    her.setNoAi(false);
+                    her.setFollowingQuiet(false);
+                    her.teleportTo(9001.5, y, 9001.5);
+                    her.startRiding(car, true, true);
+                }
+                return "kind=" + car.kind + " colour=" + car.getColor().getSerializedName() + " name=" + car.kindName() + " seats=" + car.getPassengers().size();
+            });
+            ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+            ctx.waitTicks(20);
+            ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+            ctx.waitTicks(40);
+            String gtFast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");
+            ctx.runOnClient(mc -> {
+                var v = mc.player.getVehicle();
+                if (v != null) aimShot(mc, v.position().add(new Vec3(-4.5, 1.6, 2.5).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.5, 0));
+            });
+            ctx.waitTicks(2);
+            ctx.takeScreenshot("gt_race_car_flat_out");
+            ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+            ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+            ctx.waitTicks(30);
+            ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+            ctx.waitTicks(30);
+            // the pictures: front three-quarter, side, rear three-quarter, from above into the cabin
+            double[][] views = {{3.2, 1.3, 4.0}, {4.6, 0.9, 0}, {-3.0, 1.5, -4.2}, {0.8, 3.6, -0.6}};
+            String[] names = {"gt_race_car_front", "gt_race_car_side", "gt_race_car_rear", "gt_race_car_cabin"};
+            for (int i = 0; i < views.length; i++) {
+                double[] vw = views[i];
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) {
+                        aimShot(mc, v.position().add(new Vec3(vw[0], vw[1], vw[2]).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
+                        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                    }
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot(names[i]);
+            }
+            // the finishes
+            String[] finishes = {"gold", "chrome"};
+            for (int f = 0; f < 2; f++) {
+                int fin = f + 1;
+                sp.getServer().runOnServer(server -> {
+                    var v = server.getPlayerList().getPlayers().get(0).getVehicle();
+                    if (v instanceof com.beckytidus.girlfriendmod.entity.CarEntity c) c.setFinish(fin);
+                });
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) aimShot(mc, v.position().add(new Vec3(3.4, 1.4, 3.6).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
+                });
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("gt_race_car_" + finishes[f]);
+            }
+            long gtDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.GtCar.drawn) - drawn0;
+            // the keys keep the colour and the finish
+            String gtKeys = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var lvl = server.overworld();
+                var her = SceneStage.girl();
+                if (her != null) her.stopRiding();
+                pl.stopRiding();
+                var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
+                car.snapTo(9020.5, SceneStage.Y + 1, 9020.5, 0, 0);
+                car.setColor(net.minecraft.world.item.DyeColor.BLACK);
+                car.setFinish(com.beckytidus.girlfriendmod.entity.CarEntity.GOLD);
+                lvl.addFreshEntity(car);
+                pl.getInventory().clearContent();
+                car.hurtServer(lvl, lvl.damageSources().playerAttack(pl), 1);
+                var keys = net.minecraft.world.item.ItemStack.EMPTY;
+                for (int i = 0; i < pl.getInventory().getContainerSize(); i++)
+                    if (pl.getInventory().getItem(i).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.GT_CAR_KEYS)) keys = pl.getInventory().getItem(i);
+                var data = keys.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                String out = "keys=" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(keys.getItem()).getPath() + " colour=" + (keys.get(net.minecraft.core.component.DataComponents.BASE_COLOR) == null ? "none" : keys.get(net.minecraft.core.component.DataComponents.BASE_COLOR).getSerializedName())
+                    + " finish=" + (data == null ? -1 : data.copyTag().getIntOr("Finish", -1)) + " gone=" + car.isRemoved();
+                pl.teleportTo(lvl, 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+                if (her != null) her.teleportTo(0.5, SceneStage.Y + 1, 2.5);
+                return out;
+            });
+            ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+            ctx.waitTicks(20);
+            boolean gtOk = gtSpawn.equals("kind=7 colour=orange name=race car seats=2") && Double.parseDouble(gtFast) > 0.95 && gtDrawn > 20
+                && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} drawn={} {} {}", gtSpawn, gtFast, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
+        }
+    }
+
+    private static void test_car_hauler(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (TestPlan.want("car_hauler")) {
+            long wb0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.WidebodyCar.drawn);
+            long hl0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Hauler.drawn);
+            String setup = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var lvl = server.overworld();
+                int y = SceneStage.Y + 1;
+                for (int x = 9150; x <= 9250; x++) for (int z = 8960; z <= 9100; z++) {
+                    for (int yy = y; yy < y + 6; yy++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, yy, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
+                }
+                pl.teleportTo(lvl, 9204.5, y, 8990.5, java.util.Set.of(), 0, 0, true);
+                var hauler = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.CAR_HAULER, lvl);
+                hauler.snapTo(9200.5, y, 9000.5, 0, 0);
+                lvl.addFreshEntity(hauler);
+                var wide = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY, lvl);
+                return "hauler=" + hauler.kind + "," + hauler.kindName() + " widebody=" + wide.kind + "," + wide.getColor().getSerializedName() + "," + wide.getFinish() + "," + wide.kindName();
+            });
+            // six cars, one at a time, to the foot of the ramps
+            com.beckytidus.girlfriendmod.entity.CarEntity.hauled = 0;
+            for (int k = 0; k < 6; k++) {
+                int kk = k;
+                sp.getServer().runOnServer(server -> {
+                    var lvl = server.overworld();
+                    var type = kk % 3 == 0 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY : kk % 3 == 1 ? com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR : com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR;
+                    var car = new com.beckytidus.girlfriendmod.entity.CarEntity(type, lvl);
+                    car.snapTo(9200.5, SceneStage.Y + 1, 9000.5 + com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_RAMP - 0.5, 0, 0);
+                    if (kk == 3) car.setFinish(com.beckytidus.girlfriendmod.entity.CarEntity.GLOSS);
+                    if (kk == 3) car.setColor(net.minecraft.world.item.DyeColor.BLACK);
+                    lvl.addFreshEntity(car);
+                });
+                ctx.waitTicks(12);
+            }
+            String loaded = sp.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                StringBuilder b = new StringBuilder();
+                for (var e : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(9150, SceneStage.Y - 2, 8960, 9250, SceneStage.Y + 10, 9100)))
+                    if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.HAULER) {
+                        b.append("aboard=").append(e.carsAboard());
+                        int low = 0, high = 0;
+                        for (var r : e.getPassengers()) {
+                            double dy = r.getY() - e.getY();
+                            if (Math.abs(dy - com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_LOW) < 0.2) low++;
+                            if (Math.abs(dy - com.beckytidus.girlfriendmod.entity.CarEntity.HAULER_HIGH) < 0.2) high++;
+                        }
+                        b.append(" low=").append(low).append(" high=").append(high);
+                    }
+                return b + " hauled=" + com.beckytidus.girlfriendmod.entity.CarEntity.hauled;
+            });
+            // the loaded hauler parked, ramps down
+            ctx.runOnClient(mc -> {
+                aimShot(mc, new Vec3(9192, SceneStage.Y + 5, 8984), new Vec3(9200.5, SceneStage.Y + 2, 8996));
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            });
+            ctx.waitTicks(5);
+            ctx.takeScreenshot("car_hauler_loaded");
+            ctx.runOnClient(mc -> aimShot(mc, new Vec3(9207, SceneStage.Y + 3.5, 9008), new Vec3(9200.5, SceneStage.Y + 2.2, 8998)));
+            ctx.waitTicks(3);
+            ctx.takeScreenshot("car_hauler_front");
+            // drive it off: you in the cab, the cars come too
+            sp.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                for (var e : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(9150, SceneStage.Y - 2, 8960, 9250, SceneStage.Y + 10, 9100)))
+                    if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.HAULER) pl.startRiding(e);
+            });
+            ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+            ctx.waitTicks(10);
+            ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+            ctx.waitTicks(60);
+            ctx.runOnClient(mc -> {
+                var v = mc.player.getVehicle();
+                if (v != null) aimShot(mc, v.position().add(new Vec3(9, 4, -4).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(new Vec3(0, 2, -2.5).yRot((float) Math.toRadians(-v.getYRot()))));
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            });
+            ctx.waitTicks(2);
+            ctx.takeScreenshot("car_hauler_driving");
+            ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+            ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+            ctx.waitTicks(40);
+            ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_S);
+            ctx.waitTicks(20);
+            String moved = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity h)) return "not aboard";
+                double far = 0;
+                for (var r : h.getPassengers()) if (r instanceof com.beckytidus.girlfriendmod.entity.CarEntity) far = Math.max(far, r.position().distanceTo(h.position()));
+                String out = String.format(java.util.Locale.ROOT, "travelled=%.1f carsAboard=%d furthest=%.1f", h.getZ() - 9000.5, h.carsAboard(), far);
+                pl.stopRiding();
+                // roll one off
+                boolean off = h.unloadOne();
+                com.beckytidus.girlfriendmod.entity.CarEntity got = null;
+                for (var e : server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, h.getBoundingBox().inflate(16)))
+                    if (e != h && !e.isPassenger()) got = e;
+                return out + " unloaded=" + off + " left=" + h.carsAboard() + " behind=" + (got == null ? "none" : String.format(java.util.Locale.ROOT, "%.1f", h.getZ() - got.getZ()));
+            });
+            // the widebody close up: front, side and back, then drive it
+            String wbFast = "0";
+            sp.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var lvl = server.overworld();
+                var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.WIDEBODY, lvl);
+                car.snapTo(9170.5, SceneStage.Y + 1, 8970.5, 0, 0);
+                lvl.addFreshEntity(car);
+                pl.startRiding(car);
+            });
+            ctx.waitTicks(10);
+            double[][] wviews = {{2.9, 1.1, 3.6}, {4.2, 0.8, 0}, {-2.8, 1.4, -3.9}};
+            String[] wnames = {"widebody_gold_front", "widebody_gold_side", "widebody_gold_rear"};
+            for (int i = 0; i < 3; i++) {
+                double[] vw = wviews[i];
+                ctx.runOnClient(mc -> {
+                    var v = mc.player.getVehicle();
+                    if (v != null) aimShot(mc, v.position().add(new Vec3(vw[0], vw[1], vw[2]).yRot((float) Math.toRadians(-v.getYRot()))), v.position().add(0, 0.45, 0));
+                    if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot(wnames[i]);
+            }
+            ctx.runOnClient(mc -> { restore(mc); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+            ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+            ctx.waitTicks(40);
+            wbFast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");
+            ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+            ctx.waitTicks(40);
+            long wbDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.WidebodyCar.drawn) - wb0;
+            long hlDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Hauler.drawn) - hl0;
+            sp.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                pl.stopRiding();
+                pl.teleportTo(server.overworld(), 0.5, SceneStage.Y + 1, 0.5, java.util.Set.of(), 0, 0, true);
+            });
+            ctx.runOnClient(mc -> { restore(mc); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+            ctx.waitTicks(20);
+            double travelled = moved.startsWith("travelled=") ? Double.parseDouble(moved.replaceAll("^travelled=(-?[0-9.]+).*", "$1")) : 0;
+            double furthest = moved.contains("furthest=") ? Double.parseDouble(moved.replaceAll(".*furthest=([0-9.]+).*", "$1")) : 99;
+            double behind = moved.matches(".*behind=[0-9.]+$") ? Double.parseDouble(moved.replaceAll(".*behind=([0-9.]+)$", "$1")) : 0;
+            boolean haulOk = setup.equals("hauler=8,car hauler widebody=9,yellow,1,widebody classic") && loaded.startsWith("aboard=6 low=3 high=3") && travelled > 8
+                && moved.contains("carsAboard=6") && furthest < 8 && moved.contains("unloaded=true left=5") && behind > 9 && Double.parseDouble(wbFast) > 0.9
+                && wbDrawn > 20 && hlDrawn > 20;
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK car_hauler {} | {} | {} | widebodySpeed={} drawn={},{} {}", setup, loaded, moved, wbFast, wbDrawn, hlDrawn, haulOk ? "PASS" : "FAIL");
+        }
+    }
+
+    private static void test_outlet_mall(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (TestPlan.want("outlet_mall")) {
+            com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+            var omO = sp.getServer().computeOnServer(server -> buildDistrict(server, "outlets"));
+            String omRes = omO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                int x0 = omO.getX(), g = omO.getY(), z0 = omO.getZ();
+                var M = com.beckytidus.girlfriendmod.city.OutletMall.class;
+                double[] floor = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 0), outer = com.beckytidus.girlfriendmod.city.OutletMall.point(203, 8.2),
+                    inner = com.beckytidus.girlfriendmod.city.OutletMall.point(203, -8.2), curve = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + 40, 0);
+                java.util.function.BiFunction<double[], Integer, String> at = (pt, dy) -> bid(lvl, x0 + (int) Math.floor(pt[0]), g + dy, z0 + (int) Math.floor(pt[1]));
+                return "shops=" + com.beckytidus.girlfriendmod.city.OutletMall.shops + " signs=" + com.beckytidus.girlfriendmod.city.OutletMall.signs
+                    + " entrances=" + com.beckytidus.girlfriendmod.city.OutletMall.entrances + " anchors=" + com.beckytidus.girlfriendmod.city.OutletMall.anchors
+                    + " tables=" + com.beckytidus.girlfriendmod.city.OutletMall.tables + " stalls=" + com.beckytidus.girlfriendmod.city.OutletMall.stalls
+                    + " seats=" + com.beckytidus.girlfriendmod.city.OutletMall.seats + " machines=" + com.beckytidus.girlfriendmod.city.OutletMall.machines
+                    + " lamps=" + com.beckytidus.girlfriendmod.city.OutletMall.lamps + " kiosks=" + com.beckytidus.girlfriendmod.city.OutletMall.kiosks
+                    + " parked=" + com.beckytidus.girlfriendmod.city.OutletMall.parked
+                    + " floor=" + at.apply(floor, 0) + " skylight=" + at.apply(floor, 10) + " open=" + at.apply(floor, 5) + " curveFloor=" + at.apply(curve, 0)
+                    + " outerFront=" + at.apply(outer, 2) + " innerFront=" + at.apply(inner, 2)
+                    + " fountain=" + bid(lvl, x0 + 360, g + 1, z0 + 220) + " foodFloor=" + bid(lvl, x0 + 330, g, z0 + 200);
+            });
+            java.util.function.ToIntFunction<String> num = key -> omRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(omRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+            boolean omOk = num.applyAsInt("shops") >= 100 && num.applyAsInt("signs") >= 40 && omRes.contains("entrances=6") && omRes.contains("anchors=4")
+                && num.applyAsInt("tables") >= 40 && omRes.contains("stalls=8") && num.applyAsInt("seats") >= 150 && num.applyAsInt("machines") >= 30
+                && num.applyAsInt("lamps") >= 40 && num.applyAsInt("kiosks") >= 20 && num.applyAsInt("parked") >= 40
+                && omRes.matches(".*floor=(white|light_gray)_concrete .*") && omRes.contains("skylight=glass") && omRes.contains("open=air")
+                && omRes.matches(".*curveFloor=(white|light_gray)_concrete .*") && omRes.contains("outerFront=glass") && omRes.contains("innerFront=glass")
+                && omRes.contains("fountain=water") && omRes.matches(".*foodFloor=(white_concrete|yellow_terracotta)$");
+            String omUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+            omOk &= omUnk.equals("[]");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK outlet_mall {} unknown={} {}", omRes, omUnk, omOk ? "PASS" : "FAIL");
+            if (omO != null) {
+                shot(ctx, sp, omO, look(360, 120, 470, 360, 0, 220), "outlets_from_above");
+                double[] e = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 170, 60);
+                double[] e2 = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 170, 30);
+                shot(ctx, sp, omO, look(e[0] + 10, 8, e[1], e2[0], 9, e2[1]), "outlets_entrance");
+                double[] c0 = com.beckytidus.girlfriendmod.city.OutletMall.point(200, 0), c1 = com.beckytidus.girlfriendmod.city.OutletMall.point(300, 0);
+                shot(ctx, sp, omO, look(c0[0], 3, c0[1] + 2, c1[0], 2.5, c1[1]), "outlets_concourse");
+                shot(ctx, sp, omO, look(330, 6, 245, 375, 2, 205), "outlets_food_court");
+                shot(ctx, sp, omO, look(300, 5, 100, 300, 3, 92), "outlets_cinema");
+                double[] a = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 250, 20);
+                double[] a2 = com.beckytidus.girlfriendmod.city.OutletMall.point(com.beckytidus.girlfriendmod.city.OutletMall.LS + Math.PI * com.beckytidus.girlfriendmod.city.OutletMall.R + 230, 40);
+                shot(ctx, sp, omO, look(a[0], 4, a[1], a2[0], 2, a2[1]), "outlets_arcade");
+            }
+        }
+    }
+
+    private static void test_los_angeles(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (TestPlan.want("los_angeles")) {
+            com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+            var laO = sp.getServer().computeOnServer(server -> buildDistrict(server, "losangeles"));
+            String laRes = laO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                int x0 = laO.getX(), g = laO.getY(), z0 = laO.getZ();
+                var L = com.beckytidus.girlfriendmod.city.LosAngeles.class;
+                return "towers=" + com.beckytidus.girlfriendmod.city.LosAngeles.towers + " palms=" + com.beckytidus.girlfriendmod.city.LosAngeles.palms
+                    + " stars=" + com.beckytidus.girlfriendmod.city.LosAngeles.stars + " mansions=" + com.beckytidus.girlfriendmod.city.LosAngeles.mansions
+                    + " canalHouses=" + com.beckytidus.girlfriendmod.city.LosAngeles.canalHouses + " bungalows=" + com.beckytidus.girlfriendmod.city.LosAngeles.bungalows
+                    + " billboards=" + com.beckytidus.girlfriendmod.city.LosAngeles.billboards + " theatres=" + com.beckytidus.girlfriendmod.city.LosAngeles.theatres
+                    + " shops=" + com.beckytidus.girlfriendmod.city.LosAngeles.shops + " apartments=" + com.beckytidus.girlfriendmod.city.LosAngeles.apartments
+                    + " freeway=" + com.beckytidus.girlfriendmod.city.LosAngeles.freewayBlocks + " tallest=" + com.beckytidus.girlfriendmod.city.LosAngeles.tallest
+                    + " landmarks=" + com.beckytidus.girlfriendmod.city.LosAngeles.landmarks + " parked=" + com.beckytidus.girlfriendmod.city.LosAngeles.parked
+                    + " river=" + bid(lvl, x0 + 1348, g - 6, z0 + 500) + " dome=" + bid(lvl, x0 + 330, g + 40 + 11, z0 + 70)
+                    + " star=" + bid(lvl, x0 + 93, g, z0 + 223) + " freewayDeck=" + bid(lvl, x0 + 924, g + 8, z0 + 600)
+                    + " lake=" + bid(lvl, x0 + 1010, g, z0 + 320) + " homePlate=" + bid(lvl, x0 + 1180, g, z0 + 245) + " canal=" + bid(lvl, x0 + 10, g - 1, z0 + 950);
+            });
+            java.util.function.ToIntFunction<String> laNum = key -> laRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(laRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+            boolean laOk = laNum.applyAsInt("towers") >= 40 && laNum.applyAsInt("palms") >= 300 && laNum.applyAsInt("stars") >= 300 && laNum.applyAsInt("mansions") >= 10
+                && laNum.applyAsInt("canalHouses") >= 20 && laNum.applyAsInt("bungalows") >= 100 && laNum.applyAsInt("billboards") >= 5 && laNum.applyAsInt("theatres") >= 3
+                && laNum.applyAsInt("shops") >= 30 && laNum.applyAsInt("apartments") >= 30 && laNum.applyAsInt("freeway") >= 30000 && laNum.applyAsInt("tallest") >= 220
+                && laRes.contains("landmarks=1023 ") && laNum.applyAsInt("parked") >= 50 && laRes.contains("river=water") && laRes.contains("dome=oxidized_cut_copper")
+                && laRes.contains("star=pink_terracotta") && laRes.matches(".*freewayDeck=(black|white|yellow)_concrete .*") && laRes.contains("lake=water")
+                && laRes.contains("homePlate=red_sand") && laRes.contains("canal=water");
+            String laUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+            laOk &= laUnk.equals("[]");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK los_angeles {} unknown={} {}", laRes, laUnk, laOk ? "PASS" : "FAIL");
+            if (laO != null) {
+                shot(ctx, sp, laO, look(820, 90, 900, 1180, 60, 520), "la_skyline");
+                shot(ctx, sp, laO, look(700, 250, 1100, 700, 0, 450), "la_from_above");
+                shot(ctx, sp, laO, look(300, 4, 231, 500, 6, 229), "la_hollywood_blvd");
+                shot(ctx, sp, laO, look(330, 50, 140, 330, 46, 70), "la_observatory");
+                shot(ctx, sp, laO, look(870, 30, 470, 930, 12, 420), "la_freeway_stack");
+                shot(ctx, sp, laO, look(262, 3, 470, 262, 6, 350), "la_shopping_street");
+                shot(ctx, sp, laO, look(120, 14, 990, 200, 2, 930), "la_venice_canals");
+                shot(ctx, sp, laO, look(1010, 14, 380, 1010, 4, 320), "la_echo_park");
+                shot(ctx, sp, laO, look(1180, 40, 390, 1180, 5, 280), "la_ballpark");
+                shot(ctx, sp, laO, look(1300, 12, 600, 1348, 6, 640), "la_river_viaduct");
+                shot(ctx, sp, laO, look(1160, 10, 560, 1100, 14, 515), "la_concert_hall");
+                shot(ctx, sp, laO, look(1245, 20, 580, 1245, 40, 510), "la_city_hall");
+            }
+        }
+    }
+
+    private static void test_raceway(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (TestPlan.want("raceway")) {
+            com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+            var rwO = sp.getServer().computeOnServer(server -> buildDistrict(server, "raceway"));
+            String rwRes = rwO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                int x0 = rwO.getX(), g = rwO.getY(), z0 = rwO.getZ();
+                int gtNear = 0;
+                for (var e : lvl.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.CarEntity.class, new net.minecraft.world.phys.AABB(x0, g - 2, z0, x0 + 900, g + 10, z0 + 620)))
+                    if (e.kind == com.beckytidus.girlfriendmod.entity.CarEntity.GT) gtNear++;
+                return "points=" + com.beckytidus.girlfriendmod.city.Raceway.trackPoints + " garages=" + com.beckytidus.girlfriendmod.city.Raceway.garages
+                    + " raceCars=" + com.beckytidus.girlfriendmod.city.Raceway.raceCars + " gtCars=" + gtNear + " seats=" + com.beckytidus.girlfriendmod.city.Raceway.seats
+                    + " tyres=" + com.beckytidus.girlfriendmod.city.Raceway.tyres + " gravel=" + com.beckytidus.girlfriendmod.city.Raceway.gravel
+                    + " posts=" + com.beckytidus.girlfriendmod.city.Raceway.posts + " lights=" + com.beckytidus.girlfriendmod.city.Raceway.lights
+                    + " haulers=" + com.beckytidus.girlfriendmod.city.Raceway.haulers + " kerbs=" + com.beckytidus.girlfriendmod.city.Raceway.kerbBlocks
+                    + " straight=" + bid(lvl, x0 + 300, g, z0 + 520) + " startLine=" + bid(lvl, x0 + 420, g, z0 + 515) + " pitLane=" + bid(lvl, x0 + 400, g, z0 + 492)
+                    + " lamp=" + bid(lvl, x0 + 421, g + 9, z0 + 516) + " podium=" + bid(lvl, x0 + 628, g + 3, z0 + 475);
+            });
+            java.util.function.ToIntFunction<String> rwNum = key -> rwRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(rwRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+            boolean rwOk = rwNum.applyAsInt("points") >= 3000 && rwRes.contains("garages=12") && rwNum.applyAsInt("raceCars") >= 18 && rwNum.applyAsInt("gtCars") >= 17
+                && rwNum.applyAsInt("seats") >= 2000 && rwNum.applyAsInt("tyres") >= 200 && rwNum.applyAsInt("gravel") >= 5000 && rwNum.applyAsInt("posts") >= 8
+                && rwRes.contains("lights=5") && rwRes.contains("haulers=4") && rwNum.applyAsInt("kerbs") >= 2000 && rwRes.contains("straight=black_concrete")
+                && rwRes.matches(".*startLine=(white|black)_concrete .*") && rwRes.contains("pitLane=gray_concrete") && rwRes.contains("lamp=redstone_lamp")
+                && rwRes.contains("podium=gold_block");
+            String rwUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+            rwOk &= rwUnk.equals("[]");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK raceway {} unknown={} {}", rwRes, rwUnk, rwOk ? "PASS" : "FAIL");
+            if (rwO != null) {
+                shot(ctx, sp, rwO, look(450, 200, 700, 450, 0, 300), "raceway_from_above");
+                shot(ctx, sp, rwO, look(330, 6, 520, 430, 6, 520), "raceway_grid");
+                shot(ctx, sp, rwO, look(400, 3, 494, 400, 2, 474), "raceway_garages");
+                shot(ctx, sp, rwO, look(880, 14, 440, 800, 2, 430), "raceway_hairpin");
+                shot(ctx, sp, rwO, look(300, 18, 556, 400, 2, 516), "raceway_grandstand");
+                shot(ctx, sp, rwO, look(300, 12, 470, 360, 3, 440), "raceway_paddock");
+            }
+        }
+    }
+
+    private static void test_new_towns(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (TestPlan.want("new_towns")) {
+            com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+            var dwO = sp.getServer().computeOnServer(server -> buildDistrict(server, "dustwater"));
+            String dwRes = dwO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                int x0 = dwO.getX(), g = dwO.getY(), z0 = dwO.getZ();
+                return "adobes=" + com.beckytidus.girlfriendmod.city.DesertTown.adobes + " cacti=" + com.beckytidus.girlfriendmod.city.DesertTown.cacti
+                    + " buttes=" + com.beckytidus.girlfriendmod.city.DesertTown.buttes + " rooms=" + com.beckytidus.girlfriendmod.city.DesertTown.motelRooms
+                    + " speakers=" + com.beckytidus.girlfriendmod.city.DesertTown.speakers + " shops=" + com.beckytidus.girlfriendmod.city.DesertTown.shops
+                    + " road=" + bid(lvl, x0 + 260, g, z0 + 197) + " pool=" + bid(lvl, x0 + 310, g, z0 + 240) + " screen=" + bid(lvl, x0 + 185, g + 15, z0 + 370)
+                    + " tank=" + bid(lvl, x0 + 127, g + 25, z0 + 110) + " butte=" + bid(lvl, x0 + 470, g + 20, z0 + 50);
+            });
+            java.util.function.ToIntFunction<String> dwNum = key -> dwRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(dwRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+            boolean dwOk = dwNum.applyAsInt("adobes") >= 15 && dwNum.applyAsInt("cacti") >= 60 && dwRes.contains("buttes=5") && dwRes.contains("rooms=14")
+                && dwNum.applyAsInt("speakers") >= 50 && dwRes.contains("shops=5") && dwRes.matches(".*road=(black|gray)_concrete .*") && dwRes.contains("pool=water")
+                && dwRes.contains("screen=white_concrete") && dwRes.contains("tank=light_gray_concrete") && dwRes.matches(".*butte=[a-z_]*terracotta$");
+            var atO = sp.getServer().computeOnServer(server -> buildDistrict(server, "altenburg"));
+            String atRes = atO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                int x0 = atO.getX(), g = atO.getY(), z0 = atO.getZ();
+                return "houses=" + com.beckytidus.girlfriendmod.city.OldTown.houses + " towers=" + com.beckytidus.girlfriendmod.city.OldTown.towers
+                    + " stalls=" + com.beckytidus.girlfriendmod.city.OldTown.stalls + " boxes=" + com.beckytidus.girlfriendmod.city.OldTown.flowerBoxes
+                    + " wall=" + bid(lvl, x0 + 100, g + 8, z0 + 2) + " gate=" + bid(lvl, x0 + 240, g + 3, z0 + 2) + " fountain=" + bid(lvl, x0 + 232, g + 1, z0 + 200)
+                    + " river=" + bid(lvl, x0 + 100, g - 1, z0 + 300 + (int) Math.round(8 * Math.sin(100 * 0.02))) + " keep=" + bid(lvl, x0 + 378, g + 16 + 10, z0 + 90)
+                    + " lane=" + bid(lvl, x0 + 240, g, z0 + 100);
+            });
+            java.util.function.ToIntFunction<String> atNum = key -> atRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(atRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+            boolean atOk = atNum.applyAsInt("houses") >= 80 && atNum.applyAsInt("towers") >= 20 && atRes.contains("stalls=10") && atNum.applyAsInt("boxes") >= 150
+                && atRes.matches(".*wall=(mossy_)?stone_bricks .*") && atRes.contains("gate=air") && atRes.contains("fountain=water") && atRes.contains("river=water")
+                && atRes.contains("keep=stone_bricks") && atRes.matches(".*lane=(mossy_cobblestone|stone|cobblestone)$");
+            var okO = sp.getServer().computeOnServer(server -> buildDistrict(server, "oakridge"));
+            String okRes = okO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                int x0 = okO.getX(), g = okO.getY(), z0 = okO.getZ();
+                return "halls=" + com.beckytidus.girlfriendmod.city.CollegeTown.halls + " dorms=" + com.beckytidus.girlfriendmod.city.CollegeTown.dorms
+                    + " shops=" + com.beckytidus.girlfriendmod.city.CollegeTown.shops + " oaks=" + com.beckytidus.girlfriendmod.city.CollegeTown.oaks
+                    + " bikes=" + com.beckytidus.girlfriendmod.city.CollegeTown.bikes + " columns=" + com.beckytidus.girlfriendmod.city.CollegeTown.columns
+                    + " spire=" + bid(lvl, x0 + 260, g + 60, z0 + 98) + " endZone=" + bid(lvl, x0 + 470, g, z0 + 95) + " path=" + bid(lvl, x0 + 260, g, z0 + 200);
+            });
+            java.util.function.ToIntFunction<String> okNum = key -> okRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(okRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+            boolean okOk = okRes.contains("halls=6") && okNum.applyAsInt("dorms") >= 3 && okNum.applyAsInt("shops") >= 8 && okNum.applyAsInt("oaks") >= 8 && okNum.applyAsInt("bikes") >= 24
+                && okNum.applyAsInt("columns") >= 40 && okRes.contains("spire=gold_block") && okRes.contains("endZone=red_concrete") && okRes.contains("path=bricks");
+            String ntUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+            boolean ntOk = dwOk && atOk && okOk && ntUnk.equals("[]");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK new_towns dustwater[{}{}] altenburg[{}{}] oakridge[{}{}] unknown={} {}", dwRes, dwOk ? "" : " FAIL", atRes, atOk ? "" : " FAIL",
+                okRes, okOk ? "" : " FAIL", ntUnk, ntOk ? "PASS" : "FAIL");
+            if (okO != null) {
+                shot(ctx, sp, okO, look(260, 70, 420, 260, 0, 180), "oakridge_from_above");
+                shot(ctx, sp, okO, look(260, 8, 270, 260, 20, 98), "oakridge_quad");
+                shot(ctx, sp, okO, look(470, 30, 290, 470, 2, 150), "oakridge_stadium");
+                shot(ctx, sp, okO, look(100, 4, 380, 200, 4, 380), "oakridge_main_street");
+            }
+            if (dwO != null) {
+                shot(ctx, sp, dwO, look(260, 60, 380, 260, 0, 200), "dustwater_from_above");
+                shot(ctx, sp, dwO, look(120, 4, 205, 220, 6, 195), "dustwater_main_road");
+                shot(ctx, sp, dwO, look(315, 8, 250, 330, 3, 220), "dustwater_motel");
+                shot(ctx, sp, dwO, look(185, 12, 300, 185, 16, 370), "dustwater_drive_in");
+            }
+            if (atO != null) {
+                shot(ctx, sp, atO, look(240, 70, 470, 240, 0, 200), "altenburg_from_above");
+                shot(ctx, sp, atO, look(230, 6, 236, 230, 4, 200), "altenburg_square");
+                shot(ctx, sp, atO, look(134, 14, 230, 134, 30, 189), "altenburg_cathedral");
+                shot(ctx, sp, atO, look(370, 30, 190, 370, 30, 90), "altenburg_castle");
+                shot(ctx, sp, atO, look(260, 6, 330, 240, 3, 300), "altenburg_bridge");
+            }
+        }
+    }
+
+    private static void test_roadside_small(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (TestPlan.want("roadside_small")) {
+            com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.clear();
+            final int rx = 60000, rz = 60000;
+            String rsRes = sp.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                int g = SceneStage.Y;
+                for (int x = rx - 10; x < rx + 330; x++) for (int z = rz - 20; z < rz + 70; z++) {
+                    for (int y = g + 1; y < g + 70; y++) if (!lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    lvl.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, g, z), (z < rz - 2 ? net.minecraft.world.level.block.Blocks.SMOOTH_STONE : net.minecraft.world.level.block.Blocks.GRASS_BLOCK).defaultBlockState());
+                }
+                var R = com.beckytidus.girlfriendmod.city.Roadside.class;
+                java.util.List<com.beckytidus.girlfriendmod.city.Roadside.Detail> ds = new java.util.ArrayList<>();
+                int[][] kinds = {{5, 10, 5}, {6, 26, 20}, {8, 34, 36}, {9, 60, 46}, {10, 40, 34}, {11, 22, 30}, {12, 8, 6}, {13, 9, 9}};
+                int x = rx;
+                for (int[] k : kinds) {
+                    // facing north (toward the road along z = rz - 10), the drive out to it
+                    ds.add(new com.beckytidus.girlfriendmod.city.Roadside.Detail(k[0], x, rz, k[1], k[2], 0, 1, x + k[1] / 2.0, rz - 4));
+                    x += k[1] + 6;
+                }
+                // five power poles in a row, each wired to the one before
+                for (int k = 0; k < 5; k++) {
+                    int px = rx + k * 40, pz = rz - 16;
+                    ds.add(new com.beckytidus.girlfriendmod.city.Roadside.Detail(7, px - 1, pz - 1, 3, 3, 0, 0, k == 0 ? Double.NaN : px - 40, k == 0 ? Double.NaN : pz));
+                }
+                com.beckytidus.girlfriendmod.city.BuildQueue.submit(lvl, com.beckytidus.girlfriendmod.city.Roadside.steps(ds, g), null, null);
+                com.beckytidus.girlfriendmod.city.BuildQueue.finishAll(server);
+                int wires = 0;
+                for (int xx = rx; xx < rx + 160; xx++) for (int y = g + 7; y <= g + 12; y++) for (int wz : new int[]{rz - 18, rz - 16, rz - 14}) if (bid(lvl, xx, y, wz).equals("iron_bars")) wires++;
+                return "busShelter=" + bid(lvl, rx + 1, g + 2, rz + 3) + " bench=" + bid(lvl, rx + 4, g + 1, rz + 2) + " wires=" + wires + " pole=" + bid(lvl, rx + 40, g + 5, rz - 16)
+                    + " details=" + ds.size();
+            });
+            int wires = rsRes.matches(".*wires=(\\d+).*") ? Integer.parseInt(rsRes.replaceAll(".*wires=(\\d+).*", "$1")) : 0;
+            String rsUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
+            boolean rsOk = rsRes.contains("busShelter=glass_pane") && rsRes.contains("bench=spruce_stairs") && wires >= 300 && rsRes.contains("pole=stripped_spruce_log") && rsUnk.equals("[]");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK roadside_small {} unknown={} {}", rsRes, rsUnk, rsOk ? "PASS" : "FAIL");
+            net.minecraft.core.BlockPos ro = new net.minecraft.core.BlockPos(rx, SceneStage.Y, rz);
+            shot(ctx, sp, ro, look(20, 8, -14, 60, 3, 20), "roadside_bus_picnic_homestead");
+            shot(ctx, sp, ro, look(110, 14, -18, 160, 3, 30), "roadside_hay_campsite");
+            shot(ctx, sp, ro, look(220, 10, -16, 270, 4, 20), "roadside_chapel_wreck");
+            shot(ctx, sp, ro, look(270, 30, -40, 295, 40, 10), "roadside_turbine");
+            shot(ctx, sp, ro, look(-10, 10, -30, 80, 9, -16), "roadside_power_lines");
+        }
+    }
+
     private static void stageCheck(ClientGameTestContext ctx, TestSingleplayerContext sp, String after) {
         ctx.waitTicks(10);
         String srv = sp.getServer().computeOnServer(server -> {
