@@ -159,7 +159,9 @@ past the tests, a test that would have caught it is added in the same change.
    - Dustwater and Altenburg (`new_towns`, DISTRICTS): Dustwater has 15+ adobe houses, 60+ cacti, 5 buttes, 14 motel
      rooms, 50+ drive-in speaker posts, 5 businesses; its road, the motel pool, the drive-in screen, the water tank and
      a butte are there. Altenburg has 80+ houses, 20+ towers, 10 market stalls, 150+ flower boxes; its wall, an open
-     gate, the fountain, the river, the castle's keep and a cobbled lane. No unknown block names. Pictures of both from
+     gate, the fountain, the river, the castle's keep and a cobbled lane. Oakridge has 6 halls, 3+ dorms, 8+ shops,
+     8+ oaks on the quad, 24+ bike racks, 40+ columns; the clock tower's gold top, a red end zone, a brick path. No
+     unknown block names. Pictures of both from
      above and their main sights.
    - The small roadside things (`roadside_small`; logic test `theRoadsideDetailsLineTheHighwaysAndNeverLandOnAnything`):
      along the whole map's highways 15+ bus stops, 10+ picnic spots, 800+ power poles (70%+ wired to the one before,

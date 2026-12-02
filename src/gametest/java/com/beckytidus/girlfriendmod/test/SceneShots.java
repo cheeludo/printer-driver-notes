@@ -5253,9 +5253,28 @@ public class SceneShots implements FabricClientGameTest {
                 boolean atOk = atNum.applyAsInt("houses") >= 80 && atNum.applyAsInt("towers") >= 20 && atRes.contains("stalls=10") && atNum.applyAsInt("boxes") >= 150
                     && atRes.matches(".*wall=(mossy_)?stone_bricks .*") && atRes.contains("gate=air") && atRes.contains("fountain=water") && atRes.contains("river=water")
                     && atRes.contains("keep=stone_bricks") && atRes.matches(".*lane=(mossy_cobblestone|stone|cobblestone)$");
+                var okO = sp.getServer().computeOnServer(server -> buildDistrict(server, "oakridge"));
+                String okRes = okO == null ? "notBuilt" : sp.getServer().computeOnServer(server -> {
+                    var lvl = server.overworld();
+                    int x0 = okO.getX(), g = okO.getY(), z0 = okO.getZ();
+                    return "halls=" + com.beckytidus.girlfriendmod.city.CollegeTown.halls + " dorms=" + com.beckytidus.girlfriendmod.city.CollegeTown.dorms
+                        + " shops=" + com.beckytidus.girlfriendmod.city.CollegeTown.shops + " oaks=" + com.beckytidus.girlfriendmod.city.CollegeTown.oaks
+                        + " bikes=" + com.beckytidus.girlfriendmod.city.CollegeTown.bikes + " columns=" + com.beckytidus.girlfriendmod.city.CollegeTown.columns
+                        + " spire=" + bid(lvl, x0 + 260, g + 60, z0 + 98) + " endZone=" + bid(lvl, x0 + 430, g, z0 + 95) + " path=" + bid(lvl, x0 + 260, g, z0 + 200);
+                });
+                java.util.function.ToIntFunction<String> okNum = key -> okRes.matches(".*" + key + "=(\\d+).*") ? Integer.parseInt(okRes.replaceAll(".*" + key + "=(\\d+).*", "$1")) : -1;
+                boolean okOk = okRes.contains("halls=6") && okNum.applyAsInt("dorms") >= 3 && okNum.applyAsInt("shops") >= 8 && okNum.applyAsInt("oaks") >= 8 && okNum.applyAsInt("bikes") >= 24
+                    && okNum.applyAsInt("columns") >= 40 && okRes.contains("spire=gold_block") && okRes.contains("endZone=red_concrete") && okRes.contains("path=bricks");
                 String ntUnk = com.beckytidus.girlfriendmod.city.CityBuilder.UNKNOWN.toString();
-                boolean ntOk = dwOk && atOk && ntUnk.equals("[]");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK new_towns dustwater[{}{}] altenburg[{}{}] unknown={} {}", dwRes, dwOk ? "" : " FAIL", atRes, atOk ? "" : " FAIL", ntUnk, ntOk ? "PASS" : "FAIL");
+                boolean ntOk = dwOk && atOk && okOk && ntUnk.equals("[]");
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK new_towns dustwater[{}{}] altenburg[{}{}] oakridge[{}{}] unknown={} {}", dwRes, dwOk ? "" : " FAIL", atRes, atOk ? "" : " FAIL",
+                    okRes, okOk ? "" : " FAIL", ntUnk, ntOk ? "PASS" : "FAIL");
+                if (okO != null) {
+                    shot(ctx, sp, okO, look(260, 70, 420, 260, 0, 180), "oakridge_from_above");
+                    shot(ctx, sp, okO, look(260, 8, 270, 260, 20, 98), "oakridge_quad");
+                    shot(ctx, sp, okO, look(430, 30, 290, 430, 2, 150), "oakridge_stadium");
+                    shot(ctx, sp, okO, look(100, 4, 380, 200, 4, 380), "oakridge_main_street");
+                }
                 if (dwO != null) {
                     shot(ctx, sp, dwO, look(260, 60, 380, 260, 0, 200), "dustwater_from_above");
                     shot(ctx, sp, dwO, look(120, 4, 205, 220, 6, 195), "dustwater_main_road");

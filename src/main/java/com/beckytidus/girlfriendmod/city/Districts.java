@@ -92,7 +92,9 @@ public final class Districts {
         "Dustwater: an old desert road town. The Moonlight Diner, the Stardust Motel and its pool, the gas station, the saloon and the general store, the little mission with its bell, adobe houses, the water tower, a windpump, and the drive-in theatre. Red rock buttes all round.", "Dustwater");
     public static final Kind ALTENBURG = new Kind("altenburg", "🏰 Altenburg", OldTown.W, OldTown.D,
         "Altenburg: an old walled town. Towers and gatehouses round the walls, timber-framed houses on cobbled lanes, the market square and its fountain, the two-spired cathedral, the river with its stone bridge and mill wheel, and the castle on the hill.", "Altenburg");
-    public static final Kind[] MORE = {OUTLETS, RACEWAY, DUSTWATER, ALTENBURG};
+    public static final Kind OAKRIDGE = new Kind("oakridge", "🎓 Oakridge", CollegeTown.W, CollegeTown.D,
+        "Oakridge: a college town. The quad under old oaks, red-brick halls with white columns, the clock tower, the domed library, the dorms, the football stadium, and main street's coffee shops, bookstore and pizza place.", "Oakridge");
+    public static final Kind[] MORE = {OUTLETS, RACEWAY, DUSTWATER, ALTENBURG, OAKRIDGE};
     /** The big new ones, out on the far ring with the World Tour (they need the room). */
     public static final Kind[] MORE_FAR = {LA};
     /** The coast: the places on the shore, and the island towns out at sea. */
@@ -301,6 +303,7 @@ public final class Districts {
             case "raceway" -> Raceway.build(level, p, origin, progress, done);
             case "dustwater" -> DesertTown.build(level, p, origin, progress, done);
             case "altenburg" -> OldTown.build(level, p, origin, progress, done);
+            case "oakridge" -> CollegeTown.build(level, p, origin, progress, done);
             case "losangeles" -> LosAngeles.build(level, p, origin, progress, done);
             default -> {
                 WorldTour.City c = WorldTour.city(k.id());
