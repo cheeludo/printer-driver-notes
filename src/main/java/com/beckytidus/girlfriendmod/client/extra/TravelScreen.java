@@ -47,6 +47,9 @@ public class TravelScreen extends Screen {
         return compact ? 26 : 30;
     }
 
+    /** For tests: how many places had no room on the screen the last time it was laid out (should be none). */
+    public static int lastHidden;
+
     private int panelH() {
         return compact ? 26 + Math.max(1, perCol) * rowH() + 32 : 40 + Math.max(1, perCol) * ROW + 30;
     }
@@ -55,6 +58,7 @@ public class TravelScreen extends Screen {
     protected void init() {
         shown = data;
         notes.clear();
+        lastHidden = 0;
         String[] all = rows();
         // one column if it fits on the screen, otherwise two side by side
         cols = 1;
@@ -72,11 +76,11 @@ public class TravelScreen extends Screen {
             perCol = (all.length + 2) / 3;
             colW = Math.min(170, (width - 44) / 3);
             compact = true;
-            if (panelH() > height - 8 && all.length > 3) {
-                // still too tall: four columns
-                cols = 4;
-                perCol = (all.length + 3) / 4;
-                colW = Math.min(150, (width - 54) / 4);
+            // still too tall: four columns, five, six... (the map keeps growing)
+            while (panelH() > height - 8 && cols < 8 && all.length > cols) {
+                cols++;
+                perCol = (all.length + cols - 1) / cols;
+                colW = Math.min(150, (width - 14 - cols * 10) / cols);
             }
         }
         panelW = cols * colW + (cols - 1) * 10 + 20;
@@ -87,6 +91,11 @@ public class TravelScreen extends Screen {
             String[] f = all[i].split("\\|", -1);
             if (f.length < 4) continue;
             int cx = left + 10 + (i / perCol) * (colW + 10), y = top + head() + (i % perCol) * rowH();
+            // (a button off the screen's edge would draw its label into a clip of no size at all, and the game crashes)
+            if (y + 20 > height - 2 || cx + 10 > width - 2) {
+                lastHidden++;
+                continue;
+            }
             int mainW = compact ? colW - 24 : colW - 80, sideX = cx + mainW + 4;
             String cmd = f[0], label = f[1], note = f[3];
             boolean ready = f[2].equals("1");

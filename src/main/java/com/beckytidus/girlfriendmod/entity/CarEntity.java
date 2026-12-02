@@ -250,6 +250,13 @@ public class CarEntity extends Mob {
         entityData.set(COLOR, c.getId());
     }
 
+    /** Stops it dead where it is (for the tests' pictures, and a tow). */
+    public void halt() {
+        speed = 0;
+        vx = vz = 0;
+        setDeltaMovement(Vec3.ZERO);
+    }
+
     public int getFinish() {
         return entityData.get(FINISH);
     }

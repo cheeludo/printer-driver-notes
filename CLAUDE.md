@@ -17,8 +17,10 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   (kind 8, loads 6 cars off its ramps), metallic + sequins clothing patterns and 9 gold/chrome pieces (make_clothes11),
   Sunrise Outlets (OutletMall), Los Angeles (LosAngeles + LaLandmarks, far ring), Apex Raceway, Dustwater (desert
   town), Altenburg (walled old town), 9 new roadside detail kinds incl. wired power poles. Tests for all in
-  SceneShots/LogicTest/TESTING.md. Build e0e1861 passed (logic tests). Full scenes run 46949720544 and world-map run
-  46949726391 started on e0e1861 (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
+  SceneShots/LogicTest/TESTING.md. Also: formula car (kind 10), Oakridge college town, LA street furniture,
+  scenes split into 7 parts. Run 46949720544 (e0e1861) pictures looked at and fixed (cameras, LA river/observatory on a
+  flat world, GT test ground). Build 5f8c493 passed (logic + startup). Full scenes run 46965727732 and world-map run
+  46965733641 started on 5f8c493 (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
   wait for the push's own build, or dispatch build.yml by hand). Still to do: check CI, full scenes run + look at every picture, world-map run (the
   world must be rebuilt with all the new places), then deliver jar + world (Desktop\claude, mods, saves) when his PC
   is on. Honest note for him: shader reflections work on the cars (LabPBR maps) with Iris + a LabPBR shader pack; her
