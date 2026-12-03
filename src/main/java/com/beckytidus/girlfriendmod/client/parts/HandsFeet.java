@@ -144,8 +144,9 @@ public final class HandsFeet {
             float[] a = arm(KNUCKLES);
             float hx0 = cx - a[0], span = 2 * a[0];
             for (float[] f : fingers(side)) {
-                float u0 = U + 4 + 3 * (f[0] - hx0) / span, u1 = U + 4 + 3 * (f[1] - hx0) / span;
-                digit(pose, vc, n, light, overlay, f[0], f[1], f[2], f[3], f[4], f[5], true, u0, u1, V + 4 + (KNUCKLES + 2), V + 4 + 12);
+                // (from the middle of the hand's last pixel row: the edges of her skin's pixels carry dark lines)
+                float um = U + 4 + 3 * ((f[0] + f[1]) / 2 - hx0) / span, uh = Math.min(0.3f, 1.5f * (f[1] - f[0]) / span);
+                digit(pose, vc, n, light, overlay, f[0], f[1], f[2], f[3], f[4], f[5], true, um - uh, um + uh, V + 4 + 11.3f, V + 4 + 11.7f);
             }
         }
         armsDrawn++;
@@ -200,7 +201,11 @@ public final class HandsFeet {
             float w = t[1] - t[0];
             float ya = t[4] + 0.3f, yb = 11.75f;
             float[] o = digitOutline(t[0], t[1], t[3], t[2], 1f, false);
-            nail(pose, vc, n, light, overlay, rgb, o[0] + w * 0.16f, o[1] - w * 0.16f, ya, yb, toeFront(t, ya) - 0.03f, toeFront(t, yb) - 0.03f);
+            // in four pieces down the toe's sloping front (one flat nail cut into the curve and showed only its rim)
+            for (int k = 0; k < 4; k++) {
+                float y0 = ya + (yb - ya) * k / 4, y1 = ya + (yb - ya) * (k + 1) / 4;
+                nailPiece(pose, vc, n, light, overlay, k == 0 ? lighter(rgb) : rgb, o[0] + w * 0.16f, o[1] - w * 0.16f, y0, y1, toeFront(t, y0) - 0.05f, toeFront(t, y1) - 0.05f);
+            }
         }
         toeNailsDrawn++;
     }
@@ -217,6 +222,15 @@ public final class HandsFeet {
         float yMid = y0 + (y1 - y0) * 0.3f, zMid = zTop + (zBottom - zTop) * 0.3f;
         flat(pose, vc, n, light, overlay, hi, x0, x1, y0, yMid, zTop, zMid);
         flat(pose, vc, n, light, overlay, col, x0, x1, yMid, y1, zMid, zBottom);
+    }
+
+    private static int lighter(int rgb) {
+        int r = rgb >> 16 & 0xFF, g = rgb >> 8 & 0xFF, b = rgb & 0xFF;
+        return Math.min(255, r + 70) << 16 | Math.min(255, g + 70) << 8 | Math.min(255, b + 70);
+    }
+
+    private static void nailPiece(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int rgb, float x0, float x1, float y0, float y1, float z0, float z1) {
+        flat(pose, vc, n, light, overlay, 0xFF000000 | rgb, x0, x1, y0, y1, z0, z1);
     }
 
     private static void flat(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int argb, float x0, float x1, float y0, float y1, float z0, float z1) {
@@ -431,8 +445,10 @@ public final class HandsFeet {
     public static void drawToes(PoseStack.Pose pose, VertexConsumer vc, int side, int U, int V, int light, int overlay) {
         Vector3f n = new Vector3f();
         for (float[] t : toes(side)) {
-            float u0 = U + 4 + (t[0] + 2), u1 = U + 4 + (t[1] + 2);
-            digit(pose, vc, n, light, overlay, t[0], t[1], t[3], t[2], t[4], t[5], false, u0, u1, V + 4 + 11, V + 4 + 12);
+            // (from the middle of the foot's last pixel row: the edges of her skin's pixels carry dark lines, which
+            // once capped every toe in brown)
+            float um = U + 4 + ((t[0] + t[1]) / 2 + 2), uh = Math.min(0.3f, (t[1] - t[0]) / 3);
+            digit(pose, vc, n, light, overlay, t[0], t[1], t[3], t[2], t[4], t[5], false, um - uh, um + uh, V + 4 + 11.3f, V + 4 + 11.7f);
         }
         toesDrawn++;
     }
