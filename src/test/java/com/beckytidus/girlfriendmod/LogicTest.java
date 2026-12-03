@@ -1408,8 +1408,8 @@ class LogicTest {
                         if (prev != null) for (int q = 0; q < 4; q++) assertTrue(Math.abs(o[q] - prev[q]) < 0.8f, "no jump at " + y + " (" + q + ")");
                         prev = o;
                     }
-                    float[] knee = (float[]) lo.invoke(null, shape, side, 8f, 0f), sole = (float[]) lo.invoke(null, shape, side, 12f, 0f);
-                    assertTrue(sole[2] < knee[2] - 1.2f, "the toes reach out in front");
+                    float[] knee = (float[]) lo.invoke(null, shape, side, 8f, 0f), soleO = (float[]) lo.invoke(null, shape, side, 12f, 0f);
+                    assertTrue(soleO[2] < knee[2] - 1.2f, "the toes reach out in front");
                 }
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
