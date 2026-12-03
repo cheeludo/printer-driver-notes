@@ -1422,7 +1422,9 @@ class LogicTest {
             assertTrue(Math.abs((fingers[0][0] + fingers[0][1]) / 2 - thumbX) < Math.abs((fingers[3][0] + fingers[3][1]) / 2 - thumbX), "the index finger by the thumb");
         }
         // never pulled in so far a side folds over (the leg is 4 wide)
-        for (float y = 0.25f; y < 12; y += 0.5f) assertTrue(com.beckytidus.girlfriendmod.client.parts.HandsFeet.foot(y)[0] < 0.6f);
+        for (float y = 0.25f; y < 12; y += 0.5f) assertTrue(com.beckytidus.girlfriendmod.client.parts.HandsFeet.foot(y)[0] < 0.85f);
+        // slim, not chubby: the ankle under 2.5 wide, the foot under 2.8 wide (the leg is 4)
+        assertTrue(4 - 2 * ankle[0] < 2.5f && 4 - 2 * sole[0] < 2.8f, "a slim ankle and foot");
         // the arm: slims to the wrist, a touch wider and flatter across the palm, the fingers taper
         float[] fore = HFarm(3f), wrist = HFarm(7.1f), palm = HFarm(8.3f), tips = HFarm(9.75f);
         assertTrue(wrist[0] < fore[0] && wrist[1] < fore[1], "the wrist is slimmer than the forearm");
@@ -1460,7 +1462,7 @@ class LogicTest {
                     float[] prev = null;
                     for (float y = 0; y <= 12.001f; y += 0.5f) {
                         float[] o = (float[]) lo.invoke(null, shape, side, y, 0f);
-                        assertTrue(o[1] - o[0] > 2.5f && o[3] - o[2] > 2.5f && o[4] >= 0 && 2 * o[4] < Math.min(o[1] - o[0], o[3] - o[2]), "a sound outline at " + y);
+                        assertTrue(o[1] - o[0] > 2.2f && o[3] - o[2] > 2.5f && o[4] >= 0 && 2 * o[4] < Math.min(o[1] - o[0], o[3] - o[2]), "a sound outline at " + y);
                         if (prev != null) for (int q = 0; q < 4; q++) assertTrue(Math.abs(o[q] - prev[q]) < 0.8f, "no jump at " + y + " (" + q + ")");
                         prev = o;
                     }
