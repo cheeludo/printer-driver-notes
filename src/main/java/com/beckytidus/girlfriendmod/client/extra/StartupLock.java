@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 @Environment(EnvType.CLIENT)
 public final class StartupLock {
     private static final String SALT = "sw-toaster|";
-    private static final String HASH = "e0c6b45e285cf2e1c644ebfe73e42555175e9a36cc6cd2147ae38d2efb9ba695";
+    private static final String HASH = "7c46e452b1d7cbe7a8d53c79652b3d085334632997c5501481c0dc4728b5634b";
     private static final int LENGTH = 13;
     private static boolean unlocked = System.getProperty("fabric.client.gametest") != null;
     private static boolean armed;
