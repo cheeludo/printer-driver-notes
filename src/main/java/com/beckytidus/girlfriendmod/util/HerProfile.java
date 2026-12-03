@@ -85,7 +85,7 @@ public final class HerProfile {
     }
 
     /** Writes her whole self to the profile. */
-    public static void save(GirlFriendEntity gf) {
+    public static synchronized void save(GirlFriendEntity gf) {
         if (gf instanceof FriendEntity || gf.getOwnerUUID() == null || gf.isRemoved() && gf.getRemovalReason() != null && gf.getRemovalReason().shouldDestroy()) return;
         if (testing()) return;
         try {
@@ -100,7 +100,7 @@ public final class HerProfile {
             root.putString("name", gf.getDisplayNameForChat());
             root.put("entity", entity);
             Files.createDirectories(dir());
-            Path f = file(gf.getOwnerUUID()), tmp = f.resolveSibling(f.getFileName() + ".tmp");
+            Path f = file(gf.getOwnerUUID()), tmp = f.resolveSibling(f.getFileName() + "." + System.nanoTime() + ".tmp"); // (leaving and stopping both save: never the same temp file)
             NbtIo.writeCompressed(root, tmp);
             Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             CACHE.put(gf.getOwnerUUID(), new Saved(gf.soul(), stamp, entity));

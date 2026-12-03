@@ -561,50 +561,37 @@ public class CarEntity extends Mob {
         return kind == 0 || kind == 1 || kind == 3 || kind == GT || kind == WIDEBODY || kind == FORMULA; // (not the van, the semi or the tractor)
     }
 
-    /** Top speed (blocks a tick) in the sliding model: the muscle car, the sports car, the convertible. */
-    private double slideTop() {
-        return kind == FORMULA ? 2.15 : kind == GT ? 1.95 : kind == WIDEBODY ? 1.75 : kind == 3 ? 1.55 : kind == 1 ? 1.7 : 1.15;
-    }
+    /** The handling model's state for this car (rebuilt from the real velocity every tick). */
+    private final com.beckytidus.girlfriendmod.ride.Handling.State handling = new com.beckytidus.girlfriendmod.ride.Handling.State();
 
     private void muscleTick(Player driver) {
+        var spec = com.beckytidus.girlfriendmod.ride.Handling.forKind(kind);
         Vec3 f = Vec3.directionFromRotation(0, getYRot());
-        double fx = f.x, fz = f.z, rx = -fz, rz = fx;            // forward, and to the car's left
-        double vf = vx * fx + vz * fz, vs = vx * rx + vz * rz;    // speed along the nose, and sideways
+        double fx = f.x, fz = f.z, rx = fz, rz = -fx;            // forward, and to the car's left (facing south, left is east)
+        handling.vf = vx * fx + vz * fz;
+        handling.vs = vx * rx + vz * rz;
+        handling.yaw = getYRot();
         boolean handbrake = handbrakeKey && level().isClientSide();
-        double top = slideTop();
-        // engine and brakes: the muscle car has lots of torque low down; the sports car pulls hard; the convertible is gentle
-        double low = kind == FORMULA ? 0.078 : kind == WIDEBODY ? 0.064 : kind == GT ? 0.068 : kind == 3 ? 0.07 : kind == 1 ? 0.06 : 0.045, high = kind == FORMULA ? 0.046 : kind == WIDEBODY ? 0.034 : kind == GT ? 0.04 : kind == 3 ? 0.035 : kind == 1 ? 0.032 : 0.022;
-        if (driver.zza > 0) vf += (vf < 0.6 ? low : high) * (1 - vf / top);
-        else if (driver.zza < 0) vf = vf > 0.05 ? vf - 0.09 : Math.max(-0.35, vf - 0.03);
-        else vf *= 0.985;
-        if (handbrake) vf *= 0.975;
-        // grip: the tyres kill sideways motion, less so at speed, much less on the handbrake or with the throttle pinned mid-turn
-        double speedFrac = Math.min(1, Math.abs(vf) / top);
-        // (the sports car grips hardest; the muscle car's back end steps out under power)
-        double keep = handbrake ? (kind == 1 || kind == GT ? 0.955 : 0.965) : (kind == FORMULA ? 0.3 : kind == GT ? 0.4 : kind == WIDEBODY ? 0.5 : kind == 1 ? 0.45 : kind == 3 ? 0.55 : 0.5) + 0.33 * speedFrac;
-        if (kind == 3 && driver.zza > 0 && Math.abs(driver.xxa) > 0 && speedFrac > 0.35) keep = Math.max(keep, 0.9); // power oversteer
-        vs *= keep;
-        // steering: quick at low speed, calmer at high speed, sharper on the handbrake
-        double rolling = Math.min(1, Math.abs(vf) / 0.15);
-        float steerRate = (float) ((5.2 - 2.4 * speedFrac) * rolling * (handbrake ? 1.7 : 1.0) * Math.signum(vf == 0 ? 1 : vf));
-        float turn = driver.xxa * steerRate;
-        setYRot(getYRot() - turn);
+        int throttle = driver.zza > 0 ? 1 : driver.zza < 0 ? -1 : 0;
+        float turn = com.beckytidus.girlfriendmod.ride.Handling.step(handling, spec, throttle, Math.signum(driver.xxa), handbrake);
+        setYRot(handling.yaw);
         yRotO = getYRot() + turn;
-        // the velocity stays in the world: re-express it on the new heading
-        vx = fx * vf + rx * vs;
-        vz = fz * vf + rz * vs;
+        Vec3 nf = Vec3.directionFromRotation(0, getYRot());
+        double nfx = nf.x, nfz = nf.z, nrx = nfz, nrz = -nfx;
+        vx = nfx * handling.vf + nrx * handling.vs;
+        vz = nfz * handling.vf + nrz * handling.vs;
         if (horizontalCollision) {
             vx *= 0.35;
             vz *= 0.35;
         }
-        slip = (float) Math.abs(vs);
-        speed = vf;
+        slip = handling.slip;
+        speed = handling.vf;
         setXRot(0);
         yBodyRot = getYRot();
         yHeadRot = getYRot();
-        steer = driver.xxa;
+        steer = handling.wheel;
         // tyre smoke when it's sliding or doing a burnout
-        if (level().isClientSide() && (slip > 0.18 || (driver.zza > 0 && vf < 0.4 && handbrake))) {
+        if (level().isClientSide() && (slip > 0.18 || (driver.zza > 0 && handling.vf < 0.4 && handbrake))) {
             for (int side : new int[]{-1, 1}) {
                 Vec3 w = position().add(new Vec3(side * 0.8, 0.15, -1.1).yRot(-getYRot() * ((float) Math.PI / 180F)));
                 level().addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, w.x, w.y, w.z, 0, 0.02, 0);

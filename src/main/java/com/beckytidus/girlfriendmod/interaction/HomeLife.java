@@ -204,10 +204,21 @@ public class HomeLife {
     private String lastRideBiome = "";
     private final Set<java.util.UUID> namedHorses = new java.util.HashSet<>();
 
+    /** Only real animals you ride are horses (not the jet, the cars, a helicopter, a train seat...). */
+    public static final java.util.Set<String> HORSES = java.util.Set.of("horse", "donkey", "mule", "skeleton_horse", "zombie_horse", "camel", "camel_husk", "llama", "trader_llama");
+
+    public static boolean isHorse(Entity v) {
+        if (v == null) return false;
+        var id = BuiltInRegistries.ENTITY_TYPE.getKey(v.getType());
+        return id.getNamespace().equals("minecraft") && HORSES.contains(id.getPath());
+    }
+
     private void roadTrip(ServerLevel level, ServerPlayer owner, Entity v) {
         rideTicks++;
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()).getPath();
-        boolean boat = type.contains("boat") || type.contains("raft"), cart = type.contains("minecart"), car = v instanceof com.beckytidus.girlfriendmod.entity.CarEntity, horse = !boat && !cart && !car;
+        boolean boat = type.contains("boat") || type.contains("raft"), cart = type.contains("minecart"), car = v instanceof com.beckytidus.girlfriendmod.entity.CarEntity, horse = isHorse(v);
+        boolean flying = v instanceof com.beckytidus.girlfriendmod.entity.JetEntity || v instanceof com.beckytidus.girlfriendmod.entity.SkyPlaneEntity;
+        if (flying) return; // (the jet has its own talk: no horse names, no road-trip lines up there)
         if (car) life.sweet().carTick(level, owner, (com.beckytidus.girlfriendmod.entity.CarEntity) v);
         if (car && rideTicks == 200) {
             life.sweet().check(owner, "road_trip");

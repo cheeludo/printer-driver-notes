@@ -1527,6 +1527,121 @@ class LogicTest {
     }
 
     @Test
+    void carsDriveGrippyAndWeightyNotOnIce() {
+        // the handling model (ride.Handling), every sliding car, against numbers a driver would feel
+        var H = com.beckytidus.girlfriendmod.ride.Handling.class;
+        com.beckytidus.girlfriendmod.ride.Handling.Spec[] all = {com.beckytidus.girlfriendmod.ride.Handling.CONVERTIBLE, com.beckytidus.girlfriendmod.ride.Handling.SPORTS,
+            com.beckytidus.girlfriendmod.ride.Handling.MUSCLE, com.beckytidus.girlfriendmod.ride.Handling.GT, com.beckytidus.girlfriendmod.ride.Handling.WIDEBODY,
+            com.beckytidus.girlfriendmod.ride.Handling.FORMULA};
+        double prevTo1 = 99;
+        for (var c : all) {
+            String n = c.name();
+            var s = new com.beckytidus.girlfriendmod.ride.Handling.State();
+            int to1 = -1, to97 = -1;
+            for (int i = 0; i < 1200; i++) {
+                com.beckytidus.girlfriendmod.ride.Handling.step(s, c, 1, 0, false);
+                assertTrue(Double.isFinite(s.vf) && Double.isFinite(s.vs), n + " finite");
+                if (to1 < 0 && s.vf >= Math.min(1.0, c.top() * 0.85)) to1 = i;
+                if (to97 < 0 && s.vf >= 0.97 * c.top()) to97 = i;
+            }
+            // top speed is the spec's (the engine beats the drag), reached in 3 to 6 seconds, not instantly
+            assertEquals(c.top(), s.vf, c.top() * 0.02, n + " top speed");
+            assertTrue(to97 >= 60 && to97 <= 120, n + " seconds to top speed: " + to97 / 20.0);
+            assertTrue(to1 >= 16 && to1 <= 60, n + " seconds to 20 blocks a second: " + to1 / 20.0);
+            assertEquals(0, s.vs, 1e-9, n + " drives straight when you don't steer");
+            // braking from top speed: firm, 1 to 2 seconds
+            int brake = 0;
+            while (s.vf > 0.01 && brake < 400) { com.beckytidus.girlfriendmod.ride.Handling.step(s, c, -1, 0, false); brake++; }
+            assertTrue(brake >= 20 && brake <= 40, n + " braking time " + brake / 20.0);
+            // off the throttle it rolls on (not glued, not ice): 5 seconds from 20 b/s leaves 12 to 18 b/s
+            s = new com.beckytidus.girlfriendmod.ride.Handling.State();
+            s.vf = 1.0;
+            for (int i = 0; i < 100; i++) com.beckytidus.girlfriendmod.ride.Handling.step(s, c, 0, 0, false);
+            assertTrue(s.vf > 0.6 && s.vf < 0.9, n + " coasting " + s.vf);
+            // the wheel turns smoothly: no full lock in one tick, full lock in 5 to 7, back to the middle in 3 to 5
+            s = new com.beckytidus.girlfriendmod.ride.Handling.State();
+            s.vf = 0.5;
+            int lock = 0;
+            while (s.wheel < 0.999f && lock < 50) { com.beckytidus.girlfriendmod.ride.Handling.step(s, c, 0, 1, false); lock++; }
+            assertTrue(lock >= 5 && lock <= 7, n + " ticks to full lock " + lock);
+            int centre = 0;
+            while (s.wheel > 0.001f && centre < 50) { com.beckytidus.girlfriendmod.ride.Handling.step(s, c, 0, 0, false); centre++; }
+            assertTrue(centre >= 3 && centre <= 5, n + " ticks back to centre " + centre);
+            // full lock at a steady speed: it never slides on its own (no ice), it just runs wider the faster you go,
+            // and the corner never pulls more than the tyres' grip
+            double prevR = 0;
+            for (double v : new double[]{0.3, 0.7, 1.0, 1.4}) {
+                if (v > c.top()) continue;
+                s = new com.beckytidus.girlfriendmod.ride.Handling.State();
+                s.vf = v;
+                float yaw0 = 0;
+                double maxSlip = 0;
+                for (int i = 0; i < 80; i++) {
+                    if (i == 20) yaw0 = s.yaw;
+                    com.beckytidus.girlfriendmod.ride.Handling.step(s, c, 0, 1, false);
+                    double m = Math.hypot(s.vf, s.vs);
+                    s.vf *= v / m;
+                    s.vs *= v / m;
+                    if (i > 20) maxSlip = Math.max(maxSlip, s.slip);
+                }
+                double yawRate = Math.toRadians(Math.abs(s.yaw - yaw0)) / 60, r = v / yawRate;
+                assertTrue(maxSlip < 0.01, n + " slides at " + v + " on full lock: " + maxSlip);
+                assertTrue(v * yawRate <= c.grip() * 1.01, n + " pulls more than its grip at " + v);
+                assertTrue(r > prevR, n + " turns wider at " + v + " (" + r + " vs " + prevR + ")");
+                assertTrue(r >= 6 && r <= 60, n + " turning circle at " + v + ": " + r);
+                assertTrue(s.yaw < 0, n + " A turns left (yaw goes down)");
+                prevR = r;
+            }
+            // the handbrake mid-corner: the back steps out (a real slide), and when you let go and straighten up it
+            // gathers itself in under 1.5 seconds without losing all its speed
+            s = new com.beckytidus.girlfriendmod.ride.Handling.State();
+            s.vf = Math.min(1.0, c.top() * 0.7);
+            double slide = 0;
+            for (int i = 0; i < 15; i++) { com.beckytidus.girlfriendmod.ride.Handling.step(s, c, 0, 1, true); slide = Math.max(slide, s.slip); }
+            assertTrue(slide >= 0.25, n + " handbrake slide " + slide);
+            int caught = 0;
+            while (s.slip > 0.02 && caught < 100) { com.beckytidus.girlfriendmod.ride.Handling.step(s, c, 0, 0, false); caught++; }
+            assertTrue(caught >= 4 && caught <= 30, n + " ticks to catch the slide " + caught);
+            assertTrue(Math.hypot(s.vf, s.vs) > 0.25, n + " keeps some speed out of the slide");
+            // left is the mirror of right
+            var l = new com.beckytidus.girlfriendmod.ride.Handling.State();
+            var rt = new com.beckytidus.girlfriendmod.ride.Handling.State();
+            l.vf = rt.vf = 0.8;
+            for (int i = 0; i < 30; i++) {
+                com.beckytidus.girlfriendmod.ride.Handling.step(l, c, 1, 1, false);
+                com.beckytidus.girlfriendmod.ride.Handling.step(rt, c, 1, -1, false);
+            }
+            assertEquals(-l.yaw, rt.yaw, 1e-3, n + " symmetric");
+            // reverse: S from a stop backs up (slowly), and steering backs the nose the other way
+            s = new com.beckytidus.girlfriendmod.ride.Handling.State();
+            for (int i = 0; i < 60; i++) com.beckytidus.girlfriendmod.ride.Handling.step(s, c, -1, 1, false);
+            assertTrue(s.vf < -0.2 && s.vf >= -0.35, n + " reverse " + s.vf);
+            assertTrue(s.yaw > 0, n + " reversing with A swings the nose right");
+            assertTrue(to1 / 20.0 >= 0 && prevTo1 >= 0, "");
+        }
+        // the quick cars are quicker: the formula car beats the GT beats the convertible off the line
+        java.util.function.ToIntFunction<com.beckytidus.girlfriendmod.ride.Handling.Spec> t = c -> {
+            var s = new com.beckytidus.girlfriendmod.ride.Handling.State();
+            int i = 0;
+            while (s.vf < 0.9 && i < 400) { com.beckytidus.girlfriendmod.ride.Handling.step(s, c, 1, 0, false); i++; }
+            return i;
+        };
+        assertTrue(t.applyAsInt(com.beckytidus.girlfriendmod.ride.Handling.FORMULA) < t.applyAsInt(com.beckytidus.girlfriendmod.ride.Handling.GT));
+        assertTrue(t.applyAsInt(com.beckytidus.girlfriendmod.ride.Handling.GT) < t.applyAsInt(com.beckytidus.girlfriendmod.ride.Handling.CONVERTIBLE));
+        // full power mid-corner in the rear-drive muscle car: the tail steps out a little, it doesn't spin
+        var m = new com.beckytidus.girlfriendmod.ride.Handling.State();
+        m.vf = com.beckytidus.girlfriendmod.ride.Handling.MUSCLE.top() * 0.45;
+        double most = 0;
+        for (int i = 0; i < 40; i++) { com.beckytidus.girlfriendmod.ride.Handling.step(m, com.beckytidus.girlfriendmod.ride.Handling.MUSCLE, 1, 1, false); most = Math.max(most, m.slip); }
+        assertTrue(most > 0.002 && most < 0.2, "muscle car power oversteer " + most);
+        assertTrue(Math.abs(Math.toDegrees(Math.atan2(m.vs, m.vf))) < 30, "muscle car doesn't spin under power");
+        // every sliding car kind has numbers; the van, the semi and the tractor don't use this
+        for (int k : new int[]{0, 1, 3, 7, 9, 10}) assertTrue(com.beckytidus.girlfriendmod.ride.Handling.forKind(k) != null, "kind " + k);
+        for (int k : new int[]{2, 4, 5, 6, 8}) assertTrue(com.beckytidus.girlfriendmod.ride.Handling.forKind(k) == null, "kind " + k);
+        assertTrue(H != null);
+    }
+
+    @Test
     void inTheCityWorldSheLivesInTheCity() throws java.io.IOException {
         // her lines about places are for real places (a district / the city / airport / beach / club / garage), PG and
         // nothing about survival chores
