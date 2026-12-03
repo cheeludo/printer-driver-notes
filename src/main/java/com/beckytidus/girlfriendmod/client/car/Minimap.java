@@ -169,7 +169,18 @@ public final class Minimap {
             String st = com.beckytidus.girlfriendmod.city.Wanted.starText(Gps.wanted);
             int sw = mc.font.width(st);
             g.fill(x + N / 2 - sw / 2 - 3, y + 1, x + N / 2 + sw / 2 + 3, y + 12, 0xB0000000);
-            g.text(mc.font, st, x + N / 2 - sw / 2, y + 3, 0xFFFFD54A, false);
+            g.text(mc.font, st, x + N / 2 - sw / 2, y + 3, Gps.starColor(), false);
+        }
+        if (Gps.wanted > 0 && Gps.searching) {
+            // the search area: a dotted red ring round where they last saw you (the part of it on the map)
+            for (int a = 0; a < 360; a += 3) {
+                double wx = Gps.searchX + Math.cos(Math.toRadians(a)) * Gps.searchR, wz = Gps.searchZ + Math.sin(Math.toRadians(a)) * Gps.searchR;
+                double ox = wx - car.getX(), oz = wz - car.getZ();
+                double sx = ox * rx + oz * rz, sy = -(ox * fx + oz * fz);
+                if (sx * sx + sy * sy > (N / 2.0 - 4) * (N / 2.0 - 4)) continue;
+                int px = cx + (int) Math.round(sx), py = cy + (int) Math.round(sy);
+                g.fill(px, py, px + 1, py + 1, 0xC0FF4040);
+            }
         }
         int tx = Math.min(x + N / 2 - tw / 2, w - tw - 6);
         g.fill(tx - 4, y + N + 2, tx + tw + 4, y + N + 14, 0x90000000);

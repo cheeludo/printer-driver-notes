@@ -1527,6 +1527,59 @@ class LogicTest {
     }
 
     @Test
+    void starsAreHardToGetAndLostByHiding() {
+        var W = com.beckytidus.girlfriendmod.city.WantedRules.class;
+        // small stuff: nothing unless a police car sees it, and then only one star, however often
+        assertEquals(0, com.beckytidus.girlfriendmod.city.WantedRules.afterMinor(0, false));
+        assertEquals(1, com.beckytidus.girlfriendmod.city.WantedRules.afterMinor(0, true));
+        int s = 0;
+        for (int i = 0; i < 50; i++) s = com.beckytidus.girlfriendmod.city.WantedRules.afterMinor(s, true);
+        assertEquals(1, s, "fifty red lights in front of the police are still one star");
+        // bumping cars with nobody official around: the third inside a minute gets it called in, never more than one star
+        assertEquals(0, com.beckytidus.girlfriendmod.city.WantedRules.afterReports(0, 1));
+        assertEquals(0, com.beckytidus.girlfriendmod.city.WantedRules.afterReports(0, 2));
+        assertEquals(1, com.beckytidus.girlfriendmod.city.WantedRules.afterReports(0, 3));
+        assertEquals(1, com.beckytidus.girlfriendmod.city.WantedRules.afterReports(1, 30));
+        assertEquals(1200, com.beckytidus.girlfriendmod.city.WantedRules.REPORT_WINDOW, "a minute");
+        // the police: two stars for the first ram, then 3 at 4 rams, 4 at 8, 5 at 14 (never down)
+        int[] want = {0, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5};
+        for (int rams = 1; rams < want.length; rams++)
+            assertEquals(want[rams], com.beckytidus.girlfriendmod.city.WantedRules.afterCopHit(0, rams), rams + " rams");
+        assertEquals(4, com.beckytidus.girlfriendmod.city.WantedRules.afterCopHit(4, 1), "never goes down");
+        assertEquals(2, com.beckytidus.girlfriendmod.city.WantedRules.afterStealingPoliceCar(0));
+        assertEquals(3, com.beckytidus.girlfriendmod.city.WantedRules.afterStealingPoliceCar(3));
+        // seeing and searching: more stars, sharper eyes, a bigger search area, longer to shake them
+        for (int st = 1; st <= 5; st++) {
+            assertTrue(com.beckytidus.girlfriendmod.city.WantedRules.sightRange(st) > com.beckytidus.girlfriendmod.city.WantedRules.sightRange(st - 1));
+            assertTrue(com.beckytidus.girlfriendmod.city.WantedRules.searchRadius(st) > com.beckytidus.girlfriendmod.city.WantedRules.searchRadius(st - 1));
+            assertTrue(com.beckytidus.girlfriendmod.city.WantedRules.loseTicks(st, 8, 4) > com.beckytidus.girlfriendmod.city.WantedRules.loseTicks(st - 1, 8, 4));
+            assertTrue(com.beckytidus.girlfriendmod.city.WantedRules.cops(st) >= com.beckytidus.girlfriendmod.city.WantedRules.cops(st - 1));
+            assertTrue(com.beckytidus.girlfriendmod.city.WantedRules.cops(st) <= 5);
+        }
+        assertEquals(100, com.beckytidus.girlfriendmod.city.WantedRules.searchRadius(1), 1e-9);
+        assertEquals(260, com.beckytidus.girlfriendmod.city.WantedRules.searchRadius(5), 1e-9);
+        assertEquals(240, com.beckytidus.girlfriendmod.city.WantedRules.loseTicks(1, 8, 4), "one star: 12 seconds hidden");
+        assertEquals(560, com.beckytidus.girlfriendmod.city.WantedRules.loseTicks(5, 8, 4), "five stars: 28 seconds hidden");
+        // the clock: stopped while seen, full speed outside the search area, a quarter inside it
+        assertEquals(0, com.beckytidus.girlfriendmod.city.WantedRules.evadeRate(true, 999, 3), 1e-9);
+        assertEquals(1.0, com.beckytidus.girlfriendmod.city.WantedRules.evadeRate(false, 181, 3), 1e-9);
+        assertEquals(0.25, com.beckytidus.girlfriendmod.city.WantedRules.evadeRate(false, 179, 3), 1e-9);
+        assertEquals(0, com.beckytidus.girlfriendmod.city.WantedRules.cops(0));
+        assertTrue(W != null);
+        // Wanted itself uses the rules (no stars straight from a bump or a red light any more)
+        try {
+            String code = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/java/com/beckytidus/girlfriendmod/city/Wanted.java"));
+            assertFalse(code.contains("add(p, 1, \"hit a car\")"), "a bump is not a star by itself");
+            assertFalse(code.contains("add(p, 2, \"rammed the police\")"));
+            assertTrue(code.contains("WantedRules.afterMinor") && code.contains("WantedRules.afterReports") && code.contains("WantedRules.afterCopHit")
+                && code.contains("WantedRules.evadeRate") && code.contains("WantedRules.loseTicks") && code.contains("clearView"));
+            assertTrue(code.contains("public static double redChance = 0;"), "no traffic cameras");
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Test
     void carsDriveGrippyAndWeightyNotOnIce() {
         // the handling model (ride.Handling), every sliding car, against numbers a driver would feel
         var H = com.beckytidus.girlfriendmod.ride.Handling.class;

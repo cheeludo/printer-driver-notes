@@ -710,7 +710,7 @@ public class CarEntity extends Mob {
                 setNoGravity(false);
                 speed = 0;
                 for (Entity e : getPassengers())
-                    if (e instanceof net.minecraft.server.level.ServerPlayer sp) com.beckytidus.girlfriendmod.city.Wanted.add(sp, 2, "stole a police car");
+                    if (e instanceof net.minecraft.server.level.ServerPlayer sp) com.beckytidus.girlfriendmod.city.Wanted.stolePoliceCar(sp);
             } else if (traffic.police) {
                 var nd = com.beckytidus.girlfriendmod.city.Wanted.chase(this, traffic);
                 if (nd == null) {

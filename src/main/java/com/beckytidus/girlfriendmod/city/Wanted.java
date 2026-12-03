@@ -24,11 +24,12 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * Wanted stars, the city way. Crash into a traffic car or blow through a red light while you're driving and you get a
- * star (up to five); police cars (white, light bar, sirens) come after you along the streets, more of them the more
- * stars you have. Stay out of their sight long enough (or leave the city) and they give up; a fresh paint job at Pink
+ * Wanted stars, street-game style (the rules are in {@link WantedRules}). Small stuff only counts when a police car
+ * sees it and never makes more than a star; ramming the police is what raises it. Police cars (white, light bar,
+ * sirens) come after you along the streets. They have to see you: lose sight of you and the stars flash while they
+ * search round where they last saw you; get out of that area and stay hidden and they give up. A fresh paint job at Pink
  * Customs loses them at once. Stop with a police car right next to you for a few seconds and you're busted: she talks
- * the officer out of it, and the stars are gone. Nothing is taken from you either way.
+ * the officer out of it, and the stars are gone. Nothing is taken from you either way, and nobody dies.
  */
 public final class Wanted {
     private static final Random R = new Random();
@@ -41,6 +42,15 @@ public final class Wanted {
         double lastX = Double.NaN, lastZ;
         int lastJunction = -1;
         final List<CarEntity> cops = new ArrayList<>();
+        /** Bumps nobody official saw (ticks), for a call-in; rams on police cars this chase. */
+        final java.util.ArrayDeque<Long> bumps = new java.util.ArrayDeque<>();
+        int rams;
+        /** Where they last saw you, the lose-them clock (ticks), whether they can see you now. */
+        double seenX = Double.NaN, seenZ;
+        double evade;
+        boolean seenNow = true;
+        int synced = -1;
+        boolean syncedSeen = true;
     }
 
     private static final Map<UUID, Heat> HEAT = new HashMap<>();
@@ -50,8 +60,10 @@ public final class Wanted {
     public static int loseBase = 8, losePerStar = 4;
     /** How long they keep looking after you get a star, even with no police car near yet. */
     public static int searchTicks = 400;
-    /** How often a red light you run (with no police around) gets you a star. */
-    public static double redChance = 0.4;
+    /** How often a red light you run with no police around gets you a star (none: only a police car seeing it counts). Tests set it. */
+    public static double redChance = 0;
+    /** For tests: calls-in, rams on police, times they lost sight of you. */
+    public static int reports, copRams, lostSight;
 
     private Wanted() {
     }
@@ -78,12 +90,25 @@ public final class Wanted {
         Heat h = HEAT.computeIfAbsent(p.getUUID(), u -> new Heat());
         long now = p.level().getGameTime();
         if (now < h.quietUntil) return; // just got off; a moment's grace
+        raise(p, h, Math.min(5, h.stars + n), why);
+    }
+
+    /** Up to this many stars (never down). */
+    static void raise(ServerPlayer p, Heat h, int to, String why) {
+        if (!ModSettings.cityPolice) return;
+        long now = p.level().getGameTime();
+        if (now < h.quietUntil) return; // just got off; a moment's grace
         int before = h.stars;
-        h.stars = Math.min(5, h.stars + n);
+        h.stars = Math.max(h.stars, Math.min(5, to));
+        if (h.stars == before) return;
+        Entity you = p.getVehicle() != null ? p.getVehicle() : p;
         h.lastSeen = now;
         h.gotAt = now;
-        if (h.stars == before) return;
-        sync(p, h.stars);
+        h.seenX = you.getX();
+        h.seenZ = you.getZ();
+        h.evade = 0;
+        h.seenNow = true;
+        sync(p, h);
         p.sendSystemMessage(Component.literal(starText(h.stars) + "  Wanted: " + why).withColor(0xFFD54A), true);
         p.level().playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 0.9f, 0.7f);
         if (before == 0) her(p, "Uh oh. Was that a cop?!", "Babe! The police!", "Okay, don't panic. Drive normal. DRIVE NORMAL.", "We're outlaws now~ Go go go!");
@@ -102,6 +127,12 @@ public final class Wanted {
         if (!why.isEmpty()) p.sendSystemMessage(Component.literal(why).withColor(0x8CF5A0), true);
     }
 
+    /** You took a police car. */
+    public static void stolePoliceCar(ServerPlayer p) {
+        Heat h = HEAT.computeIfAbsent(p.getUUID(), u -> new Heat());
+        raise(p, h, WantedRules.afterStealingPoliceCar(h.stars), "stole a police car");
+    }
+
     /** At Pink Customs: new paint, new car as far as they know. */
     public static boolean respray(ServerPlayer p) {
         if (stars(p) == 0) return false;
@@ -111,9 +142,17 @@ public final class Wanted {
         return true;
     }
 
-    /** The stars, for the HUD (minimap in a car, top-right on foot). */
+    /** The stars, for the HUD (minimap in a car, top-right on foot): "stars" or "stars,search,x,z,radius" while they're searching. */
     static void sync(ServerPlayer p, int stars) {
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__wanted__", "", "", String.valueOf(stars)));
+    }
+
+    static void sync(ServerPlayer p, Heat h) {
+        h.synced = h.stars;
+        h.syncedSeen = h.seenNow;
+        String msg = h.seenNow || Double.isNaN(h.seenX) ? String.valueOf(h.stars)
+            : h.stars + ",search," + (int) h.seenX + "," + (int) h.seenZ + "," + (int) WantedRules.searchRadius(h.stars);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.beckytidus.girlfriendmod.phone.PhonePayloads.Message("__wanted__", "", "", msg));
     }
 
     private static void her(ServerPlayer p, String... lines) {
@@ -167,8 +206,23 @@ public final class Wanted {
                     h.crashCool = now + 40;
                     if (!o.isPolice()) {
                         crashes++;
-                        add(p, 1, "hit a car");
-                    } else add(p, 2, "rammed the police");
+                        if (copSees(level, car, h.stars)) raise(p, h, WantedRules.afterMinor(h.stars, true), "hit a car (the police saw)");
+                        else {
+                            // nobody official saw: a few bumps in a minute and someone calls it in
+                            h.bumps.addLast(now);
+                            while (!h.bumps.isEmpty() && now - h.bumps.peekFirst() > WantedRules.REPORT_WINDOW) h.bumps.pollFirst();
+                            int to = WantedRules.afterReports(h.stars, h.bumps.size());
+                            if (to > h.stars) {
+                                reports++;
+                                h.bumps.clear();
+                                raise(p, h, to, "someone called it in");
+                            }
+                        }
+                    } else {
+                        copRams++;
+                        h.rams++;
+                        raise(p, h, WantedRules.afterCopHit(h.stars, h.rams), "rammed the police");
+                    }
                     break;
                 }
             }
@@ -193,10 +247,10 @@ public final class Wanted {
                         dir = i;
                     }
                 }
-                // a police car nearby always sees it; otherwise a traffic camera catches it now and then
-                if (Traffic.light(now, jk, jm, dir) == 0 && (copNear(level, car, 48) || R.nextDouble() < redChance)) {
+                // only a police car that sees it counts (and it's one star at most)
+                if (Traffic.light(now, jk, jm, dir) == 0 && (copSees(level, car, h.stars) || R.nextDouble() < redChance)) {
                     redRuns++;
-                    add(p, 1, "ran a red light");
+                    raise(p, h, WantedRules.afterMinor(h.stars, true), "ran a red light");
                 }
             }
             h.lastJunction = junction;
@@ -207,13 +261,40 @@ public final class Wanted {
     /** Outside the city (district streets): a police car nearby always sees it, a traffic camera sometimes does. */
     public static boolean sawViolation(ServerLevel level, ServerPlayer p, Entity car, String why) {
         if (!com.beckytidus.girlfriendmod.util.ModSettings.cityPolice) return false;
-        if (!copNear(level, car, 48) && R.nextDouble() >= redChance) return false;
-        add(p, 1, why);
+        if (!copSees(level, car, stars(p)) && R.nextDouble() >= redChance) return false;
+        Heat h = HEAT.computeIfAbsent(p.getUUID(), u -> new Heat());
+        raise(p, h, WantedRules.afterMinor(h.stars, true), why);
         return true;
     }
 
-    private static boolean copNear(ServerLevel level, Entity e, double r) {
-        return !level.getEntitiesOfClass(CarEntity.class, e.getBoundingBox().inflate(r), CarEntity::isPolice).isEmpty();
+    /** A police car in sight range with a clear view of you (buildings block it). */
+    static boolean copSees(ServerLevel level, Entity e, int stars) {
+        double r = WantedRules.sightRange(stars);
+        for (CarEntity c : level.getEntitiesOfClass(CarEntity.class, e.getBoundingBox().inflate(r), CarEntity::isPolice))
+            if (c.distanceTo(e) <= r && clearView(level, c, e)) return true;
+        return false;
+    }
+
+    static boolean clearView(ServerLevel level, Entity from, Entity to) {
+        Vec3 a = from.position().add(0, 1.4, 0), b = to.position().add(0, 1.0, 0);
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(a, b, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, from));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
+    /** For tests and the HUD: whether the police can see you right now, and where they last did. */
+    public static boolean seenNow(ServerPlayer p) {
+        Heat h = HEAT.get(p.getUUID());
+        return h != null && h.seenNow;
+    }
+
+    public static double[] lastSeen(ServerPlayer p) {
+        Heat h = HEAT.get(p.getUUID());
+        return h == null || Double.isNaN(h.seenX) ? null : new double[]{h.seenX, h.seenZ};
+    }
+
+    public static double evade(ServerPlayer p) {
+        Heat h = HEAT.get(p.getUUID());
+        return h == null ? 0 : h.evade;
     }
 
     /** While you're wanted: keep the right number of cops on you, notice when they lose you, and busts. */
@@ -225,17 +306,34 @@ public final class Wanted {
         boolean seen = false;
         CarEntity closest = null;
         double cd = Double.MAX_VALUE;
+        double sight = WantedRules.sightRange(h.stars);
         for (CarEntity c : h.cops) {
             double d = c.distanceTo(you);
-            if (d < 64) seen = true;
+            if (!seen && d < sight && clearView(level, c, you)) seen = true;
             if (d < cd) {
                 cd = d;
                 closest = c;
             }
         }
-        if (seen || now - h.gotAt < searchTicks) h.lastSeen = now; // (the first 20 seconds they're out looking for you anyway)
+        if (!seen && now - h.gotAt < searchTicks) seen = true; // (right after the crime they know where you are)
+        if (seen) {
+            h.lastSeen = now;
+            h.seenX = you.getX();
+            h.seenZ = you.getZ();
+            h.evade = 0;
+        } else {
+            if (h.seenNow) lostSight++;
+            if (Double.isNaN(h.seenX)) {
+                h.seenX = you.getX();
+                h.seenZ = you.getZ();
+            }
+            // out of sight: the stars flash; it counts down fast outside the search area, slowly inside it (ticks of 2)
+            h.evade += 2 * WantedRules.evadeRate(false, Math.hypot(you.getX() - h.seenX, you.getZ() - h.seenZ), h.stars);
+        }
+        h.seenNow = seen;
+        if (h.synced != h.stars || h.syncedSeen != h.seenNow) sync(p, h);
         // gone long enough: they give up
-        if (now - h.lastSeen > (loseBase + losePerStar * h.stars) * 20L) {
+        if (h.evade >= WantedRules.loseTicks(h.stars, loseBase, losePerStar)) {
             escapes++;
             her(p, "We lost them! Ha! You're amazing.", "Bye, officers~", "*laughing* My heart is pounding. That was so fun.");
             GirlFriendEntity g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(p);
@@ -256,7 +354,7 @@ public final class Wanted {
             return;
         }
         // more cops when there are too few (only in the city)
-        if (gr != null && level.getGameTime() % 20 == 0 && h.cops.size() < Math.min(4, h.stars) && inCity(gr, you)) {
+        if (gr != null && level.getGameTime() % 20 == 0 && h.cops.size() < WantedRules.cops(h.stars) && inCity(gr, you)) {
             CarEntity c = spawnCop(level, gr, p, h.stars);
             if (c != null) h.cops.add(c);
         }
@@ -283,7 +381,7 @@ public final class Wanted {
             car.snapTo(at.x, y, at.z, yaw, 0);
             car.setColor(DyeColor.WHITE);
             car.setPolice(true);
-            Traffic.Driver d = new Traffic.Driver(dir, k + Traffic.DX[dir], m + Traffic.DZ[dir], 0.46 + stars * 0.05);
+            Traffic.Driver d = new Traffic.Driver(dir, k + Traffic.DX[dir], m + Traffic.DZ[dir], WantedRules.copSpeed(stars));
             d.police = true;
             d.chase = p.getUUID();
             d.path.add(b);
@@ -312,7 +410,12 @@ public final class Wanted {
             level.playSound(null, cop.getX(), cop.getY(), cop.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.NEUTRAL, 0.7f, cop.tickCount % 24 == 0 ? 1.4f : 1.0f);
         double y = gr.g() + 1;
         if (d.directCool > 0) d.directCool--;
-        if (d.directCool == 0 && (dist < 14 || d.direct && dist < 22)) {
+        // they only drive at you while someone sees you; otherwise they search round where you were last seen
+        Heat heat = HEAT.get(target.getUUID());
+        boolean knows = heat == null || heat.seenNow || Double.isNaN(heat.seenX);
+        double aimX = knows ? you.getX() : heat.seenX + (((cop.getId() * 37) % 61) - 30), aimZ = knows ? you.getZ() : heat.seenZ + (((cop.getId() * 53) % 61) - 30);
+        if (!knows && d.direct) d.directCool = Math.max(d.directCool, 20);
+        if (knows && d.directCool == 0 && (dist < 14 || d.direct && dist < 22)) {
             // close: straight at you, stopping just behind
             d.direct = true;
             double want = dist < 4.5 ? 0 : Math.min(d.cruise, (dist - 4.5) * 0.09);
@@ -342,7 +445,7 @@ public final class Wanted {
         }
         if (d.direct && (dist >= 14 || d.directCool > 0)) {
             // fell behind (or got stuck): back onto the nearest lane and the street map
-            Traffic.Driver nd = Traffic.chauffeur(cop, you.getX(), you.getZ());
+            Traffic.Driver nd = Traffic.chauffeur(cop, aimX, aimZ);
             if (nd == null) return null;
             nd.chauffeur = false;
             nd.police = true;
@@ -355,15 +458,15 @@ public final class Wanted {
         // far: along the streets, re-aiming at the junction nearest you each time it picks a turn
         double bd = Double.MAX_VALUE;
         for (int k = 0; k <= gr.size(); k++) for (int m = 0; m <= gr.size(); m++) {
-            double dd = Math.hypot(gr.jx(k) + 5.5 - you.getX(), gr.jz(m) + 5.5 - you.getZ());
+            double dd = Math.hypot(gr.jx(k) + 5.5 - aimX, gr.jz(m) + 5.5 - aimZ);
             if (dd < bd) {
                 bd = dd;
                 d.destK = k;
                 d.destM = m;
             }
         }
-        d.tx = you.getX();
-        d.tz = you.getZ();
+        d.tx = aimX;
+        d.tz = aimZ;
         return Traffic.drive(cop, d) ? d : null;
     }
 
@@ -371,7 +474,8 @@ public final class Wanted {
     public static String debug(ServerPlayer p) {
         Heat h = HEAT.get(p.getUUID());
         return h == null ? "none" : "stars" + h.stars + " still" + h.still + " cops" + h.cops.size() + (h.lastCd > 1e6 ? " cd-" : String.format(java.util.Locale.ROOT, " cd%.2f", h.lastCd))
-            + " seenAgo" + (p.level().getGameTime() - h.lastSeen) + String.format(java.util.Locale.ROOT, " v%.2f", h.lastV);
+            + " seenAgo" + (p.level().getGameTime() - h.lastSeen) + String.format(java.util.Locale.ROOT, " v%.2f", h.lastV)
+            + (h.seenNow ? " seen" : String.format(java.util.Locale.ROOT, " searching evade%.0f", h.evade)) + " rams" + h.rams;
     }
 
     public static void forgetAll() {

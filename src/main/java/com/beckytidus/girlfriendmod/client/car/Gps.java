@@ -21,6 +21,31 @@ public final class Gps {
     public static int arrivals;
     /** Your wanted stars (0-5), from the server. */
     public static int wanted;
+    /** The police lost sight of you: the stars flash, and they're searching round here (x, z, radius). */
+    public static boolean searching;
+    public static double searchX, searchZ, searchR;
+
+    /** "3" or "3,search,x,z,r". */
+    public static void setWanted(String s) {
+        try {
+            String[] f = s.split(",");
+            wanted = Integer.parseInt(f[0].trim());
+            searching = f.length >= 5 && f[1].equals("search");
+            if (searching) {
+                searchX = Double.parseDouble(f[2]);
+                searchZ = Double.parseDouble(f[3]);
+                searchR = Double.parseDouble(f[4]);
+            }
+            if (wanted == 0) searching = false;
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    /** The stars' colour now: steady gold while they see you, flashing while they search. */
+    public static int starColor() {
+        if (!searching) return 0xFFFFD54A;
+        return (System.currentTimeMillis() / 350) % 2 == 0 ? 0xFFFFD54A : 0xFF6B5A2A;
+    }
     /** A courier job's deadline (client game time), or 0. */
     public static long timerEnd;
     private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
@@ -86,7 +111,7 @@ public final class Gps {
             String st = com.beckytidus.girlfriendmod.city.Wanted.starText(wanted);
             int sw = mc.font.width(st), sy = y0 + (active ? 14 : 0);
             g.fill(w0 - sw - 12, sy - 2, w0 - 4, sy + 10, 0x90000000);
-            g.text(mc.font, st, w0 - sw - 8, sy, 0xFFFFD54A, false);
+            g.text(mc.font, st, w0 - sw - 8, sy, starColor(), false);
         }
         if (!active) return;
         double dx = x - mc.player.getX(), dz = z - mc.player.getZ();

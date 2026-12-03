@@ -104,10 +104,7 @@ public class GirlfriendModClient implements ClientModInitializer {
                 return;
             }
             if (payload.from().equals("__wanted__")) {
-                try {
-                    com.beckytidus.girlfriendmod.client.car.Gps.wanted = Integer.parseInt(payload.clothes());
-                } catch (NumberFormatException ignored) {
-                }
+                com.beckytidus.girlfriendmod.client.car.Gps.setWanted(payload.clothes());
                 return;
             }
             if (payload.from().equals("__gps__")) {

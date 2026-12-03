@@ -3292,19 +3292,29 @@ public class SceneShots implements FabricClientGameTest {
                 sp.getServer().runOnServer(server -> {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    com.beckytidus.girlfriendmod.city.Wanted.loseBase = 1;
+                    com.beckytidus.girlfriendmod.city.Wanted.loseBase = 2; // (60 ticks hidden at one star: the flashing is checked at 30)
                     com.beckytidus.girlfriendmod.city.Wanted.losePerStar = 1;
                     com.beckytidus.girlfriendmod.city.Wanted.searchTicks = 20;
                     pl.stopRiding();
                     pl.teleportTo(server.overworld(), place.x0() - 260.5, place.ground() + 1, place.z0() - 260.5, java.util.Set.of(), 0, 0, true);
                 });
-                ctx.waitTicks(100);
+                // out of their sight: the stars flash (on your screen too) and they search round where they last saw you
+                ctx.waitTicks(30);
+                String poSearch = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var ls = com.beckytidus.girlfriendmod.city.Wanted.lastSeen(pl);
+                    return "seen=" + com.beckytidus.girlfriendmod.city.Wanted.seenNow(pl) + " lastSeenFar=" + (ls != null && Math.hypot(ls[0] - pl.getX(), ls[1] - pl.getZ()) > 100)
+                        + " stars=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
+                });
+                boolean poFlash = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.searching);
+                ctx.waitTicks(70);
                 String poEsc = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     com.beckytidus.girlfriendmod.city.Wanted.loseBase = 8;
                     com.beckytidus.girlfriendmod.city.Wanted.losePerStar = 4;
                     com.beckytidus.girlfriendmod.city.Wanted.searchTicks = 400;
-                    return "copsBefore=" + poCopsBefore + " escaped=" + (com.beckytidus.girlfriendmod.city.Wanted.escapes - poEsc0) + " left=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
+                    return "copsBefore=" + poCopsBefore + " escaped=" + (com.beckytidus.girlfriendmod.city.Wanted.escapes - poEsc0) + " left=" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl)
+                        + " search[" + poSearch + " flash=" + poFlash + "]";
                 });
                 // switching police chases off in Settings ends a chase right away
                 sp.getServer().runOnServer(server -> {
@@ -3322,8 +3332,9 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(4);
                 int poHudAfter = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.car.Gps.wanted);
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_police {} {} {} hud={}/{} {} {} {} {}", poSetup, poRed, poCrash, poHud, poHudAfter, poBust, poResp, poEsc,
-                    poSetup.equals("ok") && (poRed.startsWith("red=1/stars") || poRed.equals("nojunction")) && poCrash.startsWith("crash=1") && poHud >= 1 && poHudAfter == 0
-                        && poBust.contains("busted=1 after=0") && poResp.equals("respray=2->0/said") && poEsc.contains("escaped=1 left=0") && !poEsc.contains("copsBefore=0") && poEsc.contains("offClears=true") ? "PASS" : "FAIL");
+                    poSetup.equals("ok") && (poRed.startsWith("red=1/stars") || poRed.equals("nojunction")) && poCrash.startsWith("crash=1/stars0") && poHud >= 1 && poHudAfter == 0
+                        && poBust.contains("busted=1 after=0") && poResp.equals("respray=2->0/said") && poEsc.contains("escaped=1 left=0") && !poEsc.contains("copsBefore=0") && poEsc.contains("offClears=true")
+                        && poEsc.contains("search[seen=false lastSeenFar=true stars=1 flash=true]") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var v = pl.getVehicle();
