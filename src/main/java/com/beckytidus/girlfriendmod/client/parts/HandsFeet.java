@@ -46,7 +46,7 @@ public final class HandsFeet {
         // ball of the foot and the toes), as if in invisible heels
         float ankle = smooth(7.6f, 9.5f, yc) * (1 - smooth(9.8f, 10.7f, yc));
         float footRows = smooth(9.9f, 11.2f, yc);
-        float inX = 0.5f * ankle + 0.42f * footRows;
+        float inX = 0.55f * ankle + 0.42f * footRows;
         float heelUp = TIPTOE * smooth(10.2f, 12.0f, yc);
         float inBack = 0.62f * ankle + 0.1f * footRows + heelUp;
         float toe = TOE_BODY * smooth(10.1f, 11.8f, yc);
@@ -60,7 +60,7 @@ public final class HandsFeet {
     /** How far the ball of the foot reaches in front of the leg at the sole; the toes go on from there. */
     static final float TOE_BODY = 1.0f;
     /** The toes from the inside out (big toe first): how far each reaches past the ball of the foot. */
-    static final float[] TOE_LEN = {0.58f, 0.5f, 0.45f, 0.4f, 0.34f};
+    static final float[] TOE_LEN = {0.66f, 0.58f, 0.52f, 0.46f, 0.38f};
 
     /**
      * The toes of one foot, in the leg's space, big toe first: {x0, x1, zBack, zFront, yTop, yBottom} each. Side by
@@ -68,8 +68,9 @@ public final class HandsFeet {
      */
     public static float[][] toes(int side) {
         float[] f = foot(11.75f);
-        float x0 = -2 + f[0] + f[3] * 0.35f, x1 = 2 - f[0] - f[3] * 0.35f, gap = 0.06f;
-        float span = x1 - x0, big = span * 0.28f, small = (span - big - 4 * gap) / 4;
+        // (a slender front: the toes close together, the big toe a little apart from the rest)
+        float x0 = -2 + f[0] + f[3] * 0.45f, x1 = 2 - f[0] - f[3] * 0.45f, gap = 0.06f, bigGap = 0.1f;
+        float span = x1 - x0, big = span * 0.28f, small = (span - big - bigGap - 3 * gap) / 4;
         float[][] out = new float[5][];
         float x = side < 0 ? x1 : x0; // start at the inside
         for (int i = 0; i < 5; i++) {
@@ -78,7 +79,8 @@ public final class HandsFeet {
             float yTop = i == 0 ? 11.2f : 11.32f + 0.04f * i; // (small toes: no taller than they are wide)
             float ball = -2 - TOE_BODY * smooth(10.1f, 11.8f, yTop + 0.2f);
             out[i] = new float[]{a, b, ball + 0.3f, -2 - TOE_BODY - TOE_LEN[i], yTop, 12f};
-            x = side < 0 ? a - gap : b + gap;
+            float g = i == 0 ? bigGap : gap;
+            x = side < 0 ? a - g : b + g;
         }
         return out;
     }
