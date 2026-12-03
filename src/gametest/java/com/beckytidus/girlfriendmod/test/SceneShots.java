@@ -9755,7 +9755,7 @@ public class SceneShots implements FabricClientGameTest {
                 }
             coast.append(" shipKinds=").append(kinds).append(shipBlocks);
             // the roadside: the first of each (from the road's edge, looking at it)
-            boolean[] got = new boolean[5];
+            boolean[] got = new boolean[com.beckytidus.girlfriendmod.city.Roadside.KINDS.length];
             for (var d : com.beckytidus.girlfriendmod.city.WorldMap.lastDetails) {
                 if (d.kind() == com.beckytidus.girlfriendmod.city.Roadside.TREE || got[d.kind()]) continue;
                 got[d.kind()] = true;
@@ -9785,7 +9785,7 @@ public class SceneShots implements FabricClientGameTest {
             java.util.List<double[]> v = new java.util.ArrayList<>();
             for (var b : com.beckytidus.girlfriendmod.city.WorldMap.boxes(server)) {
                 if (!java.util.Set.of("city", "sports", "paris", "tokyo", "vegas", "egypt", "neon", "brookfield", "riverton", "estates", "pinehollow", "plains", "sandypoint",
-                    "sunsetshores", "harbor", "isla_azure", "palmcay").contains(b.id())) continue;
+                    "sunsetshores", "harbor", "isla_azure", "palmcay", "outlets", "raceway", "dustwater", "altenburg", "oakridge", "losangeles").contains(b.id())) continue;
                 v.add(new double[]{(b.x0() + b.x1()) / 2.0, (b.z0() + b.z1()) / 2.0});
             }
             return v;

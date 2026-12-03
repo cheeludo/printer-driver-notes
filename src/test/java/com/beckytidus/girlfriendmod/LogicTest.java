@@ -432,7 +432,7 @@ class LogicTest {
         var land = new com.beckytidus.girlfriendmod.city.Countryside.Land(List.of(), -61, 0, 0);
         // a stretch of shore that's a place's own: no ship lies in front of it
         land.shore.add(new double[]{-500, -9300, 500, -8000});
-        int[] count = new int[4];
+        int[] count = new int[com.beckytidus.girlfriendmod.city.Countryside.Ship.KINDS];
         int cell = com.beckytidus.girlfriendmod.city.Countryside.SEA_CELL;
         int band = com.beckytidus.girlfriendmod.city.Countryside.BAND;
         for (int cx = -28; cx <= 28; cx++)

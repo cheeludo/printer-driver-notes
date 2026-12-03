@@ -159,6 +159,18 @@ for jf in _glob.glob("src/main/java/**/*.java", recursive=True):
             if "waterlogged" not in (m.group(2) or ""):
                 bad(f"{jf}:{n} puts {m.group(1)} down without saying waterlogged=false/true (it defaults to waterlogged)")
 
+# an array indexed by a kind (`got[d.kind()]`) is sized from the list of kinds, never by a number: the world-map run
+# (4 hours) once died at its very end on `new boolean[5]` after the roadside gained more kinds
+for jf in _glob.glob("src/**/*.java", recursive=True):
+    lines = open(jf, encoding="utf-8").read().split("\n")
+    for n, line in enumerate(lines):
+        for m in re.finditer(r"\b(\w+)\[\s*\w+\.kind\(\)\s*\]", line):
+            arr = m.group(1)
+            for k in range(max(0, n - 12), n + 1):
+                d = re.search(r"\b" + arr + r"\s*=\s*new\s+\w+\[\s*(\d+)\s*\]", lines[k])
+                if d:
+                    bad(f"{jf}:{k + 1} sizes {arr} by the number {d.group(1)} but indexes it by a kind (size it from the list of kinds)")
+
 # the car textures: every one has its LabPBR material map (_s) so shader packs make it shine
 _car = os.path.join(A, "textures", "entity", "car")
 if os.path.isdir(_car):

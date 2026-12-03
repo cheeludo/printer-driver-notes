@@ -75,7 +75,7 @@ public final class Countryside {
 
     /** Something out on the water: its kind, its corner and size, which way it lies and which way its bow points. */
     public record Ship(int kind, int x, int z, int w, int d, boolean alongX, boolean bowPositive) {
-        public static final int BOATS = 0, YACHT = 1, MEGA = 2, CRUISE = 3;
+        public static final int BOATS = 0, YACHT = 1, MEGA = 2, CRUISE = 3, KINDS = 4;
     }
 
     /** The land round a set of places and roads, at ground level {@code g}. */

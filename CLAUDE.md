@@ -22,7 +22,11 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   flat world, GT test ground). Build 5f8c493 passed (logic + startup). Full scenes run 46965727732 (5f8c493): 200/202, found a real crash
   (travel menu buttons off the screen with the many new places: scissor 130x0; it was the "GLX" part-2 stop before
   too), fixed in e57d96b with a check. World-map run 46965733641 on 5f8c493 (world content is final there). Full
-  scenes run on e57d96b dispatched 21:45Z (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
+  scenes run on e57d96b: 258/258, pictures looked at; fixed after it (42095aa..66008c2): travel menu pages (3 columns,
+  arrows), GT pictures of a parked car, cameras, and a real bug: on small maps (no spread world) all the newer places
+  fell through to the bridge's spot (built on top of each other): each has its own spot now (Districts.nearCity, logic
+  test onASmallMapNoPlaceIsBuiltOnTopOfAnother; Coral Bay moved clear of the World Tour grid). Full 7-part scenes run
+  47001125379 on 66008c2 dispatched 00:11Z Dec 3 (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
   wait for the push's own build, or dispatch build.yml by hand). Still to do: check CI, full scenes run + look at every picture, world-map run (the
   world must be rebuilt with all the new places), then deliver jar + world (Desktop\claude, mods, saves) when his PC
   is on. Honest note for him: shader reflections work on the cars (LabPBR maps) with Iris + a LabPBR shader pack; her
