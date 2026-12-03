@@ -8571,7 +8571,13 @@ public class SceneShots implements FabricClientGameTest {
         };
         // close-ups: {height of the camera, height looked at, distance, angle round her}
         java.util.function.BiConsumer<String, float[]> pic = (name, v) -> {
+            // (one of her questions popped up over half the close-ups: none while these are taken)
+            sp.getServer().runOnServer(server -> {
+                var g = SceneStage.girl();
+                if (g != null && !server.getPlayerList().getPlayers().isEmpty()) g.asks().cancel(server.getPlayerList().getPlayers().get(0), true);
+            });
             ctx.runOnClient(mc -> {
+                if (mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.AskScreen) mc.gui.setScreen(null);
                 var g = SceneStage.girl();
                 GirlFriendEntity seen = null;
                 for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg && (seen == null || g != null && gg.getId() == g.getId())) seen = gg;
@@ -8649,13 +8655,18 @@ public class SceneShots implements FabricClientGameTest {
             fs.cycleNails();
             int after = g.getHandsFeet(), na = g.getNailColor();
             int off = 0, wide = 0;
+            StringBuilder cut = new StringBuilder();
             for (var w : fs.children())
                 if (w instanceof net.minecraft.client.gui.components.AbstractWidget aw) {
                     if (aw.getX() < 0 || aw.getY() < 0 || aw.getX() + aw.getWidth() > fs.width || aw.getY() + aw.getHeight() > fs.height) off++;
                     // (a label cut off at the button's edge: "Hands & feet: Pr" once)
-                    if (aw instanceof net.minecraft.client.gui.components.Button && mc.font.width(aw.getMessage()) > aw.getWidth() - 6) wide++;
+                    // (the game scrolls a label wider than the button less 2 a side)
+                    if (aw instanceof net.minecraft.client.gui.components.Button && mc.font.width(aw.getMessage()) > aw.getWidth() - 4) {
+                        wide++;
+                        cut.append(" '").append(aw.getMessage().getString()).append("' ").append(mc.font.width(aw.getMessage())).append('/').append(aw.getWidth());
+                    }
                 }
-            return "hands " + before + ">" + after + " nails " + nb + ">" + na + " offScreen=" + off + " cutLabels=" + wide + " panel=" + fs.H + "/" + fs.height;
+            return "hands " + before + ">" + after + " nails " + nb + ">" + na + " offScreen=" + off + " cutLabels=" + wide + " panel=" + fs.H + "/" + fs.height + cut;
         });
         ctx.waitTicks(10);
         ctx.takeScreenshot("hands_feet_figure_screen");
