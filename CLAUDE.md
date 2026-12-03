@@ -36,7 +36,14 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   at (two half-drawn: the test machine's known partial drawing). World-map run 47011788844 (28feab3) built everything
   but FAILED: ships under-counted by a one-height check (they're fine in its pictures) and then a NaN camera (the
   first power pole has no wire end) got the player kicked, so no world zip. Fixed in aed78f4 (camera_finite guard,
-  ships by footprint). Now: world-map run 47061172330 on aed78f4 (dispatched 07:50Z Dec 3, ~5.5 h) (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
+  ships by footprint). World-map run 47061172330 on aed78f4: PASSED (world_export, ships
+  86-91%, 54 pictures looked at; world zip 1.17 GB in one part girlfriend-world.zip.part00 on the world-map release:
+  READY TO DELIVER). Dec 3 morning, his ask "Implement more" (04:43 PT): her jewelry (Figure screen "Jewelry":
+  bracelets, anklets, rings; getBodyJewelry/"BodyJewelry", not the old String jewelry), emotes admire_nails and
+  show_off_hands, nail polish bottles (10 colours, jewelry shop, give to her), "Paint her nails" menu scene
+  (paint_nails.json, action nails:<colour>), lint: no duplicate method signatures. Tests pass in run 47121406346
+  (10a94f6). Full scenes run 47123177200 on 10a94f6 going; then deliver the jar from the "latest" release with the
+  world (his PC was off at 13:30Z) (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
   wait for the push's own build, or dispatch build.yml by hand). Still to do: check CI, full scenes run + look at every picture, world-map run (the
   world must be rebuilt with all the new places), then deliver jar + world (Desktop\claude, mods, saves) when his PC
   is on. Honest note for him: shader reflections work on the cars (LabPBR maps) with Iris + a LabPBR shader pack; her
