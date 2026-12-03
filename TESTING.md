@@ -125,7 +125,8 @@ past the tests, a test that would have caught it is added in the same change.
      four separate fingers (the middle one longest), a thumb pointing forward on the inner edge) and a foot (slim
      ankle, heel, the ball of the foot 1 forward, then five separate toes, the big toe on the inside); "Paint her nails" from her menu (`paint_nails`): you pick red, she paints them red, it goes on to
      showing them off and ends when you say they're beautiful; a bottle of nail polish (ten colours, in the jewelry shop) handed to her paints her nails that colour and
-     is used up (`hands_feet_polish_given`); jewelry (Figure screen "Jewelry": gold, silver, rose gold, pearl) puts a bracelet on each wrist, an
+     is used up (`hands_feet_polish_given`); with her nails done (or jewelry on) she now and then looks at them idly, not
+     without (her idle pool); jewelry (Figure screen "Jewelry": gold, silver, rose gold, pearl) puts a bracelet on each wrist, an
      anklet on each ankle and a ring on each ring finger (drawn with Pretty hands only; logic: each goes round what
      it's on, close to it); her two new emotes admire_nails (she looks at her nails, also when you pick a polish) and
      show_off_hands (also when you pick jewelry) are in the life_emotes pictures and here;

@@ -1338,6 +1338,21 @@ public class GirlFriendEntity extends PathfinderMob {
     /** A little move while she's just standing around, picked for the moment: the time, the weather, her mood. */
     private void idleMove() {
         if (isPassenger() || isSleeping()) return;
+        java.util.List<int[]> pool = idlePool();
+        int total = 0;
+        for (int[] p : pool) total += p[2];
+        int roll = getRandom().nextInt(total);
+        for (int[] p : pool) {
+            roll -= p[2];
+            if (roll < 0) {
+                triggerEmote(p[0], p[1]);
+                return;
+            }
+        }
+    }
+
+    /** What she might do idly right now: {emote, ticks, weight} each (tests look in it too). */
+    public java.util.List<int[]> idlePool() {
         java.util.List<int[]> pool = new java.util.ArrayList<>(); // {emote, ticks, weight}
         long t = level().getOverworldClockTime() % 24000L;
         boolean night = t > 13000 && t < 23000, sky = level().canSeeSky(blockPosition());
@@ -1370,16 +1385,10 @@ public class GirlFriendEntity extends PathfinderMob {
         pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.TIPTOE, 30, 1});
         pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.HANDS_HIPS, 40, 1});
         pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.FIDGET, 40, 1});
-        int total = 0;
-        for (int[] p : pool) total += p[2];
-        int roll = getRandom().nextInt(total);
-        for (int[] p : pool) {
-            roll -= p[2];
-            if (roll < 0) {
-                triggerEmote(p[0], p[1]);
-                return;
-            }
-        }
+        // her nails done or her jewelry on: now and then she has a look at them
+        if (getHandsFeet() == 1 && getNailColor() > 0) pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.ADMIRE_NAILS, 60, 2});
+        if (getHandsFeet() == 1 && getBodyJewelry() > 0) pool.add(new int[]{com.beckytidus.girlfriendmod.anim.Emotes.SHOW_OFF_HANDS, 60, 1});
+        return pool;
     }
 
     private String randomIdleLine(Player owner) {

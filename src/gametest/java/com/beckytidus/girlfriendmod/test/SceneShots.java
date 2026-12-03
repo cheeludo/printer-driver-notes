@@ -8675,6 +8675,20 @@ public class SceneShots implements FabricClientGameTest {
         long blockyArms = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn + com.beckytidus.girlfriendmod.client.parts.HandsFeet.legsDrawn) - a2;
         long blockyNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn + com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn
             + com.beckytidus.girlfriendmod.client.parts.HandsFeet.jewelryDrawn) - n2;
+        // idly, with her nails done she now and then has a look at them (and shows off her jewelry), not without
+        String idle = sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            if (g == null) return "nogirl";
+            java.util.function.IntPredicate has = e -> g.idlePool().stream().anyMatch(q -> q[0] == e);
+            g.setHandsFeet(1);
+            g.setNailColor(0);
+            g.setBodyJewelry(0);
+            boolean without = has.test(com.beckytidus.girlfriendmod.anim.Emotes.ADMIRE_NAILS) || has.test(com.beckytidus.girlfriendmod.anim.Emotes.SHOW_OFF_HANDS);
+            g.setNailColor(3);
+            g.setBodyJewelry(3);
+            boolean with = has.test(com.beckytidus.girlfriendmod.anim.Emotes.ADMIRE_NAILS) && has.test(com.beckytidus.girlfriendmod.anim.Emotes.SHOW_OFF_HANDS);
+            return "without=" + without + " with=" + with;
+        });
         // "Paint her nails" (the menu): she picks... you pick red, she paints them, shows them off, and it ends
         sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) { g.setHandsFeet(1); g.setNailColor(0); g.setBodyJewelry(0); } });
         int painted0 = com.beckytidus.girlfriendmod.interaction.SceneActions.nailsPainted;
@@ -8749,10 +8763,10 @@ public class SceneShots implements FabricClientGameTest {
         sp.getServer().runOnServer(SceneStage::stop);
         ctx.waitTicks(10);
         boolean ok = arms > 0 && legs > 0 && toesDrawn > 0 && handNails > 0 && toeNails > 0 && shodToes == 0 && shodHands > 0 && blockyArms == 0 && blockyNails == 0
-            && polishGiven.matches("result=.* nails=2 left=0 bottles=10")
+            && polishGiven.matches("result=.* nails=2 left=0 bottles=10") && idle.equals("without=false with=true")
             && jewels > 0 && screen.matches("hands 0>1 nails 1>2 jewelry 1>2 offScreen=0 cutLabels=0 panel=.*");
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hands_feet polish: {} armsDrawn={} legsDrawn={} toes={} jewelry={} handNails={} toeNails={} inSneakers: toes={} hands={} blocky: arms={} nails={} screen: {} {}",
-            polishGiven, arms, legs, toesDrawn, jewels, handNails, toeNails, shodToes, shodHands, blockyArms, blockyNails, screen, ok ? "PASS" : "FAIL");
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hands_feet polish: {} idle: {} armsDrawn={} legsDrawn={} toes={} jewelry={} handNails={} toeNails={} inSneakers: toes={} hands={} blocky: arms={} nails={} screen: {} {}",
+            polishGiven, idle, arms, legs, toesDrawn, jewels, handNails, toeNails, shodToes, shodHands, blockyArms, blockyNails, screen, ok ? "PASS" : "FAIL");
     }
 
     private static void test_formula_car(ClientGameTestContext ctx, TestSingleplayerContext sp) {
