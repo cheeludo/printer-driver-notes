@@ -16,6 +16,20 @@ public final class FigureShapes {
     public static final float[] FRONT_ROUND = {0.75f, 0.28f, 0.06f, 0f, 0f, 0.06f, 0.28f, 0.75f};
     public static final float[] BACK_ROUND = {0.5f, 0.16f, 0f, 0f, 0f, 0f, 0.16f, 0.5f};
 
+    /** Her hands and feet: 0 the plain blocky ends, 1 shaped (slim wrists and ankles, a hand with a thumb, a foot). */
+    public static final String[] HANDS = {"Blocky", "Pretty"};
+    /** Nail polish (fingers and toes, on bare hands and feet): the names, and their colours. */
+    public static final String[] NAILS = {"None", "Pink", "Red", "Nude", "White", "Black", "Gold", "Lilac", "Coral", "Teal", "French"};
+    public static final int[] NAIL_RGB = {0, 0xF27BB0, 0xC0182C, 0xD9A58F, 0xF4F1EC, 0x1B1820, 0xD9AE3C, 0xB49AE0, 0xF0785C, 0x2AA6A0, 0xFFF8F0};
+
+    public static int clampHands(int i) {
+        return Math.floorMod(i, HANDS.length);
+    }
+
+    public static int clampNails(int i) {
+        return Math.floorMod(i, NAILS.length);
+    }
+
     public static int clampBelly(int i) {
         return Math.floorMod(i, BELLY.length);
     }

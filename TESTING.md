@@ -120,6 +120,16 @@ past the tests, a test that would have caught it is added in the same change.
      time (and looking only at what's near changes nothing), hardly any cliffs outside the mountains, every kind of
      country (meadow, forest, fields, mountains), trees one per grid square and never in ponds or by roads,
      farmsteads and cabins each on level ground.
+   - Her hands and feet (`hands_feet`, with the 2 December places; logic test `herHandsAndFeetAreShapedAndTheNailsSitOnThem`):
+     the Figure screen's "Hands & feet: Pretty" (the default) draws her arms shaped (slim wrist, a flatter palm,
+     tapered fingers, a thumb pointing forward on the inner edge) and a foot (slim ankle, heel, toes reaching ~1.5
+     forward, rounded); nail polish shows on bare fingers and toes only: barefoot in a bikini both get nails, in
+     sneakers the toes don't (her fingers still do); "Blocky" draws the plain arms and no nails; the screen's two
+     buttons switch them and nothing on it is off the screen. Pictures: whole, hands front and side, feet front and
+     side, red/gold/French nails, sneakers, heart hands, holding a flower, sitting, blocky, the Figure screen. Logic:
+     the ankle is slimmer than the calf and the foot, the toes reach 1.4-1.8, no side pulls in past 0.6, the wrist is
+     slimmer than the forearm, the palm wider and flatter than the wrist, the fingertips taper (not to needles), no
+     corner cuts past the middle, the thumb sits on the inner front edge of both hands, a colour for every polish.
    - The GT race car (`gt_race_car`): kind 7, papaya orange by default, called a "race car", you and her both
      seated; foot down for 2 s reaches over 0.95 blocks a tick; it's really drawn by its own model (20+ frames);
      braking leaves it on the floor (on the ground, short of the end); the pictures are of a parked one with her in

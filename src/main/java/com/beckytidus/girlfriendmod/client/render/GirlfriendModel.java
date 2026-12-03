@@ -28,6 +28,12 @@ public class GirlfriendModel extends PlayerModel {
         leftLeg.skipDraw = figure;
         rightPants.skipDraw = figure;
         leftPants.skipDraw = figure;
+        // shaped hands: her arms are drawn by BodyPartLayer too (HandsFeet), the plain ones not
+        boolean hands = figure && ((GirlfriendRenderState) avatar).handsFeet == 1;
+        rightArm.skipDraw = hands;
+        leftArm.skipDraw = hands;
+        rightSleeve.skipDraw = hands;
+        leftSleeve.skipDraw = hands;
         if (!(avatar instanceof GirlfriendRenderState state)) return;
         PoseApplier.applyBones(bones, state.baseLayer, state.actionLayer, state.pulseLayer);
     }

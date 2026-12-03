@@ -135,6 +135,8 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         }
     }
 
+    private static final Identifier NAIL = Identifier.fromNamespaceAndPath("girlfriend-mod", "textures/entity/nail.png");
+
     /** Her curvy torso and thighs (FigureModel), in place of the plain body and legs. */
     private static void drawFigure(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, GirlfriendRenderState g, PlayerModel m,
                                    Identifier texture) {
@@ -171,15 +173,36 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             }
             poseStack.popPose();
         }
+        // her hands and feet: shaped (HandsFeet), and nail polish where they're bare
+        boolean pretty = g.handsFeet == 1;
+        int polish = g.nailColor > 0 && g.nailColor < com.beckytidus.girlfriendmod.content.FigureShapes.NAIL_RGB.length
+            ? com.beckytidus.girlfriendmod.content.FigureShapes.NAIL_RGB[g.nailColor] : -1;
+        int[] bare = polish >= 0 ? HandsFeet.bare(texture) : new int[]{0, 0};
         ModelPart[] legs = {m.rightLeg, m.leftLeg};
         for (int i = 0; i < 2; i++) {
             if (!legs[i].visible) continue;
             int side = i == 0 ? -1 : 1;
             poseStack.pushPose();
             legs[i].translateAndRotate(poseStack);
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, false, light, overlay));
-            collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, true, light, overlay));
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, false, pretty, light, overlay));
+            collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, true, pretty, light, overlay));
+            if (pretty && polish >= 0 && bare[1] == 1)
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(NAIL), (pose, vc) -> HandsFeet.toeNails(pose, vc, side, polish, light, overlay));
             poseStack.popPose();
+        }
+        if (pretty) {
+            ModelPart[] arms = {m.rightArm, m.leftArm};
+            for (int i = 0; i < 2; i++) {
+                if (!arms[i].visible) continue;
+                int side = i == 0 ? -1 : 1;
+                poseStack.pushPose();
+                arms[i].translateAndRotate(poseStack);
+                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> HandsFeet.arm(pose, vc, side, false, light, overlay));
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> HandsFeet.arm(pose, vc, side, true, light, overlay));
+                if (polish >= 0 && bare[0] == 1)
+                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(NAIL), (pose, vc) -> HandsFeet.handNails(pose, vc, side, polish, light, overlay));
+                poseStack.popPose();
+            }
         }
     }
 

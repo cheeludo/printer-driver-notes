@@ -1370,6 +1370,61 @@ class LogicTest {
     }
 
     @Test
+    void herHandsAndFeetAreShapedAndTheNailsSitOnThem() {
+        var HF = com.beckytidus.girlfriendmod.client.parts.HandsFeet.class;
+        // the foot: the calf slims to the ankle, the foot is wider again, the toes reach ~1.5 forward at the sole
+        float[] calf = com.beckytidus.girlfriendmod.client.parts.HandsFeet.foot(7.5f), ankle = com.beckytidus.girlfriendmod.client.parts.HandsFeet.foot(9.6f),
+            sole = com.beckytidus.girlfriendmod.client.parts.HandsFeet.foot(11.75f);
+        assertTrue(calf[0] < 0.05f && calf[2] == 0, "the calf as it was");
+        assertTrue(ankle[0] > 0.3f && ankle[1] > 0.4f, "a slim ankle");
+        assertTrue(sole[0] < ankle[0] && sole[2] > 1.4f && sole[2] < 1.8f && sole[3] > 0.3f, "the foot: wider than the ankle, toes forward, a rounded toe end");
+        // never pulled in so far a side folds over (the leg is 4 wide)
+        for (float y = 0.25f; y < 12; y += 0.5f) assertTrue(com.beckytidus.girlfriendmod.client.parts.HandsFeet.foot(y)[0] < 0.6f);
+        // the arm: slims to the wrist, a touch wider and flatter across the palm, the fingers taper
+        float[] fore = HFarm(3f), wrist = HFarm(7.1f), palm = HFarm(8.3f), tips = HFarm(9.75f);
+        assertTrue(wrist[0] < fore[0] && wrist[1] < fore[1], "the wrist is slimmer than the forearm");
+        assertTrue(palm[0] > wrist[0] && palm[1] < wrist[1], "the palm wider and flatter than the wrist");
+        assertTrue(tips[0] < palm[0] && tips[1] < palm[1] && tips[0] > 0.8f, "the fingers taper (and aren't needles)");
+        for (float y = -1.75f; y < 10; y += 0.5f) {
+            float[] a = HFarm(y);
+            assertTrue(a[2] >= 0 && a[2] <= Math.min(a[0], a[1]), "a corner never cuts past the middle at " + y);
+        }
+        assertEquals(com.beckytidus.girlfriendmod.content.FigureShapes.NAILS.length, com.beckytidus.girlfriendmod.content.FigureShapes.NAIL_RGB.length);
+        assertEquals(0, com.beckytidus.girlfriendmod.content.FigureShapes.clampNails(com.beckytidus.girlfriendmod.content.FigureShapes.NAILS.length));
+        assertEquals(1, com.beckytidus.girlfriendmod.content.FigureShapes.clampHands(1));
+        // the thumb: on the hand's inner edge (towards her body) for both arms, at the front, touching the hand
+        for (int side : new int[]{-1, 1}) {
+            float[] t = thumbBox(side);
+            float cx = side < 0 ? -0.5f : 0.5f;
+            float[] a = HFarm(8f);
+            float inner = side < 0 ? cx + a[0] : cx - a[0];
+            assertTrue(t[0] < inner && inner < t[1], "the thumb straddles the hand's inner edge, side " + side);
+            assertTrue(side < 0 ? t[1] > inner : t[0] < inner, "it sticks out towards her body");
+            assertTrue(t[4] < -a[1] && t[5] > -a[1], "at the front of the hand");
+        }
+    }
+
+    private static float[] HFarm(float y) {
+        try {
+            var m = com.beckytidus.girlfriendmod.client.parts.HandsFeet.class.getDeclaredMethod("arm", float.class);
+            m.setAccessible(true);
+            return (float[]) m.invoke(null, y);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static float[] thumbBox(int side) {
+        try {
+            var m = com.beckytidus.girlfriendmod.client.parts.HandsFeet.class.getDeclaredMethod("thumbBox", int.class);
+            m.setAccessible(true);
+            return (float[]) m.invoke(null, side);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Test
     void onASmallMapNoPlaceIsBuiltOnTopOfAnother() {
         // (the newer places once all fell through to the bridge's spot: built over each other, and over the bridge)
         var every = com.beckytidus.girlfriendmod.city.Districts.everything();

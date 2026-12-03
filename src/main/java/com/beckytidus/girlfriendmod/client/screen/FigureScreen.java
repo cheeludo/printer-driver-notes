@@ -20,7 +20,9 @@ public class FigureScreen extends Screen {
         private final GirlFriendEntity girlfriend;
     private final Screen parent;
     private int left, top;
-    private static final int W = 300, H = 284;
+    private static final int W = 300;
+    /** The panel's height: as much as fits (a small window gets closer rows), for tests too. */
+    public int H = 248;
 
     public FigureScreen(GirlFriendEntity girlfriend, Screen parent) {
         super(Component.literal("Figure"));
@@ -100,11 +102,14 @@ public class FigureScreen extends Screen {
     @Override
     protected void init() {
         left = (width - W) / 2;
-        top = (height - H) / 2;
-        int x = left + 120, y = top + 24;
+        H = Math.min(248, height - 4);
+        top = Math.max(2, (height - H) / 2);
+        // the rows: five sliders, then presets, round, shapes, belly, hands and nails (gaps shrink to fit)
+        int gap = H >= 248 ? 21 : 19;
+        int x = left + 120, y = top + (H >= 248 ? 10 : 6);
         for (int i = 0; i < KEYS.length; i++) {
             addRenderableWidget(new Slider(x, y, W - 128, i));
-            y += 26;
+            y += gap;
         }
         int bw = (W - 128 - 6) / 4;
         for (int p = 0; p < PRESETS.length; p++) {
@@ -137,7 +142,16 @@ public class FigureScreen extends Screen {
                     : "Rounded corners and a gradual waist: a flatter, toned, more realistic belly. Doesn't change her sliders.")))
                 .bounds(x + bi * (half + 4), y + 66, half, 18).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + W - 70, top + H - 26, 60, 20).build());
+        // her hands and feet: shaped or the plain blocky ends; and nail polish (on bare hands and feet)
+        addRenderableWidget(Button.builder(Component.literal("Hands & feet: " + com.beckytidus.girlfriendmod.content.FigureShapes.HANDS[girlfriend.getHandsFeet()]), b -> toggleHands())
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Pretty: slim wrists and ankles, a hand with a thumb and tapered fingers, a shaped foot. "
+                + "Blocky: the plain square ends. Click to switch.")))
+            .bounds(x, y + 88, half, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Nails: " + com.beckytidus.girlfriendmod.content.FigureShapes.NAILS[girlfriend.getNailColor()] + " ▾"), b -> cycleNails())
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Nail polish on her fingers and toes (shows on bare hands and feet): "
+                + String.join(", ", com.beckytidus.girlfriendmod.content.FigureShapes.NAILS) + ". Click for the next one.")))
+            .bounds(x + half + 4, y + 88, half, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + 29, top + H - 26, 60, 20).build()); // (under her preview: the right side is full of rows)
     }
 
     /** Round figure on: remember her sliders and use fuller curves with a round 3D front. Off: put her sliders back. */
@@ -174,6 +188,22 @@ public class FigureScreen extends Screen {
         rebuildWidgets();
     }
 
+    /** Her hands and feet: shaped, or the plain blocky ends. */
+    public void toggleHands() {
+        int v = com.beckytidus.girlfriendmod.content.FigureShapes.clampHands(girlfriend.getHandsFeet() + 1);
+        girlfriend.setHandsFeet(v);
+        send("hands_feet=" + v);
+        rebuildWidgets();
+    }
+
+    /** The next nail polish colour (none first). */
+    public void cycleNails() {
+        int v = com.beckytidus.girlfriendmod.content.FigureShapes.clampNails(girlfriend.getNailColor() + 1);
+        girlfriend.setNailColor(v);
+        send("nail_color=" + v);
+        rebuildWidgets();
+    }
+
     /** The next rear shape (her sliders stay as they are). */
     public void cycleRear() {
         int next = com.beckytidus.girlfriendmod.content.FigureShapes.clampRear(girlfriend.getRearShape() + 1);
@@ -204,9 +234,9 @@ public class FigureScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractRenderState(g, mouseX, mouseY, a);
-        HerPreview.draw(g, left + 8, top + 8, left + 110, top + H - 8, 58, girlfriend);
+        HerPreview.draw(g, left + 8, top + 8, left + 110, top + H - 42, 52, girlfriend);
         g.text(font, "♥ Her figure", left + 120, top + 10, PINK, false);
-        g.text(font, "drag her to turn her around", left + 10, top + H - 16, MUTED, false);
+        g.text(font, "drag to turn her", left + 59 - font.width("drag to turn her") / 2, top + H - 38, MUTED, false);
     }
 
     @Override

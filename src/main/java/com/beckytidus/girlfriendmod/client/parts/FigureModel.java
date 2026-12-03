@@ -199,7 +199,7 @@ public final class FigureModel {
         return r;
     }
 
-    private static int[] avg(com.mojang.blaze3d.platform.NativeImage img, int x0, int y0, int x1, int y1) {
+    static int[] avg(com.mojang.blaze3d.platform.NativeImage img, int x0, int y0, int x1, int y1) {
         long r = 0, g = 0, b = 0, n = 0;
         for (int y = y0; y < y1 && y < img.getHeight(); y++)
             for (int x = x0; x < x1 && x < img.getWidth(); x++) {
@@ -255,6 +255,11 @@ public final class FigureModel {
      * The thigh starts as wide as her hips and tapers to the knee.
      */
     public static void leg(PoseStack.Pose pose, VertexConsumer vc, Shape s, int side, boolean outer, int light, int overlay) {
+        leg(pose, vc, s, side, outer, false, light, overlay);
+    }
+
+    /** {@code foot}: a shaped foot at the bottom (a slim ankle, the heel, the toes reaching forward: HandsFeet.foot). */
+    public static void leg(PoseStack.Pose pose, VertexConsumer vc, Shape s, int side, boolean outer, boolean foot, int light, int overlay) {
         float in = outer ? 0.25f : 0f;
         int U = side < 0 ? 0 : (outer ? 0 : 16), V = side < 0 ? (outer ? 32 : 16) : 48;
         float hipHalf = width(11.75f, s) / 2;
@@ -269,6 +274,15 @@ public final class FigureModel {
             float inner = 0.22f * t * full;
             float front = 0.35f * t * full, back = 0.4f * t * full + 0.5f * s.rear * Math.max(0, 1 - yc / 3.5f);
             float x0 = side < 0 ? -2 - out : -2 - inner, x1 = side < 0 ? 2 + inner : 2 + out;
+            float toeRound = 0;
+            if (foot) {
+                float[] f = HandsFeet.foot(yc);
+                x0 += f[0];
+                x1 -= f[0];
+                back -= f[1];
+                front += f[2];
+                toeRound = f[3];
+            }
             x0 -= in;
             x1 += in;
             float z0 = -2 - front - in, z1 = 2 + back + in;
@@ -276,6 +290,7 @@ public final class FigureModel {
             float v0 = V + 4 + y0, v1 = V + 4 + y1;
             // rounded: the four corners are cut at an angle (more on her full thighs, a little all the way down)
             float c = Math.min(Math.min(x1 - x0, z1 - z0) * 0.3f, 0.45f + 0.7f * t * full);
+            if (toeRound > 0) c = Math.min(Math.min(x1 - x0, z1 - z0) * 0.42f, Math.max(c, toeRound));
             float d = 0.7071f;
             float cu = 4 * c / Math.max(0.01f, x1 - x0), cw = 4 * c / Math.max(0.01f, z1 - z0);   // how much texture each corner takes
             quad(pose, vc, n, light, overlay, 0, 0, -1, x0 + c, yy0, z0, x1 - c, yy0, z0, x1 - c, yy1, z0, x0 + c, yy1, z0, U + 4 + cu, v0, U + 8 - cu, v0, U + 8 - cu, v1, U + 4 + cu, v1);
@@ -295,7 +310,7 @@ public final class FigureModel {
     }
 
     /** A flat ledge between two rows of a rounded leg: the same cut-corner outline (three strips), facing up (-1) or down (1). */
-    private static void octagon(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int dir, float y,
+    static void octagon(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int dir, float y,
                                 float x0, float x1, float z0, float z1, float c, float u0, float v0, float u1, float v1) {
         float[][] r = {{x0 + c, x1 - c, z0, z1}, {x0, x0 + c, z0 + c, z1 - c}, {x1 - c, x1, z0 + c, z1 - c}};
         for (float[] q : r) {
@@ -307,7 +322,7 @@ public final class FigureModel {
 
     // ================================================================ one textured quad (pixels; uv in skin pixels of 64)
 
-    private static void quad(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float nx, float ny, float nz,
+    static void quad(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float nx, float ny, float nz,
                              float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz,
                              float au, float av, float bu, float bv, float cu, float cv, float du, float dv) {
         pose.transformNormal(nx, ny, nz, n);

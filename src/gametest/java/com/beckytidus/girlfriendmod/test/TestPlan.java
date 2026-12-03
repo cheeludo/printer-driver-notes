@@ -28,6 +28,8 @@ final class TestPlan {
     /** The places added on 2 December (big builds): a part of their own, and Los Angeles (the biggest) another. */
     static final List<String> NEW_PLACES = List.of("outlet_mall", "raceway", "new_towns");
     static final List<String> BIG = List.of("los_angeles");
+    /** Her hands and feet (shaped, nail polish): small, with the 2 December places (that part has room). */
+    static final List<String> HER = List.of("hands_feet");
 
     /** The World Tour: every mini city built and every photo spot's postcard taken (big: a part of its own). */
     static final List<String> TOUR = List.of("world_tour");
@@ -65,7 +67,7 @@ final class TestPlan {
         if (CITY.contains(name)) return 2 % N;
         if (DISTRICTS.contains(name)) return 3 % N;
         if (TOUR.contains(name)) return 4 % N;
-        if (NEW_PLACES.contains(name)) return (N >= 7 ? 5 : 3) % N;
+        if (NEW_PLACES.contains(name) || HER.contains(name)) return (N >= 7 ? 5 : 3) % N;
         if (BIG.contains(name)) return (N >= 7 ? 6 : 3) % N;
         return (N >= 4 ? 2 : 1) % N; // the UI and life checks: small, they go with the city part
     }

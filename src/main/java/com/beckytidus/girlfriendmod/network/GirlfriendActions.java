@@ -80,6 +80,8 @@ public final class GirlfriendActions {
                 case "bust_shape" -> gf.setBustShape((int) v);
                 case "rear_shape" -> gf.setRearShape((int) v);
                 case "belly_shape" -> gf.setBellyShape((int) v);
+                case "hands_feet" -> gf.setHandsFeet((int) v);
+                case "nail_color" -> gf.setNailColor((int) v);
                 case "rear" -> gf.setRearSize(v);
                 case "hips" -> gf.setHipsSize(v);
                 case "waist" -> gf.setWaistSize(v);
