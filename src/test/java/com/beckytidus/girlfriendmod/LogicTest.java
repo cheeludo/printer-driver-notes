@@ -1527,6 +1527,20 @@ class LogicTest {
     }
 
     @Test
+    void onlyTheSameHerSharesTheProfile() {
+        var P = com.beckytidus.girlfriendmod.util.HerProfile.class;
+        var tag = new net.minecraft.nbt.CompoundTag();
+        var saved = new com.beckytidus.girlfriendmod.util.HerProfile.Saved("soul-a", 5000L, tag);
+        // the same her: catches up when the profile is newer, otherwise saves to it
+        assertEquals(com.beckytidus.girlfriendmod.util.HerProfile.Step.CATCH_UP, com.beckytidus.girlfriendmod.util.HerProfile.decide(saved, "soul-a", 1000L));
+        assertEquals(com.beckytidus.girlfriendmod.util.HerProfile.Step.SAVE, com.beckytidus.girlfriendmod.util.HerProfile.decide(saved, "soul-a", 4000L));
+        // another girl (another soul, or one from before profiles with a fresh one): never overwrites it, never becomes it
+        assertEquals(com.beckytidus.girlfriendmod.util.HerProfile.Step.LEAVE, com.beckytidus.girlfriendmod.util.HerProfile.decide(saved, "soul-b", 0L));
+        // no profile yet: she starts it
+        assertEquals(com.beckytidus.girlfriendmod.util.HerProfile.Step.SAVE, com.beckytidus.girlfriendmod.util.HerProfile.decide(null, "soul-b", 0L));
+    }
+
+    @Test
     void onASmallMapNoPlaceIsBuiltOnTopOfAnother() {
         // (the newer places once all fell through to the bridge's spot: built over each other, and over the bridge)
         var every = com.beckytidus.girlfriendmod.city.Districts.everything();

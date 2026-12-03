@@ -114,7 +114,8 @@ public final class HerProfile {
         for (ServerLevel level : server.getAllLevels())
             for (var e : level.getAllEntities())
                 if (e instanceof GirlFriendEntity gf && !(gf instanceof FriendEntity) && gf.getOwnerUUID() != null
-                    && (owner == null || owner.equals(gf.getOwnerUUID()))) save(gf);
+                    && (owner == null || owner.equals(gf.getOwnerUUID()))
+                    && decide(peek(gf.getOwnerUUID()), gf.soul(), gf.herStamp()) != Step.LEAVE) save(gf);
     }
 
     /** Called from her tick: catch up with the profile if she lived more elsewhere, or save. */
@@ -132,14 +133,28 @@ public final class HerProfile {
                 }
                 if (best) save(gf);
             }
-            else if (s.stamp() > gf.herStamp() + 2000) {
+            else if (decide(s, gf.soul(), gf.herStamp()) == Step.CATCH_UP) {
                 gf.becomeProfile(s.entity());
                 gf.setSoul(s.soul());
                 gf.setHerStamp(s.stamp());
                 GirlfriendMod.LOGGER.info("[girlfriend] caught up with her profile ({})", s.soul());
             }
         }
-        if (gf.tickCount % 6000 == 3001) save(gf);
+        if (gf.tickCount % 6000 == 3001 && decide(peek(gf.getOwnerUUID()), gf.soul(), gf.herStamp()) != Step.LEAVE) save(gf);
+    }
+
+    public enum Step { SAVE, CATCH_UP, LEAVE }
+
+    /**
+     * What a girl of yours in this world does with the profile: catch up with it (the same her lived more elsewhere),
+     * save to it (she's the her of the profile, or there's none yet), or LEAVE it alone: she's a different girl (another
+     * soul, like one from an older world before profiles). A different girl once overwrote the profile with herself
+     * and then turned up in a new world in place of the one he meant.
+     */
+    public static Step decide(Saved s, String soul, long herStamp) {
+        if (s == null || s.soul().isEmpty()) return Step.SAVE;
+        if (!s.soul().equals(soul)) return Step.LEAVE;
+        return s.stamp() > herStamp + 2000 ? Step.CATCH_UP : Step.SAVE;
     }
 
     // ---------------------------------------------------------------- which worlds have her
