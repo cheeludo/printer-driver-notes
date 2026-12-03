@@ -83,6 +83,9 @@ public final class HandsFeet {
      */
     static final float[] PATCH = {11.3f, 11.7f};
 
+    /** How much of a toe's length its very top keeps (a thin edge: a flat lid came out dark on every toe). */
+    static final float TOE_LID = 0.12f;
+
     /** The hand's knuckles: the palm ends here and the fingers go on. */
     static final float KNUCKLES = 8.5f;
     /** The fingers from the inside out (index first, by the thumb): their lengths past the knuckles. */
@@ -415,6 +418,9 @@ public final class HandsFeet {
             else {
                 // a toe: from its top (short, sloping) to its sole (full length)
                 float zFront = toeFront(new float[]{x0, x1, zb, zf, yTop, yTip}, y);
+                // (the toe's top as a short slope up from the front to a thin edge, not a flat lid: a flat lid on top
+                // came out dark brown on every toe)
+                if (i == 0) zFront = zb + (zf - zb) * TOE_LID;
                 o = digitOutline(x0, x1, zFront, zb, t, false);
             }
             if (prev != null) blob(pose, vc, n, light, overlay, prev, o, prevY, y, u0, u1, v0 + (v1 - v0) * (i - 1) / steps, v0 + (v1 - v0) * i / steps);

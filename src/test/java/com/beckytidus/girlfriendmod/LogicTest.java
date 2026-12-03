@@ -1427,6 +1427,9 @@ class LogicTest {
             var pf = com.beckytidus.girlfriendmod.client.parts.HandsFeet.class.getDeclaredField("PATCH");
             pf.setAccessible(true);
             float[] patch = (float[]) pf.get(null);
+            var lid = com.beckytidus.girlfriendmod.client.parts.HandsFeet.class.getDeclaredField("TOE_LID");
+            lid.setAccessible(true);
+            assertTrue(lid.getFloat(null) > 0 && lid.getFloat(null) <= 0.2f, "a toe's top is a thin edge, not a flat lid");
             assertTrue(Math.floor(patch[0]) == Math.floor(patch[1]) && patch[0] - Math.floor(patch[0]) >= 0.2f && patch[1] - Math.floor(patch[1]) <= 0.8f && patch[1] > patch[0],
                 "the skin for fingers and toes from the middle of a pixel");
         } catch (ReflectiveOperationException e) {
