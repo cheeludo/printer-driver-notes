@@ -8675,6 +8675,44 @@ public class SceneShots implements FabricClientGameTest {
         long blockyArms = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn + com.beckytidus.girlfriendmod.client.parts.HandsFeet.legsDrawn) - a2;
         long blockyNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn + com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn
             + com.beckytidus.girlfriendmod.client.parts.HandsFeet.jewelryDrawn) - n2;
+        // "Paint her nails" (the menu): she picks... you pick red, she paints them, shows them off, and it ends
+        sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) { g.setHandsFeet(1); g.setNailColor(0); g.setBodyJewelry(0); } });
+        int painted0 = com.beckytidus.girlfriendmod.interaction.SceneActions.nailsPainted;
+        String paintStart = sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("paint_nails");
+            if (g == null || def == null) return g == null ? "noGirl" : "noScene";
+            g.setRelationshipLevel(Math.max(g.getRelationshipLevel(), 60));
+            String why = g.startInteraction(pl, def, true);
+            return why == null ? "started" : why;
+        });
+        ctx.waitTicks(20);
+        java.util.function.IntFunction<String> choose = idx -> sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var g = SceneStage.girl();
+            if (g == null || g.getSession() == null) return "none";
+            g.getSession().choose(pl, idx);
+            return g.getSession() == null ? "ended" : g.getSession().stage().id;
+        });
+        String paintPath = choose.apply(1); // Red
+        ctx.runOnClient(mc -> { if (!(mc.gui.screen() == null)) mc.gui.setScreen(null); });
+        ctx.waitTicks(70);
+        pic.accept("hands_feet_paint_nails", new float[]{1.2f, 1.0f, 1.6f, 25});
+        int paintedNails = sp.getServer().computeOnServer(server -> SceneStage.girl() == null ? -1 : SceneStage.girl().getNailColor());
+        String reached = "?";
+        for (int w = 0; w < 200; w += 10) {
+            reached = sp.getServer().computeOnServer(server -> SceneStage.girl() == null || SceneStage.girl().getSession() == null ? "none" : SceneStage.girl().getSession().stage().id);
+            if (reached.equals("done")) break;
+            ctx.waitTicks(10);
+        }
+        paintPath += ">" + reached + ">" + choose.apply(0);
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
+        boolean paintOk = paintStart.equals("started") && paintedNails == 2 && com.beckytidus.girlfriendmod.interaction.SceneActions.nailsPainted > painted0
+            && paintPath.equals("paint_red>done>ended");
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK paint_nails start={} path={} nails={} {}", paintStart, paintPath, paintedNails, paintOk ? "PASS" : "FAIL");
+        sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) { g.setHandsFeet(0); g.setNailColor(1); g.setBodyJewelry(1); } });
+        ctx.waitTicks(10);
         // the Figure screen: its two buttons switch them, and everything on it fits on the screen
         String screen = ctx.computeOnClient(mc -> {
             var stage = SceneStage.girl();

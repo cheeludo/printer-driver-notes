@@ -1,0 +1,235 @@
+{
+ "name": "Paint her nails",
+ "description": "You do her nails: she picks a colour (or lets you surprise her), you paint, she shows them off. Shows on her shaped hands and bare feet.",
+ "category": "love",
+ "show_in_menu": true,
+ "menu_order": 25,
+ "requires": {
+  "tier": "CRUSH"
+ },
+ "cooldown": 120,
+ "position": {
+  "distance": 1.4,
+  "side": 0.0,
+  "face_each_other": true
+ },
+ "camera": "third_person_front",
+ "rewards": {
+  "affection": 3,
+  "relationship": 1,
+  "mood": 10
+ },
+ "stages": [
+  {
+   "id": "ready",
+   "girlfriend_animation": "emote_show_off_hands",
+   "player_animation": "emote_write",
+   "duration": 80,
+   "choice_prompt": "She sits down and holds out her hands, fingers spread. \"Okay, what colour?\"",
+   "choices": [
+    {
+     "label": "Pink",
+     "next": "paint_pink"
+    },
+    {
+     "label": "Red",
+     "next": "paint_red"
+    },
+    {
+     "label": "Gold",
+     "next": "paint_gold"
+    },
+    {
+     "label": "French",
+     "next": "paint_french"
+    },
+    {
+     "label": "Surprise me",
+     "next": "paint_surprise"
+    }
+   ],
+   "events": [
+    {
+     "t": 4,
+     "say": [
+      "You're doing my nails? *holds out her hands* Be gentle~",
+      "A manicure from you? Okay, I'm all yours. *spreads her fingers*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paint_pink",
+   "girlfriend_animation": "emote_admire_nails",
+   "player_animation": "emote_write",
+   "duration": 110,
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "Pink! Classic. *wiggles her fingers*"
+     ]
+    },
+    {
+     "t": 40,
+     "action": "nails:pink",
+     "particle": "heart",
+     "count": 3
+    },
+    {
+     "t": 70,
+     "say": [
+      "*blows on them* Let me see... *holds them up to the light*",
+      "*wiggles her toes too* Don't forget these!"
+     ],
+     "mood": 6
+    }
+   ],
+   "next": "done"
+  },
+  {
+   "id": "paint_red",
+   "girlfriend_animation": "emote_admire_nails",
+   "player_animation": "emote_write",
+   "duration": 110,
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "Red... bold. I like it."
+     ]
+    },
+    {
+     "t": 40,
+     "action": "nails:red",
+     "particle": "heart",
+     "count": 3
+    },
+    {
+     "t": 70,
+     "say": [
+      "*blows on them* Let me see... *holds them up to the light*",
+      "*wiggles her toes too* Don't forget these!"
+     ],
+     "mood": 6
+    }
+   ],
+   "next": "done"
+  },
+  {
+   "id": "paint_gold",
+   "girlfriend_animation": "emote_admire_nails",
+   "player_animation": "emote_write",
+   "duration": 110,
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "Gold, to match my jewelry~"
+     ]
+    },
+    {
+     "t": 40,
+     "action": "nails:gold",
+     "particle": "heart",
+     "count": 3
+    },
+    {
+     "t": 70,
+     "say": [
+      "*blows on them* Let me see... *holds them up to the light*",
+      "*wiggles her toes too* Don't forget these!"
+     ],
+     "mood": 6
+    }
+   ],
+   "next": "done"
+  },
+  {
+   "id": "paint_french",
+   "girlfriend_animation": "emote_admire_nails",
+   "player_animation": "emote_write",
+   "duration": 110,
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "French tips: elegant. Steady hands, okay?"
+     ]
+    },
+    {
+     "t": 40,
+     "action": "nails:french",
+     "particle": "heart",
+     "count": 3
+    },
+    {
+     "t": 70,
+     "say": [
+      "*blows on them* Let me see... *holds them up to the light*",
+      "*wiggles her toes too* Don't forget these!"
+     ],
+     "mood": 6
+    }
+   ],
+   "next": "done"
+  },
+  {
+   "id": "paint_surprise",
+   "girlfriend_animation": "emote_admire_nails",
+   "player_animation": "emote_write",
+   "duration": 110,
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "Surprise me! I won't peek... *peeks*"
+     ]
+    },
+    {
+     "t": 40,
+     "action": "nails:surprise",
+     "particle": "heart",
+     "count": 3
+    },
+    {
+     "t": 70,
+     "say": [
+      "*blows on them* Let me see... *holds them up to the light*",
+      "*wiggles her toes too* Don't forget these!"
+     ],
+     "mood": 6
+    }
+   ],
+   "next": "done"
+  },
+  {
+   "id": "done",
+   "girlfriend_animation": "emote_show_off_hands",
+   "player_animation": "emote_clap",
+   "duration": 70,
+   "choice_prompt": "She holds up her hands to show you.",
+   "choices": [
+    {
+     "label": "Beautiful",
+     "next": "end",
+     "say": "*kisses your cheek* Thank you. I'm never taking them off."
+    },
+    {
+     "label": "Another colour",
+     "next": "ready",
+     "say": "Again? *giggles* Okay, wipe them off and start over~"
+    }
+   ],
+   "events": [
+    {
+     "t": 6,
+     "say": [
+      "Look! *turns her hands this way and that* They're perfect.",
+      "You're actually really good at this..."
+     ]
+    }
+   ]
+  }
+ ]
+}

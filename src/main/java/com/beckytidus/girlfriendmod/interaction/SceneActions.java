@@ -236,7 +236,27 @@ public final class SceneActions {
         if (player != null && isPillow(player.getOffhandItem())) player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
     }
 
+    /** For tests: nails painted in a scene. */
+    public static int nailsPainted;
+
     public static void run(String action, GirlFriendEntity gf, ServerPlayer player, ServerLevel level) {
+        // "nails:<colour>" (FigureShapes.NAILS) or "nails:surprise": you paint her nails (shaped hands so they show)
+        if (action.startsWith("nails:")) {
+            String want = action.substring(6);
+            int c = -1;
+            String[] names = com.beckytidus.girlfriendmod.content.FigureShapes.NAILS;
+            for (int i = 1; i < names.length; i++) if (names[i].equalsIgnoreCase(want.replace('_', ' '))) c = i;
+            if (c < 0) {
+                do c = 1 + gf.getRandom().nextInt(names.length - 1);
+                while (c == gf.getNailColor() && names.length > 2);
+            }
+            gf.setHandsFeet(1);
+            gf.setNailColor(c);
+            nailsPainted++;
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, gf.getX(), gf.getY() + 0.8, gf.getZ(), 8, 0.3, 0.2, 0.3, 0.0);
+            level.playSound(null, gf.getX(), gf.getY(), gf.getZ(), SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 0.5f, 1.6f);
+            return;
+        }
         switch (action) {
             case "controllers" -> handControllers(gf, player, true); // a controller each
             case "controller" -> handControllers(gf, player, false); // just you (she's busy giving you a massage)
