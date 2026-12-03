@@ -1422,6 +1422,16 @@ class LogicTest {
         assertEquals(com.beckytidus.girlfriendmod.content.FigureShapes.NAILS.length, com.beckytidus.girlfriendmod.content.FigureShapes.NAIL_RGB.length);
         assertEquals(0, com.beckytidus.girlfriendmod.content.FigureShapes.clampNails(com.beckytidus.girlfriendmod.content.FigureShapes.NAILS.length));
         assertEquals(1, com.beckytidus.girlfriendmod.content.FigureShapes.clampHands(1));
+        // the fingers' and toes' skin from inside one pixel, away from its edges
+        try {
+            var pf = com.beckytidus.girlfriendmod.client.parts.HandsFeet.class.getDeclaredField("PATCH");
+            pf.setAccessible(true);
+            float[] patch = (float[]) pf.get(null);
+            assertTrue(Math.floor(patch[0]) == Math.floor(patch[1]) && patch[0] - Math.floor(patch[0]) >= 0.2f && patch[1] - Math.floor(patch[1]) <= 0.8f && patch[1] > patch[0],
+                "the skin for fingers and toes from the middle of a pixel");
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
         // the shaped leg is one smooth surface: from row to row (half a pixel) no edge jumps, for her default figure and a
         // full one, both legs; and the sole is where the leg ends (12), the toes in front of the knee's front
         try {

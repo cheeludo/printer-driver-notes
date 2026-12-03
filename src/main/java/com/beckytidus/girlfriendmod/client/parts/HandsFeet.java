@@ -77,6 +77,12 @@ public final class HandsFeet {
         return out;
     }
 
+    /**
+     * Where the fingers' and toes' skin comes from, in the last pixel row of the hand / foot: the middle of it (the
+     * edges of her skin's pixels carry dark lines, which once capped every toe in brown).
+     */
+    static final float[] PATCH = {11.3f, 11.7f};
+
     /** The hand's knuckles: the palm ends here and the fingers go on. */
     static final float KNUCKLES = 8.5f;
     /** The fingers from the inside out (index first, by the thumb): their lengths past the knuckles. */
@@ -146,7 +152,7 @@ public final class HandsFeet {
             for (float[] f : fingers(side)) {
                 // (from the middle of the hand's last pixel row: the edges of her skin's pixels carry dark lines)
                 float um = U + 4 + 3 * ((f[0] + f[1]) / 2 - hx0) / span, uh = Math.min(0.3f, 1.5f * (f[1] - f[0]) / span);
-                digit(pose, vc, n, light, overlay, f[0], f[1], f[2], f[3], f[4], f[5], true, um - uh, um + uh, V + 4 + 11.3f, V + 4 + 11.7f);
+                digit(pose, vc, n, light, overlay, f[0], f[1], f[2], f[3], f[4], f[5], true, um - uh, um + uh, V + 4 + PATCH[0], V + 4 + PATCH[1]);
             }
         }
         armsDrawn++;
@@ -448,7 +454,7 @@ public final class HandsFeet {
             // (from the middle of the foot's last pixel row: the edges of her skin's pixels carry dark lines, which
             // once capped every toe in brown)
             float um = U + 4 + ((t[0] + t[1]) / 2 + 2), uh = Math.min(0.3f, (t[1] - t[0]) / 3);
-            digit(pose, vc, n, light, overlay, t[0], t[1], t[3], t[2], t[4], t[5], false, um - uh, um + uh, V + 4 + 11.3f, V + 4 + 11.7f);
+            digit(pose, vc, n, light, overlay, t[0], t[1], t[3], t[2], t[4], t[5], false, um - uh, um + uh, V + 4 + PATCH[0], V + 4 + PATCH[1]);
         }
         toesDrawn++;
     }
