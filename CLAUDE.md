@@ -4,7 +4,16 @@ Read TESTING.md before changing anything: every change ships with tests that wou
 
 Files for his PC go in one folder on his Desktop called `claude` (the mod jar copy, the world, Valerie's editor and skins, anything else made for him), with a README.txt saying what each thing is. The jar the game loads stays in the installation's mods folder too (the game only loads it from there).
 
-## Delivered to his PC (Dec 2, 07:25)
+## Delivered to his PC (Dec 3, 08:15 PT)
+- Desktop\claude: mod\girlfriend-mod-2.4.0.jar (931b125: full run 261/261 on 10a94f6, then hands_feet passed on every
+  later commit; jar also in installations\Fabric Loader 26.3\mods), world\"Girlfriend World part 1..3 of 3.zip"
+  (the world-map run 47061172330 world split into three <400 MB zips: the bridge takes 500 MB a file, 1 GB a call;
+  device_bash was gone this time), "Put the world in Minecraft.bat" (Expand-Archive of the 3 parts into
+  %APPDATA%\.minecraft\saves, renames an existing "Girlfriend World"), README.txt (Dec 2-3 section), map overview.png.
+  He has to double-click the .bat himself (Explorer is click-only for computer use). His feet reference (a photo)
+  was used for foot shape only, not saved anywhere.
+
+## Delivered before (Dec 2, 07:25)
 - Desktop\claude: mod\girlfriend-mod-2.4.0.jar (fb75d47, full run 245/245, no empty pictures), world\girlfriend-world.zip (big
   city, the six countryside towns, countryside land, twin-track railway), README.txt, map overview.png, Valerie Editor.html,
   HOW TO ADD HER VOICE.txt (also on the Desktop). The jar is in installations\Fabric Loader 26.3\mods too.
