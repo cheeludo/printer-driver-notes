@@ -39,6 +39,7 @@ public final class JetClient {
     }
 
     public static void register() {
+        JetEntity.CRASH_SENDER = () -> ClientPlayNetworking.send(new JetFirePayload(2));
         EntityRendererRegistry.register(EntityRegistry.JET, JetRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MISSILE, MissileRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.HELI, HeliRenderer::new);

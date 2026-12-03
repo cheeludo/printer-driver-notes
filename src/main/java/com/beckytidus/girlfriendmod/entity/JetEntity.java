@@ -43,6 +43,16 @@ public class JetEntity extends Mob {
     /** Set on the client by the keys (see client JetClient): afterburner held. */
     public static volatile boolean boostKey;
 
+    /** Client: tells the server the jet crashed (set by the client's JetClient; nothing on a server). */
+    public static Runnable CRASH_SENDER = () -> {};
+
+    /** The flight model's state (client, while you fly it). */
+    private final com.beckytidus.girlfriendmod.ride.Flight.State flight = new com.beckytidus.girlfriendmod.ride.Flight.State();
+    /** Client: a crash has been reported for this flight already. Server: ticks left of the burning wreck, and whose it was. */
+    private boolean crashSent;
+    public int wreck;
+    private java.util.UUID wreckOwner;
+
     /** Current airspeed in blocks per tick, and whether it's flying. */
     public double speed;
     public boolean airborne;
@@ -89,7 +99,7 @@ public class JetEntity extends Mob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (getPassengers().size() >= 2) return InteractionResult.PASS;
+        if (getPassengers().size() >= 2 || wreck > 0) return InteractionResult.PASS;
         if (!level().isClientSide()) {
             player.startRiding(this);
             // she hops in the back if she's close
@@ -109,7 +119,7 @@ public class JetEntity extends Mob {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return getPassengers().size() < 2;
+        return getPassengers().size() < 2 && wreck <= 0;
     }
 
     @Override
@@ -147,11 +157,12 @@ public class JetEntity extends Mob {
         boolean burn = boostKey && t > 0.4f && level().isClientSide();
         entityData.set(THROTTLE, t);
         entityData.set(BURNER, burn);
-        double target = t * MAX_SPEED + (burn ? BURNER_SPEED - MAX_SPEED : 0);
-        double rate = target > speed ? (burn ? 0.06 : 0.03) : (airborne ? 0.015 : 0.05);
-        speed += Mth.clamp(target - speed, -rate, rate);
-        if (horizontalCollision) speed *= 0.3; // bumps off buildings, never breaks them
         float yaw = getYRot(), pitch = getXRot();
+        if (!airborne) {
+            double target = t * MAX_SPEED + (burn ? BURNER_SPEED - MAX_SPEED : 0);
+            double rate = target > speed ? (burn ? 0.06 : 0.03) : 0.05;
+            speed += Mth.clamp(target - speed, -rate, rate);
+        }
         float rudder = -pilot.xxa * 1.6f;
         if (!airborne) {
             // taxiing: steer with A / D, nose level; pull up past takeoff speed to fly
@@ -160,13 +171,17 @@ public class JetEntity extends Mob {
             pitch = Mth.approach(pitch, 0, 4);
             if (speed > TAKEOFF && pilot.getXRot() < -8) airborne = true;
         } else {
-            float wantYaw = pilot.getYRot(), wantPitch = Mth.clamp(pilot.getXRot(), -80, 80);
-            float agility = (float) Mth.clamp(speed / 1.4, 0.35, 1.0);
-            float dyaw = Mth.clamp(Mth.wrapDegrees(wantYaw - yaw), -4.2f * agility, 4.2f * agility);
-            yaw += dyaw + rudder;
-            pitch += Mth.clamp(wantPitch - pitch, -3.6f * agility, 3.6f * agility);
+            // flying: it banks into turns, carries momentum, trades height for speed (see ride.Flight)
+            flight.speed = speed;
+            flight.yaw = yaw;
+            flight.pitch = pitch;
+            flight.roll = roll;
+            com.beckytidus.girlfriendmod.ride.Flight.step(flight, pilot.getYRot(), pilot.getXRot(), t, burn, pilot.xxa);
+            speed = flight.speed;
+            yaw = flight.yaw;
+            pitch = flight.pitch;
             rollO = roll;
-            roll = Mth.lerp(0.25f, roll, Mth.clamp(dyaw * 14f - pilot.xxa * 25f, -80, 80));
+            roll = flight.roll;
         }
         setYRot(yaw);
         setXRot(pitch);
@@ -197,14 +212,24 @@ public class JetEntity extends Mob {
         if (airborne) {
             setNoGravity(true);
             Vec3 v = Vec3.directionFromRotation(getXRot(), getYRot()).scale(speed);
-            if (speed < STALL) v = v.add(0, -(STALL - speed) * 0.7, 0); // too slow: it sinks
+            v = v.add(0, -com.beckytidus.girlfriendmod.ride.Flight.sink(flight), 0); // too slow: it sinks
             setDeltaMovement(v);
             move(MoverType.SELF, v);
-            if (onGround() && getXRot() > -12 && speed < 1.8) {
+            boolean wall = horizontalCollision, ground = onGround() || verticalCollision && v.y < 0;
+            if (com.beckytidus.girlfriendmod.ride.Flight.crash(speed, wall, ground, getXRot())) {
+                // a crash: the server blows it up (fire and smoke, no blocks broken) and puts you both down safe
+                if (!crashSent && level().isClientSide()) {
+                    crashSent = true;
+                    CRASH_SENDER.run();
+                }
+                speed = 0;
+                return;
+            }
+            if (wall) speed *= 0.3; // a scrape at a crawl: bumps off
+            if (onGround()) {
                 airborne = false; // touchdown
                 setXRot(0);
-            }
-            if (verticalCollision && !onGround()) speed *= 0.5;
+            } else if (verticalCollision) speed *= 0.5;
         } else {
             setNoGravity(false);
             Vec3 dir = Vec3.directionFromRotation(0, getYRot());
@@ -229,6 +254,7 @@ public class JetEntity extends Mob {
             }
             if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver && tickCount % 20 == 0) Valet.remember(driver, this);
             if (tickCount % 5 == 0) RideTalk.jet(this);
+            if (wreck > 0 && level() instanceof ServerLevel sl) wreckTick(sl);
         }
         super.tick();
         if (missileCooldown > 0) missileCooldown--;
@@ -243,6 +269,58 @@ public class JetEntity extends Mob {
         }
         if (!level().isClientSide() && getControllingPassenger() != null && tickCount % 10 == 0)
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.ELYTRA_FLYING, SoundSource.NEUTRAL, 0.25f + throttle() * 0.4f, 0.5f + throttle() * 0.5f);
+    }
+
+    /** For tests: crashes so far. */
+    public static int crashes;
+    /** How long the wreck burns (ticks) before it's towed away (back into your pocket). */
+    public static final int WRECK_TICKS = 100;
+
+    /**
+     * Crashed (server): a big fireball and smoke, no blocks broken and nobody hurt; you and her are set down safe beside
+     * it, the wreck burns a few seconds, then the jet's back in your inventory.
+     */
+    public void crash(net.minecraft.server.level.ServerPlayer pilot) {
+        if (wreck > 0 || !(level() instanceof ServerLevel level)) return;
+        crashes++;
+        wreck = WRECK_TICKS;
+        wreckOwner = pilot.getUUID();
+        speed = 0;
+        airborne = false;
+        setDeltaMovement(Vec3.ZERO);
+        Vec3 at = position().add(0, 1, 0);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 2, 1.5, 0.8, 1.5, 0);
+        level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 60, 2.5, 1, 2.5, 0.08);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, 50, 2.5, 1.5, 2.5, 0.05);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 4f, 0.8f);
+        java.util.List<Entity> riders = new java.util.ArrayList<>(getPassengers());
+        ejectPassengers();
+        int n = 0;
+        for (Entity e : riders) {
+            // down safe, a few blocks to the side on solid ground
+            Vec3 side = new Vec3(n++ == 0 ? 4.5 : -4.5, 0, -2).yRot(-getYRot() * Mth.DEG_TO_RAD);
+            net.minecraft.core.BlockPos col = net.minecraft.core.BlockPos.containing(getX() + side.x, getY(), getZ() + side.z);
+            net.minecraft.core.BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col);
+            e.teleportTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+            e.resetFallDistance();
+            e.setDeltaMovement(Vec3.ZERO);
+            if (e instanceof LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 60, 4, false, false));
+            if (e instanceof GirlFriendEntity g) g.sayUrgent(g.pick("*coughing* Are you okay?! Babe! ...Okay. Okay, we're fine. That was TERRIFYING.",
+                "*crawls out* ...Still alive! Are YOU okay? Let me see you.", "We crashed. We CRASHED. *hugs you tight* Don't ever do that again. ...Maybe again."));
+        }
+        pilot.sendSystemMessage(Component.literal("💥 Crashed! Nobody's hurt. The jet's towed back into your inventory in a moment.").withColor(0xFFB070), true);
+    }
+
+    private void wreckTick(ServerLevel level) {
+        Vec3 at = position();
+        if (wreck % 3 == 0) level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 1.5, at.z, 2, 1.5, 0.3, 1.5, 0.01);
+        if (wreck % 4 == 0) level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.8, at.z, 3, 1.8, 0.3, 1.8, 0.01);
+        if (--wreck > 0) return;
+        // towed away: back into its owner's inventory (or dropped where it was if they're not around)
+        ItemStack item = new ItemStack(ItemRegistry.FIGHTER_JET);
+        Player owner = wreckOwner == null ? null : level.getPlayerByUUID(wreckOwner);
+        if (owner == null || !owner.getInventory().add(item)) spawnAtLocation(level, item);
+        discard();
     }
 
     /** No AI, no fall damage, no drowning: it only goes where you fly it. */

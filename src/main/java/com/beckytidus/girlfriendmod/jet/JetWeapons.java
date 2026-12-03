@@ -35,7 +35,8 @@ public final class JetWeapons {
     public static void handle(JetFirePayload payload, ServerPlayer player) {
         if (!(player.getVehicle() instanceof JetEntity jet) || jet.getControllingPassenger() != player) return;
         if (!(player.level() instanceof ServerLevel level)) return;
-        if (payload.weapon() == 0) guns(level, jet, player);
+        if (payload.weapon() == 2) jet.crash(player);
+        else if (payload.weapon() == 0) guns(level, jet, player);
         else missile(level, jet, player);
     }
 

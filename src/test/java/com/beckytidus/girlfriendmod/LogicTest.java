@@ -1527,6 +1527,87 @@ class LogicTest {
     }
 
     @Test
+    void theJetFliesWithWeightAndCrashesSafely() {
+        var F = com.beckytidus.girlfriendmod.ride.Flight.class;
+        // crashes: into a wall at speed, into the ground nose-down or very fast. A gentle landing isn't one.
+        assertTrue(com.beckytidus.girlfriendmod.ride.Flight.crash(1.0, true, false, 0), "wall at speed");
+        assertFalse(com.beckytidus.girlfriendmod.ride.Flight.crash(0.5, true, false, 0), "a scrape at a crawl");
+        assertTrue(com.beckytidus.girlfriendmod.ride.Flight.crash(1.2, false, true, 20), "nose-down into the ground");
+        assertTrue(com.beckytidus.girlfriendmod.ride.Flight.crash(2.2, false, true, 0), "flat but far too fast");
+        assertFalse(com.beckytidus.girlfriendmod.ride.Flight.crash(1.5, false, true, 5), "a landing");
+        assertTrue(com.beckytidus.girlfriendmod.ride.Flight.landing(1.5, true, -5), "nose a little up: a landing");
+        assertFalse(com.beckytidus.girlfriendmod.ride.Flight.crash(3.0, false, false, 40), "flying isn't crashing");
+        // energy: a long climb bleeds speed, a dive builds it past full throttle
+        var climb = new com.beckytidus.girlfriendmod.ride.Flight.State();
+        climb.speed = com.beckytidus.girlfriendmod.ride.Flight.MAX_SPEED;
+        for (int i = 0; i < 100; i++) com.beckytidus.girlfriendmod.ride.Flight.step(climb, 0, -40, 1, false, 0);
+        assertTrue(climb.speed < com.beckytidus.girlfriendmod.ride.Flight.MAX_SPEED - 0.5, "climbing at full throttle slows it: " + climb.speed);
+        var dive = new com.beckytidus.girlfriendmod.ride.Flight.State();
+        dive.speed = com.beckytidus.girlfriendmod.ride.Flight.MAX_SPEED;
+        for (int i = 0; i < 100; i++) com.beckytidus.girlfriendmod.ride.Flight.step(dive, 0, 40, 1, false, 0);
+        assertTrue(dive.speed > com.beckytidus.girlfriendmod.ride.Flight.MAX_SPEED + 0.3, "diving builds speed: " + dive.speed);
+        // turning: it banks first, the bank turns it, it doesn't snap and doesn't overshoot
+        var turn = new com.beckytidus.girlfriendmod.ride.Flight.State();
+        turn.speed = 2.0;
+        com.beckytidus.girlfriendmod.ride.Flight.step(turn, 90, 0, 0.8f, false, 0);
+        assertTrue(turn.roll > 0 && turn.roll <= com.beckytidus.girlfriendmod.ride.Flight.ROLL_RATE + 1e-3, "rolls in at its rate: " + turn.roll);
+        com.beckytidus.girlfriendmod.ride.Flight.step(turn, 90, 0, 0.8f, false, 0);
+        com.beckytidus.girlfriendmod.ride.Flight.step(turn, 90, 0, 0.8f, false, 0);
+        assertTrue(turn.yaw > 0 && turn.yaw < 3, "barely turned while still rolling in: " + turn.yaw);
+        float most = 0, fastest = 0;
+        for (int i = 0; i < 120; i++) {
+            com.beckytidus.girlfriendmod.ride.Flight.step(turn, 90, 0, 0.8f, false, 0);
+            most = Math.max(most, turn.yaw);
+            fastest = Math.max(fastest, Math.abs(turn.yawRate));
+        }
+        assertEquals(90, turn.yaw, 2, "it gets there");
+        assertTrue(most <= 90.5, "no overshoot: " + most);
+        assertTrue(fastest <= com.beckytidus.girlfriendmod.ride.Flight.MAX_YAW_RATE + 1e-3 && fastest > 2, "turn rate " + fastest);
+        assertTrue(Math.abs(turn.roll) < 15, "wings level again once it's on heading: " + turn.roll);
+        // the other way round is the mirror image
+        var left = new com.beckytidus.girlfriendmod.ride.Flight.State();
+        left.speed = 2.0;
+        for (int i = 0; i < 20; i++) com.beckytidus.girlfriendmod.ride.Flight.step(left, -90, 0, 0.8f, false, 0);
+        var right = new com.beckytidus.girlfriendmod.ride.Flight.State();
+        right.speed = 2.0;
+        for (int i = 0; i < 20; i++) com.beckytidus.girlfriendmod.ride.Flight.step(right, 90, 0, 0.8f, false, 0);
+        assertEquals(-right.yaw, left.yaw, 1e-3);
+        assertEquals(-right.roll, left.roll, 1e-3);
+        // the nose: its rate builds up, it isn't instant
+        var nose = new com.beckytidus.girlfriendmod.ride.Flight.State();
+        nose.speed = 2.0;
+        com.beckytidus.girlfriendmod.ride.Flight.step(nose, 0, -60, 1, false, 0);
+        assertTrue(nose.pitch < 0 && nose.pitch >= -com.beckytidus.girlfriendmod.ride.Flight.PITCH_ACCEL - 1e-3, "pitch builds up: " + nose.pitch);
+        for (int i = 0; i < 60; i++) com.beckytidus.girlfriendmod.ride.Flight.step(nose, 0, -60, 1, false, 0);
+        assertTrue(nose.pitch < -40, "and gets there: " + nose.pitch);
+        // a stall: too slow, the nose drops and it sinks, until it has speed again
+        var stall = new com.beckytidus.girlfriendmod.ride.Flight.State();
+        stall.speed = 0.5;
+        stall.pitch = -10;
+        boolean sank = false;
+        for (int i = 0; i < 40; i++) {
+            com.beckytidus.girlfriendmod.ride.Flight.step(stall, 0, -30, 0, false, 0);
+            if (com.beckytidus.girlfriendmod.ride.Flight.sink(stall) > 0) sank = true;
+        }
+        assertTrue(sank, "it sinks in a stall");
+        assertTrue(stall.pitch > 0, "the nose drops in a stall: " + stall.pitch);
+        // the rudder (A) nudges it left
+        var rud = new com.beckytidus.girlfriendmod.ride.Flight.State();
+        rud.speed = 2.0;
+        for (int i = 0; i < 10; i++) com.beckytidus.girlfriendmod.ride.Flight.step(rud, rud.yaw, 0, 0.8f, false, 1);
+        assertTrue(rud.yaw < 0, "A yaws left: " + rud.yaw);
+        assertTrue(F != null);
+        // the jet uses it, and a crash sets everyone down safe (no blocks broken: no explode() call anywhere)
+        try {
+            String jet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/java/com/beckytidus/girlfriendmod/entity/JetEntity.java"));
+            assertTrue(jet.contains("Flight.step(") && jet.contains("Flight.crash(") && jet.contains("ejectPassengers()") && jet.contains("RESISTANCE"));
+            assertFalse(jet.contains(".explode("), "a crash never breaks blocks");
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Test
     void starsAreHardToGetAndLostByHiding() {
         var W = com.beckytidus.girlfriendmod.city.WantedRules.class;
         // small stuff: nothing unless a police car sees it, and then only one star, however often
