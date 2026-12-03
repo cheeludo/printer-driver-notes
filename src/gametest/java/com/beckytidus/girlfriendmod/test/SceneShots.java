@@ -8471,6 +8471,12 @@ public class SceneShots implements FabricClientGameTest {
                 for (var e : mc.level.entitiesForRendering()) if (e.getUUID().equals(parkedId)) return e;
                 return null;
             };
+            // (once it hadn't reached your game yet after 30 ticks: up to 5 more seconds for it)
+            for (int w = 0; w < 100 && !ctx.computeOnClient(mc -> parked.apply(mc) != null); w += 10) ctx.waitTicks(10);
+            String gtParkedServer = sp.getServer().computeOnServer(server -> {
+                var e = server.overworld().getEntity(parkedId);
+                return e == null ? "gone" : e.isRemoved() ? "removed" : String.format(java.util.Locale.ROOT, "at %.1f,%.1f,%.1f riders=%d", e.getX(), e.getY(), e.getZ(), e.getPassengers().size());
+            });
             String gtStill = ctx.computeOnClient(mc -> { var v = parked.apply(mc); return v == null ? "none" : String.format(java.util.Locale.ROOT, "%.2f", v.position().distanceTo(new Vec3(11000.5, SceneStage.Y + 1, 11150.5))); });
             // the pictures: front three-quarter, side, rear three-quarter, from above into the cabin
             double[][] views = {{3.2, 1.3, 4.0}, {4.6, 0.9, 0}, {-3.0, 1.5, -4.2}, {0.8, 3.6, -0.6}};
@@ -8533,7 +8539,7 @@ public class SceneShots implements FabricClientGameTest {
                 && !gtStill.equals("none") && Double.parseDouble(gtStill) < 0.3
                 && !gtStopped.equals("none") && Double.parseDouble(gtStopped.split(",")[0]) < 280 && Double.parseDouble(gtStopped.split(",")[1]) < 0.5
                 && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
-            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} stoppedAt={} parkedMoved={} drawn={} {} {}", gtSpawn, gtFast, gtStopped, gtStill, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} stoppedAt={} parkedMoved={} (server: {}) drawn={} {} {}", gtSpawn, gtFast, gtStopped, gtStill, gtParkedServer, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
         }
     }
 
