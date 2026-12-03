@@ -34,6 +34,8 @@ public class ItemRegistry {
     public static Item CAMERA, UMBRELLA, SCRAPBOOK, GUIDE, BACKPACK, BUILDING_CHALK, ROAD_PLANNER;
     public static final java.util.List<Item> COSTUMES = new java.util.ArrayList<>();
     public static final java.util.List<Item> JEWELRY = new java.util.ArrayList<>();
+    /** Nail polish, one bottle per colour (FigureShapes.NAILS 1..). */
+    public static final java.util.List<Item> NAIL_POLISH = new java.util.ArrayList<>();
     public static Block LIGHT_SWITCH;
     public static Block LIGHT_PANEL;
     public static Block PLATE, DINNER_TABLE, PHOTO_FRAME;
@@ -412,6 +414,12 @@ public class ItemRegistry {
             Identifier jid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, "gold_" + kind);
             JEWELRY.add(Registry.register(BuiltInRegistries.ITEM, jid, new com.beckytidus.girlfriendmod.item.JewelryItem(new Item.Properties().stacksTo(1)
                 .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), jid)), kind)));
+        }
+        for (int c = 1; c < com.beckytidus.girlfriendmod.content.FigureShapes.NAILS.length; c++) {
+            String name = "nail_polish_" + com.beckytidus.girlfriendmod.content.FigureShapes.NAILS[c].toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
+            Identifier nid = Identifier.fromNamespaceAndPath(GirlfriendMod.MOD_ID, name);
+            NAIL_POLISH.add(Registry.register(BuiltInRegistries.ITEM, nid, new com.beckytidus.girlfriendmod.item.NailPolishItem(new Item.Properties().stacksTo(16)
+                .setId(ResourceKey.create(BuiltInRegistries.ITEM.key(), nid)), c)));
         }
         furniture("bathtub", true, false, "bath", 2.0f, SoundType.STONE, new double[]{0, 0, 0, 16, 2, 16}, new double[]{0, 0, 0, 16, 10, 2}, new double[]{0, 0, 14, 16, 10, 16});
 

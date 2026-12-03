@@ -99,7 +99,7 @@ public class EntityInteractionHandler {
         }
 
         if (client) {
-            return isFood(stack) || isGift(stack) || stack.is(Items.TOTEM_OF_UNDYING) || stack.is(com.beckytidus.girlfriendmod.registry.ItemRegistry.BUILDING_CHALK) || stack.has(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE) || stack.is(Items.MUSHROOM_STEW) || stack.is(Items.RABBIT_STEW) || stack.is(Items.BEETROOT_SOUP) || stack.is(Items.SUSPICIOUS_STEW) || com.beckytidus.girlfriendmod.item.JewelryItem.isJewelry(stack) || stack.is(Items.NAME_TAG) || player.isShiftKeyDown() || com.beckytidus.girlfriendmod.item.Clothing.isClothing(stack) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            return isFood(stack) || isGift(stack) || stack.is(Items.TOTEM_OF_UNDYING) || stack.is(com.beckytidus.girlfriendmod.registry.ItemRegistry.BUILDING_CHALK) || stack.has(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE) || stack.is(Items.MUSHROOM_STEW) || stack.is(Items.RABBIT_STEW) || stack.is(Items.BEETROOT_SOUP) || stack.is(Items.SUSPICIOUS_STEW) || com.beckytidus.girlfriendmod.item.JewelryItem.isJewelry(stack) || com.beckytidus.girlfriendmod.item.NailPolishItem.colorOf(stack) > 0 || stack.is(Items.NAME_TAG) || player.isShiftKeyDown() || com.beckytidus.girlfriendmod.item.Clothing.isClothing(stack) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         if (!girlfriend.canInteract(player)) return InteractionResult.PASS;
         girlfriend.setLastInteractionTick(player.level().getGameTime());
@@ -132,6 +132,21 @@ public class EntityInteractionHandler {
                 girlfriend.say(girlfriend.pick("A backpack!! *puts it on and spins* Now I can carry SO much more for you~ 🎒", "Adventure mode: ON! *adjusts the straps* Let's go explore!"));
                 girlfriend.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.SPIN, 30);
             } else girlfriend.say("I already have one, silly~ but it's cute!");
+            return InteractionResult.SUCCESS;
+        }
+        // nail polish: she paints her nails that colour and has a look
+        int polish = com.beckytidus.girlfriendmod.item.NailPolishItem.colorOf(stack);
+        if (polish > 0) {
+            boolean same = girlfriend.getNailColor() == polish;
+            girlfriend.setNailColor(polish);
+            girlfriend.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.ADMIRE_NAILS, 60);
+            String colour = com.beckytidus.girlfriendmod.content.FigureShapes.NAILS[polish].toLowerCase(java.util.Locale.ROOT);
+            girlfriend.say(same ? girlfriend.pick("A fresh coat! *touches them up* Good as new~", "More " + colour + "? *redoes them neatly* Perfect.")
+                : girlfriend.pick("Ooh, " + colour + "! *paints her nails, then blows on them* What do you think?",
+                "*sits and paints each nail carefully* " + Character.toUpperCase(colour.charAt(0)) + colour.substring(1) + " it is~",
+                "For me? *does her fingers and toes* They're so pretty!"));
+            if (girlfriend.getHandsFeet() == 0) girlfriend.setHandsFeet(1); // (polish only shows on shaped hands)
+            stack.consume(1, player);
             return InteractionResult.SUCCESS;
         }
         if (com.beckytidus.girlfriendmod.item.JewelryItem.isJewelry(stack) && player instanceof ServerPlayer sp) {

@@ -8612,6 +8612,18 @@ public class SceneShots implements FabricClientGameTest {
         long toesDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toesDrawn) - toes0;
         long handNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn) - h0;
         long toeNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn) - t0;
+        // a bottle of red nail polish handed to her: she paints her nails red (and the bottle's used up)
+        String polishGiven = sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (g == null) return "nogirl";
+            g.setNoAi(false);
+            pl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.beckytidus.girlfriendmod.registry.ItemRegistry.NAIL_POLISH.get(1)));
+            var r = com.beckytidus.girlfriendmod.interaction.EntityInteractionHandler.handleGirlFriendInteraction(pl, g);
+            return "result=" + r + " nails=" + g.getNailColor() + " left=" + pl.getMainHandItem().getCount() + " bottles=" + com.beckytidus.girlfriendmod.registry.ItemRegistry.NAIL_POLISH.size();
+        });
+        ctx.waitTicks(20);
+        pic.accept("hands_feet_polish_given", new float[]{1.2f, 1.1f, 1.4f, 20});
         // other colours: red, gold, french
         String[] colourNames = {"red", "gold", "french"};
         int[] colours = {2, 6, 10};
@@ -8699,9 +8711,10 @@ public class SceneShots implements FabricClientGameTest {
         sp.getServer().runOnServer(SceneStage::stop);
         ctx.waitTicks(10);
         boolean ok = arms > 0 && legs > 0 && toesDrawn > 0 && handNails > 0 && toeNails > 0 && shodToes == 0 && shodHands > 0 && blockyArms == 0 && blockyNails == 0
+            && polishGiven.matches("result=.* nails=2 left=0 bottles=10")
             && jewels > 0 && screen.matches("hands 0>1 nails 1>2 jewelry 1>2 offScreen=0 cutLabels=0 panel=.*");
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hands_feet armsDrawn={} legsDrawn={} toes={} jewelry={} handNails={} toeNails={} inSneakers: toes={} hands={} blocky: arms={} nails={} screen: {} {}",
-            arms, legs, toesDrawn, jewels, handNails, toeNails, shodToes, shodHands, blockyArms, blockyNails, screen, ok ? "PASS" : "FAIL");
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hands_feet polish: {} armsDrawn={} legsDrawn={} toes={} jewelry={} handNails={} toeNails={} inSneakers: toes={} hands={} blocky: arms={} nails={} screen: {} {}",
+            polishGiven, arms, legs, toesDrawn, jewels, handNails, toeNails, shodToes, shodHands, blockyArms, blockyNails, screen, ok ? "PASS" : "FAIL");
     }
 
     private static void test_formula_car(ClientGameTestContext ctx, TestSingleplayerContext sp) {

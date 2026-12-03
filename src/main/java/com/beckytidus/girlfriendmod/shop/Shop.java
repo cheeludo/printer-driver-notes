@@ -56,6 +56,16 @@ public final class Shop {
                 out.add(new Line("item:girlfriend-mod:gold_ring:1", "Gold ring", 14, "She wears it"));
                 out.add(new Line("item:girlfriend-mod:gold_diamond_ring:1", "Diamond ring", 48, "Forever only"));
                 out.add(new Line("item:minecraft:diamond:1", "A loose diamond", 12, ""));
+                out.add(new Line("item:girlfriend-mod:nail_polish_pink:1", "Pink nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_red:1", "Red nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_nude:1", "Nude nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_white:1", "White nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_black:1", "Black nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_gold:1", "Gold nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_lilac:1", "Lilac nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_coral:1", "Coral nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_teal:1", "Teal nail polish", 3, "She paints her nails"));
+                out.add(new Line("item:girlfriend-mod:nail_polish_french:1", "French nail polish", 3, "She paints her nails"));
                 out.add(new Line("item:minecraft:amethyst_cluster:1", "Amethyst cluster", 6, ""));
             }
             case "fashion", "shoes", "accessories" -> {

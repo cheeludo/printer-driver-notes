@@ -163,6 +163,7 @@ public class GirlfriendMod implements ModInitializer {
 			output.accept(ItemRegistry.BACKPACK);
 			output.accept(ItemRegistry.UMBRELLA);
 			for (var item : ItemRegistry.JEWELRY) output.accept(item);
+			for (var item : ItemRegistry.NAIL_POLISH) output.accept(item);
 			for (var item : ItemRegistry.COSTUMES) output.accept(item);
 			output.accept(ItemRegistry.CASINO_CHIP);
 			output.accept(ItemRegistry.GAME_CONTROLLER);
