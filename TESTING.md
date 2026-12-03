@@ -290,7 +290,8 @@ past the tests, a test that would have caught it is added in the same change.
      in parts under 2 GB (a release file can't be bigger). The coast's places have no station (a highway, or the travel menu and boats for the islands).
      Air pictures of the newer places too (the outlets, the raceway, Dustwater, Altenburg, Oakridge, Los Angeles), and
      one of each roadside detail kind. No camera with NaN or infinity in it is used (`camera_finite`: the first power
-     pole has no wire end to stand at, and a NaN teleport got the player kicked and lost the whole 5-hour run). The data lint refuses an array indexed by a kind but sized by a number (one sized
+     pole has no wire end to stand at, and a NaN teleport got the player kicked and lost the whole 5-hour run). The data lint also refuses two methods of one class with the same name and parameters (a second getJewelry()
+     reached CI once: the quick local check doesn't compile). The data lint refuses an array indexed by a kind but sized by a number (one sized
      5 crashed the 4-hour run at its very end once the roadside had 14 kinds).
 5. **Report** (`.github/scripts/test_report.py`): puts the parts together and writes REPORT.md on the
    scene-shots branch. The run fails on:

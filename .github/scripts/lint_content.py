@@ -159,6 +159,23 @@ for jf in _glob.glob("src/main/java/**/*.java", recursive=True):
             if "waterlogged" not in (m.group(2) or ""):
                 bad(f"{jf}:{n} puts {m.group(1)} down without saying waterlogged=false/true (it defaults to waterlogged)")
 
+# no two methods of a class with the same name and parameter types (a second getJewelry() with another return type
+# once got as far as CI: the quick local check only reads the code, it doesn't compile it)
+_sig = re.compile(r"^    (?! )(?:(?:public|private|protected|static|final|synchronized|abstract)\s+)*(?:<[^>]+>\s+)?[\w<>\[\],.? ]+?\s+(\w+)\(([^)]*)\)\s*(?:throws [\w., ]+)?\{\s*$")
+for jf in _glob.glob("src/**/*.java", recursive=True):
+    seen = {}
+    for n, line in enumerate(open(jf, encoding="utf-8").read().split("\n")):
+        if re.match(r"^\s*(?:(?:public|private|protected|static|final|abstract|sealed)\s+)*(?:class|record|interface|enum)\s", line):
+            seen = {}  # (a new type: its own methods)
+        m = _sig.match(line)
+        if not m or m.group(1) in ("if", "for", "while", "switch", "catch", "return", "new"):
+            continue
+        params = ",".join(re.sub(r"\s+\w+$", "", p.strip().replace("final ", "")) for p in m.group(2).split(",") if p.strip())
+        key = (m.group(1), re.sub(r"\s+", "", params))
+        if key in seen:
+            bad(f"{jf}:{n + 1} {m.group(1)}({params}) is already in this class (line {seen[key]})")
+        seen[key] = n + 1
+
 # an array indexed by a kind (`got[d.kind()]`) is sized from the list of kinds, never by a number: the world-map run
 # (4 hours) once died at its very end on `new boolean[5]` after the roadside gained more kinds
 for jf in _glob.glob("src/**/*.java", recursive=True):
