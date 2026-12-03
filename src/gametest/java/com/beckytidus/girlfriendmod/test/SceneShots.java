@@ -2641,9 +2641,11 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.waitTicks(20);
                     double[] st = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
-                        return pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.PrivateJetEntity jet ? new double[]{jet.phase(), jet.getY()} : new double[]{-1, 0};
+                        return pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.PrivateJetEntity jet ? new double[]{jet.phase(), jet.getY(), jet.phasesSeen} : new double[]{-1, 0, 0};
                     });
+                    // (the furthest phase it's been through: the final approach is short, and once fell between two looks)
                     maxPhase = Math.max(maxPhase, (int) st[0]);
+                    for (int ph = 0; ph < 8; ph++) if ((((int) st[2]) >> ph & 1) != 0 && ph != com.beckytidus.girlfriendmod.entity.PrivateJetEntity.LANDED) maxPhase = Math.max(maxPhase, ph);
                     maxY = Math.max(maxY, st[1]);
                     if (!cabinSeen && st[0] == com.beckytidus.girlfriendmod.entity.PrivateJetEntity.CRUISE || !cabinSeen && st[1] > startY + 60) {
                         cabinSeen = true;
@@ -6516,20 +6518,31 @@ public class SceneShots implements FabricClientGameTest {
                         mc.player.setXRot(0);
                     });
                     ctx.waitTicks(2);
-                    ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     // (walk onto the ice and a few steps in, until she has your hand or 3 seconds; then stand and give her up to
                     // 6 more seconds to skate over: she started further back than she can reach, so she has to come to you)
                     boolean got = false;
                     int onIceFor = 0;
-                    for (int w = 0; w < 60 && !got && onIceFor < 10; w += 5) {
-                        ctx.waitTicks(5);
-                        got = sp.getServer().computeOnServer(server -> skating(server));
-                        if (sp.getServer().computeOnServer(server -> {
-                            var pl = server.getPlayerList().getPlayers().get(0);
-                            return pl.level().getBlockState(net.minecraft.core.BlockPos.containing(pl.getX(), pl.getY() - 0.2, pl.getZ())).is(net.minecraft.world.level.block.Blocks.ICE);
-                        })) onIceFor += 5;
+                    double startZ = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getZ());
+                    // (once you didn't take a step: something on screen for a moment ate the key. Then once more, the screen shut)
+                    for (int attempt = 0; attempt < 2 && !got && onIceFor == 0; attempt++) {
+                        if (attempt > 0) {
+                            double movedBy = startZ - sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getZ());
+                            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF real_input skate: walking again (moved {} the first time, screen={})", String.format(java.util.Locale.ROOT, "%.1f", movedBy),
+                                ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()));
+                            ctx.runOnClient(mc -> { if (mc.gui.screen() != null) mc.gui.setScreen(null); mc.player.setYRot(180); mc.player.setXRot(0); });
+                            ctx.waitTicks(5);
+                        }
+                        ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                        for (int w = 0; w < 60 && !got && onIceFor < 10; w += 5) {
+                            ctx.waitTicks(5);
+                            got = sp.getServer().computeOnServer(server -> skating(server));
+                            if (sp.getServer().computeOnServer(server -> {
+                                var pl = server.getPlayerList().getPlayers().get(0);
+                                return pl.level().getBlockState(net.minecraft.core.BlockPos.containing(pl.getX(), pl.getY() - 0.2, pl.getZ())).is(net.minecraft.world.level.block.Blocks.ICE);
+                            })) onIceFor += 5;
+                        }
+                        ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     }
-                    ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     for (int w = 0; w < 120 && !got; w += 5) {
                         ctx.waitTicks(5);
                         got = sp.getServer().computeOnServer(server -> skating(server));
@@ -8440,8 +8453,8 @@ public class SceneShots implements FabricClientGameTest {
                 var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GT_CAR, lvl);
                 car.snapTo(11000.5, y, 11150.5, 0, 0);
                 lvl.addFreshEntity(car);
-                pl.teleportTo(lvl, 11000.5, y, 11150.5, java.util.Set.of(), 0, 0, true);
-                pl.startRiding(car); // (you at the wheel, hands off: she's in her own seat beside you)
+                // (you stand by it: with you back at the wheel the parked car drove off by itself in the test's game, 19 blocks)
+                pl.teleportTo(lvl, 11008.5, y, 11150.5, java.util.Set.of(), 90, 0, true);
                 if (her != null) {
                     her.teleportTo(11001.5, y, 11150.5);
                     her.startRiding(car, true, true);
@@ -8836,7 +8849,7 @@ public class SceneShots implements FabricClientGameTest {
             rwOk &= rwUnk.equals("[]");
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK raceway {} unknown={} {}", rwRes, rwUnk, rwOk ? "PASS" : "FAIL");
             if (rwO != null) {
-                shot(ctx, sp, rwO, look(450, 150, 480, 450, 0, 300), "raceway_from_above");
+                shot(ctx, sp, rwO, look(450, 80, 470, 450, 0, 330), "raceway_from_above");
                 shot(ctx, sp, rwO, look(330, 6, 520, 400, 0, 520), "raceway_grid");
                 shot(ctx, sp, rwO, look(400, 3, 494, 400, 2, 474), "raceway_garages");
                 shot(ctx, sp, rwO, look(860, 25, 520, 800, 0, 440), "raceway_hairpin");

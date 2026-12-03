@@ -66,7 +66,11 @@ public class PrivateJetEntity extends Mob implements Rides.Seated {
         return entityData.get(PHASE);
     }
 
+    /** Every phase this jet has been in (a bit for each), for the tests: a short one can fall between two looks. */
+    public int phasesSeen = 1;
+
     public void setPhase(int p) {
+        phasesSeen |= 1 << p;
         entityData.set(PHASE, p);
         boolean flying = p != PARKED && p != LANDED;
         setNoGravity(flying);

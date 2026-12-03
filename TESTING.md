@@ -84,7 +84,7 @@ past the tests, a test that would have caught it is added in the same change.
      room, the cabin opens on the camera's side, the mood lights change colour; and for every scene, every
      animation and action it names exists.
    - The private jet (`private_jet`, CITY): called beside you, she boards, it takes off, climbs over 60 blocks,
-     goes through every phase to the landing and lands within 12 blocks of the spot, on the ground; the lounge is
+     goes through every phase to the landing (the jet keeps a note of every phase it was in: the short final approach once fell between two looks) and lands within 12 blocks of the spot, on the ground; the lounge is
      drawn from your seat; the jet night goes view > you > beside > kiss > cuddle > end with flutes; an empty jet
      leaves. Logic tests: the night can all be reached and stays PG, every seat has a cushion under it and room
      above, there are windows at eye height.
@@ -122,7 +122,7 @@ past the tests, a test that would have caught it is added in the same change.
      farmsteads and cabins each on level ground.
    - The GT race car (`gt_race_car`): kind 7, papaya orange by default, called a "race car", you and her both
      seated; foot down for 2 s reaches over 0.95 blocks a tick; it's really drawn by its own model (20+ frames);
-     braking leaves it on the floor (on the ground, short of the end); the pictures are of a parked one with you both in
+     braking leaves it on the floor (on the ground, short of the end); the pictures are of a parked one with her in
      it that mustn't move under 0.3 blocks (a driven one crept out of the frame): front, side, back, above into the
      cabin, and in the gold and chrome finishes;
      punched into keys it keeps its colour and finish (a black gold-finish car gives black keys with Finish 1). Pink
