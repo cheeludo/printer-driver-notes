@@ -9907,12 +9907,20 @@ public class SceneShots implements FabricClientGameTest {
                     double r = com.beckytidus.girlfriendmod.city.Coast.radius(Math.toRadians(a)) + out;
                     var sh = land.ship(cx + (int) (Math.cos(Math.toRadians(a)) * r), cz + (int) (Math.sin(Math.toRadians(a)) * r));
                     if (sh == null || sh.kind() == 0 || !kinds.add(sh.kind())) continue;
-                    int solid = 0;
+                    // how much of its footprint has ship in it (any deck, hull or cabin from just under the water up):
+                    // one height alone caught the hull's thin sides of a hollow hull and read like half a ship
+                    int cols = 0, solid = 0;
                     for (int x = sh.x(); x < sh.x() + sh.w(); x += 2) for (int z = sh.z(); z < sh.z() + sh.d(); z += 2) {
-                        String n = bid(lvl, x, g + 3, z);
-                        if (!n.equals("air") && !n.equals("water")) solid++;
+                        cols++;
+                        for (int y = g - 1; y <= g + 14; y++) {
+                            String n = bid(lvl, x, y, z);
+                            if (!n.equals("air") && !n.equals("water") && !n.equals("cave_air")) {
+                                solid++;
+                                break;
+                            }
+                        }
                     }
-                    shipBlocks.append(" ship").append(sh.kind()).append('=').append(solid);
+                    shipBlocks.append(" ship").append(sh.kind()).append('=').append(cols == 0 ? 0 : solid * 100 / cols);
                     double back = sh.kind() == 1 ? 40 : sh.kind() == 2 ? 80 : 130, mx = sh.x() + sh.w() / 2.0, mz = sh.z() + sh.d() / 2.0;
                     COAST_VIEWS.add(sh.alongX() ? view(mx - back * 0.4, g + back * 0.35, sh.z() + sh.d() + back, mx, g + 6, mz)
                         : view(sh.x() + sh.w() + back, g + back * 0.35, mz - back * 0.4, mx, g + 6, mz));
@@ -9921,7 +9929,9 @@ public class SceneShots implements FabricClientGameTest {
             // the roadside: the first of each (from the road's edge, looking at it)
             boolean[] got = new boolean[com.beckytidus.girlfriendmod.city.Roadside.KINDS.length];
             for (var d : com.beckytidus.girlfriendmod.city.WorldMap.lastDetails) {
-                if (d.kind() == com.beckytidus.girlfriendmod.city.Roadside.TREE || got[d.kind()]) continue;
+                // (the first power pole has no pole before it: no wire end to stand at, NaN. A NaN camera got you kicked
+                // off the server and lost the 5-hour world once)
+                if (d.kind() == com.beckytidus.girlfriendmod.city.Roadside.TREE || got[d.kind()] || !Double.isFinite(d.ax()) || !Double.isFinite(d.az())) continue;
                 got[d.kind()] = true;
                 double mx = d.x() + d.w() / 2.0, mz = d.z() + d.d() / 2.0, ex = d.ax() - mx, ez = d.az() - mz, el = Math.max(1, Math.hypot(ex, ez));
                 COAST_VIEWS.add(view(d.ax() + ex / el * 12, g + (d.kind() == com.beckytidus.girlfriendmod.city.Roadside.FARM ? 22 : 12), d.az() + ez / el * 12, mx, g + 4, mz));
@@ -9939,7 +9949,7 @@ public class SceneShots implements FabricClientGameTest {
             int raised = Integer.parseInt(landSum.replaceAll(".*raised=(\\d+).*", "$1")), trees = Integer.parseInt(landSum.replaceAll(".*trees=(\\d+).*", "$1"));
             // the land built everywhere as planned (all but a few spots), with real hills and trees out in the country
             landOk = samples >= 200 && match >= samples * 0.97 && raised >= samples / 10 && trees >= samples / 20;
-            for (int k = 1; k <= 3; k++) landOk &= Integer.parseInt(landSum.replaceAll(".* ship" + k + "=(\\d+).*", "$1")) >= (k == 1 ? 60 : k == 2 ? 300 : 1500);
+            for (int k = 1; k <= 3; k++) landOk &= Integer.parseInt(landSum.replaceAll(".* ship" + k + "=(\\d+).*", "$1")) >= 50; // (percent of its footprint)
             landOk &= !landSum.matches(".*roadside=\\[0 trees.*") && !landSum.contains(" 0 rest stops") && !landSum.contains(" 0 billboards") && !landSum.contains(" 0 farms");
         }
         ok &= landOk;
@@ -9967,6 +9977,7 @@ public class SceneShots implements FabricClientGameTest {
         // (through your own eyes, flying high above each place as a spectator)
         sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
         for (double[] v : views) {
+            if (!finite(v)) continue;
             sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], gy + 170, v[1] + 190, java.util.Set.of(), 180, 42, true));
             ctx.runOnClient(mc -> {
                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
@@ -10004,6 +10015,7 @@ public class SceneShots implements FabricClientGameTest {
             return v;
         });
         for (float[] v : hwViews) {
+            if (!finite(v)) continue;
             sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], v[1], v[2], java.util.Set.of(), v[3], v[4], true));
             ctx.runOnClient(mc -> {
                 mc.player.setYRot(v[3]);
@@ -10033,6 +10045,7 @@ public class SceneShots implements FabricClientGameTest {
             return v;
         });
         for (float[] v : railViews) {
+            if (!finite(v)) continue;
             sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], v[1], v[2], java.util.Set.of(), v[3], v[4], true));
             ctx.runOnClient(mc -> {
                 mc.player.setYRot(v[3]);
@@ -10044,6 +10057,7 @@ public class SceneShots implements FabricClientGameTest {
         }
         // the coast: the open shore, the islands from the sea, and the ships
         for (float[] v : COAST_VIEWS) {
+            if (!finite(v)) continue;
             sp.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), v[0], v[1], v[2], java.util.Set.of(), v[3], v[4], true));
             ctx.runOnClient(mc -> {
                 mc.player.setYRot(v[3]);
@@ -10087,6 +10101,23 @@ public class SceneShots implements FabricClientGameTest {
     static final java.util.List<float[]> COAST_VIEWS = new java.util.ArrayList<>();
 
     /** A camera at (x, y, z) looking at (tx, ty, tz): {x, y, z, yaw, pitch}. */
+    /** No NaN or infinity in a camera (a teleport with one gets you kicked off the server, and the run is lost). */
+    static boolean finite(float[] v) {
+        for (float f : v) if (!Float.isFinite(f)) {
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK camera_finite {} FAIL", java.util.Arrays.toString(v));
+            return false;
+        }
+        return true;
+    }
+
+    static boolean finite(double[] v) {
+        for (double f : v) if (!Double.isFinite(f)) {
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK camera_finite {} FAIL", java.util.Arrays.toString(v));
+            return false;
+        }
+        return true;
+    }
+
     static float[] view(double x, double y, double z, double tx, double ty, double tz) {
         double dx = tx - x, dy = ty - y, dz = tz - z;
         return new float[]{(float) x, (float) y, (float) z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))};

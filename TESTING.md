@@ -280,11 +280,13 @@ past the tests, a test that would have caught it is added in the same change.
      place, highway, the railway and the land on a 40-block grid), from which the 3D overview picture is drawn
      (`.github/scripts/render_overview.py`). Logic test for the highways: every place has at least two. The coast:
      sea and a beach (or rocks) on the open shore east and south, land on both islands round their towns, a yacht, a
-     mega yacht and a cruise ship at anchor (their decks there); pictures of the coast places from the air, the open
+     mega yacht and a cruise ship at anchor (at least half of each one's footprint has ship in it, from just under
+     the water up: one height alone read a hollow hull as half a ship); pictures of the coast places from the air, the open
      shore, the islands' beaches, each ship, and a billboard, a rest stop, a farm stand and a farm. The world goes up
      in parts under 2 GB (a release file can't be bigger). The coast's places have no station (a highway, or the travel menu and boats for the islands).
      Air pictures of the newer places too (the outlets, the raceway, Dustwater, Altenburg, Oakridge, Los Angeles), and
-     one of each roadside detail kind. The data lint refuses an array indexed by a kind but sized by a number (one sized
+     one of each roadside detail kind. No camera with NaN or infinity in it is used (`camera_finite`: the first power
+     pole has no wire end to stand at, and a NaN teleport got the player kicked and lost the whole 5-hour run). The data lint refuses an array indexed by a kind but sized by a number (one sized
      5 crashed the 4-hour run at its very end once the roadside had 14 kinds).
 5. **Report** (`.github/scripts/test_report.py`): puts the parts together and writes REPORT.md on the
    scene-shots branch. The run fails on:
