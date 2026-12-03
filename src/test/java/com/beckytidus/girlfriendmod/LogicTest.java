@@ -798,7 +798,12 @@ class LogicTest {
                     if (st.has(k)) assertTrue(anims.contains(st.get(k).getAsString()), e.getAsString() + " / " + st.get("id") + ": no animation " + st.get(k));
                 if (st.has("events")) for (var evEl : st.getAsJsonArray("events")) {
                     var ev = evEl.getAsJsonObject();
-                    if (ev.has("action")) assertTrue(actionsSrc.contains("\"" + ev.get("action").getAsString() + "\""), e.getAsString() + ": unknown action " + ev.get("action"));
+                    if (ev.has("action") && ev.get("action").getAsString().startsWith("nails:")) {
+                        // "nails:<colour>": a colour she has (FigureShapes.NAILS), or "surprise"
+                        String c = ev.get("action").getAsString().substring(6).replace('_', ' ');
+                        assertTrue(c.equals("surprise") || java.util.Arrays.stream(com.beckytidus.girlfriendmod.content.FigureShapes.NAILS).skip(1).anyMatch(c::equalsIgnoreCase),
+                            e.getAsString() + ": no such nail colour " + ev.get("action"));
+                    } else if (ev.has("action")) assertTrue(actionsSrc.contains("\"" + ev.get("action").getAsString() + "\""), e.getAsString() + ": unknown action " + ev.get("action"));
                 }
             }
         }
