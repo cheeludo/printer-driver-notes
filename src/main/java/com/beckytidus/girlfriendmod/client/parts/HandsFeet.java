@@ -27,7 +27,7 @@ public final class HandsFeet {
 
     private static final int ROWS = 24;
     /** For tests: arms and feet drawn the shaped way, and nails drawn. */
-    public static volatile long armsDrawn, legsDrawn, toesDrawn, handNailsDrawn, toeNailsDrawn;
+    public static volatile long armsDrawn, legsDrawn, toesDrawn, handNailsDrawn, toeNailsDrawn, jewelryDrawn;
 
     private static float smooth(float a, float b, float x) {
         float t = Math.clamp((x - a) / (b - a), 0f, 1f);
@@ -253,6 +253,81 @@ public final class HandsFeet {
 
     private static void v(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int argb, float x, float y, float z, float u, float vv) {
         vc.addVertex(pose, x / 16f, y / 16f, z / 16f).setColor(argb).setUv(u, vv).setOverlay(overlay).setLight(light).setNormal(n.x(), n.y(), n.z());
+    }
+
+    // ================================================================ jewelry
+
+    /** Where the bracelet sits on the wrist, the anklet on the ankle, and the ring on the ring finger (along it). */
+    static final float BRACELET_Y = 6.75f, ANKLET_Y = 9.45f, RING_T = 0.22f;
+
+    /** The bracelet's outline round the wrist: a little bigger than the wrist all round, {x0, x1, z0, z1, corner}. */
+    static float[] braceletOutline(int side) {
+        float cx = side < 0 ? -0.5f : 0.5f;
+        float[] a = armOutline(cx, BRACELET_Y, 0.14f);
+        a[4] = Math.min(a[4] + 0.1f, Math.min(a[1] - a[0], a[3] - a[2]) * 0.45f);
+        return a;
+    }
+
+    /** The ring's outline round the ring finger (the third from the thumb). */
+    static float[] ringOutline(int side) {
+        float[] f = fingers(side)[2];
+        float[] o = digitOutline(f[0], f[1], f[2], f[3], RING_T, true);
+        o[0] -= 0.07f;
+        o[1] += 0.07f;
+        o[2] -= 0.07f;
+        o[3] += 0.07f;
+        o[4] = Math.min(o[4] + 0.05f, Math.min(o[1] - o[0], o[3] - o[2]) * 0.45f);
+        return o;
+    }
+
+    /** A bracelet on the wrist and a ring on the ring finger, in arm space (rgb: gold, silver...). */
+    public static void handJewelry(PoseStack.Pose pose, VertexConsumer vc, int side, int rgb, int light, int overlay) {
+        Vector3f n = new Vector3f();
+        band(pose, vc, n, light, overlay, braceletOutline(side), BRACELET_Y - 0.22f, BRACELET_Y + 0.22f, rgb);
+        float[] f = fingers(side)[2];
+        float y = f[4] + (f[5] - f[4]) * RING_T;
+        band(pose, vc, n, light, overlay, ringOutline(side), y - 0.14f, y + 0.14f, rgb);
+        jewelryDrawn++;
+    }
+
+    /** A thin anklet round the ankle, in the leg's space (needs her figure for the ankle's outline). */
+    public static void anklet(PoseStack.Pose pose, VertexConsumer vc, FigureModel.Shape s, int side, int rgb, int light, int overlay) {
+        Vector3f n = new Vector3f();
+        float[] o = FigureModel.legOutline(s, side, ANKLET_Y, 0.12f);
+        o[4] = Math.min(o[4] + 0.1f, Math.min(o[1] - o[0], o[3] - o[2]) * 0.45f);
+        band(pose, vc, n, light, overlay, o, ANKLET_Y - 0.13f, ANKLET_Y + 0.13f, rgb);
+        jewelryDrawn++;
+    }
+
+    /** A band round an outline from y0 to y1: its eight sides, a bright top edge, and its top and bottom rims. */
+    private static void band(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float[] o, float y0, float y1, int rgb) {
+        int col = 0xFF000000 | rgb, hi = 0xFF000000 | lighter(rgb);
+        float ym = y0 + (y1 - y0) * 0.4f;
+        float x0 = o[0], x1 = o[1], z0 = o[2], z1 = o[3], c = o[4];
+        float[][] ring = {{x0 + c, z0}, {x1 - c, z0}, {x1, z0 + c}, {x1, z1 - c}, {x1 - c, z1}, {x0 + c, z1}, {x0, z1 - c}, {x0, z0 + c}};
+        for (int i = 0; i < 8; i++) {
+            float[] a = ring[i], b = ring[(i + 1) % 8];
+            float ex = b[0] - a[0], ez = b[1] - a[1], len = (float) Math.sqrt(ex * ex + ez * ez);
+            if (len < 1e-4f) continue;
+            // outward: the edge turned a quarter (the ring goes clockwise seen from above in these axes)
+            float nx = ez / len, nz = -ex / len;
+            side(pose, vc, n, light, overlay, hi, a, b, y0, ym, nx, nz);
+            side(pose, vc, n, light, overlay, col, a, b, ym, y1, nx, nz);
+        }
+    }
+
+    private static void side(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int argb, float[] a, float[] b, float y0, float y1, float nx, float nz) {
+        pose.transformNormal(nx, 0, nz, n);
+        n.normalize();
+        // both faces (so it shows however it's turned): one way round, then the other
+        v(pose, vc, n, light, overlay, argb, a[0], y0, a[1], 0, 0);
+        v(pose, vc, n, light, overlay, argb, b[0], y0, b[1], 1, 0);
+        v(pose, vc, n, light, overlay, argb, b[0], y1, b[1], 1, 1);
+        v(pose, vc, n, light, overlay, argb, a[0], y1, a[1], 0, 1);
+        v(pose, vc, n, light, overlay, argb, a[0], y1, a[1], 0, 1);
+        v(pose, vc, n, light, overlay, argb, b[0], y1, b[1], 1, 1);
+        v(pose, vc, n, light, overlay, argb, b[0], y0, b[1], 1, 0);
+        v(pose, vc, n, light, overlay, argb, a[0], y0, a[1], 0, 0);
     }
 
     // ================================================================ bare or covered

@@ -96,12 +96,17 @@ public final class Emotes {
     public static final int WAVE_BOTH = 84;
     public static final int BRUSH_HAIR = 85;
     public static final int STIR = 86;
+    /** A hand up to look at her nails (when she's had them done). */
+    public static final int ADMIRE_NAILS = 87;
+    /** Both hands up in front of her, fingers spread: showing off her rings and nails. */
+    public static final int SHOW_OFF_HANDS = 88;
 
     private static final String[] NAMES = {
         "none", "crouch", "nod", "hug", "kiss", "dance", "wave", "highfive", "pout", "eat",
         "happy", "follow", "stay", "spin", "offer", "cheer", "beg", "headpat", "shy", "sit_down", "stand_up", "umbrella", "tremble", "throw", "selfie",
         "giggle", "hum", "lean", "hide_face", "think", "hair_twirl", "stretch", "yawn", "point", "poke", "bounce", "wiggle", "peek", "cross_arms", "shrug", "gasp", "blow_kiss", "cry", "curtsy", "salute", "clap", "fan", "sigh", "pose", "stomp", "swoon", "fidget", "write", "sing", "tilt", "head_shake", "look_around",
-        "sip", "phone_check", "phone_call", "water_plants", "read_book", "sweep", "yoga", "jumping_jacks", "air_guitar", "heart_hands", "thumbs_up", "facepalm", "shiver", "sneeze", "head_bob", "rub_eyes", "check_watch", "look_up", "hands_hips", "tiptoe", "bow", "knock", "count_fingers", "kick_pebble", "shuffle", "hug_self", "pat_belly", "wave_both", "brush_hair", "stir"
+        "sip", "phone_check", "phone_call", "water_plants", "read_book", "sweep", "yoga", "jumping_jacks", "air_guitar", "heart_hands", "thumbs_up", "facepalm", "shiver", "sneeze", "head_bob", "rub_eyes", "check_watch", "look_up", "hands_hips", "tiptoe", "bow", "knock", "count_fingers", "kick_pebble", "shuffle", "hug_self", "pat_belly", "wave_both", "brush_hair", "stir",
+        "admire_nails", "show_off_hands"
     };
 
     private Emotes() {

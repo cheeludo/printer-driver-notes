@@ -81,7 +81,17 @@ public final class GirlfriendActions {
                 case "rear_shape" -> gf.setRearShape((int) v);
                 case "belly_shape" -> gf.setBellyShape((int) v);
                 case "hands_feet" -> gf.setHandsFeet((int) v);
-                case "nail_color" -> gf.setNailColor((int) v);
+                case "nail_color" -> {
+                    gf.setNailColor((int) v);
+                    // (a new colour: she has a look at them)
+                    if (gf.getNailColor() > 0 && com.beckytidus.girlfriendmod.anim.Emotes.byName("admire_nails") > 0)
+                        gf.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.byName("admire_nails"), 60);
+                }
+                case "jewelry" -> {
+                    gf.setJewelry((int) v);
+                    if (gf.getJewelry() > 0 && com.beckytidus.girlfriendmod.anim.Emotes.byName("show_off_hands") > 0)
+                        gf.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.byName("show_off_hands"), 60);
+                }
                 case "rear" -> gf.setRearSize(v);
                 case "hips" -> gf.setHipsSize(v);
                 case "waist" -> gf.setWaistSize(v);

@@ -64,6 +64,8 @@ public final class ActionAnims {
         r("waves both arms|waves with both|waves (her|my) arms", Emotes.WAVE_BOTH, 30);
         r("brush(es)? (her|my) hair|combs? (her|my) hair", Emotes.BRUSH_HAIR, 48);
         r("stirs?|stirring", Emotes.STIR, 40);
+        r("(admires|looks at|checks|inspects) (her|my) (nails|manicure|polish)|blows on (her|my) nails", Emotes.ADMIRE_NAILS, 60);
+        r("shows off (her|my) (hands|rings|nails|manicure|bracelet)|holds up (her|my) hands", Emotes.SHOW_OFF_HANDS, 60);
         // body language
         r("giggl|laugh|snicker|snort|chuckl|hehe", Emotes.GIGGLE, 30);
         r("hums?|humming|whistl", Emotes.HUM, 60);

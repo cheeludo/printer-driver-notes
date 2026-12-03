@@ -152,6 +152,8 @@ public class GirlFriendEntity extends PathfinderMob {
     /** Her hands and feet (FigureShapes.HANDS) and nail polish (FigureShapes.NAILS). */
     private static final EntityDataAccessor<Integer> HANDS_FEET = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> NAIL_COLOR = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.INT);
+    /** Her jewelry (FigureShapes.JEWELRY): bracelets, anklets and rings, with shaped hands and feet. */
+    private static final EntityDataAccessor<Integer> JEWELRY = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> REAR_SHAPE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> HIPS_SIZE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> WAIST_SIZE = SynchedEntityData.defineId(GirlFriendEntity.class, EntityDataSerializers.FLOAT);
@@ -442,6 +444,7 @@ public class GirlFriendEntity extends PathfinderMob {
         builder.define(BELLY_SHAPE, 0);
         builder.define(HANDS_FEET, 1);
         builder.define(NAIL_COLOR, 0);
+        builder.define(JEWELRY, 0);
         builder.define(REAR_SHAPE, 0);
         builder.define(HIPS_SIZE, 1f);
         builder.define(WAIST_SIZE, 1f);
@@ -528,6 +531,7 @@ public class GirlFriendEntity extends PathfinderMob {
         output.putInt("BellyShape", getBellyShape());
         output.putInt("HandsFeet", getHandsFeet());
         output.putInt("NailColor", getNailColor());
+        output.putInt("Jewelry", getJewelry());
         output.putInt("RearShape", getRearShape());
         output.putFloat("HipsSize", getHipsSize());
         output.putFloat("WaistSize", getWaistSize());
@@ -618,6 +622,7 @@ public class GirlFriendEntity extends PathfinderMob {
         setBellyShape(input.getIntOr("BellyShape", 0));
         setHandsFeet(input.getIntOr("HandsFeet", 1));
         setNailColor(input.getIntOr("NailColor", 0));
+        setJewelry(input.getIntOr("Jewelry", 0));
         setRearShape(input.getIntOr("RearShape", 0));
         setHipsSize(input.getFloatOr("HipsSize", 1f));
         setWaistSize(input.getFloatOr("WaistSize", 1f));
@@ -2391,6 +2396,14 @@ public class GirlFriendEntity extends PathfinderMob {
 
     public void setHandsFeet(int i) {
         entityData.set(HANDS_FEET, com.beckytidus.girlfriendmod.content.FigureShapes.clampHands(i));
+    }
+
+    public int getJewelry() {
+        return entityData.get(JEWELRY);
+    }
+
+    public void setJewelry(int i) {
+        entityData.set(JEWELRY, com.beckytidus.girlfriendmod.content.FigureShapes.clampJewelry(i));
     }
 
     public int getNailColor() {

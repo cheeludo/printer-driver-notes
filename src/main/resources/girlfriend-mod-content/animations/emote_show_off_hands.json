@@ -1,0 +1,165 @@
+{
+ "_comment": "Both hands up in front of her chest, fingers up, a little wiggle: look at these.",
+ "length": 60,
+ "loop": false,
+ "hold": false,
+ "blend_in": 5,
+ "blend_out": 6,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      -112,
+      -22,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "20": {
+     "value": [
+      -112,
+      -22,
+      -6
+     ],
+     "ease": "in_out_sine"
+    },
+    "32": {
+     "value": [
+      -112,
+      -22,
+      6
+     ],
+     "ease": "in_out_sine"
+    },
+    "44": {
+     "value": [
+      -112,
+      -22,
+      -4
+     ],
+     "ease": "in_out_sine"
+    },
+    "52": {
+     "value": [
+      -108,
+      -20,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_quad"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      -112,
+      22,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "20": {
+     "value": [
+      -112,
+      22,
+      6
+     ],
+     "ease": "in_out_sine"
+    },
+    "32": {
+     "value": [
+      -112,
+      22,
+      -6
+     ],
+     "ease": "in_out_sine"
+    },
+    "44": {
+     "value": [
+      -112,
+      22,
+      4
+     ],
+     "ease": "in_out_sine"
+    },
+    "52": {
+     "value": [
+      -108,
+      20,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_quad"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      10,
+      0,
+      -8
+     ],
+     "ease": "out_quad"
+    },
+    "32": {
+     "value": [
+      10,
+      0,
+      8
+     ],
+     "ease": "in_out_sine"
+    },
+    "52": {
+     "value": [
+      10,
+      0,
+      -4
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_quad"
+    }
+   }
+  }
+ }
+}

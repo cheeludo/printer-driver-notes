@@ -22,6 +22,14 @@ public final class FigureShapes {
     public static final String[] NAILS = {"None", "Pink", "Red", "Nude", "White", "Black", "Gold", "Lilac", "Coral", "Teal", "French"};
     public static final int[] NAIL_RGB = {0, 0xF27BB0, 0xC0182C, 0xD9A58F, 0xF4F1EC, 0x1B1820, 0xD9AE3C, 0xB49AE0, 0xF0785C, 0x2AA6A0, 0xFFF8F0};
 
+    /** Her jewelry with shaped hands and feet: a bracelet on each wrist, an anklet on each ankle, a ring on each ring finger. */
+    public static final String[] JEWELRY = {"None", "Gold", "Silver", "Rose gold", "Pearl"};
+    public static final int[] JEWELRY_RGB = {0, 0xE8B931, 0xD6DAE0, 0xE7A68F, 0xF2EDE0};
+
+    public static int clampJewelry(int i) {
+        return Math.floorMod(i, JEWELRY.length);
+    }
+
     public static int clampHands(int i) {
         return Math.floorMod(i, HANDS.length);
     }

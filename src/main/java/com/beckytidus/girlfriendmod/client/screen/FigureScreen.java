@@ -151,6 +151,10 @@ public class FigureScreen extends Screen {
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Nail polish on her fingers and toes (shows on bare hands and feet): "
                 + String.join(", ", com.beckytidus.girlfriendmod.content.FigureShapes.NAILS) + ". Click for the next one.")))
             .bounds(x + half + 4, y + 88, half, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Jewelry: " + com.beckytidus.girlfriendmod.content.FigureShapes.JEWELRY[girlfriend.getJewelry()]), b -> cycleJewelry())
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("A bracelet on each wrist, an anklet on each ankle and a ring on each ring finger (with Pretty hands): "
+                + String.join(", ", com.beckytidus.girlfriendmod.content.FigureShapes.JEWELRY) + ". Click for the next one.")))
+            .bounds(x, y + 110, half, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(left + 29, top + H - 26, 60, 20).build()); // (under her preview: the right side is full of rows)
     }
 
@@ -193,6 +197,14 @@ public class FigureScreen extends Screen {
         int v = com.beckytidus.girlfriendmod.content.FigureShapes.clampHands(girlfriend.getHandsFeet() + 1);
         girlfriend.setHandsFeet(v);
         send("hands_feet=" + v);
+        rebuildWidgets();
+    }
+
+    /** The next jewelry (none first). */
+    public void cycleJewelry() {
+        int v = com.beckytidus.girlfriendmod.content.FigureShapes.clampJewelry(girlfriend.getJewelry() + 1);
+        girlfriend.setJewelry(v);
+        send("jewelry=" + v);
         rebuildWidgets();
     }
 

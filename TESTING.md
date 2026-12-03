@@ -123,7 +123,11 @@ past the tests, a test that would have caught it is added in the same change.
    - Her hands and feet (`hands_feet`, with the 2 December places; logic test `herHandsAndFeetAreShapedAndTheNailsSitOnThem`):
      the Figure screen's "Hands & feet: Pretty" (the default) draws her arms shaped (slim wrist, a flatter palm,
      four separate fingers (the middle one longest), a thumb pointing forward on the inner edge) and a foot (slim
-     ankle, heel, the ball of the foot 1 forward, then five separate toes, the big toe on the inside); nail polish shows on bare fingers and toes only: barefoot in a bikini both get nails, in
+     ankle, heel, the ball of the foot 1 forward, then five separate toes, the big toe on the inside); jewelry (Figure screen "Jewelry": gold, silver, rose gold, pearl) puts a bracelet on each wrist, an
+     anklet on each ankle and a ring on each ring finger (drawn with Pretty hands only; logic: each goes round what
+     it's on, close to it); her two new emotes admire_nails (she looks at her nails, also when you pick a polish) and
+     show_off_hands (also when you pick jewelry) are in the life_emotes pictures and here;
+     nail polish shows on bare fingers and toes only: barefoot in a bikini both get nails, in
      sneakers the toes don't (her fingers still do); "Blocky" draws the plain arms and no nails; the screen's two
      buttons switch them, nothing on it is off the screen and no button's label is cut off. Pictures: whole, hands front and side, feet front and
      side, red/gold/French nails, sneakers, heart hands, holding a flower, sitting, blocky, the Figure screen. Logic:

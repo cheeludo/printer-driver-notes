@@ -1,0 +1,154 @@
+{
+ "_comment": "Her right hand up in front of her, fingers up, turning it to see her nails; then a look at the other one.",
+ "length": 60,
+ "loop": false,
+ "hold": false,
+ "blend_in": 5,
+ "blend_out": 6,
+ "bones": {
+  "right_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      -118,
+      -28,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "18": {
+     "value": [
+      -118,
+      -28,
+      -14
+     ],
+     "ease": "in_out_sine"
+    },
+    "28": {
+     "value": [
+      -118,
+      -28,
+      10
+     ],
+     "ease": "in_out_sine"
+    },
+    "38": {
+     "value": [
+      -110,
+      -24,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "52": {
+     "value": [
+      -110,
+      -24,
+      0
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_quad"
+    }
+   }
+  },
+  "left_arm": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "30": [
+     0,
+     0,
+     0
+    ],
+    "38": {
+     "value": [
+      -96,
+      30,
+      0
+     ],
+     "ease": "out_quad"
+    },
+    "52": {
+     "value": [
+      -96,
+      30,
+      6
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_quad"
+    }
+   }
+  },
+  "head": {
+   "rotation": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "8": {
+     "value": [
+      22,
+      -14,
+      -6
+     ],
+     "ease": "out_quad"
+    },
+    "28": {
+     "value": [
+      22,
+      -14,
+      -8
+     ],
+     "ease": "in_out_sine"
+    },
+    "38": {
+     "value": [
+      20,
+      10,
+      6
+     ],
+     "ease": "in_out_sine"
+    },
+    "52": {
+     "value": [
+      20,
+      10,
+      6
+     ],
+     "ease": "in_out_sine"
+    },
+    "60": {
+     "value": [
+      0,
+      0,
+      0
+     ],
+     "ease": "in_quad"
+    }
+   }
+  }
+ }
+}

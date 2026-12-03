@@ -1457,6 +1457,15 @@ class LogicTest {
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
         }
+        // jewelry: the bracelet round the wrist and the ring round the ring finger, each a little bigger than what it's on
+        for (int side : new int[]{-1, 1}) {
+            float[] br = (float[]) call("braceletOutline", side), wr = HFarm(6.75f), rg = (float[]) call("ringOutline", side);
+            float cx = side < 0 ? -0.5f : 0.5f;
+            assertTrue(br[0] < cx - wr[0] && br[1] > cx + wr[0] && br[2] < -wr[1] && br[3] > wr[1], "the bracelet goes round the wrist, side " + side);
+            assertTrue(br[0] > cx - wr[0] - 0.4f && br[1] < cx + wr[0] + 0.4f, "and sits close to it");
+            float[] f = com.beckytidus.girlfriendmod.client.parts.HandsFeet.fingers(side)[2];
+            assertTrue(rg[0] < f[0] && rg[1] > f[1] && rg[1] - rg[0] < (f[1] - f[0]) + 0.3f, "the ring round the ring finger, close");
+        }
         // the thumb: on the hand's inner edge (towards her body) for both arms, at the front, touching the hand
         for (int side : new int[]{-1, 1}) {
             float[] t = thumbBox(side);
@@ -1474,6 +1483,16 @@ class LogicTest {
             var m = com.beckytidus.girlfriendmod.client.parts.HandsFeet.class.getDeclaredMethod("arm", float.class);
             m.setAccessible(true);
             return (float[]) m.invoke(null, y);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static Object call(String name, int side) {
+        try {
+            var m = com.beckytidus.girlfriendmod.client.parts.HandsFeet.class.getDeclaredMethod(name, int.class);
+            m.setAccessible(true);
+            return m.invoke(null, side);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
