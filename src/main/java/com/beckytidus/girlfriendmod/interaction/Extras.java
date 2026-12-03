@@ -250,7 +250,7 @@ public class Extras {
             HomeLife.Home h = life.home().mainHome();
             if (h != null && h.dim.equals(owner.level().dimension().toString())) {
                 double far = Math.sqrt(owner.blockPosition().distSqr(BlockPos.of(h.sign)));
-                if (far > 150) {
+                if (far > 150 && !com.beckytidus.girlfriendmod.city.Here.cityWorld(gf.level())) {
                     duskDay = d;
                     gf.sayUrgent(gf.pick("The sun's going down and we're " + (int) far + " blocks from home... Bed or torches?",
                         "It's getting dark~ We're really far from home. Want to camp out together? *hopeful eyes*"));
@@ -313,6 +313,7 @@ public class Extras {
 
     private void spawnProof(ServerLevel level) {
         if (!gf.isZoneWorking() || !gf.inZone(gf.blockPosition())) return;
+        if (com.beckytidus.girlfriendmod.city.Here.cityWorld(level)) return; // no torches stuck on the city's buildings
         BlockPos c = gf.blockPosition();
         var r = gf.getRandom();
         for (int tries = 0; tries < 48; tries++) {

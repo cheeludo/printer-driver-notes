@@ -563,6 +563,7 @@ public final class InteractionSession {
         }
         SceneActions.cleanup(gf, player);
         if (def.id.equals("dinner")) Meals.onDinnerEnd(gf, player, ticksRun > 60);
+        gf.takeBackSetUp();
         gf.onInteractionFinished(def, complete);
         gf.refreshClothes();
         if (complete) gf.rememberOutfitMoment();

@@ -157,6 +157,7 @@ public class Helper {
             }
         }
         if (spot == null) return;
+        if (com.beckytidus.girlfriendmod.city.Here.cityWorld(gf.level())) return; // the city has its street lights
         if (!take(Items.TORCH, 1)) {
             boolean coal = take(Items.COAL, 1) || take(Items.CHARCOAL, 1);
             if (coal && take(Items.STICK, 1)) gf.keepItem(new ItemStack(Items.TORCH, 3));

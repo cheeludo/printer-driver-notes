@@ -532,6 +532,7 @@ public class GirlFriendEntity extends PathfinderMob {
         output.putInt("HandsFeet", getHandsFeet());
         output.putInt("NailColor", getNailColor());
         output.putInt("BodyJewelry", getBodyJewelry());
+        if (!setUp.isEmpty()) output.putString("GfSetUp", setUp.save());
         output.putInt("RearShape", getRearShape());
         output.putFloat("HipsSize", getHipsSize());
         output.putFloat("WaistSize", getWaistSize());
@@ -623,6 +624,7 @@ public class GirlFriendEntity extends PathfinderMob {
         setHandsFeet(input.getIntOr("HandsFeet", 1));
         setNailColor(input.getIntOr("NailColor", 0));
         setBodyJewelry(input.getIntOr("BodyJewelry", 0));
+        setUp = com.beckytidus.girlfriendmod.interaction.SetUp.Placed.load(input.getStringOr("GfSetUp", ""));
         setRearShape(input.getIntOr("RearShape", 0));
         setHipsSize(input.getFloatOr("HipsSize", 1f));
         setWaistSize(input.getFloatOr("WaistSize", 1f));
@@ -1031,6 +1033,7 @@ public class GirlFriendEntity extends PathfinderMob {
             if (distanceToSqr(owner) > 16 * 16) return false;
             if (getWorldTime() - lastGiftTick < scaledGiftInterval(GIFT_MIN_INTERVAL_TICKS)) return false;
             if (getRandom().nextInt(400) != 0) return false;
+            if (com.beckytidus.girlfriendmod.city.Here.cityWorld(level())) return false; // (not out of the city's planters)
             flower = findFlower();
             return flower != null;
         }
@@ -1116,6 +1119,7 @@ public class GirlFriendEntity extends PathfinderMob {
         long t0 = System.nanoTime();
         try {
             tickInner();
+            if (session == null && !setUp.isEmpty() && tickCount % 20 == 0) takeBackSetUp(); // left over (the game closed mid-scene)
             com.beckytidus.girlfriendmod.util.LookExport.tick(this);
             com.beckytidus.girlfriendmod.interaction.MommyMode.tick(this);
         } finally {
@@ -1391,8 +1395,19 @@ public class GirlFriendEntity extends PathfinderMob {
         return pool;
     }
 
+    /** For tests: one of the things she says idly. */
+    public String idleLineForTest(Player owner) {
+        return randomIdleLine(owner);
+    }
+
     private String randomIdleLine(Player owner) {
         long time = level().getOverworldClockTime() % 24000;
+        // in the city world: about the place you're at, or a place you could take her
+        if (com.beckytidus.girlfriendmod.city.Here.cityWorld(level()) && level() instanceof net.minecraft.server.level.ServerLevel sl && getRandom().nextFloat() < 0.45f) {
+            String here = com.beckytidus.girlfriendmod.city.Here.lineHere(sl.getServer(), owner.blockPosition(), getRandom());
+            if (here == null) here = com.beckytidus.girlfriendmod.city.Here.suggestion(sl.getServer(), null, getRandom());
+            if (here != null) return here;
+        }
         if (getRandom().nextFloat() < 0.12f) {
             String memory = life.memoryLine();
             if (memory != null) return memory;
@@ -1418,7 +1433,7 @@ public class GirlFriendEntity extends PathfinderMob {
                 "Can we go see the ocean together sometime?", "I saved you a spot next to me~", "I think about you a lot, you know.");
         }
         return pick("I love you. Just wanted you to hear it.", "Every day with you is my favorite day.", "Wherever you go, I'm going too.",
-            "You're my favorite person in every world.", "We should build a little house together. With a garden!",
+            "You're my favorite person in every world.", com.beckytidus.girlfriendmod.city.Here.cityWorld(level()) ? "Let's go out tonight~ just the two of us." : "We should build a little house together. With a garden!",
             "Do you remember when we first met? I was so shy.", "I'm really proud of you, " + callName(owner) + ".", "You're such a good boy, you know that? *squeezes you*");
     }
 
@@ -2166,6 +2181,16 @@ public class GirlFriendEntity extends PathfinderMob {
         InteractionSession.Furniture furniture = null;
         if (def.anchor != null) {
             furniture = InteractionSession.findFurniture(player, def.anchor);
+            if (furniture == null && setUp.isEmpty()) {
+                // none nearby (a city street, the beach...): she sets it up right here, and it goes away after
+                com.beckytidus.girlfriendmod.interaction.SetUp.Placed placed = com.beckytidus.girlfriendmod.interaction.SetUp.place(player, def.anchor);
+                if (!placed.isEmpty()) {
+                    setUp = placed;
+                    furniture = InteractionSession.findFurniture(player, def.anchor);
+                    if (furniture != null) say(pick("I brought one~ *sets it up*", "Right here is fine~ *sets it up*", "*sets everything up* There~"));
+                    else takeBackSetUp();
+                }
+            }
             if (furniture == null) {
                 if (def.anchor.minLength > 1) return "We need a longer table for that~ (at least " + def.anchor.minLength + " table pieces in a row)";
                 if (def.anchor.minDepth > 1) return "We need a 2x2 square of those for that~ (2 wide and 2 long, all facing the same way)";
@@ -2193,6 +2218,19 @@ public class GirlFriendEntity extends PathfinderMob {
         session.begin();
         if (def.id.equals("movie_night") && player instanceof ServerPlayer sp) life.sweet().popcorn(sp);
         return null;
+    }
+
+    /** Furniture she set up for the scene going on (taken away when it ends). */
+    private com.beckytidus.girlfriendmod.interaction.SetUp.Placed setUp = new com.beckytidus.girlfriendmod.interaction.SetUp.Placed(new java.util.LinkedHashMap<>());
+
+    public com.beckytidus.girlfriendmod.interaction.SetUp.Placed getSetUp() {
+        return setUp;
+    }
+
+    /** Takes back what she set up for a scene. */
+    public void takeBackSetUp() {
+        if (!setUp.isEmpty() && level() instanceof net.minecraft.server.level.ServerLevel sl)
+            com.beckytidus.girlfriendmod.interaction.SetUp.takeBack(sl, setUp);
     }
 
     private net.minecraft.world.phys.Vec3 sunsetSpot;

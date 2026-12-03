@@ -52,6 +52,7 @@ public class GatherGoal extends Goal {
     public boolean canUse() {
         int mode = gf.getGatherMode();
         if (mode == OFF || !(gf.level() instanceof ServerLevel)) return false;
+        if (com.beckytidus.girlfriendmod.city.Here.cityWorld(gf.level())) return false; // the city: no harvesting its farms and gardens
         Player owner = gf.getOwner();
         if (owner == null || !gf.isFollowingOwner() || gf.isSitting() || gf.isSulking() || gf.isInInteraction()) return false;
         if (gf.getTarget() != null || owner.distanceToSqr(gf) > 20 * 20) return false;

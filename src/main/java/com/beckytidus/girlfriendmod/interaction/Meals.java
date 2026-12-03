@@ -120,6 +120,9 @@ public final class Meals {
         start(gf, level, owner, k, day);
     }
 
+    /** For tests: meals she ordered in (the city world). */
+    public static int ORDERED_IN;
+
     private static void start(GirlFriendEntity gf, ServerLevel level, ServerPlayer owner, Kind k, long day) {
         InteractionDef dinner = GirlfriendContent.interaction("dinner");
         if (dinner == null || dinner.anchor == null) return;
@@ -135,12 +138,17 @@ public final class Meals {
         List<Container> sources = sources(gf, level, tableAt);
         List<String> missing = new ArrayList<>();
         for (Need n : recipe(k)) if (count(sources, n) < n.count) missing.add(n.name);
-        if (!missing.isEmpty()) {
+        if (!missing.isEmpty() && com.beckytidus.girlfriendmod.city.Here.cityWorld(level)) {
+            // the city: no raw beef to hunt for, she orders in (the food comes from the city)
+            missing.clear();
+            gf.sayUrgent(gf.pick("I ordered " + k.word + " in~ it's on the table ♥", "Takeout " + k.word + " tonight~ come sit with me!"));
+            ORDERED_IN++;
+        } else if (!missing.isEmpty()) {
             gf.sayUrgent(gf.pick("I wanted to make us " + k.word + "... but we're out of " + String.join(" and ", missing) + ". Could you bring some? ♥",
                 "No " + k.word + " today~ we need " + String.join(" and ", missing) + ". Put them in the fridge for me?"));
             return;
         }
-        for (Need n : recipe(k)) take(sources, n);
+        for (Need n : recipe(k)) if (count(sources, n) >= n.count) take(sources, n);
         State st = new State();
         st.kind = k;
         st.day = day;

@@ -1527,6 +1527,66 @@ class LogicTest {
     }
 
     @Test
+    void inTheCityWorldSheLivesInTheCity() throws java.io.IOException {
+        // her lines about places are for real places (a district / the city / airport / beach / club / garage), PG and
+        // nothing about survival chores
+        for (String id : com.beckytidus.girlfriendmod.city.Here.placeIds())
+            assertTrue(java.util.Set.of("city", "airport", "beach", "club", "garage").contains(id) || Districts.kind(id) != null, "no such place: " + id);
+        assertTrue(com.beckytidus.girlfriendmod.city.Here.placeIds().size() >= 25, "places she talks about");
+        for (String l : com.beckytidus.girlfriendmod.city.Here.aboutLines()) {
+            String low = l.toLowerCase(java.util.Locale.ROOT);
+            for (String bad : new String[]{"torch", "mining", "beef", "build a", "creeper", "zombie"}) assertFalse(low.contains(bad), l);
+        }
+        // the survival chores check for the city world: harvesting, picking flowers, torches (two kinds), the dusk
+        // "far from home" worry, dinner's shopping list, and her idle talk
+        String src = "src/main/java/com/beckytidus/girlfriendmod/";
+        java.util.Map<String, Integer> want = java.util.Map.of("interaction/GatherGoal.java", 1, "interaction/Helper.java", 1, "interaction/Extras.java", 2,
+            "interaction/Meals.java", 1, "entity/GirlFriendEntity.java", 3);
+        for (var e : want.entrySet()) {
+            String code = java.nio.file.Files.readString(java.nio.file.Path.of(src + e.getKey()));
+            int n = code.split("Here\\.cityWorld\\(", -1).length - 1;
+            assertTrue(n >= e.getValue(), e.getKey() + " checks for the city world " + n + " times, want " + e.getValue());
+        }
+    }
+
+    @Test
+    void everySceneThatNeedsFurnitureCanSetItUpAnywhere() throws java.io.IOException {
+        // a scene with a couch / beds / a long table... works on a city street too: she sets the furniture up (the right
+        // number of pieces in the right shape) and only the pool edge and the hot spring (they need water) can't be
+        String base = "src/main/resources/girlfriend-mod-content/";
+        int anchored = 0;
+        java.util.Set<String> cant = new java.util.TreeSet<>();
+        for (var e : json(base + "interactions/index.json").getAsJsonArray("files")) {
+            var def = com.beckytidus.girlfriendmod.interaction.InteractionDef.parse(e.getAsString(), json(base + "interactions/" + e.getAsString() + ".json"));
+            var a = def.anchor;
+            if (a == null) continue;
+            anchored++;
+            if (!com.beckytidus.girlfriendmod.interaction.SetUp.canSetUp(a)) {
+                cant.add(e.getAsString());
+                continue;
+            }
+            String b = a.block;
+            boolean known = b.equals("#minecraft:beds") || b.equals("#minecraft:stairs") || b.equals("#minecraft:slabs") || b.startsWith("minecraft:")
+                || b.startsWith("girlfriend-mod:") && java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/assets/girlfriend-mod/blockstates/" + b.substring(15) + ".json"));
+            assertTrue(known, e.getAsString() + ": no block to set up for " + b);
+            int[][] pieces = com.beckytidus.girlfriendmod.interaction.SetUp.pieces(a);
+            int want = Math.max(a.minLength, a.doubleBed ? 2 : 1) * a.minDepth;
+            assertEquals(want, pieces.length, e.getAsString() + " pieces");
+            assertArrayEquals(new int[]{0, 0}, pieces[0], e.getAsString() + " starts at the first piece");
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (int[] q : pieces) assertTrue(seen.add(q[0] + "," + q[1]), e.getAsString() + " pieces overlap");
+        }
+        assertTrue(anchored >= 40, "scenes with furniture: " + anchored);
+        assertEquals(java.util.Set.of("hot_spring", "pool_edge"), cant);
+        var two = com.beckytidus.girlfriendmod.interaction.InteractionDef.parse("x", com.google.gson.JsonParser.parseString(
+            "{\"anchor\":{\"block\":\"girlfriend-mod:picnic_blanket\",\"double\":true,\"min_depth\":2}}").getAsJsonObject());
+        assertEquals(4, com.beckytidus.girlfriendmod.interaction.SetUp.pieces(two.anchor).length, "a 2x2 square");
+        var table = com.beckytidus.girlfriendmod.interaction.InteractionDef.parse("x", com.google.gson.JsonParser.parseString(
+            "{\"anchor\":{\"block\":\"girlfriend-mod:dinner_table\",\"min_length\":3}}").getAsJsonObject());
+        assertEquals(3, com.beckytidus.girlfriendmod.interaction.SetUp.pieces(table.anchor).length, "a long table");
+    }
+
+    @Test
     void onlyTheSameHerSharesTheProfile() {
         var P = com.beckytidus.girlfriendmod.util.HerProfile.class;
         var tag = new net.minecraft.nbt.CompoundTag();

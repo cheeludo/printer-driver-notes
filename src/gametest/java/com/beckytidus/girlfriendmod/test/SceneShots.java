@@ -4884,6 +4884,11 @@ public class SceneShots implements FabricClientGameTest {
             // her hands and feet: shaped (slim wrists and ankles, a thumb, a foot), nail polish on bare hands and feet only,
             // the plain blocky ends when switched off, and the Figure screen's two new buttons
             test_hands_feet(ctx, sp);
+            // furniture scenes anywhere: on a bare floor she sets up the couch / beds / table... the scene starts on it, and
+            // when it ends every piece is gone again (nothing else touched); real furniture nearby is used as it is
+            test_set_up(ctx, sp);
+            // in the city world she lives in the city: no survival chatter, talk about the places you're at
+            test_city_life(ctx, sp);
             // Sunrise Outlets: the loop of shops under its skylight, six entrances, four anchors, the food court, parking
             test_outlet_mall(ctx, sp);
             // Los Angeles: every part of town built, the landmarks there, palms everywhere, the freeways up on legs
@@ -8545,6 +8550,232 @@ public class SceneShots implements FabricClientGameTest {
                 && gtKeys.equals("keys=gt_race_car_keys colour=black finish=1 gone=true");
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK gt_race_car {} speed={} stoppedAt={} parkedMoved={} (server: {}) drawn={} {} {}", gtSpawn, gtFast, gtStopped, gtStill, gtParkedServer, gtDrawn, gtKeys, gtOk ? "PASS" : "FAIL");
         }
+    }
+
+    /** Where the set-up scene being looked at is (for the camera). */
+    private static volatile Vec3 setUpAt;
+
+    private static void test_set_up(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (!TestPlan.want("set_up")) return;
+        sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+        ctx.waitTicks(20);
+        settle(ctx, 10, 300);
+        String[] scenes = {"couch_sit_together", "couch_lap", "good_morning", "sleep_together_right", "dinner", "stargazing", "hammock", "lap_sit", "blackjack_hand", "bath", "hot_tub", "wedding"};
+        StringBuilder out = new StringBuilder();
+        boolean ok = true;
+        // a bare floor: everything round you cleared, plain stone underfoot, nothing to sit on anywhere near
+        java.util.function.Function<Boolean, String> bare = withCouch -> sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (g == null) return "noGirl";
+            var lvl = (net.minecraft.server.level.ServerLevel) pl.level();
+            BlockPos c = BlockPos.containing(pl.getX(), Math.floor(pl.getY()), pl.getZ());
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-12, 0, -12), c.offset(12, 6, 12)))
+                lvl.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-12, -1, -12), c.offset(12, -1, 12)))
+                lvl.setBlock(p, net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState(), 2 | 16);
+            pl.teleportTo(lvl, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, java.util.Set.of(), 0f, 10f, true); // facing south
+            pl.setYRot(0f);
+            g.teleportTo(c.getX() + 0.5, c.getY(), c.getZ() - 1.5); // behind you
+            if (withCouch) {
+                var couch = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "couch")).defaultBlockState();
+                for (int dx = 0; dx < 2; dx++) {
+                    var st = couch.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
+                        ? couch.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH) : couch;
+                    lvl.setBlock(c.offset(dx - 1, 0, -4), st, 3);
+                }
+            }
+            return "ok";
+        });
+        for (String id : scenes) {
+            bare.apply(false);
+            ctx.waitTicks(5);
+            String start = sp.getServer().computeOnServer(server -> {
+                var g = SceneStage.girl();
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction(id);
+                if (g == null || def == null) return g == null ? "noGirl" : "noScene";
+                g.setRelationshipLevel(100);
+                g.setAffection(100);
+                g.setMoodLevel(100);
+                String why = g.startInteraction(pl, def, true);
+                var placed = g.getSetUp().blocks();
+                double x = 0, y = 0, z = 0;
+                for (BlockPos p : placed.keySet()) { x += p.getX() + 0.5; y += p.getY(); z += p.getZ() + 0.5; }
+                if (!placed.isEmpty()) setUpAt = new Vec3(x / placed.size(), y / placed.size() + 0.5, z / placed.size());
+                SET_UP_LAST.clear();
+                SET_UP_LAST.putAll(placed);
+                return (why == null && g.getSession() != null ? "started" : String.valueOf(why)) + "/" + placed.size();
+            });
+            ctx.waitTicks(40);
+            ctx.runOnClient(mc -> {
+                Vec3 at = setUpAt;
+                if (at == null || mc.player == null) return;
+                aimShot(mc, at.add(4.5, 3.2, 4.5), at);
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            });
+            ctx.waitTicks(4);
+            ctx.takeScreenshot("set_up_" + id);
+            String after = sp.getServer().computeOnServer(server -> {
+                var g = SceneStage.girl();
+                var pl = server.getPlayerList().getPlayers().get(0);
+                if (g == null) return "noGirl";
+                if (g.getSession() != null) g.getSession().stop(pl);
+                var lvl = (net.minecraft.server.level.ServerLevel) pl.level();
+                int left = 0;
+                for (BlockPos p : SET_UP_LAST.keySet()) if (!lvl.getBlockState(p).isAir()) left++;
+                return "left=" + left + (g.getSetUp().isEmpty() ? "" : " stillHeld=" + g.getSetUp().blocks().size()) + (g.getSession() == null ? "" : " stillOn");
+            });
+            String[] f = start.split("/");
+            int n = f.length > 1 ? Integer.parseInt(f[1]) : 0;
+            boolean good = f[0].equals("started") && n >= 1 && after.equals("left=0");
+            out.append(id).append('[').append(start).append(' ').append(after).append(good ? "] " : " FAIL] ");
+            ok &= good;
+            ctx.waitTicks(10);
+        }
+        // real furniture nearby: used as it is, nothing set up
+        bare.apply(true);
+        ctx.waitTicks(5);
+        String real = sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("couch_sit_together");
+            if (g == null || def == null) return "none";
+            String why = g.startInteraction(pl, def, true);
+            String r = (why == null ? "started" : why) + "/" + g.getSetUp().blocks().size();
+            if (g.getSession() != null) g.getSession().stop(pl);
+            return r;
+        });
+        boolean realOk = real.equals("started/0");
+        out.append("realCouch[").append(real).append(realOk ? "] " : " FAIL] ");
+        ok &= realOk;
+        // the hot spring needs its water: still a "find one" answer, and nothing put down
+        bare.apply(false);
+        String spring = sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var def = com.beckytidus.girlfriendmod.content.GirlfriendContent.interaction("hot_spring");
+            if (g == null || def == null) return "none";
+            String why = g.startInteraction(pl, def, true);
+            if (g.getSession() != null) g.getSession().stop(pl);
+            return (why == null ? "started" : "refused") + "/" + g.getSetUp().blocks().size();
+        });
+        boolean springOk = spring.equals("refused/0");
+        out.append("hotSpring[").append(spring).append(springOk ? "] " : " FAIL] ");
+        ok &= springOk;
+        // left behind (the game closed mid-scene): her next look round takes it away
+        String leftover = sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var lvl = (net.minecraft.server.level.ServerLevel) pl.level();
+            BlockPos p = pl.blockPosition().offset(3, 0, 3);
+            var couch = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", "couch"));
+            lvl.setBlock(p, couch.defaultBlockState(), 3);
+            var m = new java.util.LinkedHashMap<BlockPos, net.minecraft.world.level.block.Block>();
+            m.put(p, couch);
+            var saved = new com.beckytidus.girlfriendmod.interaction.SetUp.Placed(m).save();
+            var back = com.beckytidus.girlfriendmod.interaction.SetUp.Placed.load(saved);
+            SET_UP_LAST.clear();
+            SET_UP_LAST.putAll(back.blocks());
+            return saved + " -> " + back.blocks().size();
+        });
+        int taken = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var lvl = (net.minecraft.server.level.ServerLevel) pl.level();
+            var back = new com.beckytidus.girlfriendmod.interaction.SetUp.Placed(new java.util.LinkedHashMap<>(SET_UP_LAST));
+            int n = com.beckytidus.girlfriendmod.interaction.SetUp.takeBack(lvl, back);
+            for (BlockPos p : SET_UP_LAST.keySet()) if (!lvl.getBlockState(p).isAir()) n = -1;
+            return n;
+        });
+        boolean leftOk = leftover.endsWith("-> 1") && taken == 1;
+        out.append("saved[").append(leftover).append(" taken=").append(taken).append(leftOk ? "] " : " FAIL] ");
+        ok &= leftOk;
+        ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK set_up {}{}", out, ok ? "PASS" : "FAIL");
+    }
+
+    private static final java.util.Map<BlockPos, net.minecraft.world.level.block.Block> SET_UP_LAST = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static void test_city_life(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (!TestPlan.want("city_life")) return;
+        sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
+        ctx.waitTicks(20);
+        String r = sp.getServer().computeOnServer(server -> {
+            var g = SceneStage.girl();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (g == null) return "noGirl FAIL";
+            StringBuilder out = new StringBuilder();
+            boolean ok = true;
+            try {
+                com.beckytidus.girlfriendmod.city.Here.forceForTest = true;
+                g.setRelationshipLevel(100);
+                // what she says: never the survival chores, and often about this world's places
+                int survival = 0, placey = 0;
+                java.util.Set<String> about = new java.util.HashSet<>();
+                for (var l : com.beckytidus.girlfriendmod.city.Here.aboutLines()) about.add(l);
+                String bad = "";
+                for (int i = 0; i < 400; i++) {
+                    String l = g.idleLineForTest(pl);
+                    if (l == null) continue;
+                    String low = l.toLowerCase(java.util.Locale.ROOT);
+                    if (low.contains("torch") || low.contains("build a little house") || low.contains("bring some") || low.contains("mining")) {
+                        survival++;
+                        bad = l;
+                    }
+                    if (about.contains(l) || l.contains("We should go to") || l.contains("Take me to") || l.contains("I keep thinking about") || l.contains("Let's go find out")) placey++;
+                }
+                boolean talkOk = survival == 0 && placey >= 40;
+                out.append("talk[survival=").append(survival).append(bad.isEmpty() ? "" : " \"" + bad + "\"").append(" places=").append(placey).append(talkOk ? "] " : " FAIL] ");
+                ok &= talkOk;
+                // no harvesting or flower picking in the city
+                boolean wasOff = g.getGatherMode() == com.beckytidus.girlfriendmod.interaction.GatherGoal.OFF;
+                if (wasOff) g.cycleGatherMode();
+                boolean gather = new com.beckytidus.girlfriendmod.interaction.GatherGoal(g).canUse();
+                if (wasOff) g.cycleGatherMode();
+                out.append("gather[").append(gather).append(gather ? " FAIL] " : "] ");
+                ok &= !gather;
+                // dinner with an empty fridge: she orders in instead of asking for raw beef
+                var lvl = (net.minecraft.server.level.ServerLevel) pl.level();
+                BlockPos c = g.blockPosition();
+                var table = com.beckytidus.girlfriendmod.registry.ItemRegistry.DINNER_TABLE.defaultBlockState();
+                java.util.List<BlockPos> laid = new java.util.ArrayList<>();
+                for (int dx = -1; dx <= 1; dx++) {
+                    BlockPos p = c.offset(dx, 0, 3);
+                    lvl.setBlock(p, table, 3);
+                    laid.add(p);
+                }
+                int before = com.beckytidus.girlfriendmod.interaction.Meals.ORDERED_IN;
+                g.getStorage().clearContent();
+                if (g.getBackpack() != null) g.getBackpack().clearContent();
+                com.beckytidus.girlfriendmod.interaction.Meals.cookNow(g, pl, com.beckytidus.girlfriendmod.interaction.Meals.Kind.DINNER, false);
+                int plates = 0;
+                for (BlockPos p : BlockPos.betweenClosed(c.offset(-8, -2, -8), c.offset(8, 3, 8)))
+                    if (lvl.getBlockState(p).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.PLATE)) plates++;
+                int ordered = com.beckytidus.girlfriendmod.interaction.Meals.ORDERED_IN - before;
+                boolean mealOk = ordered == 1 && plates >= 1;
+                out.append("dinner[orderedIn=").append(ordered).append(" plates=").append(plates).append(mealOk ? "] " : " FAIL] ");
+                ok &= mealOk;
+                for (BlockPos p : BlockPos.betweenClosed(c.offset(-8, -2, -8), c.offset(8, 3, 8)))
+                    if (lvl.getBlockState(p).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.PLATE)) lvl.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                for (BlockPos p : laid) lvl.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                // and in a survival world she's her old self: asks for the beef, says the cosy survival things
+                com.beckytidus.girlfriendmod.city.Here.forceForTest = false;
+                int survivalLines = 0;
+                for (int i = 0; i < 400; i++) {
+                    String l = g.idleLineForTest(pl);
+                    if (l != null && l.contains("We should go to")) survivalLines = -1000;
+                }
+                out.append("survivalWorld[").append(survivalLines < 0 ? "city talk FAIL] " : "ok] ");
+                ok &= survivalLines >= 0;
+            } catch (Exception e) {
+                out.append("error ").append(e).append(" FAIL ");
+                ok = false;
+            } finally {
+                com.beckytidus.girlfriendmod.city.Here.forceForTest = null;
+            }
+            return out + (ok ? "PASS" : "FAIL");
+        });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_life {}", r);
     }
 
     private static void test_hands_feet(ClientGameTestContext ctx, TestSingleplayerContext sp) {
