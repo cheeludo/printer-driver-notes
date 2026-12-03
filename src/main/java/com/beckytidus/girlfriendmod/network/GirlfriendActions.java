@@ -88,8 +88,8 @@ public final class GirlfriendActions {
                         gf.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.byName("admire_nails"), 60);
                 }
                 case "jewelry" -> {
-                    gf.setJewelry((int) v);
-                    if (gf.getJewelry() > 0 && com.beckytidus.girlfriendmod.anim.Emotes.byName("show_off_hands") > 0)
+                    gf.setBodyJewelry((int) v);
+                    if (gf.getBodyJewelry() > 0 && com.beckytidus.girlfriendmod.anim.Emotes.byName("show_off_hands") > 0)
                         gf.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.byName("show_off_hands"), 60);
                 }
                 case "rear" -> gf.setRearSize(v);

@@ -52,7 +52,7 @@ public final class LookExport {
             o.addProperty("bellyShape", com.beckytidus.girlfriendmod.content.FigureShapes.BELLY[g.getBellyShape()]);
             o.addProperty("hands", com.beckytidus.girlfriendmod.content.FigureShapes.HANDS[g.getHandsFeet()]);
             o.addProperty("nails", com.beckytidus.girlfriendmod.content.FigureShapes.NAILS[g.getNailColor()]);
-            o.addProperty("jewelry", com.beckytidus.girlfriendmod.content.FigureShapes.JEWELRY[g.getJewelry()]);
+            o.addProperty("jewelry", com.beckytidus.girlfriendmod.content.FigureShapes.JEWELRY[g.getBodyJewelry()]);
             o.addProperty("updated", System.currentTimeMillis());
             all.add(g.getUUID().toString(), o);
             Files.writeString(f, new GsonBuilder().setPrettyPrinting().create().toJson(all));

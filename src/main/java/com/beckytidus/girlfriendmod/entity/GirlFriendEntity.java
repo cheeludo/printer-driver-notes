@@ -531,7 +531,7 @@ public class GirlFriendEntity extends PathfinderMob {
         output.putInt("BellyShape", getBellyShape());
         output.putInt("HandsFeet", getHandsFeet());
         output.putInt("NailColor", getNailColor());
-        output.putInt("Jewelry", getJewelry());
+        output.putInt("BodyJewelry", getBodyJewelry());
         output.putInt("RearShape", getRearShape());
         output.putFloat("HipsSize", getHipsSize());
         output.putFloat("WaistSize", getWaistSize());
@@ -622,7 +622,7 @@ public class GirlFriendEntity extends PathfinderMob {
         setBellyShape(input.getIntOr("BellyShape", 0));
         setHandsFeet(input.getIntOr("HandsFeet", 1));
         setNailColor(input.getIntOr("NailColor", 0));
-        setJewelry(input.getIntOr("Jewelry", 0));
+        setBodyJewelry(input.getIntOr("BodyJewelry", 0));
         setRearShape(input.getIntOr("RearShape", 0));
         setHipsSize(input.getFloatOr("HipsSize", 1f));
         setWaistSize(input.getFloatOr("WaistSize", 1f));
@@ -2398,11 +2398,12 @@ public class GirlFriendEntity extends PathfinderMob {
         entityData.set(HANDS_FEET, com.beckytidus.girlfriendmod.content.FigureShapes.clampHands(i));
     }
 
-    public int getJewelry() {
+    /** Her bracelets, anklets and rings drawn on shaped hands and feet (FigureShapes.JEWELRY; not the jewelry you give her). */
+    public int getBodyJewelry() {
         return entityData.get(JEWELRY);
     }
 
-    public void setJewelry(int i) {
+    public void setBodyJewelry(int i) {
         entityData.set(JEWELRY, com.beckytidus.girlfriendmod.content.FigureShapes.clampJewelry(i));
     }
 

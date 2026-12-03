@@ -152,7 +152,7 @@ public class GirlFriendEntityRenderer extends HumanoidMobRenderer<GirlFriendEnti
         state.bellyShape = entity.getBellyShape();
         state.handsFeet = entity.getHandsFeet();
         state.nailColor = entity.getNailColor();
-        state.jewelry = entity.getJewelry();
+        state.jewelry = entity.getBodyJewelry();
         state.hipsSize = entity.getHipsSize();
         state.waistSize = entity.getWaistSize();
         state.thighSize = entity.getThighSize();
