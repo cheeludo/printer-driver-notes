@@ -266,6 +266,20 @@ public final class FigureModel {
         float flare = Math.max(0, hipHalf - 3.9f);
         float t = s.thighs;
         Vector3f n = new Vector3f();
+        if (foot) {
+            // the shaped leg: one smooth surface from the hip to the sole (each row slants from its top outline to its
+            // bottom one, no steps), and the foot at the bottom
+            for (int k = 0; k < ROWS; k++) {
+                float y0 = 12f * k / ROWS, y1 = 12f * (k + 1) / ROWS;
+                float[] A = legOutline(s, side, y0, in), B = legOutline(s, side, y1, in);
+                float yy0 = k == 0 ? y0 - in : y0, yy1 = k == ROWS - 1 ? y1 + in : y1;
+                HandsFeet.frustum(pose, vc, n, light, overlay, A, B, yy0, yy1, U, 4, 4, V + 4 + y0, V + 4 + y1);
+                if (k == 0) quad(pose, vc, n, light, overlay, 0, -1, 0, A[0], yy0, A[3], A[1], yy0, A[3], A[1], yy0, A[2], A[0], yy0, A[2], U + 4, V, U + 8, V, U + 8, V + 4, U + 4, V + 4);
+                if (k == ROWS - 1) octagon(pose, vc, n, light, overlay, 1, yy1, B[0], B[1], B[2], B[3], B[4], U + 8, V, U + 12, V + 4);
+            }
+            HandsFeet.legsDrawn++;
+            return;
+        }
         for (int k = 0; k < ROWS; k++) {
             float y0 = 12f * k / ROWS, y1 = 12f * (k + 1) / ROWS, yc = (y0 + y1) / 2;
             float taper = yc < 7 ? (float) Math.pow(1 - yc / 7, 1.4) : 0;
@@ -274,15 +288,6 @@ public final class FigureModel {
             float inner = 0.22f * t * full;
             float front = 0.35f * t * full, back = 0.4f * t * full + 0.5f * s.rear * Math.max(0, 1 - yc / 3.5f);
             float x0 = side < 0 ? -2 - out : -2 - inner, x1 = side < 0 ? 2 + inner : 2 + out;
-            float toeRound = 0;
-            if (foot) {
-                float[] f = HandsFeet.foot(yc);
-                x0 += f[0];
-                x1 -= f[0];
-                back -= f[1];
-                front += f[2];
-                toeRound = f[3];
-            }
             x0 -= in;
             x1 += in;
             float z0 = -2 - front - in, z1 = 2 + back + in;
@@ -290,7 +295,6 @@ public final class FigureModel {
             float v0 = V + 4 + y0, v1 = V + 4 + y1;
             // rounded: the four corners are cut at an angle (more on her full thighs, a little all the way down)
             float c = Math.min(Math.min(x1 - x0, z1 - z0) * 0.3f, 0.45f + 0.7f * t * full);
-            if (toeRound > 0) c = Math.min(Math.min(x1 - x0, z1 - z0) * 0.42f, Math.max(c, toeRound));
             float d = 0.7071f;
             float cu = 4 * c / Math.max(0.01f, x1 - x0), cw = 4 * c / Math.max(0.01f, z1 - z0);   // how much texture each corner takes
             quad(pose, vc, n, light, overlay, 0, 0, -1, x0 + c, yy0, z0, x1 - c, yy0, z0, x1 - c, yy1, z0, x0 + c, yy1, z0, U + 4 + cu, v0, U + 8 - cu, v0, U + 8 - cu, v1, U + 4 + cu, v1);
@@ -307,6 +311,30 @@ public final class FigureModel {
             if (k == ROWS - 1) quad(pose, vc, n, light, overlay, 0, 1, 0, x0, yy1, z0, x1, yy1, z0, x1, yy1, z1, x0, yy1, z1, U + 8, V, U + 12, V, U + 12, V + 4, U + 8, V + 4);
             else if (!outer) octagon(pose, vc, n, light, overlay, 1, yy1, x0, x1, z0, z1, c, U + 4, v1 - 0.5f, U + 8, v1);
         }
+    }
+
+    /**
+     * The shaped leg's outline at height y (0 hip .. 12 sole): {x0, x1, z0, z1, corner}. The same curves as the plain
+     * leg's rows (the hip flare, full thighs, the rear), then HandsFeet.foot's ankle, heel and toes.
+     */
+    static float[] legOutline(Shape s, int side, float y, float in) {
+        float hipHalf = width(11.75f, s) / 2;
+        float flare = Math.max(0, hipHalf - 3.9f);
+        float t = s.thighs;
+        float yc = Math.clamp(y, 0f, 12f);
+        float taper = yc < 7 ? (float) Math.pow(1 - yc / 7, 1.4) : 0;
+        float full = yc < 10 ? (float) Math.sin(Math.PI * yc / 10) : 0;
+        float out = flare * taper + 0.55f * t * full * (yc < 5 ? Math.max(taper, 0.6f) : 1);
+        float inner = 0.22f * t * full;
+        float front = 0.35f * t * full, back = 0.4f * t * full + 0.5f * s.rear * Math.max(0, 1 - yc / 3.5f);
+        float x0 = side < 0 ? -2 - out : -2 - inner, x1 = side < 0 ? 2 + inner : 2 + out;
+        float[] f = HandsFeet.foot(yc);
+        x0 += f[0] - in;
+        x1 -= f[0] - in;
+        float z0 = -2 - front - f[2] - in, z1 = 2 + back - f[1] + in;
+        float c = Math.min(Math.min(x1 - x0, z1 - z0) * 0.3f, 0.45f + 0.7f * t * full);
+        if (f[3] > 0) c = Math.min(Math.min(x1 - x0, z1 - z0) * 0.42f, Math.max(c, f[3]));
+        return new float[]{x0, x1, z0, z1, c};
     }
 
     /** A flat ledge between two rows of a rounded leg: the same cut-corner outline (three strips), facing up (-1) or down (1). */

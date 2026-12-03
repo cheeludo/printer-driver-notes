@@ -27,7 +27,7 @@ public final class HandsFeet {
 
     private static final int ROWS = 24;
     /** For tests: arms and feet drawn the shaped way, and nails drawn. */
-    public static volatile long armsDrawn, handNailsDrawn, toeNailsDrawn;
+    public static volatile long armsDrawn, legsDrawn, handNailsDrawn, toeNailsDrawn;
 
     private static float smooth(float a, float b, float x) {
         float t = Math.clamp((x - a) / (b - a), 0f, 1f);
@@ -81,20 +81,22 @@ public final class HandsFeet {
         int U = side < 0 ? 40 : (outer ? 48 : 32), V = side < 0 ? (outer ? 32 : 16) : 48;
         float cx = side < 0 ? -0.5f : 0.5f;
         Vector3f n = new Vector3f();
+        // one smooth surface: each row slants from its top outline to its bottom one (no steps)
         for (int k = 0; k < ROWS; k++) {
-            float y0 = -2 + 12f * k / ROWS, y1 = -2 + 12f * (k + 1) / ROWS, yc = (y0 + y1) / 2;
-            float[] a = arm(yc);
-            float x0 = cx - a[0] - in, x1 = cx + a[0] + in, z0 = -a[1] - in, z1 = a[1] + in, c = a[2];
+            float y0 = -2 + 12f * k / ROWS, y1 = -2 + 12f * (k + 1) / ROWS;
+            float[] A = armOutline(cx, y0, in), B = armOutline(cx, y1, in);
             float yy0 = k == 0 ? y0 - in : y0, yy1 = k == ROWS - 1 ? y1 + in : y1;
-            float v0 = V + 4 + (y0 + 2), v1 = V + 4 + (y1 + 2);
-            ring(pose, vc, n, light, overlay, x0, x1, z0, z1, yy0, yy1, c, U, 4, 3, v0, v1);
-            if (k == 0) FigureModel.quad(pose, vc, n, light, overlay, 0, -1, 0, x0, yy0, z1, x1, yy0, z1, x1, yy0, z0, x0, yy0, z0, U + 4, V, U + 7, V, U + 7, V + 4, U + 4, V + 4);
-            else if (!outer) FigureModel.octagon(pose, vc, n, light, overlay, -1, yy0, x0, x1, z0, z1, c, U + 4, v0, U + 7, v0 + 0.5f);
-            if (k == ROWS - 1) octagonCap(pose, vc, n, light, overlay, yy1, x0, x1, z0, z1, c, U + 7, V, U + 10, V + 4);
-            else if (!outer) FigureModel.octagon(pose, vc, n, light, overlay, 1, yy1, x0, x1, z0, z1, c, U + 4, v1 - 0.5f, U + 7, v1);
+            frustum(pose, vc, n, light, overlay, A, B, yy0, yy1, U, 4, 3, V + 4 + (y0 + 2), V + 4 + (y1 + 2));
+            if (k == 0) FigureModel.quad(pose, vc, n, light, overlay, 0, -1, 0, A[0], yy0, A[3], A[1], yy0, A[3], A[1], yy0, A[2], A[0], yy0, A[2], U + 4, V, U + 7, V, U + 7, V + 4, U + 4, V + 4);
+            if (k == ROWS - 1) octagonCap(pose, vc, n, light, overlay, yy1, B[0], B[1], B[2], B[3], B[4], U + 7, V, U + 10, V + 4);
         }
         if (!outer) thumb(pose, vc, n, side, U, V, light, overlay);
         armsDrawn++;
+    }
+
+    private static float[] armOutline(float cx, float y, float in) {
+        float[] a = arm(Math.clamp(y, -2f, 10f));
+        return new float[]{cx - a[0] - in, cx + a[0] + in, -a[1] - in, a[1] + in, a[2]};
     }
 
     /** The thumb's box, in arm space: {x0, x1, y0, y1, z0, z1}. On the inner front edge of the hand (towards her body). */
@@ -209,7 +211,7 @@ public final class HandsFeet {
             }
             if (img != null) {
                 int k = Math.max(1, img.getWidth() / 64);
-                int[] face = FigureModel.avg(img, 9 * k, 12 * k, 11 * k, 14 * k);
+                int[] face = skinTone(img, k);
                 // fingertips: the bottom pixel row of each arm's front (right arm 44..47, left arm 36..39)
                 boolean hands = skin(img, k, 44, 31, 47, face) && skin(img, k, 36, 63, 39, face) && clear(img, k, 44, 47, 47) && clear(img, k, 52, 63, 55);
                 // toes: the bottom pixel row of each leg's front (right 4..8, left 20..24), nothing on the outer layer
@@ -226,7 +228,30 @@ public final class HandsFeet {
 
     private static boolean skin(com.mojang.blaze3d.platform.NativeImage img, int k, int x0, int y, int x1, int[] face) {
         int[] c = FigureModel.avg(img, x0 * k, y * k, x1 * k, (y + 1) * k);
-        return Math.abs(c[0] - face[0]) + Math.abs(c[1] - face[1]) + Math.abs(c[2] - face[2]) < 60;
+        return Math.abs(c[0] - face[0]) + Math.abs(c[1] - face[1]) + Math.abs(c[2] - face[2]) < 75;
+    }
+
+    /**
+     * Her skin's colour: the commonest light colour on her face (eyes, brows, lips and hair round the edge are the
+     * smaller part of it). An average of a corner of the face once caught her hair instead.
+     */
+    static int[] skinTone(com.mojang.blaze3d.platform.NativeImage img, int k) {
+        java.util.Map<Integer, long[]> buckets = new java.util.HashMap<>();
+        for (int y = 8 * k; y < 16 * k && y < img.getHeight(); y++)
+            for (int x = 8 * k; x < 16 * k && x < img.getWidth(); x++) {
+                int c = img.getPixel(x, y);
+                if ((c >>> 24) < 128) continue;
+                int r = c >> 16 & 0xFF, g = c >> 8 & 0xFF, b = c & 0xFF;
+                if (r + g + b < 240) continue;
+                long[] acc = buckets.computeIfAbsent((r / 24) << 16 | (g / 24) << 8 | b / 24, q -> new long[4]);
+                acc[0] += r;
+                acc[1] += g;
+                acc[2] += b;
+                acc[3]++;
+            }
+        long[] best = null;
+        for (long[] acc : buckets.values()) if (best == null || acc[3] > best[3]) best = acc;
+        return best == null ? new int[]{-999, -999, -999} : new int[]{(int) (best[0] / best[3]), (int) (best[1] / best[3]), (int) (best[2] / best[3])};
     }
 
     /** Nothing (or next to nothing) painted on the outer layer over this row. */
@@ -257,6 +282,30 @@ public final class HandsFeet {
         FigureModel.quad(pose, vc, n, light, overlay, dd, 0, -dd, x1 - c, yy0, z0, x1, yy0, z0 + c, x1, yy1, z0 + c, x1 - c, yy1, z0, R - cu, v0, R + cw, v0, R + cw, v1, R - cu, v1);
         FigureModel.quad(pose, vc, n, light, overlay, dd, 0, dd, x1, yy0, z1 - c, x1 - c, yy0, z1, x1 - c, yy1, z1, x1, yy1, z1 - c, B - cw, v0, B + cu, v0, B + cu, v1, B - cw, v1);
         FigureModel.quad(pose, vc, n, light, overlay, -dd, 0, dd, x0 + c, yy0, z1, x0, yy0, z1 - c, x0, yy1, z1 - c, x0 + c, yy1, z1, E - cu, v0, E, v0, E, v1, E - cu, v1);
+    }
+
+    /**
+     * One row of a rounded shape whose outline changes from top {@code A} to bottom {@code B} (each {x0, x1, z0, z1,
+     * corner}): four slanted sides and four cut corners, textured like a box of depth d and width w (the corners take
+     * their share of the texture from the row's middle).
+     */
+    static void frustum(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float[] A, float[] B, float yy0, float yy1,
+                        int U, int d, int w, float v0, float v1) {
+        float dd = 0.7071f;
+        float xw = (A[1] - A[0] + B[1] - B[0]) / 2, zw = (A[3] - A[2] + B[3] - B[2]) / 2, c = (A[4] + B[4]) / 2;
+        float cu = w * c / Math.max(0.01f, xw), cw = d * c / Math.max(0.01f, zw);
+        float F = U + d, R = U + d + w, Bk = U + 2 * d + w, E = U + 2 * d + 2 * w;
+        float ax0 = A[0], ax1 = A[1], az0 = A[2], az1 = A[3], ac = A[4], bx0 = B[0], bx1 = B[1], bz0 = B[2], bz1 = B[3], bc = B[4];
+        // front, back, -x side, +x side
+        FigureModel.quad(pose, vc, n, light, overlay, 0, 0, -1, ax0 + ac, yy0, az0, ax1 - ac, yy0, az0, bx1 - bc, yy1, bz0, bx0 + bc, yy1, bz0, F + cu, v0, R - cu, v0, R - cu, v1, F + cu, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, 0, 0, 1, ax1 - ac, yy0, az1, ax0 + ac, yy0, az1, bx0 + bc, yy1, bz1, bx1 - bc, yy1, bz1, Bk + cu, v0, E - cu, v0, E - cu, v1, Bk + cu, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, -1, 0, 0, ax0, yy0, az1 - ac, ax0, yy0, az0 + ac, bx0, yy1, bz0 + bc, bx0, yy1, bz1 - bc, U + cw, v0, F - cw, v0, F - cw, v1, U + cw, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, 1, 0, 0, ax1, yy0, az0 + ac, ax1, yy0, az1 - ac, bx1, yy1, bz1 - bc, bx1, yy1, bz0 + bc, R + cw, v0, Bk - cw, v0, Bk - cw, v1, R + cw, v1);
+        // the cut corners: front-left, front-right, back-right, back-left
+        FigureModel.quad(pose, vc, n, light, overlay, -dd, 0, -dd, ax0, yy0, az0 + ac, ax0 + ac, yy0, az0, bx0 + bc, yy1, bz0, bx0, yy1, bz0 + bc, F - cw, v0, F + cu, v0, F + cu, v1, F - cw, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, dd, 0, -dd, ax1 - ac, yy0, az0, ax1, yy0, az0 + ac, bx1, yy1, bz0 + bc, bx1 - bc, yy1, bz0, R - cu, v0, R + cw, v0, R + cw, v1, R - cu, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, dd, 0, dd, ax1, yy0, az1 - ac, ax1 - ac, yy0, az1, bx1 - bc, yy1, bz1, bx1, yy1, bz1 - bc, Bk - cw, v0, Bk + cu, v0, Bk + cu, v1, Bk - cw, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, -dd, 0, dd, ax0 + ac, yy0, az1, ax0, yy0, az1 - ac, bx0, yy1, bz1 - bc, bx0 + bc, yy1, bz1, E - cu, v0, E, v0, E, v1, E - cu, v1);
     }
 
     /** The flat end under the fingertips: the rounded outline, all of it (base and outer layer). */

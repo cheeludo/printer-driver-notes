@@ -8589,6 +8589,7 @@ public class SceneShots implements FabricClientGameTest {
         // barefoot in a bikini with pink polish: shaped arms, nails on her fingers and toes
         dress.accept("rose_gold_bikini", 1);
         long a0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn);
+        long l0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.legsDrawn);
         long h0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn);
         long t0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn);
         pic.accept("hands_feet_whole", WHOLE);
@@ -8597,6 +8598,7 @@ public class SceneShots implements FabricClientGameTest {
         pic.accept("hands_feet_feet", FEET);
         pic.accept("hands_feet_feet_side", new float[]{0.4f, 0.06f, 1.0f, 80});
         long arms = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn) - a0;
+        long legs = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.legsDrawn) - l0;
         long handNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn) - h0;
         long toeNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn) - t0;
         // other colours: red, gold, french
@@ -8628,10 +8630,10 @@ public class SceneShots implements FabricClientGameTest {
         // switched off: the plain blocky arms, no shaped arms drawn, no nails
         sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) g.setHandsFeet(0); });
         ctx.waitTicks(10);
-        long a2 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn);
+        long a2 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn + com.beckytidus.girlfriendmod.client.parts.HandsFeet.legsDrawn);
         long n2 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn + com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn);
         pic.accept("hands_feet_blocky", WHOLE);
-        long blockyArms = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn) - a2;
+        long blockyArms = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn + com.beckytidus.girlfriendmod.client.parts.HandsFeet.legsDrawn) - a2;
         long blockyNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn + com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn) - n2;
         // the Figure screen: its two buttons switch them, and everything on it fits on the screen
         String screen = ctx.computeOnClient(mc -> {
@@ -8646,11 +8648,14 @@ public class SceneShots implements FabricClientGameTest {
             fs.toggleHands();
             fs.cycleNails();
             int after = g.getHandsFeet(), na = g.getNailColor();
-            int off = 0;
+            int off = 0, wide = 0;
             for (var w : fs.children())
-                if (w instanceof net.minecraft.client.gui.components.AbstractWidget aw
-                    && (aw.getX() < 0 || aw.getY() < 0 || aw.getX() + aw.getWidth() > fs.width || aw.getY() + aw.getHeight() > fs.height)) off++;
-            return "hands " + before + ">" + after + " nails " + nb + ">" + na + " offScreen=" + off + " panel=" + fs.H + "/" + fs.height;
+                if (w instanceof net.minecraft.client.gui.components.AbstractWidget aw) {
+                    if (aw.getX() < 0 || aw.getY() < 0 || aw.getX() + aw.getWidth() > fs.width || aw.getY() + aw.getHeight() > fs.height) off++;
+                    // (a label cut off at the button's edge: "Hands & feet: Pr" once)
+                    if (aw instanceof net.minecraft.client.gui.components.Button && mc.font.width(aw.getMessage()) > aw.getWidth() - 6) wide++;
+                }
+            return "hands " + before + ">" + after + " nails " + nb + ">" + na + " offScreen=" + off + " cutLabels=" + wide + " panel=" + fs.H + "/" + fs.height;
         });
         ctx.waitTicks(10);
         ctx.takeScreenshot("hands_feet_figure_screen");
@@ -8658,10 +8663,10 @@ public class SceneShots implements FabricClientGameTest {
         sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) { g.setHandsFeet(1); g.setNailColor(0); } });
         sp.getServer().runOnServer(SceneStage::stop);
         ctx.waitTicks(10);
-        boolean ok = arms > 0 && handNails > 0 && toeNails > 0 && shodToes == 0 && shodHands > 0 && blockyArms == 0 && blockyNails == 0
-            && screen.matches("hands 0>1 nails 1>2 offScreen=0 panel=.*");
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hands_feet armsDrawn={} handNails={} toeNails={} inSneakers: toes={} hands={} blocky: arms={} nails={} screen: {} {}",
-            arms, handNails, toeNails, shodToes, shodHands, blockyArms, blockyNails, screen, ok ? "PASS" : "FAIL");
+        boolean ok = arms > 0 && legs > 0 && handNails > 0 && toeNails > 0 && shodToes == 0 && shodHands > 0 && blockyArms == 0 && blockyNails == 0
+            && screen.matches("hands 0>1 nails 1>2 offScreen=0 cutLabels=0 panel=.*");
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hands_feet armsDrawn={} legsDrawn={} handNails={} toeNails={} inSneakers: toes={} hands={} blocky: arms={} nails={} screen: {} {}",
+            arms, legs, handNails, toeNails, shodToes, shodHands, blockyArms, blockyNails, screen, ok ? "PASS" : "FAIL");
     }
 
     private static void test_formula_car(ClientGameTestContext ctx, TestSingleplayerContext sp) {

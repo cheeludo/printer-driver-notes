@@ -143,11 +143,11 @@ public class FigureScreen extends Screen {
                 .bounds(x + bi * (half + 4), y + 66, half, 18).build());
         }
         // her hands and feet: shaped or the plain blocky ends; and nail polish (on bare hands and feet)
-        addRenderableWidget(Button.builder(Component.literal("Hands & feet: " + com.beckytidus.girlfriendmod.content.FigureShapes.HANDS[girlfriend.getHandsFeet()]), b -> toggleHands())
-            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Pretty: slim wrists and ankles, a hand with a thumb and tapered fingers, a shaped foot. "
+        addRenderableWidget(Button.builder(Component.literal("Hands: " + com.beckytidus.girlfriendmod.content.FigureShapes.HANDS[girlfriend.getHandsFeet()]), b -> toggleHands())
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Her hands and feet. Pretty: slim wrists and ankles, a hand with a thumb and tapered fingers, a shaped foot. "
                 + "Blocky: the plain square ends. Click to switch.")))
             .bounds(x, y + 88, half, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("Nails: " + com.beckytidus.girlfriendmod.content.FigureShapes.NAILS[girlfriend.getNailColor()] + " ▾"), b -> cycleNails())
+        addRenderableWidget(Button.builder(Component.literal("Nails: " + com.beckytidus.girlfriendmod.content.FigureShapes.NAILS[girlfriend.getNailColor()]), b -> cycleNails())
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Nail polish on her fingers and toes (shows on bare hands and feet): "
                 + String.join(", ", com.beckytidus.girlfriendmod.content.FigureShapes.NAILS) + ". Click for the next one.")))
             .bounds(x + half + 4, y + 88, half, 18).build());
@@ -234,8 +234,8 @@ public class FigureScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractRenderState(g, mouseX, mouseY, a);
-        HerPreview.draw(g, left + 8, top + 8, left + 110, top + H - 42, 52, girlfriend);
-        g.text(font, "♥ Her figure", left + 120, top + 10, PINK, false);
+        HerPreview.draw(g, left + 8, top + 24, left + 110, top + H - 42, 50, girlfriend);
+        g.text(font, "♥ Her figure", left + 12, top + 11, PINK, false); // (over her preview: the right side is all rows)
         g.text(font, "drag to turn her", left + 59 - font.width("drag to turn her") / 2, top + H - 38, MUTED, false);
     }
 

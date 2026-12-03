@@ -1392,6 +1392,28 @@ class LogicTest {
         assertEquals(com.beckytidus.girlfriendmod.content.FigureShapes.NAILS.length, com.beckytidus.girlfriendmod.content.FigureShapes.NAIL_RGB.length);
         assertEquals(0, com.beckytidus.girlfriendmod.content.FigureShapes.clampNails(com.beckytidus.girlfriendmod.content.FigureShapes.NAILS.length));
         assertEquals(1, com.beckytidus.girlfriendmod.content.FigureShapes.clampHands(1));
+        // the shaped leg is one smooth surface: from row to row (half a pixel) no edge jumps, for her default figure and a
+        // full one, both legs; and the sole is where the leg ends (12), the toes in front of the knee's front
+        try {
+            var lo = com.beckytidus.girlfriendmod.client.parts.FigureModel.class.getDeclaredMethod("legOutline",
+                com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape.class, int.class, float.class, float.class);
+            lo.setAccessible(true);
+            for (var shape : new com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape[]{new com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape(1, 1, 1, 1),
+                new com.beckytidus.girlfriendmod.client.parts.FigureModel.Shape(1.9f, 1.3f, 1.9f, 1.8f)})
+                for (int side : new int[]{-1, 1}) {
+                    float[] prev = null;
+                    for (float y = 0; y <= 12.001f; y += 0.5f) {
+                        float[] o = (float[]) lo.invoke(null, shape, side, y, 0f);
+                        assertTrue(o[1] - o[0] > 2.5f && o[3] - o[2] > 2.5f && o[4] >= 0 && 2 * o[4] < Math.min(o[1] - o[0], o[3] - o[2]), "a sound outline at " + y);
+                        if (prev != null) for (int q = 0; q < 4; q++) assertTrue(Math.abs(o[q] - prev[q]) < 0.8f, "no jump at " + y + " (" + q + ")");
+                        prev = o;
+                    }
+                    float[] knee = (float[]) lo.invoke(null, shape, side, 8f, 0f), sole = (float[]) lo.invoke(null, shape, side, 12f, 0f);
+                    assertTrue(sole[2] < knee[2] - 1.2f, "the toes reach out in front");
+                }
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
         // the thumb: on the hand's inner edge (towards her body) for both arms, at the front, touching the hand
         for (int side : new int[]{-1, 1}) {
             float[] t = thumbBox(side);
