@@ -8649,9 +8649,11 @@ public class SceneShots implements FabricClientGameTest {
         // in sneakers: her feet covered, so no toenails (the fingers keep theirs)
         dress.accept("sneakers", 1);
         long t1 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn);
+        long toesShod0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toesDrawn);
         long h1 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn);
         pic.accept("hands_feet_sneakers", FEET);
-        long shodToes = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn) - t1;
+        long shodToes = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn) - t1
+            + ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toesDrawn) - toesShod0; // (no nails and no separate toes in shoes)
         long shodHands = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn) - h1;
         // in poses: hands together at her chest, holding a flower, sitting
         dress.accept("rose_gold_bikini", 1);

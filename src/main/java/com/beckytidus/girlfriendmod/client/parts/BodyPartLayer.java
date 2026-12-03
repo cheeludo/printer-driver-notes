@@ -177,7 +177,9 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         boolean pretty = g.handsFeet == 1;
         int polish = g.nailColor > 0 && g.nailColor < com.beckytidus.girlfriendmod.content.FigureShapes.NAIL_RGB.length
             ? com.beckytidus.girlfriendmod.content.FigureShapes.NAIL_RGB[g.nailColor] : -1;
-        int[] bare = polish >= 0 ? HandsFeet.bare(texture) : new int[]{0, 0};
+        int[] bare = pretty ? HandsFeet.bare(texture) : new int[]{0, 0};
+        // separate toes on bare feet only (in shoes they looked like toe shoes)
+        boolean toes = bare[1] == 1;
         int jewel = pretty && g.jewelry > 0 && g.jewelry < com.beckytidus.girlfriendmod.content.FigureShapes.JEWELRY_RGB.length
             ? com.beckytidus.girlfriendmod.content.FigureShapes.JEWELRY_RGB[g.jewelry] : -1;
         ModelPart[] legs = {m.rightLeg, m.leftLeg};
@@ -186,7 +188,7 @@ public class BodyPartLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             int side = i == 0 ? -1 : 1;
             poseStack.pushPose();
             legs[i].translateAndRotate(poseStack);
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, false, pretty, light, overlay));
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, false, pretty, toes, light, overlay));
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, vc) -> FigureModel.leg(pose, vc, shape, side, true, pretty, light, overlay));
             if (pretty && polish >= 0 && bare[1] == 1)
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(NAIL), (pose, vc) -> HandsFeet.toeNails(pose, vc, side, polish, light, overlay));

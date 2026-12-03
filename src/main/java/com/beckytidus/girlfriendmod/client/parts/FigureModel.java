@@ -260,6 +260,11 @@ public final class FigureModel {
 
     /** {@code foot}: a shaped foot at the bottom (a slim ankle, the heel, the toes reaching forward: HandsFeet.foot). */
     public static void leg(PoseStack.Pose pose, VertexConsumer vc, Shape s, int side, boolean outer, boolean foot, int light, int overlay) {
+        leg(pose, vc, s, side, outer, foot, true, light, overlay);
+    }
+
+    /** {@code toes}: separate toes on the foot (bare feet; in shoes the foot ends in one rounded toe). */
+    public static void leg(PoseStack.Pose pose, VertexConsumer vc, Shape s, int side, boolean outer, boolean foot, boolean toes, int light, int overlay) {
         float in = outer ? 0.25f : 0f;
         int U = side < 0 ? 0 : (outer ? 0 : 16), V = side < 0 ? (outer ? 32 : 16) : 48;
         float hipHalf = width(11.75f, s) / 2;
@@ -277,7 +282,7 @@ public final class FigureModel {
                 if (k == 0) quad(pose, vc, n, light, overlay, 0, -1, 0, A[0], yy0, A[3], A[1], yy0, A[3], A[1], yy0, A[2], A[0], yy0, A[2], U + 4, V, U + 8, V, U + 8, V + 4, U + 4, V + 4);
                 if (k == ROWS - 1) octagon(pose, vc, n, light, overlay, 1, yy1, B[0], B[1], B[2], B[3], B[4], U + 8, V, U + 12, V + 4);
             }
-            if (!outer) HandsFeet.drawToes(pose, vc, side, U, V, light, overlay);
+            if (!outer && toes) HandsFeet.drawToes(pose, vc, side, U, V, light, overlay);
             HandsFeet.legsDrawn++;
             return;
         }

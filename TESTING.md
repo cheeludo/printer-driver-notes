@@ -131,7 +131,7 @@ past the tests, a test that would have caught it is added in the same change.
      it's on, close to it); her two new emotes admire_nails (she looks at her nails, also when you pick a polish) and
      show_off_hands (also when you pick jewelry) are in the life_emotes pictures and here;
      nail polish shows on bare fingers and toes only: barefoot in a bikini both get nails, in
-     sneakers the toes don't (her fingers still do); "Blocky" draws the plain arms and no nails; the screen's two
+     sneakers the toes don't, and the foot has no separate toes (they looked like toe shoes) (her fingers still do); "Blocky" draws the plain arms and no nails; the screen's two
      buttons switch them, nothing on it is off the screen and no button's label is cut off. Pictures: whole, hands front and side, feet front and
      side, red/gold/French nails, sneakers, heart hands, holding a flower, sitting, blocky, the Figure screen. Logic:
      the shaped leg is one smooth surface (no edge jumps over half a pixel from row to row, the toes
