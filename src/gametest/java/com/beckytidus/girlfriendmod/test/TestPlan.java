@@ -20,7 +20,7 @@ final class TestPlan {
     /** Tests that build on the city (in this order), so they always run together, after city_build. */
     static final List<String> CITY = List.of("city_build", "city_casino", "city_airport", "vehicle_jet", "vehicle_muscle", "qol_travel", "fast_travel", "bar_drinks",
         "city_traffic", "car_customs", "heli_fly", "city_club", "chauffeur", "limo", "private_jet", "train", "street_race", "city_beach", "city_police", "city_courier", "city_date",
-        "city_properties", "night_drive", "city_map", "city_districts", "city_roads");
+        "city_properties", "night_drive", "city_map", "city_districts", "city_streaming", "city_roads");
     /** The districts and their features: each builds its own. */
     static final List<String> DISTRICTS = List.of("new_places", "countryside", "coast", "ocean", "neon_city", "fitness_club", "coral_bay", "snowpeak", "drift_park", "downtown", "sky_planes", "theme_park", "suburbs", "makeout", "big_rigs", "street_signals",
         "industry_farms", "city_talk", "luxe_mall", "phone_apps", "sports_park", "civic_help", "real_input", "save_reload", "date_days");

@@ -3874,6 +3874,8 @@ public class SceneShots implements FabricClientGameTest {
                 stageCheck(ctx, sp, "city_districts");
             }
             // the highway interchange: three levels of road, ramps between, cars on all of them; and driving up a parking garage
+            // driving and flying fast across the city: the chunks around you are always there on your screen (no holes)
+            test_city_streaming(ctx, sp);
             if (TestPlan.want("city_roads")) {
                 sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
                 ctx.waitTicks(20);
@@ -8788,6 +8790,71 @@ public class SceneShots implements FabricClientGameTest {
             return out + (ok ? "PASS" : "FAIL");
         });
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_life {}", r);
+    }
+
+    private static void test_city_streaming(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (!TestPlan.want("city_streaming")) return;
+        String setup = sp.getServer().computeOnServer(server -> {
+            var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+            if (place == null || place.span() <= 0) return "nocity";
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.getVehicle() != null) pl.stopRiding();
+            var lvl = server.overworld();
+            var at = com.beckytidus.girlfriendmod.command.Travel.cityStreet(place);
+            pl.teleportTo(lvl, at.getX() + 0.5, at.getY(), place.z0() + 20.5, java.util.Set.of(), 0, 0, true);
+            var car = new com.beckytidus.girlfriendmod.entity.CarEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.SPORTS_CAR, lvl);
+            car.snapTo(at.getX() + 0.5, at.getY(), place.z0() + 20.5, 0, 0);
+            lvl.addFreshEntity(car);
+            pl.startRiding(car);
+            return "ok " + at.getX() + " " + place.z0() + " " + place.span();
+        });
+        ctx.runOnClient(mc -> { mc.gui.setScreen(null); restore(mc); });
+        ctx.waitTicks(60);
+        StringBuilder out = new StringBuilder(setup).append(' ');
+        boolean ok = setup.startsWith("ok");
+        // {blocks a tick, how far}: the sports car flat out, then jet speed with the afterburner
+        double[][] runs = {{1.8, 700}, {3.6, 700}};
+        int runNo = 0;
+        for (double[] run : runs) {
+            int n = (int) (run[1] / run[0]);
+            int worst = 0, holesTotal = 0, checks = 0;
+            double v = run[0];
+            boolean back = runNo++ % 2 == 1;
+            for (int t = 0; t < n && ok; t++) {
+                int tt = t;
+                sp.getServer().runOnServer(server -> {
+                    var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car)) return;
+                    double z = back ? place.z0() + 20.5 + run[1] - tt * v : place.z0() + 20.5 + tt * v;
+                    car.teleportTo(car.getX(), car.getY(), z);
+                });
+                ctx.waitTicks(1);
+                if (t % 10 == 9) {
+                    // the chunks within 4 of you (64 blocks): every one should be on the client by now
+                    int holes = ctx.computeOnClient(mc -> {
+                        int cx = mc.player.blockPosition().getX() >> 4, cz = mc.player.blockPosition().getZ() >> 4, h = 0;
+                        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++)
+                            if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) h++;
+                        return h;
+                    });
+                    worst = Math.max(worst, holes);
+                    holesTotal += holes;
+                    checks++;
+                    if (t % 100 == 99) ctx.takeScreenshot("streaming_" + (int) (v * 10) + "_" + t);
+                }
+            }
+            boolean good = worst == 0;
+            out.append(String.format(java.util.Locale.ROOT, "speed%.1f[worst=%d total=%d checks=%d%s] ", v, worst, holesTotal, checks, good ? "" : " FAIL"));
+            ok &= good;
+        }
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var car = pl.getVehicle();
+            pl.stopRiding();
+            if (car != null) car.discard();
+        });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_streaming {}{}", out, ok ? "PASS" : "FAIL");
     }
 
     private static void test_hands_feet(ClientGameTestContext ctx, TestSingleplayerContext sp) {
