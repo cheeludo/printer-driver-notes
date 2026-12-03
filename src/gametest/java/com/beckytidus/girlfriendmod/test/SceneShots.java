@@ -8596,6 +8596,7 @@ public class SceneShots implements FabricClientGameTest {
         dress.accept("rose_gold_bikini", 1);
         long a0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn);
         long l0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.legsDrawn);
+        long toes0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toesDrawn);
         long h0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn);
         long t0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn);
         pic.accept("hands_feet_whole", WHOLE);
@@ -8603,8 +8604,11 @@ public class SceneShots implements FabricClientGameTest {
         pic.accept("hands_feet_hands_side", new float[]{0.95f, 0.72f, 1.0f, 75});
         pic.accept("hands_feet_feet", FEET);
         pic.accept("hands_feet_feet_side", new float[]{0.4f, 0.06f, 1.0f, 80});
+        pic.accept("hands_feet_toes_close", new float[]{0.3f, 0.05f, 0.6f, 20});
+        pic.accept("hands_feet_fingers_close", new float[]{0.75f, 0.68f, 0.6f, 25});
         long arms = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.armsDrawn) - a0;
         long legs = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.legsDrawn) - l0;
+        long toesDrawn = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toesDrawn) - toes0;
         long handNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.handNailsDrawn) - h0;
         long toeNails = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.parts.HandsFeet.toeNailsDrawn) - t0;
         // other colours: red, gold, french
@@ -8674,10 +8678,10 @@ public class SceneShots implements FabricClientGameTest {
         sp.getServer().runOnServer(server -> { var g = SceneStage.girl(); if (g != null) { g.setHandsFeet(1); g.setNailColor(0); } });
         sp.getServer().runOnServer(SceneStage::stop);
         ctx.waitTicks(10);
-        boolean ok = arms > 0 && legs > 0 && handNails > 0 && toeNails > 0 && shodToes == 0 && shodHands > 0 && blockyArms == 0 && blockyNails == 0
+        boolean ok = arms > 0 && legs > 0 && toesDrawn > 0 && handNails > 0 && toeNails > 0 && shodToes == 0 && shodHands > 0 && blockyArms == 0 && blockyNails == 0
             && screen.matches("hands 0>1 nails 1>2 offScreen=0 cutLabels=0 panel=.*");
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hands_feet armsDrawn={} legsDrawn={} handNails={} toeNails={} inSneakers: toes={} hands={} blocky: arms={} nails={} screen: {} {}",
-            arms, legs, handNails, toeNails, shodToes, shodHands, blockyArms, blockyNails, screen, ok ? "PASS" : "FAIL");
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK hands_feet armsDrawn={} legsDrawn={} toes={} handNails={} toeNails={} inSneakers: toes={} hands={} blocky: arms={} nails={} screen: {} {}",
+            arms, legs, toesDrawn, handNails, toeNails, shodToes, shodHands, blockyArms, blockyNails, screen, ok ? "PASS" : "FAIL");
     }
 
     private static void test_formula_car(ClientGameTestContext ctx, TestSingleplayerContext sp) {

@@ -27,7 +27,7 @@ public final class HandsFeet {
 
     private static final int ROWS = 24;
     /** For tests: arms and feet drawn the shaped way, and nails drawn. */
-    public static volatile long armsDrawn, legsDrawn, handNailsDrawn, toeNailsDrawn;
+    public static volatile long armsDrawn, legsDrawn, toesDrawn, handNailsDrawn, toeNailsDrawn;
 
     private static float smooth(float a, float b, float x) {
         float t = Math.clamp((x - a) / (b - a), 0f, 1f);
@@ -46,13 +46,60 @@ public final class HandsFeet {
         float footRows = smooth(9.9f, 11.2f, yc);
         float inX = 0.38f * ankle + 0.12f * footRows;
         float inBack = 0.5f * ankle + 0.05f * footRows;
-        float toe = 1.6f * smooth(10.1f, 11.8f, yc);
+        float toe = TOE_BODY * smooth(10.1f, 11.8f, yc);
         float round = yc > 10.1f ? 0.4f + 0.25f * smooth(10.6f, 11.8f, yc) : 0f;
         return new float[]{inX, inBack, toe, round};
     }
 
-    /** Where the toes end at the sole (how far in front of the leg's front), for the nails. */
-    static final float TOE_TIP = 1.6f * 0.99f;
+    /** How far the ball of the foot reaches in front of the leg at the sole; the toes go on from there. */
+    static final float TOE_BODY = 1.0f;
+    /** The toes from the inside out (big toe first): how far each reaches past the ball of the foot. */
+    static final float[] TOE_LEN = {0.72f, 0.62f, 0.55f, 0.48f, 0.4f};
+
+    /**
+     * The toes of one foot, in the leg's space, big toe first: {x0, x1, zBack, zFront, yTop, yBottom} each. Side by
+     * side across the front of the foot with small gaps, the big toe on the inside (her right foot's inside is +x).
+     */
+    public static float[][] toes(int side) {
+        float[] f = foot(11.75f);
+        float x0 = -2 + f[0] + 0.08f, x1 = 2 - f[0] - 0.08f, gap = 0.07f;
+        float span = x1 - x0, big = span * 0.3f, small = (span - big - 4 * gap) / 4;
+        float[][] out = new float[5][];
+        float x = side < 0 ? x1 : x0; // start at the inside
+        for (int i = 0; i < 5; i++) {
+            float w = i == 0 ? big : small;
+            float a = side < 0 ? x - w : x, b = side < 0 ? x : x + w;
+            float yTop = i == 0 ? 10.95f : 11.1f + 0.04f * i;
+            float ball = -2 - TOE_BODY * smooth(10.1f, 11.8f, yTop + 0.2f);
+            out[i] = new float[]{a, b, ball + 0.3f, -2 - TOE_BODY - TOE_LEN[i], yTop, 12f};
+            x = side < 0 ? a - gap : b + gap;
+        }
+        return out;
+    }
+
+    /** The hand's knuckles: the palm ends here and the fingers go on. */
+    static final float KNUCKLES = 8.5f;
+    /** The fingers from the inside out (index first, by the thumb): their lengths past the knuckles. */
+    static final float[] FINGER_LEN = {1.3f, 1.5f, 1.4f, 1.1f};
+
+    /**
+     * The fingers of one hand, in arm space, index first: {x0, x1, zFront, zBack, yTop, yTip} each. Side by side
+     * across the hand with small gaps, the index finger next to the thumb (on the inner side).
+     */
+    public static float[][] fingers(int side) {
+        float cx = side < 0 ? -0.5f : 0.5f;
+        float[] a = arm(KNUCKLES);
+        float hx0 = cx - a[0] + 0.04f, hx1 = cx + a[0] - 0.04f, gap = 0.09f;
+        float w = (hx1 - hx0 - 3 * gap) / 4;
+        float[][] out = new float[4][];
+        float x = side < 0 ? hx1 : hx0;
+        for (int i = 0; i < 4; i++) {
+            float x0 = side < 0 ? x - w : x, x1 = side < 0 ? x : x + w;
+            out[i] = new float[]{x0, x1, -a[1] * 0.85f, a[1] * 0.7f, KNUCKLES - 0.2f, KNUCKLES + FINGER_LEN[i]};
+            x = side < 0 ? x0 - gap : x1 + gap;
+        }
+        return out;
+    }
 
     // ================================================================ the arm and hand
 
@@ -81,16 +128,26 @@ public final class HandsFeet {
         int U = side < 0 ? 40 : (outer ? 48 : 32), V = side < 0 ? (outer ? 32 : 16) : 48;
         float cx = side < 0 ? -0.5f : 0.5f;
         Vector3f n = new Vector3f();
-        // one smooth surface: each row slants from its top outline to its bottom one (no steps)
-        for (int k = 0; k < ROWS; k++) {
-            float y0 = -2 + 12f * k / ROWS, y1 = -2 + 12f * (k + 1) / ROWS;
+        // one smooth surface down to the knuckles: each row slants from its top outline to its bottom one (no steps)
+        int rows = Math.round((KNUCKLES + 2) * 2); // half a pixel each
+        for (int k = 0; k < rows; k++) {
+            float y0 = -2 + 0.5f * k, y1 = -2 + 0.5f * (k + 1);
             float[] A = armOutline(cx, y0, in), B = armOutline(cx, y1, in);
-            float yy0 = k == 0 ? y0 - in : y0, yy1 = k == ROWS - 1 ? y1 + in : y1;
+            float yy0 = k == 0 ? y0 - in : y0, yy1 = y1;
             frustum(pose, vc, n, light, overlay, A, B, yy0, yy1, U, 4, 3, V + 4 + (y0 + 2), V + 4 + (y1 + 2));
             if (k == 0) FigureModel.quad(pose, vc, n, light, overlay, 0, -1, 0, A[0], yy0, A[3], A[1], yy0, A[3], A[1], yy0, A[2], A[0], yy0, A[2], U + 4, V, U + 7, V, U + 7, V + 4, U + 4, V + 4);
-            if (k == ROWS - 1) octagonCap(pose, vc, n, light, overlay, yy1, B[0], B[1], B[2], B[3], B[4], U + 7, V, U + 10, V + 4);
+            if (k == rows - 1) octagonCap(pose, vc, n, light, overlay, yy1, B[0], B[1], B[2], B[3], B[4], U + 7, V, U + 10, V + 4);
         }
-        if (!outer) thumb(pose, vc, n, side, U, V, light, overlay);
+        if (!outer) {
+            thumb(pose, vc, n, side, U, V, light, overlay);
+            // the fingers, each its own: tapering to a rounded tip, skin from the front of the hand where it sits
+            float[] a = arm(KNUCKLES);
+            float hx0 = cx - a[0], span = 2 * a[0];
+            for (float[] f : fingers(side)) {
+                float u0 = U + 4 + 3 * (f[0] - hx0) / span, u1 = U + 4 + 3 * (f[1] - hx0) / span;
+                digit(pose, vc, n, light, overlay, f[0], f[1], f[2], f[3], f[4], f[5], true, u0, u1, V + 4 + (KNUCKLES + 2), V + 4 + 12);
+            }
+        }
         armsDrawn++;
     }
 
@@ -126,57 +183,49 @@ public final class HandsFeet {
      */
     public static void handNails(PoseStack.Pose pose, VertexConsumer vc, int side, int rgb, int light, int overlay) {
         Vector3f n = new Vector3f();
-        float cx = side < 0 ? -0.5f : 0.5f;
-        float[] a = arm(9.6f);
-        // (across the flat front only, not out over the rounded corners)
-        float half = a[0] - a[2] * 0.75f, each = (2 * half - 2 * 0.12f) / 3;
-        float z = -a[1] - 0.04f;
-        for (int i = 0; i < 3; i++) {
-            float x0 = cx - half + i * (each + 0.12f);
-            nail(pose, vc, n, light, overlay, rgb, x0, x0 + each, 9.25f, 9.9f, z);
+        for (float[] f : fingers(side)) {
+            float len = f[5] - f[4], w = f[1] - f[0];
+            float[] o = digitOutline(f[0], f[1], f[2], f[3], 0.62f, true);
+            nail(pose, vc, n, light, overlay, rgb, o[0] + w * 0.16f, o[1] - w * 0.16f, f[4] + len * 0.62f, f[4] + len * 0.9f, o[2] - 0.03f);
         }
         float[] t = thumbBox(side);
         nail(pose, vc, n, light, overlay, rgb, t[0] + 0.15f, t[1] - 0.15f, 8.35f, 8.95f, t[4] - 0.04f);
         handNailsDrawn++;
     }
 
-    /** The toenails, in the leg's space (the leg's front is at z -2 before the toes reach forward). */
+    /** The toenails, in the leg's space: one on the front of each toe, the big toe's the biggest. */
     public static void toeNails(PoseStack.Pose pose, VertexConsumer vc, int side, int rgb, int light, int overlay) {
         Vector3f n = new Vector3f();
-        float[] f = foot(11.75f);
-        float x0 = -2 + f[0] + f[3] * 0.8f, x1 = 2 - f[0] - f[3] * 0.8f, z = -2 - f[2] - 0.04f;
-        // the big toe on the inside (her right foot's inside is +x)
-        boolean bigRight = side < 0;
-        float span = x1 - x0, big = span * 0.3f, small = (span - big - 4 * 0.08f) / 4;
-        float x = x0;
-        for (int i = 0; i < 5; i++) {
-            boolean isBig = bigRight ? i == 4 : i == 0;
-            float wdt = isBig ? big : small;
-            // (on the toe end's last row only: the rows above it step back, a nail across them would float)
-            float top = isBig ? 11.5f : 11.56f;
-            nail(pose, vc, n, light, overlay, rgb, x, x + wdt, top, 11.94f, z);
-            x += wdt + 0.08f;
+        for (float[] t : toes(side)) {
+            float w = t[1] - t[0];
+            float ya = t[4] + 0.3f, yb = 11.75f;
+            float[] o = digitOutline(t[0], t[1], t[3], t[2], 1f, false);
+            nail(pose, vc, n, light, overlay, rgb, o[0] + w * 0.16f, o[1] - w * 0.16f, ya, yb, toeFront(t, ya) - 0.03f, toeFront(t, yb) - 0.03f);
         }
         toeNailsDrawn++;
     }
-
     private static void nail(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int rgb, float x0, float x1, float y0, float y1, float z) {
+        nail(pose, vc, n, light, overlay, rgb, x0, x1, y0, y1, z, z);
+    }
+
+    /** A nail on a sloping front: at zTop where it starts (y0), zBottom where it ends (y1). */
+    private static void nail(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int rgb, float x0, float x1, float y0, float y1, float zTop, float zBottom) {
         int col = 0xFF000000 | rgb;
         // a glossy line along the top (lighter)
         int r = rgb >> 16 & 0xFF, g = rgb >> 8 & 0xFF, b = rgb & 0xFF;
         int hi = 0xFF000000 | Math.min(255, r + 70) << 16 | Math.min(255, g + 70) << 8 | Math.min(255, b + 70);
-        float yMid = y0 + (y1 - y0) * 0.3f;
-        flat(pose, vc, n, light, overlay, hi, x0, x1, y0, yMid, z);
-        flat(pose, vc, n, light, overlay, col, x0, x1, yMid, y1, z);
+        float yMid = y0 + (y1 - y0) * 0.3f, zMid = zTop + (zBottom - zTop) * 0.3f;
+        flat(pose, vc, n, light, overlay, hi, x0, x1, y0, yMid, zTop, zMid);
+        flat(pose, vc, n, light, overlay, col, x0, x1, yMid, y1, zMid, zBottom);
     }
 
-    private static void flat(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int argb, float x0, float x1, float y0, float y1, float z) {
+    private static void flat(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int argb, float x0, float x1, float y0, float y1, float z0, float z1) {
         pose.transformNormal(0, 0, -1, n);
         n.normalize();
-        v(pose, vc, n, light, overlay, argb, x1, y0, z, 1, 0);
-        v(pose, vc, n, light, overlay, argb, x0, y0, z, 0, 0);
-        v(pose, vc, n, light, overlay, argb, x0, y1, z, 0, 1);
-        v(pose, vc, n, light, overlay, argb, x1, y1, z, 1, 1);
+        v(pose, vc, n, light, overlay, argb, x1, y0, z0, 1, 0);
+        v(pose, vc, n, light, overlay, argb, x0, y0, z0, 0, 0);
+        v(pose, vc, n, light, overlay, argb, x0, y1, z1, 0, 1);
+        v(pose, vc, n, light, overlay, argb, x1, y1, z1, 1, 1);
     }
 
     private static void v(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, int argb, float x, float y, float z, float u, float vv) {
@@ -306,6 +355,86 @@ public final class HandsFeet {
         FigureModel.quad(pose, vc, n, light, overlay, dd, 0, -dd, ax1 - ac, yy0, az0, ax1, yy0, az0 + ac, bx1, yy1, bz0 + bc, bx1 - bc, yy1, bz0, R - cu, v0, R + cw, v0, R + cw, v1, R - cu, v1);
         FigureModel.quad(pose, vc, n, light, overlay, dd, 0, dd, ax1, yy0, az1 - ac, ax1 - ac, yy0, az1, bx1 - bc, yy1, bz1, bx1, yy1, bz1 - bc, Bk - cw, v0, Bk + cu, v0, Bk + cu, v1, Bk - cw, v1);
         FigureModel.quad(pose, vc, n, light, overlay, -dd, 0, dd, ax0 + ac, yy0, az1, ax0, yy0, az1 - ac, bx0, yy1, bz1 - bc, bx0 + bc, yy1, bz1, E - cu, v0, E, v0, E, v1, E - cu, v1);
+    }
+
+    /**
+     * A finger's (or toe's) outline part way along it (t 0 at its root, 1 at its tip): {x0, x1, zFront, zBack, corner}.
+     * A finger narrows a little and rounds off at the tip; a toe's top slopes down to the front (shorter at the top).
+     */
+    static float[] digitOutline(float x0, float x1, float zf, float zb, float t, boolean finger) {
+        float cx = (x0 + x1) / 2, w = (x1 - x0) / 2, d = (zb - zf) / 2, cz = (zf + zb) / 2;
+        float sw, sd;
+        if (finger) {
+            float tip = smooth(0.7f, 1f, t);
+            sw = 1 - 0.1f * t - 0.3f * tip;
+            sd = 1 - 0.1f * t - 0.25f * tip;
+        } else {
+            sw = 0.86f + 0.14f * t;
+            sd = 1f;
+        }
+        float hw = w * sw, hd = d * sd;
+        if (!finger) cz = zb - hd; // (a toe keeps its back in the foot)
+        float c = Math.min(hw, hd) * (finger ? 0.45f + 0.3f * smooth(0.7f, 1f, t) : 0.5f);
+        return new float[]{cx - hw, cx + hw, cz - hd, cz + hd, c};
+    }
+
+    /**
+     * One finger or toe: rounded, a few rows from its root to its tip, closed at both ends, all of it textured from
+     * one patch of her skin (u0..u1, v0..v1). Finger: y runs down from its root (yTop) to its tip (yTip). Toe: its top
+     * at yTop is shorter than its sole (it slopes down to the tip), passed as zFront the front at the sole.
+     */
+    static void digit(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float x0, float x1, float zf, float zb,
+                      float yTop, float yTip, boolean finger, float u0, float u1, float v0, float v1) {
+        int steps = 4;
+        float[] prev = null;
+        float prevY = yTop;
+        for (int i = 0; i <= steps; i++) {
+            float t = i / (float) steps, y = yTop + (yTip - yTop) * t;
+            float[] o;
+            if (finger) o = digitOutline(x0, x1, zf, zb, t, true);
+            else {
+                // a toe: from its top (short, sloping) to its sole (full length)
+                float zFront = toeFront(new float[]{x0, x1, zb, zf, yTop, yTip}, y);
+                o = digitOutline(x0, x1, zFront, zb, t, false);
+            }
+            if (prev != null) blob(pose, vc, n, light, overlay, prev, o, prevY, y, u0, u1, v0 + (v1 - v0) * (i - 1) / steps, v0 + (v1 - v0) * i / steps);
+            else FigureModel.octagon(pose, vc, n, light, overlay, -1, y, o[0], o[1], o[2], o[3], o[4], u0, v0, u1, v0 + (v1 - v0) / steps);
+            prev = o;
+            prevY = y;
+        }
+        FigureModel.octagon(pose, vc, n, light, overlay, 1, yTip, prev[0], prev[1], prev[2], prev[3], prev[4], u0, v1 - (v1 - v0) / steps, u1, v1);
+    }
+
+    /** A row between two outlines (each {x0, x1, z0, z1, corner}), every side textured from the same patch. */
+    private static void blob(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int light, int overlay, float[] A, float[] B, float yy0, float yy1,
+                             float u0, float u1, float v0, float v1) {
+        float dd = 0.7071f;
+        float ax0 = A[0], ax1 = A[1], az0 = A[2], az1 = A[3], ac = A[4], bx0 = B[0], bx1 = B[1], bz0 = B[2], bz1 = B[3], bc = B[4];
+        float um = (u0 + u1) / 2;
+        FigureModel.quad(pose, vc, n, light, overlay, 0, 0, -1, ax0 + ac, yy0, az0, ax1 - ac, yy0, az0, bx1 - bc, yy1, bz0, bx0 + bc, yy1, bz0, u0, v0, u1, v0, u1, v1, u0, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, 0, 0, 1, ax1 - ac, yy0, az1, ax0 + ac, yy0, az1, bx0 + bc, yy1, bz1, bx1 - bc, yy1, bz1, u0, v0, u1, v0, u1, v1, u0, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, -1, 0, 0, ax0, yy0, az1 - ac, ax0, yy0, az0 + ac, bx0, yy1, bz0 + bc, bx0, yy1, bz1 - bc, u0, v0, um, v0, um, v1, u0, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, 1, 0, 0, ax1, yy0, az0 + ac, ax1, yy0, az1 - ac, bx1, yy1, bz1 - bc, bx1, yy1, bz0 + bc, um, v0, u1, v0, u1, v1, um, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, -dd, 0, -dd, ax0, yy0, az0 + ac, ax0 + ac, yy0, az0, bx0 + bc, yy1, bz0, bx0, yy1, bz0 + bc, u0, v0, um, v0, um, v1, u0, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, dd, 0, -dd, ax1 - ac, yy0, az0, ax1, yy0, az0 + ac, bx1, yy1, bz0 + bc, bx1 - bc, yy1, bz0, um, v0, u1, v0, u1, v1, um, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, dd, 0, dd, ax1, yy0, az1 - ac, ax1 - ac, yy0, az1, bx1 - bc, yy1, bz1, bx1, yy1, bz1 - bc, um, v0, u1, v0, u1, v1, um, v1);
+        FigureModel.quad(pose, vc, n, light, overlay, -dd, 0, dd, ax0 + ac, yy0, az1, ax0, yy0, az1 - ac, bx0, yy1, bz1 - bc, bx0 + bc, yy1, bz1, u0, v0, um, v0, um, v1, u0, v1);
+    }
+
+    /** Where a toe's front is at height y (it slopes back towards its top). t: {x0, x1, zBack, zFront, yTop, yBottom}. */
+    static float toeFront(float[] t, float y) {
+        float u = Math.clamp((y - t[4]) / (t[5] - t[4]), 0f, 1f);
+        return t[2] + (t[3] - t[2]) * (0.55f + 0.45f * smooth(0f, 0.6f, u));
+    }
+
+    /** The toes of one foot (in the leg's space), each from the patch of skin at the front of the leg's foot. */
+    public static void drawToes(PoseStack.Pose pose, VertexConsumer vc, int side, int U, int V, int light, int overlay) {
+        Vector3f n = new Vector3f();
+        for (float[] t : toes(side)) {
+            float u0 = U + 4 + (t[0] + 2), u1 = U + 4 + (t[1] + 2);
+            digit(pose, vc, n, light, overlay, t[0], t[1], t[3], t[2], t[4], t[5], false, u0, u1, V + 4 + 11, V + 4 + 12);
+        }
+        toesDrawn++;
     }
 
     /** The flat end under the fingertips: the rounded outline, all of it (base and outer layer). */

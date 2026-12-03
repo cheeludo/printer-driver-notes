@@ -122,13 +122,15 @@ past the tests, a test that would have caught it is added in the same change.
      farmsteads and cabins each on level ground.
    - Her hands and feet (`hands_feet`, with the 2 December places; logic test `herHandsAndFeetAreShapedAndTheNailsSitOnThem`):
      the Figure screen's "Hands & feet: Pretty" (the default) draws her arms shaped (slim wrist, a flatter palm,
-     tapered fingers, a thumb pointing forward on the inner edge) and a foot (slim ankle, heel, toes reaching ~1.5
-     forward, rounded); nail polish shows on bare fingers and toes only: barefoot in a bikini both get nails, in
+     four separate fingers (the middle one longest), a thumb pointing forward on the inner edge) and a foot (slim
+     ankle, heel, the ball of the foot 1 forward, then five separate toes, the big toe on the inside); nail polish shows on bare fingers and toes only: barefoot in a bikini both get nails, in
      sneakers the toes don't (her fingers still do); "Blocky" draws the plain arms and no nails; the screen's two
      buttons switch them, nothing on it is off the screen and no button's label is cut off. Pictures: whole, hands front and side, feet front and
      side, red/gold/French nails, sneakers, heart hands, holding a flower, sitting, blocky, the Figure screen. Logic:
      the shaped leg is one smooth surface (no edge jumps over half a pixel from row to row, the toes
-     in front of the knee), the ankle is slimmer than the calf and the foot, the toes reach 1.4-1.8, no side pulls in past 0.6, the wrist is
+     in front of the knee), five toes on each foot side by side (none overlapping) past the ball of the foot and standing on
+     the ground, the big toe inside, widest and longest; four fingers within the hand, apart, the middle longest, the
+     little finger shortest, the index by the thumb; the ankle is slimmer than the calf and the foot, the ball of the foot reaches 0.9-1.1, no side pulls in past 0.6, the wrist is
      slimmer than the forearm, the palm wider and flatter than the wrist, the fingertips taper (not to needles), no
      corner cuts past the middle, the thumb sits on the inner front edge of both hands, a colour for every polish.
    - The GT race car (`gt_race_car`): kind 7, papaya orange by default, called a "race car", you and her both

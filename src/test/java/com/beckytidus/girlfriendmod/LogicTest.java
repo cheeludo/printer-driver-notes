@@ -1377,7 +1377,37 @@ class LogicTest {
             sole = com.beckytidus.girlfriendmod.client.parts.HandsFeet.foot(11.75f);
         assertTrue(calf[0] < 0.05f && calf[2] == 0, "the calf as it was");
         assertTrue(ankle[0] > 0.3f && ankle[1] > 0.4f, "a slim ankle");
-        assertTrue(sole[0] < ankle[0] && sole[2] > 1.4f && sole[2] < 1.8f && sole[3] > 0.3f, "the foot: wider than the ankle, toes forward, a rounded toe end");
+        assertTrue(sole[0] < ankle[0] && sole[2] > 0.9f && sole[2] < 1.1f && sole[3] > 0.3f, "the foot: wider than the ankle, the ball of it forward, rounded");
+        // five toes on each foot, side by side (no two overlapping), across the front of the foot, the big toe on the
+        // inside, the widest and the longest; four fingers on each hand within its width, the middle one the longest,
+        // the index finger next to the thumb
+        for (int side : new int[]{-1, 1}) {
+            float[][] toes = com.beckytidus.girlfriendmod.client.parts.HandsFeet.toes(side);
+            assertEquals(5, toes.length);
+            for (int i = 0; i < 5; i++) {
+                float[] t = toes[i];
+                assertTrue(t[0] >= -2 && t[1] <= 2 && t[1] - t[0] > 0.3f, "toe " + i + " on the foot and not a sliver");
+                assertTrue(t[3] < t[2] - 0.6f && t[3] < -2 - sole[2], "toe " + i + " reaches out past the ball of the foot");
+                assertTrue(t[4] > 10.5f && t[5] == 12f, "toe " + i + " stands on the ground");
+                for (int j = i + 1; j < 5; j++) assertTrue(toes[j][1] <= t[0] || toes[j][0] >= t[1], "toes " + i + " and " + j + " apart");
+                if (i > 0) assertTrue(toes[0][1] - toes[0][0] > t[1] - t[0] && toes[0][3] < t[3], "the big toe the widest and longest");
+            }
+            assertTrue(side < 0 ? toes[0][0] > toes[4][0] : toes[0][0] < toes[4][0], "the big toe on the inside");
+            float[][] fingers = com.beckytidus.girlfriendmod.client.parts.HandsFeet.fingers(side);
+            assertEquals(4, fingers.length);
+            float[] palm = HFarm(8.5f);
+            float cx = side < 0 ? -0.5f : 0.5f;
+            for (int i = 0; i < 4; i++) {
+                float[] f = fingers[i];
+                assertTrue(f[0] >= cx - palm[0] - 0.01f && f[1] <= cx + palm[0] + 0.01f && f[1] - f[0] > 0.4f, "finger " + i + " on the hand");
+                assertTrue(f[5] > 9.4f && f[5] <= 10.01f, "finger " + i + " a finger's length");
+                for (int j = i + 1; j < 4; j++) assertTrue(fingers[j][1] <= f[0] || fingers[j][0] >= f[1], "fingers " + i + " and " + j + " apart");
+            }
+            assertTrue(fingers[1][5] > fingers[0][5] && fingers[1][5] > fingers[2][5] && fingers[3][5] < fingers[2][5], "middle longest, little finger shortest");
+            float[] tb = thumbBox(side);
+            float thumbX = (tb[0] + tb[1]) / 2;
+            assertTrue(Math.abs((fingers[0][0] + fingers[0][1]) / 2 - thumbX) < Math.abs((fingers[3][0] + fingers[3][1]) / 2 - thumbX), "the index finger by the thumb");
+        }
         // never pulled in so far a side folds over (the leg is 4 wide)
         for (float y = 0.25f; y < 12; y += 0.5f) assertTrue(com.beckytidus.girlfriendmod.client.parts.HandsFeet.foot(y)[0] < 0.6f);
         // the arm: slims to the wrist, a touch wider and flatter across the palm, the fingers taper
@@ -1409,7 +1439,7 @@ class LogicTest {
                         prev = o;
                     }
                     float[] knee = (float[]) lo.invoke(null, shape, side, 8f, 0f), soleO = (float[]) lo.invoke(null, shape, side, 12f, 0f);
-                    assertTrue(soleO[2] < knee[2] - 1.2f, "the toes reach out in front");
+                    assertTrue(soleO[2] < knee[2] - 0.8f, "the ball of the foot reaches out in front");
                 }
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
