@@ -28,8 +28,12 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   test onASmallMapNoPlaceIsBuiltOnTopOfAnother; Coral Bay moved clear of the World Tour grid). Full 7-part scenes run
   on 66008c2: 256/259 (GT parked car drove off with you at the wheel, the jet's short final phase missed between
   looks, the skate walk didn't move once): fixed in 28feab3. World-map run 46965733641 (5f8c493) DIED at its end
-  (new boolean[5] indexed by the 14 roadside kinds): fixed in a6223fc + a lint rule. Now (dispatched 01:28Z Dec 3):
-  world-map run 47011788844 and full scenes run 47011792901, both on 28feab3 (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
+  (new boolean[5] indexed by the 14 roadside kinds): fixed in a6223fc + a lint rule. Full scenes run 47011792901 (28feab3):
+  258/259 (jet fixed in 029e3a9). His asks at 18:57 and 20:06 PT: "pretty feet and pretty hands", then "individual toes
+  and fingers": done (HandsFeet.java: shaped arms/legs as one smooth loft, 4 fingers, thumb, foot with 5 toes, nail
+  polish on bare fingers/toes; Figure screen "Hands: Pretty/Blocky" and "Nails"; test hands_feet + logic test), last
+  checked in run 47042319426 (513d634), pictures looked at. Now: world-map run 47011788844 (28feab3, the world's content
+  is unchanged since) and full scenes run 47043435683 on 513d634: 259/259, pictures looked at (two half-drawn: the test machine's known partial drawing) (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
   wait for the push's own build, or dispatch build.yml by hand). Still to do: check CI, full scenes run + look at every picture, world-map run (the
   world must be rebuilt with all the new places), then deliver jar + world (Desktop\claude, mods, saves) when his PC
   is on. Honest note for him: shader reflections work on the cars (LabPBR maps) with Iris + a LabPBR shader pack; her
