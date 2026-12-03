@@ -42,19 +42,25 @@ public final class HandsFeet {
      * reaching ~1.5 pixels forward at the sole, rounded at the toe end.
      */
     public static float[] foot(float yc) {
-        float ankle = smooth(8.0f, 9.6f, yc) * (1 - smooth(9.8f, 10.6f, yc));
+        // a slender ankle, a narrow foot, and on her toes: the heel lifted off the ground (the lowest rows are only the
+        // ball of the foot and the toes), as if in invisible heels
+        float ankle = smooth(7.6f, 9.5f, yc) * (1 - smooth(9.8f, 10.7f, yc));
         float footRows = smooth(9.9f, 11.2f, yc);
-        float inX = 0.38f * ankle + 0.12f * footRows;
-        float inBack = 0.5f * ankle + 0.05f * footRows;
+        float inX = 0.5f * ankle + 0.42f * footRows;
+        float heelUp = TIPTOE * smooth(10.2f, 12.0f, yc);
+        float inBack = 0.62f * ankle + 0.1f * footRows + heelUp;
         float toe = TOE_BODY * smooth(10.1f, 11.8f, yc);
-        float round = yc > 10.1f ? 0.4f + 0.25f * smooth(10.6f, 11.8f, yc) : 0f;
+        float round = yc > 10.1f ? 0.45f + 0.3f * smooth(10.6f, 11.8f, yc) : 0f;
         return new float[]{inX, inBack, toe, round};
     }
+
+    /** How far her heel is lifted: how much of the foot's back the lowest rows leave out (she's on her toes). */
+    static final float TIPTOE = 1.6f;
 
     /** How far the ball of the foot reaches in front of the leg at the sole; the toes go on from there. */
     static final float TOE_BODY = 1.0f;
     /** The toes from the inside out (big toe first): how far each reaches past the ball of the foot. */
-    static final float[] TOE_LEN = {0.72f, 0.62f, 0.55f, 0.48f, 0.4f};
+    static final float[] TOE_LEN = {0.58f, 0.5f, 0.45f, 0.4f, 0.34f};
 
     /**
      * The toes of one foot, in the leg's space, big toe first: {x0, x1, zBack, zFront, yTop, yBottom} each. Side by
@@ -62,14 +68,14 @@ public final class HandsFeet {
      */
     public static float[][] toes(int side) {
         float[] f = foot(11.75f);
-        float x0 = -2 + f[0] + 0.08f, x1 = 2 - f[0] - 0.08f, gap = 0.07f;
-        float span = x1 - x0, big = span * 0.3f, small = (span - big - 4 * gap) / 4;
+        float x0 = -2 + f[0] + f[3] * 0.35f, x1 = 2 - f[0] - f[3] * 0.35f, gap = 0.06f;
+        float span = x1 - x0, big = span * 0.28f, small = (span - big - 4 * gap) / 4;
         float[][] out = new float[5][];
         float x = side < 0 ? x1 : x0; // start at the inside
         for (int i = 0; i < 5; i++) {
             float w = i == 0 ? big : small;
             float a = side < 0 ? x - w : x, b = side < 0 ? x : x + w;
-            float yTop = i == 0 ? 10.95f : 11.1f + 0.04f * i;
+            float yTop = i == 0 ? 11.2f : 11.32f + 0.04f * i; // (small toes: no taller than they are wide)
             float ball = -2 - TOE_BODY * smooth(10.1f, 11.8f, yTop + 0.2f);
             out[i] = new float[]{a, b, ball + 0.3f, -2 - TOE_BODY - TOE_LEN[i], yTop, 12f};
             x = side < 0 ? a - gap : b + gap;
@@ -98,13 +104,15 @@ public final class HandsFeet {
     public static float[][] fingers(int side) {
         float cx = side < 0 ? -0.5f : 0.5f;
         float[] a = arm(KNUCKLES);
-        float hx0 = cx - a[0] + 0.04f, hx1 = cx + a[0] - 0.04f, gap = 0.09f;
+        // slim, round fingers (as deep as they're wide), side by side across the hand with small gaps
+        float hx0 = cx - a[0] + 0.06f, hx1 = cx + a[0] - 0.06f, gap = 0.07f;
         float w = (hx1 - hx0 - 3 * gap) / 4;
         float[][] out = new float[4][];
         float x = side < 0 ? hx1 : hx0;
         for (int i = 0; i < 4; i++) {
             float x0 = side < 0 ? x - w : x, x1 = side < 0 ? x : x + w;
-            out[i] = new float[]{x0, x1, -a[1] * 0.85f, a[1] * 0.7f, KNUCKLES - 0.2f, KNUCKLES + FINGER_LEN[i]};
+            float zc = -a[1] * 0.1f;
+            out[i] = new float[]{x0, x1, zc - w * 0.52f, zc + w * 0.52f, KNUCKLES - 0.2f, KNUCKLES + FINGER_LEN[i]};
             x = side < 0 ? x0 - gap : x1 + gap;
         }
         return out;
@@ -115,16 +123,16 @@ public final class HandsFeet {
     /** The arm's half width and half depth at arm row centre {@code yc} (-2 shoulder .. 10 fingertips), and its corner. */
     static float[] arm(float yc) {
         float hw = 1.5f, hd = 2f;
-        float wrist = smooth(4.2f, 7.1f, yc);                 // the forearm slims to the wrist
-        hw -= 0.24f * wrist;
-        hd -= 0.52f * wrist;
-        float palm = smooth(7.2f, 8.3f, yc);                  // across the palm a touch wider, and flatter
-        hw += 0.16f * palm;
-        hd -= 0.3f * palm;
-        float fingers = smooth(8.4f, 10f, yc);                // then the fingers taper to their tips
-        hw -= 0.42f * fingers;
-        hd -= 0.3f * fingers;
-        float corner = 0.32f + 0.2f * smooth(6.5f, 9.5f, yc);
+        float wrist = smooth(3.8f, 7.0f, yc);                 // the forearm slims to a slender wrist
+        hw -= 0.42f * wrist;
+        hd -= 1.08f * wrist;
+        float palm = smooth(7.1f, 8.2f, yc);                  // the hand: a touch wider than the wrist, and thin
+        hw += 0.1f * palm;
+        hd -= 0.32f * palm;
+        float fingers = smooth(8.4f, 10f, yc);                // (past the knuckles: the fingers' taper)
+        hw -= 0.22f * fingers;
+        hd -= 0.08f * fingers;
+        float corner = 0.36f + 0.16f * smooth(6.5f, 9.5f, yc);
         return new float[]{hw, hd, Math.min(corner, Math.min(hw, hd) * 0.85f)};
     }
 
@@ -173,8 +181,8 @@ public final class HandsFeet {
         // her right arm is on her right (-x): her body, and the thumb's side, is +x of it
         float edge = side < 0 ? cx + a[0] : cx - a[0];
         // (pointing forward, the way a hanging hand's thumb does, only a little past the edge: not into her hip)
-        float x0 = side < 0 ? edge - 0.6f : edge - 0.15f, x1 = side < 0 ? edge + 0.15f : edge + 0.6f;
-        return new float[]{x0, x1, 7.3f, 9.0f, -a[1] - 0.55f, -a[1] + 0.45f};
+        float x0 = side < 0 ? edge - 0.42f : edge - 0.08f, x1 = side < 0 ? edge + 0.08f : edge + 0.42f;
+        return new float[]{x0, x1, 7.4f, 8.9f, -a[1] - 0.42f, -a[1] + 0.12f};
     }
 
     private static void thumb(PoseStack.Pose pose, VertexConsumer vc, Vector3f n, int side, int U, int V, int light, int overlay) {

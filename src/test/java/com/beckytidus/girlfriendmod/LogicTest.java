@@ -1409,6 +1409,14 @@ class LogicTest {
                 for (int j = i + 1; j < 4; j++) assertTrue(fingers[j][1] <= f[0] || fingers[j][0] >= f[1], "fingers " + i + " and " + j + " apart");
             }
             assertTrue(fingers[1][5] > fingers[0][5] && fingers[1][5] > fingers[2][5] && fingers[3][5] < fingers[2][5], "middle longest, little finger shortest");
+            // slim and round: no finger wider than 0.6, and about as deep as it's wide (they were flat slabs 4x deeper
+            // than wide once: "her fingers seem very wide")
+            for (float[] f : fingers) {
+                float w = f[1] - f[0], d = f[3] - f[2];
+                assertTrue(w <= 0.6f && Math.abs(d - w) <= 0.12f, "a slim round finger: " + w + " wide, " + d + " deep");
+            }
+            float[] palmAt = HFarm(8.2f);
+            assertTrue(palmAt[1] < 0.7f && palmAt[0] < 1.25f, "a thin, narrow hand (not a block)");
             float[] tb = thumbBox(side);
             float thumbX = (tb[0] + tb[1]) / 2;
             assertTrue(Math.abs((fingers[0][0] + fingers[0][1]) / 2 - thumbX) < Math.abs((fingers[3][0] + fingers[3][1]) / 2 - thumbX), "the index finger by the thumb");
@@ -1458,6 +1466,9 @@ class LogicTest {
                     }
                     float[] knee = (float[]) lo.invoke(null, shape, side, 10f, 0f), soleO = (float[]) lo.invoke(null, shape, side, 12f, 0f);
                     assertTrue(soleO[2] < knee[2] - 0.8f, "the ball of the foot reaches out in front");
+                    // on her toes: the heel is lifted, so the sole's back is well in front of the ankle's back
+                    float[] ankleO = (float[]) lo.invoke(null, shape, side, 9.6f, 0f);
+                    assertTrue(soleO[3] < ankleO[3] - 0.9f, "she stands on her toes (heel lifted)");
                 }
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);

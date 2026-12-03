@@ -137,7 +137,8 @@ past the tests, a test that would have caught it is added in the same change.
      the shaped leg is one smooth surface (no edge jumps over half a pixel from row to row, the toes
      in front of the knee), five toes on each foot side by side (none overlapping) past the ball of the foot and standing on
      the ground, the big toe inside, widest and longest; four fingers within the hand, apart, the middle longest, the
-     little finger shortest, the index by the thumb; the ankle is slimmer than the calf and the foot, the ball of the foot reaches 0.9-1.1, no side pulls in past 0.6, the wrist is
+     little finger shortest, the index by the thumb; slim round fingers (none over 0.6 wide, about as deep as wide), a thin narrow hand, on her toes (the
+     sole's back well in front of the ankle's), the ankle is slimmer than the calf and the foot, the ball of the foot reaches 0.9-1.1, no side pulls in past 0.6, the wrist is
      slimmer than the forearm, the palm wider and flatter than the wrist, the fingertips taper (not to needles), no
      corner cuts past the middle, the thumb sits on the inner front edge of both hands, a colour for every polish.
    - The GT race car (`gt_race_car`): kind 7, papaya orange by default, called a "race car", you and her both
