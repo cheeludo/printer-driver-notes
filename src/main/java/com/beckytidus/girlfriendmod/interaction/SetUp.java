@@ -38,9 +38,9 @@ public final class SetUp {
     /** The block to put down for an anchor ("#minecraft:beds" → a white bed, stairs → an oak chair...). */
     public static Block blockFor(InteractionDef.Anchor a) {
         String b = a.block;
-        if (b.equals("#minecraft:beds")) return Blocks.WHITE_BED;
-        if (b.equals("#minecraft:stairs")) return Blocks.OAK_STAIRS;
-        if (b.equals("#minecraft:slabs")) return Blocks.OAK_SLAB;
+        if (b.equals("#minecraft:beds")) b = "minecraft:white_bed";
+        else if (b.equals("#minecraft:stairs")) b = "minecraft:oak_stairs";
+        else if (b.equals("#minecraft:slabs")) b = "minecraft:oak_slab";
         if (b.startsWith("#")) return null;
         Identifier id = Identifier.tryParse(b);
         return id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
