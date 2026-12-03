@@ -188,6 +188,19 @@ for jf in _glob.glob("src/**/*.java", recursive=True):
                 if d:
                     bad(f"{jf}:{k + 1} sizes {arr} by the number {d.group(1)} but indexes it by a kind (size it from the list of kinds)")
 
+# vanilla textures that don't exist under the block's own name (the game shows them as missing: purple and black)
+NOT_VANILLA_TEXTURES = {"snow_block": "snow", "grass_block": "grass_block_top", "hay_block": "hay_block_side", "bone_block": "bone_block_side",
+                        "quartz_block": "quartz_block_side", "smooth_stone_slab": "smooth_stone", "magma_block": "magma", "dried_kelp_block": "dried_kelp_side",
+                        "honey_block": "honey_block_side", "slime_block": "slime_block", "crafting_table": "crafting_table_top", "furnace": "furnace_front"}
+for root, _, files in os.walk(os.path.join(A, "models")):
+    for f in files:
+        if not f.endswith(".json"):
+            continue
+        m = load(os.path.join(root, f)) or {}
+        for tex in set(re.findall(r'"minecraft:block/([a-z0-9_/]+)"', json.dumps(m.get("textures", {})))):
+            if tex in NOT_VANILLA_TEXTURES and NOT_VANILLA_TEXTURES[tex] != tex:
+                bad(f"models/{os.path.relpath(os.path.join(root, f), os.path.join(A, 'models'))} uses minecraft:block/{tex}, which isn't a texture (use {NOT_VANILLA_TEXTURES[tex]})")
+
 # the car textures: every one has its LabPBR material map (_s) so shader packs make it shine
 _car = os.path.join(A, "textures", "entity", "car")
 if os.path.isdir(_car):
