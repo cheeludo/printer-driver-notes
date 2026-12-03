@@ -26,7 +26,10 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   arrows), GT pictures of a parked car, cameras, and a real bug: on small maps (no spread world) all the newer places
   fell through to the bridge's spot (built on top of each other): each has its own spot now (Districts.nearCity, logic
   test onASmallMapNoPlaceIsBuiltOnTopOfAnother; Coral Bay moved clear of the World Tour grid). Full 7-part scenes run
-  47001125379 on 66008c2 dispatched 00:11Z Dec 3 (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
+  on 66008c2: 256/259 (GT parked car drove off with you at the wheel, the jet's short final phase missed between
+  looks, the skate walk didn't move once): fixed in 28feab3. World-map run 46965733641 (5f8c493) DIED at its end
+  (new boolean[5] indexed by the 14 roadside kinds): fixed in a6223fc + a lint rule. Now (dispatched 01:28Z Dec 3):
+  world-map run 47011788844 and full scenes run 47011792901, both on 28feab3 (GitHub's push events arrive ~20 min late and cancel dispatched builds: after a push,
   wait for the push's own build, or dispatch build.yml by hand). Still to do: check CI, full scenes run + look at every picture, world-map run (the
   world must be rebuilt with all the new places), then deliver jar + world (Desktop\claude, mods, saves) when his PC
   is on. Honest note for him: shader reflections work on the cars (LabPBR maps) with Iris + a LabPBR shader pack; her

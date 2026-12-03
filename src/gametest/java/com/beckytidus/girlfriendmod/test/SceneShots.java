@@ -2685,6 +2685,10 @@ public class SceneShots implements FabricClientGameTest {
                     }
                     if (com.beckytidus.girlfriendmod.ride.PrivateJet.landings > landed0) break;
                 }
+                // (and a last look at the phases it went through: it can pass the final approach and land between the
+                // look above and the landing count, as it did twice)
+                int seenLast = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getVehicle() instanceof com.beckytidus.girlfriendmod.entity.PrivateJetEntity jet ? jet.phasesSeen : 0);
+                for (int ph = 0; ph < 8; ph++) if ((seenLast >> ph & 1) != 0 && ph != com.beckytidus.girlfriendmod.entity.PrivateJetEntity.LANDED) maxPhase = Math.max(maxPhase, ph);
                 ctx.waitTicks(20);
                 String landing = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);

@@ -209,6 +209,7 @@ public class TravelScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractRenderState(graphics, mouseX, mouseY, a);
         graphics.text(font, "✈ Where to?", left + 10, top + 9, 0xFFFF7EB6, true);
+        if (pages > 1) graphics.text(font, (page + 1) + " / " + pages, left + 16 + font.width("✈ Where to?"), top + 9, 0xFFA99BB0, false);
         String hint = "She comes with you · 📍 marks it on your GPS";
         if (font.width(hint) > panelW - 100) hint = "She comes with you";
         graphics.text(font, hint, left + panelW - 10 - font.width(hint), top + 10, 0xFFA99BB0, false);
