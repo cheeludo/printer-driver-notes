@@ -62,7 +62,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           # (the plugin download sometimes flakes: one retry before running)
-          ./gradlew --no-daemon help > /dev/null 2>&1 || ./gradlew --no-daemon help > /dev/null 2>&1 || true
+          for i in 1 2 3 4; do ./gradlew --no-daemon help > /dev/null 2>&1 && break; sleep $((i * 20)); done
           xvfb-run -a -s "-screen 0 1280x720x24" timeout 3300 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
           grep -n "What went wrong" -A20 shots.log || true
           grep -c "GF CHECK" shots.log || true
