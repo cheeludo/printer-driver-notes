@@ -10147,7 +10147,7 @@ public class SceneShots implements FabricClientGameTest {
             ctx.waitTicks(10);
             ctx.runOnClient(mc -> {
                 com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camAt;
-                com.beckytidus.girlfriendmod.client.extra.RenderReady.resetView();
+                com.beckytidus.girlfriendmod.client.extra.RenderReady.resetView(mc);
                 try {
                     mc.levelRenderer.getClass().getMethod("allChanged").invoke(mc.levelRenderer); // (as F3+A)
                 } catch (Exception ignored) {
