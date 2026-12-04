@@ -29,7 +29,7 @@ final class TestPlan {
     static final List<String> NEW_PLACES = List.of("outlet_mall", "raceway", "new_towns");
     static final List<String> BIG = List.of("los_angeles");
     /** Her hands and feet (shaped, nail polish): small, with the 2 December places (that part has room). */
-    static final List<String> HER = List.of("hands_feet", "set_up", "city_life", "arrival_curtain");
+    static final List<String> HER = List.of("hands_feet", "set_up", "city_life", "arrival_curtain", "monkey");
 
     /** The World Tour: every mini city built and every photo spot's postcard taken (big: a part of its own). */
     static final List<String> TOUR = List.of("world_tour");

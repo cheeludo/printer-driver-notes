@@ -451,6 +451,18 @@ Close-ups of her face (`*_6_face`): the camera picks your own girl (not a friend
 than 0.85 to her face (a picture once came out as one flat skin colour from inside her head). The police test puts
 the red-light chance back to what it was (0: an old 0.4 left behind gave an unseen bump a star now and then).
 
+The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): three fixed seeds (11, 22, 33; or
+GF_MONKEY_SEEDS), 120 random steps each, out on open ground: her menu buttons (the same packets her menu sends, with
+random but possible arguments), interactions started, answered, loved and stopped at random or left running, every
+item used on her, in the air and on the ground, things said to her (long, nonsense, emoji, other languages), /girlfriend
+commands, every vehicle got into (sometimes with her), driven or flown with random keys and left, walking off, day,
+night and weather, hitting her, a zombie turning up, her figure sliders. After every step: no new error, exception or
+"An unexpected error occurred" in the game log (the log reader proves itself first with an error it writes on purpose),
+you're alive, not stuck in a block and not riding something gone; she's there, alive, not stuck in a block (twice
+running), not lost (following but 120+ away), no interaction running for 90 steps, her relationship, affection and mood
+in 0..100, under 400 things round you. Every problem is a "GF MONKEY BUG" line with its seed, step and what was done;
+it passes only with none.
+
 A night drive (`night_drive`, picture `night_drive_asleep`): on an empty city street at night she dozes off once in
 the passenger seat with her sleepy face, and the face stays sleepy when something else tries to make her blush (a
 stray blush once showed on her sleeping face: nothing but waking changes it now); a honk wakes her once.

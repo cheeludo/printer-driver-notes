@@ -1,0 +1,605 @@
+package com.beckytidus.girlfriendmod.test;
+
+import com.beckytidus.girlfriendmod.GirlfriendMod;
+import com.beckytidus.girlfriendmod.entity.GirlFriendEntity;
+import com.beckytidus.girlfriendmod.network.GirlfriendActionPayload;
+import com.beckytidus.girlfriendmod.util.SceneStage;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * The random player ("monkey"): hundreds of random things a player could really do, one after another, with checks after
+ * every one. Her menu (the same packets the menu sends), interactions started and answered at random and stopped half
+ * way, every item used on her, in the air and on the ground, talking to her, /girlfriend commands, every vehicle got in,
+ * driven with random keys and left, walking off, day and night, hitting her, a zombie turning up. Fixed seeds, so a bug
+ * it finds comes back the same way.
+ *
+ * After every step: nothing new in the game log that's an error or an exception (or "An unexpected error occurred"),
+ * you're alive and not stuck in a wall, she's there, alive, not stuck in a wall and not lost, an interaction never runs
+ * on for minutes, the number of things round you doesn't run away. Each problem is logged as "GF MONKEY BUG" with the
+ * step that caused it; the check passes only with none.
+ */
+final class Monkey {
+    private Monkey() {
+    }
+
+    /** Steps per seed, and the seeds (GF_MONKEY_SEEDS=1,2,3 to choose others). */
+    static final int STEPS = 120;
+    static final long[] SEEDS = seeds();
+
+    private static long[] seeds() {
+        String s = System.getenv("GF_MONKEY_SEEDS");
+        if (s == null || s.isBlank()) return new long[]{11, 22, 33};
+        return java.util.Arrays.stream(s.split(",")).map(String::trim).filter(x -> x.matches("-?\\d+")).mapToLong(Long::parseLong).toArray();
+    }
+
+    /** Where it plays: open flat ground well away from the stage and the city. */
+    static final int AT_X = 1600, AT_Z = -1600;
+
+    /** Things said to her (questions, nonsense, very long, emoji, other languages, numbers). */
+    static final String[] SAY = {"hi", "I love you", "what do you want to do?", "are you hungry", "let's go on a date", "you look beautiful",
+        "where are we", "I'm sad", "tell me a joke", "do you want to dance", "kiss me", "go home", "wait here", "follow me", "what time is it",
+        "asdfghjkl", "?", "!!!!", "❤❤❤", "te quiero", "1234567890", "lol", "can we drive somewhere", "I'm tired", "good night", "good morning",
+        "what's your name", "I'm leaving", "never mind", "say something", "x".repeat(240), "let's get married", "I'm sorry", "are you mad at me",
+        "take a selfie", "sing for me", "how are you", "the police are after me", "fly the jet", "nice car"};
+
+    /** Her menu buttons that don't need anything else (the same packets her menu sends). */
+    static final String[] MENU = {"hug", "kiss", "headpat", "highfive", "dance", "makeout", "follow", "sit", "stare", "zone_job", "wish_skip",
+        "gather", "gifts", "dream", "forgive", "date", "date_cancel", "places", "backpack", "homes", "timeline", "diary", "inventory", "wardrobe",
+        "call", "follow_far", "interaction_stop"};
+
+    /** /girlfriend commands that are real buttons-without-arguments for a player (nothing that wipes or builds the world). */
+    static final String[] COMMANDS = {"girlfriend mood", "girlfriend stats", "girlfriend relationship", "girlfriend scores", "girlfriend where",
+        "girlfriend list", "girlfriend phone", "girlfriend map", "girlfriend gps", "girlfriend passport", "girlfriend properties", "girlfriend gifts",
+        "girlfriend wanted", "girlfriend horn", "girlfriend call", "girlfriend job", "girlfriend date", "girlfriend limo", "girlfriend privatejet",
+        "girlfriend jet", "girlfriend car", "girlfriend letherdrive", "girlfriend fireworks", "girlfriend shop", "girlfriend random",
+        "girlfriend fasttravel", "girlfriend travel", "girlfriend go", "girlfriend home", "girlfriend sethome", "girlfriend tour", "girlfriend name Sally",
+        "girlfriend interact hug", "girlfriend interact nonsense", "girlfriend figure shape 1.2 1.1", "girlfriend gpsat 10 10", "girlfriend customs paint red",
+        "girlfriend race", "girlfriend drift", "girlfriend mommy"};
+
+    /** Items that build whole rooms or houses or need a place picked over several clicks: used rarely. */
+    static boolean bigBuild(String id) {
+        return id.endsWith("_kit") || id.contains("blueprint") || id.equals("road_planner") || id.equals("area_brush") || id.equals("area_ruler")
+            || id.equals("building_chalk");
+    }
+
+    // ---- what the checks found
+    static final Map<String, Integer> BUGS = new LinkedHashMap<>();
+    static int bugLines;
+    private static long logPos;
+    private static Path logFile;
+
+    static void bug(long seed, int step, String what, String problem) {
+        String key = problem.replaceAll("\\d+(\\.\\d+)?", "#");
+        if (key.length() > 160) key = key.substring(0, 160);
+        BUGS.merge(key, 1, Integer::sum);
+        if (bugLines++ < 400) GirlfriendMod.LOGGER.info("GF MONKEY BUG seed {} step {} ({}): {}", seed, step, what, problem);
+    }
+
+    static void run(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (!TestPlan.want("monkey")) return;
+        logFile = ctx.computeOnClient(mc -> mc.gameDirectory.toPath().resolve("logs").resolve("latest.log"));
+        // the log reader must see errors: write one on purpose and look for it
+        newLogProblems();
+        GirlfriendMod.LOGGER.error("GF MONKEY selftest: an error line the reader must see");
+        ctx.waitTicks(5);
+        List<String> self = newLogProblems();
+        boolean readerWorks = self.stream().anyMatch(l -> l.contains("GF MONKEY selftest"));
+        int steps = 0;
+        for (long seed : SEEDS) steps += runSeed(ctx, sp, seed);
+        StringBuilder top = new StringBuilder();
+        BUGS.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(30).forEach(e -> top.append("\n  ").append(e.getValue()).append("x ").append(e.getKey()));
+        GirlfriendMod.LOGGER.info("GF MONKEY summary: {} distinct problems{}", BUGS.size(), top);
+        boolean ok = readerWorks && BUGS.isEmpty() && steps >= STEPS * SEEDS.length * 9 / 10;
+        GirlfriendMod.LOGGER.info("GF CHECK monkey seeds={} steps={} logReader={} bugs={} distinct={} {}", SEEDS.length, steps, readerWorks, bugLines, BUGS.size(), ok ? "PASS" : "FAIL");
+    }
+
+    /** New lines in the game log since the last look that are errors, exceptions or failed commands. */
+    static List<String> newLogProblems() {
+        List<String> out = new ArrayList<>();
+        try {
+            if (logFile == null || !Files.exists(logFile)) return out;
+            long size = Files.size(logFile);
+            if (size < logPos) logPos = 0;
+            if (size == logPos) return out;
+            try (var ch = java.nio.channels.FileChannel.open(logFile)) {
+                ch.position(logPos);
+                var buf = java.nio.ByteBuffer.allocate((int) Math.min(4_000_000, size - logPos));
+                while (buf.hasRemaining() && ch.read(buf) > 0) {
+                }
+                logPos += buf.position();
+                String text = new String(buf.array(), 0, buf.position(), java.nio.charset.StandardCharsets.UTF_8);
+                for (String line : text.split("\n")) {
+                    if (line.contains("GF MONKEY BUG") || line.contains("GF CHECK")) continue;
+                    boolean bad = line.contains("/ERROR]") || line.contains("An unexpected error occurred")
+                        || line.matches("^(?:Caused by: )?[a-z][\\w.$]*(?:Exception|Error)(?::.*)?$")
+                        || (line.contains("/WARN]") && (line.contains("Exception") || line.contains("Failed to handle packet") || line.contains("Error executing")));
+                    if (bad && !noise(line)) out.add(line.length() > 300 ? line.substring(0, 300) : line);
+                }
+            }
+        } catch (Exception e) {
+            out.add("log reader: " + e);
+        }
+        return out;
+    }
+
+    /** Lines the test machine itself always prints (no sound card, no network), not the mod. */
+    static boolean noise(String line) {
+        return line.contains("OpenAL") || line.contains("Failed to open audio") || line.contains("sound engine") || line.contains("UnknownHostException")
+            || line.contains("Failed to fetch") || line.contains("realms") || line.contains("Realms") || line.contains("telemetry")
+            || line.contains("Couldn't connect") || line.contains("ConnectException") || line.contains("Failed to verify authentication")
+            || line.contains("Yggdrasil") || line.contains("MinecraftSessionService");
+    }
+
+    private static GirlFriendEntity her(MinecraftServer server) {
+        var pl = server.getPlayerList().getPlayers().get(0);
+        var g = SceneStage.girl();
+        if (g == null || g.isRemoved() || !g.isAlive() || g.level() != pl.level()) g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(pl);
+        return g;
+    }
+
+    private static int runSeed(ClientGameTestContext ctx, TestSingleplayerContext sp, long seed) {
+        Random r = new Random(seed);
+        List<String> interactions = sp.getServer().computeOnServer(server -> new ArrayList<>(new java.util.TreeSet<>(com.beckytidus.girlfriendmod.content.GirlfriendContent.interactions().keySet())));
+        List<String> items = sp.getServer().computeOnServer(server -> {
+            List<String> l = new ArrayList<>();
+            for (var id : BuiltInRegistries.ITEM.keySet()) if (id.getNamespace().equals("girlfriend-mod")) l.add(id.getPath());
+            java.util.Collections.sort(l);
+            return l;
+        });
+        List<String> vehicles = List.of("car", "sports_car", "van", "muscle_car", "semi_truck", "tractor", "limo", "gt_race_car", "car_hauler", "widebody", "formula_car", "fighter_jet", "helicopter", "private_jet", "sky_plane");
+        // a fresh start: you and her on open ground, both well, she follows
+        String setup = sp.getServer().computeOnServer(server -> {
+            try {
+                SceneStage.stop(server);
+                var pl = server.getPlayerList().getPlayers().get(0);
+                ServerLevel lvl = server.overworld();
+                if (pl.getVehicle() != null) pl.stopRiding();
+                BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(AT_X, 0, AT_Z));
+                pl.teleportTo(lvl, AT_X + 0.5, top.getY(), AT_Z + 0.5, java.util.Set.of(), 0, 0, true);
+                pl.setHealth(pl.getMaxHealth());
+                pl.getFoodData().setFoodLevel(20);
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 1000");
+                var g = her(server);
+                if (g == null) {
+                    g = new GirlFriendEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GIRLFRIEND, lvl);
+                    g.snapTo(AT_X + 2.5, top.getY(), AT_Z + 0.5, 0, 0);
+                    g.setOwner(pl);
+                    g.setPlayerCustomName("Sally");
+                    lvl.addFreshEntity(g);
+                }
+                if (g.getSession() != null) g.getSession().stop(pl);
+                if (g.getVehicle() != null) g.stopRiding();
+                g.setOwner(pl);
+                g.setNoAi(false);
+                if (g.isSitting()) g.toggleSit();
+                g.setFollowingQuiet(true);
+                g.teleportTo(AT_X + 2.5, top.getY(), AT_Z + 0.5);
+                g.setHealth(g.getMaxHealth());
+                g.setRelationshipLevel(80);
+                return "ok";
+            } catch (Exception e) {
+                return "setup crashed: " + e;
+            }
+        });
+        if (!setup.equals("ok")) {
+            bug(seed, 0, "setup", setup);
+            return 0;
+        }
+        ctx.waitTicks(20);
+        newLogProblems(); // (from here on)
+        int[] inSession = {0};
+        int[] herWall = {0}, youWall = {0};
+        int done = 0;
+        for (int step = 1; step <= STEPS; step++) {
+            String what;
+            int roll = r.nextInt(100);
+            final int st = step;
+            try {
+                if (roll < 22) what = menu(ctx, sp, r, interactions);
+                else if (roll < 40) what = interaction(ctx, sp, r, interactions);
+                else if (roll < 54) what = item(ctx, sp, r, items);
+                else if (roll < 64) what = talk(ctx, r);
+                else if (roll < 72) what = command(ctx, r);
+                else if (roll < 82) what = vehicle(ctx, sp, r, vehicles);
+                else if (roll < 88) what = walk(ctx, sp, r);
+                else if (roll < 92) what = time(ctx, sp, r);
+                else if (roll < 95) what = figure(ctx, sp, r);
+                else if (roll < 97) what = hitHer(ctx, sp);
+                else what = zombie(ctx, sp, r);
+            } catch (Throwable t) {
+                what = "crashed";
+                bug(seed, step, "step", "the step itself threw " + t);
+                releaseKeys(ctx);
+            }
+            final String w = what;
+            GirlfriendMod.LOGGER.info("GF MONKEY seed {} step {}: {}", seed, step, what);
+            // a screen it opened: drawn for a moment (drawing errors show), then closed again
+            ctx.waitTicks(2 + r.nextInt(10));
+            boolean screenOpen = ctx.computeOnClient(mc -> mc.gui.screen() != null);
+            if (screenOpen) {
+                ctx.waitTicks(5);
+                ctx.runOnClient(mc -> {
+                    if (mc.player != null && mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer();
+                    else mc.gui.setScreen(null);
+                });
+                ctx.waitTicks(2);
+            }
+            // the checks
+            for (String l : newLogProblems()) bug(seed, st, w, "log: " + l);
+            List<String> found = sp.getServer().computeOnServer(server -> check(server, inSession, herWall, youWall));
+            for (String f : found) bug(seed, st, w, f);
+            if (step % 20 == 0) {
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+                ctx.takeScreenshot("monkey_" + seed + "_" + step);
+            }
+            done++;
+            // a dead or stuck state ends this seed (the rest would only repeat it)
+            if (found.stream().anyMatch(f -> f.startsWith("you died") || f.startsWith("she's gone"))) {
+                recover(sp);
+                ctx.waitTicks(20);
+            }
+        }
+        cleanup(ctx, sp);
+        return done;
+    }
+
+    /** What must always be true. */
+    private static List<String> check(MinecraftServer server, int[] inSession, int[] herWall, int[] youWall) {
+        List<String> out = new ArrayList<>();
+        try {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.isDeadOrDying() || pl.getHealth() <= 0) out.add("you died (" + (pl.getLastDamageSource() == null ? "?" : pl.getLastDamageSource().getMsgId()) + ")");
+            if (!Double.isFinite(pl.getX() + pl.getY() + pl.getZ())) out.add("your position isn't a number");
+            if (pl.getY() < pl.level().getMinY()) out.add("you fell out of the world");
+            if (pl.isInWall() && pl.getVehicle() == null) {
+                if (++youWall[0] >= 2) out.add("you're stuck inside a block at " + pl.blockPosition());
+            } else youWall[0] = 0;
+            if (pl.getVehicle() != null && pl.getVehicle().isRemoved()) out.add("you're riding something that's gone");
+            var g = her(server);
+            if (g == null) {
+                out.add("she's gone (no girlfriend of yours anywhere)");
+                return out;
+            }
+            if (!g.isAlive()) out.add("she's dead");
+            if (!Double.isFinite(g.getX() + g.getY() + g.getZ())) out.add("her position isn't a number");
+            if (g.getY() < g.level().getMinY()) out.add("she fell out of the world");
+            boolean sitting = g.isPassenger() || g.isSitting() || g.getSession() != null;
+            if (g.isInWall() && !sitting) {
+                if (++herWall[0] >= 2) out.add("she's stuck inside a block at " + g.blockPosition() + " (" + g.level().getBlockState(BlockPos.containing(g.getEyePosition())).getBlock() + ")");
+            } else herWall[0] = 0;
+            if (g.level() == pl.level() && g.isFollowingOwner() && !sitting && g.getVehicle() == null && pl.getVehicle() == null && g.distanceTo(pl) > 120)
+                out.add("she's following but " + Math.round(g.distanceTo(pl)) + " blocks away");
+            if (g.getSession() != null) {
+                if ((inSession[0] += 1) > 90) out.add("an interaction has run for over 90 steps (" + g.getSession() + ")");
+            } else inSession[0] = 0;
+            if (g.getRelationshipLevel() < 0 || g.getRelationshipLevel() > 100) out.add("relationship out of range: " + g.getRelationshipLevel());
+            if (g.getAffection() < 0 || g.getAffection() > 100) out.add("affection out of range: " + g.getAffection());
+            if (g.getMoodLevel() < 0 || g.getMoodLevel() > 100) out.add("mood out of range: " + g.getMoodLevel());
+            int things = pl.level().getEntities((Entity) null, pl.getBoundingBox().inflate(96), e -> !(e instanceof ServerPlayer)).size();
+            if (things > 400) out.add(things + " things round you (something keeps spawning)");
+            if (g.getVehicle() != null && g.getVehicle().isRemoved()) out.add("she's riding something that's gone");
+        } catch (Exception e) {
+            out.add("the check itself threw " + e);
+        }
+        return out;
+    }
+
+    // ---- the actions
+
+    private static int herId(TestSingleplayerContext sp) {
+        return sp.getServer().computeOnServer(server -> {
+            var g = her(server);
+            return g == null ? -1 : g.getId();
+        });
+    }
+
+    private static void send(ClientGameTestContext ctx, int id, String action, String arg) {
+        ctx.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new GirlfriendActionPayload(id, action, arg)));
+    }
+
+    /** She's nearby for a menu (you walk up to her, as you would to open it). */
+    private static void walkUpToHer(TestSingleplayerContext sp) {
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var g = her(server);
+            if (g == null || pl.getVehicle() != null || g.distanceTo(pl) < 6) return;
+            if (g.level() != pl.level()) return;
+            pl.teleportTo((ServerLevel) g.level(), g.getX() + 2, g.getY(), g.getZ(), java.util.Set.of(), pl.getYRot(), 0, true);
+        });
+    }
+
+    private static String menu(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r, List<String> interactions) {
+        walkUpToHer(sp);
+        int id = herId(sp);
+        int k = r.nextInt(10);
+        String action, arg = "";
+        if (k == 0) {
+            action = "closeness";
+            arg = String.valueOf(r.nextInt(4));
+        } else if (k == 1) {
+            action = "modset";
+            arg = new String[]{"show_date_hud", "winter_snow", "summer_heat", "live_video_call", "auto_scenes", "auto_outfits", "city_traffic", "city_police", "planes"}[r.nextInt(9)];
+        } else if (k == 2) {
+            action = "chatter";
+            arg = String.valueOf(r.nextInt(4));
+        } else if (k == 3) {
+            action = new String[]{"outfit_save", "outfit_wear", "outfit_edit"}[r.nextInt(3)];
+            arg = switch (action) {
+                case "outfit_save" -> "day|Monkey " + r.nextInt(5);
+                case "outfit_wear" -> String.valueOf(r.nextInt(6));
+                default -> r.nextInt(6) + "|" + new String[]{"update", "delete", "rename|Fancy", "day|morning"}[r.nextInt(4)];
+            };
+        } else if (k == 4) {
+            action = "dress";
+            arg = r.nextInt(8) + "|"; // a piece taken off
+        } else if (k == 5) {
+            action = new String[]{"arcade", "dance_done", "checkers", "radio", "music"}[r.nextInt(5)];
+            arg = switch (action) {
+                case "arcade" -> String.valueOf(r.nextInt(4));
+                case "dance_done" -> String.valueOf(r.nextInt(101));
+                case "checkers" -> r.nextBoolean() ? "you" : "her";
+                case "radio" -> new String[]{"pop", "jazz", "off", "lofi"}[r.nextInt(4)];
+                default -> r.nextBoolean() ? "" : "Love Song|" + BlockPos.ZERO.asLong();
+            };
+        } else {
+            action = MENU[r.nextInt(MENU.length)];
+        }
+        send(ctx, id, action, arg);
+        return "menu " + action + (arg.isEmpty() ? "" : " " + arg);
+    }
+
+    private static String interaction(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r, List<String> interactions) {
+        walkUpToHer(sp);
+        int id = herId(sp);
+        boolean busy = sp.getServer().computeOnServer(server -> {
+            var g = her(server);
+            return g != null && g.getSession() != null;
+        });
+        if (busy && r.nextInt(3) > 0) {
+            // in the middle of one: answer something, say you love it, or stop it
+            int k = r.nextInt(4);
+            if (k == 0) {
+                send(ctx, id, "interaction_stop", "");
+                return "interaction stopped";
+            }
+            if (k == 1) {
+                send(ctx, id, "love", "");
+                return "interaction love";
+            }
+            String c = String.valueOf(r.nextInt(5));
+            send(ctx, id, "interaction_choice", c);
+            return "interaction choice " + c;
+        }
+        String which = r.nextInt(12) == 0 ? "makeout" : interactions.get(r.nextInt(interactions.size()));
+        send(ctx, id, "interact", which);
+        // sometimes left running for a while (its steps go by)
+        if (r.nextInt(3) == 0) ctx.waitTicks(40 + r.nextInt(120));
+        return "interaction " + which;
+    }
+
+    private static String item(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r, List<String> items) {
+        String id = items.get(r.nextInt(items.size()));
+        if (bigBuild(id) && r.nextInt(4) > 0) id = "plushie";
+        String fid = id;
+        int how = r.nextInt(3);
+        walkUpToHer(sp);
+        String res = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var item = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", fid));
+            ItemStack stack = new ItemStack(item);
+            pl.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            var g = her(server);
+            try {
+                if (how == 0 && g != null && g.distanceTo(pl) < 6) return "on her: " + pl.interactOn(g, InteractionHand.MAIN_HAND);
+                if (how == 1) return "in the air: " + pl.gameMode.useItem(pl, pl.level(), stack, InteractionHand.MAIN_HAND);
+                BlockPos below = pl.blockPosition().below();
+                Vec3 look = Vec3.directionFromRotation(0, pl.getYRot());
+                BlockPos ground = BlockPos.containing(pl.getX() + look.x * 2, pl.getY() - 1, pl.getZ() + look.z * 2);
+                if (pl.level().getBlockState(ground).isAir()) ground = below;
+                var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(ground).add(0, 0.5, 0), net.minecraft.core.Direction.UP, ground, false);
+                return "on the ground: " + pl.gameMode.useItemOn(pl, pl.level(), stack, InteractionHand.MAIN_HAND, hit);
+            } catch (Exception e) {
+                return "THREW " + e;
+            }
+        });
+        if (res.startsWith("THREW")) throw new IllegalStateException("using " + id + " threw: " + res);
+        return "item " + id + " " + res;
+    }
+
+    private static String talk(ClientGameTestContext ctx, Random r) {
+        String line = SAY[r.nextInt(SAY.length)];
+        ctx.runOnClient(mc -> mc.player.connection.sendChat(line));
+        ctx.waitTicks(20);
+        return "said \"" + (line.length() > 30 ? line.substring(0, 30) + "..." : line) + "\"";
+    }
+
+    private static String command(ClientGameTestContext ctx, Random r) {
+        String c = COMMANDS[r.nextInt(COMMANDS.length)];
+        ctx.runOnClient(mc -> mc.player.connection.sendCommand(c));
+        ctx.waitTicks(10);
+        return "/" + c;
+    }
+
+    private static String vehicle(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r, List<String> vehicles) {
+        String kind = vehicles.get(r.nextInt(vehicles.size()));
+        boolean herToo = r.nextBoolean();
+        String got = sp.getServer().computeOnServer(server -> {
+            try {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                if (pl.getVehicle() != null) pl.stopRiding();
+                var type = BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", kind));
+                if (type == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", kind))) return "THREW no entity type " + kind;
+                ServerLevel lvl = (ServerLevel) pl.level();
+                Entity v = type.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                if (v == null) return "not made";
+                Vec3 fwd = Vec3.directionFromRotation(0, pl.getYRot());
+                BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(pl.getX() + fwd.x * 5, 0, pl.getZ() + fwd.z * 5));
+                v.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, pl.getYRot(), 0);
+                v.addTag("gf_monkey");
+                lvl.addFreshEntity(v);
+                boolean in = pl.startRiding(v);
+                var g = her(server);
+                if (herToo && g != null && g.getSession() == null) g.startRiding(v, true, true);
+                return in ? "in" : "couldn't get in";
+            } catch (Exception e) {
+                return "THREW " + e;
+            }
+        });
+        if (got.startsWith("THREW")) throw new IllegalStateException(kind + ": " + got);
+        // driven / flown with random keys for a while
+        int[] keys = {InputConstants.KEY_W, InputConstants.KEY_A, InputConstants.KEY_S, InputConstants.KEY_D, InputConstants.KEY_SPACE};
+        StringBuilder held = new StringBuilder();
+        for (int burst = 0; burst < 3 + r.nextInt(4); burst++) {
+            int key = keys[r.nextInt(keys.length)];
+            held.append(key == InputConstants.KEY_W ? 'W' : key == InputConstants.KEY_A ? 'A' : key == InputConstants.KEY_S ? 'S' : key == InputConstants.KEY_D ? 'D' : '_');
+            float yaw = r.nextFloat() * 360, pitch = r.nextFloat() * 50 - 30;
+            ctx.runOnClient(mc -> {
+                mc.player.setYRot(yaw);
+                mc.player.setXRot(pitch);
+            });
+            ctx.getInput().holdKey(key);
+            ctx.waitTicks(10 + r.nextInt(30));
+            ctx.getInput().releaseKey(key);
+        }
+        // and out again (or left sitting in it for the next step)
+        if (r.nextInt(4) > 0) {
+            ctx.getInput().holdKey(InputConstants.KEY_LSHIFT);
+            ctx.waitTicks(3);
+            ctx.getInput().releaseKey(InputConstants.KEY_LSHIFT);
+        }
+        ctx.waitTicks(10);
+        // old ones taken away now and then (as you would park and forget them)
+        if (r.nextInt(3) == 0) sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(300), e -> e.getTags().contains("gf_monkey")))
+                if (e.getPassengers().isEmpty()) e.discard();
+        });
+        return "vehicle " + kind + " " + got + (herToo ? " with her" : "") + " keys " + held;
+    }
+
+    private static String walk(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r) {
+        int dx = r.nextInt(81) - 40, dz = r.nextInt(81) - 40;
+        String res = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.getVehicle() != null) pl.stopRiding();
+            ServerLevel lvl = (ServerLevel) pl.level();
+            int x = Math.clamp(pl.getBlockX() + dx, AT_X - 150, AT_X + 150), z = Math.clamp(pl.getBlockZ() + dz, AT_Z - 150, AT_Z + 150);
+            BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+            pl.teleportTo(lvl, x + 0.5, top.getY(), z + 0.5, java.util.Set.of(), pl.getYRot(), 0, true);
+            return x + "," + z;
+        });
+        // a little walking about, with a jump or two
+        ctx.getInput().holdKey(InputConstants.KEY_W);
+        if (r.nextBoolean()) ctx.getInput().holdKey(InputConstants.KEY_SPACE);
+        ctx.waitTicks(20 + r.nextInt(40));
+        releaseKeys(ctx);
+        ctx.waitTicks(40); // (she catches up)
+        return "walked off to " + res;
+    }
+
+    private static String time(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r) {
+        String c = new String[]{"time set 1000", "time set 13000", "time set 18000", "time set 23500", "weather rain", "weather clear", "weather thunder"}[r.nextInt(7)];
+        sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), c));
+        ctx.waitTicks(20);
+        return c;
+    }
+
+    private static String figure(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r) {
+        walkUpToHer(sp);
+        String[] keys = {"bust", "rear", "hips", "waist", "thighs", "bust_shape", "rear_shape", "belly_shape", "hands_feet", "nail_color", "jewelry"};
+        String k = keys[r.nextInt(keys.length)];
+        String arg = r.nextInt(4) == 0 ? k + (r.nextBoolean() ? "+" : "-")
+            : k + "=" + (k.endsWith("_shape") || k.equals("hands_feet") || k.equals("nail_color") || k.equals("jewelry") ? String.valueOf(r.nextInt(12) - 1)
+            : String.format(java.util.Locale.ROOT, "%.2f", r.nextFloat() * 2.5f - 0.2f));
+        send(ctx, herId(sp), "figure", arg);
+        return "figure " + arg;
+    }
+
+    private static String hitHer(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        walkUpToHer(sp);
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var g = her(server);
+            if (g != null && g.distanceTo(pl) < 6) pl.attack(g);
+        });
+        ctx.waitTicks(10);
+        return "hit her";
+    }
+
+    private static String zombie(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r) {
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            ServerLevel lvl = (ServerLevel) pl.level();
+            var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (z == null) return;
+            BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(pl.getX() + 6, 0, pl.getZ() + 3));
+            z.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 0, 0);
+            z.addTag("gf_monkey");
+            lvl.addFreshEntity(z);
+        });
+        ctx.waitTicks(60);
+        return "a zombie turned up";
+    }
+
+    private static void releaseKeys(ClientGameTestContext ctx) {
+        for (int k : new int[]{InputConstants.KEY_W, InputConstants.KEY_A, InputConstants.KEY_S, InputConstants.KEY_D, InputConstants.KEY_SPACE, InputConstants.KEY_LSHIFT})
+            ctx.getInput().releaseKey(k);
+    }
+
+    /** After a death or losing her: back on your feet, her by you (so the rest of the run still tests something). */
+    private static void recover(TestSingleplayerContext sp) {
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.isDeadOrDying()) pl.setHealth(pl.getMaxHealth());
+            var g = her(server);
+            if (g == null) {
+                g = new GirlFriendEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GIRLFRIEND, (ServerLevel) pl.level());
+                g.snapTo(pl.getX() + 1, pl.getY(), pl.getZ(), 0, 0);
+                g.setOwner(pl);
+                g.setPlayerCustomName("Sally");
+                pl.level().addFreshEntity(g);
+            }
+        });
+    }
+
+    private static void cleanup(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        releaseKeys(ctx);
+        ctx.runOnClient(mc -> {
+            if (mc.gui.screen() != null) mc.gui.setScreen(null);
+        });
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.getVehicle() != null) pl.stopRiding();
+            var g = her(server);
+            if (g != null) {
+                if (g.getSession() != null) g.getSession().stop(pl);
+                if (g.getVehicle() != null) g.stopRiding();
+            }
+            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(400), e -> e.getTags().contains("gf_monkey"))) e.discard();
+            pl.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 1000");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        });
+        ctx.waitTicks(20);
+    }
+}

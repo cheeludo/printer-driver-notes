@@ -5044,6 +5044,8 @@ public class SceneShots implements FabricClientGameTest {
             test_city_life(ctx, sp);
             // jumping somewhere far: black until the place is there round you, then it fades in (never half there)
             test_arrival_curtain(ctx, sp);
+            // the random player: hundreds of random things a player could do, checked after every one (Monkey.java)
+            Monkey.run(ctx, sp);
             // Sunrise Outlets: the loop of shops under its skylight, six entrances, four anchors, the food court, parking
             test_outlet_mall(ctx, sp);
             // Los Angeles: every part of town built, the landmarks there, palms everywhere, the freeways up on legs
