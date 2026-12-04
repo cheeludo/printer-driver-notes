@@ -86,13 +86,17 @@ public class SceneShots implements FabricClientGameTest {
                         var o = again.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, k.id()));
                         if (o == null) continue;
                         double cx = o.getX() + k.w() / 2.0, cz = o.getZ() + k.d() + 24, cy = o.getY() + 38;
-                        again.getServer().runOnServer(server -> standOnTop(server.getPlayerList().getPlayers().get(0), cx, cz, o.getY() + 1));
-                        // and through your own eyes, standing there looking at it (how you'd really see it): judged
+                        // through your own eyes, flying up outside it and looking down at it (how you'd really see it)
+                        again.getServer().runOnServer(server -> {
+                            var pl = server.getPlayerList().getPlayers().get(0);
+                            hover(pl, true, null);
+                            pl.teleportTo(server.overworld(), cx, cy - pl.getEyeHeight(), cz, java.util.Set.of(), 180, 24, true);
+                        });
                         ctx.runOnClient(mc -> {
                             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
                             mc.options.setCameraType(CameraType.FIRST_PERSON);
                             mc.player.setYRot(180);
-                            mc.player.setXRot(12);
+                            mc.player.setXRot(24);
                             mc.gui.setScreen(null);
                             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                         });
@@ -10226,7 +10230,15 @@ public class SceneShots implements FabricClientGameTest {
                     Vec3 d = f.add(r.scale(q[0] * th)).add(u.scale(q[1] * tv)).normalize();
                     var hit = lvl.clip(new net.minecraft.world.level.ClipContext(from, from.add(d.scale(100)), net.minecraft.world.level.ClipContext.Block.VISUAL,
                         net.minecraft.world.level.ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
-                    out.add(hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK);
+                    // (only something solid and whole: a cable, a chain or a glass pane has sky right behind it)
+                    boolean whole = false;
+                    if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+                        var bp = ((net.minecraft.world.phys.BlockHitResult) hit).getBlockPos();
+                        var st = lvl.getBlockState(bp);
+                        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+                        whole = (st.isCollisionShapeFullBlock(lvl, bp) || !st.getFluidState().isEmpty()) && !id.contains("glass") && !id.contains("leaves") && !id.contains("ice");
+                    }
+                    out.add(whole);
                 }
                 return out;
             });
