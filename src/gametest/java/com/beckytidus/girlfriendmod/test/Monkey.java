@@ -43,12 +43,12 @@ final class Monkey {
     }
 
     /** Steps per seed, and the seeds (GF_MONKEY_SEEDS=1,2,3 to choose others). */
-    static final int STEPS = 120;
+    static final int STEPS = 150;
     static final long[] SEEDS = seeds();
 
     private static long[] seeds() {
         String s = System.getenv("GF_MONKEY_SEEDS");
-        if (s == null || s.isBlank()) return new long[]{11, 22, 33};
+        if (s == null || s.isBlank()) return new long[]{11, 22, 33, 44};
         return java.util.Arrays.stream(s.split(",")).map(String::trim).filter(x -> x.matches("-?\\d+")).mapToLong(Long::parseLong).toArray();
     }
 
@@ -216,7 +216,8 @@ final class Monkey {
         }
         ctx.waitTicks(20);
         newLogProblems(); // (from here on)
-        int[] inSession = {0};
+        int[] inSession = {0}, leftOver = {0};
+        boolean[] expectDeath = {false};
         int[] herWall = {0}, youWall = {0};
         int done = 0;
         for (int step = 1; step <= STEPS; step++) {
@@ -224,17 +225,23 @@ final class Monkey {
             int roll = r.nextInt(100);
             final int st = step;
             try {
-                if (roll < 22) what = menu(ctx, sp, r, interactions);
-                else if (roll < 40) what = interaction(ctx, sp, r, interactions);
-                else if (roll < 54) what = item(ctx, sp, r, items);
-                else if (roll < 64) what = talk(ctx, r);
-                else if (roll < 72) what = command(ctx, r);
-                else if (roll < 82) what = vehicle(ctx, sp, r, vehicles);
-                else if (roll < 88) what = walk(ctx, sp, r);
-                else if (roll < 92) what = time(ctx, sp, r);
-                else if (roll < 95) what = figure(ctx, sp, r);
-                else if (roll < 97) what = hitHer(ctx, sp);
-                else what = zombie(ctx, sp, r);
+                expectDeath[0] = false;
+                if (roll < 19) what = menu(ctx, sp, r, interactions);
+                else if (roll < 34) what = interaction(ctx, sp, r, interactions);
+                else if (roll < 45) what = item(ctx, sp, r, items);
+                else if (roll < 50) what = vanillaItem(ctx, sp, r);
+                else if (roll < 58) what = talk(ctx, r);
+                else if (roll < 64) what = command(ctx, r);
+                else if (roll < 73) what = vehicle(ctx, sp, r, vehicles);
+                else if (roll < 78) what = walk(ctx, sp, r);
+                else if (roll < 81) what = time(ctx, sp, r);
+                else if (roll < 84) what = figure(ctx, sp, r);
+                else if (roll < 89) what = spam(ctx, sp, r, interactions);
+                else if (roll < 92) what = farTrip(ctx, sp, r);
+                else if (roll < 94) what = hitHer(ctx, sp);
+                else if (roll < 96) what = zombie(ctx, sp, r);
+                else if (roll < 98) what = die(ctx, sp, expectDeath);
+                else what = waitAround(ctx, r);
             } catch (Throwable t) {
                 what = "crashed";
                 bug(seed, step, "step", "the step itself threw " + t);
@@ -255,7 +262,8 @@ final class Monkey {
             }
             // the checks
             for (String l : newLogProblems()) bug(seed, st, w, "log: " + l);
-            List<String> found = sp.getServer().computeOnServer(server -> check(server, inSession, herWall, youWall));
+            List<String> found = new ArrayList<>(sp.getServer().computeOnServer(server -> check(server, inSession, herWall, youWall, leftOver)));
+            if (expectDeath[0]) found.removeIf(f -> f.startsWith("you died")); // (on purpose: a fall into lava, say)
             for (String f : found) bug(seed, st, w, f);
             if (step % 20 == 0) {
                 ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
@@ -273,7 +281,7 @@ final class Monkey {
     }
 
     /** What must always be true. */
-    private static List<String> check(MinecraftServer server, int[] inSession, int[] herWall, int[] youWall) {
+    private static List<String> check(MinecraftServer server, int[] inSession, int[] herWall, int[] youWall, int[] leftOver) {
         List<String> out = new ArrayList<>();
         try {
             var pl = server.getPlayerList().getPlayers().get(0);
@@ -301,6 +309,10 @@ final class Monkey {
             if (g.getSession() != null) {
                 if ((inSession[0] += 1) > 90) out.add("an interaction has run for over 90 steps (" + g.getSession() + ")");
             } else inSession[0] = 0;
+            // furniture she set up for a scene that's over: taken back within a few steps
+            if (g.getSession() == null && !g.getSetUp().isEmpty()) {
+                if (++leftOver[0] >= 3) out.add("furniture she set up is still there with no scene running");
+            } else leftOver[0] = 0;
             if (g.getRelationshipLevel() < 0 || g.getRelationshipLevel() > 100) out.add("relationship out of range: " + g.getRelationshipLevel());
             if (g.getAffection() < 0 || g.getAffection() > 100) out.add("affection out of range: " + g.getAffection());
             if (g.getMoodLevel() < 0 || g.getMoodLevel() > 100) out.add("mood out of range: " + g.getMoodLevel());
@@ -468,7 +480,7 @@ final class Monkey {
                 lvl.addFreshEntity(v);
                 boolean in = pl.startRiding(v);
                 var g = her(server);
-                if (herToo && g != null && g.getSession() == null) g.startRiding(v, true, true);
+                if (herToo && g != null && g.getSession() == null) g.startRiding(v); // (only if there's a seat: the formula car has one)
                 return in ? "in" : "couldn't get in";
             } catch (Exception e) {
                 return "THREW " + e;
@@ -568,6 +580,145 @@ final class Monkey {
         });
         ctx.waitTicks(60);
         return "a zombie turned up";
+    }
+
+    /** Vanilla things a player has: given to her, fed to her, used near her, thrown at her. */
+    private static String vanillaItem(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r) {
+        String[] ids = {"bread", "cake", "cookie", "poppy", "dandelion", "name_tag", "lead", "water_bucket", "lava_bucket", "flint_and_steel", "bone", "emerald",
+            "diamond", "egg", "snowball", "golden_apple", "milk_bucket", "saddle", "shears", "red_bed", "torch", "book", "carrot", "diamond_sword", "bow"};
+        String id = ids[r.nextInt(ids.length)];
+        int how = r.nextInt(3);
+        walkUpToHer(sp);
+        String res = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var item = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id));
+            ItemStack stack = new ItemStack(item);
+            if (id.equals("name_tag")) stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Bella"));
+            pl.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            var g = her(server);
+            try {
+                if (g != null && g.distanceTo(pl) < 6) pl.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, g.getEyePosition());
+                if (how == 0 && g != null && g.distanceTo(pl) < 6) return "on her: " + pl.interactOn(g, InteractionHand.MAIN_HAND, new Vec3(0, g.getBbHeight() * 0.6, 0));
+                if (how == 1) return "used: " + pl.gameMode.useItem(pl, pl.level(), stack, InteractionHand.MAIN_HAND);
+                BlockPos at = g != null ? g.blockPosition().below() : pl.blockPosition().below();
+                var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), net.minecraft.core.Direction.UP, at, false);
+                return "at her feet: " + pl.gameMode.useItemOn(pl, pl.level(), stack, InteractionHand.MAIN_HAND, hit);
+            } catch (Exception e) {
+                return "THREW " + e;
+            }
+        });
+        if (res.startsWith("THREW")) throw new IllegalStateException("using " + id + " threw: " + res);
+        ctx.waitTicks(30);
+        // (lava or fire left at her feet: put out again, as you would)
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            ServerLevel lvl = (ServerLevel) pl.level();
+            for (BlockPos q : BlockPos.betweenClosed(pl.blockPosition().offset(-8, -3, -8), pl.blockPosition().offset(8, 4, 8))) {
+                var st = lvl.getBlockState(q);
+                if (st.is(net.minecraft.world.level.block.Blocks.LAVA) || st.is(net.minecraft.world.level.block.Blocks.FIRE) || st.is(net.minecraft.world.level.block.Blocks.WATER))
+                    lvl.setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+        });
+        return "vanilla " + id + " " + res;
+    }
+
+    /** The same button pressed again and again as fast as a player can (double starts, races). */
+    private static String spam(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r, List<String> interactions) {
+        walkUpToHer(sp);
+        int id = herId(sp);
+        String action, arg = "";
+        int k = r.nextInt(4);
+        if (k == 0) {
+            action = "interact";
+            arg = interactions.get(r.nextInt(interactions.size()));
+        } else if (k == 1) {
+            action = new String[]{"hug", "kiss", "dance", "follow", "sit", "date", "gather"}[r.nextInt(7)];
+        } else if (k == 2) {
+            action = "closeness";
+            arg = String.valueOf(1 + r.nextInt(3));
+        } else {
+            action = new String[]{"wardrobe", "inventory", "timeline", "places"}[r.nextInt(4)];
+        }
+        int times = 6 + r.nextInt(10);
+        String a = action, b = arg;
+        ctx.runOnClient(mc -> {
+            for (int i = 0; i < times; i++) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new GirlfriendActionPayload(id, a, b));
+        });
+        ctx.waitTicks(20);
+        return "spammed " + action + (arg.isEmpty() ? "" : " " + arg) + " x" + times;
+    }
+
+    /** Off somewhere far (her part of the world unloads), a while there, then back. */
+    private static String farTrip(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r) {
+        boolean herWaits = r.nextBoolean();
+        String res = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            var g = her(server);
+            if (pl.getVehicle() != null) pl.stopRiding();
+            if (herWaits && g != null && g.isFollowingOwner() && g.getSession() == null && !g.isPassenger()) g.toggle(); // "wait here"
+            ServerLevel lvl = server.overworld();
+            BlockPos far = ground(lvl, AT_X + 700, AT_Z + 300);
+            pl.teleportTo(lvl, far.getX() + 0.5, far.getY(), far.getZ() + 0.5, java.util.Set.of(), pl.getYRot(), 0, true);
+            return g == null ? "?" : g.isFollowingOwner() ? "she follows" : "she waits";
+        });
+        ctx.waitTicks(100 + r.nextInt(100));
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            ServerLevel lvl = server.overworld();
+            BlockPos home = ground(lvl, AT_X, AT_Z);
+            pl.teleportTo(lvl, AT_X + 0.5, home.getY(), AT_Z + 0.5, java.util.Set.of(), pl.getYRot(), 0, true);
+        });
+        ctx.waitTicks(80);
+        // she's there again (her part of the world loaded back with her in it)
+        String back = sp.getServer().computeOnServer(server -> {
+            var g = her(server);
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (g == null) return "NOT FOUND";
+            if (!g.isFollowingOwner()) g.toggle(); // (follow again)
+            return Math.round(g.distanceTo(pl)) + " away";
+        });
+        if (back.equals("NOT FOUND")) throw new IllegalStateException("after a trip away and back, she's not there (" + res + ")");
+        return "trip away and back (" + res + "), she's " + back;
+    }
+
+    /** You die (a fall, lava): her rescue the first time, then for real; respawn and carry on. */
+    private static String die(ClientGameTestContext ctx, TestSingleplayerContext sp, boolean[] expectDeath) {
+        expectDeath[0] = true;
+        String res = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.getVehicle() != null) pl.stopRiding();
+            pl.hurtServer((ServerLevel) pl.level(), pl.damageSources().lava(), 1000f);
+            return pl.isDeadOrDying() ? "died" : "saved";
+        });
+        ctx.waitTicks(20);
+        boolean dead = ctx.computeOnClient(mc -> mc.player != null && mc.player.isDeadOrDying());
+        if (dead) {
+            ctx.runOnClient(mc -> {
+                if (mc.gui.screen() != null) mc.gui.setScreen(null);
+                mc.player.respawn();
+            });
+            ctx.waitTicks(40);
+            sp.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                ServerLevel lvl = server.overworld();
+                BlockPos home = ground(lvl, AT_X, AT_Z);
+                pl.teleportTo(lvl, AT_X + 0.5, home.getY(), AT_Z + 0.5, java.util.Set.of(), pl.getYRot(), 0, true);
+            });
+            ctx.waitTicks(60);
+            // she's still yours after you come back
+            String after = sp.getServer().computeOnServer(server -> {
+                var g = her(server);
+                var pl = server.getPlayerList().getPlayers().get(0);
+                return g == null ? "NOT FOUND" : g.isOwnedBy(pl) ? "ok" : "NOT YOURS";
+            });
+            if (!after.equals("ok")) throw new IllegalStateException("after dying and coming back: " + after);
+        }
+        return "you were hurt badly (" + res + (dead ? ", respawned" : "") + ")";
+    }
+
+    private static String waitAround(ClientGameTestContext ctx, Random r) {
+        ctx.waitTicks(100 + r.nextInt(300));
+        return "just waited";
     }
 
     private static void releaseKeys(ClientGameTestContext ctx) {
