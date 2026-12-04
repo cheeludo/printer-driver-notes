@@ -113,11 +113,37 @@ final class Monkey {
         ctx.waitTicks(5);
         List<String> self = newLogProblems();
         boolean readerWorks = self.stream().anyMatch(l -> l.contains("GF MONKEY selftest"));
+        // what it changes for the whole game, put back after (the tests after it once all came out as sky)
+        boolean[] settingsWas = settings();
+        int chatterWas = com.beckytidus.girlfriendmod.config.GirlfriendConfig.get().chatter;
+        double[] youWere = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            return new double[]{pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), pl.getXRot()};
+        });
         int steps = 0;
         for (long seed : SEEDS) steps += runSeed(ctx, sp, seed);
         // found by the random player (seed 44): you die far from where you respawn, and she's put away with her part of
         // the world, left behind. Now she picks up your things and then catches up with you.
         String afterDeath = afterDeath(ctx, sp);
+        sp.getServer().runOnServer(server -> {
+            boolean[] now = settings();
+            for (int i = 0; i < SETTING_KEYS.length; i++) if (now[i] != settingsWas[i]) com.beckytidus.girlfriendmod.util.ModSettings.toggle(SETTING_KEYS[i]);
+            com.beckytidus.girlfriendmod.config.GirlfriendConfig.get().chatter = chatterWas;
+            com.beckytidus.girlfriendmod.config.GirlfriendConfig.save();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.getVehicle() != null) pl.stopRiding();
+            pl.setHealth(pl.getMaxHealth());
+            pl.teleportTo(server.overworld(), youWere[0], youWere[1], youWere[2], java.util.Set.of(), (float) youWere[3], (float) youWere[4], true);
+        });
+        ctx.waitTicks(40);
+        ctx.runOnClient(mc -> {
+            if (mc.gui.screen() != null) mc.gui.setScreen(null);
+            try {
+                mc.levelRenderer.getClass().getMethod("allChanged").invoke(mc.levelRenderer); // (the whole view drawn afresh, as F3+A)
+            } catch (Exception ignored) {
+            }
+        });
+        SceneShots.settle(ctx, 60, 400);
         StringBuilder top = new StringBuilder();
         BUGS.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(30).forEach(e -> top.append("\n  ").append(e.getValue()).append("x ").append(e.getKey()));
         GirlfriendMod.LOGGER.info("GF MONKEY summary: {} distinct problems{}", BUGS.size(), top);
@@ -135,6 +161,17 @@ final class Monkey {
         PENDING.clear();
         out.addAll(newLogProblems());
         return out;
+    }
+
+    static final String[] SETTING_KEYS = {"show_date_hud", "winter_snow", "summer_heat", "live_video_call", "auto_scenes", "auto_outfits", "city_traffic", "city_police", "planes"};
+
+    static boolean[] settings() {
+        var M = com.beckytidus.girlfriendmod.util.ModSettings.class;
+        return new boolean[]{com.beckytidus.girlfriendmod.util.ModSettings.showDateHud, com.beckytidus.girlfriendmod.util.ModSettings.winterSnow,
+            com.beckytidus.girlfriendmod.util.ModSettings.summerHeat, com.beckytidus.girlfriendmod.util.ModSettings.liveVideoCall,
+            com.beckytidus.girlfriendmod.util.ModSettings.autoScenes, com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits,
+            com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic, com.beckytidus.girlfriendmod.util.ModSettings.cityPolice,
+            com.beckytidus.girlfriendmod.util.ModSettings.planes};
     }
 
     /** You die out at the play spot (her rescue used up first), respawn far away: she gets your things and comes to you. */

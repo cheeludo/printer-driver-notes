@@ -6818,6 +6818,9 @@ public class SceneShots implements FabricClientGameTest {
                     "count_fingers", "kick_pebble", "shuffle", "hug_self", "pat_belly", "wave_both", "brush_hair", "stir",
                     "admire_nails", "show_off_hands"};
                 int known = 0;
+                // (the lens put in place and the stage drawn round it first: the first picture once came out all sky)
+                ctx.runOnClient(mc -> around(mc, 25, 2.6));
+                settle(ctx, 20, 300);
                 for (String n : names) {
                     int id = com.beckytidus.girlfriendmod.anim.Emotes.byName(n);
                     if (id != com.beckytidus.girlfriendmod.anim.Emotes.NONE && com.beckytidus.girlfriendmod.content.GirlfriendContent.animation("emote_" + n) != null) known++;
@@ -7456,7 +7459,14 @@ public class SceneShots implements FabricClientGameTest {
                         ctx.waitTicks(3);
                         ctx.runOnClient(mc -> around(mc, view, 4.2));
                     }
-                    checkedShot(ctx, "date_day_" + place);
+                    // (the checks are done: a picture with holes from the lens may be taken again through your eyes, from
+                    // where the lens was; you're put back after)
+                    retakeMayMoveYou = true;
+                    try {
+                        checkedShot(ctx, "date_day_" + place);
+                    } finally {
+                        retakeMayMoveYou = false;
+                    }
                     ctx.runOnClient(SceneShots::restore);
                     String girls = sp.getServer().computeOnServer(server -> {
                         var pl = server.getPlayerList().getPlayers().get(0);
@@ -8495,8 +8505,10 @@ public class SceneShots implements FabricClientGameTest {
                 // (closer in if someone's standing in the way: never inside another girl, or you when she turns to look at you)
                 double use = dist;
                 // (but never closer than 0.85: closer than that the camera is inside her own head, and a picture once came
-                // out as one flat skin colour)
-                for (boolean inside = true; inside && use > 0.85; ) {
+                // out as one flat skin colour; in your arms ("hold") it may come to 0.45, between her face and yours: at
+                // 0.85 it was inside your head)
+                double nearest = dist < 1.0 ? 0.45 : 0.85;
+                for (boolean inside = true; inside && use > nearest; ) {
                     Vec3 c = eye.subtract(look.scale(use));
                     inside = false;
                     for (var o : mc.level.entitiesForRendering())
