@@ -1526,7 +1526,17 @@ class LogicTest {
         }
     }
 
+        void nobodySuffocatesInTheirSeat() {
+        // only in-wall hits to someone riding one of the mod's vehicles are ignored; everything else still hurts
+        assertFalse(com.beckytidus.girlfriendmod.ride.SeatSafety.ignore(null, true), "nobody there");
+        assertFalse(com.beckytidus.girlfriendmod.ride.SeatSafety.ours(null), "not riding");
+        int before = com.beckytidus.girlfriendmod.ride.SeatSafety.stopped;
+        assertFalse(com.beckytidus.girlfriendmod.ride.SeatSafety.ignore(null, false), "not in a wall");
+        assertEquals(before, com.beckytidus.girlfriendmod.ride.SeatSafety.stopped, "nothing counted");
+    }
+
     @Test
+@Test
     void theJetFliesWithWeightAndCrashesSafely() {
         var F = com.beckytidus.girlfriendmod.ride.Flight.class;
         // crashes: into a wall at speed, into the ground nose-down or very fast. A gentle landing isn't one.

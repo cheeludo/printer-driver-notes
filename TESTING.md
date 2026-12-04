@@ -426,6 +426,11 @@ nose-down or over 2 b/t; a scrape at a crawl and a gentle landing aren't), a lon
 reaches the heading without overshooting, never turns faster than its limit, levels its wings once there, left mirrors
 right, the pitch rate builds up, a stall sinks and drops the nose, the rudder yaws it, and the jet's code calls the
 model, ejects everyone with resistance on a crash and never calls explode().
+In the game (`vehicle_jet`): flown into a stone wall at speed it crashes once, you and she are out, his health is
+full after AND never dropped on the way in (checked every 2 ticks: the cockpit sits 2 blocks ahead of the jet's
+hitbox, so with the nose on the wall his head was in the stone and he was suffocating; logic test
+`nobodySuffocatesInTheirSeat`, `ride.SeatSafety`: in-wall damage is ignored for riders of the mod's vehicles only),
+the wreck is on the ground, and it's towed back.
 
 Interactions anywhere (`set_up`, pictures `set_up_*`; logic test `everySceneThatNeedsFurnitureCanSetItUpAnywhere`):
 on a bare stone floor each of twelve furniture scenes (couch, lap on the couch, double bed, single bed, the long

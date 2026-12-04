@@ -1623,7 +1623,14 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.player.setXRot(0); });
                 ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
-                for (int w = 0; w < 120 && com.beckytidus.girlfriendmod.entity.JetEntity.crashes == crash0; w += 2) ctx.waitTicks(2);
+                // stricter: his health never drops on the way in either (not just healed back after): the cockpit's up
+                // front, so with the nose on the wall his head is "in" the stone; no suffocating in your seat
+                float[] lowest = {99f};
+                for (int w = 0; w < 120 && com.beckytidus.girlfriendmod.entity.JetEntity.crashes == crash0; w += 2) {
+                    ctx.waitTicks(2);
+                    float h = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getHealth());
+                    lowest[0] = Math.min(lowest[0], h);
+                }
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                 ctx.waitTicks(6);
                 ctx.takeScreenshot("jet_crash");
@@ -1633,7 +1640,7 @@ public class SceneShots implements FabricClientGameTest {
                     int stone = 0;
                     var wreck = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, pl.getBoundingBox().inflate(40), j -> j.wreck > 0 && j.onGround());
                     return "crashed=" + (com.beckytidus.girlfriendmod.entity.JetEntity.crashes - crash0) + " out=" + (pl.getVehicle() == null) + " herOut=" + (her == null || !her.isPassenger())
-                        + " hp=" + (pl.getHealth() >= pl.getMaxHealth() - 0.01f) + "(" + pl.getHealth() + (pl.getLastDamageSource() == null ? "" : " last hurt by " + pl.getLastDamageSource().getMsgId()) + ") wreck=" + wreck.size();
+                        + " hp=" + (pl.getHealth() >= pl.getMaxHealth() - 0.01f) + "(" + pl.getHealth() + (pl.getLastDamageSource() == null ? "" : " last hurt by " + pl.getLastDamageSource().getMsgId()) + ") never=" + (lowest[0] >= 19.99f) + "(" + lowest[0] + ") wreck=" + wreck.size();
                 });
                 ctx.waitTicks(com.beckytidus.girlfriendmod.entity.JetEntity.WRECK_TICKS + 20);
                 String towed = sp.getServer().computeOnServer(server -> {
@@ -1648,7 +1655,7 @@ public class SceneShots implements FabricClientGameTest {
                     missileHits, huskGone, wall, flight, heard,
                     seats == 2 && hpAfterGuns < hpBefore && huskGone && wall == 36 && flight.startsWith("air=true") && !flight.contains("climb=-")
                         && heard.contains("takeoff") && heard.contains("hit")
-                        && flight.matches(".*crashed=1 out=true herOut=true hp=true\\([0-9.]+\\) wreck=1.*") && flight.contains("towed=true jetsLeft=0") ? "PASS" : "FAIL");
+                        && flight.matches(".*crashed=1 out=true herOut=true hp=true\\([^)]*\\) never=true\\([^)]*\\) wreck=1.*") && flight.contains("towed=true jetsLeft=0") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.stopRiding();

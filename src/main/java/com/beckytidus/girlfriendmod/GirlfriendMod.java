@@ -125,6 +125,10 @@ public class GirlfriendMod implements ModInitializer {
 		com.beckytidus.girlfriendmod.phone.PhoneServer.register();
 
 		// Soulmates pull you back from death once per in-game day.
+		// nobody suffocates in their seat (a cockpit up front can poke into a wall the jet's nose is pressed against)
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+			!com.beckytidus.girlfriendmod.ride.SeatSafety.ignore(entity, source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)));
+
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
 			if (!(entity instanceof ServerPlayer player)) return true;
 			for (GirlFriendEntity gf : player.level().getEntitiesOfClass(GirlFriendEntity.class, player.getBoundingBox().inflate(COMPANION_RANGE), g -> g.isOwnedBy(player))) {
