@@ -121,11 +121,11 @@ public final class JetClient {
             int alt = (int) Math.round(h.getY() - mc.level.getMinY());
             String line = String.format(java.util.Locale.ROOT, "SPD %d km/h   ALT %d   %s", kmh, alt, h.vy > 0.05 ? "▲" : h.vy < -0.05 ? "▼" : "HOVER");
             int tw = mc.font.width(line);
-            g.fill(w / 2 - tw / 2 - 5, hh - 66, w / 2 + tw / 2 + 5, hh - 53, 0x90000000);
-            g.text(mc.font, line, w / 2 - tw / 2, hh - 64, 0xFF8CF5A0, false);
+            strip(g, w / 2 - tw / 2 - 5, w / 2 + tw / 2 + 5);
+            g.text(mc.font, line, w / 2 - tw / 2, STRIP_Y, 0xFF8CF5A0, false);
             if (h.onGround()) {
                 String tip = "Hold Space to lift off · Ctrl to come down · W/S/A/D to fly";
-                g.text(mc.font, tip, w / 2 - mc.font.width(tip) / 2, hh - 78, 0xFFFFFFFF, true);
+                g.text(mc.font, tip, w / 2 - mc.font.width(tip) / 2, STRIP_Y + 16, 0xFFFFFFFF, true);
             }
             return;
         }
@@ -136,11 +136,11 @@ public final class JetClient {
         String line = String.format(java.util.Locale.ROOT, "SPD %d km/h   ALT %d   THR %d%%%s   %s", kmh, alt, Math.round(jet.throttle() * 100),
             jet.burner() ? "  AB" : "", jet.missileCooldown > 0 ? "MSL ..." : "MSL READY");
         int tw = mc.font.width(line);
-        g.fill(w / 2 - tw / 2 - 5, h - 66, w / 2 + tw / 2 + 5, h - 53, 0x90000000);
-        g.text(mc.font, line, w / 2 - tw / 2, h - 64, jet.airborne ? 0xFF8CF5A0 : 0xFFFFE08A, false);
+        strip(g, w / 2 - tw / 2 - 5, w / 2 + tw / 2 + 5);
+        g.text(mc.font, line, w / 2 - tw / 2, STRIP_Y, jet.airborne ? 0xFF8CF5A0 : 0xFFFFE08A, false);
         if (!jet.airborne) {
             String tip = jet.speed < JetEntity.TAKEOFF ? "W to throttle up · pull back (look up) past " + Math.round(JetEntity.TAKEOFF * 72) + " km/h to take off" : "Look up to take off!";
-            g.text(mc.font, tip, w / 2 - mc.font.width(tip) / 2, h - 78, 0xFFFFFFFF, true);
+            g.text(mc.font, tip, w / 2 - mc.font.width(tip) / 2, STRIP_Y + 16, 0xFFFFFFFF, true);
         }
         // the gun cross in the middle, and the lock box
         g.fill(w / 2 - 6, h / 2, w / 2 + 7, h / 2 + 1, 0xC08CF5A0);
@@ -153,5 +153,18 @@ public final class JetClient {
             g.fill(w / 2 - 14, h / 2 - 14, w / 2 - 13, h / 2 + 15, 0xFFFF5050);
             g.fill(w / 2 + 14, h / 2 - 14, w / 2 + 15, h / 2 + 15, 0xFFFF5050);
         }
+    }
+
+    /**
+     * The jet's and helicopter's instruments sit at the top of the screen, under the date and the "where" line: down by
+     * the hotbar they covered the chat (and the game's own "Press Shift to dismount").
+     */
+    public static final int STRIP_Y = 34;
+    /** For tests: where the instruments were last drawn (left, top, right, bottom; gui pixels). */
+    public static volatile int[] lastStrip = {0, 0, 0, 0};
+
+    private static void strip(GuiGraphicsExtractor g, int x0, int x1) {
+        g.fill(x0, STRIP_Y - 2, x1, STRIP_Y + 11, 0x90000000);
+        lastStrip = new int[]{x0, STRIP_Y - 2, x1, STRIP_Y + 11};
     }
 }

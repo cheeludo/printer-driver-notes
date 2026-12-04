@@ -436,6 +436,8 @@ hitbox, so with the nose on the wall his head was in the stone and he was suffoc
 `nobodySuffocatesInTheirSeat`, `ride.SeatSafety`: in-wall damage is ignored for riders of the mod's vehicles only),
 the wreck is on the ground and your screen draws it as one (charred, on its belly, canopy gone: picture `jet_wreck`;
 it used to look like a parked jet), and it's towed back.
+The jet's instruments are drawn at the top of the screen (below the date and "where" lines, well above the chat):
+down by the hotbar they covered the chat and the dismount hint (`hud=clear`, picture `jet_cockpit_ground`).
 
 Interactions anywhere (`set_up`, pictures `set_up_*`; logic test `everySceneThatNeedsFurnitureCanSetItUpAnywhere`):
 on a bare stone floor each of twelve furniture scenes (couch, lap on the couch, double bed, single bed, the long

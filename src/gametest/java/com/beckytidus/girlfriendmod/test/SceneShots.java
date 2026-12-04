@@ -1581,6 +1581,14 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.runOnClient(mc -> { mc.gui.setScreen(null); com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.player.setXRot(4); });
                 ctx.waitTicks(30);
                 ctx.takeScreenshot("jet_cockpit_ground");
+                // the instruments: drawn at the top, clear of the date and "where" lines above and well above the chat and
+                // the game's dismount hint below (down by the hotbar they covered the chat)
+                String hud = ctx.computeOnClient(mc -> {
+                    int[] r = com.beckytidus.girlfriendmod.client.jet.JetClient.lastStrip;
+                    int h = mc.getWindow().getGuiScaledHeight();
+                    boolean clear = r[3] > r[1] && r[1] >= 30 && r[3] < h / 2 - 16;
+                    return "hud=" + (clear ? "clear" : "overlaps") + "(" + r[1] + ".." + r[3] + " of " + h + ")";
+                });
                 float hpBefore = sp.getServer().computeOnServer(server -> server.overworld().getEntity(husk) instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() : -1f);
                 ctx.runOnClient(mc -> mc.options.keyAttack.setDown(true));
                 ctx.waitTicks(4);
@@ -1689,12 +1697,12 @@ public class SceneShots implements FabricClientGameTest {
                     int jets = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, pl.getBoundingBox().inflate(80), j -> true).size();
                     return "towed=" + item + " jetsLeft=" + jets;
                 });
-                flight += " " + wallUp + " " + crash + " " + drawn + " " + towed;
+                flight += " " + wallUp + " " + crash + " " + drawn + " " + towed + " " + hud;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_jet seats={} hp {} -> {} missileHits={} targetDown={} wall={} {} she said: {} {}", seats, hpBefore, hpAfterGuns,
                     missileHits, huskGone, wall, flight, heard,
                     seats == 2 && hpAfterGuns < hpBefore && huskGone && wall == 36 && flight.startsWith("air=true") && !flight.contains("climb=-")
                         && heard.contains("takeoff") && heard.contains("hit")
-                        && flight.matches(".*crashed=1 out=true herOut=true hp=true\\([^)]*\\) never=true\\([^)]*\\) wreck=1 wreckDrawn=1.*") && flight.contains("towed=true jetsLeft=0") ? "PASS" : "FAIL");
+                        && flight.matches(".*crashed=1 out=true herOut=true hp=true\\([^)]*\\) never=true\\([^)]*\\) wreck=1 wreckDrawn=1.*") && flight.contains("towed=true jetsLeft=0") && flight.contains(" hud=clear(") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.stopRiding();
