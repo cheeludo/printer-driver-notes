@@ -77,6 +77,36 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.waitTicks(200);
                     String after = again.getServer().computeOnServer(SceneShots::persistState);
                     boolean same = before.equals(after) && !before.isEmpty();
+                    // the places as you'd see them after loading the world (as he plays it: everything built before,
+                    // loaded from disk): a picture of each from outside, and no holes in it where something stands
+                    SP = again;
+                    StringBuilder holesOut = new StringBuilder();
+                    int bad = 0, seen = 0;
+                    for (var k : com.beckytidus.girlfriendmod.city.Districts.ALL) {
+                        var o = again.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, k.id()));
+                        if (o == null) continue;
+                        double cx = o.getX() + k.w() / 2.0, cz = o.getZ() + k.d() + 24, cy = o.getY() + 38;
+                        again.getServer().runOnServer(server -> standOnTop(server.getPlayerList().getPlayers().get(0), cx, cz, o.getY() + 1));
+                        ctx.runOnClient(mc -> {
+                            mc.gui.setScreen(null);
+                            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx, cy, cz);
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 24;
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                        });
+                        ctx.waitTicks(60);
+                        settle(ctx, 5, 400);
+                        java.nio.file.Path pic = ctx.takeScreenshot("reload_" + k.id());
+                        String h = holes(ctx, pic, "reload_" + k.id());
+                        seen++;
+                        var m = java.util.regex.Pattern.compile("holes=(\\d+)/(\\d+)").matcher(h);
+                        if (m.find() && Integer.parseInt(m.group(2)) >= 8 && Integer.parseInt(m.group(1)) * 100 > 15 * Integer.parseInt(m.group(2))) bad++;
+                        holesOut.append(k.id()).append('[').append(h).append("] ");
+                    }
+                    ctx.runOnClient(mc -> restore(mc));
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK reload_drawn places={} withHoles={} {}{}", seen, bad, holesOut, seen > 0 && bad == 0 ? "PASS" : "FAIL");
+                    SP = null;
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK save_reload before=[{}] after=[{}] {}", before, after, same ? "PASS" : "FAIL");
                 }
             }
@@ -4601,7 +4631,7 @@ public class SceneShots implements FabricClientGameTest {
                 npOut.append("estates[").append(eRes).append(eOk ? "]" : " FAIL]").append(' ');
                 npOk &= eOk;
                 if (eO != null) {
-                    shot(ctx, sp, eO, look(210, 50, 300, 210, 10, 160), "estates_hill");
+                    shot(ctx, sp, eO, look(210, 46, 262, 210, 10, 140), "estates_hill"); // (from inside its land: from the very edge half the picture was the void past it)
                     shot(ctx, sp, eO, look(140, 45, 120, 70, 18, 40), "estates_glass_villa");
                     shot(ctx, sp, eO, look(330, 32, 115, 290, 20, 30), "estates_chateau");
                 }
@@ -10032,6 +10062,7 @@ public class SceneShots implements FabricClientGameTest {
             ctx.waitTicks(2);
         }
         java.nio.file.Path f = ctx.takeScreenshot(name);
+        holes(ctx, f, name);
         String why = emptyPicture(f);
         if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying") || name.equals("jet_takeoff") || name.equals("jet_flying")
             || name.contains("video_cam") || name.startsWith("dream_together_")) return; // (meant to look like that: the report's own list)
@@ -10112,6 +10143,7 @@ public class SceneShots implements FabricClientGameTest {
                 still = emptyPicture(f);
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} once more: {}", name, still == null ? "fine now" : still);
             }
+            holes(ctx, f, name + "_retaken");
             // still sky with everything said to be drawn (twice the same first view of a district, while the views just
             // after were fine): the camera a few blocks over, into other sections of the world's grid, and again
             Vec3[] nudges = {new Vec3(0, 7, 0), new Vec3(6, 3, 6), new Vec3(-6, 3, -6)};
@@ -10128,6 +10160,88 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /** Null if the picture has something in it, or what's wrong (the same rule as the report's). */
+    /**
+     * Holes in a picture from the picture camera: rays through a grid over the picture, cast in the world as the server
+     * has it. Where one hits something within 100 blocks, the picture must not show sky there (a building that's there
+     * but not drawn: "chunks missing"). Also how many chunks round the camera your game has but hasn't lit yet (it
+     * doesn't draw those) and whether its light queue is empty. Logged as GF HOLES; the report flags pictures with holes.
+     */
+    static String holes(ClientGameTestContext ctx, java.nio.file.Path png, String name) {
+        try {
+            if (SP == null || png == null || !java.nio.file.Files.exists(png)) return "";
+            double[] cam = ctx.computeOnClient(mc -> {
+                if (!com.beckytidus.girlfriendmod.client.extra.ShotCamera.active) return null;
+                var p = com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos;
+                return new double[]{p.x, p.y, p.z, com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw, com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch,
+                    mc.options.fov().get(), (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight())};
+            });
+            if (cam == null) return "";
+            String light = ctx.computeOnClient(mc -> {
+                int cx = net.minecraft.util.Mth.floor(cam[0]) >> 4, cz = net.minecraft.util.Mth.floor(cam[2]) >> 4, have = 0, dark = 0;
+                java.lang.reflect.Method ready = null;
+                for (var m : net.minecraft.world.level.chunk.LevelChunk.class.getMethods())
+                    if (m.getParameterCount() == 0 && m.getReturnType() == boolean.class && m.getName().toLowerCase(java.util.Locale.ROOT).contains("lightready")) ready = m;
+                for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
+                    var ch = mc.level.getChunkSource().getChunk(cx + dx, cz + dz, false);
+                    if (ch == null) continue;
+                    have++;
+                    try {
+                        if (ready != null && !(Boolean) ready.invoke(ch)) dark++;
+                    } catch (Exception ignored) {
+                    }
+                }
+                boolean q;
+                try {
+                    q = (Boolean) mc.level.getClass().getMethod("isLightUpdateQueueEmpty").invoke(mc.level);
+                } catch (Exception e) {
+                    q = true;
+                }
+                return "chunks=" + have + " unlit=" + dark + (ready == null ? "?" : "") + " lightQueueEmpty=" + q;
+            });
+            double yaw = Math.toRadians(cam[3]), pitch = Math.toRadians(cam[4]);
+            Vec3 f = new Vec3(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+            Vec3 r = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+            Vec3 u = r.cross(f);
+            double tv = Math.tan(Math.toRadians(cam[5]) / 2), th = tv * cam[6];
+            java.util.List<double[]> pts = new java.util.ArrayList<>();
+            for (int gy = 0; gy < 7; gy++) for (int gx = 0; gx < 12; gx++) pts.add(new double[]{-0.9 + 1.8 * gx / 11, 0.85 - 1.7 * gy / 6});
+            Vec3 from = new Vec3(cam[0], cam[1], cam[2]);
+            java.util.List<Boolean> solid = SP.getServer().computeOnServer(server -> {
+                var lvl = server.overworld();
+                java.util.List<Boolean> out = new java.util.ArrayList<>();
+                for (double[] q : pts) {
+                    Vec3 d = f.add(r.scale(q[0] * th)).add(u.scale(q[1] * tv)).normalize();
+                    var hit = lvl.clip(new net.minecraft.world.level.ClipContext(from, from.add(d.scale(100)), net.minecraft.world.level.ClipContext.Block.VISUAL,
+                        net.minecraft.world.level.ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                    out.add(hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK);
+                }
+                return out;
+            });
+            java.awt.image.BufferedImage im = javax.imageio.ImageIO.read(png.toFile());
+            if (im == null) return "";
+            int expected = 0, missing = 0;
+            for (int k = 0; k < pts.size(); k++) {
+                if (!solid.get(k)) continue;
+                expected++;
+                int px = (int) Math.round((pts.get(k)[0] + 1) / 2 * (im.getWidth() - 1)), py = (int) Math.round((1 - pts.get(k)[1]) / 2 * (im.getHeight() - 1));
+                int sky = 0, n = 0;
+                for (int ox = -2; ox <= 2; ox++) for (int oy = -2; oy <= 2; oy++) {
+                    int x = Math.clamp(px + ox, 0, im.getWidth() - 1), y = Math.clamp(py + oy, 0, im.getHeight() - 1);
+                    int c = im.getRGB(x, y), rr = (c >> 16) & 255, gg = (c >> 8) & 255, bb = c & 255;
+                    if (bb > 200 && bb > rr + 25 && gg > 120 && rr > 90) sky++;
+                    n++;
+                }
+                if (sky > n / 2) missing++;
+            }
+            String res = "holes=" + missing + "/" + expected + " " + light;
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF HOLES {} {}", name, res);
+            return res;
+        } catch (Exception e) {
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF HOLES {} error {}", name, e.toString());
+            return "";
+        }
+    }
+
     static String emptyPicture(java.nio.file.Path f) {
         try {
             if (f == null || !java.nio.file.Files.exists(f)) return null;

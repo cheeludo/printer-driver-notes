@@ -360,7 +360,9 @@ public final class InteractionSession {
                 double y = surface - 1.3;
                 gfY = y;
                 playerSpot = playerSpot != null ? new Vec3(playerSpot.x, y, playerSpot.z) : new Vec3(player.getX(), y, player.getZ());
-                pitch = -15; // look up a little so the camera stays above the water
+                // keep the camera above the water: a camera behind you rises when you look down a little, one in front
+                // of you rises when you look up (it sat in the water and showed the pool wall)
+                pitch = def.camera.contains("front") ? -15 : def.camera.contains("first") ? 0 : 20;
             }
         }
         if (playerSpot != null && def.movePlayer && player.level() instanceof ServerLevel sl) {

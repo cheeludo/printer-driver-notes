@@ -69,6 +69,11 @@ for part in parts:
             shots_bad.append(f"[{name}] {s.group(1)}: the world hadn't finished drawing ({s.group(2)})")
         if s and "aim=miss" in s.group(2) and not any(k in s.group(1) for k in SKY_ON_PURPOSE):
             pictures_bad.append(f"[{name}] {s.group(1)}: the middle of the picture looks at nothing (camera aimed at the sky or away)")
+    # pictures with parts of the world missing: rays through the picture hit something there, the picture shows sky
+    for m in re.finditer(r"GF HOLES ([a-z_0-9]+) holes=(\d+)/(\d+)(.*)", log):
+        miss, exp = int(m.group(2)), int(m.group(3))
+        if exp >= 8 and miss * 100 > 15 * exp:
+            pictures_bad.append(f"[{name}] {m.group(1)}: parts of the world missing ({miss} of {exp} spots where something stands show sky;{m.group(4)[:80]})")
     for m in re.finditer(r"GF CHECK ([a-z_0-9]+)", log):
         if m.group(1) not in checks:
             unjudged.append(m.group(1))
