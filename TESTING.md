@@ -434,7 +434,8 @@ In the game (`vehicle_jet`): flown into a stone wall at speed it crashes once, y
 full after AND never dropped on the way in (checked every 2 ticks: the cockpit sits 2 blocks ahead of the jet's
 hitbox, so with the nose on the wall his head was in the stone and he was suffocating; logic test
 `nobodySuffocatesInTheirSeat`, `ride.SeatSafety`: in-wall damage is ignored for riders of the mod's vehicles only),
-the wreck is on the ground, and it's towed back.
+the wreck is on the ground and your screen draws it as one (charred, on its belly, canopy gone: picture `jet_wreck`;
+it used to look like a parked jet), and it's towed back.
 
 Interactions anywhere (`set_up`, pictures `set_up_*`; logic test `everySceneThatNeedsFurnitureCanSetItUpAnywhere`):
 on a bare stone floor each of twelve furniture scenes (couch, lap on the couch, double bed, single bed, the long

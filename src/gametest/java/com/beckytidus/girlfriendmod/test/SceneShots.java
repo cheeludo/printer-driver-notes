@@ -1634,6 +1634,22 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                 ctx.waitTicks(6);
                 ctx.takeScreenshot("jet_crash");
+                // the wreck as your screen draws it: charred, on its belly, no canopy (it used to look like a parked jet)
+                String drawn = ctx.computeOnClient(mc -> {
+                    var ws = mc.level.getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, mc.player.getBoundingBox().inflate(40), com.beckytidus.girlfriendmod.entity.JetEntity::wrecked);
+                    if (ws.size() != 1) return "wreckDrawn=" + ws.size();
+                    var w = ws.get(0);
+                    Vec3 eye = w.position().add(7, 5, 7);
+                    Vec3 d = w.position().add(0, 0.6, 0).subtract(eye);
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = eye;
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = (float) Math.toDegrees(Math.atan2(-d.y, Math.hypot(d.x, d.z)));
+                    com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                    return "wreckDrawn=1";
+                });
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("jet_wreck");
+                ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
                 String crash = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var her = SceneStage.girl();
@@ -1650,12 +1666,12 @@ public class SceneShots implements FabricClientGameTest {
                     int jets = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, pl.getBoundingBox().inflate(80), j -> true).size();
                     return "towed=" + item + " jetsLeft=" + jets;
                 });
-                flight += " " + wallUp + " " + crash + " " + towed;
+                flight += " " + wallUp + " " + crash + " " + drawn + " " + towed;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_jet seats={} hp {} -> {} missileHits={} targetDown={} wall={} {} she said: {} {}", seats, hpBefore, hpAfterGuns,
                     missileHits, huskGone, wall, flight, heard,
                     seats == 2 && hpAfterGuns < hpBefore && huskGone && wall == 36 && flight.startsWith("air=true") && !flight.contains("climb=-")
                         && heard.contains("takeoff") && heard.contains("hit")
-                        && flight.matches(".*crashed=1 out=true herOut=true hp=true\\([^)]*\\) never=true\\([^)]*\\) wreck=1.*") && flight.contains("towed=true jetsLeft=0") ? "PASS" : "FAIL");
+                        && flight.matches(".*crashed=1 out=true herOut=true hp=true\\([^)]*\\) never=true\\([^)]*\\) wreck=1 wreckDrawn=1.*") && flight.contains("towed=true jetsLeft=0") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.stopRiding();

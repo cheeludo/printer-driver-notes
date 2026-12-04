@@ -38,6 +38,8 @@ import net.minecraft.world.phys.Vec3;
 public class JetEntity extends Mob {
     private static final EntityDataAccessor<Float> THROTTLE = SynchedEntityData.defineId(JetEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> BURNER = SynchedEntityData.defineId(JetEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Crashed: drawn as a charred wreck, belly down, canopy gone (until it's towed). */
+    private static final EntityDataAccessor<Boolean> WRECKED = SynchedEntityData.defineId(JetEntity.class, EntityDataSerializers.BOOLEAN);
 
     public static final double MAX_SPEED = 2.4, BURNER_SPEED = 3.6, TAKEOFF = 1.0, STALL = 0.75;
     /** Set on the client by the keys (see client JetClient): afterburner held. */
@@ -77,6 +79,7 @@ public class JetEntity extends Mob {
         super.defineSynchedData(builder);
         builder.define(THROTTLE, 0f);
         builder.define(BURNER, false);
+        builder.define(WRECKED, false);
     }
 
     public float throttle() {
@@ -299,10 +302,17 @@ public class JetEntity extends Mob {
      * Crashed (server): a big fireball and smoke, no blocks broken and nobody hurt; you and her are set down safe beside
      * it, the wreck burns a few seconds, then the jet's back in your inventory.
      */
+    /** Is it a wreck (client and server)? */
+    public boolean wrecked() {
+        return entityData.get(WRECKED);
+    }
+
     public void crash(net.minecraft.server.level.ServerPlayer pilot) {
         if (wreck > 0 || !(level() instanceof ServerLevel level)) return;
         crashes++;
         wreck = WRECK_TICKS;
+        entityData.set(WRECKED, true);
+        entityData.set(BURNER, false);
         wreckOwner = pilot.getUUID();
         speed = 0;
         airborne = false;
