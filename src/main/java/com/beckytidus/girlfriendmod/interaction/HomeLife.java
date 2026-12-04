@@ -253,7 +253,7 @@ public class HomeLife {
                 gf.say(biome.contains("mushroom") ? "A mushroom island?! Are we in a fairytale?" : biome.contains("cherry") ? "Cherry blossoms!! Stop stop stop— okay keep going, but SLOWLY~"
                     : biome.contains("desert") ? "So hot... I'm melting. Hold my hand anyway." : biome.contains("snow") || biome.contains("frozen") ? "Brrr! Snow! *snuggles into your back*"
                     : biome.contains("ocean") ? "The ocean's so big... don't let go of me, okay?" : biome.contains("jungle") ? "Jungle! Watch out for— okay I don't know what's in here. Be careful!"
-                    : gf.pick("Ooh, a " + b + "! It's pretty here~", "We're in a " + b + " now! Can we stop for a photo?", "New place! " + b + "! Road trip!!"));
+                    : gf.pick("Ooh, " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(b) + "! It's pretty here~", "We're in " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(b) + " now! Can we stop for a photo?", "New place! " + b + "! Road trip!!"));
                 if (gf.getRandom().nextInt(3) == 0) gf.sayLater(gf.pick("Can we stop for a picnic? Pleeease? I packed snacks.", "Pit stop! I wanna stretch my legs~"), 80);
             }
             lastRideBiome = biome;
@@ -661,7 +661,7 @@ public class HomeLife {
         level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getY() + 0.6, pet.getZ(), 8, 0.3, 0.3, 0.3, 0);
         petName = name;
         gf.say("*squeals* Meet " + name + "!! Our " + kind + "! *cuddles it* ...okay, okay, you get a cuddle too. You're still my favorite~");
-        life.diary("We adopted a " + kind + " named " + name + "! Our little family ♥");
+        life.diary("We adopted " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(kind) + " named " + name + "! Our little family ♥");
     }
 
     // ================================================================ scrapbook
@@ -795,9 +795,9 @@ public class HomeLife {
         s.set(DataComponents.CUSTOM_NAME, Component.literal("Souvenir: " + pretty(biome) + " ♥"));
         souvenirsToShelve.add(biome);
         if (!gf.keepItem(s)) souvenirsToShelve.remove(biome);
-        gf.say(gf.pick("Ooh, our first time in a " + pretty(biome) + "! *picks up a souvenir* I'm keeping this~",
+        gf.say(gf.pick("Ooh, our first time in " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(pretty(biome)) + "! *picks up a souvenir* I'm keeping this~",
             "New place! *pockets a little keepsake* For our shelf at home ♥", "*gasps* " + pretty(biome) + "! I'm taking something to remember this by."));
-        life.diary("We explored a " + pretty(biome) + " together for the first time. I kept a souvenir!");
+        life.diary("We explored " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(pretty(biome)) + " together for the first time. I kept a souvenir!");
     }
 
     /** At home, she puts souvenirs on the vanilla shelves. */

@@ -202,7 +202,7 @@ public final class ShopServer {
             if (!gf.wearClothing(stack.copy())) gf.life().receiveGift(p, stack.copy());
             gf.addAffection(Math.min(12, 3 + price / 4));
         } else if (line.key().startsWith("keys:")) {
-            gf.say(gf.pick("A " + what + "?! You're driving, I'm picking the music.", "*jumps up and down* We're going on a road trip. Right now. Get the keys!",
+            gf.say(gf.pick(com.beckytidus.girlfriendmod.util.GirlfriendText.A(what) + "?! You're driving, I'm picking the music.", "*jumps up and down* We're going on a road trip. Right now. Get the keys!",
                 "I've always wanted one... *squeezes your hand* I love you."));
             gf.addAffection(Math.min(15, price / 3));
         } else gf.life().receiveGift(p, stack.copy());

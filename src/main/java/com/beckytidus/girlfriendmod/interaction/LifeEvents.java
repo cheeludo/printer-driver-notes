@@ -217,7 +217,7 @@ public final class LifeEvents {
         if (today == lastMemoryDay) return null;
         lastMemoryDay = today;
         if (!wish.isEmpty() && gf.getRandom().nextInt(2) == 0) {
-            return gf.pick("Hey... can we go see a " + wish + " together someday? Pleeease~", "I keep dreaming about a " + wish + "... with you in it.");
+            return gf.pick("Hey... can we go see " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(wish) + " together someday? Pleeease~", "I keep dreaming about " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(wish) + "... with you in it.");
         }
         List<String> mine = memories();
         if (!mine.isEmpty() && gf.getRandom().nextInt(3) == 0) {
@@ -618,8 +618,8 @@ public final class LifeEvents {
                 if (options.isEmpty()) options = new ArrayList<>(WISHES.keySet());
                 wish = options.get(gf.getRandom().nextInt(options.size()));
                 wishDay = day;
-                if (gf.distanceToSqr(owner) < 24 * 24) gf.say("Hey... I've always wanted to see a " + wish + ". Will you take me someday? ♥");
-                else PhoneServer.textOwner(gf, "I've always wanted to see a " + wish + "... take me someday? ♥", false);
+                if (gf.distanceToSqr(owner) < 24 * 24) gf.say("Hey... I've always wanted to see " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(wish) + ". Will you take me someday? ♥");
+                else PhoneServer.textOwner(gf, "I've always wanted to see " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(wish) + "... take me someday? ♥", false);
             }
             return;
         }
@@ -631,7 +631,7 @@ public final class LifeEvents {
         Holder<Biome> here = level.getBiome(gf.blockPosition());
         for (ResourceKey<Biome> k : keys) {
             if (here.is(k) && gf.distanceToSqr(owner) < 16 * 16) {
-                gf.say("*gasps* A " + wish + "!! You remembered! *jumps into your arms* This is the best day ever~");
+                gf.say("*gasps* " + com.beckytidus.girlfriendmod.util.GirlfriendText.A(wish) + "!! You remembered! *jumps into your arms* This is the best day ever~");
                 gf.triggerEmote(Emotes.CHEER, 60);
                 gf.setExpression(GirlFriendEntity.FACE_BLUSH, 160);
                 level.sendParticles(ParticleTypes.HEART, gf.getX(), gf.getY() + 1.5, gf.getZ(), 16, 0.6, 0.6, 0.6, 0.0);
@@ -1128,7 +1128,7 @@ public final class LifeEvents {
         int outfit = gf.dateOutfit(type);
         if (outfit >= 0) gf.wearOutfit(outfit);
         gf.triggerEmote(com.beckytidus.girlfriendmod.anim.Emotes.CHEER, 40);
-        diary("He asked me on a " + type + " date!! I'm so excited.");
+        diary("He asked me on " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(type) + " date!! I'm so excited.");
     }
 
     public void cancelDate() {
@@ -1181,7 +1181,7 @@ public final class LifeEvents {
         date = null;
         gf.say(switch (score) {
             case 10, 9 -> "That was the BEST date ever. 10 out of 10. No notes. Come here~ ♥";
-            case 8, 7 -> "I'd give that a " + score + "/10~ Next time hold my hand the WHOLE way, okay?";
+            case 8, 7 -> "I'd give that " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(score) + "/10~ Next time hold my hand the WHOLE way, okay?";
             case 6, 5 -> "That was really nice. " + score + "/10! Let's do it again sometime~";
             default -> "It was... okay. " + score + "/10. *giggles* I still love you though.";
         });

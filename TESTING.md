@@ -16,6 +16,8 @@ past the tests, a test that would have caught it is added in the same change.
    - no builder picks from an array with `%` of a position (it goes negative west or north of 0 and crashes).
    - no message over the hotbar (the action bar) is longer than 80 characters: it doesn't wrap, and the jet's controls
      ran off both sides of the screen (`jet_cockpit_ground`); long ones go to chat;
+   - no string ends in "a " joined to a name (`"Ooh, a " + item` said "a Umbrella"): `GirlfriendText.a(...)` picks a/an
+     (logic test `sheSaysAnBeforeAVowel`: an Umbrella, a Unicorn, an Hourglass, an 8, a 10);
    - every no-argument method in LogicTest has `@Test` right above it (one without never runs) and no annotation is
      written twice in a row (CI stopped on a doubled `@Test` once: the quick local check only parses).
 2. **Logic tests** (`src/test`, JUnit via Fabric Loader JUnit, seconds, every build). Cover:

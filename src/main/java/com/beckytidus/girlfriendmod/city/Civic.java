@@ -109,7 +109,7 @@ public final class Civic {
                 int stars = Wanted.stars(p);
                 if (stars == 0) return "fine";
                 int fine = stars * 4, paid = take(p, fine);
-                Wanted.clear(p, "☆☆☆☆☆  You turned yourself in" + (paid > 0 ? " and paid a " + paid + " emerald fine." : ". Community service it is."));
+                Wanted.clear(p, "☆☆☆☆☆  You turned yourself in" + (paid > 0 ? " and paid " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(paid) + " emerald fine." : ". Community service it is."));
                 surrendered++;
                 her(p, "*sighs* You turned yourself in. That's... actually really mature. Good boy.", "Okay, we're square with the law. Let's go before you change your mind~",
                     "I'm proud of you. A little disappointed in the speeding. Mostly proud.", "Good boy for owning up~ *pats your head*");

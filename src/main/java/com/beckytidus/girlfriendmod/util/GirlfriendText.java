@@ -8,6 +8,34 @@ public final class GirlfriendText {
     private static final int PINK = 0xFF7EB6;
     private static final int NAME_COLOR = 0xF5A9F2;
 
+    /** "a Rose", "an Umbrella", "an Hour Glass", "a Unicorn Plush", "a One-Piece": the right article for a name she says. */
+    public static String a(String noun) {
+        String n = noun == null ? "" : noun.strip();
+        String low = n.toLowerCase(java.util.Locale.ROOT);
+        boolean an;
+        if (low.isEmpty()) an = false;
+        else if (Character.isDigit(low.charAt(0))) an = low.startsWith("8") || low.matches("^1[18](\\D.*)?$"); // an 8, an 11, an 18
+        else if (low.matches("^(uni|use|usu|uk|ufo|eu|ewe|one|once).*")) an = false;
+        else if (low.matches("^(hour|honest|honou?r|heir).*")) an = true;
+        else an = "aeiou".indexOf(low.charAt(0)) >= 0;
+        return (an ? "an " : "a ") + n;
+    }
+
+    /** For numbers and anything else said as text: "an 8", "a 10". */
+    public static String a(Object o) {
+        return a(String.valueOf(o));
+    }
+
+    public static String A(Object o) {
+        return A(String.valueOf(o));
+    }
+
+    /** {@link #a} with a capital: "An Umbrella", "A Rose" (to start a sentence). */
+    public static String A(String noun) {
+        String s = a(noun);
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
     private GirlfriendText() {
     }
 

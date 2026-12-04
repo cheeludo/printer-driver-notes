@@ -187,7 +187,7 @@ public final class HouseBlocks {
                                 gf.spawnHeartParticles();
                                 gf.say("*bows* Thank you, thank you~ I'll be here all night ♥");
                             }, () -> gf.say("WHAT. *gasps* Rematch. RIGHT now. 😤")));
-                        gf.life().diary("Karaoke night! He sang for me. I gave him a " + score + ". (It was a 10.)");
+                        gf.life().diary("Karaoke night! He sang for me. I gave him " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(score) + ". (It was a 10.)");
                         return InteractionResult.SUCCESS;
                     }
                     gf.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.0);

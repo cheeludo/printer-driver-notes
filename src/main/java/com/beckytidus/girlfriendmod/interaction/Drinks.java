@@ -36,13 +36,13 @@ public final class Drinks {
             level.sendParticles(ParticleTypes.HEART, hx, hy, hz, 3, 0.2, 0.15, 0.2, 0.01);
             com.beckytidus.girlfriendmod.util.Later.run(26, () -> sip(gf, name));
         } else {
-            gf.say(gf.pick("Ooh, a " + name + "! For me? Thank you~", "You remembered I love these~", "*takes it with both hands* Thank you, love."));
+            gf.say(gf.pick("Ooh, " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(name) + "! For me? Thank you~", "You remembered I love these~", "*takes it with both hands* Thank you, love."));
             sip(gf, name);
         }
         shared++;
         gf.addAffection(2);
         if (shared == 1 || gf.getRandom().nextInt(6) == 0)
-            gf.life().diary("We had drinks together. " + (pair ? "We clinked glasses and he looked at me the whole time." : "He brought me a " + name + " without me even asking."));
+            gf.life().diary("We had drinks together. " + (pair ? "We clinked glasses and he looked at me the whole time." : "He brought me " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(name) + " without me even asking."));
     }
 
     private static void sip(GirlFriendEntity gf, String name) {

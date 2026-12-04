@@ -1527,6 +1527,24 @@ class LogicTest {
     }
 
     @Test
+    void sheSaysAnBeforeAVowel() {
+        // "Ooh, a Umbrella!" (the random player gave her one): "an Umbrella" now, wherever she names a thing
+        assertEquals("an Umbrella", com.beckytidus.girlfriendmod.util.GirlfriendText.a("Umbrella"));
+        assertEquals("an apple", com.beckytidus.girlfriendmod.util.GirlfriendText.a("apple"));
+        assertEquals("a Rose", com.beckytidus.girlfriendmod.util.GirlfriendText.a("Rose"));
+        assertEquals("a Unicorn Plush", com.beckytidus.girlfriendmod.util.GirlfriendText.a("Unicorn Plush"));
+        assertEquals("an Hourglass", com.beckytidus.girlfriendmod.util.GirlfriendText.a("Hourglass"));
+        assertEquals("a One-Piece", com.beckytidus.girlfriendmod.util.GirlfriendText.a("One-Piece"));
+        assertEquals("an Ice Spikes", com.beckytidus.girlfriendmod.util.GirlfriendText.a("Ice Spikes"));
+        assertEquals("a ", com.beckytidus.girlfriendmod.util.GirlfriendText.a(""));
+        assertEquals("an 8", com.beckytidus.girlfriendmod.util.GirlfriendText.a(8));
+        assertEquals("an 11", com.beckytidus.girlfriendmod.util.GirlfriendText.a(11));
+        assertEquals("a 10", com.beckytidus.girlfriendmod.util.GirlfriendText.a(10));
+        assertEquals("a 1", com.beckytidus.girlfriendmod.util.GirlfriendText.a(1));
+        assertEquals("An Apple", com.beckytidus.girlfriendmod.util.GirlfriendText.A("Apple"));
+    }
+
+    @Test
     void inARoleSheStillAnswersRealQuestions() {
         // her role's filler line ("Hmm? Tell me more, nya~") only for small talk; questions and things she understands get
         // her real answer (the random player found "where are we" and "tell me a joke" answered with the filler)

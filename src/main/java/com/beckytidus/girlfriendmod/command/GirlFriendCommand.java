@@ -227,7 +227,7 @@ public class GirlFriendCommand {
         }
         BlockPos origin = com.beckytidus.girlfriendmod.city.Districts.originFor(p, k);
         boolean byCity = com.beckytidus.girlfriendmod.city.CityLife.place(server) != null && com.beckytidus.girlfriendmod.city.CityLife.place(server).span() > 0;
-        reply(context, "Building " + k.building() + (byCity ? " beside the city" : " right here (it clears a " + k.w() + " by " + k.d() + " area in front of you)")
+        reply(context, "Building " + k.building() + (byCity ? " beside the city" : " right here (it clears " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(k.w()) + " by " + k.d() + " area in front of you)")
             + ". It goes up a piece at a time (the progress shows above your hotbar).");
         com.beckytidus.girlfriendmod.city.Districts.build(lvl, p, k, origin,
             pct -> p.sendSystemMessage(GirlfriendText.info("Building " + k.building() + "... " + pct + "%"), true),

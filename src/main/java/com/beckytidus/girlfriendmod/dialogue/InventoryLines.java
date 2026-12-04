@@ -15,7 +15,7 @@ public final class InventoryLines {
     public static String given(GirlFriendEntity gf, ItemStack stack) {
         String item = stack.getHoverName().getString();
         if (stack.is(BlockItemTags.FLOWERS.item())) {
-            return gf.pick("Flowers!! I'm keeping these somewhere safe~", "A " + item + "? *sniffs it happily*", "These are so pretty... just like you.",
+            return gf.pick("Flowers!! I'm keeping these somewhere safe~", com.beckytidus.girlfriendmod.util.GirlfriendText.A(item) + "? *sniffs it happily*", "These are so pretty... just like you.",
                 "I'll press this one in a book so it lasts forever.", "You always know how to make me smile ✿", "*tucks the " + item + " behind her ear*");
         }
         if (stack.is(ItemTags.HEAD_ARMOR) || stack.is(ItemTags.CHEST_ARMOR) || stack.is(ItemTags.LEG_ARMOR) || stack.is(ItemTags.FOOT_ARMOR)) {
@@ -23,7 +23,7 @@ public final class InventoryLines {
                 "You're worried about me? That's so sweet.", "It fits perfectly! Did you measure me?! Hehe.", "Matching outfits next, okay?");
         }
         if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS) || stack.is(Items.TRIDENT) || stack.is(Items.BOW) || stack.is(Items.CROSSBOW)) {
-            return gf.pick("A " + item + "! Nothing's getting near you now~", "I'll keep you safe with this, promise!", "*practices a little swing* Hiyah!",
+            return gf.pick(com.beckytidus.girlfriendmod.util.GirlfriendText.A(item) + "! Nothing's getting near you now~", "I'll keep you safe with this, promise!", "*practices a little swing* Hiyah!",
                 "Ooh, it's heavy! I'll be careful with it.", "Your personal bodyguard is now extra prepared!");
         }
         if (stack.is(Items.SHIELD)) {

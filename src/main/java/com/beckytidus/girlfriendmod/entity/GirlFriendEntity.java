@@ -659,7 +659,7 @@ public class GirlFriendEntity extends PathfinderMob {
         long now = getWorldTime();
         if (now - lastPickupMessageTick < PICKUP_MESSAGE_COOLDOWN_TICKS) return;
         lastPickupMessageTick = now;
-        say("Ooh, a " + newStack.getHoverName().getString() + "! I'm keeping this~");
+        say("Ooh, " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(newStack.getHoverName().getString()) + "! I'm keeping this~");
         setMoodLevel(getMoodLevel() + 5);
         spawnHeartParticles();
     }
@@ -1058,7 +1058,7 @@ public class GirlFriendEntity extends PathfinderMob {
                     lastGiftTick = getWorldTime();
                     ItemStack gift = new ItemStack(item);
                     giveToOwner(gift);
-                    narrate("picked you a " + gift.getHoverName().getString() + " ✿");
+                    narrate("picked you " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(gift.getHoverName().getString()) + " ✿");
                     playCute(SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f);
                     addAffection(1);
                 }
@@ -1287,7 +1287,7 @@ public class GirlFriendEntity extends PathfinderMob {
                 if (isCaretaker() && owner.getFoodData().getFoodLevel() <= 6) {
                     ItemStack snack = new ItemStack(pick(new Item[]{Items.BREAD, Items.COOKIE, Items.BAKED_POTATO, Items.APPLE, Items.PUMPKIN_PIE}));
                     giveToOwner(snack);
-                    narrate("presses a " + snack.getHoverName().getString() + " into your hands");
+                    narrate("presses " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(snack.getHoverName().getString()) + " into your hands");
                 }
             }
         }
@@ -1544,8 +1544,8 @@ public class GirlFriendEntity extends PathfinderMob {
         ItemStack gift = pickGiftForTier();
         if (gift.isEmpty()) return;
         giveToOwner(gift);
-        narrate(pick("slips a " + gift.getHoverName().getString() + " into your pocket", "made you a little present: " + gift.getHoverName().getString(),
-            "found a " + gift.getHoverName().getString() + " and thought of you"));
+        narrate(pick("slips " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(gift.getHoverName().getString()) + " into your pocket", "made you a little present: " + gift.getHoverName().getString(),
+            "found " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(gift.getHoverName().getString()) + " and thought of you"));
         playCute(SoundEvents.ALLAY_AMBIENT_WITH_ITEM, 1.0f);
         if (!isInInteraction()) triggerEmote(Emotes.OFFER, 30);
         addRelationship(2);
@@ -2567,7 +2567,7 @@ public class GirlFriendEntity extends PathfinderMob {
             say(switch (wardrobeSlot) {
                 case 6 -> pick("Ooh, " + n + "! I'll save them for bedtime~", "Pajamas! I'll wear them when we go to bed together~");
                 case 7 -> pick("Something warm! I'll put it on when it gets cold~", "Perfect for snowy days. Thank you~");
-                default -> pick("A " + n + "! I'll wear it when we go swimming~", "Swim time outfit, check! Take me to the water sometime?");
+                default -> pick(com.beckytidus.girlfriendmod.util.GirlfriendText.A(n) + "! I'll wear it when we go swimming~", "Swim time outfit, check! Take me to the water sometime?");
             });
             spawnHeartParticles();
             addAffection(1);
@@ -2577,13 +2577,13 @@ public class GirlFriendEntity extends PathfinderMob {
         String name = com.beckytidus.girlfriendmod.item.Clothing.displayName(piece).toLowerCase(java.util.Locale.ROOT);
         String slot = piece.def() == null ? "top" : piece.def().slot;
         String line = switch (slot) {
-            case "accessory" -> pick("*fixes her hair* A " + name + "! I love it~ *beams at you*", "Ooh, a " + name + "! You have the best taste, " + "baby~");
+            case "accessory" -> pick("*fixes her hair* " + capitalize(com.beckytidus.girlfriendmod.util.GirlfriendText.a(name)) + "! I love it~ *beams at you*", "Ooh, " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(name) + "! You have the best taste, " + "baby~");
             case "shoes" -> pick("New shoes!! *taps her feet* I love them~", "*wiggles her toes in her new " + name + "* Perfect fit!");
             case "socks" -> pick("Socks! Cozy~ *pulls them up*", "Hehe, these " + name + " are so soft~ thank you!");
             case "outfit" -> piece.def() != null && piece.def().hasTag("sleep")
                 ? pick("Pajamas! *twirls* Ready for cuddles whenever you are~", "Ooh, comfy! I'll wear these to bed with you~")
                 : pick("*twirls* A whole " + name + "! I feel so cute in it~", "You picked this for me? *spins around* I feel so pretty~");
-            default -> pick("*holds it up* A " + name + "?! It's so cute! *puts it on right away*", "For me? *puts it on* Mmm, it fits perfectly~",
+            default -> pick("*holds it up* " + com.beckytidus.girlfriendmod.util.GirlfriendText.A(name) + "?! It's so cute! *puts it on right away*", "For me? *puts it on* Mmm, it fits perfectly~",
                 "You have such good taste~ *twirls in her new " + name + "*");
         };
         say(line);

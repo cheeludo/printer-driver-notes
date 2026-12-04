@@ -266,7 +266,7 @@ public final class Blueprints {
         String nice = building.replace('_', ' ');
         gf.say(gf.pick("DONE!! 🏡 Our " + nice + " is finished~ *drags you inside* Come see, come see!",
             "*flops onto the couch* Ahh~ our " + nice + "! I love it. I love YOU. Welcome home ♥"));
-        life.diary("I built us a " + nice + ". Pale wood floors, glass everywhere, a bed big enough for two. Home.");
+        life.diary("I built us " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(nice) + ". Pale wood floors, glass everywhere, a bed big enough for two. Home.");
         gf.addRelationship(4);
         building = "";
     }

@@ -389,8 +389,8 @@ public class Helper {
         places.add(found + "|" + at.getX() + "|" + at.getY() + "|" + at.getZ() + "|" + dim);
         while (places.size() > 100) places.remove(0);
         String where = " (" + at.getX() + ", " + at.getY() + ", " + at.getZ() + ")";
-        gf.say(gf.pick("Ooh, we're in a " + found + "! I'll remember it's right here" + where + "~", "*writes in her notebook* " + found + ", right here at " + at.getX() + ", " + at.getZ() + ". Noted!", "A " + found + "! Adding it to our map of places" + where + " ♥"));
-        life.diary("We found a " + found + " at " + at.getX() + ", " + at.getZ() + ".");
+        gf.say(gf.pick("Ooh, we're in " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(found) + "! I'll remember it's right here" + where + "~", "*writes in her notebook* " + found + ", right here at " + at.getX() + ", " + at.getZ() + ". Noted!", capitalA(found) + "! Adding it to our map of places" + where + " ♥"));
+        life.diary("We found " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(found) + " at " + at.getX() + ", " + at.getZ() + ".");
     }
 
     public List<String> places() {
@@ -729,5 +729,10 @@ public class Helper {
         level.setBlock(p, pendingSaplingBlock.defaultBlockState(), 3);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0);
         if (gf.getRandom().nextInt(4) == 0) gf.say(gf.pick("*plants a sapling* Take one, plant one~", "A new baby tree! Grow big and strong~"));
+    }
+
+    private static String capitalA(String noun) {
+        String s = com.beckytidus.girlfriendmod.util.GirlfriendText.a(noun);
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 }

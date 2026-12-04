@@ -228,7 +228,7 @@ public class FriendEntity extends GirlFriendEntity {
             triggerEmote(Emotes.WAVE, 30);
             String one = a.getName(new net.minecraft.world.item.ItemStack(a)).getString(), two = b.getName(new net.minecraft.world.item.ItemStack(b)).getString();
             say(a == b ? "Two " + one.toLowerCase(java.util.Locale.ROOT) + "s, on the house. One for you, one for her~"
-                : "A " + one.toLowerCase(java.util.Locale.ROOT) + " and a " + two.toLowerCase(java.util.Locale.ROOT) + ", on the house. Give her one~");
+                : com.beckytidus.girlfriendmod.util.GirlfriendText.A(one.toLowerCase(java.util.Locale.ROOT)) + " and " + com.beckytidus.girlfriendmod.util.GirlfriendText.a(two.toLowerCase(java.util.Locale.ROOT)) + ", on the house. Give her one~");
             level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.BOTTLE_FILL, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8f, 1.2f);
             return;
         }
