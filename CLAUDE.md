@@ -19,9 +19,12 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   back to an old 0.4, so an unseen bump got a star 40% of the time) + one face close-up from inside her head (camera
   picked the wrong girl / came too close): both fixed in 00b3526 (tests only, no mod code), rerun 47345424441: 7/7,
   pictures looked at.
-- READY TO DELIVER (PC offline all of Dec 4 morning): /mnt/user-data/outputs/deliver/ has girlfriend-mod-2.4.0.jar
-  (release "latest", built from 00b3526), README.txt (Dec 4 section) and password.txt. Jar -> Desktop\claude\mod
-  AND installations\Fabric Loader 26.3\mods (replace); README.txt + password.txt -> Desktop\claude.
+- DELIVERED Dec 4 08:13 PT: jar 00b3526 in installations\Fabric Loader 26.3\mods and Desktop\claude\mod, README.txt
+  (Dec 4 section) + password.txt in Desktop\claude. (The Dec 3 2f85d38 jar was never delivered; this one replaces it.)
+- Dec 4 his ask "Fix anything else. Do completely random (but possible) actions and look for bugs": the random player
+  test (Monkey.java, `monkey`, 4 seeds x 150 steps, checks after every step; TESTING.md). Found/fixed so far: in a
+  costume role she answered questions with filler (Roleplay.smallTalk), "a Umbrella" (GirlfriendText.a + lint).
+  Monkey runs 47357946312 (0 bugs, 360 steps) and 47363964176 (0 bugs, 600 steps); new chat-answer checks in d181084.
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
