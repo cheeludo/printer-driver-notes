@@ -8640,10 +8640,13 @@ public class SceneShots implements FabricClientGameTest {
                 return String.format(java.util.Locale.ROOT, "client you=%.1f her=%s", Math.hypot(mc.player.getX() - at.x, mc.player.getZ() - at.z),
                     her == null ? "none" : String.format(java.util.Locale.ROOT, "%.1f%s", Math.hypot(her.getX() - at.x, her.getZ() - at.z), her.isInvisible() ? "/invisible" : ""));
             });
+            ctx.runOnClient(SceneShots::restore); // (the scene's own camera, as you'd see it)
+            ctx.waitTicks(3);
             ctx.takeScreenshot("set_up_" + id + "_as_you_see_it");
             ctx.runOnClient(mc -> {
                 Vec3 at = setUpAt;
                 if (at == null || mc.player == null) return;
+                mc.options.setCameraType(CameraType.FIRST_PERSON); // (the picture camera looks out of its own lens)
                 aimShot(mc, at.add(4.5, 3.2, 4.5), at);
                 if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             });
