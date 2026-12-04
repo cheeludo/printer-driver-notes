@@ -92,6 +92,24 @@ for part in parts:
         skyshare, ncol, bright, detail = st
         base = os.path.basename(png)
         stem = re.sub(r"^\d+_", "", base[:-4])
+        if "curtain_up" in base:
+            # lifted: the place is drawn (the ground in the lower half of the picture, not sky)
+            try:
+                from PIL import Image
+                im = Image.open(png).convert("RGB")
+                im = im.crop((0, int(im.height * 0.55), im.width, int(im.height * 0.8))).resize((80, 20))
+                px = list(im.getdata())
+                low_sky = sum(1 for r, g, b in px if b > 200 and b > r + 25 and g > 120 and r > 90) / len(px)
+                if low_sky > 0.5:
+                    pictures_bad.append(f"[{name}] {base}: the curtain lifted before the ground was drawn (sky {low_sky:.0%} in the lower half)")
+            except ImportError:
+                pass
+        if "curtain_down" in base:
+            # the arrival curtain: these are meant to be black (and must be: a picture showing the place half there
+            # is exactly what it's for)
+            if bright > 12 or ncol > 3:
+                pictures_bad.append(f"[{name}] {base}: the arrival curtain should be black here (brightness {bright:.0f}, {ncol} colours)")
+            continue
         if (name, stem) in cams_bad:
             pictures_bad.append(f"[{name}] {base}: the camera is up against something ({cams_bad[(name, stem)]})")
             continue

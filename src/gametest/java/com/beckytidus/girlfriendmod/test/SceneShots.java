@@ -8980,6 +8980,8 @@ public class SceneShots implements FabricClientGameTest {
                 for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) return false;
                 return true;
             });
+            // and the ground's drawn when it lifts: the bottom half of the picture is not sky (a superflat world)
+            ctx.waitTicks(10);
             int curtains = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtains) - c0;
             int ready = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtainsReady) - r0;
             ctx.takeScreenshot("arrival_curtain_up_" + hop);

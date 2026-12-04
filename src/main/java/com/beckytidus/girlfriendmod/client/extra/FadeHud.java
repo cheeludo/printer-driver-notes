@@ -36,7 +36,7 @@ public final class FadeHud {
     public static final long CURTAIN_MAX_MS = 6000;
     /** How far round you (chunks) has to be there before the curtain lifts. */
     public static final int CURTAIN_RADIUS = 3;
-    private static long curtainStart = -1, curtainLift = -1;
+    private static long curtainStart = -1, curtainLift = -1, chunksAt = -1;
     private static double lastX = Double.NaN, lastZ;
     private static Object lastLevel;
     /** For tests: curtains drawn, and how many lifted because everything was there (not on the time limit). */
@@ -60,6 +60,7 @@ public final class FadeHud {
         if (on && !Double.isNaN(lastX) && lastLevel == mc.level && Math.hypot(x - lastX, z - lastZ) > 64) {
             curtainStart = System.currentTimeMillis();
             curtainLift = -1;
+            chunksAt = -1;
             curtains++;
         }
         lastX = x;
@@ -72,9 +73,11 @@ public final class FadeHud {
                 for (int dz = -CURTAIN_RADIUS; dz <= CURTAIN_RADIUS && ready; dz++)
                     if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) ready = false;
             long now = System.currentTimeMillis();
-            // (a moment more once they're all in, so they're drawn too)
-            if (ready && now - curtainStart > 250) {
-                curtainLift = now + 400;
+            if (ready && chunksAt < 0) chunksAt = now;
+            // all there, then drawn: the game says every section in view is built, or (far ones can take a while) a
+            // second and a half has gone by since they all arrived (the near ones are built first)
+            if (ready && now - curtainStart > 250 && (RenderReady.allCompiled(mc) || now - chunksAt > 1500)) {
+                curtainLift = now + 200;
                 curtainsReady++;
             } else if (now - curtainStart > CURTAIN_MAX_MS) curtainLift = now;
         }
