@@ -1570,10 +1570,50 @@ public class SceneShots implements FabricClientGameTest {
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("jet_side");
                 String heard = sp.getServer().computeOnServer(server -> String.join(",", new java.util.TreeSet<>(com.beckytidus.girlfriendmod.entity.RideTalk.HEARD)));
+                // a crash: fly it into a wall of stone at speed. A fireball, nobody hurt, no block broken, you're both set
+                // down beside it, and a few seconds later the jet's back in your inventory
+                int crash0 = com.beckytidus.girlfriendmod.entity.JetEntity.crashes;
+                String wallUp = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.JetEntity j)) return "nojet";
+                    pl.setHealth(pl.getMaxHealth());
+                    var fwd = Vec3.directionFromRotation(0, j.getYRot());
+                    int n = 0;
+                    for (int a = -6; a <= 6; a++) for (int up = -6; up <= 8; up++) {
+                        var p = BlockPos.containing(j.getX() + fwd.x * 30 + fwd.z * a, j.getY() + up, j.getZ() + fwd.z * 30 - fwd.x * a);
+                        server.overworld().setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                        n++;
+                    }
+                    return "wall" + n;
+                });
+                ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.player.setXRot(0); });
+                ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                for (int w = 0; w < 120 && com.beckytidus.girlfriendmod.entity.JetEntity.crashes == crash0; w += 2) ctx.waitTicks(2);
+                ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
+                ctx.waitTicks(6);
+                ctx.takeScreenshot("jet_crash");
+                String crash = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    var her = SceneStage.girl();
+                    int stone = 0;
+                    var wreck = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, pl.getBoundingBox().inflate(40), j -> j.wreck > 0);
+                    return "crashed=" + (com.beckytidus.girlfriendmod.entity.JetEntity.crashes - crash0) + " out=" + (pl.getVehicle() == null) + " herOut=" + (her == null || !her.isPassenger())
+                        + " hp=" + (pl.getHealth() >= pl.getMaxHealth() - 0.01f) + " wreck=" + wreck.size();
+                });
+                ctx.waitTicks(com.beckytidus.girlfriendmod.entity.JetEntity.WRECK_TICKS + 20);
+                String towed = sp.getServer().computeOnServer(server -> {
+                    var pl = server.getPlayerList().getPlayers().get(0);
+                    boolean item = false;
+                    for (int i = 0; i < pl.getInventory().getContainerSize(); i++) if (pl.getInventory().getItem(i).is(com.beckytidus.girlfriendmod.registry.ItemRegistry.FIGHTER_JET)) item = true;
+                    int jets = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, pl.getBoundingBox().inflate(80), j -> true).size();
+                    return "towed=" + item + " jetsLeft=" + jets;
+                });
+                flight += " " + wallUp + " " + crash + " " + towed;
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK vehicle_jet seats={} hp {} -> {} missileHits={} targetDown={} wall={} {} she said: {} {}", seats, hpBefore, hpAfterGuns,
                     missileHits, huskGone, wall, flight, heard,
                     seats == 2 && hpAfterGuns < hpBefore && huskGone && wall == 36 && flight.startsWith("air=true") && !flight.contains("climb=-")
-                        && heard.contains("takeoff") && heard.contains("hit") ? "PASS" : "FAIL");
+                        && heard.contains("takeoff") && heard.contains("hit")
+                        && flight.contains("crashed=1 out=true herOut=true hp=true wreck=1") && flight.contains("towed=true jetsLeft=0") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.stopRiding();
