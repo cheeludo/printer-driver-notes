@@ -120,11 +120,15 @@ final class Monkey {
             var pl = server.getPlayerList().getPlayers().get(0);
             return new double[]{pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), pl.getXRot()};
         });
+        String highBefore = highView(ctx, sp, "before");
         int steps = 0;
         for (long seed : SEEDS) steps += runSeed(ctx, sp, seed);
         // found by the random player (seed 44): you die far from where you respawn, and she's put away with her part of
         // the world, left behind. Now she picks up your things and then catches up with you.
         String afterDeath = afterDeath(ctx, sp);
+        // the view from high up (after playing, pictures from above came out as all sky: the world below not drawn)
+        String highAfter = highView(ctx, sp, "after");
+        GirlfriendMod.LOGGER.info("GF HIGHVIEW before: {} | after: {}", highBefore, highAfter);
         sp.getServer().runOnServer(server -> {
             boolean[] now = settings();
             for (int i = 0; i < SETTING_KEYS.length; i++) if (now[i] != settingsWas[i]) com.beckytidus.girlfriendmod.util.ModSettings.toggle(SETTING_KEYS[i]);
@@ -161,6 +165,45 @@ final class Monkey {
         PENDING.clear();
         out.addAll(newLogProblems());
         return out;
+    }
+
+    /** Looking down from 90 blocks up over the play spot: through the picture lens, then through your own eyes (flying there). */
+    static String highView(ClientGameTestContext ctx, TestSingleplayerContext sp, String when) {
+        int gy = sp.getServer().computeOnServer(server -> ground(server.overworld(), AT_X, AT_Z).getY());
+        Vec3 cam = new Vec3(AT_X + 0.5, gy + 90, AT_Z + 0.5);
+        ctx.runOnClient(mc -> {
+            if (mc.gui.screen() != null) mc.gui.setScreen(null);
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = cam;
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 0;
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 65;
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+        });
+        SceneShots.settle(ctx, 40, 400);
+        String lens = ctx.computeOnClient(SceneShots::renderStatus);
+        ctx.takeScreenshot("monkey_high_lens_" + when);
+        ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
+        boolean[] was = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.getVehicle() != null) pl.stopRiding();
+            boolean[] w = SceneShots.hover(pl, true, null);
+            pl.teleportTo(server.overworld(), cam.x, cam.y - pl.getEyeHeight(), cam.z, java.util.Set.of(), 0, 65, true);
+            return w;
+        });
+        ctx.runOnClient(mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.player.setYRot(0);
+            mc.player.setXRot(65);
+        });
+        SceneShots.settle(ctx, 40, 400);
+        String eyes = ctx.computeOnClient(SceneShots::renderStatus);
+        ctx.takeScreenshot("monkey_high_eyes_" + when);
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            pl.teleportTo(server.overworld(), AT_X + 0.5, gy, AT_Z + 0.5, java.util.Set.of(), 0, 0, true); // (down first: no fall)
+            SceneShots.hover(pl, false, was);
+            pl.resetFallDistance();
+        });
+        return "lens[" + lens + "] eyes[" + eyes + "]";
     }
 
     static final String[] SETTING_KEYS = {"show_date_hud", "winter_snow", "summer_heat", "live_video_call", "auto_scenes", "auto_outfits", "city_traffic", "city_police", "planes"};
