@@ -28,7 +28,9 @@ public class SceneShots implements FabricClientGameTest {
         // see as far as a player normally would, set before the world opens: the renderer sizes its view of the world
         // when the world loads, so a later change left pictures drawing only the nearest few chunks (far landmarks
         // vanished into the sky)
-        ctx.runOnClient(mc -> mc.options.renderDistance().set(12));
+        // (no speed/flying field-of-view changes: the hole check casts rays at the set field of view, and a widened one
+        // made a complete picture through your eyes look like it had holes at its edges)
+        ctx.runOnClient(mc -> { mc.options.renderDistance().set(12); mc.options.fovEffectScale().set(0.0); });
         if (TestPlan.exportOnly()) {
             exportWorld(ctx);
             return;
@@ -213,7 +215,28 @@ public class SceneShots implements FabricClientGameTest {
                     if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                 });
                 quietRetake(ctx, id + "_0_as_you_see_it" + (why == null ? "" : "_NOT_STARTED"));
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_0_as_you_see_it {}", id, ctx.computeOnClient(SceneShots::eyeBlocked));
+                String eyes0 = ctx.computeOnClient(SceneShots::eyeBlocked);
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_0_as_you_see_it {}", id, eyes0);
+                if (eyes0.startsWith("in your face: ")) {
+                    // somebody else wandered right up to your face: moved a few steps off and the picture again (if it's
+                    // her, she stays: the scene put her there, and the report shows it)
+                    int who = Integer.parseInt(eyes0.substring(eyes0.indexOf("id=") + 3));
+                    boolean moved = sp.getServer().computeOnServer(server -> {
+                        var pl = server.getPlayerList().getPlayers().get(0);
+                        var e = server.overworld().getEntity(who);
+                        if (e == null || e instanceof com.beckytidus.girlfriendmod.entity.GirlFriendEntity g && g.isOwnedBy(pl)) return false;
+                        Vec3 away = e.position().subtract(pl.position()).multiply(1, 0, 1);
+                        away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
+                        e.teleportTo(e.getX() + away.x * 4, e.getY(), e.getZ() + away.z * 4);
+                        return true;
+                    });
+                    if (moved) {
+                        ctx.waitTicks(5);
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {}_0_as_you_see_it (someone in your face, moved off): again", id);
+                        quietRetake(ctx, id + "_0_as_you_see_it" + (why == null ? "" : "_NOT_STARTED"));
+                        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CAM {}_0_as_you_see_it {}", id, ctx.computeOnClient(SceneShots::eyeBlocked));
+                    }
+                }
                 if (id.equals("beach_house")) {
                     // the house she built is in your game too (blocks on your side), not only on the server
                     int[] counts = new int[2];
@@ -3718,6 +3741,8 @@ public class SceneShots implements FabricClientGameTest {
                 String ndAsleep = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var g = com.beckytidus.girlfriendmod.command.GirlFriendCommand.findMine(server.getPlayerList().getPlayers().get(0));
+                    // something trying to make her blush while she sleeps (a stray blush once showed): she stays asleep-faced
+                    if (g != null) g.setExpression(com.beckytidus.girlfriendmod.entity.GirlFriendEntity.FACE_BLUSH, 100);
                     return "dozed=" + (com.beckytidus.girlfriendmod.entity.RideTalk.dozes - ndDoze0) + " asleep=" + (pl.getVehicle() != null && com.beckytidus.girlfriendmod.entity.RideTalk.asleep(pl.getVehicle()))
                         + " face=" + (g == null ? -1 : g.getExpression());
                 });
@@ -8389,6 +8414,12 @@ public class SceneShots implements FabricClientGameTest {
             double d = le.getEyePosition().distanceTo(eye);
             if (d < 0.22 * le.getScale() + 0.05) return String.format(java.util.Locale.ROOT, "blocked free=0.0/4.0 (inside %s's head, %.2f from her eyes)", e.getType().toShortString(), d);
         }
+        // someone standing right in your face (a picture once came out as a dark wall of somebody's back)
+        Vec3 look = mc.player.getViewVector(1f);
+        var front = new net.minecraft.world.phys.AABB(eye.add(look.scale(0.35)), eye.add(look.scale(0.35))).inflate(0.12);
+        for (var e : mc.level.entitiesForRendering())
+            if (e != mc.player && e instanceof net.minecraft.world.entity.LivingEntity && e.getBoundingBox().intersects(front))
+                return "in your face: " + e.getType().toShortString() + " id=" + e.getId();
         return "clear";
     }
 
@@ -10098,6 +10129,25 @@ public class SceneShots implements FabricClientGameTest {
         if (hm.find() && Integer.parseInt(hm.group(2)) >= 8 && Integer.parseInt(hm.group(1)) * 100 > 15 * Integer.parseInt(hm.group(2))
             && (retakeMayMoveYou || name.startsWith("district_")) && SP != null) {
             f = eyesShot(ctx, name);
+        } else if (hm.find(0) && Integer.parseInt(hm.group(2)) >= 8 && Integer.parseInt(hm.group(1)) * 100 > 15 * Integer.parseInt(hm.group(2))
+            && ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active)) {
+            // a scene's picture (you can't be moved): the lens's whole view thrown away and drawn again, and once more;
+            // the hole check runs again on the new picture (the report judges the last one)
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} (holes, redrawn through the lens): {}", name, h);
+            Vec3 camAt = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos);
+            ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camAt.add(0, 0, 320));
+            ctx.waitTicks(10);
+            ctx.runOnClient(mc -> {
+                com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = camAt;
+                com.beckytidus.girlfriendmod.client.extra.RenderReady.resetView();
+                try {
+                    mc.levelRenderer.getClass().getMethod("allChanged").invoke(mc.levelRenderer); // (as F3+A)
+                } catch (Exception ignored) {
+                }
+            });
+            settle(ctx, 120, 600);
+            f = ctx.takeScreenshot(name);
+            holes(ctx, f, name);
         }
         String why = emptyPicture(f);
         if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying") || name.equals("jet_takeoff") || name.equals("jet_flying")

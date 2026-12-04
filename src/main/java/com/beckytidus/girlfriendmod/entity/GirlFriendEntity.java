@@ -2751,6 +2751,8 @@ public class GirlFriendEntity extends PathfinderMob {
 
     /** Show an expression for a while (blush, wink, sleepy). */
     public void setExpression(int face, int ticks) {
+        // asleep in the car: nothing makes her blush or wink until she wakes (a stray blush showed on a sleeping face)
+        if (face != FACE_SLEEPY && face != FACE_NONE && !level().isClientSide() && getVehicle() != null && RideTalk.asleep(getVehicle())) return;
         entityData.set(EXPRESSION, face);
         expressionTicks = ticks;
     }

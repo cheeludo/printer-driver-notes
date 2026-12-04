@@ -445,6 +445,10 @@ used and nothing is set up; the hot spring (it needs water) still says no and pu
 her and loaded back is taken away. Logic: every anchored scene has a block to set up (only the pool edge and the hot
 spring can't), the right number of pieces in the right shape.
 
+A night drive (`night_drive`, picture `night_drive_asleep`): on an empty city street at night she dozes off once in
+the passenger seat with her sleepy face, and the face stays sleepy when something else tries to make her blush (a
+stray blush once showed on her sleeping face: nothing but waking changes it now); a honk wakes her once.
+
 Valerie in the city (`city_life`; logic test `inTheCityWorldSheLivesInTheCity`): in a city world, 400 idle lines
 have no torches, little houses, "bring some" or mining, and at least 40 are about this world's places; she doesn't
 harvest; dinner with an empty fridge is ordered in (a plate is served); outside a city world she never talks about

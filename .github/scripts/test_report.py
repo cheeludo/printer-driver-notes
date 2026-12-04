@@ -69,8 +69,20 @@ for part in parts:
             shots_bad.append(f"[{name}] {s.group(1)}: the world hadn't finished drawing ({s.group(2)})")
         if s and "aim=miss" in s.group(2) and not any(k in s.group(1) for k in SKY_ON_PURPOSE):
             pictures_bad.append(f"[{name}] {s.group(1)}: the middle of the picture looks at nothing (camera aimed at the sky or away)")
+    # a first-person picture with somebody standing right in your face (the last look at it counts: one that wandered up is
+    # moved off and the picture taken again)
+    last_cam = {}
+    for c in re.finditer(r"GF CAM ([a-z_0-9]+) (.*)", log):
+        last_cam[c.group(1)] = c.group(2)
+    for cam, what in last_cam.items():
+        if what.startswith("in your face"):
+            pictures_bad.append(f"[{name}] {cam}: {what[:120]}")
     # pictures with parts of the world missing: rays through the picture hit something there, the picture shows sky
+    # (a picture redrawn and taken again is measured again under the same name: only its last measurement counts)
+    last_holes = {}
     for m in re.finditer(r"GF HOLES ([a-z_0-9]+) holes=(\d+)/(\d+)(.*)", log):
+        last_holes[m.group(1)] = m
+    for m in last_holes.values():
         miss, exp = int(m.group(2)), int(m.group(3))
         # (judged: pictures through your eyes, and lens pictures that weren't retaken through your eyes)
         retook = re.search(r"GF RETAKE " + re.escape(m.group(1)) + r" \(holes from the picture lens\)", log) is not None
