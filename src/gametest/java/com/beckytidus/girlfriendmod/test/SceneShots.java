@@ -3246,6 +3246,7 @@ public class SceneShots implements FabricClientGameTest {
                     });
                     if (jm[0] >= 0) {
                         int rc0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.redRuns);
+                        double redWas = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.redChance);
                         sp.getServer().runOnServer(server -> com.beckytidus.girlfriendmod.city.Wanted.redChance = 1);
                         for (int i = 0; i < 14; i++) {
                             int step = i;
@@ -3263,7 +3264,9 @@ public class SceneShots implements FabricClientGameTest {
                             return "red=" + (com.beckytidus.girlfriendmod.city.Wanted.redRuns - rc0) + "/stars" + com.beckytidus.girlfriendmod.city.Wanted.stars(pl);
                         });
                         sp.getServer().runOnServer(server -> {
-                            com.beckytidus.girlfriendmod.city.Wanted.redChance = 0.4;
+                            // (back to the game's own chance: 0, nobody calls it in unless a cop sees it. Put back to an
+                            // old 0.4 here, an unseen bump in the next step got a star 40% of the time)
+                            com.beckytidus.girlfriendmod.city.Wanted.redChance = redWas;
                             com.beckytidus.girlfriendmod.city.Wanted.reset();
                         });
                     } else poRed = "nojunction";
@@ -8477,7 +8480,11 @@ public class SceneShots implements FabricClientGameTest {
 
     /** A close-up straight onto her face, and her current gaze in the log. */
     private static void face(Minecraft mc, double height, double dist) {
-        for (var e : mc.level.entitiesForRendering()) {
+        // her (yours), not whichever girl the game lists first (a friend standing by could be picked)
+        GirlFriendEntity mine = null;
+        for (var e : mc.level.entitiesForRendering())
+            if (e instanceof GirlFriendEntity g && !(g instanceof com.beckytidus.girlfriendmod.entity.FriendEntity) && g.isOwnedBy(mc.player)) mine = g;
+        for (var e : mine != null ? java.util.List.<net.minecraft.world.entity.Entity>of(mine) : mc.level.entitiesForRendering()) {
             if (e instanceof GirlFriendEntity g) {
                 float yaw = g.getYHeadRot() + 180;
                 double ry = Math.toRadians(yaw);
@@ -8485,7 +8492,9 @@ public class SceneShots implements FabricClientGameTest {
                 Vec3 eye = g.position().add(0, height, 0);
                 // (closer in if someone's standing in the way: never inside another girl, or you when she turns to look at you)
                 double use = dist;
-                for (boolean inside = true; inside && use > 0.3; ) {
+                // (but never closer than 0.85: closer than that the camera is inside her own head, and a picture once came
+                // out as one flat skin colour)
+                for (boolean inside = true; inside && use > 0.85; ) {
                     Vec3 c = eye.subtract(look.scale(use));
                     inside = false;
                     for (var o : mc.level.entitiesForRendering())

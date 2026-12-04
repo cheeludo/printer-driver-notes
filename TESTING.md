@@ -447,6 +447,10 @@ used and nothing is set up; the hot spring (it needs water) still says no and pu
 her and loaded back is taken away. Logic: every anchored scene has a block to set up (only the pool edge and the hot
 spring can't), the right number of pieces in the right shape.
 
+Close-ups of her face (`*_6_face`): the camera picks your own girl (not a friend standing by) and never comes closer
+than 0.85 to her face (a picture once came out as one flat skin colour from inside her head). The police test puts
+the red-light chance back to what it was (0: an old 0.4 left behind gave an unseen bump a star now and then).
+
 A night drive (`night_drive`, picture `night_drive_asleep`): on an empty city street at night she dozes off once in
 the passenger seat with her sleepy face, and the face stays sleepy when something else tries to make her blush (a
 stray blush once showed on her sleeping face: nothing but waking changes it now); a honk wakes her once.
