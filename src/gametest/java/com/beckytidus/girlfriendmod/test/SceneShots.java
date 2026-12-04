@@ -4075,6 +4075,11 @@ public class SceneShots implements FabricClientGameTest {
                         com.beckytidus.girlfriendmod.client.car.DriftScore.lastBanked = 0;
                     });
                     ctx.waitTicks(20);
+                    // (the last car's slide can still bank its score a moment after you got out: start from nothing)
+                    ctx.runOnClient(mc -> {
+                        com.beckytidus.girlfriendmod.client.car.DriftScore.current = 0;
+                        com.beckytidus.girlfriendmod.client.car.DriftScore.lastBanked = 0;
+                    });
                     ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_W);
                     ctx.waitTicks(40);
                     String dpFast = ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity c ? String.format(java.util.Locale.ROOT, "%.2f", c.getDeltaMovement().horizontalDistance()) : "0");

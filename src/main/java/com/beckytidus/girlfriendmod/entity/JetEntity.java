@@ -215,7 +215,8 @@ public class JetEntity extends Mob {
             v = v.add(0, -com.beckytidus.girlfriendmod.ride.Flight.sink(flight), 0); // too slow: it sinks
             setDeltaMovement(v);
             move(MoverType.SELF, v);
-            boolean wall = horizontalCollision, ground = onGround() || verticalCollision && v.y < 0;
+            // (the ground only counts when it comes down onto it: lifting off a runway isn't hitting it)
+            boolean wall = horizontalCollision, ground = verticalCollision && v.y < -0.05;
             if (com.beckytidus.girlfriendmod.ride.Flight.crash(speed, wall, ground, getXRot())) {
                 // a crash: the server blows it up (fire and smoke, no blocks broken) and puts you both down safe
                 if (!crashSent && level().isClientSide()) {
@@ -226,10 +227,10 @@ public class JetEntity extends Mob {
                 return;
             }
             if (wall) speed *= 0.3; // a scrape at a crawl: bumps off
-            if (onGround()) {
+            if (onGround() && v.y <= 0 && getXRot() > -12) {
                 airborne = false; // touchdown
                 setXRot(0);
-            } else if (verticalCollision) speed *= 0.5;
+            } else if (verticalCollision && !onGround()) speed *= 0.5;
         } else {
             setNoGravity(false);
             Vec3 dir = Vec3.directionFromRotation(0, getYRot());
