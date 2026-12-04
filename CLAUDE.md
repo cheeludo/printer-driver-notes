@@ -16,8 +16,18 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
 - Missing chunks: the delivered world's data is complete (all 1104 regions match CI; no holes in heightmaps; all full
   chunks lit) - so it's likely streaming/rendering while moving fast. Test city_streaming measures it. If it's still
   seen: ask him for an F2 screenshot (installations\Fabric Loader 26.3\screenshots is reachable).
-- To deliver: jar (Desktop\claude\mod + installations mods), /tmp/deliver/out/README.txt (Dec 3 section) and
-  password.txt (valerieismine; never in the repo) to Desktop\claude. The world doesn't need rebuilding for these.
+- Tests: full 7-part run 47274260067 on 7038996: 265/265 checks passed (report "failed" only on pictures: the arrival
+  curtain's black ones, now handled by the report, and two old test-camera shots: estates_hill looks past the view
+  distance, pool_splash_0 starts underwater). After it: the arrival curtain (black after a 64+ block jump until the
+  chunks are in and drawn) - arrival_curtain passes, its pictures looked at; jet crash fixes - vehicle_jet passes
+  (takeoff, climb 83, crash into a wall, wreck on the ground, nobody hurt, towed back), pictures looked at.
+- READY TO DELIVER (PC was off from ~19:30 PT Dec 3): /mnt/user-data/outputs/deliver/ has girlfriend-mod-2.4.0.jar
+  (release "latest", built from 2f85d38), README.txt (Dec 3 section) and password.txt (valerieismine; never in the
+  repo). Put the jar in Desktop\claude\mod AND installations\Fabric Loader 26.3\mods (replace), README.txt and
+  password.txt in Desktop\claude. The world doesn't need rebuilding for these.
+- The "missing chunks": the delivered world's data is complete; CI shows chunks cut off past the view distance and
+  places not drawn yet right after a jump (now hidden by the curtain). If he still sees it, ask for an F2 screenshot
+  (installations\Fabric Loader 26.3\screenshots) and suggest a higher render distance.
 
 ## Delivered to his PC (Dec 3, 08:15 PT)
 - Desktop\claude: mod\girlfriend-mod-2.4.0.jar (931b125: full run 261/261 on 10a94f6, then hands_feet passed on every
