@@ -1575,8 +1575,8 @@ public class SceneShots implements FabricClientGameTest {
                 int crash0 = com.beckytidus.girlfriendmod.entity.JetEntity.crashes;
                 String wallUp = sp.getServer().computeOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
-                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.JetEntity j)) return "nojet";
                     pl.setHealth(pl.getMaxHealth());
+                    if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.JetEntity j)) return "nojet";
                     var fwd = Vec3.directionFromRotation(0, j.getYRot());
                     int n = 0;
                     for (int a = -6; a <= 6; a++) for (int up = -6; up <= 8; up++) {
@@ -8712,7 +8712,8 @@ public class SceneShots implements FabricClientGameTest {
             String[] f = start.split("/");
             int n = f.length > 1 ? Integer.parseInt(f[1]) : 0;
             boolean onIt = !during.contains("ENDED") && during.matches(".*you=([0-2]\\.[0-9]|0\\.[0-9]) her=([0-2]\\.[0-9]).*");
-            boolean good = f[0].equals("started") && n >= 1 && after.equals("left=0") && onIt;
+            boolean seenOnIt = seen.matches("client you=([0-2]\\.[0-9]) her=([0-2]\\.[0-9]).*"); // (she's on your screen, on it too)
+            boolean good = f[0].equals("started") && n >= 1 && after.equals("left=0") && onIt && seenOnIt;
             out.append(id).append('[').append(start).append(' ').append(during).append(' ').append(seen).append(' ').append(after).append(good ? "] " : " FAIL] ");
             ok &= good;
             ctx.waitTicks(10);

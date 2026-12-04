@@ -50,6 +50,8 @@ public class JetEntity extends Mob {
     private final com.beckytidus.girlfriendmod.ride.Flight.State flight = new com.beckytidus.girlfriendmod.ride.Flight.State();
     /** Client: a crash has been reported for this flight already. Server: ticks left of the burning wreck, and whose it was. */
     private boolean crashSent;
+    /** Client: ticks since it left the ground. */
+    private int airTicks;
     public int wreck;
     private java.util.UUID wreckOwner;
 
@@ -214,9 +216,14 @@ public class JetEntity extends Mob {
             Vec3 v = Vec3.directionFromRotation(getXRot(), getYRot()).scale(speed);
             v = v.add(0, -com.beckytidus.girlfriendmod.ride.Flight.sink(flight), 0); // too slow: it sinks
             setDeltaMovement(v);
+            double bx = getX(), bz = getZ();
             move(MoverType.SELF, v);
-            // (the ground only counts when it comes down onto it: lifting off a runway isn't hitting it)
-            boolean wall = horizontalCollision, ground = verticalCollision && v.y < -0.05;
+            airTicks++;
+            // a wall is something that stopped it (a scrape or a kerb it rides over isn't), and the ground only counts
+            // when it comes down onto it; nothing counts in the first second off the runway
+            double went = Math.hypot(getX() - bx, getZ() - bz), meant = Math.hypot(v.x, v.z);
+            boolean settled = airTicks > 20;
+            boolean wall = settled && horizontalCollision && went < meant * 0.4, ground = settled && verticalCollision && v.y < -0.05;
             if (com.beckytidus.girlfriendmod.ride.Flight.crash(speed, wall, ground, getXRot())) {
                 // a crash: the server blows it up (fire and smoke, no blocks broken) and puts you both down safe
                 if (!crashSent && level().isClientSide()) {
@@ -232,6 +239,7 @@ public class JetEntity extends Mob {
                 setXRot(0);
             } else if (verticalCollision && !onGround()) speed *= 0.5;
         } else {
+            airTicks = 0;
             setNoGravity(false);
             Vec3 dir = Vec3.directionFromRotation(0, getYRot());
             double vy = onGround() ? -0.08 : getDeltaMovement().y - 0.08;
