@@ -87,6 +87,22 @@ public class SceneShots implements FabricClientGameTest {
                         if (o == null) continue;
                         double cx = o.getX() + k.w() / 2.0, cz = o.getZ() + k.d() + 24, cy = o.getY() + 38;
                         again.getServer().runOnServer(server -> standOnTop(server.getPlayerList().getPlayers().get(0), cx, cz, o.getY() + 1));
+                        // (first with you turned away from the camera's view, to see whether the game ever leaves out
+                        // what's behind you when something else is the camera; then facing the same way, which is judged)
+                        ctx.runOnClient(mc -> { mc.player.setYRot(0); mc.player.setXRot(0); });
+                        ctx.runOnClient(mc -> {
+                            mc.gui.setScreen(null);
+                            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cx, cy, cz);
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw = 180;
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch = 24;
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+                        });
+                        ctx.waitTicks(60);
+                        settle(ctx, 5, 400);
+                        holes(ctx, ctx.takeScreenshot("reload_" + k.id() + "_you_turned_away"), "reload_" + k.id() + "_you_turned_away");
+                        ctx.runOnClient(mc -> { com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false; mc.player.setYRot(180); mc.player.setXRot(24); });
+                        ctx.waitTicks(10);
                         ctx.runOnClient(mc -> {
                             mc.gui.setScreen(null);
                             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
