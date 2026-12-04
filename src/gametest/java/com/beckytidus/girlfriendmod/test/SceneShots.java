@@ -8574,7 +8574,8 @@ public class SceneShots implements FabricClientGameTest {
         sp.getServer().computeOnServer(server -> SceneStage.start(server, "eyes_figure_default"));
         ctx.waitTicks(20);
         settle(ctx, 10, 300);
-        String[] scenes = {"couch_sit_together", "couch_lap", "good_morning", "sleep_together_right", "dinner", "stargazing", "hammock", "lap_sit", "blackjack_hand", "bath", "hot_tub", "wedding"};
+        // (not the "sleep together" scenes: they go with you really sleeping in a bed, so there's always one)
+        String[] scenes = {"couch_sit_together", "couch_lap", "good_morning", "dinner", "stargazing", "hammock", "lap_sit", "blackjack_hand", "bath", "hot_tub", "wedding", "desk_study", "board_game"};
         StringBuilder out = new StringBuilder();
         boolean ok = true;
         // a bare floor: everything round you cleared, plain stone underfoot, nothing to sit on anywhere near
@@ -8622,6 +8623,24 @@ public class SceneShots implements FabricClientGameTest {
                 return (why == null && g.getSession() != null ? "started" : String.valueOf(why)) + "/" + placed.size();
             });
             ctx.waitTicks(40);
+            // still going, and you're both on the furniture (within 2.5 blocks of it), seen the same on your screen
+            String during = sp.getServer().computeOnServer(server -> {
+                var g = SceneStage.girl();
+                var pl = server.getPlayerList().getPlayers().get(0);
+                Vec3 at = setUpAt;
+                if (g == null || at == null) return "noGirl/noSetUp";
+                String st = g.getSession() == null ? "ENDED" : g.getSession().stage().id;
+                return String.format(java.util.Locale.ROOT, "stage=%s you=%.1f her=%.1f", st, Math.hypot(pl.getX() - at.x, pl.getZ() - at.z), Math.hypot(g.getX() - at.x, g.getZ() - at.z));
+            });
+            String seen = ctx.computeOnClient(mc -> {
+                Vec3 at = setUpAt;
+                if (at == null || mc.player == null) return "?";
+                GirlFriendEntity her = null;
+                for (var e : mc.level.entitiesForRendering()) if (e instanceof GirlFriendEntity gg) her = gg;
+                return String.format(java.util.Locale.ROOT, "client you=%.1f her=%s", Math.hypot(mc.player.getX() - at.x, mc.player.getZ() - at.z),
+                    her == null ? "none" : String.format(java.util.Locale.ROOT, "%.1f%s", Math.hypot(her.getX() - at.x, her.getZ() - at.z), her.isInvisible() ? "/invisible" : ""));
+            });
+            ctx.takeScreenshot("set_up_" + id + "_as_you_see_it");
             ctx.runOnClient(mc -> {
                 Vec3 at = setUpAt;
                 if (at == null || mc.player == null) return;
@@ -8642,8 +8661,9 @@ public class SceneShots implements FabricClientGameTest {
             });
             String[] f = start.split("/");
             int n = f.length > 1 ? Integer.parseInt(f[1]) : 0;
-            boolean good = f[0].equals("started") && n >= 1 && after.equals("left=0");
-            out.append(id).append('[').append(start).append(' ').append(after).append(good ? "] " : " FAIL] ");
+            boolean onIt = !during.contains("ENDED") && during.matches(".*you=([0-2]\\.[0-9]|0\\.[0-9]) her=([0-2]\\.[0-9]).*");
+            boolean good = f[0].equals("started") && n >= 1 && after.equals("left=0") && onIt;
+            out.append(id).append('[').append(start).append(' ').append(during).append(' ').append(seen).append(' ').append(after).append(good ? "] " : " FAIL] ");
             ok &= good;
             ctx.waitTicks(10);
         }
