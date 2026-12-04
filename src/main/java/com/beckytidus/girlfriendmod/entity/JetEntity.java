@@ -313,6 +313,9 @@ public class JetEntity extends Mob {
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, 50, 2.5, 1.5, 2.5, 0.05);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 4f, 0.8f);
         java.util.List<Entity> riders = new java.util.ArrayList<>(getPassengers());
+        for (Entity e : riders)
+            if (e instanceof LivingEntity le) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[jet] crash: {} health {} (a second ago {}, two ago {}), last hurt by {}", le.getName().getString(),
+                le.getHealth(), healthBefore.get(le.getUUID()), healthBefore2.get(le.getUUID()), le.getLastDamageSource() == null ? "-" : le.getLastDamageSource().getMsgId());
         ejectPassengers();
         // the wreck comes down where it hit (on the ground, not hanging in the sky)
         setNoGravity(false);

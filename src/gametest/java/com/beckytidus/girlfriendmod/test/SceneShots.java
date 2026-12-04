@@ -1633,7 +1633,7 @@ public class SceneShots implements FabricClientGameTest {
                     int stone = 0;
                     var wreck = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, pl.getBoundingBox().inflate(40), j -> j.wreck > 0 && j.onGround());
                     return "crashed=" + (com.beckytidus.girlfriendmod.entity.JetEntity.crashes - crash0) + " out=" + (pl.getVehicle() == null) + " herOut=" + (her == null || !her.isPassenger())
-                        + " hp=" + (pl.getHealth() >= pl.getMaxHealth() - 0.01f) + "(" + pl.getHealth() + ") wreck=" + wreck.size();
+                        + " hp=" + (pl.getHealth() >= pl.getMaxHealth() - 0.01f) + "(" + pl.getHealth() + (pl.getLastDamageSource() == null ? "" : " last hurt by " + pl.getLastDamageSource().getMsgId()) + ") wreck=" + wreck.size();
                 });
                 ctx.waitTicks(com.beckytidus.girlfriendmod.entity.JetEntity.WRECK_TICKS + 20);
                 String towed = sp.getServer().computeOnServer(server -> {
