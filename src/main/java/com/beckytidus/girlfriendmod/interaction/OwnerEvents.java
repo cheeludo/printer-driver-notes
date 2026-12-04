@@ -134,8 +134,13 @@ public final class OwnerEvents {
             if (!stale && (p == null || !p.isAlive())) continue; // still dead (or logged off): wait
             GirlFriendEntity gf = level == null ? null : level.getEntity(a.her()) instanceof GirlFriendEntity g ? g : null;
             if (!stale && gf != null && gf.isAlive() && gf.life().home().rescuing()) continue; // she's still picking your things up
-            if (!stale && gf != null && gf.isAlive() && gf.isFollowingOwner() && gf.getSession() == null && !gf.isPassenger()
-                && (gf.level() != p.level() || gf.distanceToSqr(p) > 24 * 24)) {
+            boolean far = gf != null && (gf.level() != p.level() || gf.distanceToSqr(p) > 24 * 24);
+            // (the scene her rescue started as you went down, or a seat, can't go on with you far away: it ends)
+            if (!stale && far && gf.isAlive() && gf.isFollowingOwner()) {
+                if (gf.getSession() != null) gf.getSession().stop(p);
+                if (gf.isPassenger()) gf.stopRiding();
+            }
+            if (!stale && gf != null && gf.isAlive() && gf.isFollowingOwner() && gf.getSession() == null && !gf.isPassenger() && far) {
                 net.minecraft.world.phys.Vec3 look = p.getLookAngle();
                 double x = p.getX() - look.x * 1.6, z = p.getZ() - look.z * 1.6;
                 gf.teleportTo((ServerLevel) p.level(), x, p.getY(), z, java.util.Set.of(), p.getYRot(), 0, true);

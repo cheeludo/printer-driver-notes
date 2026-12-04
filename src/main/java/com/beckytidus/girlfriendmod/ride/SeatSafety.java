@@ -26,6 +26,24 @@ public final class SeatSafety {
             || vehicle instanceof PrivateJetEntity || vehicle instanceof SkyPlaneEntity || vehicle instanceof TrainCarEntity;
     }
 
+    /** For tests: riders set down on the ground after getting out high up. */
+    public static int setDown;
+
+    /**
+     * Where someone getting out ends up: beside the vehicle as it says, unless that's high in the air (a jet or helicopter
+     * in flight, or anything that starts a scene up there): then on the ground right below, with no fall to take (the
+     * random player once fell to its death out of a private jet in flight when a scene started).
+     */
+    public static net.minecraft.world.phys.Vec3 outAt(Entity vehicle, net.minecraft.world.phys.Vec3 want, Entity rider) {
+        var level = vehicle.level();
+        net.minecraft.core.BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            net.minecraft.core.BlockPos.containing(want));
+        if (want.y - top.getY() <= 3) return want;
+        if (rider != null) rider.resetFallDistance();
+        setDown++;
+        return new net.minecraft.world.phys.Vec3(want.x, top.getY(), want.z);
+    }
+
     /** Should this hit be ignored? (in-wall damage to someone riding one of our vehicles) */
     public static boolean ignore(Entity hurt, boolean inWall) {
         if (!inWall || hurt == null || !ours(hurt.getVehicle())) return false;

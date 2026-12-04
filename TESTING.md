@@ -469,7 +469,10 @@ in 0..100, under 400 things round you, no furniture she set up for a scene left 
 of the world loaded, so she was put away with it and left behind where you died): you die out there (her daily rescue
 used up first) with diamonds on you and respawn ~2000 blocks off; within 30 seconds she's within 24 of you again
 (`afterDeath=ok`, `OwnerEvents.tickAfterDeath`: her chunk kept loaded until you're back on your feet, she picks up your
-things first, then catches up; picture `monkey_after_death`). It leaves the game as it found it (`leftClean=yes`: settings, where you were, no scene running
+things first, then catches up; picture `monkey_after_death`). Getting out high up (`bailOut=ok`, found by seed 44: a scene started in a private jet in flight
+and you fell to your death): out of a private jet, a helicopter and the fighter jet 60 blocks up you're set down on the
+ground below at full health (`SeatSafety.outAt`). After you die she also comes even if her rescue had started a scene
+with you (it ends). It leaves the game as it found it (`leftClean=yes`: settings, where you were, no scene running
 - her rescue as you went down once left a hold scene up and every later picture from above came out as sky -, no
 screen open, your own eyes). Talking: when she's close (16), free and not sulking she answers
 within 7 seconds, and "wait here" / "follow me" do what they say. Logic test `inARoleSheStillAnswersRealQuestions`: in a

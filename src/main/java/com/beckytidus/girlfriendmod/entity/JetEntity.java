@@ -148,7 +148,7 @@ public class JetEntity extends Mob {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        return position().add(new Vec3(getPassengers().indexOf(passenger) <= 0 ? 3.2 : -3.2, 0, 0).yRot(-getYRot() * Mth.DEG_TO_RAD));
+        return com.beckytidus.girlfriendmod.ride.SeatSafety.outAt(this, position().add(new Vec3(getPassengers().indexOf(passenger) <= 0 ? 3.2 : -3.2, 0, 0).yRot(-getYRot() * Mth.DEG_TO_RAD)), passenger);
     }
 
     // ---------------------------------------------------------------- flying (runs where the pilot is: on your own client)

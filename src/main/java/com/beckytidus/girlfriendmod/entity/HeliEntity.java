@@ -103,7 +103,7 @@ public class HeliEntity extends Mob {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        return position().add(new Vec3(getPassengers().indexOf(passenger) <= 0 ? 2.2 : -2.2, 0, 0).yRot(-getYRot() * Mth.DEG_TO_RAD));
+        return com.beckytidus.girlfriendmod.ride.SeatSafety.outAt(this, position().add(new Vec3(getPassengers().indexOf(passenger) <= 0 ? 2.2 : -2.2, 0, 0).yRot(-getYRot() * Mth.DEG_TO_RAD)), passenger);
     }
 
     @Override

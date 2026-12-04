@@ -118,12 +118,13 @@ final class Monkey {
         int chatterWas = com.beckytidus.girlfriendmod.config.GirlfriendConfig.get().chatter;
         double[] youWere = sp.getServer().computeOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
-            return new double[]{pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), pl.getXRot()};
+            return new double[]{pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), pl.getXRot(), pl.getAbilities().mayfly ? 1 : 0, pl.getAbilities().flying ? 1 : 0};
         });
         int steps = 0;
         for (long seed : SEEDS) steps += runSeed(ctx, sp, seed);
         // found by the random player (seed 44): you die far from where you respawn, and she's put away with her part of
         // the world, left behind. Now she picks up your things and then catches up with you.
+        String bailOut = bailOut(ctx, sp);
         String afterDeath = afterDeath(ctx, sp);
         respawnIfDead(ctx, sp);
 
@@ -143,9 +144,16 @@ final class Monkey {
                 if (g.getCloseness() != 0) com.beckytidus.girlfriendmod.interaction.Closeness.stop(g, pl, false);
             }
             pl.setHealth(pl.getMaxHealth());
+            // (back where you were, hovering as you were: it may be up in the air; dying and coming back took the flying
+            // away and you once fell to your death right there)
+            pl.getAbilities().mayfly = youWere[5] > 0;
+            pl.getAbilities().flying = youWere[6] > 0;
+            pl.onUpdateAbilities();
             pl.teleportTo(server.overworld(), youWere[0], youWere[1], youWere[2], java.util.Set.of(), (float) youWere[3], (float) youWere[4], true);
+            pl.resetFallDistance();
         });
         ctx.waitTicks(40);
+        respawnIfDead(ctx, sp);
         ctx.runOnClient(mc -> {
             if (mc.gui.screen() != null) mc.gui.setScreen(null);
             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
@@ -166,8 +174,8 @@ final class Monkey {
         StringBuilder top = new StringBuilder();
         BUGS.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(30).forEach(e -> top.append("\n  ").append(e.getValue()).append("x ").append(e.getKey()));
         GirlfriendMod.LOGGER.info("GF MONKEY summary: {} distinct problems{}", BUGS.size(), top);
-        boolean ok = readerWorks && BUGS.isEmpty() && steps >= STEPS * SEEDS.length * 9 / 10 && afterDeath.startsWith("ok") && clean.equals("yes");
-        GirlfriendMod.LOGGER.info("GF CHECK monkey seeds={} steps={} logReader={} bugs={} distinct={} afterDeath={} leftClean={} {}", SEEDS.length, steps, readerWorks, bugLines, BUGS.size(), afterDeath, clean, ok ? "PASS" : "FAIL");
+        boolean ok = readerWorks && BUGS.isEmpty() && steps >= STEPS * SEEDS.length * 9 / 10 && afterDeath.startsWith("ok") && clean.equals("yes") && bailOut.startsWith("ok");
+        GirlfriendMod.LOGGER.info("GF CHECK monkey seeds={} steps={} logReader={} bugs={} distinct={} afterDeath={} bailOut={} leftClean={} {}", SEEDS.length, steps, readerWorks, bugLines, BUGS.size(), afterDeath, bailOut, clean, ok ? "PASS" : "FAIL");
     }
 
     /** Chat lines seen in the log since talk() last cleared them, and problems read but not handed out yet. */
@@ -207,6 +215,53 @@ final class Monkey {
             com.beckytidus.girlfriendmod.util.ModSettings.autoScenes, com.beckytidus.girlfriendmod.util.ModSettings.autoOutfits,
             com.beckytidus.girlfriendmod.util.ModSettings.cityTraffic, com.beckytidus.girlfriendmod.util.ModSettings.cityPolice,
             com.beckytidus.girlfriendmod.util.ModSettings.planes};
+    }
+
+    /**
+     * Getting out high up (found by seed 44: a scene started in a private jet in flight and you fell to your death): in
+     * each flying thing 60 blocks up, you get out (as a scene starting would take you out): you're set down on the
+     * ground below, unhurt.
+     */
+    static String bailOut(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        StringBuilder out = new StringBuilder();
+        boolean ok = true;
+        for (String kind : new String[]{"private_jet", "helicopter", "fighter_jet"}) {
+            String res = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                ServerLevel lvl = server.overworld();
+                if (pl.getVehicle() != null) pl.stopRiding();
+                BlockPos g = ground(lvl, AT_X + 40, AT_Z + 40);
+                var type = BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("girlfriend-mod", kind));
+                Entity v = type.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                if (v == null) return "not made";
+                v.snapTo(g.getX() + 0.5, g.getY() + 60, g.getZ() + 0.5, 0, 0);
+                v.setNoGravity(true);
+                SPAWNED.add(v.getUUID());
+                lvl.addFreshEntity(v);
+                pl.setHealth(pl.getMaxHealth());
+                pl.teleportTo(lvl, v.getX(), v.getY(), v.getZ(), java.util.Set.of(), 0, 0, true);
+                return pl.startRiding(v, true, true) ? "in" : "not in";
+            });
+            ctx.waitTicks(10);
+            String after = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                pl.stopRiding();
+                return "out";
+            });
+            ctx.waitTicks(60);
+            String land = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                BlockPos g = ground(server.overworld(), pl.getBlockX(), pl.getBlockZ());
+                String r = "y+" + Math.round(pl.getY() - g.getY()) + " hp=" + pl.getHealth() + (pl.isDeadOrDying() ? " DEAD" : "");
+                for (Entity e : server.overworld().getEntities((Entity) null, pl.getBoundingBox().inflate(120), e -> SPAWNED.contains(e.getUUID()))) e.discard();
+                return r;
+            });
+            respawnIfDead(ctx, sp);
+            boolean good = res.equals("in") && land.startsWith("y+0 hp=20.0");
+            ok &= good;
+            out.append(kind).append('[').append(res).append(' ').append(land).append(good ? "" : " BAD").append("] ");
+        }
+        return (ok ? "ok " : "FAIL ") + out.toString().trim();
     }
 
     /** You die out at the play spot (her rescue used up first), respawn far away: she gets your things and comes to you. */
@@ -864,7 +919,9 @@ final class Monkey {
             pl.teleportTo(lvl, AT_X + 0.5, home.getY(), AT_Z + 0.5, java.util.Set.of(), pl.getYRot(), 0, true);
         });
         ctx.waitTicks(80);
-        // she's there again (her part of the world loaded back with her in it)
+        // she's there again (her part of the world loaded back with her in it; in a scene when you left, she was left
+        // at it: she's found once her part of the world has loaded again, a few seconds)
+        for (int w = 0; w < 10 && sp.getServer().computeOnServer(server -> her(server) == null); w++) ctx.waitTicks(20);
         String back = sp.getServer().computeOnServer(server -> {
             var g = her(server);
             var pl = server.getPlayerList().getPlayers().get(0);

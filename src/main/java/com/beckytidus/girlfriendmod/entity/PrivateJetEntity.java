@@ -177,7 +177,7 @@ public class PrivateJetEntity extends Mob implements Rides.Seated {
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         // out of the door on the left, down the steps
-        return position().add(new Vec3(2.6, 0, 1.0).yRot(-getYRot() * ((float) Math.PI / 180F)));
+        return com.beckytidus.girlfriendmod.ride.SeatSafety.outAt(this, position().add(new Vec3(2.6, 0, 1.0).yRot(-getYRot() * ((float) Math.PI / 180F))), passenger);
     }
 
     // ---------------------------------------------------------------- flying
