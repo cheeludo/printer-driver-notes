@@ -10217,6 +10217,29 @@ public class SceneShots implements FabricClientGameTest {
                 }
                 return out;
             });
+            // the same rays in your game's copy of the world: does it have the blocks (and the sections they're in)?
+            String client = ctx.computeOnClient(mc -> {
+                int hits = 0, emptySec = 0, total = 0;
+                for (int k = 0; k < pts.size(); k++) {
+                    if (!solid.get(k)) continue;
+                    total++;
+                    double[] q = pts.get(k);
+                    Vec3 d = f.add(r.scale(q[0] * th)).add(u.scale(q[1] * tv)).normalize();
+                    var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(from, from.add(d.scale(100)), net.minecraft.world.level.ClipContext.Block.VISUAL,
+                        net.minecraft.world.level.ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                    if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+                        hits++;
+                        var bp = ((net.minecraft.world.phys.BlockHitResult) hit).getBlockPos();
+                        var ch = mc.level.getChunkSource().getChunk(bp.getX() >> 4, bp.getZ() >> 4, false);
+                        if (ch != null) {
+                            var sec = ch.getSection(ch.getSectionIndex(bp.getY()));
+                            if (sec.hasOnlyAir()) emptySec++;
+                        }
+                    }
+                }
+                return "client=" + hits + "/" + total + " emptySections=" + emptySec;
+            });
+            light = light + " " + client;
             java.awt.image.BufferedImage im = javax.imageio.ImageIO.read(png.toFile());
             if (im == null) return "";
             int expected = 0, missing = 0;
