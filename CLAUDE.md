@@ -25,6 +25,11 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   test (Monkey.java, `monkey`, 4 seeds x 150 steps, checks after every step; TESTING.md). Found/fixed so far: in a
   costume role she answered questions with filler (Roleplay.smallTalk), "a Umbrella" (GirlfriendText.a + lint).
   Monkey runs 47357946312 (0 bugs, 360 steps) and 47363964176 (0 bugs, 600 steps); new chat-answer checks in d181084.
+- Monkey seed 44 found a real bug: with you dead nothing kept her chunk loaded, she was UNLOADED_TO_CHUNK at the death
+  spot and left behind after respawn. Fixed in 7a6deda (OwnerEvents.tickAfterDeath: her chunk forced until you're
+  alive, she rescues your things, then catches up); monkey's afterDeath check (run 47392291759: afterDeath=ok).
+  "monkey_<seed>" in the scenes input runs just that seed. Full 7-part run 47397948056 on 7d906b3 going; then deliver
+  the newest jar + /tmp/deliver4/README.txt (has a Dec 4 afternoon section).
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
