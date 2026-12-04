@@ -10,9 +10,13 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   jet/heli control hints ran off the screen in the action bar (now chat; lint: action-bar text <= 80 chars); doubled
   @Test broke CI (lint: every LogicTest method has @Test); the wreck now looks like a wreck (10eff34: charred, belly
   down, no canopy; vehicle_jet checks the client draws it + picture jet_wreck - NOT yet run in CI).
-- Full 7-part run 47318824700 on ab74560 going. A dispatched scenes run cancels another dispatched one (same
-  concurrency group): wait for it before dispatching vehicle_jet for 10eff34.
-- Then deliver the newest "latest" jar (Desktop\claude\mod + installations mods) + README.txt + password.txt.
+- Full run 47318824700 (ab74560): 265/266 (night_drive: a stray blush on her sleeping face) + pictures: fixed in
+  71fc6ca..b371f18 (asleep face kept; jet/heli instruments at the top of the screen, vehicle_jet hud=clear; hole check
+  without FOV effects, scene lens pictures redrawn and measured again, report judges the last; someone in your face in
+  a first-person picture moved off, report flags it). Targeted run 47331646998 (b371f18): 12/12, pictures looked at.
+- A dispatched scenes run cancels another dispatched one (same concurrency group): one at a time.
+- Full run 47334316162 on b371f18 going. Then deliver the newest "latest" jar (Desktop\claude\mod + installations
+  mods) + /tmp/deliver4/README.txt (Dec 4 section) + password.txt (from /mnt/user-data/outputs/deliver).
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
