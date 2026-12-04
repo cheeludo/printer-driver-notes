@@ -95,6 +95,11 @@ final class TestPlan {
         return ONLY.stream().filter(x -> x.startsWith("world_tour_")).map(x -> x.substring("world_tour_".length())).collect(Collectors.toSet());
     }
 
+    /** Names in the list that start with this ("monkey_44" asks for the random player with seed 44 only). */
+    static java.util.List<String> namedLike(String prefix) {
+        return ONLY.stream().filter(x -> x.startsWith(prefix)).map(x -> x.substring(prefix.length())).sorted().toList();
+    }
+
     /** "debug_render" in the list: pictures are taken twice, the second after the renderer rebuilds everything. */
     static boolean debugRender() {
         return ONLY.contains("debug_render");

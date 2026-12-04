@@ -47,6 +47,9 @@ final class Monkey {
     static final long[] SEEDS = seeds();
 
     private static long[] seeds() {
+        // "monkey_44" in the list of tests: just that seed
+        var named = TestPlan.namedLike("monkey_");
+        if (!named.isEmpty()) return named.stream().filter(x -> x.matches("-?\\d+")).mapToLong(Long::parseLong).toArray();
         String s = System.getenv("GF_MONKEY_SEEDS");
         if (s == null || s.isBlank()) return new long[]{11, 22, 33, 44};
         return java.util.Arrays.stream(s.split(",")).map(String::trim).filter(x -> x.matches("-?\\d+")).mapToLong(Long::parseLong).toArray();
@@ -102,7 +105,7 @@ final class Monkey {
     }
 
     static void run(ClientGameTestContext ctx, TestSingleplayerContext sp) {
-        if (!TestPlan.want("monkey")) return;
+        if (!TestPlan.want("monkey") && TestPlan.namedLike("monkey_").isEmpty()) return;
         logFile = ctx.computeOnClient(mc -> mc.gameDirectory.toPath().resolve("logs").resolve("latest.log"));
         // the log reader must see errors: write one on purpose and look for it
         newLogProblems();
