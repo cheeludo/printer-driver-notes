@@ -1518,6 +1518,11 @@ public class HomeLife {
     private boolean returning, forcedChunk;
     private final List<ItemStack> rescued = new ArrayList<>();
 
+    /** Still at the place you died, picking up your things? */
+    public boolean rescuing() {
+        return rescuePos != null;
+    }
+
     public void startRescue(ServerLevel level, BlockPos where) {
         if (gf.level() != level || gf.distanceToSqr(where.getX(), where.getY(), where.getZ()) > 512 * 512) return;
         rescuePos = where;

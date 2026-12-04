@@ -118,6 +118,7 @@ public class GirlfriendMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(s -> com.beckytidus.girlfriendmod.util.Seasons.update(s.overworld()));
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.zone.ZoneTools::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.interaction.OwnerEvents::tickCompasses);
+		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.interaction.OwnerEvents::tickAfterDeath);
 		ServerTickEvents.END_SERVER_TICK.register(com.beckytidus.girlfriendmod.interaction.PetBunnies::tick);
 		com.beckytidus.girlfriendmod.interaction.PetBunnies.register();
 		ServerTickEvents.END_SERVER_TICK.register(server -> { if (server.getTickCount() % 600 == 0) com.beckytidus.girlfriendmod.util.ModSettings.maybeReload(); });

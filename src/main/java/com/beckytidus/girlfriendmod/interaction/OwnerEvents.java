@@ -100,8 +100,53 @@ public final class OwnerEvents {
                 g -> g.isAlive() && !(g instanceof FriendEntity) && g.isOwnedBy(player))) {
                 gf.life().home().onOwnerDied(how);
                 gf.life().home().startRescue(level, player.blockPosition());
+                // her part of the world stays loaded until you're back on your feet (with you dead nothing kept it loaded:
+                // she was put away with it, left behind where you died while you respawned far off)
+                int cx = gf.getBlockX() >> 4, cz = gf.getBlockZ() >> 4;
+                level.setChunkForced(cx, cz, true);
+                AFTER_DEATH_HER.put(player.getUUID(), new AfterDeath(level.dimension(), gf.getUUID(), cx, cz, true, level.getGameTime()));
             }
         });
+    }
+
+    // ---------------------------------------------------------------- after you die
+
+    /** You died: where she is (her chunk kept loaded) until she's back with you. */
+    record AfterDeath(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, UUID her, int cx, int cz, boolean weForced, long since) {
+    }
+
+    static final java.util.Map<UUID, AfterDeath> AFTER_DEATH_HER = new java.util.concurrent.ConcurrentHashMap<>();
+    /** For tests: times she caught up with you after you respawned far away. */
+    public static int caughtUp;
+
+    /**
+     * Every tick: once you're alive again, she comes to you (after picking up your things where you died, if she's doing
+     * that); her chunk is let go. If she was told to wait, she stays where she is.
+     */
+    public static void tickAfterDeath(MinecraftServer server) {
+        if (AFTER_DEATH_HER.isEmpty()) return;
+        for (var it = AFTER_DEATH_HER.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            AfterDeath a = e.getValue();
+            ServerLevel level = server.getLevel(a.dim());
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            boolean stale = level == null || level.getGameTime() - a.since > 20 * 60 * 10; // (ten minutes: give up)
+            if (!stale && (p == null || !p.isAlive())) continue; // still dead (or logged off): wait
+            GirlFriendEntity gf = level == null ? null : level.getEntity(a.her()) instanceof GirlFriendEntity g ? g : null;
+            if (!stale && gf != null && gf.isAlive() && gf.life().home().rescuing()) continue; // she's still picking your things up
+            if (!stale && gf != null && gf.isAlive() && gf.isFollowingOwner() && gf.getSession() == null && !gf.isPassenger()
+                && (gf.level() != p.level() || gf.distanceToSqr(p) > 24 * 24)) {
+                net.minecraft.world.phys.Vec3 look = p.getLookAngle();
+                double x = p.getX() - look.x * 1.6, z = p.getZ() - look.z * 1.6;
+                gf.teleportTo((ServerLevel) p.level(), x, p.getY(), z, java.util.Set.of(), p.getYRot(), 0, true);
+                caughtUp++;
+                GirlFriendEntity there = ((ServerLevel) p.level()).getEntity(a.her()) instanceof GirlFriendEntity g2 ? g2 : gf;
+                there.say(there.pick("*runs up, out of breath* There you are!! Don't scare me like that.", "*throws her arms around you* You're okay. You're okay.",
+                    "Found you~ *catches her breath* I wasn't going to leave you on your own."));
+            }
+            if (a.weForced() && level != null) level.setChunkForced(a.cx(), a.cz(), false);
+            it.remove();
+        }
     }
 
     // ---------------------------------------------------------------- her compass

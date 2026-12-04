@@ -115,11 +115,14 @@ final class Monkey {
         boolean readerWorks = self.stream().anyMatch(l -> l.contains("GF MONKEY selftest"));
         int steps = 0;
         for (long seed : SEEDS) steps += runSeed(ctx, sp, seed);
+        // found by the random player (seed 44): you die far from where you respawn, and she's put away with her part of
+        // the world, left behind. Now she picks up your things and then catches up with you.
+        String afterDeath = afterDeath(ctx, sp);
         StringBuilder top = new StringBuilder();
         BUGS.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(30).forEach(e -> top.append("\n  ").append(e.getValue()).append("x ").append(e.getKey()));
         GirlfriendMod.LOGGER.info("GF MONKEY summary: {} distinct problems{}", BUGS.size(), top);
-        boolean ok = readerWorks && BUGS.isEmpty() && steps >= STEPS * SEEDS.length * 9 / 10;
-        GirlfriendMod.LOGGER.info("GF CHECK monkey seeds={} steps={} logReader={} bugs={} distinct={} {}", SEEDS.length, steps, readerWorks, bugLines, BUGS.size(), ok ? "PASS" : "FAIL");
+        boolean ok = readerWorks && BUGS.isEmpty() && steps >= STEPS * SEEDS.length * 9 / 10 && afterDeath.startsWith("ok");
+        GirlfriendMod.LOGGER.info("GF CHECK monkey seeds={} steps={} logReader={} bugs={} distinct={} afterDeath={} {}", SEEDS.length, steps, readerWorks, bugLines, BUGS.size(), afterDeath, ok ? "PASS" : "FAIL");
     }
 
     /** Chat lines seen in the log since talk() last cleared them, and problems read but not handed out yet. */
@@ -132,6 +135,64 @@ final class Monkey {
         PENDING.clear();
         out.addAll(newLogProblems());
         return out;
+    }
+
+    /** You die out at the play spot (her rescue used up first), respawn far away: she gets your things and comes to you. */
+    static String afterDeath(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        String set = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            ServerLevel lvl = server.overworld();
+            if (pl.getVehicle() != null) pl.stopRiding();
+            BlockPos top = ground(lvl, AT_X, AT_Z);
+            pl.teleportTo(lvl, AT_X + 0.5, top.getY(), AT_Z + 0.5, java.util.Set.of(), 0, 0, true);
+            var g = her(server);
+            if (g == null) return "no her";
+            if (g.getSession() != null) g.getSession().stop(pl);
+            if (g.isPassenger()) g.stopRiding();
+            if (g.isSitting()) g.toggleSit();
+            g.setFollowingQuiet(true);
+            g.teleportTo(AT_X + 2.5, top.getY(), AT_Z + 0.5);
+            pl.getInventory().add(new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+            return "ok";
+        });
+        if (!set.equals("ok")) return set;
+        ctx.waitTicks(20);
+        int caught0 = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.interaction.OwnerEvents.caughtUp);
+        for (int k = 0; k < 3; k++) {
+            boolean dead = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                if (!pl.isDeadOrDying()) pl.hurtServer((ServerLevel) pl.level(), pl.damageSources().lava(), 1000f);
+                return pl.isDeadOrDying();
+            });
+            if (dead) break;
+            ctx.waitTicks(5);
+        }
+        ctx.waitTicks(30);
+        ctx.runOnClient(mc -> {
+            if (mc.gui.screen() != null) mc.gui.setScreen(null);
+            if (mc.player.isDeadOrDying()) mc.player.respawn();
+        });
+        String where = "";
+        int t = 0;
+        for (; t < 600; t += 20) {
+            ctx.waitTicks(20);
+            where = sp.getServer().computeOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                var g = her(server);
+                if (g == null) return "gone";
+                if (g.level() != pl.level()) return "other world";
+                return String.valueOf(Math.round(g.distanceTo(pl)));
+            });
+            if (where.matches("\\d+") && Integer.parseInt(where) <= 24) break;
+        }
+        int caught = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.interaction.OwnerEvents.caughtUp) - caught0;
+        String spawnDist = sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            return String.valueOf(Math.round(Math.hypot(pl.getX() - AT_X, pl.getZ() - AT_Z)));
+        });
+        boolean ok = where.matches("\\d+") && Integer.parseInt(where) <= 24;
+        ctx.takeScreenshot("monkey_after_death");
+        return (ok ? "ok" : "FAIL") + "(respawned " + spawnDist + " from where you died, she's " + where + (where.matches("\\d+") ? " away" : "") + " after " + t + " ticks, caughtUp=" + caught + ")";
     }
 
     /** New lines in the game log since the last look that are errors, exceptions or failed commands. */

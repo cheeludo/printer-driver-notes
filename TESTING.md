@@ -465,7 +465,11 @@ must be there), dying (her rescue first, then for real; respawn: she's still you
 "An unexpected error occurred" in the game log (the log reader proves itself first with an error it writes on purpose),
 you're alive, not stuck in a block and not riding something gone; she's there, alive, not stuck in a block (twice
 running), not lost (following but 120+ away), no interaction running for 90 steps, her relationship, affection and mood
-in 0..100, under 400 things round you, no furniture she set up for a scene left standing three steps after it ended. Talking: when she's close (16), free and not sulking she answers
+in 0..100, under 400 things round you, no furniture she set up for a scene left standing three steps after it ended. After the seeds (found by seed 44: with you dead nothing kept her part
+of the world loaded, so she was put away with it and left behind where you died): you die out there (her daily rescue
+used up first) with diamonds on you and respawn ~2000 blocks off; within 30 seconds she's within 24 of you again
+(`afterDeath=ok`, `OwnerEvents.tickAfterDeath`: her chunk kept loaded until you're back on your feet, she picks up your
+things first, then catches up; picture `monkey_after_death`). Talking: when she's close (16), free and not sulking she answers
 within 7 seconds, and "wait here" / "follow me" do what they say. Logic test `inARoleSheStillAnswersRealQuestions`: in a
 costume role her filler line ("Hmm? Tell me more, nya~") only answers small talk (the random player found "where are
 we" and "tell me a joke" answered with it). Every problem is a "GF MONKEY BUG" line with its seed, step and what was done;
