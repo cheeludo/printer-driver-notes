@@ -8963,7 +8963,15 @@ public class SceneShots implements FabricClientGameTest {
             sp.getServer().runOnServer(server -> {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 if (pl.getVehicle() != null) pl.stopRiding();
-                pl.teleportTo(server.overworld(), pl.getX() + dist, pl.getY() + 0.5, pl.getZ() + dist / 2.0, java.util.Set.of(), pl.getYRot(), 0, true);
+                // (somewhere with ground and something standing on it, whatever the test world has out there)
+                var lvl = server.overworld();
+                int dx = (int) Math.floor(pl.getX() + dist), dz = (int) Math.floor(pl.getZ() + dist / 2.0), dy = (int) Math.floor(pl.getY());
+                for (int x = dx - 24; x <= dx + 24; x++) for (int z = dz - 24; z <= dz + 24; z++) {
+                    lvl.setBlock(new BlockPos(x, dy - 1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                    if (Math.floorMod(x, 6) == 0 && Math.floorMod(z, 6) == 0) for (int y = 0; y < 4; y++)
+                        lvl.setBlock(new BlockPos(x, dy + y, z), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), 2);
+                }
+                pl.teleportTo(lvl, dx + 0.5 + 3, dy, dz + 0.5 + 3, java.util.Set.of(), pl.getYRot(), 20, true);
             });
             ctx.waitTicks(2);
             boolean down = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtainUp());
