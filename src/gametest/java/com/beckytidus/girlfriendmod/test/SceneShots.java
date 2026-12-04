@@ -10089,7 +10089,15 @@ public class SceneShots implements FabricClientGameTest {
             ctx.waitTicks(2);
         }
         java.nio.file.Path f = ctx.takeScreenshot(name);
-        holes(ctx, f, name);
+        String h = holes(ctx, f, name);
+        // the picture lens can leave parts of the world undrawn that your own eyes see fine (checked: after loading a
+        // world, through your eyes there are none). A place's picture with holes is taken again through your eyes,
+        // standing (flying) where the lens was
+        var hm = java.util.regex.Pattern.compile("holes=(\\d+)/(\\d+)").matcher(h);
+        if (hm.find() && Integer.parseInt(hm.group(2)) >= 8 && Integer.parseInt(hm.group(1)) * 100 > 15 * Integer.parseInt(hm.group(2))
+            && (retakeMayMoveYou || name.startsWith("district_")) && SP != null) {
+            f = eyesShot(ctx, name);
+        }
         String why = emptyPicture(f);
         if (why == null || name.contains("sky") || name.contains("stars") || name.contains("heli_flying") || name.equals("jet_takeoff") || name.equals("jet_flying")
             || name.contains("video_cam") || name.startsWith("dream_together_")) return; // (meant to look like that: the report's own list)
@@ -10295,6 +10303,51 @@ public class SceneShots implements FabricClientGameTest {
             com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF HOLES {} error {}", name, e.toString());
             return "";
         }
+    }
+
+    /** The picture lens's view taken through your own eyes instead: you flown up to the lens, looking the same way. */
+    static java.nio.file.Path eyesShot(ClientGameTestContext ctx, String name) {
+        double[] cam = ctx.computeOnClient(mc -> {
+            var p = com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos;
+            return new double[]{p.x, p.y, p.z, com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw, com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch};
+        });
+        CameraType typeWas = ctx.computeOnClient(mc -> mc.options.getCameraType());
+        double[] back = SP.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            return new double[]{pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), pl.getXRot()};
+        });
+        boolean[] fly = SP.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (pl.getVehicle() != null) return null;
+            boolean[] was = hover(pl, true, null);
+            pl.teleportTo(server.overworld(), cam[0], cam[1] - pl.getEyeHeight(), cam[2], java.util.Set.of(), (float) cam[3], (float) cam[4], true);
+            return was;
+        });
+        if (fly == null) return ctx.takeScreenshot(name);
+        ctx.runOnClient(mc -> {
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.player.setYRot((float) cam[3]);
+            mc.player.setXRot((float) cam[4]);
+            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        });
+        ctx.waitTicks(40);
+        settle(ctx, 5, 400);
+        java.nio.file.Path f = ctx.takeScreenshot(name);
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF RETAKE {} through your eyes", name);
+        holes(ctx, f, name + "_eyes");
+        SP.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            pl.teleportTo(server.overworld(), back[0], back[1], back[2], java.util.Set.of(), (float) back[3], (float) back[4], true);
+            hover(pl, false, fly);
+        });
+        ctx.runOnClient(mc -> {
+            mc.options.setCameraType(typeWas);
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos = new Vec3(cam[0], cam[1], cam[2]);
+            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = true;
+        });
+        ctx.waitTicks(5);
+        return f;
     }
 
     static String emptyPicture(java.nio.file.Path f) {
