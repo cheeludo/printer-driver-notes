@@ -4,6 +4,21 @@ Read TESTING.md before changing anything: every change ships with tests that wou
 
 Files for his PC go in one folder on his Desktop called `claude` (the mod jar copy, the world, Valerie's editor and skins, anything else made for him), with a README.txt saying what each thing is. The jar the game loads stays in the installation's mods folder too (the game only loads it from there).
 
+## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
+- His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
+  "chunks of buildings missing"; stars too easy; asked for interactions while driving; driving like Forza Horizon 4 /
+  then "just like GTA V, no dying"; flying too; crashing = explosion (wanted, GTA-like); she named the plane a horse.
+- DONE: real Valerie written into installations\Fabric Loader 26.3\config\girlfriend-mod\her\579ccb41-....dat (soul
+  9a407e38..., her NW(4) entity, stamp newer; old one kept as .before-transfer.dat) at 10:02 PT with the game closed.
+  Code (pushed, tests): SetUp (temp furniture), Here (city world talk + survival gates + takeout), Asks wait while
+  riding, HomeLife.isHorse, ride.Handling (cars), city.WantedRules + Wanted rework (seen/search/flash, minimap ring),
+  ride.Flight + JetEntity crash (wreck, no blocks broken, everyone set down safe), snow globe texture, profile save race.
+- Missing chunks: the delivered world's data is complete (all 1104 regions match CI; no holes in heightmaps; all full
+  chunks lit) - so it's likely streaming/rendering while moving fast. Test city_streaming measures it. If it's still
+  seen: ask him for an F2 screenshot (installations\Fabric Loader 26.3\screenshots is reachable).
+- To deliver: jar (Desktop\claude\mod + installations mods), /tmp/deliver/out/README.txt (Dec 3 section) and
+  password.txt (valerieismine; never in the repo) to Desktop\claude. The world doesn't need rebuilding for these.
+
 ## Delivered to his PC (Dec 3, 08:15 PT)
 - Desktop\claude: mod\girlfriend-mod-2.4.0.jar (931b125: full run 261/261 on 10a94f6, then hands_feet passed on every
   later commit; jar also in installations\Fabric Loader 26.3\mods), world\"Girlfriend World part 1..3 of 3.zip"

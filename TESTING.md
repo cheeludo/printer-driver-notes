@@ -398,3 +398,50 @@ logic test: right under her painted or round bust at every size and shape, all o
 her width, flaps up and out, ends down, mirrored, SEAWEED written round the band, the knot's fabric swatch plain), the six from 2 December with her hair two-tone (black roots into orange ends: the "Black & orange"
 look in her Hair menu; logic test: the roots on top of her head, the ends on her long strands, a smooth blend down
 the sides that never steps back, and the look's colour read as one colour, two, or none).
+
+### 3 December: driving, police, flying, interactions anywhere, Valerie in the city
+
+The handling (logic test `carsDriveGrippyAndWeightyNotOnIce`, `ride.Handling`): for every sliding car, top speed is
+the spec's within 2% and takes 3 to 6 seconds, 20 blocks a second in 0.8 to 3 s, braking from top speed in 1 to 2 s,
+5 seconds coasting from 20 b/s leaves 12 to 18 b/s, the wheel takes 5 to 7 ticks to full lock and 3 to 5 back, full
+lock at a steady 0.3/0.7/1.0/1.4 b/t never slides (slip < 0.01), never pulls more than the tyres' grip, and turns
+wider the faster it goes (6 to 60 blocks), A turns left, a handbrake slide (slip >= 0.25) is caught in 4 to 30 ticks
+keeping some speed, left mirrors right, reverse is slow (to -0.35) and swings the nose the other way, the formula car
+beats the GT beats the convertible off the line, the muscle car's power oversteer is a little slide (0.002 to 0.2),
+never a spin (under 30 degrees), and only the sliding car kinds use it.
+
+The police rules (logic test `starsAreHardToGetAndLostByHiding`, `city.WantedRules`): small stuff is nothing unless a
+police car sees it, then one star however often; three bumps in a minute with nobody around get it called in (one
+star, never more); rams on the police give 2 stars, 3 at 4, 4 at 8, 5 at 14, never down; a stolen police car is 2;
+sight range, search radius (100 at one star, 260 at five), time to lose them (12 s to 28 s) all grow with the stars;
+the clock is stopped while seen, full speed outside the search ring and a quarter inside; at most 5 police cars; and
+Wanted.java really uses these rules (no star straight from a bump, no traffic cameras, line of sight). In the game
+(`city_police`): a bump with no police car near is counted but gives no star, and when you're out of their sight the
+server says they can't see you, the last place they saw you is the old one (over 100 blocks back), you still have
+your star, and the stars flash on your screen; then you lose them.
+
+The jet (logic test `theJetFliesWithWeightAndCrashesSafely`, `ride.Flight`): crash rules (a wall at speed, the ground
+nose-down or over 2 b/t; a scrape at a crawl and a gentle landing aren't), a long full-throttle climb bleeds over
+0.5 b/t, a dive builds past full throttle, it rolls in at its roll rate and has barely turned after three ticks,
+reaches the heading without overshooting, never turns faster than its limit, levels its wings once there, left mirrors
+right, the pitch rate builds up, a stall sinks and drops the nose, the rudder yaws it, and the jet's code calls the
+model, ejects everyone with resistance on a crash and never calls explode().
+
+Interactions anywhere (`set_up`, pictures `set_up_*`; logic test `everySceneThatNeedsFurnitureCanSetItUpAnywhere`):
+on a bare stone floor each of twelve furniture scenes (couch, lap on the couch, double bed, single bed, the long
+dinner table, the 2x2 picnic blankets, the hammock, a chair, the blackjack table, the bath, the hot tub, the wedding
+arch) starts with furniture she set up, and after it ends every block she put down is gone; real furniture nearby is
+used and nothing is set up; the hot spring (it needs water) still says no and puts nothing down; a set-up saved with
+her and loaded back is taken away. Logic: every anchored scene has a block to set up (only the pool edge and the hot
+spring can't), the right number of pieces in the right shape.
+
+Valerie in the city (`city_life`; logic test `inTheCityWorldSheLivesInTheCity`): in a city world, 400 idle lines
+have no torches, little houses, "bring some" or mining, and at least 40 are about this world's places; she doesn't
+harvest; dinner with an empty fridge is ordered in (a plate is served); outside a city world she never talks about
+places. Logic: her place lines are for real places, nothing survival in them, and each survival chore checks for the
+city world.
+
+Streaming (`city_streaming`, pictures `streaming_*`): driving (1.8 b/t) and flying (3.6 b/t) 700 blocks across the
+city, every chunk within 64 blocks of you is on your screen every half second.
+
+Questions while driving wait until you're out (Asks.riding); she only names real horses (HomeLife.isHorse).
