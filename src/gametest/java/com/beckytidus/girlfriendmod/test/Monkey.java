@@ -700,6 +700,11 @@ final class Monkey {
             lvl.addFreshEntity(z);
         });
         ctx.waitTicks(60);
+        // (the fight's over: it goes again, so it can't kill you later while the next steps are about something else)
+        sp.getServer().runOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().get(0);
+            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(200), e -> e instanceof net.minecraft.world.entity.monster.Zombie && SPAWNED.contains(e.getUUID()))) e.discard();
+        });
         return "a zombie turned up";
     }
 
@@ -799,6 +804,7 @@ final class Monkey {
             return Math.round(g.distanceTo(pl)) + " away";
         });
         if (back.equals("NOT FOUND")) throw new IllegalStateException("after a trip away and back, she's not there (" + res + ")");
+        ctx.waitTicks(60); // (told to follow again: she catches up)
         return "trip away and back (" + res + "), she's " + back;
     }
 
