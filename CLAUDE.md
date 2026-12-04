@@ -15,8 +15,13 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   without FOV effects, scene lens pictures redrawn and measured again, report judges the last; someone in your face in
   a first-person picture moved off, report flags it). Targeted run 47331646998 (b371f18): 12/12, pictures looked at.
 - A dispatched scenes run cancels another dispatched one (same concurrency group): one at a time.
-- Full run 47334316162 on b371f18 going. Then deliver the newest "latest" jar (Desktop\claude\mod + installations
-  mods) + /tmp/deliver4/README.txt (Dec 4 section) + password.txt (from /mnt/user-data/outputs/deliver).
+- Full run 47334316162 (b371f18): 265/266; the one failure was the test itself (city_police put the red-light chance
+  back to an old 0.4, so an unseen bump got a star 40% of the time) + one face close-up from inside her head (camera
+  picked the wrong girl / came too close): both fixed in 00b3526 (tests only, no mod code), rerun 47345424441: 7/7,
+  pictures looked at.
+- READY TO DELIVER (PC offline all of Dec 4 morning): /mnt/user-data/outputs/deliver/ has girlfriend-mod-2.4.0.jar
+  (release "latest", built from 00b3526), README.txt (Dec 4 section) and password.txt. Jar -> Desktop\claude\mod
+  AND installations\Fabric Loader 26.3\mods (replace); README.txt + password.txt -> Desktop\claude.
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
