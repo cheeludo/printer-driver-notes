@@ -82,6 +82,9 @@ final class Monkey {
             || id.equals("building_chalk");
     }
 
+    /** What the random player spawned (vehicles, zombies): taken away again now and then and at the end. */
+    static final java.util.Set<java.util.UUID> SPAWNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     // ---- what the checks found
     static final Map<String, Integer> BUGS = new LinkedHashMap<>();
     static int bugLines;
@@ -410,7 +413,7 @@ final class Monkey {
             pl.setItemInHand(InteractionHand.MAIN_HAND, stack);
             var g = her(server);
             try {
-                if (how == 0 && g != null && g.distanceTo(pl) < 6) return "on her: " + pl.interactOn(g, InteractionHand.MAIN_HAND);
+                if (how == 0 && g != null && g.distanceTo(pl) < 6) return "on her: " + pl.interactOn(g, InteractionHand.MAIN_HAND, new Vec3(0, g.getBbHeight() * 0.6, 0));
                 if (how == 1) return "in the air: " + pl.gameMode.useItem(pl, pl.level(), stack, InteractionHand.MAIN_HAND);
                 BlockPos below = pl.blockPosition().below();
                 Vec3 look = Vec3.directionFromRotation(0, pl.getYRot());
@@ -455,7 +458,7 @@ final class Monkey {
                 Vec3 fwd = Vec3.directionFromRotation(0, pl.getYRot());
                 BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(pl.getX() + fwd.x * 5, 0, pl.getZ() + fwd.z * 5));
                 v.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, pl.getYRot(), 0);
-                v.addTag("gf_monkey");
+                SPAWNED.add(v.getUUID());
                 lvl.addFreshEntity(v);
                 boolean in = pl.startRiding(v);
                 var g = her(server);
@@ -491,7 +494,7 @@ final class Monkey {
         // old ones taken away now and then (as you would park and forget them)
         if (r.nextInt(3) == 0) sp.getServer().runOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
-            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(300), e -> e.getTags().contains("gf_monkey")))
+            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(300), e -> SPAWNED.contains(e.getUUID())))
                 if (e.getPassengers().isEmpty()) e.discard();
         });
         return "vehicle " + kind + " " + got + (herToo ? " with her" : "") + " keys " + held;
@@ -554,7 +557,7 @@ final class Monkey {
             if (z == null) return;
             BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(pl.getX() + 6, 0, pl.getZ() + 3));
             z.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 0, 0);
-            z.addTag("gf_monkey");
+            SPAWNED.add(z.getUUID());
             lvl.addFreshEntity(z);
         });
         ctx.waitTicks(60);
@@ -595,7 +598,7 @@ final class Monkey {
                 if (g.getSession() != null) g.getSession().stop(pl);
                 if (g.getVehicle() != null) g.stopRiding();
             }
-            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(400), e -> e.getTags().contains("gf_monkey"))) e.discard();
+            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(400), e -> SPAWNED.contains(e.getUUID()))) e.discard();
             pl.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 1000");
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
