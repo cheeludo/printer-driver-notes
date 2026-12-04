@@ -114,7 +114,18 @@ public class SceneShots implements FabricClientGameTest {
                         ctx.waitTicks(60);
                         settle(ctx, 5, 400);
                         java.nio.file.Path pic = ctx.takeScreenshot("reload_" + k.id());
-                        String h = holes(ctx, pic, "reload_" + k.id());
+                        String h0 = holes(ctx, pic, "reload_" + k.id() + "_lens");
+                        // and through your own eyes, standing there looking at it (how you'd really see it): judged
+                        ctx.runOnClient(mc -> {
+                            com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
+                            mc.options.setCameraType(CameraType.FIRST_PERSON);
+                            mc.player.setYRot(180);
+                            mc.player.setXRot(12);
+                        });
+                        ctx.waitTicks(40);
+                        settle(ctx, 5, 400);
+                        String h = holes(ctx, ctx.takeScreenshot("reload_" + k.id() + "_your_eyes"), "reload_" + k.id() + "_your_eyes");
+                        if (h.isEmpty()) h = h0;
                         seen++;
                         var m = java.util.regex.Pattern.compile("holes=(\\d+)/(\\d+)").matcher(h);
                         if (m.find() && Integer.parseInt(m.group(2)) >= 8 && Integer.parseInt(m.group(1)) * 100 > 15 * Integer.parseInt(m.group(2))) bad++;
@@ -10186,7 +10197,12 @@ public class SceneShots implements FabricClientGameTest {
         try {
             if (SP == null || png == null || !java.nio.file.Files.exists(png)) return "";
             double[] cam = ctx.computeOnClient(mc -> {
-                if (!com.beckytidus.girlfriendmod.client.extra.ShotCamera.active) return null;
+                if (!com.beckytidus.girlfriendmod.client.extra.ShotCamera.active) {
+                    // your own eyes (first person only)
+                    if (mc.options.getCameraType() != CameraType.FIRST_PERSON || mc.getCameraEntity() != mc.player) return null;
+                    var e = mc.player.getEyePosition();
+                    return new double[]{e.x, e.y, e.z, mc.player.getYRot(), mc.player.getXRot(), mc.options.fov().get(), (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight())};
+                }
                 var p = com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos;
                 return new double[]{p.x, p.y, p.z, com.beckytidus.girlfriendmod.client.extra.ShotCamera.yaw, com.beckytidus.girlfriendmod.client.extra.ShotCamera.pitch,
                     mc.options.fov().get(), (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight())};
