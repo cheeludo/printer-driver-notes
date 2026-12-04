@@ -153,6 +153,12 @@ final class Monkey {
             || line.contains("Yggdrasil") || line.contains("MinecraftSessionService");
     }
 
+    /** The ground at x, z (the chunk loaded first: an unloaded one reads as the bottom of the world). */
+    static BlockPos ground(ServerLevel lvl, int x, int z) {
+        lvl.getChunk(x >> 4, z >> 4);
+        return lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+    }
+
     private static GirlFriendEntity her(MinecraftServer server) {
         var pl = server.getPlayerList().getPlayers().get(0);
         var g = SceneStage.girl();
@@ -177,7 +183,7 @@ final class Monkey {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 ServerLevel lvl = server.overworld();
                 if (pl.getVehicle() != null) pl.stopRiding();
-                BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(AT_X, 0, AT_Z));
+                BlockPos top = ground(lvl, AT_X, AT_Z);
                 pl.teleportTo(lvl, AT_X + 0.5, top.getY(), AT_Z + 0.5, java.util.Set.of(), 0, 0, true);
                 pl.setHealth(pl.getMaxHealth());
                 pl.getFoodData().setFoodLevel(20);
@@ -257,7 +263,7 @@ final class Monkey {
             }
             done++;
             // a dead or stuck state ends this seed (the rest would only repeat it)
-            if (found.stream().anyMatch(f -> f.startsWith("you died") || f.startsWith("she's gone"))) {
+            if (found.stream().anyMatch(f -> f.startsWith("you died") || f.startsWith("she's gone") || f.contains("fell out of the world"))) {
                 recover(sp);
                 ctx.waitTicks(20);
             }
@@ -456,7 +462,7 @@ final class Monkey {
                 Entity v = type.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                 if (v == null) return "not made";
                 Vec3 fwd = Vec3.directionFromRotation(0, pl.getYRot());
-                BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(pl.getX() + fwd.x * 5, 0, pl.getZ() + fwd.z * 5));
+                BlockPos top = ground(lvl, net.minecraft.util.Mth.floor(pl.getX() + fwd.x * 5), net.minecraft.util.Mth.floor(pl.getZ() + fwd.z * 5));
                 v.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, pl.getYRot(), 0);
                 SPAWNED.add(v.getUUID());
                 lvl.addFreshEntity(v);
@@ -507,7 +513,7 @@ final class Monkey {
             if (pl.getVehicle() != null) pl.stopRiding();
             ServerLevel lvl = (ServerLevel) pl.level();
             int x = Math.clamp(pl.getBlockX() + dx, AT_X - 150, AT_X + 150), z = Math.clamp(pl.getBlockZ() + dz, AT_Z - 150, AT_Z + 150);
-            BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+            BlockPos top = ground(lvl, x, z);
             pl.teleportTo(lvl, x + 0.5, top.getY(), z + 0.5, java.util.Set.of(), pl.getYRot(), 0, true);
             return x + "," + z;
         });
@@ -555,7 +561,7 @@ final class Monkey {
             ServerLevel lvl = (ServerLevel) pl.level();
             var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             if (z == null) return;
-            BlockPos top = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(pl.getX() + 6, 0, pl.getZ() + 3));
+            BlockPos top = ground(lvl, net.minecraft.util.Mth.floor(pl.getX() + 6), net.minecraft.util.Mth.floor(pl.getZ() + 3));
             z.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 0, 0);
             SPAWNED.add(z.getUUID());
             lvl.addFreshEntity(z);
@@ -574,6 +580,10 @@ final class Monkey {
         sp.getServer().runOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
             if (pl.isDeadOrDying()) pl.setHealth(pl.getMaxHealth());
+            ServerLevel lvl = server.overworld();
+            BlockPos top = ground(lvl, AT_X, AT_Z);
+            if (pl.getVehicle() != null) pl.stopRiding();
+            pl.teleportTo(lvl, AT_X + 0.5, top.getY(), AT_Z + 0.5, java.util.Set.of(), pl.getYRot(), 0, true);
             var g = her(server);
             if (g == null) {
                 g = new GirlFriendEntity(com.beckytidus.girlfriendmod.registry.EntityRegistry.GIRLFRIEND, (ServerLevel) pl.level());
