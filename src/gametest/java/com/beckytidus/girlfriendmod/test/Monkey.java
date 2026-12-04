@@ -703,7 +703,7 @@ final class Monkey {
         // (the fight's over: it goes again, so it can't kill you later while the next steps are about something else)
         sp.getServer().runOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
-            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(200), e -> e instanceof net.minecraft.world.entity.monster.Zombie && SPAWNED.contains(e.getUUID()))) e.discard();
+            for (Entity e : ((ServerLevel) pl.level()).getEntities((Entity) null, pl.getBoundingBox().inflate(200), e -> e.getType() == net.minecraft.world.entity.EntityTypes.ZOMBIE && SPAWNED.contains(e.getUUID()))) e.discard();
         });
         return "a zombie turned up";
     }
