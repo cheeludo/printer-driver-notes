@@ -228,6 +228,9 @@ public class JetEntity extends Mob {
                 // a crash: the server blows it up (fire and smoke, no blocks broken) and puts you both down safe
                 if (!crashSent && level().isClientSide()) {
                     crashSent = true;
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("[jet] crash: speed={} wall={} ground={} went={} meant={} pitch={} air={} vy={}",
+                        String.format(java.util.Locale.ROOT, "%.2f", speed), wall, ground, String.format(java.util.Locale.ROOT, "%.2f", went), String.format(java.util.Locale.ROOT, "%.2f", meant),
+                        getXRot(), airTicks, String.format(java.util.Locale.ROOT, "%.2f", v.y));
                     CRASH_SENDER.run();
                 }
                 speed = 0;
