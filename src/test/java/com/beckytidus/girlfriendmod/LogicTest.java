@@ -1533,7 +1533,9 @@ class LogicTest {
         assertTrue(com.beckytidus.girlfriendmod.ride.Flight.crash(1.0, true, false, 0), "wall at speed");
         assertFalse(com.beckytidus.girlfriendmod.ride.Flight.crash(0.5, true, false, 0), "a scrape at a crawl");
         assertTrue(com.beckytidus.girlfriendmod.ride.Flight.crash(1.2, false, true, 20), "nose-down into the ground");
-        assertTrue(com.beckytidus.girlfriendmod.ride.Flight.crash(2.2, false, true, 0), "flat but far too fast");
+        assertFalse(com.beckytidus.girlfriendmod.ride.Flight.crash(2.2, false, true, 0), "flat and fast: a rough landing, not a crash");
+        assertTrue(com.beckytidus.girlfriendmod.ride.Flight.crash(2.2, false, true, 30), "nose-down and fast");
+        assertEquals(0, com.beckytidus.girlfriendmod.ride.Flight.sink(2.0), 1e-9, "no sinking at speed");
         assertFalse(com.beckytidus.girlfriendmod.ride.Flight.crash(1.5, false, true, 5), "a landing");
         assertTrue(com.beckytidus.girlfriendmod.ride.Flight.landing(1.5, true, -5), "nose a little up: a landing");
         assertFalse(com.beckytidus.girlfriendmod.ride.Flight.crash(3.0, false, false, 40), "flying isn't crashing");

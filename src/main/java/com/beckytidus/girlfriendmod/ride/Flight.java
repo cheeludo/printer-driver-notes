@@ -70,16 +70,20 @@ public final class Flight {
 
     /** Sinking when it's too slow (blocks a tick, down), on top of flying along the nose. */
     public static double sink(State s) {
-        return s.speed < STALL ? (STALL - s.speed) * 0.7 : 0;
+        return sink(s.speed);
+    }
+
+    public static double sink(double speed) {
+        return speed < STALL ? (STALL - speed) * 0.7 : 0;
     }
 
     /**
-     * A crash: into a wall at more than a crawl, or into the ground nose-down or very fast. Rolling it onto a runway
-     * (nose not far down, not too fast) is a landing.
+     * A crash: into a wall at more than a crawl, or into the ground nose-down. Coming down flat (however fast) is a
+     * landing, a rough one if it's quick.
      */
     public static boolean crash(double speed, boolean hitWall, boolean hitGround, float pitch) {
         if (hitWall && speed > 0.9) return true;
-        return hitGround && (pitch > 15 || speed > 2.0);
+        return hitGround && pitch > 15 && speed > 0.5;
     }
 
     /** A landing (not a crash): it rolls along the ground from here. */

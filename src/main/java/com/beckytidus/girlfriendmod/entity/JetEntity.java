@@ -214,7 +214,7 @@ public class JetEntity extends Mob {
         if (airborne) {
             setNoGravity(true);
             Vec3 v = Vec3.directionFromRotation(getXRot(), getYRot()).scale(speed);
-            v = v.add(0, -com.beckytidus.girlfriendmod.ride.Flight.sink(flight), 0); // too slow: it sinks
+            v = v.add(0, -com.beckytidus.girlfriendmod.ride.Flight.sink(speed), 0); // too slow: it sinks
             setDeltaMovement(v);
             double bx = getX(), bz = getZ();
             move(MoverType.SELF, v);
