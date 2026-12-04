@@ -86,17 +86,18 @@ public class SceneShots implements FabricClientGameTest {
                         var o = again.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Districts.origin(server, k.id()));
                         if (o == null) continue;
                         double cx = o.getX() + k.w() / 2.0, cz = o.getZ() + k.d() + 24, cy = o.getY() + 38;
+                        float look = (float) Math.toDegrees(Math.atan2(36, k.d() / 2.0 + 24)); // (down at its middle)
                         // through your own eyes, flying up outside it and looking down at it (how you'd really see it)
                         again.getServer().runOnServer(server -> {
                             var pl = server.getPlayerList().getPlayers().get(0);
                             hover(pl, true, null);
-                            pl.teleportTo(server.overworld(), cx, cy - pl.getEyeHeight(), cz, java.util.Set.of(), 180, 24, true);
+                            pl.teleportTo(server.overworld(), cx, cy - pl.getEyeHeight(), cz, java.util.Set.of(), 180, look, true);
                         });
                         ctx.runOnClient(mc -> {
                             com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false;
                             mc.options.setCameraType(CameraType.FIRST_PERSON);
                             mc.player.setYRot(180);
-                            mc.player.setXRot(24);
+                            mc.player.setXRot(look);
                             mc.gui.setScreen(null);
                             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
                         });
