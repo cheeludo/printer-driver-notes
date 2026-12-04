@@ -1596,9 +1596,9 @@ public class SceneShots implements FabricClientGameTest {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     var her = SceneStage.girl();
                     int stone = 0;
-                    var wreck = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, pl.getBoundingBox().inflate(40), j -> j.wreck > 0);
+                    var wreck = server.overworld().getEntitiesOfClass(com.beckytidus.girlfriendmod.entity.JetEntity.class, pl.getBoundingBox().inflate(40), j -> j.wreck > 0 && j.onGround());
                     return "crashed=" + (com.beckytidus.girlfriendmod.entity.JetEntity.crashes - crash0) + " out=" + (pl.getVehicle() == null) + " herOut=" + (her == null || !her.isPassenger())
-                        + " hp=" + (pl.getHealth() >= pl.getMaxHealth() - 0.01f) + " wreck=" + wreck.size();
+                        + " hp=" + (pl.getHealth() >= pl.getMaxHealth() - 0.01f) + "(" + pl.getHealth() + ") wreck=" + wreck.size();
                 });
                 ctx.waitTicks(com.beckytidus.girlfriendmod.entity.JetEntity.WRECK_TICKS + 20);
                 String towed = sp.getServer().computeOnServer(server -> {
@@ -1613,7 +1613,7 @@ public class SceneShots implements FabricClientGameTest {
                     missileHits, huskGone, wall, flight, heard,
                     seats == 2 && hpAfterGuns < hpBefore && huskGone && wall == 36 && flight.startsWith("air=true") && !flight.contains("climb=-")
                         && heard.contains("takeoff") && heard.contains("hit")
-                        && flight.contains("crashed=1 out=true herOut=true hp=true wreck=1") && flight.contains("towed=true jetsLeft=0") ? "PASS" : "FAIL");
+                        && flight.matches(".*crashed=1 out=true herOut=true hp=true\\([0-9.]+\\) wreck=1.*") && flight.contains("towed=true jetsLeft=0") ? "PASS" : "FAIL");
                 sp.getServer().runOnServer(server -> {
                     var pl = server.getPlayerList().getPlayers().get(0);
                     pl.stopRiding();

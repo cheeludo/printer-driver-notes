@@ -307,6 +307,11 @@ public class JetEntity extends Mob {
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 4f, 0.8f);
         java.util.List<Entity> riders = new java.util.ArrayList<>(getPassengers());
         ejectPassengers();
+        // the wreck comes down where it hit (on the ground, not hanging in the sky)
+        setNoGravity(false);
+        net.minecraft.core.BlockPos below = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPosition());
+        if (below.getY() < getY()) teleportTo(getX(), below.getY(), getZ());
+        setXRot(0);
         int n = 0;
         for (Entity e : riders) {
             // down safe, a few blocks to the side on solid ground
@@ -316,14 +321,26 @@ public class JetEntity extends Mob {
             e.teleportTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
             e.resetFallDistance();
             e.setDeltaMovement(Vec3.ZERO);
-            if (e instanceof LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 60, 4, false, false));
+            if (e instanceof LivingEntity le) {
+                le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 60, 4, false, false));
+                safe.put(le, le.getHealth()); // (and nobody comes out of it hurt: see wreckTick)
+            }
             if (e instanceof GirlFriendEntity g) g.sayUrgent(g.pick("*coughing* Are you okay?! Babe! ...Okay. Okay, we're fine. That was TERRIFYING.",
                 "*crawls out* ...Still alive! Are YOU okay? Let me see you.", "We crashed. We CRASHED. *hugs you tight* Don't ever do that again. ...Maybe again."));
         }
         pilot.sendSystemMessage(Component.literal("💥 Crashed! Nobody's hurt. The jet's towed back into your inventory in a moment.").withColor(0xFFB070), true);
     }
 
+    /** Who came out of the crash, and their health going in: kept topped up while the wreck burns (nobody's hurt). */
+    private final java.util.Map<LivingEntity, Float> safe = new java.util.HashMap<>();
+
     private void wreckTick(ServerLevel level) {
+        for (var e : safe.entrySet()) {
+            LivingEntity le = e.getKey();
+            if (!le.isAlive()) continue;
+            le.resetFallDistance();
+            if (le.getHealth() < e.getValue()) le.setHealth(e.getValue());
+        }
         Vec3 at = position();
         if (wreck % 3 == 0) level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 1.5, at.z, 2, 1.5, 0.3, 1.5, 0.01);
         if (wreck % 4 == 0) level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.8, at.z, 3, 1.8, 0.3, 1.8, 0.01);
