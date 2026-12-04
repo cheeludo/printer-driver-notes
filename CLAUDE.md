@@ -28,8 +28,14 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
 - Monkey seed 44 found a real bug: with you dead nothing kept her chunk loaded, she was UNLOADED_TO_CHUNK at the death
   spot and left behind after respawn. Fixed in 7a6deda (OwnerEvents.tickAfterDeath: her chunk forced until you're
   alive, she rescues your things, then catches up); monkey's afterDeath check (run 47392291759: afterDeath=ok).
-  "monkey_<seed>" in the scenes input runs just that seed. Full 7-part run 47397948056 on 7d906b3 going; then deliver
-  the newest jar + /tmp/deliver4/README.txt (has a Dec 4 afternoon section).
+  "monkey_<seed>" in the scenes input runs just that seed. Full run 47397948056 (7d906b3): 263/263 + monkey 0 bugs, but
+  pictures after the monkey (all *_from_above) came out sky: her rescue in the monkey's afterDeath started a hold
+  scene left running (its camera/buttons). Fixed in 045cd9f (monkey stops it, checks leftClean=yes); also hold_6_face
+  camera, first life_emote picture, date_day lens holes retaken through the eyes (3cafcf0). Run 47429140720: all clean.
+  Full run 47431696614 (045cd9f): 265/268; failures from the test harness: the monkey's afterDeath left you on the
+  death screen (killed after its respawn check; the 2nd hit fell in the no-damage moment) so every later part-5
+  picture and world_sync broke; qol_travel's K press right after closing a menu was missed. Fixed (Monkey.respawnIfDead,
+  12-tick gap; K pressed 3 ticks later). train_from_above / la_from_above half drawn: the known lens view-distance edge.
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;

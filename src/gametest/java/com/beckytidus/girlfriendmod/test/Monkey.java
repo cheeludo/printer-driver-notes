@@ -125,6 +125,7 @@ final class Monkey {
         // found by the random player (seed 44): you die far from where you respawn, and she's put away with her part of
         // the world, left behind. Now she picks up your things and then catches up with you.
         String afterDeath = afterDeath(ctx, sp);
+        respawnIfDead(ctx, sp);
 
         sp.getServer().runOnServer(server -> {
             boolean[] now = settings();
@@ -181,6 +182,22 @@ final class Monkey {
         return out;
     }
 
+    /** Dead (on the server or on your screen): Respawn, as a player clicks it, again until you're really back. */
+    static void respawnIfDead(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        for (int k = 0; k < 10; k++) {
+            boolean dead = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).isDeadOrDying())
+                || ctx.computeOnClient(mc -> mc.player == null || mc.player.isDeadOrDying() || mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen);
+            if (!dead) return;
+            ctx.runOnClient(mc -> {
+                if (mc.player != null && (mc.player.isDeadOrDying() || mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen)) {
+                    mc.player.respawn();
+                    mc.gui.setScreen(null);
+                }
+            });
+            ctx.waitTicks(20);
+        }
+    }
+
     static final String[] SETTING_KEYS = {"show_date_hud", "winter_snow", "summer_heat", "live_video_call", "auto_scenes", "auto_outfits", "city_traffic", "city_police", "planes"};
 
     static boolean[] settings() {
@@ -220,13 +237,10 @@ final class Monkey {
                 return pl.isDeadOrDying();
             });
             if (dead) break;
-            ctx.waitTicks(5);
+            ctx.waitTicks(12); // (past the moment after a hit when you can't be hurt again)
         }
         ctx.waitTicks(30);
-        ctx.runOnClient(mc -> {
-            if (mc.gui.screen() != null) mc.gui.setScreen(null);
-            if (mc.player.isDeadOrDying()) mc.player.respawn();
-        });
+        respawnIfDead(ctx, sp);
         String where = "";
         int t = 0;
         for (; t < 600; t += 20) {
@@ -873,13 +887,10 @@ final class Monkey {
             return pl.isDeadOrDying() ? "died" : "saved";
         });
         ctx.waitTicks(20);
-        boolean dead = ctx.computeOnClient(mc -> mc.player != null && mc.player.isDeadOrDying());
+        boolean dead = res.equals("died") || ctx.computeOnClient(mc -> mc.player != null && mc.player.isDeadOrDying());
         if (dead) {
-            ctx.runOnClient(mc -> {
-                if (mc.gui.screen() != null) mc.gui.setScreen(null);
-                mc.player.respawn();
-            });
-            ctx.waitTicks(40);
+            respawnIfDead(ctx, sp);
+            ctx.waitTicks(20);
             sp.getServer().runOnServer(server -> {
                 var pl = server.getPlayerList().getPlayers().get(0);
                 ServerLevel lvl = server.overworld();
@@ -911,14 +922,7 @@ final class Monkey {
     /** After a death or losing her: back on your feet, her by you (so the rest of the run still tests something). */
     private static void recover(ClientGameTestContext ctx, TestSingleplayerContext sp) {
         // dead: the death screen's Respawn, as a player would
-        boolean dead = ctx.computeOnClient(mc -> mc.player != null && mc.player.isDeadOrDying());
-        if (dead) {
-            ctx.runOnClient(mc -> {
-                if (mc.gui.screen() != null) mc.gui.setScreen(null);
-                mc.player.respawn();
-            });
-            ctx.waitTicks(40);
-        }
+        respawnIfDead(ctx, sp);
         sp.getServer().runOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
             if (pl.isDeadOrDying()) pl.setHealth(pl.getMaxHealth());

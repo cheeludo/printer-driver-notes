@@ -1911,10 +1911,12 @@ public class SceneShots implements FabricClientGameTest {
                     travelShown == rows && travelNarrowest >= 110 && travelHidden == 0 ? "PASS" : "FAIL");
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 String jetWasLoaded = sp.getServer().computeOnServer(server -> String.valueOf(server.overworld().getEntity(java.util.UUID.fromString(valetIds.split(" ")[1])) != null));
-                // the K key opens it too
+                // the K key opens it too (a moment after the menu closed: pressed in the same tick it was once missed)
+                ctx.waitTicks(3);
                 ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K);
                 ctx.waitTicks(10);
-                String byKey = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.TravelScreen ? "open" : "closed");
+                String byKey = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.beckytidus.girlfriendmod.client.extra.TravelScreen ? "open"
+                    : "closed(" + (mc.gui.screen() == null ? "no screen" : mc.gui.screen().getClass().getSimpleName()) + ")");
                 ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 sp.getServer().runOnServer(server -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), "girlfriend car"));
                 ctx.waitTicks(10);
