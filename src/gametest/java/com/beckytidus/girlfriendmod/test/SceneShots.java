@@ -4903,6 +4903,8 @@ public class SceneShots implements FabricClientGameTest {
             test_set_up(ctx, sp);
             // in the city world she lives in the city: no survival chatter, talk about the places you're at
             test_city_life(ctx, sp);
+            // jumping somewhere far: black until the place is there round you, then it fades in (never half there)
+            test_arrival_curtain(ctx, sp);
             // Sunrise Outlets: the loop of shops under its skylight, six entrances, four anchors, the food court, parking
             test_outlet_mall(ctx, sp);
             // Los Angeles: every part of town built, the landmarks there, palms everywhere, the freeways up on legs
@@ -8900,6 +8902,60 @@ public class SceneShots implements FabricClientGameTest {
             if (car != null) car.discard();
         });
         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK city_streaming {}{}", out, ok ? "PASS" : "FAIL");
+    }
+
+    private static void test_arrival_curtain(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        if (!TestPlan.want("arrival_curtain")) return;
+        ctx.runOnClient(mc -> { restore(mc); com.beckytidus.girlfriendmod.client.extra.FadeHud.curtainInTests = true; });
+        ctx.waitTicks(5);
+        StringBuilder out = new StringBuilder();
+        boolean ok = true;
+        for (int hop = 0; hop < 3; hop++) {
+            int c0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtains);
+            int r0 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtainsReady);
+            int dist = 900 + hop * 700;
+            sp.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                if (pl.getVehicle() != null) pl.stopRiding();
+                pl.teleportTo(server.overworld(), pl.getX() + dist, pl.getY() + 0.5, pl.getZ() + dist / 2.0, java.util.Set.of(), pl.getYRot(), 0, true);
+            });
+            ctx.waitTicks(2);
+            boolean down = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtainUp());
+            ctx.takeScreenshot("arrival_curtain_down_" + hop);
+            // wait for it to lift; it must only lift with every chunk round you there
+            int waited = 0;
+            boolean allThere = false;
+            while (waited < 200 && ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtainUp())) {
+                ctx.waitTicks(2);
+                waited += 2;
+            }
+            allThere = ctx.computeOnClient(mc -> {
+                int cx = mc.player.blockPosition().getX() >> 4, cz = mc.player.blockPosition().getZ() >> 4;
+                for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) return false;
+                return true;
+            });
+            int curtains = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtains) - c0;
+            int ready = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtainsReady) - r0;
+            ctx.takeScreenshot("arrival_curtain_up_" + hop);
+            boolean good = down && curtains == 1 && ready == 1 && allThere && waited < 120;
+            out.append("hop").append(hop).append('[').append(dist).append(" down=").append(down).append(" curtains=").append(curtains).append(" ready=").append(ready)
+                .append(" waited=").append(waited).append(" allThere=").append(allThere).append(good ? "] " : " FAIL] ");
+            ok &= good;
+        }
+        // walking (small steps) never brings it down
+        int c1 = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtains);
+        for (int i = 0; i < 20; i++) {
+            sp.getServer().runOnServer(server -> {
+                var pl = server.getPlayerList().getPlayers().get(0);
+                pl.teleportTo(server.overworld(), pl.getX() + 3, pl.getY(), pl.getZ(), java.util.Set.of(), pl.getYRot(), 0, true);
+            });
+            ctx.waitTicks(1);
+        }
+        int walking = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtains) - c1;
+        out.append("walking=").append(walking).append(walking == 0 ? " " : " FAIL ");
+        ok &= walking == 0;
+        ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.FadeHud.curtainInTests = false);
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK arrival_curtain {}{}", out, ok ? "PASS" : "FAIL");
     }
 
     private static void test_hands_feet(ClientGameTestContext ctx, TestSingleplayerContext sp) {
