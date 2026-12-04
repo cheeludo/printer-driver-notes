@@ -82,6 +82,9 @@ final class Monkey {
             || id.equals("building_chalk");
     }
 
+    /** The girl the checks last found (to tell what happened if she's gone). */
+    static GirlFriendEntity lastHer;
+
     /** What the random player spawned (vehicles, zombies): taken away again now and then and at the end. */
     static final java.util.Set<java.util.UUID> SPAWNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -276,7 +279,9 @@ final class Monkey {
             // the checks
             for (String l : drainProblems()) bug(seed, st, w, "log: " + l);
             List<String> found = new ArrayList<>(sp.getServer().computeOnServer(server -> check(server, inSession, herWall, youWall, leftOver)));
-            if (expectDeath[0]) found.removeIf(f -> f.startsWith("you died")); // (on purpose: a fall into lava, say)
+            // (on purpose: lava, or a zombie it brought: you respawn and carry on; her daily rescue is used up after one)
+            boolean died = found.stream().anyMatch(f -> f.startsWith("you died"));
+            found.removeIf(f -> f.startsWith("you died") && (expectDeath[0] || f.contains("by zombie")));
             for (String f : found) bug(seed, st, w, f);
             if (step % 20 == 0) {
                 ctx.runOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ShotCamera.active = false);
@@ -284,8 +289,8 @@ final class Monkey {
             }
             done++;
             // a dead or stuck state ends this seed (the rest would only repeat it)
-            if (found.stream().anyMatch(f -> f.startsWith("you died") || f.startsWith("she's gone") || f.contains("fell out of the world"))) {
-                recover(sp);
+            if (died || found.stream().anyMatch(f -> f.startsWith("she's gone") || f.contains("fell out of the world"))) {
+                recover(ctx, sp);
                 ctx.waitTicks(20);
             }
         }
@@ -298,7 +303,11 @@ final class Monkey {
         List<String> out = new ArrayList<>();
         try {
             var pl = server.getPlayerList().getPlayers().get(0);
-            if (pl.isDeadOrDying() || pl.getHealth() <= 0) out.add("you died (" + (pl.getLastDamageSource() == null ? "?" : pl.getLastDamageSource().getMsgId()) + ")");
+            if (pl.isDeadOrDying() || pl.getHealth() <= 0) {
+                var src = pl.getLastDamageSource();
+                String by = src == null ? "?" : src.getMsgId() + (src.getEntity() == null ? "" : " by " + BuiltInRegistries.ENTITY_TYPE.getKey(src.getEntity().getType()).getPath());
+                out.add("you died (" + by + ")");
+            }
             if (!Double.isFinite(pl.getX() + pl.getY() + pl.getZ())) out.add("your position isn't a number");
             if (pl.getY() < pl.level().getMinY()) out.add("you fell out of the world");
             if (pl.isInWall() && pl.getVehicle() == null) {
@@ -307,9 +316,18 @@ final class Monkey {
             if (pl.getVehicle() != null && pl.getVehicle().isRemoved()) out.add("you're riding something that's gone");
             var g = her(server);
             if (g == null) {
-                out.add("she's gone (no girlfriend of yours anywhere)");
+                // what happened to her: the one we saw last, and every girl the game has
+                String what = "never seen";
+                if (lastHer != null) what = "last seen: removed=" + lastHer.isRemoved() + " reason=" + lastHer.getRemovalReason() + " alive=" + lastHer.isAlive()
+                    + " health=" + lastHer.getHealth() + " hurtBy=" + (lastHer.getLastDamageSource() == null ? "-" : lastHer.getLastDamageSource().getMsgId())
+                    + " owner=" + (lastHer.getOwnerUUID() == null ? "none" : lastHer.getOwnerUUID().equals(pl.getUUID()) ? "you" : "someone else")
+                    + " at " + lastHer.blockPosition() + " in " + lastHer.level().dimension().toString();
+                int all = 0;
+                for (ServerLevel l : server.getAllLevels()) all += l.getEntities(com.beckytidus.girlfriendmod.registry.EntityRegistry.GIRLFRIEND, e -> true).size();
+                out.add("she's gone (no girlfriend of yours anywhere; " + all + " girls in the game; " + what + "; you " + (pl.isDeadOrDying() ? "dead" : "alive") + ")");
                 return out;
             }
+            lastHer = g;
             if (!g.isAlive()) out.add("she's dead");
             if (!Double.isFinite(g.getX() + g.getY() + g.getZ())) out.add("her position isn't a number");
             if (g.getY() < g.level().getMinY()) out.add("she fell out of the world");
@@ -766,7 +784,16 @@ final class Monkey {
     }
 
     /** After a death or losing her: back on your feet, her by you (so the rest of the run still tests something). */
-    private static void recover(TestSingleplayerContext sp) {
+    private static void recover(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        // dead: the death screen's Respawn, as a player would
+        boolean dead = ctx.computeOnClient(mc -> mc.player != null && mc.player.isDeadOrDying());
+        if (dead) {
+            ctx.runOnClient(mc -> {
+                if (mc.gui.screen() != null) mc.gui.setScreen(null);
+                mc.player.respawn();
+            });
+            ctx.waitTicks(40);
+        }
         sp.getServer().runOnServer(server -> {
             var pl = server.getPlayerList().getPlayers().get(0);
             if (pl.isDeadOrDying()) pl.setHealth(pl.getMaxHealth());
