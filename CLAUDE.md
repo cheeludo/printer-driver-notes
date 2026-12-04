@@ -4,6 +4,16 @@ Read TESTING.md before changing anything: every change ships with tests that wou
 
 Files for his PC go in one folder on his Desktop called `claude` (the mod jar copy, the world, Valerie's editor and skins, anything else made for him), with a README.txt saying what each thing is. The jar the game loads stays in the installation's mods folder too (the game only loads it from there).
 
+## Dec 4 (his ask "Fix more"; PC offline all morning)
+- Fixed: jet riders were suffocating (cockpit 2 blocks ahead of the hitbox poked into the wall: ride.SeatSafety ignores
+  in-wall damage for riders of the mod's vehicles; vehicle_jet checks health never drops, run 47315944434 PASS);
+  jet/heli control hints ran off the screen in the action bar (now chat; lint: action-bar text <= 80 chars); doubled
+  @Test broke CI (lint: every LogicTest method has @Test); the wreck now looks like a wreck (10eff34: charred, belly
+  down, no canopy; vehicle_jet checks the client draws it + picture jet_wreck - NOT yet run in CI).
+- Full 7-part run 47318824700 on ab74560 going. A dispatched scenes run cancels another dispatched one (same
+  concurrency group): wait for it before dispatching vehicle_jet for 10eff34.
+- Then deliver the newest "latest" jar (Desktop\claude\mod + installations mods) + README.txt + password.txt.
+
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
   "chunks of buildings missing"; stars too easy; asked for interactions while driving; driving like Forza Horizon 4 /
