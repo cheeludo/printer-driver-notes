@@ -210,6 +210,19 @@ if os.path.isdir(_car):
 else:
     bad("textures/entity/car is missing")
 
+# the logic tests: every no-argument void method in LogicTest is a test (one without @Test silently never runs), and no
+# annotation twice in a row (javac stops there: "not a repeatable annotation")
+_lt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "src", "test", "java", "com", "beckytidus", "girlfriendmod", "LogicTest.java")
+if os.path.exists(_lt):
+    _lines = open(_lt, encoding="utf-8").read().split("\n")
+    for _i, _l in enumerate(_lines):
+        if re.match(r"\s*void \w+\(\) \{", _l) and _lines[_i - 1].strip() != "@Test":
+            bad(f"LogicTest.java:{_i + 1} {_l.strip()} has no @Test right above it (it would never run)")
+        if _l.strip().startswith("@") and _i + 1 < len(_lines) and _lines[_i + 1].strip() == _l.strip():
+            bad(f"LogicTest.java:{_i + 1} {_l.strip()} twice in a row")
+else:
+    bad("src/test/java/.../LogicTest.java is missing")
+
 print(f"lint: {len(anims)} animations, {len(inters)} interactions, {len(os.listdir(os.path.join(A, 'items')))} items, {len(topics)} talk sections checked")
 if problems:
     print(f"{len(problems)} problem(s):")
