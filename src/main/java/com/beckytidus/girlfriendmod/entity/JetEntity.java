@@ -268,6 +268,9 @@ public class JetEntity extends Mob {
             if (tickCount % 5 == 0) RideTalk.jet(this);
             if (wreck > 0 && level() instanceof ServerLevel sl) wreckTick(sl);
             else if (tickCount % 20 == 0) {
+                // (the last two seconds: the newer one could have been taken just after the impact)
+                healthBefore2.clear();
+                healthBefore2.putAll(healthBefore);
                 healthBefore.clear();
                 for (Entity e : getPassengers()) if (e instanceof LivingEntity le) healthBefore.put(le.getUUID(), le.getHealth());
             }
@@ -328,7 +331,7 @@ public class JetEntity extends Mob {
             if (e instanceof LivingEntity le) {
                 le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 60, 4, false, false));
                 // (and nobody comes out of it hurt, not even by the impact a moment before: see wreckTick)
-                safe.put(le, Math.max(le.getHealth(), healthBefore.getOrDefault(le.getUUID(), le.getHealth())));
+                safe.put(le, Math.max(le.getHealth(), Math.max(healthBefore.getOrDefault(le.getUUID(), 0f), healthBefore2.getOrDefault(le.getUUID(), 0f))));
             }
             if (e instanceof GirlFriendEntity g) g.sayUrgent(g.pick("*coughing* Are you okay?! Babe! ...Okay. Okay, we're fine. That was TERRIFYING.",
                 "*crawls out* ...Still alive! Are YOU okay? Let me see you.", "We crashed. We CRASHED. *hugs you tight* Don't ever do that again. ...Maybe again."));
@@ -337,7 +340,7 @@ public class JetEntity extends Mob {
     }
 
     /** Riders' health a second ago (a crash heals back to it: the impact itself can hurt a moment before it's reported). */
-    private final java.util.Map<java.util.UUID, Float> healthBefore = new java.util.HashMap<>();
+    private final java.util.Map<java.util.UUID, Float> healthBefore = new java.util.HashMap<>(), healthBefore2 = new java.util.HashMap<>();
 
     /** Who came out of the crash, and their health going in: kept topped up while the wreck burns (nobody's hurt). */
     private final java.util.Map<LivingEntity, Float> safe = new java.util.HashMap<>();
