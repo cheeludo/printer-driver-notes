@@ -1527,6 +1527,17 @@ class LogicTest {
     }
 
     @Test
+    void inARoleSheStillAnswersRealQuestions() {
+        // her role's filler line ("Hmm? Tell me more, nya~") only for small talk; questions and things she understands get
+        // her real answer (the random player found "where are we" and "tell me a joke" answered with the filler)
+        for (String q : new String[]{"where are we", "tell me a joke", "what time is it", "how are you", "what do you want to do?", "are you hungry",
+            "do you like pizza", "i'm sad", "good morning", "what's your name", "?"})
+            assertFalse(com.beckytidus.girlfriendmod.interaction.Roleplay.smallTalk(q), q);
+        for (String q : new String[]{"lol", "hehe", "yes", "hmm"})
+            assertTrue(com.beckytidus.girlfriendmod.interaction.Roleplay.smallTalk(q), q);
+    }
+
+    @Test
     void nobodySuffocatesInTheirSeat() {
         // only in-wall hits to someone riding one of the mod's vehicles are ignored; everything else still hurts
         assertFalse(com.beckytidus.girlfriendmod.ride.SeatSafety.ignore(null, true), "nobody there");

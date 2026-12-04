@@ -295,7 +295,26 @@ public final class Roleplay {
         if (LOVE.matcher(low).find()) return fill(pickFrom(r.love()));
         if (COMPLIMENT.matcher(low).find()) return fill(pickFrom(r.compliment()));
         if (HELLO.matcher(low).find()) return fill(pickFrom(r.hello()));
+        // a real question or something she understands ("where are we", "tell me a joke", "take a selfie") gets her real
+        // answer: only small talk gets the role's little filler line (it used to answer everything with "Tell me more, nya~")
+        if (!smallTalk(content)) return null;
         return roll < 0.7f ? fill(pickFrom(r.other())) : null;
+    }
+
+    private static final java.util.Set<com.beckytidus.girlfriendmod.talk.Understand.Act> SMALL = java.util.EnumSet.of(
+        com.beckytidus.girlfriendmod.talk.Understand.Act.SHORT, com.beckytidus.girlfriendmod.talk.Understand.Act.LAUGH,
+        com.beckytidus.girlfriendmod.talk.Understand.Act.YES, com.beckytidus.girlfriendmod.talk.Understand.Act.NO,
+        com.beckytidus.girlfriendmod.talk.Understand.Act.MAYBE, com.beckytidus.girlfriendmod.talk.Understand.Act.AWW,
+        com.beckytidus.girlfriendmod.talk.Understand.Act.EMOJI_LOVE);
+
+    /** Is this just small talk (her role's filler line can answer it), not a question or something she understands? */
+    public static boolean smallTalk(String content) {
+        var p = com.beckytidus.girlfriendmod.talk.Understand.read(content);
+        if (p.question || content.trim().endsWith("?") || !p.topics.isEmpty()) return false;
+        // (a topic she has things to say about: "take a selfie", "the police are after me")
+        if (!com.beckytidus.girlfriendmod.talk.Topics.match(com.beckytidus.girlfriendmod.talk.Understand.normalise(content)).isEmpty()) return false;
+        for (var a : p.acts) if (!SMALL.contains(a)) return false;
+        return true;
     }
 
     /** The little treat each role gives you when she starts. */

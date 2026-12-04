@@ -116,6 +116,18 @@ final class Monkey {
         GirlfriendMod.LOGGER.info("GF CHECK monkey seeds={} steps={} logReader={} bugs={} distinct={} {}", SEEDS.length, steps, readerWorks, bugLines, BUGS.size(), ok ? "PASS" : "FAIL");
     }
 
+    /** Chat lines seen in the log since talk() last cleared them, and problems read but not handed out yet. */
+    static final List<String> CHAT_SEEN = new ArrayList<>();
+    static final List<String> PENDING = new ArrayList<>();
+
+    /** Everything wrong in the log since the last call (including what talk() read meanwhile). */
+    static List<String> drainProblems() {
+        List<String> out = new ArrayList<>(PENDING);
+        PENDING.clear();
+        out.addAll(newLogProblems());
+        return out;
+    }
+
     /** New lines in the game log since the last look that are errors, exceptions or failed commands. */
     static List<String> newLogProblems() {
         List<String> out = new ArrayList<>();
@@ -132,6 +144,7 @@ final class Monkey {
                 logPos += buf.position();
                 String text = new String(buf.array(), 0, buf.position(), java.nio.charset.StandardCharsets.UTF_8);
                 for (String line : text.split("\n")) {
+                    if (line.contains("[CHAT]")) CHAT_SEEN.add(line);
                     if (line.contains("GF MONKEY BUG") || line.contains("GF CHECK")) continue;
                     boolean bad = line.contains("/ERROR]") || line.contains("An unexpected error occurred")
                         || line.matches("^(?:Caused by: )?[a-z][\\w.$]*(?:Exception|Error)(?::.*)?$")
@@ -230,7 +243,7 @@ final class Monkey {
                 else if (roll < 34) what = interaction(ctx, sp, r, interactions);
                 else if (roll < 45) what = item(ctx, sp, r, items);
                 else if (roll < 50) what = vanillaItem(ctx, sp, r);
-                else if (roll < 58) what = talk(ctx, r);
+                else if (roll < 58) what = talk(ctx, sp, r, seed, step);
                 else if (roll < 64) what = command(ctx, r);
                 else if (roll < 73) what = vehicle(ctx, sp, r, vehicles);
                 else if (roll < 78) what = walk(ctx, sp, r);
@@ -261,7 +274,7 @@ final class Monkey {
                 ctx.waitTicks(2);
             }
             // the checks
-            for (String l : newLogProblems()) bug(seed, st, w, "log: " + l);
+            for (String l : drainProblems()) bug(seed, st, w, "log: " + l);
             List<String> found = new ArrayList<>(sp.getServer().computeOnServer(server -> check(server, inSession, herWall, youWall, leftOver)));
             if (expectDeath[0]) found.removeIf(f -> f.startsWith("you died")); // (on purpose: a fall into lava, say)
             for (String f : found) bug(seed, st, w, f);
@@ -447,11 +460,37 @@ final class Monkey {
         return "item " + id + " " + res;
     }
 
-    private static String talk(ClientGameTestContext ctx, Random r) {
+    /** Said to her: when she's close, free and not sulking, she answers (in a few seconds: she "types"). */
+    private static String talk(ClientGameTestContext ctx, TestSingleplayerContext sp, Random r, long seed, int step) {
         String line = SAY[r.nextInt(SAY.length)];
+        String name = sp.getServer().computeOnServer(server -> {
+            var g = her(server);
+            var pl = server.getPlayerList().getPlayers().get(0);
+            if (g == null || g.level() != pl.level() || g.distanceTo(pl) > 16 || g.isSulking() || g.getSession() != null || g.isPassenger() || pl.isPassenger()
+                || g.life().jealousy().confronting()) return "";
+            return g.getDisplayNameForChat();
+        });
+        PENDING.addAll(newLogProblems());
+        CHAT_SEEN.clear();
         ctx.runOnClient(mc -> mc.player.connection.sendChat(line));
-        ctx.waitTicks(20);
-        return "said \"" + (line.length() > 30 ? line.substring(0, 30) + "..." : line) + "\"";
+        boolean answered = false;
+        for (int t = 0; t < 10 && !answered; t++) {
+            ctx.waitTicks(15);
+            PENDING.addAll(newLogProblems());
+            for (String l : CHAT_SEEN) if (!name.isEmpty() && l.contains("\u2665 " + name + ":")) answered = true;
+        }
+        String shortLine = line.length() > 30 ? line.substring(0, 30) + "..." : line;
+        // "wait here" / "follow me" do what they say
+        if (!name.isEmpty() && (line.equals("wait here") || line.equals("follow me"))) {
+            boolean want = line.equals("follow me");
+            boolean following = sp.getServer().computeOnServer(server -> {
+                var g = her(server);
+                return g != null && g.isFollowingOwner();
+            });
+            if (following != want) bug(seed, step, "said \"" + line + "\"", "said \"" + line + "\" but she's " + (following ? "still following" : "still waiting"));
+        }
+        if (!name.isEmpty() && !answered) bug(seed, step, "said \"" + shortLine + "\"", "she didn't answer \"" + shortLine + "\" (close by, free, not sulking)");
+        return "said \"" + shortLine + "\"" + (name.isEmpty() ? " (she's busy or away)" : answered ? "" : " NO ANSWER");
     }
 
     private static String command(ClientGameTestContext ctx, Random r) {

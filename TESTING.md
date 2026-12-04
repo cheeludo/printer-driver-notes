@@ -463,7 +463,10 @@ must be there), dying (her rescue first, then for real; respawn: she's still you
 "An unexpected error occurred" in the game log (the log reader proves itself first with an error it writes on purpose),
 you're alive, not stuck in a block and not riding something gone; she's there, alive, not stuck in a block (twice
 running), not lost (following but 120+ away), no interaction running for 90 steps, her relationship, affection and mood
-in 0..100, under 400 things round you, no furniture she set up for a scene left standing three steps after it ended. Every problem is a "GF MONKEY BUG" line with its seed, step and what was done;
+in 0..100, under 400 things round you, no furniture she set up for a scene left standing three steps after it ended. Talking: when she's close (16), free and not sulking she answers
+within 7 seconds, and "wait here" / "follow me" do what they say. Logic test `inARoleSheStillAnswersRealQuestions`: in a
+costume role her filler line ("Hmm? Tell me more, nya~") only answers small talk (the random player found "where are
+we" and "tell me a joke" answered with it). Every problem is a "GF MONKEY BUG" line with its seed, step and what was done;
 it passes only with none.
 
 A night drive (`night_drive`, picture `night_drive_asleep`): on an empty city street at night she dozes off once in
