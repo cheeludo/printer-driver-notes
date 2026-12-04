@@ -114,7 +114,7 @@ public class JetEntity extends Mob {
                     break;
                 }
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) sp.sendSystemMessage(Component.literal("W/S throttle · Space afterburner · aim with the mouse · A/D rudder · left click cannon · right click heat-seeker · Shift to get out")
-                .withColor(0xFF9FD0), true);
+                .withColor(0xFF9FD0), false); // (in chat: too long for the bar above the hotbar, it ran off both sides)
         }
         return InteractionResult.SUCCESS;
     }

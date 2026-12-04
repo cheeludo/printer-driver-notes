@@ -14,6 +14,10 @@ past the tests, a test that would have caught it is added in the same change.
    - sound files exist;
    - every talk topic has words to match and at least two lines, with no repeats;
    - no builder picks from an array with `%` of a position (it goes negative west or north of 0 and crashes).
+   - no message over the hotbar (the action bar) is longer than 80 characters: it doesn't wrap, and the jet's controls
+     ran off both sides of the screen (`jet_cockpit_ground`); long ones go to chat;
+   - every no-argument method in LogicTest has `@Test` right above it (one without never runs) and no annotation is
+     written twice in a row (CI stopped on a doubled `@Test` once: the quick local check only parses).
 2. **Logic tests** (`src/test`, JUnit via Fabric Loader JUnit, seconds, every build). Cover:
    - sizes: the 400 m track and the real field sizes;
    - placement: sports targets inside the park and never overlapping, the mall's units and counters lining up;

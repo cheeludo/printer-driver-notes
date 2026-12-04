@@ -210,6 +210,17 @@ if os.path.isdir(_car):
 else:
     bad("textures/entity/car is missing")
 
+# messages over the hotbar (the action bar) don't wrap: a long one runs off both sides of the screen (the jet's controls
+# did). Over 80 characters goes to chat instead.
+for _root, _, _fs in os.walk(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "src", "main", "java")):
+    for _f in _fs:
+        if not _f.endswith(".java"):
+            continue
+        _s = open(os.path.join(_root, _f), encoding="utf-8").read()
+        for _m in re.finditer(r'(?:sendSystemMessage|displayClientMessage)\(Component\.literal\("((?:[^"\\]|\\.)*)"\)[^;]*?,\s*true\)', _s):
+            if len(_m.group(1)) > 80:
+                bad(f"{_f}: action-bar message over 80 characters (runs off the screen; send it to chat): {_m.group(1)[:60]}...")
+
 # the logic tests: every no-argument void method in LogicTest is a test (one without @Test silently never runs), and no
 # annotation twice in a row (javac stops there: "not a repeatable annotation")
 _lt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "src", "test", "java", "com", "beckytidus", "girlfriendmod", "LogicTest.java")

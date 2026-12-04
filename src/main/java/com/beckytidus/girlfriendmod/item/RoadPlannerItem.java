@@ -44,7 +44,7 @@ public class RoadPlannerItem extends Item {
             } else if (START.remove(player.getUUID()) != null) {
                 sp.sendSystemMessage(Component.literal("Road start cleared.").withColor(0xB8A8B8), true);
             } else {
-                sp.sendSystemMessage(Component.literal("Right-click the ground where the road starts. Sneak + right-click the air to change the road type.").withColor(0xB8A8B8), true);
+                sp.sendSystemMessage(Component.literal("Right-click where the road starts · sneak + right-click air: road type").withColor(0xB8A8B8), true);
             }
         }
         return InteractionResult.SUCCESS;

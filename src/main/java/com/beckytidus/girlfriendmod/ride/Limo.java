@@ -163,7 +163,7 @@ public final class Limo {
     private static void drive(CarEntity car, ServerPlayer p, ServerLevel level) {
         var grid = Traffic.grid(level.getServer());
         if (grid == null) {
-            if (car.limoRide == 100) p.sendSystemMessage(Component.literal("🥂 There's no city in this world for him to drive around, so he keeps the engine running. The bar's still open~").withColor(0xE8D9B0), true);
+            if (car.limoRide == 100) p.sendSystemMessage(Component.literal("🥂 No city here to drive around, so he waits. The bar's still open~").withColor(0xE8D9B0), true);
             return;
         }
         var mark = Travel.GPS.get(p.getUUID());

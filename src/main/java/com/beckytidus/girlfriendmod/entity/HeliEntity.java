@@ -73,7 +73,7 @@ public class HeliEntity extends Mob {
                     break;
                 }
             if (player instanceof net.minecraft.server.level.ServerPlayer sp)
-                sp.sendSystemMessage(Component.literal("Space up · Ctrl down · W/S forward/back · A/D slide · turn by looking · let go to hover · Shift to get out").withColor(0xFF9FD0), true);
+                sp.sendSystemMessage(Component.literal("Space up · Ctrl down · W/S forward/back · A/D slide · turn by looking · let go to hover · Shift to get out").withColor(0xFF9FD0), false); // (in chat: too long for the bar above the hotbar)
         }
         return InteractionResult.SUCCESS;
     }
