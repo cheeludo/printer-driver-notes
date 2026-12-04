@@ -144,7 +144,7 @@ public final class SelfieClient {
     }
 
     private static void restore(Minecraft mc) {
-        mc.setCameraEntity(cameraWas != null && !cameraWas.isRemoved() ? cameraWas : mc.player);
+        mc.setCameraEntity(cameraWas != null && !cameraWas.isRemoved() && cameraWas.level() == mc.level ? cameraWas : mc.player);
         RenderReady.resetView(mc);
         if (typeWas != null) mc.options.setCameraType(typeWas);
         if (mc.gui.hud.isHidden() != hudWas) mc.gui.hud.toggle();

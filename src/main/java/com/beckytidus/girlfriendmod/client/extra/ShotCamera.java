@@ -37,7 +37,18 @@ public final class ShotCamera {
      * her selfies do), not just from a moved camera. The game decides what to draw around whatever it's looking out
      * of: a moved camera alone left far landmarks out of the pictures, though they showed through your own eyes.
      */
+    /** For tests: times the view was found looking out of something from another (old) world and put back on you. */
+    public static int staleCameraFixed;
+
     public static void tick(net.minecraft.client.Minecraft mc) {
+        // the view looking out of something that isn't in this world any more (you, from before you died and came back,
+        // or before a trip through a portal): back to you. A photo taken just as you died left the view stuck there.
+        var cam = mc.getCameraEntity();
+        if (mc.level != null && mc.player != null && cam != null && cam != lens && (cam.level() != mc.level || cam.isRemoved()) && cam != mc.player) {
+            mc.setCameraEntity(mc.player);
+            RenderReady.resetView(mc);
+            staleCameraFixed++;
+        }
         if (active && mc.level != null && mc.player != null && !SelfieClient.busy()) {
             if (lens == null || lens.level() != mc.level) {
                 lens = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "lens"));
@@ -62,7 +73,7 @@ public final class ShotCamera {
             standIn(mc);
         } else if (lens != null) {
             if (mc.getCameraEntity() == lens) {
-                mc.setCameraEntity(cameraWas != null && !cameraWas.isRemoved() ? cameraWas : mc.player);
+                mc.setCameraEntity(cameraWas != null && !cameraWas.isRemoved() && cameraWas.level() == mc.level ? cameraWas : mc.player);
                 RenderReady.resetView(mc);
             }
             lens = null;

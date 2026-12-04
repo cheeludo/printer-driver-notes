@@ -9967,7 +9967,13 @@ public class SceneShots implements FabricClientGameTest {
         String onScreen = ctx.computeOnClient(mc -> (mc.gui.screen() == null ? "world" : mc.gui.screen().getClass().getSimpleName()) + " camAt=" + (mc.level == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
             mc.level.getBlockState(net.minecraft.core.BlockPos.containing(com.beckytidus.girlfriendmod.client.extra.ShotCamera.pos)).getBlock()).getPath()) + " eyesIn=" + (mc.player == null ? "?" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
             mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition())).getBlock()).getPath()));
-        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={} screen={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck, onScreen);
+        // which thing the game is looking out of (the lens should be in charge here)
+        String viewer = ctx.computeOnClient(mc -> {
+            var c = mc.getCameraEntity();
+            return c == null ? "none" : (c == mc.player ? "you" : c.getName().getString()) + (c.level() == mc.level ? "" : "(OLD WORLD)") + " lensOn=" + com.beckytidus.girlfriendmod.client.extra.ShotCamera.active
+                + " selfie=" + com.beckytidus.girlfriendmod.client.extra.SelfieClient.busy() + " staleFixed=" + com.beckytidus.girlfriendmod.client.extra.ShotCamera.staleCameraFixed;
+        });
+        com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF SHOT {} {} carsDrawn={} {} camUnstuck={} screen={} viewer={}", name, sections, carsDrawn, ctx.computeOnClient(SceneShots::aimHit), unstuck, onScreen, viewer);
         // your eyes in a block paint it over the whole picture
         // your eyes in a block paint it over the whole picture (your game and the server must agree it's air)
         String eyes = onScreen.replaceAll(".*eyesIn=", "");
