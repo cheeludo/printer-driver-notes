@@ -104,6 +104,7 @@ public final class SelfieClient {
         if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
         mc.setCameraEntity(lens);
+        RenderReady.resetView(mc);
     }
 
     /** Like someone taking her picture: a couple of blocks in front of her, a bit below eye level, closer if a wall's in the way. */
@@ -144,6 +145,7 @@ public final class SelfieClient {
 
     private static void restore(Minecraft mc) {
         mc.setCameraEntity(cameraWas != null && !cameraWas.isRemoved() ? cameraWas : mc.player);
+        RenderReady.resetView(mc);
         if (typeWas != null) mc.options.setCameraType(typeWas);
         if (mc.gui.hud.isHidden() != hudWas) mc.gui.hud.toggle();
         if (active != null) GirlFriendEntityRenderer.SELFIE_LOOK.remove(active.entity());

@@ -10212,7 +10212,7 @@ public class SceneShots implements FabricClientGameTest {
                 } catch (Exception e) {
                     q = true;
                 }
-                return "chunks=" + have + " unlit=" + dark + (ready == null ? "?" : "") + " lightQueueEmpty=" + q;
+                return "chunks=" + have + " unlit=" + dark + (ready == null ? "?" : "") + " lightQueueEmpty=" + q + " viewResets=" + com.beckytidus.girlfriendmod.client.extra.RenderReady.graphResets;
             });
             double yaw = Math.toRadians(cam[3]), pitch = Math.toRadians(cam[4]);
             Vec3 f = new Vec3(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));

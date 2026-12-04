@@ -20,9 +20,11 @@ public final class ShotCamera {
         if (active && !cullOff) {
             cullWas = RenderReady.smartCull(mc, false);
             cullOff = true;
+            RenderReady.resetView(mc);
         } else if (!active && cullOff) {
             RenderReady.smartCull(mc, cullWas);
             cullOff = false;
+            RenderReady.resetView(mc);
         }
     }
 
@@ -55,10 +57,14 @@ public final class ShotCamera {
             if (mc.getCameraEntity() != lens) {
                 cameraWas = mc.getCameraEntity();
                 mc.setCameraEntity(lens);
+                RenderReady.resetView(mc);
             }
             standIn(mc);
         } else if (lens != null) {
-            if (mc.getCameraEntity() == lens) mc.setCameraEntity(cameraWas != null && !cameraWas.isRemoved() ? cameraWas : mc.player);
+            if (mc.getCameraEntity() == lens) {
+                mc.setCameraEntity(cameraWas != null && !cameraWas.isRemoved() ? cameraWas : mc.player);
+                RenderReady.resetView(mc);
+            }
             lens = null;
             cameraWas = null;
             dropStandIn(mc);

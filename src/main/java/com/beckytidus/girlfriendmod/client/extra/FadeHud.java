@@ -61,6 +61,7 @@ public final class FadeHud {
             curtainStart = System.currentTimeMillis();
             curtainLift = -1;
             chunksAt = -1;
+            RenderReady.resetView(mc);
             curtains++;
         }
         lastX = x;

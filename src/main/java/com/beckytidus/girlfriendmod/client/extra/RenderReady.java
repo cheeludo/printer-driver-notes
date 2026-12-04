@@ -91,6 +91,45 @@ public final class RenderReady {
         return allCompiled(mc);
     }
 
+    private static java.lang.reflect.Field graphField;
+    private static java.lang.reflect.Method graphInvalidate;
+    private static boolean graphLooked;
+    /** For tests: times the list of what's in view was thrown away to be worked out again from scratch. */
+    public static volatile int graphResets;
+
+    /**
+     * Has the game work out again, from scratch, which sections are in view (its "occlusion graph"). It only does
+     * that by itself when the camera moves into another section; when the camera is switched to something else (a
+     * picture lens, a selfie) or the "only what's seen through gaps" shortcut is turned on or off, the old list can stay
+     * and leave buildings out of the picture: chunks missing until you walked a bit.
+     */
+    public static void resetView(Minecraft mc) {
+        if (!graphLooked) {
+            graphLooked = true;
+            try {
+                for (Class<?> c = mc.levelRenderer.getClass(); c != null && graphField == null; c = c.getSuperclass())
+                    for (var f : c.getDeclaredFields())
+                        if (f.getType().getSimpleName().contains("OcclusionGraph")) {
+                            f.setAccessible(true);
+                            graphField = f;
+                            graphInvalidate = f.getType().getMethod("invalidate");
+                            break;
+                        }
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                graphField = null;
+            }
+        }
+        if (graphField == null || graphInvalidate == null) return;
+        try {
+            Object g = graphField.get(mc.levelRenderer);
+            if (g != null) {
+                graphInvalidate.invoke(g);
+                graphResets++;
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+        }
+    }
+
     private static java.lang.reflect.Field smartCull;
     private static boolean cullLooked;
 
