@@ -73,7 +73,7 @@ for part in parts:
     for m in re.finditer(r"GF HOLES ([a-z_0-9]+) holes=(\d+)/(\d+)(.*)", log):
         miss, exp = int(m.group(2)), int(m.group(3))
         # (judged: pictures through your eyes, and lens pictures that weren't retaken through your eyes)
-        retook = re.search(r"GF RETAKE " + re.escape(m.group(1)) + r" through your eyes", log) is not None
+        retook = re.search(r"GF RETAKE " + re.escape(m.group(1)) + r" \(holes from the picture lens\)", log) is not None
         if exp >= 8 and miss * 100 > 15 * exp and not retook and not m.group(1).endswith(("_you_turned_away", "_lens")):
             pictures_bad.append(f"[{name}] {m.group(1)}: parts of the world missing ({miss} of {exp} spots where something stands show sky;{m.group(4)[:80]})")
     for m in re.finditer(r"GF CHECK ([a-z_0-9]+)", log):
