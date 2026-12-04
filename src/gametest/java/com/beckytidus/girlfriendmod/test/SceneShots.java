@@ -8832,8 +8832,9 @@ public class SceneShots implements FabricClientGameTest {
         ctx.waitTicks(60);
         StringBuilder out = new StringBuilder(setup).append(' ');
         boolean ok = setup.startsWith("ok");
-        // {blocks a tick, how far}: the sports car flat out, then jet speed with the afterburner
-        double[][] runs = {{1.8, 700}, {3.6, 700}};
+        // {blocks a tick, how far}: the sports car flat out, then jet speed with the afterburner, up and down the
+        // city's length again and again (the test city is small)
+        double[][] runs = {{1.8, 700}, {3.6, 1400}};
         int runNo = 0;
         for (double[] run : runs) {
             int n = (int) (run[1] / run[0]);
@@ -8846,7 +8847,8 @@ public class SceneShots implements FabricClientGameTest {
                     var place = com.beckytidus.girlfriendmod.city.CityLife.place(server);
                     var pl = server.getPlayerList().getPlayers().get(0);
                     if (!(pl.getVehicle() instanceof com.beckytidus.girlfriendmod.entity.CarEntity car)) return;
-                    double z = back ? place.z0() + 20.5 + run[1] - tt * v : place.z0() + 20.5 + tt * v;
+                    double len = Math.max(40, place.span() - 40), d = (tt * v) % (2 * len);
+                    double z = place.z0() + 20.5 + (d < len ? d : 2 * len - d);
                     car.teleportTo(car.getX(), car.getY(), z);
                 });
                 ctx.waitTicks(1);
@@ -8858,6 +8860,26 @@ public class SceneShots implements FabricClientGameTest {
                             if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) h++;
                         return h;
                     });
+                    // and what's in them matches the server: the top block of 40 columns round you (buildings, not empty)
+                    int[] at = ctx.computeOnClient(mc -> new int[]{mc.player.blockPosition().getX(), mc.player.blockPosition().getZ()});
+                    java.util.List<long[]> sample = sp.getServer().computeOnServer(server -> {
+                        var lvl = server.overworld();
+                        var r = new java.util.Random(at[0] * 31L + at[1]);
+                        java.util.List<long[]> l = new java.util.ArrayList<>();
+                        for (int i = 0; i < 40; i++) {
+                            int x = at[0] + r.nextInt(97) - 48, z = at[1] + r.nextInt(97) - 48;
+                            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                            var p = new BlockPos(x, y, z);
+                            l.add(new long[]{p.asLong(), net.minecraft.world.level.block.Block.getId(lvl.getBlockState(p))});
+                        }
+                        return l;
+                    });
+                    int wrong = ctx.computeOnClient(mc -> {
+                        int w = 0;
+                        for (long[] e : sample) if (net.minecraft.world.level.block.Block.getId(mc.level.getBlockState(BlockPos.of(e[0]))) != e[1]) w++;
+                        return w;
+                    });
+                    holes += wrong;
                     worst = Math.max(worst, holes);
                     holesTotal += holes;
                     checks++;
