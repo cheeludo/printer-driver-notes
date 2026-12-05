@@ -491,7 +491,8 @@ takes in and drops far chunks: now only those within 6 of the camera), and she's
 sheStaysOnThePhotoSpotAsLongAsThePictureMayWait) or until you walk off. Still open (Dec 5): on the test machine with
 OpenGL (software drawn, 15 s behind), a few postcards per city show the square without the two of you and part of the
 landmark, though every sign says the view is ready (in place, drawable, lit, redrawn, built). Not seen with Vulkan; on
-his PC the camera moves only a few blocks to the tripod, so it's unlikely there. Look at the tour pictures each run. `tour_postcards_finished` also fails any postcard
+his PC the camera moves only a few blocks to the tripod, so it's unlikely there. Look at the tour pictures each run. Tests that wait for a picture (photoshoot, gym selfie) wait
+`ScenicPhoto.MAX_WAIT + 60` ticks (they waited a fixed 300 and missed pictures that took longer on the slow machine). `tour_postcards_finished` also fails any postcard
 snapped with `inPlace=false`.
 
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or

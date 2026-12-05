@@ -5253,7 +5253,7 @@ public class SceneShots implements FabricClientGameTest {
                         if (r.equals("squats") || r.equals("plank") || r.equals("floor_stretch") || r.equals("smoothie")) ctx.takeScreenshot("gym_workout_" + r);
                         if (r.equals("selfie")) {
                             // the picture's taken a little after the action (her pose, the world drawn round the lens)
-                            for (int w = 0; w < 300 && !ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastCaption.equals(caption0)
+                            for (int w = 0; w < com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.MAX_WAIT + 60 && !ctx.computeOnClient(mc -> !com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastCaption.equals(caption0)
                                 && !com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()); w += 5) ctx.waitTicks(5);
                         }
                     }
@@ -7350,7 +7350,7 @@ public class SceneShots implements FabricClientGameTest {
                     ctx.runOnClient(mc -> mc.gui.setScreen(null));
                     if (r.equals("hips") || r.equals("kiss") || r.equals("spin")) {
                         // the picture's taken 30 ticks into the pose, then drawn round the lens
-                        for (int w = 0; w < 300 && ctx.computeOnClient(mc -> java.util.Objects.equals(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last, before)
+                        for (int w = 0; w < com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.MAX_WAIT + 60 && ctx.computeOnClient(mc -> java.util.Objects.equals(com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last, before)
                             || com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()); w += 5) ctx.waitTicks(5);
                         var got = ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last);
                         if (got != null && !got.equals(before) && java.nio.file.Files.exists(got)) {
