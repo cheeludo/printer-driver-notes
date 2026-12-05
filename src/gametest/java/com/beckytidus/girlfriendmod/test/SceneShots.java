@@ -78,6 +78,13 @@ public class SceneShots implements FabricClientGameTest {
             }
             // save, quit and open the same world again: what was built, bought and worn is still there
             if (TestPlan.want("save_reload")) {
+                // one of them in something for now (a towel after a shower, a wedding dress, a costume): a save and reload
+                // once took it off; it must come back with its time left
+                sp.getServer().runOnServer(server -> {
+                    var gs = server.overworld().getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(-40, SceneStage.Y - 10, -40, 40, SceneStage.Y + 20, 40));
+                    if (!gs.isEmpty()) gs.get(0).wearTemporarily("towel:FFFFFF:F7C6DA:solid", 20 * 60 * 30);
+                });
+                ctx.waitTicks(5);
                 String before = sp.getServer().computeOnServer(SceneShots::persistState);
                 var save = sp.getWorldSave();
                 sp.close();

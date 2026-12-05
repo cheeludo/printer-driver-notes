@@ -65,7 +65,8 @@ past the tests, a test that would have caught it is added in the same change.
        her while she's on her way; a full run once failed because she'd fallen behind and the moment passed).
    - Pictures wait until the world has finished drawing (`settle`). The game reports how many cars it actually
      drew (`GF SHOT ... carsDrawn=`).
-   - `save_reload` saves, quits and reopens the world, then compares districts, girls and emeralds.
+   - `save_reload` saves, quits and reopens the world, then compares districts, girls (incl. a towel she's wearing for now:
+     a temporary outfit used to come off on reload) and emeralds.
    - `world_tour` builds every mini city and checks each photo spot (square, bell, room to stand, something at the
      landmark), takes every spot's postcard (the first by right-clicking the bell) with her in it and nothing
      between the lens and you two (a block in the way fails it; an animal or bird that happened to cross the view is

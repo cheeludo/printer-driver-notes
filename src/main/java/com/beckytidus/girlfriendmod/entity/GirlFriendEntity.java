@@ -498,6 +498,13 @@ public class GirlFriendEntity extends PathfinderMob {
         output.putString("Outfits", entityData.get(OUTFITS));
         output.putString("Hair", hair);
         output.putString("Roleplay", roleplay.save());
+        // what she's wearing for now (wedding dress, towel, a costume, a photoshoot look) and for how much longer: a save
+        // and reload took it off
+        long tempLeft = tempOutfit == null || tempOutfit.isEmpty() ? 0 : tempOutfitUntil - level().getGameTime();
+        if (tempLeft > 0) {
+            output.putString("TempOutfit", tempOutfit);
+            output.putLong("TempOutfitLeft", tempLeft);
+        }
         if (!(this instanceof FriendEntity)) output.putString("Mind", com.beckytidus.girlfriendmod.talk.Mind.of(getUUID()).save());
         output.putString("Profile", entityData.get(PROFILE));
         // NBT strings max out at 64 KB, so her life data is saved in pieces
@@ -570,6 +577,8 @@ public class GirlFriendEntity extends PathfinderMob {
         entityData.set(OUTFITS, input.getStringOr("Outfits", ""));
         hair = input.getStringOr("Hair", "");
         roleplay.load(input.getStringOr("Roleplay", ""));
+        tempOutfit = input.getStringOr("TempOutfit", "");
+        tempOutfitLeftOnLoad = input.getLongOr("TempOutfitLeft", 0L);
         if (!(this instanceof FriendEntity)) com.beckytidus.girlfriendmod.talk.Mind.loaded(getUUID(), input.getStringOr("Mind", ""));
         entityData.set(PROFILE, input.getStringOr("Profile", ""));
         soul = input.getStringOr("GfSoul", soul);
@@ -1116,6 +1125,11 @@ public class GirlFriendEntity extends PathfinderMob {
         if (this.level().isClientSide()) {
             tickInner();
             return;
+        }
+        if (tempOutfitLeftOnLoad > 0) { // (a temporary outfit from the save: its time runs on from now)
+            tempOutfitUntil = level().getGameTime() + tempOutfitLeftOnLoad;
+            tempOutfitLeftOnLoad = 0;
+            refreshClothes();
         }
         long t0 = System.nanoTime();
         try {
@@ -3371,6 +3385,8 @@ public class GirlFriendEntity extends PathfinderMob {
     /** A temporary outfit (towel after a shower, wedding dress...) that overrides her wardrobe until the given game time. */
     private String tempOutfit = "";
     private long tempOutfitUntil;
+    /** Read from the save: how long the temporary outfit had left (the clock starts again once she's in the world). */
+    private long tempOutfitLeftOnLoad;
 
     public String activeTempOutfit() {
         return !tempOutfit.isEmpty() && level().getGameTime() < tempOutfitUntil ? tempOutfit : "";
