@@ -476,7 +476,8 @@ the switch handed over, `tour_postcards_finished` needs every postcard snapped w
 Postcards of an empty square (with or without Sodium, Dec 5): the server puts you two on the photo spot, but your game
 hears of it later (much later on the busy test machine, 15 s behind), and the picture was snapped at its fixed time.
 The spot now goes with the request ("with:<id>@x,z") and the picture waits until your game has you and her there
-(`ScenicPhoto.inPlace`, up to 20 s; then it counts its frames again). `tour_postcards_finished` also fails any postcard
+(`ScenicPhoto.inPlace`, up to 20 s; then it counts its frames again), and both are among what your game draws
+(`entitiesForRendering`: right after a build's ground is sent again, it knows where she is but leaves her out). `tour_postcards_finished` also fails any postcard
 snapped with `inPlace=false`.
 
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or

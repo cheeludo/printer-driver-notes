@@ -94,10 +94,19 @@ public final class ScenicPhoto {
     static boolean inPlace(Minecraft mc) {
         if (spot == null) return true; // (a picture where nobody was moved: a selfie, her photoshoot)
         if (mc.player == null || mc.level == null) return false;
-        if (horizontal(mc.player.position(), spot) > 3.0) return false;
+        if (horizontal(mc.player.position(), spot) > 3.0 || !drawable(mc, mc.player)) return false;
         if (herId < 0) return true;
         var her = mc.level.getEntity(herId);
-        return her != null && horizontal(her.position(), spot) <= 3.0;
+        return her != null && horizontal(her.position(), spot) <= 3.0 && drawable(mc, her);
+    }
+
+    /**
+     * She's among what your game draws (not just known to it): right after the ground round her is sent again (a
+     * build just finished there), your game knows where she is but leaves her out of the picture for a moment.
+     */
+    static boolean drawable(Minecraft mc, net.minecraft.world.entity.Entity e) {
+        for (var x : mc.level.entitiesForRendering()) if (x == e) return true;
+        return false;
     }
 
     private static Vec3 spot;
@@ -110,12 +119,7 @@ public final class ScenicPhoto {
         var her = herId < 0 || mc.level == null ? null : mc.level.getEntity(herId);
         if (her != null) {
             sb.append(String.format(java.util.Locale.ROOT, " her=%.1f,%.1f,%.1f", her.getX(), her.getY(), her.getZ()));
-            try {
-                var m = mc.levelRenderer.getClass().getMethod("isSectionCompiled", net.minecraft.core.BlockPos.class);
-                sb.append(" herSectionDrawn=").append(m.invoke(mc.levelRenderer, her.blockPosition()));
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                sb.append(" herSectionDrawn=?");
-            }
+            sb.append(" herDrawable=").append(drawable(mc, her)).append(" youDrawable=").append(mc.player != null && drawable(mc, mc.player));
             sb.append(" cam=").append(mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().getName().getString());
         } else sb.append(" her=none");
         return sb.toString();
