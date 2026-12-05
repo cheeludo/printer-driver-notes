@@ -100,13 +100,17 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 ctx.waitTicks(5);
                 String before = sp.getServer().computeOnServer(SceneShots::persistState);
+                String sigsBefore = LAST_SIGS.toString();
                 var save = sp.getWorldSave();
                 sp.close();
                 sp = null;
                 try (TestSingleplayerContext again = save.open()) {
                     ctx.waitTicks(200);
                     String after = again.getServer().computeOnServer(SceneShots::persistState);
-                    boolean same = before.equals(after) && !before.isEmpty();
+                    String sigsAfter = LAST_SIGS.toString();
+                    // (and the towel really was on before, so the check can't pass with nothing to keep)
+                    boolean same = before.equals(after) && !before.isEmpty() && before.contains("for-now=towel");
+                    if (!same) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF NOTE save_reload wearing before: {}| after: {}", sigsBefore, sigsAfter);
                     // the places as you'd see them after loading the world (as he plays it: everything built before,
                     // loaded from disk): a picture of each from outside, and no holes in it where something stands
                     SP = again;
@@ -140,7 +144,9 @@ public class SceneShots implements FabricClientGameTest {
                         holesOut.append(k.id()).append('[').append(h).append("] ");
                     }
                     ctx.runOnClient(mc -> restore(mc));
-                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK reload_drawn places={} withHoles={} {}{}", seen, bad, holesOut, seen > 0 && bad == 0 ? "PASS" : "FAIL");
+                    com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK reload_drawn places={} withHoles={} {}{}", seen, bad,
+                        seen == 0 && TestPlan.filtered() ? "(no places built in this chosen run) " : holesOut,
+                        (seen > 0 || TestPlan.filtered()) && bad == 0 ? "PASS" : "FAIL");
                     SP = null;
                     com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK save_reload before=[{}] after=[{}] {}", before, after, same ? "PASS" : "FAIL");
                 }
@@ -151,6 +157,8 @@ public class SceneShots implements FabricClientGameTest {
     }
 
     /** What has to survive saving and loading: the districts' places, the girls on the stage (who they are, how close you are, what they wear), your emeralds. */
+    private static final StringBuilder LAST_SIGS = new StringBuilder();
+
     private static String persistState(net.minecraft.server.MinecraftServer server) {
         StringBuilder sb = new StringBuilder();
         for (var k : com.beckytidus.girlfriendmod.city.Districts.ALL) {
@@ -160,7 +168,12 @@ public class SceneShots implements FabricClientGameTest {
         var lvl = server.overworld();
         List<String> girls = new ArrayList<>();
         for (var g : lvl.getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(-40, SceneStage.Y - 10, -40, 40, SceneStage.Y + 20, 40)))
-            girls.add(g.getUUID().toString().substring(0, 8) + ":" + g.getRelationshipTier() + ":" + Integer.toHexString(g.getClothesSignature().hashCode()));
+            girls.add(g.getUUID().toString().substring(0, 8) + ":" + g.getRelationshipTier() + ":" + Integer.toHexString(g.getClothesSignature().hashCode())
+                + ":for-now=" + (g.getTempOutfit().isEmpty() ? "-" : g.getTempOutfit().split(":")[0]));
+        // (the whole of what they wear, to say what changed when a reload loses something)
+        LAST_SIGS.setLength(0);
+        for (var g : lvl.getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(-40, SceneStage.Y - 10, -40, 40, SceneStage.Y + 20, 40)))
+            LAST_SIGS.append(g.getUUID().toString(), 0, 8).append("={").append(g.getClothesSignature()).append("} ");
         java.util.Collections.sort(girls);
         sb.append("girls=").append(girls);
         var pl = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().get(0);
