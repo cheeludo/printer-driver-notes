@@ -61,7 +61,7 @@ jobs:
       - name: his rendering mods (Sodium + Iris, the versions in his mods folder)
         if: ${{ inputs.mods == 'sodium' }}
         run: |
-          mkdir -p build/run/clientGameTest/mods
+          mkdir -p extra-mods
           # (found by the exact file names in his mods folder)
           for pf in "sodium sodium-fabric-0.9.2+mc26.3.jar" "iris iris-fabric-1.11.7+mc26.3.jar"; do
             set -- $pf
@@ -71,10 +71,10 @@ jobs:
               echo "not found by name; versions for 26.3:"
               curl -fsSL "https://api.modrinth.com/v2/project/$1/version" | jq -r '.[] | select(.game_versions|index("26.3")) | .version_number + "  " + (.files[0].filename)' | head -10
             else
-              curl -fsSL -o "build/run/clientGameTest/mods/$2" "$url"
+              curl -fsSL -o "extra-mods/$2" "$url"
             fi
           done
-          ls -la build/run/clientGameTest/mods
+          ls -la extra-mods
       - name: run the game tests (part ${{ matrix.part }})
         env:
           GF_SCENES: ${{ inputs.scenes }}

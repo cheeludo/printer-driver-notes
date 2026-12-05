@@ -578,7 +578,9 @@ public class GirlFriendEntity extends PathfinderMob {
         hair = input.getStringOr("Hair", "");
         roleplay.load(input.getStringOr("Roleplay", ""));
         tempOutfit = input.getStringOr("TempOutfit", "");
-        tempOutfitLeftOnLoad = input.getLongOr("TempOutfitLeft", 0L);
+        // (its time runs on from now; set before her wardrobe is read below, which redraws her clothes - she may load in
+        // a part of the world that doesn't tick yet, so it can't wait for her first tick)
+        tempOutfitUntil = level().getGameTime() + input.getLongOr("TempOutfitLeft", 0L);
         if (!(this instanceof FriendEntity)) com.beckytidus.girlfriendmod.talk.Mind.loaded(getUUID(), input.getStringOr("Mind", ""));
         entityData.set(PROFILE, input.getStringOr("Profile", ""));
         soul = input.getStringOr("GfSoul", soul);
@@ -640,6 +642,7 @@ public class GirlFriendEntity extends PathfinderMob {
         setThighSize(input.getFloatOr("ThighSize", 1f));
         entityData.set(GATHER_MODE, Math.clamp(input.getIntOr("GatherMode", 0), 0, GatherGoal.NAMES.length - 1));
         applyBondAttributes();
+        if (!tempOutfit.isEmpty()) refreshClothes(); // (what she had on for now, back on)
     }
 
     // ---------------------------------------------------------------- equipment
@@ -1125,11 +1128,6 @@ public class GirlFriendEntity extends PathfinderMob {
         if (this.level().isClientSide()) {
             tickInner();
             return;
-        }
-        if (tempOutfitLeftOnLoad > 0) { // (a temporary outfit from the save: its time runs on from now)
-            tempOutfitUntil = level().getGameTime() + tempOutfitLeftOnLoad;
-            tempOutfitLeftOnLoad = 0;
-            refreshClothes();
         }
         long t0 = System.nanoTime();
         try {
@@ -3385,8 +3383,6 @@ public class GirlFriendEntity extends PathfinderMob {
     /** A temporary outfit (towel after a shower, wedding dress...) that overrides her wardrobe until the given game time. */
     private String tempOutfit = "";
     private long tempOutfitUntil;
-    /** Read from the save: how long the temporary outfit had left (the clock starts again once she's in the world). */
-    private long tempOutfitLeftOnLoad;
 
     public String activeTempOutfit() {
         return !tempOutfit.isEmpty() && level().getGameTime() < tempOutfitUntil ? tempOutfit : "";

@@ -35,6 +35,14 @@ dependencies {
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 }
 
+// his rendering mods for a test run (the scenes workflow's mods=sodium puts Sodium and Iris jars in extra-mods/; the
+// game's run folder is wiped before each run, so they come in this way)
+if (file("extra-mods").exists()) {
+	dependencies {
+		gametestRuntimeOnly fileTree(dir: "extra-mods", include: "*.jar")
+	}
+}
+
 test {
 	useJUnitPlatform()
 	testLogging {
@@ -60,6 +68,7 @@ tasks.matching { it.name == "runClientGameTest" }.configureEach {
 	maxHeapSize = "9g"
 	environment("GF_SCENES", System.getenv("GF_SCENES") ?: "")
 	environment("GF_SHARD", System.getenv("GF_SHARD") ?: "")
+	environment("GF_MODS", System.getenv("GF_MODS") ?: "")
 }
 
 processResources {
