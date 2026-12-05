@@ -1563,6 +1563,16 @@ class LogicTest {
     }
 
     @Test
+    void aRequestIsntAnAnswerToHerQuestion() {
+        // "If we had a song, what would it be?" then "let's go on a date" -> "Ooh, let us go on a date! I'll hum it" (random
+        // player): requests, greetings and goodbyes aren't answers; real answers still are
+        for (String q : new String[]{"let's go on a date", "can we go home", "hi", "good night", "tell me a joke", "where are we", "take a selfie", "kiss me"})
+            assertTrue(com.beckytidus.girlfriendmod.talk.Brain.notAnAnswer(com.beckytidus.girlfriendmod.talk.Understand.read(q)), q);
+        for (String q : new String[]{"pizza", "our song would be something slow", "blue", "probably a dog", "Alex"})
+            assertFalse(com.beckytidus.girlfriendmod.talk.Brain.notAnAnswer(com.beckytidus.girlfriendmod.talk.Understand.read(q)), q);
+    }
+
+    @Test
     void sheKnowsWhereAreWe() {
         // "where are we" got "That's a mystery~" (random player): it's understood now, in its usual forms, and only those
         var W = com.beckytidus.girlfriendmod.util.GirlfriendText.WHERE_ARE_WE;

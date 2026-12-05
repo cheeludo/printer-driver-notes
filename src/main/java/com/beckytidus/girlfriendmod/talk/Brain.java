@@ -402,6 +402,18 @@ public final class Brain {
 
     // ---------------------------------------------------------------- answers to her questions
 
+    private static final java.util.regex.Pattern REQUEST = java.util.regex.Pattern.compile(
+        "^(let'?s|lets|let us|can we|could we|wanna|want to|do you want|should we|will you|would you|please|take|go|come|wait|follow|stay|stop|kiss|hug|tell me|where are|where am|what time)\\b.*");
+    private static final java.util.Set<Act> NOT_ANSWERS = java.util.EnumSet.of(Act.GREETING, Act.FAREWELL, Act.GOODNIGHT, Act.GOODMORNING,
+        Act.KISS, Act.HUG, Act.TELL_JOKE, Act.WHERE_ARE_YOU, Act.WHAT_TIME, Act.HOW_ARE_YOU, Act.DO_YOU_LOVE_ME, Act.CALL_HER, Act.SORRY_LATE);
+
+    /** A request, a greeting or a goodbye: not an answer to the question she asked (logic test). */
+    public static boolean notAnAnswer(Parsed p) {
+        if (REQUEST.matcher(p.text.strip().toLowerCase(java.util.Locale.ROOT)).matches()) return true;
+        for (Act a : p.acts) if (NOT_ANSWERS.contains(a)) return true;
+        return false;
+    }
+
     private boolean answer(Reply out, String id, Parsed p) {
         String[] q = QUESTIONS.get(id);
         if (q == null) return false;
@@ -431,6 +443,9 @@ public final class Brain {
             say(out, "qr." + id + (yes ? ".yes" : ".no"), yes ? "qr.yes" : "qr.no");
             return true;
         }
+        // something else entirely ("let's go on a date" after "if we had a song, what would it be?" became the song):
+        // a request, a greeting or a goodbye isn't an answer; she lets her question go and answers that instead
+        if (notAnAnswer(p)) return false;
         String ans = extractAnswer(p, kind);
         if (ans.isEmpty() || isDodge(p)) {
             if (p.is(Act.QUESTION) || p.question) return false;

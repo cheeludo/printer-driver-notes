@@ -484,7 +484,9 @@ the land and roughly where (`whereWeAre`, logic test `sheKnowsWhereAreWe`), "tak
 (logic test `askingForASelfieTakesOne`), "I'm leaving" isn't answered with a costume role's filler, her diary isn't
 read out about you as "him" (`GirlfriendText.toYou`, logic test `herDiaryIsAboutYouWhenSheSaysItToYou`), and words
 that go on from an action keep it ("*sings your name...* ...that's the whole song"; `GirlfriendText.spoken`, logic
-test `wordsThatGoOnFromAnActionKeepIt`). Telling her to wait/follow when she already is gets a yes, not a random line.
+test `wordsThatGoOnFromAnActionKeepIt`). Telling her to wait/follow when she already is gets a yes, not a random line. A request, greeting or goodbye right after one of her
+questions isn't taken as the answer ("let's go on a date" became the name of "our song"; logic test
+`aRequestIsntAnAnswerToHerQuestion`).
 Talking: when she's close (16), free and not sulking she answers
 within 7 seconds, and "wait here" / "follow me" do what they say. Logic test `inARoleSheStillAnswersRealQuestions`: in a
 costume role her filler line ("Hmm? Tell me more, nya~") only answers small talk (the random player found "where are
