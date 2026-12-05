@@ -480,7 +480,10 @@ The spot now goes with the request ("with:<id>@x,z") and the picture waits until
 (`entitiesForRendering`: right after a build's ground is sent again, it knows where she is but leaves her out). Still
 empty squares after that: a finished build sends its chunks again, and your game doesn't draw a chunk (nor anyone in
 it) until its light is worked out, a queue that takes seconds after 200 chunks. `RenderReady.ready` now also waits for
-that queue (`lightDone`); the snap records `light=done|waiting` and the check fails a postcard snapped with it waiting. `tour_postcards_finished` also fails any postcard
+that queue (`lightDone`); the snap records `light=done|waiting` and the check fails a postcard snapped with it waiting. Then
+still: ground drawn but the landmark half there and nobody on the spot, with everything "compiled": the chunks there
+were drawn from before the build and nothing was waiting to be redrawn. Once you're on the spot the postcard now has
+the chunks round it drawn again (`RenderReady.redraw` round the spot, `redrawn=true` at the snap) and waits for them. `tour_postcards_finished` also fails any postcard
 snapped with `inPlace=false`.
 
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or

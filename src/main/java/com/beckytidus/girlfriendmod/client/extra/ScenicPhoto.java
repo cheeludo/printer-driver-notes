@@ -56,6 +56,7 @@ public final class ScenicPhoto {
         from = "Postcards";
         herId = -1;
         spot = null;
+        redrawn = false;
         // ("...@x,z": where the server put you two for it, a World Tour photo spot)
         int at = who.indexOf('@');
         if (at >= 0) {
@@ -110,6 +111,7 @@ public final class ScenicPhoto {
     }
 
     private static Vec3 spot;
+    private static boolean redrawn;
 
     /** For tests: where the lens, you and she are in your game at the snap, and whether her part of the world is drawn. */
     static String where(Minecraft mc) {
@@ -159,10 +161,20 @@ public final class ScenicPhoto {
         // (the chunks round the spot lit and so drawn: see RenderReady.ready)
         boolean here = inPlace(mc) && RenderReady.unlitAround(mc, aim.x, aim.z, 4) == 0;
         if (!here) frame0 = ShotCamera.frames;
+        // once you're there: everything round the spot drawn again from what your game has now. A landmark built a
+        // moment before (or ground sent again) could still be drawn from the old, empty picture of those chunks, with
+        // nothing waiting to be redrawn - half a tower, and the two of you left out with it
+        if (here && !redrawn) {
+            redrawn = true;
+            int cx = net.minecraft.util.Mth.floor(aim.x) >> 4, cz = net.minecraft.util.Mth.floor(aim.z) >> 4;
+            RenderReady.redraw(mc, cx - 6, cz - 6, cx + 6, cz + 6);
+            RenderReady.resetView(mc);
+            frame0 = ShotCamera.frames;
+        }
         if (snapped < 0 && ticks >= SNAP_AT && ((here && RenderReady.ready(mc, frame0, 40)) || ticks >= (here ? MAX_WAIT : 2 * MAX_WAIT))) {
             snapped = ticks;
             lastWait = ticks;
-            lastSnapState = RenderReady.describe(mc) + " inPlace=" + here + " unlitNear=" + RenderReady.unlitAround(mc, aim.x, aim.z, 4) + " " + where(mc);
+            lastSnapState = RenderReady.describe(mc) + " inPlace=" + here + " redrawn=" + redrawn + " unlitNear=" + RenderReady.unlitAround(mc, aim.x, aim.z, 4) + " " + where(mc);
             String cap = caption, who = from;
             Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
                 try {
