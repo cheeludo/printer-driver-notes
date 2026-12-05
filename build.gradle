@@ -39,7 +39,7 @@ dependencies {
 // game's run folder is wiped before each run, so they come in this way)
 if (file("extra-mods").exists()) {
 	dependencies {
-		gametestRuntimeOnly fileTree(dir: "extra-mods", include: "*.jar")
+		runtimeOnly fileTree(dir: "extra-mods", include: "*.jar")
 	}
 }
 
