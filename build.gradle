@@ -72,6 +72,8 @@ tasks.matching { it.name == "runClientGameTest" }.configureEach {
 	// OpenGL on the test display, as on his PC (.github/scripts/glxshim.c, set up by scenes.yml)
 	environment("GF_BACKEND", System.getenv("GF_BACKEND") ?: "")
 	if (System.getenv("LD_LIBRARY_PATH")) environment("LD_LIBRARY_PATH", System.getenv("LD_LIBRARY_PATH"))
+	// (which native libraries LWJGL loads, and from where: shows whether the OpenGL stand-in was taken)
+	if (System.getenv("GF_BACKEND")) jvmArgs("-Dorg.lwjgl.util.Debug=true", "-Dorg.lwjgl.util.DebugLoader=true")
 }
 
 processResources {

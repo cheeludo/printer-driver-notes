@@ -28,6 +28,16 @@ static void *gl(const char *name) {
     return lib ? dlsym(lib, name) : 0;
 }
 
+__attribute__((constructor)) static void loaded(void) { fprintf(stderr, "[glxshim] loaded in place of libGL\n"); }
+
+static void show(const char *what, const int *in) {
+    static int shown;
+    if (shown++ >= 4) return;
+    fprintf(stderr, "[glxshim] %s asks:", what);
+    for (int i = 0; in && in[i] != 0 && i < 80; i++) fprintf(stderr, " 0x%x", in[i]);
+    fprintf(stderr, "\n");
+}
+
 static int dropped(int a) { return a == SRGB || a == SAMPLE_BUFFERS || a == SAMPLES; }
 
 static void note(const char *what, int a, int v) {
@@ -38,6 +48,7 @@ static void note(const char *what, int a, int v) {
 XVisualInfo *glXChooseVisual(Display *d, int screen, int *in) {
     static XVisualInfo *(*real)(Display *, int, int *);
     if (!real) real = gl("glXChooseVisual");
+    show("glXChooseVisual", in);
     int out[256], n = 0;
     for (int i = 0; in && in[i] != 0 && n < 250; ) {
         int a = in[i];
@@ -52,6 +63,7 @@ XVisualInfo *glXChooseVisual(Display *d, int screen, int *in) {
 GLXFBConfig *glXChooseFBConfig(Display *d, int screen, const int *in, int *count) {
     static GLXFBConfig *(*real)(Display *, int, const int *, int *);
     if (!real) real = gl("glXChooseFBConfig");
+    show("glXChooseFBConfig", in);
     int out[256], n = 0;
     for (int i = 0; in && in[i] != 0 && n < 250; i += 2) {
         if (dropped(in[i])) { note("glXChooseFBConfig", in[i], in[i + 1]); continue; }
