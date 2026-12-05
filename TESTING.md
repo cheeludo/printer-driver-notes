@@ -453,6 +453,10 @@ Close-ups of her face (`*_6_face`): the camera picks your own girl (not a friend
 than 0.85 to her face (a picture once came out as one flat skin colour from inside her head). The police test puts
 the red-light chance back to what it was (0: an old 0.4 left behind gave an unseen bump a star now and then).
 
+His rendering mods: `mods=sodium` in the scenes run (workflow input) puts Sodium 0.9.2 and Iris 1.11.7 (the versions
+in his mods folder) into the test game; check `his_mods` proves they're loaded. Run the rendering-heavy tests with it
+(his "chunks missing" was seen with these mods, which plain-game runs never had).
+
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or
 GF_MONKEY_SEEDS), 150 random steps each, out on open ground: her menu buttons (the same packets her menu sends, with
 random but possible arguments), interactions started, answered, loved and stopped at random or left running, every

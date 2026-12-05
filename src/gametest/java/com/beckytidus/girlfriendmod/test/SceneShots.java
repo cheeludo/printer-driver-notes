@@ -31,6 +31,13 @@ public class SceneShots implements FabricClientGameTest {
         // (no speed/flying field-of-view changes: the hole check casts rays at the set field of view, and a widened one
         // made a complete picture through your eyes look like it had holes at its edges)
         ctx.runOnClient(mc -> { mc.options.renderDistance().set(12); mc.options.fovEffectScale().set(0.0); });
+        // run with his rendering mods (GF_MODS=sodium: Sodium + Iris, as on his PC): they must really be there
+        String extra = System.getenv("GF_MODS");
+        if (extra != null && !extra.isBlank()) {
+            boolean sodium = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium");
+            boolean iris = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK his_mods asked={} sodium={} iris={} {}", extra, sodium, iris, sodium && iris ? "PASS" : "FAIL");
+        }
         if (TestPlan.exportOnly()) {
             exportWorld(ctx);
             return;

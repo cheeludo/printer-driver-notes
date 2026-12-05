@@ -17,6 +17,10 @@ on:
         description: "Only these tests (comma-separated names). Empty = everything, in 7 parts at once."
         required: false
         default: ""
+      mods:
+        description: "Extra mods to run the game with, as on his PC: 'sodium' (Sodium + Iris, his versions). Empty = plain game."
+        required: false
+        default: ""
 
 concurrency:
   # (a push that runs nothing never cancels a run that was started by hand)
@@ -54,10 +58,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: virtual display and software graphics
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 > /dev/null
+      - name: his rendering mods (Sodium + Iris, the versions in his mods folder)
+        if: ${{ inputs.mods == 'sodium' }}
+        run: |
+          mkdir -p build/run/clientGameTest/mods
+          for pv in "sodium 0.9.2+mc26.3" "iris 1.11.7+mc26.3"; do
+            set -- $pv
+            url=$(curl -fsSL "https://api.modrinth.com/v2/project/$1/version" | jq -r --arg v "$2" '[.[] | select(.version_number==$v or (.version_number|startswith($v)))][0].files[] | select(.primary==true) | .url' | head -1)
+            echo "$1 $2 -> $url"
+            [ -n "$url" ] && curl -fsSL -o "build/run/clientGameTest/mods/$1.jar" "$url"
+          done
+          ls -la build/run/clientGameTest/mods
       - name: run the game tests (part ${{ matrix.part }})
         env:
           GF_SCENES: ${{ inputs.scenes }}
           GF_SHARD: ${{ matrix.part }}
+          GF_MODS: ${{ inputs.mods }}
           CI: "true"
         run: |
           chmod +x ./gradlew
