@@ -31,7 +31,11 @@ public final class ScenicPhoto {
     private static int ticks = -1;
     private static long frame0;
     /** Never wait longer than this for the world to be drawn (ticks). */
-    public static final int MAX_WAIT = 200;
+    /**
+     * The longest a picture waits for the view to be drawn (30 s). On a gaming PC that's never reached; on a slow
+     * machine (the software-drawn test machine with Sodium) 10 s wasn't enough and postcards came out half drawn.
+     */
+    public static final int MAX_WAIT = 600;
     private static CameraType typeWas;
     private static boolean hudWas;
     /** The last postcard saved (tests). */
@@ -184,7 +188,7 @@ public final class ScenicPhoto {
         if (snapped < 0 && ticks >= SNAP_AT && ((here && RenderReady.ready(mc, frame0, 40)) || ticks >= (here ? MAX_WAIT : 2 * MAX_WAIT))) {
             snapped = ticks;
             lastWait = ticks;
-            lastSnapState = RenderReady.describe(mc) + " inPlace=" + here + " redrawn=" + redrawn + " unlitNear=" + RenderReady.unlitAround(mc, aim.x, aim.z, 4) + " " + where(mc);
+            lastSnapState = RenderReady.describe(mc) + " why=" + RenderReady.why.replace(' ', '_') + " inPlace=" + here + " redrawn=" + redrawn + " unlitNear=" + RenderReady.unlitAround(mc, aim.x, aim.z, 4) + " " + where(mc);
             String cap = caption, who = from;
             Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
                 try {

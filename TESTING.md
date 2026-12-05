@@ -483,7 +483,11 @@ it) until its light is worked out, a queue that takes seconds after 200 chunks. 
 that queue (`lightDone`); the snap records `light=done|waiting` and the check fails a postcard snapped with it waiting. Then
 still: ground drawn but the landmark half there and nobody on the spot, with everything "compiled": the chunks there
 were drawn from before the build and nothing was waiting to be redrawn. Once you're on the spot the postcard now has
-the chunks round it drawn again (`RenderReady.redraw` round the spot, `redrawn=true` at the snap) and waits for them. `tour_postcards_finished` also fails any postcard
+the chunks round it drawn again (`RenderReady.redraw` round the spot, `redrawn=true` at the snap) and waits for them. Even
+so, on the software-drawn test machine with Sodium the view took longer than the 10 s the picture waited: it now
+waits up to 30 s (`MAX_WAIT` 600; never reached on a real PC), the snap records why it was (or wasn't) ready
+(`why=ready`, checked), and she's held on the spot as long as that (`Sightseeing.HOLD_TICKS`, logic test
+sheStaysOnThePhotoSpotAsLongAsThePictureMayWait) or until you walk off. `tour_postcards_finished` also fails any postcard
 snapped with `inPlace=false`.
 
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or

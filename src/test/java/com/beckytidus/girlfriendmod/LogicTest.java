@@ -2498,4 +2498,15 @@ class LogicTest {
                     }
                 }
     }
+
+    @Test
+    void sheStaysOnThePhotoSpotAsLongAsThePictureMayWait() throws Exception {
+        // (the postcard waits until everything is drawn, up to MAX_WAIT, twice that while your game catches up with you
+        // two being moved there; she must still be on the spot when it's taken)
+        var f = com.beckytidus.girlfriendmod.city.Sightseeing.class.getDeclaredField("HOLD_TICKS");
+        f.setAccessible(true);
+        int hold = f.getInt(null);
+        assertTrue(hold >= 2 * com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.MAX_WAIT + 20,
+            "she's held " + hold + " ticks, the picture may wait " + 2 * com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.MAX_WAIT);
+    }
 }

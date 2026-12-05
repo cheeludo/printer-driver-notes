@@ -62,6 +62,11 @@ public final class Sightseeing {
     private static List<At> cache;
     private static Path cacheRoot;
     private static final Map<UUID, Hold> HOLDS = new HashMap<>();
+    /**
+     * She stays on the spot for the picture as long as your game may wait to take it (it waits until everything is
+     * drawn: up to a minute on a slow machine), or until you walk off.
+     */
+    static final int HOLD_TICKS = 2 * 600 + 60; // (ScenicPhoto.MAX_WAIT is 600; that class is only in your game)
     /** For tests: the last spot rung, and how it went. */
     public static volatile String lastRing = "";
     public static volatile Vec3 lastCamera, lastTarget;
@@ -140,7 +145,7 @@ public final class Sightseeing {
             gf.setYRot(face);
             gf.setYHeadRot(face);
             gf.setYBodyRot(face);
-            HOLDS.put(p.getUUID(), new Hold(gf.getUUID(), her, face, new int[]{210}));
+            HOLDS.put(p.getUUID(), new Hold(gf.getUUID(), her, face, new int[]{HOLD_TICKS}));
             int[] poses = {Emotes.HAPPY, Emotes.LEAN, Emotes.KISS, Emotes.CHEER, Emotes.WAVE, Emotes.GIGGLE};
             gf.triggerEmote(poses[gf.getRandom().nextInt(poses.length)], 60);
             gf.setExpression(gf.getRandom().nextBoolean() ? GirlFriendEntity.FACE_WINK : GirlFriendEntity.FACE_BLUSH, 80);
@@ -184,6 +189,9 @@ public final class Sightseeing {
         HOLDS.entrySet().removeIf(e -> {
             Hold h = e.getValue();
             if (--h.ticks()[0] <= 0) return true;
+            // (you walked off: the picture's been taken, she's free again)
+            var you = server.getPlayerList().getPlayer(e.getKey());
+            if (you == null || (h.ticks()[0] < HOLD_TICKS - 100 && you.position().distanceToSqr(h.at()) > 4 * 4)) return true;
             for (ServerLevel l : server.getAllLevels()) {
                 if (l.getEntity(h.gf()) instanceof GirlFriendEntity g) {
                     g.getNavigation().stop();

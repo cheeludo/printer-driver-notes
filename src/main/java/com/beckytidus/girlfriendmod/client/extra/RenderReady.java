@@ -112,14 +112,19 @@ public final class RenderReady {
             lastChunks = chunks;
             stableSinceFrame = now;
         }
-        if (now - fromFrame < minFrames) return false;
-        if (n >= 0 && now - stableSinceFrame < 20) return false;
+        if (now - fromFrame < minFrames) { why = "frames " + (now - fromFrame) + "/" + minFrames; return false; }
+        if (n >= 0 && now - stableSinceFrame < 20) { why = "inView changing (" + n + ", chunks " + chunks + ")"; return false; }
         // (and every chunk that came in has its light: until then your game doesn't draw it at all, nor anyone standing
-        // in it. A picture right after the ground round you was sent again - a build just finished, or you just arrived
-        // - came out with whole chunks missing: half a landmark, and the two of you gone)
-        if (!lightDone(mc)) return false;
-        return allCompiled(mc);
+        // in it - half a landmark, and the two of you gone)
+        if (!lightDone(mc)) { why = "light"; return false; }
+        if (!allCompiled(mc)) { why = "building"; return false; }
+        why = "ready";
+        return true;
     }
+
+    /** For tests: why the last {@link #ready} call said no (or "ready"). */
+    public static volatile String why = "";
+
 
     private static java.lang.reflect.Method chunkLit;
     private static boolean chunkLitLooked;
