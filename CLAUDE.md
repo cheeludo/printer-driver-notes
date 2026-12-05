@@ -36,6 +36,16 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   death screen (killed after its respawn check; the 2nd hit fell in the no-damage moment) so every later part-5
   picture and world_sync broke; qol_travel's K press right after closing a menu was missed. Fixed (Monkey.respawnIfDead,
   12-tick gap; K pressed 3 ticks later). train_from_above / la_from_above half drawn: the known lens view-distance edge.
+- More real bugs from the monkey: a scene started in a flying private jet dropped you to your death (SeatSafety.outAt:
+  getting out of a private jet / helicopter / fighter jet high up sets you on the ground; bailOut check); after you
+  die she now comes even if her rescue started a scene (it ends). Full run 47454357960 (f311311): 264/267, failures all
+  from the monkey's own restore (you fell where the last test's floor had been -> death screen for the rest of part 5)
+  + gt_race_car (car didn't reach the client in 6.5 s; passed in the two runs before). Fixed in 61f7998; targeted run
+  47462888862 (all of part 5 + gt_race_car): 14/14, monkey 0 bugs, leftClean=yes. Pictures from above half drawn
+  (lens view-distance edge, as before).
+- READY TO DELIVER (PC off at 19:00 PT Dec 4): /mnt/user-data/outputs/deliver/ has the jar built from 61f7998 and
+  README.txt (Dec 4 afternoon section incl. getting out mid-air). Jar -> Desktop\claude\mod AND installations\Fabric
+  Loader 26.3\mods; README.txt -> Desktop\claude (password.txt is already there).
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
