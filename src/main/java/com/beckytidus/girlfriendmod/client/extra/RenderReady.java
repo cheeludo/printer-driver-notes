@@ -106,7 +106,9 @@ public final class RenderReady {
         long now = ShotCamera.frames;
         int n = visibleSections(mc);
         // (and the chunks round you have all arrived: their number has stopped growing)
-        int chunks = mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount();
+        // (only those round the camera: far off, your game keeps taking chunks in and dropping them as you move, and
+        // that count never settled on a slow machine, so a picture always waited its longest)
+        int chunks = chunksNear(mc, 6);
         if (n != lastCount || chunks != lastChunks) {
             lastCount = n;
             lastChunks = chunks;
@@ -120,6 +122,18 @@ public final class RenderReady {
         if (!allCompiled(mc)) { why = "building"; return false; }
         why = "ready";
         return true;
+    }
+
+    /** How many chunks within r of the camera your game has. */
+    static int chunksNear(Minecraft mc, int r) {
+        if (mc.level == null) return 0;
+        net.minecraft.world.phys.Vec3 c = ShotCamera.active ? ShotCamera.pos : mc.player != null ? mc.player.position() : null;
+        if (c == null) return 0;
+        int cx = net.minecraft.util.Mth.floor(c.x) >> 4, cz = net.minecraft.util.Mth.floor(c.z) >> 4, n = 0;
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++)
+                if (mc.level.getChunkSource().getChunk(cx + dx, cz + dz, false) != null) n++;
+        return n;
     }
 
     /** For tests: why the last {@link #ready} call said no (or "ready"). */

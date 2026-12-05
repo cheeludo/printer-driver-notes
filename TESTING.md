@@ -486,7 +486,8 @@ were drawn from before the build and nothing was waiting to be redrawn. Once you
 the chunks round it drawn again (`RenderReady.redraw` round the spot, `redrawn=true` at the snap) and waits for them. Even
 so, on the software-drawn test machine with Sodium the view took longer than the 10 s the picture waited: it now
 waits up to 30 s (`MAX_WAIT` 600; never reached on a real PC), the snap records why it was (or wasn't) ready
-(`why=ready`, checked), and she's held on the spot as long as that (`Sightseeing.HOLD_TICKS`, logic test
+(`why=ready`, checked; "inView changing" came from counting every chunk your game had, which never settles while it
+takes in and drops far chunks: now only those within 6 of the camera), and she's held on the spot as long as that (`Sightseeing.HOLD_TICKS`, logic test
 sheStaysOnThePhotoSpotAsLongAsThePictureMayWait) or until you walk off. `tour_postcards_finished` also fails any postcard
 snapped with `inPlace=false`.
 
