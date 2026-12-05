@@ -123,6 +123,16 @@ public final class ScenicPhoto {
             sb.append(String.format(java.util.Locale.ROOT, " her=%.1f,%.1f,%.1f", her.getX(), her.getY(), her.getZ()));
             sb.append(" herDrawable=").append(drawable(mc, her)).append(" youDrawable=").append(mc.player != null && drawable(mc, mc.player));
             sb.append(" cam=").append(mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().getName().getString());
+            // (how many entities the last frame drew, as the F3 screen counts them)
+            for (Class<?> c = mc.levelRenderer.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+                for (var f : c.getDeclaredFields()) {
+                    if (f.getType() != int.class || !f.getName().toLowerCase(java.util.Locale.ROOT).contains("entit")) continue;
+                    try {
+                        f.setAccessible(true);
+                        sb.append(' ').append(f.getName()).append('=').append(f.getInt(mc.levelRenderer));
+                    } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    }
+                }
         } else sb.append(" her=none");
         return sb.toString();
     }
