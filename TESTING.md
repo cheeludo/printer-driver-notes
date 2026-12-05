@@ -66,7 +66,10 @@ past the tests, a test that would have caught it is added in the same change.
    - Pictures wait until the world has finished drawing (`settle`). The game reports how many cars it actually
      drew (`GF SHOT ... carsDrawn=`).
    - `save_reload` saves, quits and reopens the world, then compares districts, girls (incl. a towel she's wearing for now:
-     a temporary outfit used to come off on reload) and emeralds.
+     a temporary outfit used to come off on reload; worn while she's in a costume role, whose costume used to go back
+     on over it after the reload) and emeralds. The towel and the role must really be on before; on a mismatch
+     `GF NOTE save_reload` lists all she wore before and after. `reload_drawn` may see no places in a chosen run that
+     builds none (a full run must see them).
    - `world_tour` builds every mini city and checks each photo spot (square, bell, room to stand, something at the
      landmark), takes every spot's postcard (the first by right-clicking the bell) with her in it and nothing
      between the lens and you two (a block in the way fails it; an animal or bird that happened to cross the view is

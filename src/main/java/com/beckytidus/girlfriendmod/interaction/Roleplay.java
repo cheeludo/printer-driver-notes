@@ -269,7 +269,11 @@ public final class Roleplay {
         }
         if (restore) {
             restore = false;
-            gf.wearTemporarily(ROLES.get(active).outfit(), (int) Math.max(20, until - gf.level().getGameTime()));
+            // (a world saved before what she wears for now was saved with her: the costume back on. Now it comes back by
+            // itself, and whatever she had on over it - a towel after a shower - stays on: putting the costume back
+            // took it off after a reload, found by the save_reload test after the random player left her in a role)
+            if (gf.getTempOutfit().isEmpty())
+                gf.wearTemporarily(ROLES.get(active).outfit(), (int) Math.max(20, until - gf.level().getGameTime()));
         }
         if (gf.isInInteraction()) return;
         nextLine -= 20;

@@ -94,6 +94,13 @@ public class SceneShots implements FabricClientGameTest {
             if (TestPlan.want("save_reload")) {
                 // one of them in something for now (a towel after a shower, a wedding dress, a costume): a save and reload
                 // once took it off; it must come back with its time left
+                // ...while she's in a costume role (the random player once left her in one: the role put its costume
+                // back on after the reload, over the towel)
+                sp.getServer().runOnServer(server -> {
+                    var gs = server.overworld().getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(-40, SceneStage.Y - 10, -40, 40, SceneStage.Y + 20, 40));
+                    if (!gs.isEmpty()) gs.get(0).roleplay().load(com.beckytidus.girlfriendmod.interaction.Roleplay.ROLES.keySet().iterator().next() + ":" + (server.overworld().getGameTime() + 30000));
+                });
+                ctx.waitTicks(30); // (her costume goes on at her next second)
                 sp.getServer().runOnServer(server -> {
                     var gs = server.overworld().getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(-40, SceneStage.Y - 10, -40, 40, SceneStage.Y + 20, 40));
                     if (!gs.isEmpty()) gs.get(0).wearTemporarily("towel:FFFFFF:F7C6DA:solid", 20 * 60 * 30);
@@ -109,7 +116,7 @@ public class SceneShots implements FabricClientGameTest {
                     String after = again.getServer().computeOnServer(SceneShots::persistState);
                     String sigsAfter = LAST_SIGS.toString();
                     // (and the towel really was on before, so the check can't pass with nothing to keep)
-                    boolean same = before.equals(after) && !before.isEmpty() && before.contains("for-now=towel");
+                    boolean same = before.equals(after) && !before.isEmpty() && before.contains("for-now=towel") && !before.contains("role=-");
                     if (!same) com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF NOTE save_reload wearing before: {}| after: {}", sigsBefore, sigsAfter);
                     // the places as you'd see them after loading the world (as he plays it: everything built before,
                     // loaded from disk): a picture of each from outside, and no holes in it where something stands
@@ -169,7 +176,7 @@ public class SceneShots implements FabricClientGameTest {
         List<String> girls = new ArrayList<>();
         for (var g : lvl.getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(-40, SceneStage.Y - 10, -40, 40, SceneStage.Y + 20, 40)))
             girls.add(g.getUUID().toString().substring(0, 8) + ":" + g.getRelationshipTier() + ":" + Integer.toHexString(g.getClothesSignature().hashCode())
-                + ":for-now=" + (g.getTempOutfit().isEmpty() ? "-" : g.getTempOutfit().split(":")[0]));
+                + ":for-now=" + (g.getTempOutfit().isEmpty() ? "-" : g.getTempOutfit().split(":")[0]) + ":role=" + (g.roleplay().active() ? g.roleplay().activeKey() : "-"));
         // (the whole of what they wear, to say what changed when a reload loses something)
         LAST_SIGS.setLength(0);
         for (var g : lvl.getEntitiesOfClass(GirlFriendEntity.class, new net.minecraft.world.phys.AABB(-40, SceneStage.Y - 10, -40, 40, SceneStage.Y + 20, 40)))
