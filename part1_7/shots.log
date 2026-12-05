@@ -1,0 +1,1503 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.18.3
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/printer-driver-notes/printer-driver-notes/src/main/java/com/beckytidus/girlfriendmod/GirlfriendModClient.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processResources
+> Task :classes
+
+> Task :compileGametestJava
+Note: /home/runner/work/printer-driver-notes/printer-driver-notes/src/gametest/java/com/beckytidus/girlfriendmod/test/SceneShots.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :deleteGameTestRunDir UP-TO-DATE
+> Task :acceptGameTestEula
+> Task :generateLog4jConfig
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :downloadAssets
+> Task :configureClientLaunch
+> Task :processGametestResources
+> Task :gametestClasses
+
+> Task :runClientGameTest
+[13:59:43] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.3 with Fabric Loader 0.19.5
+[13:59:43] [main/INFO] (FabricLoader/Mappings) Mappings not present!
+[13:59:43] [main/INFO] (FabricLoader) Loading 58 mods:
+	- fabric-advancement-api-v1 1.0.0+38c7a2d55d
+	- fabric-api 0.162.0+26.3
+	- fabric-api-base 2.0.6+fcdff87f5d
+	- fabric-api-lookup-api-v1 2.0.24+3434d6d95d
+	- fabric-biome-api-v1 20.1.0+c6aa69a85d
+	- fabric-block-api-v1 3.1.0+0ae6f9115d
+	- fabric-block-getter-api-v2 2.0.9+3434d6d95d
+	- fabric-client-gametest-api-v1 6.0.8+4be74c3f5d
+	- fabric-command-api-v2 3.1.2+fcdff87f5d
+	- fabric-content-registries-v0 15.0.4+74ed1ea55d
+	- fabric-convention-tags-v2 4.10.3+6b5b47fd5d
+	- fabric-crash-report-info-v1 1.0.7+fcdff87f5d
+	- fabric-creative-tab-api-v1 5.0.21+fcdff87f5d
+	- fabric-data-attachment-api-v1 2.2.31+b9b88df45d
+	- fabric-data-generation-api-v1 27.3.0+5be2453c5d
+	- fabric-debug-api-v1 1.0.4+3434d6d95d
+	- fabric-dimensions-v1 5.1.19+47f74c985d
+	- fabric-entity-events-v1 6.0.4+3434d6d95d
+	- fabric-events-interaction-v0 5.3.7+b9b88df45d
+	- fabric-game-rule-api-v1 4.0.10+3434d6d95d
+	- fabric-gametest-api-v1 4.0.33+3434d6d95d
+	- fabric-item-api-v1 14.7.0+cf6bc2db5d
+	- fabric-key-mapping-api-v1 2.0.8+3434d6d95d
+	- fabric-lifecycle-events-v1 4.1.9+ffef5f675d
+	- fabric-loot-api-v3 4.0.8+4068fd645d
+	- fabric-menu-api-v1 2.0.28+ed66f0a35d
+	- fabric-message-api-v1 7.0.10+3434d6d95d
+	- fabric-model-loading-api-v1 8.0.35+fcdff87f5d
+	- fabric-networking-api-v1 6.3.9+b9b88df45d
+	- fabric-object-builder-api-v1 24.1.10+3434d6d95d
+	- fabric-particles-v1 5.0.25+3434d6d95d
+	- fabric-permission-api-v1 1.0.8+fcdff87f5d
+	- fabric-recipe-api-v1 10.0.9+b9b88df45d
+	- fabric-registry-sync-v0 8.0.2+1ca9f6365d
+	- fabric-renderer-api-v1 17.0.15+79385d0b5d
+	- fabric-renderer-indigo 9.1.23+b9d63e335d
+	- fabric-rendering-fluids-v1 6.0.6+3434d6d95d
+	- fabric-rendering-v1 27.0.14+901a437c5d
+	- fabric-resource-conditions-api-v1 6.2.0+0d124ae85d
+	- fabric-resource-loader-v0 3.3.26+4fc5413f5d
+	- fabric-resource-loader-v1 3.0.4+fcdff87f5d
+	- fabric-screen-api-v1 5.2.4+48607d035d
+	- fabric-serialization-api-v1 2.0.7+74ed1ea55d
+	- fabric-sound-api-v1 2.0.7+3434d6d95d
+	- fabric-tag-api-v1 2.1.10+fcdff87f5d
+	- fabric-transfer-api-v1 8.0.25+fcdff87f5d
+	- fabric-transitive-access-wideners-v1 8.1.16+52268a0e5d
+	- fabricloader 0.19.5
+	- girlfriend-mod 2.4.0
+	- girlfriend-mod-test 1.0.0
+	- iris 1.11.7+mc26.3
+	   |-- io_github_douira_glsl-transformer 3.0.0-pre3
+	   |-- org_anarres_jcpp 1.4.14
+	   \-- org_antlr_antlr4-runtime 4.13.1
+	- java 25
+	- minecraft 26.3
+	- mixinextras 0.5.5
+	- sodium 0.9.2+mc26.3
+[13:59:43] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[13:59:43] [main/INFO] (Sodium) Loaded configuration file for Sodium: 37 options available, 1 override(s) found
+[13:59:43] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[13:59:43] [main/WARN] (FabricLoader/Mixin) Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message
+[13:59:43] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[13:59:43] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message
+[13:59:43] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[13:59:43] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message
+[13:59:44] [main/WARN] (Sodium) Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[13:59:44] [main/INFO] (Sodium-GraphicsAdapterProbe) Searching for graphics cards...
+[13:59:44] [main/INFO] (Sodium-GraphicsAdapterProbe) Found graphics adapter: LinuxPciAdapterInfo[vendor=UNKNOWN, name=Device 1111, pciVendorId=0x1d0f, pciDeviceId=0x1111]
+[13:59:44] [main/WARN] (Sodium-Workarounds) Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[13:59:44] [main/WARN] (Sodium-Workarounds) This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[LWJGL] Version: 3.4.3-snapshot
+	 OS: Linux v7.0.0-1018-aws
+	JRE: Linux amd64 25.0.5.1
+	JVM: OpenJDK 64-Bit Server VM v25.0.5.1+2-LTS by Eclipse Adoptium
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/2800e134537db1a175eba41c430b1018eddc48f0/lwjgl-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/liblwjgl.so
+	        to: /tmp/lwjgl_runner/3.4.3-snapshot/x64/liblwjgl.so
+	Found at: /tmp/lwjgl_runner/3.4.3-snapshot/x64/liblwjgl.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/liblwjgl.so
+[LWJGL] Loading library: libvulkan.so.1
+	Module: org.lwjgl.vulkan
+	libvulkan.so.1 not found in org.lwjgl.librarypath=/tmp/lwjgl_runner/3.4.3-snapshot/x64
+[LWJGL] MemoryUtil backend: sun.misc.Unsafe
+	see Configuration::MEMORY_BACKEND for more options
+	Java 9 Compact String support enabled
+	Java 17 memcpy enabled
+	Java 25 memset enabled
+	org.lwjgl.system.MemoryBackendUnsafeLegacy25
+[LWJGL] Warning: Failed to instantiate memory allocator: org.lwjgl.system.mimalloc.mimalloc$Allocator
+[LWJGL] Warning: Failed to instantiate memory allocator: org.lwjgl.system.rpmalloc.RPmalloc$Allocator
+[LWJGL] MemoryUtil allocator: org.lwjgl.system.jemalloc.JEmalloc$Allocator
+[LWJGL] Loading library: jemalloc
+	Module: org.lwjgl.jemalloc
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/ca21b4b4c6d223907de645a18436ef6f677a5d4f/lwjgl-jemalloc-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/jemalloc/libjemalloc.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/libjemalloc.so
+[LWJGL] Java 11 check intrinsics enabled
+[LWJGL] Default nullable annotation: interface org.jspecify.annotations.Nullable
+[LWJGL] FFM downcalls enabled
+	Loaded from system paths: /lib/x86_64-linux-gnu/libvulkan.so.1
+[LWJGL] Loading JNI library: lwjgl_vma
+	Module: org.lwjgl.vma
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/3a9a95d3e83f7fc49c6ed8d0e1c853b77662d90e/lwjgl-vma-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/vma/liblwjgl_vma.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/liblwjgl_vma.so
+[LWJGL] Loading library: freetype
+	Module: org.lwjgl.freetype
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/f20ae220999240d484896d839694b02c2a655608/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar!/linux/x64/org/lwjgl/freetype/libfreetype.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/libfreetype.so
+[LWJGL] Loading library: openal
+	Module: org.lwjgl.openal
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/7daa62f9f7b38b30e8a3d3bc7069e9b2e3cd52f0/lwjgl-openal-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/openal/libopenal.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/libopenal.so
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/ec6fb42167943e94f7f0b14707c1737653c4044b/lwjgl-opengl-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/opengl/liblwjgl_opengl.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/liblwjgl_opengl.so
+[LWJGL] Loading library: libGLX.so.0
+	Module: org.lwjgl.opengl
+	libGLX.so.0 not found in org.lwjgl.librarypath=/tmp/lwjgl_runner/3.4.3-snapshot/x64
+[glxshim] loaded in place of libGL
+	Loaded from system paths: /home/runner/work/_temp/glxshim/libGLX.so.0
+[LWJGL] Loading library: SDL3
+	Module: org.lwjgl.sdl
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/6ed1b80b7c211a491612c70e43f27ba1f42cccd0/lwjgl-sdl-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/sdl/libSDL3.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/libSDL3.so
+[LWJGL] Loading library: spirv-cross
+	Module: org.lwjgl.spvc
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/709eb01deec4bdafb7634b125a63fd8de172fc50/lwjgl-spvc-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/spvc/libspirv-cross.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/libspirv-cross.so
+[LWJGL] Loading library: shaderc
+	Module: org.lwjgl.shaderc
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/37faa5824f75901f4961e56805aedf68e13cf8b/lwjgl-shaderc-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/shaderc/libshaderc.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/libshaderc.so
+[LWJGL] Loading JNI library: lwjgl_stb
+	Module: org.lwjgl.stb
+	Using SharedLibraryLoader...
+	Extracting: file:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/3878e44ce27c12791e570b5c8754ef3b68401dd3/lwjgl-stb-3.4.3-natives-linux.jar!/linux/x64/org/lwjgl/stb/liblwjgl_stb.so
+	Loaded from org.lwjgl.librarypath: /tmp/lwjgl_runner/3.4.3-snapshot/x64/liblwjgl_stb.so
+[13:59:45] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[13:59:46] [Datafixer Bootstrap #0/INFO] (Minecraft) 307 Datafixer optimizations took 430 milliseconds
+[13:59:50] [Render thread/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[13:59:50] [Render thread/INFO] (Minecraft) Setting user: Player0
+[13:59:54] [Render thread/INFO] (Indigo) [Indigo] Different rendering plugin detected; not applying Indigo.
+[13:59:55] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[13:59:55] [Render thread/INFO] (Sodium) Setting exclusive fullscreen to true by default, as the user is not on Windows and the language cannot be guessed.
+[13:59:55] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+[LWJGL] FFM upcalls enabled
+	Arena: auto
+	Registry: ConcurrentHashMap
+[13:59:55] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App name: Minecraft
+[13:59:55] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App version: 26.3
+[13:59:55] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App ID: com.mojang.minecraft
+[13:59:55] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
+[glxshim] glXChooseVisual asks: 0x4 0x8 0x8 0x9 0x8 0xa 0x8 0xb 0x8 0x5 0xc 0x10
+[13:59:55] [ForkJoinPool.commonPool-worker-1/WARN] (Iris) [Iris Update Check] This version doesn't have an update index, skipping.
+[glxshim] glXChooseFBConfig asks: 0x8011 0x1 0x8 0x8 0x9 0x8 0xa 0x8 0xb 0x8 0x5 0x1 0xc 0x10 0x20b2 0x1 0x22 0x8003
+[glxshim] glXChooseFBConfig: left out 0x20b2=1
+[glxshim] glXChooseFBConfig asks: 0x8011 0x1 0x8 0x8 0x9 0x8 0xa 0x8 0xb 0x8 0x5 0x1 0xc 0x10 0x20b2 0x1 0x22 0x8003
+[glxshim] glXChooseFBConfig: left out 0x20b2=1
+[glxshim] glXChooseFBConfig asks: 0x8011 0x1 0x8 0x8 0x9 0x8 0xa 0x8 0xb 0x8 0x5 0x1 0xc 0x10 0x20b2 0x1 0x22 0x8003
+[glxshim] glXChooseFBConfig: left out 0x20b2=1
+[13:59:56] [Render thread/INFO] (Iris) Debug functionality is disabled.
+[13:59:56] [Render thread/INFO] (Iris) OpenGL 4.5 detected, enabling DSA.
+[13:59:56] [Render thread/INFO] (Iris) Shaders are disabled because no valid shaderpack is selected
+[13:59:56] [Render thread/INFO] (Minecraft) Using graphics backend OpenGL, using drivers: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+[13:59:56] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (Mesa)
+[13:59:56] [Render thread/INFO] (Minecraft) Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[glxshim] glXChooseFBConfig: left out 0x20b2=1
+[13:59:56] [Render thread/INFO] (Minecraft) Created window using SDL video driver: x11
+[13:59:57] [Render thread/INFO] (Iris) Hardware information:
+[13:59:57] [Render thread/INFO] (Iris) CPU: 4x Intel(R) Xeon(R) 6975P-C
+[13:59:57] [Render thread/INFO] (Iris) GPU: llvmpipe (LLVM 20.1.2, 256 bits) (Supports OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)
+[13:59:57] [Render thread/INFO] (Iris) OS: Linux (7.0.0-1018-aws)
+[13:59:57] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:82)
+	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19)
+	at knot//com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at knot//net.minecraft.client.GameNarrator.<init>(GameNarrator.java:20)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:740)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/printer-driver-notes/printer-driver-notes/build/classes/java/gametest:/home/runner/work/printer-driver-notes/printer-driver-notes/build/resources/gametest:/home/runner/work/printer-driver-notes/printer-driver-notes/extra-mods/sodium-fabric-0.9.2+mc26.3.jar:/home/runner/work/printer-driver-notes/printer-driver-notes/extra-mods/iris-fabric-1.11.7+mc26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.19.5/ff9e65cffca4a67f31523e1807fe0855940fcbfa/fabric-loader-0.19.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api/0.162.0+26.3/273cd2dcbd92d1559edcc91c9f23fee47f6ff93f/fabric-api-0.162.0+26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/javazoom/jlayer/1.0.1/2bfef7a5a4c9af2184ff74b460b6d7d24349b98a/jlayer-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.5/d1055b99c0ab08a8403fe2da3d79ca28e6340a76/mixinextras-fabric-0.5.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/dev-launch-injector/0.2.1+build.8/da8bef7e6e2f952da707f282bdb46882a0fce5e3/dev-launch-injector-0.2.1+build.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-log4j-util/1.0.2/ef0b3fb613356feb75a67d54f2fad6f03a006648/fabric-log4j-util-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.10.1/f541d7f910fe3d76f38f799c507c48cc81b12ecb/lz4-java-1.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.14.0/efc0e34ede4e3204eaefb84a00e55e8c86634382/gson-2.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.6.0-jre/c376b13067cc99a5774403530953f7b05a91e218/guava-33.6.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/78.3/6a851a53bb1f25689fc418dcc8935b0d93580adf/icu4j-78.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.24.1/c233f2d047b9755f7041adf21a858c680e4c9242/msal4j-1.24.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/10.0.77/add8754cda96cf0cd840441632875648836f8a71/authlib-10.0.77.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.11/3373d1e7bf00c8b99bed1ea4efb8c47344e4a887/brigadier-1.3.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/10.0.21/b6b2ae770c02e0c1eb90f9985b151e9085a38d0b/datafixerupper-10.0.21.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.14.38/cc2ad81342001b4281c305a298d7f50332354058/jtracy-1.14.38.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.14.38/d2433300f8a4e99595d513546d19ecddc3eaa15e/jtracy-1.14.38-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.7.12/351cea64a5233361327d8d54c44277041beed97f/logging-1.7.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.19.12/2e517a75c79d34d32de2b5d68422150836c2133e/text2speech-1.19.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.22.0/6b3eb4beb7058c2a638f5f17bcb388649fd339dd/commons-codec-1.22.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.16.Final/5397ef65dcb60670e0e0dba4854522873af3070/netty-buffer-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.16.Final/1a01d45a9efc228c6d747525848b065e0656b5f/netty-codec-base-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.16.Final/bdbbcfcdbe217b95c14a04df4fc5d31213d5c27c/netty-codec-compression-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.16.Final/b5e0715df90047ee5a0138c8f704f43c751009e4/netty-codec-http-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.16.Final/c2bc7fa5acfa2afc777e944d84f0aa65559cc81e/netty-common-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.16.Final/cc82873ae4b6d14effe480740ad838de09add70d/netty-handler-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.16.Final/fcea6d64273b59ab9127b68c16ae98af34642139/netty-resolver-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.16.Final/cf90c7b892e284ba9f1545dce170168369b3b9d6/netty-transport-classes-epoll-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.16.Final/fa2bcf8c71626510f6fae173f78182117b70f7a/netty-transport-classes-kqueue-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.16.Final/eed34f3b37b4c46a0cbb49456ccc4e3bd7195e4c/netty-transport-native-epoll-4.2.16.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.16.Final/439c24f5c27c220deb042b42e4048d606edeb78d/netty-transport-native-epoll-4.2.16.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.16.Final/3cf32390f1b80af890ac44aa0698c2ff58c2a4d7/netty-transport-native-unix-common-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.16.Final/ae87a3bec51d503475a19fbd718bf777f2fc06c6/netty-transport-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.20.0/65897b3e5731220962e659e001904af3c3cbeba9/commons-lang3-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.26.0/ad52af0ecf054a7e3f275a2e180ee06d9c490951/log4j-api-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.26.0/d267ca60b27ddb075e0b4e75e7875859717bf85f/log4j-core-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.26.0/668c0f0e813d83f00a7182533aa658ec7e7a0a0d/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.9/438e036486bad66b189bff385dd07dea4f74a146/joml-1.10.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/134bc57b83e78a7f954a0f078093e319739d42ea/lwjgl-freetype-3.4.3-mojang-2.15.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/f20ae220999240d484896d839694b02c2a655608/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/350f317eaf5295b1e53f6664ef5fdeeaaa7dcbf0/lwjgl-jemalloc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/ca21b4b4c6d223907de645a18436ef6f677a5d4f/lwjgl-jemalloc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/32b52cda5af6937a4e4bd321bdb83082025cb332/lwjgl-openal-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/7daa62f9f7b38b30e8a3d3bc7069e9b2e3cd52f0/lwjgl-openal-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/b81769ee48050f8c71e70839505f350bf9219d90/lwjgl-opengl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/ec6fb42167943e94f7f0b14707c1737653c4044b/lwjgl-opengl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/c02146735d6ff70d070c73532b435e5c893a346b/lwjgl-sdl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/6ed1b80b7c211a491612c70e43f27ba1f42cccd0/lwjgl-sdl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/ba9fbc8fc4d50b3e4b436cc958ddb4abdb05867c/lwjgl-shaderc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/37faa5824f75901f4961e56805aedf68e13cf8b/lwjgl-shaderc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/98e5b5ef5159100b26a169a9aed6c24e820e3eaa/lwjgl-spvc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/709eb01deec4bdafb7634b125a63fd8de172fc50/lwjgl-spvc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/cdce54785bd3758e44a81f345d6260774d921c78/lwjgl-stb-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/3878e44ce27c12791e570b5c8754ef3b68401dd3/lwjgl-stb-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/816a6ac87f1e447e5346ca0e7a1078353f51fbd6/lwjgl-vma-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/3a9a95d3e83f7fc49c6ed8d0e1c853b77662d90e/lwjgl-vma-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vulkan/3.4.3/ffdaf1898192059f059d66f9fa37e3debcac10e0/lwjgl-vulkan-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/7ab5265a73d8a959ed62332d546536ae6be2f0d5/lwjgl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/2800e134537db1a175eba41c430b1018eddc48f0/lwjgl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/work/printer-driver-notes/printer-driver-notes/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-7e9a32a5b8/26.3/minecraft-merged-7e9a32a5b8-26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.16.Final/dd9d41b06355a6a1815d902ee087a693aab83755/netty-transport-native-kqueue-4.2.16.Final-osx-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.16.Final/ddb942cad6c0e978caa2215757512b36c5ffacec/netty-transport-native-kqueue-4.2.16.Final-osx-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-advancement-api-v1/1.0.0+38c7a2d55d/54c209419f01d579761838892772d4196436752b/fabric-advancement-api-v1-1.0.0+38c7a2d55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transfer-api-v1/8.0.25+fcdff87f5d/4680f760ffbd28c38f899488ded76fd7c26082c8/fabric-transfer-api-v1-8.0.25+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-lookup-api-v1/2.0.24+3434d6d95d/29c412a6baf8e69bf71cab6b7a65b5096ff29a3/fabric-api-lookup-api-v1-2.0.24+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-api-v1/3.1.0+0ae6f9115d/78badf0c664259627830111f2ac0ad2f9f0ff2f7/fabric-block-api-v1-3.1.0+0ae6f9115d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-command-api-v2/3.1.2+fcdff87f5d/69de6c0f1f5926309dad2cd9569027a6d4d99493/fabric-command-api-v2-3.1.2+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-content-registries-v0/15.0.4+74ed1ea55d/c316198aeaa747228437e01f8c81efb134dca9f2/fabric-content-registries-v0-15.0.4+74ed1ea55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-generation-api-v1/27.3.0+5be2453c5d/65dc79f8002df45acf305f333f97ee513469818c/fabric-data-generation-api-v1-27.3.0+5be2453c5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-convention-tags-v2/4.10.3+6b5b47fd5d/4e4591576deeb6317809bc11e50ecf32a0212c1f/fabric-convention-tags-v2-4.10.3+6b5b47fd5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-creative-tab-api-v1/5.0.21+fcdff87f5d/c0d1736c1f7b6166f1925eb0bd79f9c97cd1494/fabric-creative-tab-api-v1-5.0.21+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-attachment-api-v1/2.2.31+b9b88df45d/8fda0bdcee0503001139a672c5262b5f5c0a928d/fabric-data-attachment-api-v1-2.2.31+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-debug-api-v1/1.0.4+3434d6d95d/e4812b5812a9d92b97604bdf2737780d3cc7612e/fabric-debug-api-v1-1.0.4+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-dimensions-v1/5.1.19+47f74c985d/2d10026da0876c1e887b512b26d2813a1646c132/fabric-dimensions-v1-5.1.19+47f74c985d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-entity-events-v1/6.0.4+3434d6d95d/731754a9bdfc6784a41d8fb17cd6c08f58fe31e0/fabric-entity-events-v1-6.0.4+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-events-interaction-v0/5.3.7+b9b88df45d/bb48236344859461366565b719766f60e12fbaa5/fabric-events-interaction-v0-5.3.7+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-game-rule-api-v1/4.0.10+3434d6d95d/3f73b9e94995f6f8a0d38955b98b67ac8d6bb089/fabric-game-rule-api-v1-4.0.10+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-gametest-api-v1/4.0.33+3434d6d95d/5d86ccd1fded7b5fd0f6982e01a60305346528ae/fabric-gametest-api-v1-4.0.33+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-item-api-v1/14.7.0+cf6bc2db5d/9d9e319928f67f49029c86ae56d0414997a534ac/fabric-item-api-v1-14.7.0+cf6bc2db5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-recipe-api-v1/10.0.9+b9b88df45d/5d9592d00e5971ccfd77d3cc77b94268fd471ca9/fabric-recipe-api-v1-10.0.9+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-model-loading-api-v1/8.0.35+fcdff87f5d/51079fee66e5b86d8092981bb1cd19d40a97491e/fabric-model-loading-api-v1-8.0.35+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-indigo/9.1.23+b9d63e335d/d3277e5c11edc7f939ac3ed7f189de56905561c7/fabric-renderer-indigo-9.1.23+b9d63e335d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-api-v1/17.0.15+79385d0b5d/48172c900e57dbf125490cd132e04fdfdecac7e8/fabric-renderer-api-v1-17.0.15+79385d0b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-v1/27.0.14+901a437c5d/b7b356249f2c16fa58410e8c7694c75f0468a403/fabric-rendering-v1-27.0.14+901a437c5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-lifecycle-events-v1/4.1.9+ffef5f675d/4184b98a6c1dbfcf6c63dab29cf7f5812d9eaf73/fabric-lifecycle-events-v1-4.1.9+ffef5f675d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-loot-api-v3/4.0.8+4068fd645d/3f74e49f671c5ef812512b9ff6ca35a531f06cf7/fabric-loot-api-v3-4.0.8+4068fd645d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-menu-api-v1/2.0.28+ed66f0a35d/16aeebb1d0a85cc8a3bd059becbfb25219acef1c/fabric-menu-api-v1-2.0.28+ed66f0a35d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-message-api-v1/7.0.10+3434d6d95d/5b224f019d030f7bb70584866f4f6329fa9a21b3/fabric-message-api-v1-7.0.10+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-client-gametest-api-v1/6.0.8+4be74c3f5d/8e7f6093950eb25e02ec35be8de49778f8b209fa/fabric-client-gametest-api-v1-6.0.8+4be74c3f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-particles-v1/5.0.25+3434d6d95d/ad3a112c42ba7dd77f477c400ab959641ac7c91/fabric-particles-v1-5.0.25+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-object-builder-api-v1/24.1.10+3434d6d95d/de90a874171237d51cc72ca7e5476f38fab1930/fabric-object-builder-api-v1-24.1.10+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-registry-sync-v0/8.0.2+1ca9f6365d/9163aa6c5b0c7780f387be085dc7e64336a812d3/fabric-registry-sync-v0-8.0.2+1ca9f6365d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-networking-api-v1/6.3.9+b9b88df45d/7280f2da0e0bb097faf7c70538237f627d53b132/fabric-networking-api-v1-6.3.9+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-permission-api-v1/1.0.8+fcdff87f5d/b5ffb6d1e882755032aa6b79265e32699be57c88/fabric-permission-api-v1-1.0.8+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-fluids-v1/6.0.6+3434d6d95d/f346710e5fb0751998cb84d4772b1b2827e1ad57/fabric-rendering-fluids-v1-6.0.6+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-screen-api-v1/5.2.4+48607d035d/43207d0cbe1a0098cc0281b62a9a246f05771f9d/fabric-screen-api-v1-5.2.4+48607d035d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-tag-api-v1/2.1.10+fcdff87f5d/6b70d67fcea94ef97a08cda0d7810fd89238a83/fabric-tag-api-v1-2.1.10+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v0/3.3.26+4fc5413f5d/2fd2238d86a13d9f43244d030ae0a33ee8e4d092/fabric-resource-loader-v0-3.3.26+4fc5413f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v1/3.0.4+fcdff87f5d/23991cd88d413af9c9bc9fdaa43e1a4f7156917a/fabric-resource-loader-v1-3.0.4+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-base/2.0.6+fcdff87f5d/449053de5093613bbdf6d439bedd431a7ad77da2/fabric-api-base-2.0.6+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-biome-api-v1/20.1.0+c6aa69a85d/ecfb25242648597911c734d78b233ac0aafe68d4/fabric-biome-api-v1-20.1.0+c6aa69a85d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-getter-api-v2/2.0.9+3434d6d95d/56fd2980cfdb2e557bd51dfa743d92bb7befcdb6/fabric-block-getter-api-v2-2.0.9+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-crash-report-info-v1/1.0.7+fcdff87f5d/a5531952f47841e359bc2ca8cb807add8c76c5c5/fabric-crash-report-info-v1-1.0.7+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-key-mapping-api-v1/2.0.8+3434d6d95d/89eb86ef13d05ebc9f725f0c55d9db69abc6fc06/fabric-key-mapping-api-v1-2.0.8+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-conditions-api-v1/6.2.0+0d124ae85d/bf3ef3a1aa93f1f80bdaee508fa03ec9461e9b1f/fabric-resource-conditions-api-v1-6.2.0+0d124ae85d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-serialization-api-v1/2.0.7+74ed1ea55d/6461e300b93b46986d74f092660dd9d39a1125c0/fabric-serialization-api-v1-2.0.7+74ed1ea55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-sound-api-v1/2.0.7+3434d6d95d/59e460c1b9e943d662fd0827f0461ff60b7f23d1/fabric-sound-api-v1-2.0.7+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transitive-access-wideners-v1/8.1.16+52268a0e5d/8322e1bc6d3e3993dce826a41f4a199944269bcb/fabric-transitive-access-wideners-v1-8.1.16+52268a0e5d.jar:/home/runner/work/printer-driver-notes/printer-driver-notes/build/classes/java/main:/home/runner/work/printer-driver-notes/printer-driver-notes/build/resources/main)
+	at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80)
+	... 9 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 12 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 12 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/printer-driver-notes/printer-driver-notes/build/classes/java/gametest:/home/runner/work/printer-driver-notes/printer-driver-notes/build/resources/gametest:/home/runner/work/printer-driver-notes/printer-driver-notes/extra-mods/sodium-fabric-0.9.2+mc26.3.jar:/home/runner/work/printer-driver-notes/printer-driver-notes/extra-mods/iris-fabric-1.11.7+mc26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.19.5/ff9e65cffca4a67f31523e1807fe0855940fcbfa/fabric-loader-0.19.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api/0.162.0+26.3/273cd2dcbd92d1559edcc91c9f23fee47f6ff93f/fabric-api-0.162.0+26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/javazoom/jlayer/1.0.1/2bfef7a5a4c9af2184ff74b460b6d7d24349b98a/jlayer-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.5/d1055b99c0ab08a8403fe2da3d79ca28e6340a76/mixinextras-fabric-0.5.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/dev-launch-injector/0.2.1+build.8/da8bef7e6e2f952da707f282bdb46882a0fce5e3/dev-launch-injector-0.2.1+build.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-log4j-util/1.0.2/ef0b3fb613356feb75a67d54f2fad6f03a006648/fabric-log4j-util-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.10.1/f541d7f910fe3d76f38f799c507c48cc81b12ecb/lz4-java-1.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.14.0/efc0e34ede4e3204eaefb84a00e55e8c86634382/gson-2.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.6.0-jre/c376b13067cc99a5774403530953f7b05a91e218/guava-33.6.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/78.3/6a851a53bb1f25689fc418dcc8935b0d93580adf/icu4j-78.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.24.1/c233f2d047b9755f7041adf21a858c680e4c9242/msal4j-1.24.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/10.0.77/add8754cda96cf0cd840441632875648836f8a71/authlib-10.0.77.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.11/3373d1e7bf00c8b99bed1ea4efb8c47344e4a887/brigadier-1.3.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/10.0.21/b6b2ae770c02e0c1eb90f9985b151e9085a38d0b/datafixerupper-10.0.21.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.14.38/cc2ad81342001b4281c305a298d7f50332354058/jtracy-1.14.38.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.14.38/d2433300f8a4e99595d513546d19ecddc3eaa15e/jtracy-1.14.38-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.7.12/351cea64a5233361327d8d54c44277041beed97f/logging-1.7.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.19.12/2e517a75c79d34d32de2b5d68422150836c2133e/text2speech-1.19.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.22.0/6b3eb4beb7058c2a638f5f17bcb388649fd339dd/commons-codec-1.22.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.16.Final/5397ef65dcb60670e0e0dba4854522873af3070/netty-buffer-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.16.Final/1a01d45a9efc228c6d747525848b065e0656b5f/netty-codec-base-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.16.Final/bdbbcfcdbe217b95c14a04df4fc5d31213d5c27c/netty-codec-compression-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.16.Final/b5e0715df90047ee5a0138c8f704f43c751009e4/netty-codec-http-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.16.Final/c2bc7fa5acfa2afc777e944d84f0aa65559cc81e/netty-common-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.16.Final/cc82873ae4b6d14effe480740ad838de09add70d/netty-handler-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.16.Final/fcea6d64273b59ab9127b68c16ae98af34642139/netty-resolver-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.16.Final/cf90c7b892e284ba9f1545dce170168369b3b9d6/netty-transport-classes-epoll-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.16.Final/fa2bcf8c71626510f6fae173f78182117b70f7a/netty-transport-classes-kqueue-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.16.Final/eed34f3b37b4c46a0cbb49456ccc4e3bd7195e4c/netty-transport-native-epoll-4.2.16.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.16.Final/439c24f5c27c220deb042b42e4048d606edeb78d/netty-transport-native-epoll-4.2.16.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.16.Final/3cf32390f1b80af890ac44aa0698c2ff58c2a4d7/netty-transport-native-unix-common-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.16.Final/ae87a3bec51d503475a19fbd718bf777f2fc06c6/netty-transport-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.20.0/65897b3e5731220962e659e001904af3c3cbeba9/commons-lang3-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.26.0/ad52af0ecf054a7e3f275a2e180ee06d9c490951/log4j-api-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.26.0/d267ca60b27ddb075e0b4e75e7875859717bf85f/log4j-core-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.26.0/668c0f0e813d83f00a7182533aa658ec7e7a0a0d/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.9/438e036486bad66b189bff385dd07dea4f74a146/joml-1.10.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/134bc57b83e78a7f954a0f078093e319739d42ea/lwjgl-freetype-3.4.3-mojang-2.15.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/f20ae220999240d484896d839694b02c2a655608/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/350f317eaf5295b1e53f6664ef5fdeeaaa7dcbf0/lwjgl-jemalloc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/ca21b4b4c6d223907de645a18436ef6f677a5d4f/lwjgl-jemalloc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/32b52cda5af6937a4e4bd321bdb83082025cb332/lwjgl-openal-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/7daa62f9f7b38b30e8a3d3bc7069e9b2e3cd52f0/lwjgl-openal-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/b81769ee48050f8c71e70839505f350bf9219d90/lwjgl-opengl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/ec6fb42167943e94f7f0b14707c1737653c4044b/lwjgl-opengl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/c02146735d6ff70d070c73532b435e5c893a346b/lwjgl-sdl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/6ed1b80b7c211a491612c70e43f27ba1f42cccd0/lwjgl-sdl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/ba9fbc8fc4d50b3e4b436cc958ddb4abdb05867c/lwjgl-shaderc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/37faa5824f75901f4961e56805aedf68e13cf8b/lwjgl-shaderc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/98e5b5ef5159100b26a169a9aed6c24e820e3eaa/lwjgl-spvc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/709eb01deec4bdafb7634b125a63fd8de172fc50/lwjgl-spvc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/cdce54785bd3758e44a81f345d6260774d921c78/lwjgl-stb-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/3878e44ce27c12791e570b5c8754ef3b68401dd3/lwjgl-stb-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/816a6ac87f1e447e5346ca0e7a1078353f51fbd6/lwjgl-vma-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/3a9a95d3e83f7fc49c6ed8d0e1c853b77662d90e/lwjgl-vma-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vulkan/3.4.3/ffdaf1898192059f059d66f9fa37e3debcac10e0/lwjgl-vulkan-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/7ab5265a73d8a959ed62332d546536ae6be2f0d5/lwjgl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/2800e134537db1a175eba41c430b1018eddc48f0/lwjgl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/work/printer-driver-notes/printer-driver-notes/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-7e9a32a5b8/26.3/minecraft-merged-7e9a32a5b8-26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.16.Final/dd9d41b06355a6a1815d902ee087a693aab83755/netty-transport-native-kqueue-4.2.16.Final-osx-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.16.Final/ddb942cad6c0e978caa2215757512b36c5ffacec/netty-transport-native-kqueue-4.2.16.Final-osx-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-advancement-api-v1/1.0.0+38c7a2d55d/54c209419f01d579761838892772d4196436752b/fabric-advancement-api-v1-1.0.0+38c7a2d55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transfer-api-v1/8.0.25+fcdff87f5d/4680f760ffbd28c38f899488ded76fd7c26082c8/fabric-transfer-api-v1-8.0.25+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-lookup-api-v1/2.0.24+3434d6d95d/29c412a6baf8e69bf71cab6b7a65b5096ff29a3/fabric-api-lookup-api-v1-2.0.24+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-api-v1/3.1.0+0ae6f9115d/78badf0c664259627830111f2ac0ad2f9f0ff2f7/fabric-block-api-v1-3.1.0+0ae6f9115d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-command-api-v2/3.1.2+fcdff87f5d/69de6c0f1f5926309dad2cd9569027a6d4d99493/fabric-command-api-v2-3.1.2+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-content-registries-v0/15.0.4+74ed1ea55d/c316198aeaa747228437e01f8c81efb134dca9f2/fabric-content-registries-v0-15.0.4+74ed1ea55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-generation-api-v1/27.3.0+5be2453c5d/65dc79f8002df45acf305f333f97ee513469818c/fabric-data-generation-api-v1-27.3.0+5be2453c5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-convention-tags-v2/4.10.3+6b5b47fd5d/4e4591576deeb6317809bc11e50ecf32a0212c1f/fabric-convention-tags-v2-4.10.3+6b5b47fd5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-creative-tab-api-v1/5.0.21+fcdff87f5d/c0d1736c1f7b6166f1925eb0bd79f9c97cd1494/fabric-creative-tab-api-v1-5.0.21+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-attachment-api-v1/2.2.31+b9b88df45d/8fda0bdcee0503001139a672c5262b5f5c0a928d/fabric-data-attachment-api-v1-2.2.31+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-debug-api-v1/1.0.4+3434d6d95d/e4812b5812a9d92b97604bdf2737780d3cc7612e/fabric-debug-api-v1-1.0.4+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-dimensions-v1/5.1.19+47f74c985d/2d10026da0876c1e887b512b26d2813a1646c132/fabric-dimensions-v1-5.1.19+47f74c985d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-entity-events-v1/6.0.4+3434d6d95d/731754a9bdfc6784a41d8fb17cd6c08f58fe31e0/fabric-entity-events-v1-6.0.4+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-events-interaction-v0/5.3.7+b9b88df45d/bb48236344859461366565b719766f60e12fbaa5/fabric-events-interaction-v0-5.3.7+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-game-rule-api-v1/4.0.10+3434d6d95d/3f73b9e94995f6f8a0d38955b98b67ac8d6bb089/fabric-game-rule-api-v1-4.0.10+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-gametest-api-v1/4.0.33+3434d6d95d/5d86ccd1fded7b5fd0f6982e01a60305346528ae/fabric-gametest-api-v1-4.0.33+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-item-api-v1/14.7.0+cf6bc2db5d/9d9e319928f67f49029c86ae56d0414997a534ac/fabric-item-api-v1-14.7.0+cf6bc2db5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-recipe-api-v1/10.0.9+b9b88df45d/5d9592d00e5971ccfd77d3cc77b94268fd471ca9/fabric-recipe-api-v1-10.0.9+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-model-loading-api-v1/8.0.35+fcdff87f5d/51079fee66e5b86d8092981bb1cd19d40a97491e/fabric-model-loading-api-v1-8.0.35+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-indigo/9.1.23+b9d63e335d/d3277e5c11edc7f939ac3ed7f189de56905561c7/fabric-renderer-indigo-9.1.23+b9d63e335d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-api-v1/17.0.15+79385d0b5d/48172c900e57dbf125490cd132e04fdfdecac7e8/fabric-renderer-api-v1-17.0.15+79385d0b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-v1/27.0.14+901a437c5d/b7b356249f2c16fa58410e8c7694c75f0468a403/fabric-rendering-v1-27.0.14+901a437c5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-lifecycle-events-v1/4.1.9+ffef5f675d/4184b98a6c1dbfcf6c63dab29cf7f5812d9eaf73/fabric-lifecycle-events-v1-4.1.9+ffef5f675d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-loot-api-v3/4.0.8+4068fd645d/3f74e49f671c5ef812512b9ff6ca35a531f06cf7/fabric-loot-api-v3-4.0.8+4068fd645d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-menu-api-v1/2.0.28+ed66f0a35d/16aeebb1d0a85cc8a3bd059becbfb25219acef1c/fabric-menu-api-v1-2.0.28+ed66f0a35d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-message-api-v1/7.0.10+3434d6d95d/5b224f019d030f7bb70584866f4f6329fa9a21b3/fabric-message-api-v1-7.0.10+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-client-gametest-api-v1/6.0.8+4be74c3f5d/8e7f6093950eb25e02ec35be8de49778f8b209fa/fabric-client-gametest-api-v1-6.0.8+4be74c3f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-particles-v1/5.0.25+3434d6d95d/ad3a112c42ba7dd77f477c400ab959641ac7c91/fabric-particles-v1-5.0.25+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-object-builder-api-v1/24.1.10+3434d6d95d/de90a874171237d51cc72ca7e5476f38fab1930/fabric-object-builder-api-v1-24.1.10+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-registry-sync-v0/8.0.2+1ca9f6365d/9163aa6c5b0c7780f387be085dc7e64336a812d3/fabric-registry-sync-v0-8.0.2+1ca9f6365d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-networking-api-v1/6.3.9+b9b88df45d/7280f2da0e0bb097faf7c70538237f627d53b132/fabric-networking-api-v1-6.3.9+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-permission-api-v1/1.0.8+fcdff87f5d/b5ffb6d1e882755032aa6b79265e32699be57c88/fabric-permission-api-v1-1.0.8+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-fluids-v1/6.0.6+3434d6d95d/f346710e5fb0751998cb84d4772b1b2827e1ad57/fabric-rendering-fluids-v1-6.0.6+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-screen-api-v1/5.2.4+48607d035d/43207d0cbe1a0098cc0281b62a9a246f05771f9d/fabric-screen-api-v1-5.2.4+48607d035d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-tag-api-v1/2.1.10+fcdff87f5d/6b70d67fcea94ef97a08cda0d7810fd89238a83/fabric-tag-api-v1-2.1.10+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v0/3.3.26+4fc5413f5d/2fd2238d86a13d9f43244d030ae0a33ee8e4d092/fabric-resource-loader-v0-3.3.26+4fc5413f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v1/3.0.4+fcdff87f5d/23991cd88d413af9c9bc9fdaa43e1a4f7156917a/fabric-resource-loader-v1-3.0.4+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-base/2.0.6+fcdff87f5d/449053de5093613bbdf6d439bedd431a7ad77da2/fabric-api-base-2.0.6+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-biome-api-v1/20.1.0+c6aa69a85d/ecfb25242648597911c734d78b233ac0aafe68d4/fabric-biome-api-v1-20.1.0+c6aa69a85d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-getter-api-v2/2.0.9+3434d6d95d/56fd2980cfdb2e557bd51dfa743d92bb7befcdb6/fabric-block-getter-api-v2-2.0.9+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-crash-report-info-v1/1.0.7+fcdff87f5d/a5531952f47841e359bc2ca8cb807add8c76c5c5/fabric-crash-report-info-v1-1.0.7+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-key-mapping-api-v1/2.0.8+3434d6d95d/89eb86ef13d05ebc9f725f0c55d9db69abc6fc06/fabric-key-mapping-api-v1-2.0.8+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-conditions-api-v1/6.2.0+0d124ae85d/bf3ef3a1aa93f1f80bdaee508fa03ec9461e9b1f/fabric-resource-conditions-api-v1-6.2.0+0d124ae85d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-serialization-api-v1/2.0.7+74ed1ea55d/6461e300b93b46986d74f092660dd9d39a1125c0/fabric-serialization-api-v1-2.0.7+74ed1ea55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-sound-api-v1/2.0.7+3434d6d95d/59e460c1b9e943d662fd0827f0461ff60b7f23d1/fabric-sound-api-v1-2.0.7+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transitive-access-wideners-v1/8.1.16+52268a0e5d/8322e1bc6d3e3993dce826a41f4a199944269bcb/fabric-transitive-access-wideners-v1-8.1.16+52268a0e5d.jar:/home/runner/work/printer-driver-notes/printer-driver-notes/build/classes/java/main:/home/runner/work/printer-driver-notes/printer-driver-notes/build/resources/main)
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 12 more
+[13:59:57] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, vanilla, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, girlfriend-mod, iris, sodium
+[13:59:57] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[13:59:57] [Worker-Main-3/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[13:59:57] [Worker-Main-1/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[13:59:58] [Worker-Main-3/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[13:59:58] [Render thread/INFO] (Sodium-GlSurface) Thread[#3,Render thread,5,main]
+[13:59:58] [Render thread/INFO] (Sodium-GlSurface) OpenGL Vendor: Mesa
+[13:59:58] [Render thread/INFO] (Sodium-GlSurface) OpenGL Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+[13:59:58] [Render thread/INFO] (Sodium-GlSurface) OpenGL Version: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[14:00:03] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:274)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:149)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:121)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:110)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1240)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$282(Minecraft.java:967)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$282$283(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zki000$fabric-client-gametest-api-v1$onRun(Minecraft.java:6228)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 4096x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[14:00:03] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[14:00:03] [Render thread/INFO] (Iris) Creating pipeline for dimension minecraft:overworld
+[14:00:03] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[14:00:05] [Test thread/INFO] (girlfriend-mod) GF CHECK his_mods asked=sodium+iris sodium=true iris=true flawlessFrames=true PASS
+[14:00:05] [Test thread/INFO] (girlfriend-mod) GF CHECK backend asked=OpenGL got=OpenGL PASS
+[14:00:07] [Worker-Main-3/INFO] (Minecraft) Loaded 1867 advancements
+[14:00:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@7b6591c4
+[14:00:07] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 1.038 ms
+[14:00:07] [Server thread/INFO] (girlfriend-mod) [girlfriend content] loaded 296 animations, 101 interactions, 31 conversations, 4 body parts, 94 chat topics, 273 clothes
+[14:00:07] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.3
+[14:00:07] [Server thread/INFO] (Minecraft) Generating keypair
+[14:00:07] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[14:00:08] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[14:00:08] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:00:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[14:00:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[14:00:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[14:00:08] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:09] [Server thread/INFO] (Minecraft) Time elapsed: 1375 ms
+[14:00:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:09] [Server thread/INFO] (Minecraft) Player0[local:E:b6a798d7] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[14:00:09] [Server thread/INFO] (Minecraft) System chat: Player0 joined the game
+[14:00:09] [Server thread/INFO] (Minecraft) Changing view distance to 12, from 10
+[14:00:09] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[14:00:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:09] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[14:00:09] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Girlfriend shortcuts: G her menu (from anywhere nearby) · H call her · J follow / wait · 1-9 answer in a scene · sneak + right-click furniture to turn it · ⚙ in her menu for settings
+[14:00:09] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ New: /girlfriend city builds a town (best on a flat world) · the Road Planner lays roads between two clicks · Pics and ✦ in her menu for your album and memories · look at her to see what she's up to
+[14:00:09] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ New: K opens the travel menu (home, city, penthouse, casino, airport, call your car or jet) · a minimap shows while you drive · the bartender pours free drinks: hand her one
+[14:00:09] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ New: 📍 in the travel menu marks your GPS, then N in the car lets her drive you there · B honks · Pink Customs (paint, neon underglow, horns) · the Night Heart Club · a helicopter on the penthouse · /girlfriend race for street races
+[14:00:09] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ New: crash or run a red light in the city and the police chase you (lose them, or respray at Pink Customs) · /girlfriend job for courier deliveries · /girlfriend date and she picks a date spot · both are in the travel menu (K)
+[14:00:09] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[14:00:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:09] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[14:00:09] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[14:00:09] [Render thread/WARN] (Minecraft) Requested post effect does not exist: minecraft:end_of_frame
+[14:00:10] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[14:00:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:10] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[14:00:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:10] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[14:00:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@4d5b93f9
+[14:00:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[14:00:11] [Test thread/INFO] (girlfriend-mod) GF render distance after the world opened: 12 (viewArea)
+[14:00:11] [Render thread/INFO] (girlfriend-mod) GF render distance 12 chunks, viewArea
+[14:00:16] [Test thread/INFO] (girlfriend-mod) GF PLAN all, part 1/7
+[14:00:16] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hiii! Over here!
+[14:00:16] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2053ms or 41 ticks behind
+[14:00:19] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[14:00:19] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS back_hug: started
+[14:00:22] [Test thread/INFO] (girlfriend-mod) GF settle methods: context=[close getWorldSave getServer getConnection toString hashCode getClass notify notifyAll wait ] levelRenderer=[hasRenderedAllSections isChunkRenderingUsingMultiDrawIndirect hashCode ]
+[14:00:23] [Test thread/INFO] (girlfriend-mod) GF SHOT back_hug allDrawn=true chunks=636/625 inView=4
+[14:00:23] [Test thread/INFO] (girlfriend-mod) GF CAM back_hug_0_as_you_see_it clear
+[14:00:23] [Test thread/INFO] (girlfriend-mod) GF CAM back_hug_1_south moved yaw=50 pitch=38
+[14:00:24] [Test thread/INFO] (girlfriend-mod) GF CAM back_hug_2_west moved yaw=90 pitch=38
+[14:00:24] [Test thread/INFO] (girlfriend-mod) GF CAM back_hug_3_north moved yaw=180 pitch=38
+[14:00:24] [Test thread/INFO] (girlfriend-mod) GF CAM back_hug_4_east moved yaw=270 pitch=38
+[14:00:24] [Test thread/INFO] (girlfriend-mod) GF CAM back_hug_5_above blocked free=4.2/4.2
+[14:00:24] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS bar_night: started
+[14:00:25] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Ooh, it's pink! Everything should be pink.
+[14:00:28] [Test thread/INFO] (girlfriend-mod) GF SHOT bar_night allDrawn=true chunks=637/625 inView=4
+[14:00:28] [Test thread/INFO] (girlfriend-mod) GF CAM bar_night_0_as_you_see_it clear
+[14:00:28] [Test thread/INFO] (girlfriend-mod) GF CAM bar_night_1_south moved yaw=-25 pitch=58
+[14:00:28] [Test thread/INFO] (girlfriend-mod) GF CAM bar_night_2_west moved yaw=210 pitch=58
+[14:00:29] [Test thread/INFO] (girlfriend-mod) GF CAM bar_night_3_north moved yaw=205 pitch=58
+[14:00:29] [Test thread/INFO] (girlfriend-mod) GF CAM bar_night_4_east moved yaw=320 pitch=38
+[14:00:29] [Test thread/INFO] (girlfriend-mod) GF CAM bar_night_5_above blocked free=4.2/4.2
+[14:00:29] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS beach_day: started
+[14:00:33] [Test thread/INFO] (girlfriend-mod) GF SHOT beach_day allDrawn=true chunks=637/625 inView=4
+[14:00:33] [Test thread/INFO] (girlfriend-mod) GF CAM beach_day_0_as_you_see_it clear
+[14:00:33] [Test thread/INFO] (girlfriend-mod) GF CAM beach_day_1_south moved yaw=0 pitch=38
+[14:00:33] [Test thread/INFO] (girlfriend-mod) GF CAM beach_day_2_west moved yaw=210 pitch=58
+[14:00:34] [Test thread/INFO] (girlfriend-mod) GF CAM beach_day_3_north moved yaw=180 pitch=38
+[14:00:34] [Test thread/INFO] (girlfriend-mod) GF CAM beach_day_4_east moved yaw=270 pitch=38
+[14:00:34] [Test thread/INFO] (girlfriend-mod) GF CAM beach_day_5_above blocked free=4.2/4.2
+[14:00:34] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Back in my usual clothes~
+[14:00:34] [Server thread/INFO] (girlfriend-mod) GF CHECK beach_house started=true built=BlockPos{x=-15, y=140, z=-15} inside=BlockPos{x=-10, y=141, z=1} door=Block{minecraft:pale_oak_door} PASS
+[14:00:37] [Render thread/INFO] (Minecraft) Loaded 3 advancements
+[14:00:38] [Test thread/INFO] (girlfriend-mod) GF SHOT beach_house_inside allDrawn=true chunks=637/625 inView=5
+[14:00:38] [Test thread/INFO] (girlfriend-mod) GF CAM beach_house_inside_0_as_you_see_it clear
+[14:00:38] [Test thread/INFO] (girlfriend-mod) GF CAM beach_house_inside_1_south moved yaw=0 pitch=58
+[14:00:38] [Test thread/INFO] (girlfriend-mod) GF CAM beach_house_inside_2_west moved yaw=65 pitch=58
+[14:00:39] [Test thread/INFO] (girlfriend-mod) GF CAM beach_house_inside_3_north moved yaw=180 pitch=58
+[14:00:39] [Test thread/INFO] (girlfriend-mod) GF CAM beach_house_inside_4_east moved yaw=245 pitch=58
+[14:00:39] [Test thread/INFO] (girlfriend-mod) GF CAM beach_house_inside_5_above blocked free=3.8/4.2
+[14:00:40] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS bed_cuddle: started
+[14:00:43] [Test thread/INFO] (girlfriend-mod) GF SHOT bed_cuddle allDrawn=true chunks=637/625 inView=17
+[14:00:43] [Test thread/INFO] (girlfriend-mod) GF CAM bed_cuddle_0_as_you_see_it clear
+[14:00:43] [Test thread/INFO] (girlfriend-mod) GF CAM bed_cuddle_1_south moved yaw=0 pitch=38
+[14:00:44] [Test thread/INFO] (girlfriend-mod) GF CAM bed_cuddle_2_west moved yaw=210 pitch=58
+[14:00:44] [Test thread/INFO] (girlfriend-mod) GF CAM bed_cuddle_3_north moved yaw=180 pitch=38
+[14:00:44] [Test thread/INFO] (girlfriend-mod) GF CAM bed_cuddle_4_east moved yaw=270 pitch=38
+[14:00:44] [Test thread/INFO] (girlfriend-mod) GF CAM bed_cuddle_5_above blocked free=4.2/4.2
+[14:00:45] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS bed_kneel: started
+[14:00:46] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hi~
+[14:00:48] [Test thread/INFO] (girlfriend-mod) GF SHOT bed_kneel_held allDrawn=true chunks=637/625 inView=17
+[14:00:48] [Test thread/INFO] (girlfriend-mod) GF CAM bed_kneel_held_0_as_you_see_it clear
+[14:00:48] [Test thread/INFO] (girlfriend-mod) GF CAM bed_kneel_held_1_south moved yaw=50 pitch=38
+[14:00:49] [Test thread/INFO] (girlfriend-mod) GF CAM bed_kneel_held_2_west moved yaw=90 pitch=38
+[14:00:49] [Test thread/INFO] (girlfriend-mod) GF CAM bed_kneel_held_3_north moved yaw=180 pitch=38
+[14:00:49] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: *blushing* ...Keep going.
+[14:00:49] [Test thread/INFO] (girlfriend-mod) GF CAM bed_kneel_held_4_east moved yaw=270 pitch=38
+[14:00:49] [Test thread/INFO] (girlfriend-mod) GF CAM bed_kneel_held_5_above blocked free=4.2/4.2
+[14:00:50] [Render thread/INFO] (Minecraft) [System] [CHAT] §2[Dealer Vivian]§r Evening, you two. Place your bets.
+[14:00:53] [Test thread/INFO] (girlfriend-mod) GF SHOT blackjack_hand allDrawn=true chunks=637/625 inView=67
+[14:00:53] [Test thread/INFO] (girlfriend-mod) GF CAM blackjack_hand_0_as_you_see_it clear
+[14:00:54] [Test thread/INFO] (girlfriend-mod) GF CAM blackjack_hand_1_south moved yaw=-25 pitch=58
+[14:00:54] [Test thread/INFO] (girlfriend-mod) GF CAM blackjack_hand_2_west moved yaw=210 pitch=58
+[14:00:54] [Test thread/INFO] (girlfriend-mod) GF CAM blackjack_hand_3_north moved yaw=205 pitch=58
+[14:00:54] [Test thread/INFO] (girlfriend-mod) GF CAM blackjack_hand_4_east moved yaw=270 pitch=38
+[14:00:54] [Test thread/INFO] (girlfriend-mod) GF CAM blackjack_hand_5_above blocked free=4.2/4.2
+[14:00:55] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS board_game: started
+[14:00:55] [Render thread/INFO] (Minecraft) [System] [CHAT] §2[Dealer Vivian]§r Thanks for playing. Come back soon.
+[14:00:59] [Test thread/INFO] (girlfriend-mod) GF SHOT board_game allDrawn=true chunks=637/625 inView=7
+[14:00:59] [Test thread/INFO] (girlfriend-mod) GF CAM board_game_0_as_you_see_it clear
+[14:00:59] [Test thread/INFO] (girlfriend-mod) GF CAM board_game_1_south moved yaw=80 pitch=58
+[14:01:00] [Test thread/INFO] (girlfriend-mod) GF CAM board_game_2_west moved yaw=90 pitch=58
+[14:01:00] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hehe, sorry~ not sorry.
+[14:01:00] [Test thread/INFO] (girlfriend-mod) GF CAM board_game_3_north moved yaw=260 pitch=58
+[14:01:00] [Test thread/INFO] (girlfriend-mod) GF CAM board_game_4_east moved yaw=270 pitch=58
+[14:01:00] [Test thread/INFO] (girlfriend-mod) GF CAM board_game_5_above moved yaw=70 pitch=75
+[14:01:01] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS car_stargaze: started
+[14:01:05] [Test thread/INFO] (girlfriend-mod) GF SHOT car_stargaze allDrawn=true chunks=637/625 inView=17
+[14:01:05] [Test thread/INFO] (girlfriend-mod) GF CAM car_stargaze_0_as_you_see_it clear
+[14:01:05] [Test thread/INFO] (girlfriend-mod) GF CAM car_stargaze_1_south moved yaw=0 pitch=38
+[14:01:06] [Test thread/INFO] (girlfriend-mod) GF CAM car_stargaze_2_west moved yaw=140 pitch=38
+[14:01:06] [Test thread/INFO] (girlfriend-mod) GF CAM car_stargaze_3_north moved yaw=180 pitch=38
+[14:01:06] [Test thread/INFO] (girlfriend-mod) GF CAM car_stargaze_4_east moved yaw=270 pitch=38
+[14:01:06] [Test thread/INFO] (girlfriend-mod) GF CAM car_stargaze_5_above blocked free=4.2/4.2
+[14:01:07] [Server thread/INFO] (girlfriend-mod) [girlfriend] bunny Mochi -> sit (noAi=false, onGround=false)
+[14:01:10] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hi!
+[14:01:11] [Test thread/INFO] (girlfriend-mod) GF SHOT check_bunny_sit allDrawn=true chunks=637/625 inView=83
+[14:01:11] [Test thread/INFO] (girlfriend-mod) GF CAM check_bunny_sit_0_as_you_see_it clear
+[14:01:11] [Test thread/INFO] (girlfriend-mod) GF CAM check_bunny_sit_1_south moved yaw=0 pitch=58
+[14:01:12] [Test thread/INFO] (girlfriend-mod) GF CAM check_bunny_sit_2_west moved yaw=115 pitch=58
+[14:01:12] [Test thread/INFO] (girlfriend-mod) GF CAM check_bunny_sit_3_north moved yaw=180 pitch=58
+[14:01:12] [Test thread/INFO] (girlfriend-mod) GF CAM check_bunny_sit_4_east moved yaw=295 pitch=58
+[14:01:12] [Test thread/INFO] (girlfriend-mod) GF CAM check_bunny_sit_5_above moved yaw=45 pitch=75
+[14:01:12] [Server thread/INFO] (girlfriend-mod) GF CHECK bunny_sit moved=0.00 noAi=true PASS
+[14:01:13] [Server thread/INFO] (girlfriend-mod) GF CHECK matching said='*holds up two outfits* I made us MATCHING outfits!! Put yours on, put yours on~ 💕 (and here's your couple ring, mine's on already)' pieces=2 ring=1 herTee=true jewelry=ring PASS
+[14:01:13] [Render thread/INFO] (Minecraft) Loaded 5 advancements
+[14:01:17] [Test thread/INFO] (girlfriend-mod) GF SHOT check_matching allDrawn=true chunks=637/625 inView=15
+[14:01:17] [Test thread/INFO] (girlfriend-mod) GF CAM check_matching_0_as_you_see_it clear
+[14:01:17] [Test thread/INFO] (girlfriend-mod) GF CAM check_matching_1_south moved yaw=0 pitch=58
+[14:01:18] [Test thread/INFO] (girlfriend-mod) GF CAM check_matching_2_west moved yaw=90 pitch=58
+[14:01:18] [Test thread/INFO] (girlfriend-mod) GF CAM check_matching_3_north moved yaw=180 pitch=58
+[14:01:18] [Test thread/INFO] (girlfriend-mod) GF CAM check_matching_4_east moved yaw=270 pitch=58
+[14:01:18] [Test thread/INFO] (girlfriend-mod) GF CAM check_matching_5_above moved yaw=45 pitch=75
+[14:01:19] [Server thread/INFO] (girlfriend-mod) GF CHECK video_cam saved video_cam.png sitting=true colours=20 PASS
+[14:01:22] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I love our little life. The house, the garden, the mornings. You.
+[14:01:23] [Test thread/INFO] (girlfriend-mod) GF SHOT check_video_cam allDrawn=true chunks=637/625 inView=18
+[14:01:23] [Test thread/INFO] (girlfriend-mod) GF CAM check_video_cam_0_as_you_see_it clear
+[14:01:23] [Test thread/INFO] (girlfriend-mod) GF CAM check_video_cam_1_south moved yaw=0 pitch=58
+[14:01:24] [Test thread/INFO] (girlfriend-mod) GF CAM check_video_cam_2_west moved yaw=90 pitch=58
+[14:01:24] [Test thread/INFO] (girlfriend-mod) GF CAM check_video_cam_3_north moved yaw=180 pitch=58
+[14:01:24] [Test thread/INFO] (girlfriend-mod) GF CAM check_video_cam_4_east moved yaw=270 pitch=58
+[14:01:24] [Test thread/INFO] (girlfriend-mod) GF CAM check_video_cam_5_above moved yaw=45 pitch=75
+[14:01:25] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS cheek_kiss: started
+[14:01:29] [Test thread/INFO] (girlfriend-mod) GF SHOT cheek_kiss allDrawn=true chunks=637/625 inView=17
+[14:01:29] [Test thread/INFO] (girlfriend-mod) GF CAM cheek_kiss_0_as_you_see_it clear
+[14:01:29] [Test thread/INFO] (girlfriend-mod) GF CAM cheek_kiss_1_south moved yaw=25 pitch=58
+[14:01:30] [Test thread/INFO] (girlfriend-mod) GF CAM cheek_kiss_2_west moved yaw=90 pitch=58
+[14:01:30] [Test thread/INFO] (girlfriend-mod) GF CAM cheek_kiss_3_north moved yaw=180 pitch=58
+[14:01:30] [Test thread/INFO] (girlfriend-mod) GF CAM cheek_kiss_4_east moved yaw=270 pitch=58
+[14:01:30] [Test thread/INFO] (girlfriend-mod) GF CAM cheek_kiss_5_above moved yaw=45 pitch=75
+[14:01:31] [Server thread/INFO] (girlfriend-mod) GF CHECK close_piggy -> started (riding=false)
+[14:01:31] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Comfy... onward!
+[14:01:35] [Test thread/INFO] (girlfriend-mod) GF SHOT close_piggy allDrawn=true chunks=637/625 inView=7
+[14:01:35] [Test thread/INFO] (girlfriend-mod) GF CAM close_piggy_0_as_you_see_it clear
+[14:01:35] [Test thread/INFO] (girlfriend-mod) GF CAM close_piggy_1_south moved yaw=0 pitch=58
+[14:01:36] [Test thread/INFO] (girlfriend-mod) GF CAM close_piggy_2_west moved yaw=90 pitch=58
+[14:01:36] [Test thread/INFO] (girlfriend-mod) GF CAM close_piggy_3_north moved yaw=100 pitch=58
+[14:01:36] [Test thread/INFO] (girlfriend-mod) GF CAM close_piggy_4_east moved yaw=350 pitch=58
+[14:01:36] [Test thread/INFO] (girlfriend-mod) GF CAM close_piggy_5_above blocked free=4.2/4.2
+[14:01:36] [Server thread/INFO] (girlfriend-mod) GF CHECK close_piggy closeness=3 riding=false dist=0.36 PASS
+[14:01:37] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS cook_together: started
+[14:01:41] [Test thread/INFO] (girlfriend-mod) GF SHOT cook_together allDrawn=true chunks=637/625 inView=7
+[14:01:41] [Test thread/INFO] (girlfriend-mod) GF CAM cook_together_0_as_you_see_it clear
+[14:01:41] [Test thread/INFO] (girlfriend-mod) GF CAM cook_together_1_south moved yaw=0 pitch=38
+[14:01:42] [Test thread/INFO] (girlfriend-mod) GF CAM cook_together_2_west moved yaw=140 pitch=38
+[14:01:42] [Test thread/INFO] (girlfriend-mod) GF CAM cook_together_3_north moved yaw=180 pitch=38
+[14:01:42] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hey, partner~
+[14:01:42] [Test thread/INFO] (girlfriend-mod) GF CAM cook_together_4_east moved yaw=270 pitch=38
+[14:01:42] [Test thread/INFO] (girlfriend-mod) GF CAM cook_together_5_above blocked free=4.2/4.2
+[14:01:43] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS couch_cuddle: started
+[14:01:47] [Test thread/INFO] (girlfriend-mod) GF SHOT couch_cuddle allDrawn=true chunks=637/625 inView=7
+[14:01:47] [Test thread/INFO] (girlfriend-mod) GF CAM couch_cuddle_0_as_you_see_it clear
+[14:01:47] [Test thread/INFO] (girlfriend-mod) GF CAM couch_cuddle_1_south moved yaw=0 pitch=38
+[14:01:47] [Test thread/INFO] (girlfriend-mod) GF CAM couch_cuddle_2_west moved yaw=140 pitch=38
+[14:01:48] [Test thread/INFO] (girlfriend-mod) GF CAM couch_cuddle_3_north moved yaw=180 pitch=38
+[14:01:48] [Test thread/INFO] (girlfriend-mod) GF CAM couch_cuddle_4_east moved yaw=270 pitch=38
+[14:01:48] [Test thread/INFO] (girlfriend-mod) GF CAM couch_cuddle_5_above blocked free=4.2/4.2
+[14:01:49] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS couch_lap_lie: started
+[14:01:53] [Test thread/INFO] (girlfriend-mod) GF SHOT couch_lap_lie allDrawn=true chunks=637/625 inView=7
+[14:01:53] [Test thread/INFO] (girlfriend-mod) GF CAM couch_lap_lie_0_as_you_see_it clear
+[14:01:53] [Test thread/INFO] (girlfriend-mod) GF CAM couch_lap_lie_1_south moved yaw=0 pitch=58
+[14:01:54] [Test thread/INFO] (girlfriend-mod) GF CAM couch_lap_lie_2_west moved yaw=10 pitch=58
+[14:01:54] [Test thread/INFO] (girlfriend-mod) GF CAM couch_lap_lie_3_north moved yaw=180 pitch=58
+[14:01:54] [Test thread/INFO] (girlfriend-mod) GF CAM couch_lap_lie_4_east moved yaw=220 pitch=58
+[14:01:54] [Test thread/INFO] (girlfriend-mod) GF CAM couch_lap_lie_5_above moved yaw=-5 pitch=75
+[14:01:55] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS counter_sit: started
+[14:01:59] [Test thread/INFO] (girlfriend-mod) GF SHOT counter_sit allDrawn=true chunks=637/625 inView=7
+[14:01:59] [Test thread/INFO] (girlfriend-mod) GF CAM counter_sit_0_as_you_see_it clear
+[14:01:59] [Test thread/INFO] (girlfriend-mod) GF CAM counter_sit_1_south moved yaw=0 pitch=58
+[14:02:00] [Test thread/INFO] (girlfriend-mod) GF CAM counter_sit_2_west moved yaw=40 pitch=58
+[14:02:00] [Test thread/INFO] (girlfriend-mod) GF CAM counter_sit_3_north moved yaw=360 pitch=58
+[14:02:00] [Test thread/INFO] (girlfriend-mod) GF CAM counter_sit_4_east moved yaw=320 pitch=58
+[14:02:00] [Test thread/INFO] (girlfriend-mod) GF CAM counter_sit_5_above blocked free=4.2/4.2
+[14:02:01] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS dance: started
+[14:02:05] [Test thread/INFO] (girlfriend-mod) GF SHOT dance allDrawn=true chunks=637/625 inView=17
+[14:02:05] [Test thread/INFO] (girlfriend-mod) GF CAM dance_0_as_you_see_it clear
+[14:02:05] [Test thread/INFO] (girlfriend-mod) GF CAM dance_1_south moved yaw=120 pitch=58
+[14:02:05] [Test thread/INFO] (girlfriend-mod) GF CAM dance_2_west moved yaw=115 pitch=58
+[14:02:06] [Test thread/INFO] (girlfriend-mod) GF CAM dance_3_north moved yaw=230 pitch=38
+[14:02:06] [Test thread/INFO] (girlfriend-mod) GF CAM dance_4_east moved yaw=245 pitch=58
+[14:02:06] [Test thread/INFO] (girlfriend-mod) GF CAM dance_5_above blocked free=4.2/4.2
+[14:02:07] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS date_stargaze: started
+[14:02:07] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Wow... look at all the stars.
+[14:02:11] [Test thread/INFO] (girlfriend-mod) GF SHOT date_stargaze allDrawn=true chunks=637/625 inView=7
+[14:02:11] [Test thread/INFO] (girlfriend-mod) GF CAM date_stargaze_0_as_you_see_it clear
+[14:02:11] [Test thread/INFO] (girlfriend-mod) GF CAM date_stargaze_1_south moved yaw=0 pitch=38
+[14:02:11] [Test thread/INFO] (girlfriend-mod) GF CAM date_stargaze_2_west moved yaw=210 pitch=58
+[14:02:12] [Test thread/INFO] (girlfriend-mod) GF CAM date_stargaze_3_north moved yaw=180 pitch=38
+[14:02:12] [Test thread/INFO] (girlfriend-mod) GF CAM date_stargaze_4_east moved yaw=270 pitch=38
+[14:02:12] [Test thread/INFO] (girlfriend-mod) GF CAM date_stargaze_5_above blocked free=4.2/4.2
+[14:02:12] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS date_walk: started
+[14:02:16] [Render thread/INFO] (Minecraft) Loaded 6 advancements
+[14:02:17] [Test thread/INFO] (girlfriend-mod) GF SHOT date_walk allDrawn=true chunks=637/625 inView=7
+[14:02:17] [Test thread/INFO] (girlfriend-mod) GF CAM date_walk_0_as_you_see_it clear
+[14:02:17] [Test thread/INFO] (girlfriend-mod) GF CAM date_walk_1_south moved yaw=0 pitch=38
+[14:02:17] [Test thread/INFO] (girlfriend-mod) GF CAM date_walk_2_west moved yaw=90 pitch=38
+[14:02:17] [Test thread/INFO] (girlfriend-mod) GF CAM date_walk_3_north moved yaw=180 pitch=38
+[14:02:18] [Test thread/INFO] (girlfriend-mod) GF CAM date_walk_4_east moved yaw=270 pitch=38
+[14:02:18] [Test thread/INFO] (girlfriend-mod) GF CAM date_walk_5_above blocked free=4.2/4.2
+[14:02:18] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS dinner: started
+[14:02:19] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Itadakimasu~!
+[14:02:23] [Test thread/INFO] (girlfriend-mod) GF SHOT dinner allDrawn=true chunks=637/625 inView=7
+[14:02:23] [Test thread/INFO] (girlfriend-mod) GF CAM dinner_0_as_you_see_it clear
+[14:02:23] [Test thread/INFO] (girlfriend-mod) GF CAM dinner_1_south moved yaw=80 pitch=58
+[14:02:23] [Test thread/INFO] (girlfriend-mod) GF CAM dinner_2_west moved yaw=90 pitch=58
+[14:02:23] [Test thread/INFO] (girlfriend-mod) GF CAM dinner_3_north moved yaw=260 pitch=58
+[14:02:24] [Test thread/INFO] (girlfriend-mod) GF CAM dinner_4_east moved yaw=270 pitch=58
+[14:02:24] [Test thread/INFO] (girlfriend-mod) GF CAM dinner_5_above moved yaw=70 pitch=75
+[14:02:27] [Render thread/INFO] (girlfriend-mod) GF DREAM drawing the dream (she's beside you)
+[14:02:27] [Render thread/INFO] (girlfriend-mod) GF CHECK dream ready: asleep beside her PASS
+[14:02:29] [Test thread/INFO] (girlfriend-mod) GF SHOT dream_together allDrawn=true chunks=624/625 inView=8
+[14:02:29] [Test thread/INFO] (girlfriend-mod) GF CAM dream_together_0_as_you_see_it clear
+[14:02:29] [Test thread/INFO] (girlfriend-mod) GF CAM dream_together_1_south blocked free=3.6/3.6
+[14:02:29] [Test thread/INFO] (girlfriend-mod) GF CAM dream_together_2_west blocked free=3.6/3.6
+[14:02:29] [Test thread/INFO] (girlfriend-mod) GF CAM dream_together_3_north blocked free=3.6/3.6
+[14:02:29] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Pink and gold and purple, just so one boy would look up and smile.
+[14:02:29] [Test thread/INFO] (girlfriend-mod) GF CAM dream_together_4_east blocked free=3.6/3.6
+[14:02:30] [Test thread/INFO] (girlfriend-mod) GF CAM dream_together_5_above blocked free=1.8/4.2
+[14:02:30] [Server thread/INFO] (girlfriend-mod) GF CHECK dream_together sleeping=true herSession=sleep_together_left PASS
+[14:02:30] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hi~
+[14:02:35] [Test thread/INFO] (girlfriend-mod) GF SHOT eyes_figure_max allDrawn=true chunks=637/625 inView=30
+[14:02:35] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_max_0_as_you_see_it clear
+[14:02:35] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_max_1_south moved yaw=0 pitch=58
+[14:02:35] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_max_2_west moved yaw=90 pitch=58
+[14:02:35] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_max_3_north moved yaw=180 pitch=58
+[14:02:35] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_max_4_east moved yaw=270 pitch=58
+[14:02:36] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_max_5_above moved yaw=45 pitch=75
+[14:02:36] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:36] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:36] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:37] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hi~
+[14:02:41] [Test thread/INFO] (girlfriend-mod) GF SHOT eyes_figure_tee allDrawn=true chunks=637/625 inView=30
+[14:02:41] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_tee_0_as_you_see_it clear
+[14:02:41] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_tee_1_south moved yaw=0 pitch=58
+[14:02:41] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_tee_2_west moved yaw=90 pitch=58
+[14:02:42] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_tee_3_north moved yaw=180 pitch=58
+[14:02:42] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_tee_4_east moved yaw=270 pitch=58
+[14:02:42] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_figure_tee_5_above moved yaw=45 pitch=75
+[14:02:42] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:42] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:42] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:47] [Test thread/INFO] (girlfriend-mod) GF SHOT eyes_glasses_blink allDrawn=true chunks=637/625 inView=30
+[14:02:47] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_glasses_blink_0_as_you_see_it clear
+[14:02:48] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_glasses_blink_1_south moved yaw=80 pitch=58
+[14:02:48] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_glasses_blink_2_west moved yaw=90 pitch=58
+[14:02:48] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_glasses_blink_3_north moved yaw=260 pitch=58
+[14:02:48] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_glasses_blink_4_east moved yaw=270 pitch=58
+[14:02:49] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_glasses_blink_5_above moved yaw=70 pitch=75
+[14:02:49] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=0
+[14:02:49] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=0
+[14:02:49] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:50] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hi~
+[14:02:54] [Test thread/INFO] (girlfriend-mod) GF SHOT eyes_right allDrawn=true chunks=637/625 inView=33
+[14:02:54] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_right_0_as_you_see_it clear
+[14:02:54] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_right_1_south moved yaw=0 pitch=58
+[14:02:54] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_right_2_west moved yaw=90 pitch=58
+[14:02:55] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_right_3_north moved yaw=180 pitch=58
+[14:02:55] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_right_4_east moved yaw=270 pitch=58
+[14:02:55] [Test thread/INFO] (girlfriend-mod) GF CAM eyes_right_5_above moved yaw=70 pitch=75
+[14:02:55] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:55] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:55] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:02:56] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS fashion_show: started
+[14:03:00] [Test thread/INFO] (girlfriend-mod) GF SHOT fashion_show allDrawn=true chunks=637/625 inView=7
+[14:03:00] [Test thread/INFO] (girlfriend-mod) GF CAM fashion_show_0_as_you_see_it clear
+[14:03:01] [Test thread/INFO] (girlfriend-mod) GF CAM fashion_show_1_south moved yaw=80 pitch=58
+[14:03:01] [Test thread/INFO] (girlfriend-mod) GF CAM fashion_show_2_west moved yaw=90 pitch=58
+[14:03:01] [Test thread/INFO] (girlfriend-mod) GF CAM fashion_show_3_north moved yaw=205 pitch=58
+[14:03:01] [Test thread/INFO] (girlfriend-mod) GF CAM fashion_show_4_east moved yaw=270 pitch=58
+[14:03:01] [Test thread/INFO] (girlfriend-mod) GF CAM fashion_show_5_above moved yaw=45 pitch=75
+[14:03:02] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS fire_pit: started
+[14:03:06] [Test thread/INFO] (girlfriend-mod) GF SHOT fire_pit allDrawn=true chunks=637/625 inView=7
+[14:03:06] [Test thread/INFO] (girlfriend-mod) GF CAM fire_pit_0_as_you_see_it clear
+[14:03:07] [Test thread/INFO] (girlfriend-mod) GF CAM fire_pit_1_south moved yaw=0 pitch=38
+[14:03:07] [Test thread/INFO] (girlfriend-mod) GF CAM fire_pit_2_west moved yaw=90 pitch=38
+[14:03:07] [Test thread/INFO] (girlfriend-mod) GF CAM fire_pit_3_north moved yaw=180 pitch=38
+[14:03:07] [Test thread/INFO] (girlfriend-mod) GF CAM fire_pit_4_east moved yaw=320 pitch=38
+[14:03:08] [Test thread/INFO] (girlfriend-mod) GF CAM fire_pit_5_above blocked free=4.2/4.2
+[14:03:08] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Let's do something fun today! Games? Pillow fight? Pleeease?
+[14:03:12] [Test thread/INFO] (girlfriend-mod) GF SHOT fireworks allDrawn=true chunks=637/625 inView=7
+[14:03:13] [Test thread/INFO] (girlfriend-mod) GF CAM fireworks_0_as_you_see_it clear
+[14:03:13] [Test thread/INFO] (girlfriend-mod) GF CAM fireworks_1_south moved yaw=180 pitch=58
+[14:03:13] [Test thread/INFO] (girlfriend-mod) GF CAM fireworks_2_west moved yaw=140 pitch=58
+[14:03:13] [Test thread/INFO] (girlfriend-mod) GF CAM fireworks_3_north moved yaw=155 pitch=58
+[14:03:13] [Test thread/INFO] (girlfriend-mod) GF CAM fireworks_4_east moved yaw=270 pitch=58
+[14:03:14] [Test thread/INFO] (girlfriend-mod) GF CAM fireworks_5_above blocked free=4.2/4.2
+[14:03:14] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS forehead_touch: started
+[14:03:19] [Test thread/INFO] (girlfriend-mod) GF SHOT forehead_touch allDrawn=true chunks=637/625 inView=7
+[14:03:19] [Test thread/INFO] (girlfriend-mod) GF CAM forehead_touch_0_as_you_see_it clear
+[14:03:19] [Test thread/INFO] (girlfriend-mod) GF CAM forehead_touch_1_south moved yaw=0 pitch=38
+[14:03:19] [Test thread/INFO] (girlfriend-mod) GF CAM forehead_touch_2_west moved yaw=90 pitch=38
+[14:03:19] [Test thread/INFO] (girlfriend-mod) GF CAM forehead_touch_3_north moved yaw=180 pitch=38
+[14:03:19] [Test thread/INFO] (girlfriend-mod) GF CAM forehead_touch_4_east moved yaw=270 pitch=38
+[14:03:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2008ms or 40 ticks behind
+[14:03:20] [Test thread/INFO] (girlfriend-mod) GF CAM forehead_touch_5_above blocked free=4.2/4.2
+[14:03:20] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS gaming_chair: started
+[14:03:25] [Test thread/INFO] (girlfriend-mod) GF SHOT gaming_chair allDrawn=true chunks=637/625 inView=7
+[14:03:25] [Test thread/INFO] (girlfriend-mod) GF CAM gaming_chair_0_as_you_see_it clear
+[14:03:25] [Test thread/INFO] (girlfriend-mod) GF CAM gaming_chair_1_south moved yaw=0 pitch=38
+[14:03:25] [Test thread/INFO] (girlfriend-mod) GF CAM gaming_chair_2_west moved yaw=90 pitch=38
+[14:03:25] [Test thread/INFO] (girlfriend-mod) GF CAM gaming_chair_3_north moved yaw=180 pitch=38
+[14:03:25] [Test thread/INFO] (girlfriend-mod) GF CAM gaming_chair_4_east moved yaw=270 pitch=38
+[14:03:26] [Test thread/INFO] (girlfriend-mod) GF CAM gaming_chair_5_above blocked free=4.2/4.2
+[14:03:26] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS good_morning: started
+[14:03:26] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: *blinks at you* ...you're still here. Good.
+[14:03:31] [Test thread/INFO] (girlfriend-mod) GF SHOT good_morning allDrawn=true chunks=637/625 inView=18
+[14:03:31] [Test thread/INFO] (girlfriend-mod) GF CAM good_morning_0_as_you_see_it clear
+[14:03:31] [Test thread/INFO] (girlfriend-mod) GF CAM good_morning_1_south moved yaw=0 pitch=38
+[14:03:31] [Test thread/INFO] (girlfriend-mod) GF CAM good_morning_2_west moved yaw=210 pitch=58
+[14:03:31] [Test thread/INFO] (girlfriend-mod) GF CAM good_morning_3_north moved yaw=180 pitch=38
+[14:03:32] [Test thread/INFO] (girlfriend-mod) GF CAM good_morning_4_east moved yaw=270 pitch=38
+[14:03:32] [Test thread/INFO] (girlfriend-mod) GF CAM good_morning_5_above blocked free=4.2/4.2
+[14:03:32] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS hammock: started
+[14:03:37] [Test thread/INFO] (girlfriend-mod) GF SHOT hammock allDrawn=true chunks=637/625 inView=19
+[14:03:37] [Test thread/INFO] (girlfriend-mod) GF CAM hammock_0_as_you_see_it clear
+[14:03:37] [Test thread/INFO] (girlfriend-mod) GF CAM hammock_1_south moved yaw=0 pitch=38
+[14:03:37] [Test thread/INFO] (girlfriend-mod) GF CAM hammock_2_west moved yaw=140 pitch=38
+[14:03:37] [Test thread/INFO] (girlfriend-mod) GF CAM hammock_3_north moved yaw=180 pitch=38
+[14:03:38] [Test thread/INFO] (girlfriend-mod) GF CAM hammock_4_east moved yaw=270 pitch=38
+[14:03:38] [Test thread/INFO] (girlfriend-mod) GF CAM hammock_5_above blocked free=4.2/4.2
+[14:03:38] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS headpat: started
+[14:03:43] [Test thread/INFO] (girlfriend-mod) GF SHOT headpat allDrawn=true chunks=637/625 inView=17
+[14:03:43] [Test thread/INFO] (girlfriend-mod) GF CAM headpat_0_as_you_see_it clear
+[14:03:43] [Test thread/INFO] (girlfriend-mod) GF CAM headpat_1_south moved yaw=0 pitch=58
+[14:03:43] [Test thread/INFO] (girlfriend-mod) GF CAM headpat_2_west moved yaw=90 pitch=58
+[14:03:43] [Test thread/INFO] (girlfriend-mod) GF CAM headpat_3_north moved yaw=180 pitch=58
+[14:03:44] [Test thread/INFO] (girlfriend-mod) GF CAM headpat_4_east moved yaw=270 pitch=58
+[14:03:44] [Test thread/INFO] (girlfriend-mod) GF CAM headpat_5_above moved yaw=45 pitch=75
+[14:03:44] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS her_collection: started
+[14:03:46] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: This one's a limited edition. Only 500 exist!...in the world!
+[14:03:48] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Kiss me under the fireworks?
+[14:03:49] [Test thread/INFO] (girlfriend-mod) GF SHOT her_collection allDrawn=true chunks=637/625 inView=7
+[14:03:49] [Test thread/INFO] (girlfriend-mod) GF CAM her_collection_0_as_you_see_it clear
+[14:03:49] [Test thread/INFO] (girlfriend-mod) GF CAM her_collection_1_south moved yaw=0 pitch=38
+[14:03:49] [Test thread/INFO] (girlfriend-mod) GF CAM her_collection_2_west moved yaw=140 pitch=38
+[14:03:49] [Test thread/INFO] (girlfriend-mod) GF CAM her_collection_3_north moved yaw=180 pitch=38
+[14:03:50] [Test thread/INFO] (girlfriend-mod) GF CAM her_collection_4_east moved yaw=270 pitch=38
+[14:03:50] [Test thread/INFO] (girlfriend-mod) GF CAM her_collection_5_above blocked free=4.2/4.2
+[14:03:50] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS highfive: started
+[14:03:55] [Test thread/INFO] (girlfriend-mod) GF SHOT highfive allDrawn=true chunks=637/625 inView=17
+[14:03:55] [Test thread/INFO] (girlfriend-mod) GF CAM highfive_0_as_you_see_it clear
+[14:03:55] [Test thread/INFO] (girlfriend-mod) GF CAM highfive_1_south moved yaw=-50 pitch=58
+[14:03:55] [Test thread/INFO] (girlfriend-mod) GF CAM highfive_2_west moved yaw=90 pitch=58
+[14:03:55] [Test thread/INFO] (girlfriend-mod) GF CAM highfive_3_north moved yaw=180 pitch=58
+[14:03:56] [Test thread/INFO] (girlfriend-mod) GF CAM highfive_4_east moved yaw=270 pitch=58
+[14:03:56] [Test thread/INFO] (girlfriend-mod) GF CAM highfive_5_above moved yaw=45 pitch=75
+[14:03:56] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS hold_face: started
+[14:03:57] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: *cups your face* ...I just wanted to look at you.
+[14:04:01] [Test thread/INFO] (girlfriend-mod) GF SHOT hold_face allDrawn=true chunks=637/625 inView=7
+[14:04:01] [Test thread/INFO] (girlfriend-mod) GF CAM hold_face_0_as_you_see_it clear
+[14:04:01] [Test thread/INFO] (girlfriend-mod) GF CAM hold_face_1_south moved yaw=0 pitch=38
+[14:04:01] [Test thread/INFO] (girlfriend-mod) GF CAM hold_face_2_west moved yaw=90 pitch=38
+[14:04:01] [Test thread/INFO] (girlfriend-mod) GF CAM hold_face_3_north moved yaw=180 pitch=38
+[14:04:02] [Test thread/INFO] (girlfriend-mod) GF CAM hold_face_4_east moved yaw=270 pitch=38
+[14:04:02] [Test thread/INFO] (girlfriend-mod) GF CAM hold_face_5_above blocked free=4.2/4.2
+[14:04:02] [Server thread/INFO] (girlfriend-mod) GF CHECK holiday christmas planned 14 things
+[14:04:07] [Test thread/INFO] (girlfriend-mod) GF SHOT holiday_christmas allDrawn=true chunks=637/625 inView=16
+[14:04:07] [Test thread/INFO] (girlfriend-mod) GF CAM holiday_christmas_0_as_you_see_it clear
+[14:04:07] [Test thread/INFO] (girlfriend-mod) GF CAM holiday_christmas_1_south moved yaw=120 pitch=58
+[14:04:07] [Test thread/INFO] (girlfriend-mod) GF CAM holiday_christmas_2_west moved yaw=140 pitch=58
+[14:04:08] [Test thread/INFO] (girlfriend-mod) GF CAM holiday_christmas_3_north moved yaw=180 pitch=58
+[14:04:08] [Test thread/INFO] (girlfriend-mod) GF CAM holiday_christmas_4_east moved yaw=220 pitch=58
+[14:04:08] [Test thread/INFO] (girlfriend-mod) GF CAM holiday_christmas_5_above blocked free=4.2/4.2
+[14:04:08] [Server thread/INFO] (girlfriend-mod) GF CHECK holiday christmas placed=14 PASS
+[14:04:09] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS hot_spring: started
+[14:04:09] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Splash time!
+[14:04:09] [Render thread/INFO] (Minecraft) Loaded 17 advancements
+[14:04:13] [Test thread/INFO] (girlfriend-mod) GF SHOT hot_spring allDrawn=true chunks=637/625 inView=7
+[14:04:13] [Test thread/INFO] (girlfriend-mod) GF CAM hot_spring_0_as_you_see_it clear
+[14:04:13] [Test thread/INFO] (girlfriend-mod) GF CAM hot_spring_1_south moved yaw=0 pitch=58
+[14:04:14] [Test thread/INFO] (girlfriend-mod) GF CAM hot_spring_2_west moved yaw=170 pitch=58
+[14:04:14] [Test thread/INFO] (girlfriend-mod) GF CAM hot_spring_3_north moved yaw=180 pitch=58
+[14:04:14] [Test thread/INFO] (girlfriend-mod) GF CAM hot_spring_4_east moved yaw=390 pitch=58
+[14:04:14] [Test thread/INFO] (girlfriend-mod) GF CAM hot_spring_5_above moved yaw=45 pitch=75
+[14:04:15] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS hug: started
+[14:04:17] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Our first hug~ I'm writing that down in my diary!
+[14:04:19] [Test thread/INFO] (girlfriend-mod) GF SHOT hug allDrawn=true chunks=637/625 inView=17
+[14:04:19] [Test thread/INFO] (girlfriend-mod) GF CAM hug_0_as_you_see_it clear
+[14:04:20] [Test thread/INFO] (girlfriend-mod) GF CAM hug_1_south moved yaw=0 pitch=58
+[14:04:20] [Test thread/INFO] (girlfriend-mod) GF CAM hug_2_west moved yaw=90 pitch=58
+[14:04:20] [Test thread/INFO] (girlfriend-mod) GF CAM hug_3_north moved yaw=180 pitch=58
+[14:04:20] [Test thread/INFO] (girlfriend-mod) GF CAM hug_4_east moved yaw=270 pitch=58
+[14:04:21] [Test thread/INFO] (girlfriend-mod) GF CAM hug_5_above moved yaw=45 pitch=75
+[14:04:21] [Server thread/INFO] (girlfriend-mod) GF CHECK jealous started=true stillAfterBrushOff=true melted=true words='baby i love you so much~ you're the only one, nobody else, i'm all yours forever' PASS
+[14:04:21] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I saw you with her. Don't say it was nothing.
+[14:04:21] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Do you even care that I'm hurting right now?
+[14:04:24] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I felt that. I really, really felt that, darling... Feel how fast it's going? That's you. That's all you.
+[14:04:25] [Test thread/INFO] (girlfriend-mod) GF SHOT jealous_melt allDrawn=true chunks=637/625 inView=16
+[14:04:26] [Test thread/INFO] (girlfriend-mod) GF CAM jealous_melt_0_as_you_see_it clear
+[14:04:26] [Test thread/INFO] (girlfriend-mod) GF CAM jealous_melt_1_south moved yaw=-120 pitch=58
+[14:04:26] [Test thread/INFO] (girlfriend-mod) GF CAM jealous_melt_2_west moved yaw=115 pitch=58
+[14:04:26] [Test thread/INFO] (girlfriend-mod) GF CAM jealous_melt_3_north moved yaw=130 pitch=58
+[14:04:26] [Test thread/INFO] (girlfriend-mod) GF CAM jealous_melt_4_east moved yaw=295 pitch=58
+[14:04:27] [Test thread/INFO] (girlfriend-mod) GF CAM jealous_melt_5_above blocked free=4.2/4.2
+[14:04:27] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I'm sorry I got so jealous... I just love you so much it scares me. Like, what if I lost you? I can't even think about it.
+[14:04:27] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS jump_hug: started
+[14:04:30] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: *pulls back just enough to look at you, eyes still wet* ...okay. I believe you. I'm yours too. Only yours.
+[14:04:32] [Test thread/INFO] (girlfriend-mod) GF SHOT jump_hug allDrawn=true chunks=637/625 inView=17
+[14:04:32] [Test thread/INFO] (girlfriend-mod) GF CAM jump_hug_0_as_you_see_it clear
+[14:04:32] [Test thread/INFO] (girlfriend-mod) GF CAM jump_hug_1_south moved yaw=120 pitch=58
+[14:04:32] [Test thread/INFO] (girlfriend-mod) GF CAM jump_hug_2_west moved yaw=115 pitch=58
+[14:04:33] [Test thread/INFO] (girlfriend-mod) GF CAM jump_hug_3_north moved yaw=260 pitch=58
+[14:04:33] [Test thread/INFO] (girlfriend-mod) GF CAM jump_hug_4_east moved yaw=245 pitch=58
+[14:04:33] [Test thread/INFO] (girlfriend-mod) GF CAM jump_hug_5_above blocked free=4.2/4.2
+[14:04:34] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS kiss: started
+[14:04:38] [Test thread/INFO] (girlfriend-mod) GF SHOT kiss allDrawn=true chunks=637/625 inView=17
+[14:04:38] [Test thread/INFO] (girlfriend-mod) GF CAM kiss_0_as_you_see_it clear
+[14:04:38] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hehe. Nothing~ just... you.
+[14:04:38] [Test thread/INFO] (girlfriend-mod) GF CAM kiss_1_south moved yaw=120 pitch=58
+[14:04:39] [Test thread/INFO] (girlfriend-mod) GF CAM kiss_2_west moved yaw=115 pitch=58
+[14:04:39] [Test thread/INFO] (girlfriend-mod) GF CAM kiss_3_north moved yaw=260 pitch=58
+[14:04:39] [Test thread/INFO] (girlfriend-mod) GF CAM kiss_4_east moved yaw=245 pitch=58
+[14:04:39] [Test thread/INFO] (girlfriend-mod) GF CAM kiss_5_above blocked free=4.2/4.2
+[14:04:40] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS limo_night: Get in the back of a limo with her first (Limo Service Card).
+[14:04:44] [Test thread/INFO] (girlfriend-mod) GF SHOT limo_night allDrawn=true chunks=637/625 inView=17
+[14:04:44] [Test thread/INFO] (girlfriend-mod) GF CAM limo_night_0_as_you_see_it clear
+[14:04:44] [Test thread/INFO] (girlfriend-mod) GF CAM limo_night_1_south moved yaw=120 pitch=58
+[14:04:45] [Test thread/INFO] (girlfriend-mod) GF CAM limo_night_2_west moved yaw=115 pitch=58
+[14:04:45] [Test thread/INFO] (girlfriend-mod) GF CAM limo_night_3_north moved yaw=230 pitch=38
+[14:04:45] [Test thread/INFO] (girlfriend-mod) GF CAM limo_night_4_east moved yaw=245 pitch=58
+[14:04:45] [Test thread/INFO] (girlfriend-mod) GF CAM limo_night_5_above blocked free=4.2/4.2
+[14:04:50] [Test thread/INFO] (girlfriend-mod) GF SHOT look_costume_idol allDrawn=true chunks=637/625 inView=7
+[14:04:50] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_idol_0_as_you_see_it clear
+[14:04:51] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_idol_1_south moved yaw=0 pitch=58
+[14:04:51] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_idol_2_west moved yaw=90 pitch=58
+[14:04:51] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_idol_3_north moved yaw=155 pitch=58
+[14:04:51] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_idol_4_east moved yaw=270 pitch=58
+[14:04:51] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_idol_5_above moved yaw=45 pitch=75
+[14:04:56] [Test thread/INFO] (girlfriend-mod) GF SHOT look_costume_maid allDrawn=true chunks=637/625 inView=7
+[14:04:56] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_maid_0_as_you_see_it clear
+[14:04:57] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_maid_1_south moved yaw=-25 pitch=58
+[14:04:57] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_maid_2_west moved yaw=210 pitch=58
+[14:04:57] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_maid_3_north moved yaw=205 pitch=58
+[14:04:57] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_maid_4_east moved yaw=350 pitch=58
+[14:04:57] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_maid_5_above blocked free=4.2/4.2
+[14:05:02] [Test thread/INFO] (girlfriend-mod) GF SHOT look_costume_pizza allDrawn=true chunks=637/625 inView=7
+[14:05:02] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_pizza_0_as_you_see_it clear
+[14:05:02] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_pizza_1_south moved yaw=0 pitch=58
+[14:05:03] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_pizza_2_west moved yaw=90 pitch=58
+[14:05:03] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_pizza_3_north moved yaw=205 pitch=58
+[14:05:03] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_pizza_4_east moved yaw=270 pitch=58
+[14:05:03] [Test thread/INFO] (girlfriend-mod) GF CAM look_costume_pizza_5_above moved yaw=45 pitch=75
+[14:05:08] [Test thread/INFO] (girlfriend-mod) GF SHOT look_figure_max allDrawn=true chunks=637/625 inView=7
+[14:05:08] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_max_0_as_you_see_it clear
+[14:05:08] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_max_1_south moved yaw=-25 pitch=58
+[14:05:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_max_2_west moved yaw=210 pitch=58
+[14:05:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_max_3_north moved yaw=205 pitch=58
+[14:05:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_max_4_east moved yaw=350 pitch=58
+[14:05:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_max_5_above blocked free=4.2/4.2
+[14:05:09] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=88.59375 gaze=0
+[14:05:10] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=82.03125 gaze=0
+[14:05:10] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=55.78125 gaze=0
+[14:05:15] [Test thread/INFO] (girlfriend-mod) GF SHOT look_figure_off allDrawn=true chunks=637/625 inView=7
+[14:05:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_off_0_as_you_see_it clear
+[14:05:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_off_1_south moved yaw=0 pitch=58
+[14:05:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_off_2_west moved yaw=10 pitch=58
+[14:05:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_off_3_north moved yaw=205 pitch=58
+[14:05:16] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_off_4_east moved yaw=220 pitch=58
+[14:05:16] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_off_5_above blocked free=4.2/4.2
+[14:05:16] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=95.625 gaze=0
+[14:05:16] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=86.40625 gaze=0
+[14:05:16] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=71.05903 gaze=0
+[14:05:20] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Stay close to me, sweetheart. I like knowing where you are~
+[14:05:21] [Test thread/INFO] (girlfriend-mod) GF SHOT look_figure_tee_mid allDrawn=true chunks=637/625 inView=7
+[14:05:21] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_tee_mid_0_as_you_see_it clear
+[14:05:21] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_tee_mid_1_south moved yaw=0 pitch=58
+[14:05:22] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_tee_mid_2_west moved yaw=10 pitch=58
+[14:05:22] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_tee_mid_3_north moved yaw=205 pitch=58
+[14:05:22] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_tee_mid_4_east moved yaw=220 pitch=58
+[14:05:22] [Test thread/INFO] (girlfriend-mod) GF CAM look_figure_tee_mid_5_above blocked free=4.2/4.2
+[14:05:22] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=95.625 gaze=0
+[14:05:22] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=81.5625 gaze=0
+[14:05:23] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=64.6875 gaze=0
+[14:05:28] [Test thread/INFO] (girlfriend-mod) GF SHOT look_hair_layered=342C30 allDrawn=true chunks=637/625 inView=7
+[14:05:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_layered=342C30_0_as_you_see_it clear
+[14:05:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_layered=342C30_1_south moved yaw=0 pitch=58
+[14:05:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_layered=342C30_2_west moved yaw=10 pitch=58
+[14:05:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_layered=342C30_3_north moved yaw=180 pitch=58
+[14:05:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_layered=342C30_4_east moved yaw=320 pitch=58
+[14:05:29] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_layered=342C30_5_above moved yaw=45 pitch=75
+[14:05:34] [Test thread/INFO] (girlfriend-mod) GF SHOT look_hair_original=EC96B6 allDrawn=true chunks=637/625 inView=7
+[14:05:34] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_original=EC96B6_0_as_you_see_it clear
+[14:05:34] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_original=EC96B6_1_south moved yaw=0 pitch=58
+[14:05:34] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_original=EC96B6_2_west moved yaw=210 pitch=58
+[14:05:34] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_original=EC96B6_3_north moved yaw=205 pitch=58
+[14:05:34] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_original=EC96B6_4_east moved yaw=220 pitch=58
+[14:05:35] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_original=EC96B6_5_above blocked free=4.2/4.2
+[14:05:40] [Test thread/INFO] (girlfriend-mod) GF SHOT look_hair_straight allDrawn=true chunks=637/625 inView=7
+[14:05:40] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_straight_0_as_you_see_it clear
+[14:05:40] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_straight_1_south moved yaw=50 pitch=58
+[14:05:40] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_straight_2_west moved yaw=65 pitch=58
+[14:05:40] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_straight_3_north moved yaw=180 pitch=58
+[14:05:40] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_straight_4_east moved yaw=270 pitch=58
+[14:05:41] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_straight_5_above moved yaw=45 pitch=75
+[14:05:46] [Test thread/INFO] (girlfriend-mod) GF SHOT look_hair_twintails=E2C48C allDrawn=true chunks=637/625 inView=7
+[14:05:46] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_twintails=E2C48C_0_as_you_see_it clear
+[14:05:46] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_twintails=E2C48C_1_south moved yaw=-25 pitch=58
+[14:05:46] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_twintails=E2C48C_2_west moved yaw=-30 pitch=58
+[14:05:46] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_twintails=E2C48C_3_north moved yaw=180 pitch=58
+[14:05:46] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_twintails=E2C48C_4_east moved yaw=350 pitch=58
+[14:05:47] [Test thread/INFO] (girlfriend-mod) GF CAM look_hair_twintails=E2C48C_5_above blocked free=4.2/4.2
+[14:05:50] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Okay~ maybe later!
+[14:05:52] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_athletic_tank allDrawn=true chunks=637/625 inView=7
+[14:05:52] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_athletic_tank_0_as_you_see_it clear
+[14:05:52] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_athletic_tank_1_south moved yaw=-25 pitch=58
+[14:05:52] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_athletic_tank_2_west moved yaw=210 pitch=58
+[14:05:52] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_athletic_tank_3_north moved yaw=205 pitch=58
+[14:05:52] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_athletic_tank_4_east moved yaw=350 pitch=58
+[14:05:53] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_athletic_tank_5_above moved yaw=20 pitch=75
+[14:05:53] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-88.59375 gaze=0
+[14:05:53] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-90.0 gaze=0
+[14:05:53] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-90.0 gaze=0
+[14:05:58] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_corset_garter_set allDrawn=true chunks=637/625 inView=7
+[14:05:58] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_corset_garter_set_0_as_you_see_it clear
+[14:05:58] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_corset_garter_set_1_south moved yaw=0 pitch=58
+[14:05:58] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_corset_garter_set_2_west moved yaw=40 pitch=58
+[14:05:59] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_corset_garter_set_3_north moved yaw=180 pitch=58
+[14:05:59] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_corset_garter_set_4_east moved yaw=270 pitch=58
+[14:05:59] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_corset_garter_set_5_above moved yaw=45 pitch=75
+[14:05:59] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-135.0 gaze=2
+[14:05:59] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-135.0 gaze=2
+[14:05:59] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-135.0 gaze=2
+[14:06:04] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_crop_tank_white_shorts allDrawn=true chunks=637/625 inView=7
+[14:06:04] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_crop_tank_white_shorts_0_as_you_see_it clear
+[14:06:05] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_crop_tank_white_shorts_1_south moved yaw=0 pitch=58
+[14:06:05] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_crop_tank_white_shorts_2_west moved yaw=140 pitch=58
+[14:06:05] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Five more minutes like this?
+[14:06:05] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_crop_tank_white_shorts_3_north moved yaw=180 pitch=58
+[14:06:05] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_crop_tank_white_shorts_4_east moved yaw=295 pitch=58
+[14:06:05] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_crop_tank_white_shorts_5_above moved yaw=45 pitch=75
+[14:06:05] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=52.03125 gaze=1
+[14:06:06] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=52.03125 gaze=1
+[14:06:06] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=52.03125 gaze=1
+[14:06:11] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_cutout_bodycon_dress allDrawn=true chunks=637/625 inView=7
+[14:06:11] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_cutout_bodycon_dress_0_as_you_see_it clear
+[14:06:11] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_cutout_bodycon_dress_1_south moved yaw=-25 pitch=58
+[14:06:11] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_cutout_bodycon_dress_2_west moved yaw=210 pitch=58
+[14:06:11] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_cutout_bodycon_dress_3_north moved yaw=205 pitch=58
+[14:06:11] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_cutout_bodycon_dress_4_east moved yaw=350 pitch=58
+[14:06:12] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_cutout_bodycon_dress_5_above blocked free=4.2/4.2
+[14:06:12] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=85.3125 gaze=0
+[14:06:12] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=72.916664 gaze=0
+[14:06:12] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=56.469906 gaze=0
+[14:06:17] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_denim_jacket_skirt allDrawn=true chunks=637/625 inView=7
+[14:06:17] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_denim_jacket_skirt_0_as_you_see_it clear
+[14:06:17] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_denim_jacket_skirt_1_south moved yaw=0 pitch=58
+[14:06:17] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_denim_jacket_skirt_2_west moved yaw=140 pitch=58
+[14:06:18] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_denim_jacket_skirt_3_north moved yaw=180 pitch=58
+[14:06:18] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_denim_jacket_skirt_4_east moved yaw=295 pitch=58
+[14:06:18] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_denim_jacket_skirt_5_above moved yaw=20 pitch=75
+[14:06:18] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=47.8125 gaze=1
+[14:06:18] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=47.8125 gaze=1
+[14:06:18] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=47.8125 gaze=1
+[14:06:21] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: We should build a little house together. With a garden!
+[14:06:23] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_goth_corset_skirt allDrawn=true chunks=637/625 inView=7
+[14:06:23] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_goth_corset_skirt_0_as_you_see_it clear
+[14:06:24] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_goth_corset_skirt_1_south moved yaw=0 pitch=58
+[14:06:24] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_goth_corset_skirt_2_west moved yaw=90 pitch=58
+[14:06:24] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_goth_corset_skirt_3_north moved yaw=180 pitch=58
+[14:06:24] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_goth_corset_skirt_4_east moved yaw=270 pitch=58
+[14:06:24] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_goth_corset_skirt_5_above moved yaw=45 pitch=75
+[14:06:25] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=25.3125 gaze=0
+[14:06:25] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=13.125 gaze=2
+[14:06:25] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-3.28125 gaze=2
+[14:06:30] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_gothic_print_tank allDrawn=true chunks=637/625 inView=7
+[14:06:30] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_gothic_print_tank_0_as_you_see_it clear
+[14:06:30] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_gothic_print_tank_1_south moved yaw=0 pitch=58
+[14:06:30] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_gothic_print_tank_2_west moved yaw=140 pitch=58
+[14:06:30] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_gothic_print_tank_3_north moved yaw=180 pitch=58
+[14:06:31] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_gothic_print_tank_4_east moved yaw=295 pitch=58
+[14:06:31] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_gothic_print_tank_5_above moved yaw=20 pitch=75
+[14:06:31] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=157.5 gaze=2
+[14:06:31] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=177.1875 gaze=2
+[14:06:31] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=196.875 gaze=2
+[14:06:36] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_lace_babydoll allDrawn=true chunks=637/625 inView=7
+[14:06:36] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_babydoll_0_as_you_see_it clear
+[14:06:37] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_babydoll_1_south moved yaw=0 pitch=58
+[14:06:37] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_babydoll_2_west moved yaw=90 pitch=58
+[14:06:37] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_babydoll_3_north moved yaw=130 pitch=58
+[14:06:37] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_babydoll_4_east moved yaw=270 pitch=58
+[14:06:37] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_babydoll_5_above moved yaw=45 pitch=75
+[14:06:37] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-90.0 gaze=2
+[14:06:38] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-90.0 gaze=2
+[14:06:38] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-90.0 gaze=1
+[14:06:43] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_lace_bodysuit allDrawn=true chunks=637/625 inView=7
+[14:06:43] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_bodysuit_0_as_you_see_it clear
+[14:06:43] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_bodysuit_1_south moved yaw=0 pitch=58
+[14:06:43] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_bodysuit_2_west moved yaw=90 pitch=58
+[14:06:43] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_bodysuit_3_north moved yaw=180 pitch=58
+[14:06:44] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_bodysuit_4_east moved yaw=270 pitch=58
+[14:06:44] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_bodysuit_5_above moved yaw=45 pitch=75
+[14:06:44] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=70.3125 gaze=0
+[14:06:44] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=61.875 gaze=0
+[14:06:44] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=47.8125 gaze=0
+[14:06:49] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_lace_crop_jeans allDrawn=true chunks=637/625 inView=7
+[14:06:49] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_crop_jeans_0_as_you_see_it clear
+[14:06:49] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_crop_jeans_1_south moved yaw=-25 pitch=58
+[14:06:50] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_crop_jeans_2_west moved yaw=210 pitch=58
+[14:06:50] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_crop_jeans_3_north moved yaw=205 pitch=58
+[14:06:50] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_crop_jeans_4_east moved yaw=350 pitch=58
+[14:06:50] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_lace_crop_jeans_5_above blocked free=4.2/4.2
+[14:06:50] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=61.875 gaze=1
+[14:06:50] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=61.875 gaze=1
+[14:06:51] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=61.875 gaze=1
+[14:06:56] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_off_shoulder_knit_dress allDrawn=true chunks=637/625 inView=7
+[14:06:56] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_off_shoulder_knit_dress_0_as_you_see_it clear
+[14:06:56] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_off_shoulder_knit_dress_1_south moved yaw=-25 pitch=58
+[14:06:56] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_off_shoulder_knit_dress_2_west moved yaw=210 pitch=58
+[14:06:56] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_off_shoulder_knit_dress_3_north moved yaw=205 pitch=58
+[14:06:56] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_off_shoulder_knit_dress_4_east moved yaw=350 pitch=58
+[14:06:57] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_off_shoulder_knit_dress_5_above blocked free=4.2/4.2
+[14:06:57] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-63.28125 gaze=1
+[14:06:57] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-41.71875 gaze=1
+[14:06:57] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-30.0 gaze=2
+[14:07:02] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_pants allDrawn=true chunks=637/625 inView=7
+[14:07:02] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_pants_0_as_you_see_it clear
+[14:07:02] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_pants_1_south moved yaw=0 pitch=58
+[14:07:02] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_pants_2_west moved yaw=90 pitch=58
+[14:07:03] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_pants_3_north moved yaw=180 pitch=58
+[14:07:03] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_pants_4_east moved yaw=270 pitch=58
+[14:07:03] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_pants_5_above moved yaw=45 pitch=75
+[14:07:03] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-140.625 gaze=0
+[14:07:03] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-134.0625 gaze=1
+[14:07:03] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-120.9375 gaze=1
+[14:07:08] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_reading_glasses allDrawn=true chunks=637/625 inView=7
+[14:07:08] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_reading_glasses_0_as_you_see_it clear
+[14:07:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_reading_glasses_1_south moved yaw=0 pitch=58
+[14:07:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_reading_glasses_2_west moved yaw=90 pitch=58
+[14:07:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_reading_glasses_3_north moved yaw=180 pitch=58
+[14:07:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_reading_glasses_4_east moved yaw=270 pitch=58
+[14:07:09] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_reading_glasses_5_above moved yaw=45 pitch=75
+[14:07:10] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-82.03125 gaze=0
+[14:07:10] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-68.90625 gaze=0
+[14:07:10] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-57.65625 gaze=0
+[14:07:15] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_ring_halter_bikini allDrawn=true chunks=637/625 inView=7
+[14:07:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_ring_halter_bikini_0_as_you_see_it clear
+[14:07:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_ring_halter_bikini_1_south moved yaw=0 pitch=58
+[14:07:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_ring_halter_bikini_2_west moved yaw=90 pitch=58
+[14:07:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_ring_halter_bikini_3_north moved yaw=180 pitch=58
+[14:07:15] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_ring_halter_bikini_4_east moved yaw=270 pitch=58
+[14:07:16] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_ring_halter_bikini_5_above moved yaw=45 pitch=75
+[14:07:16] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=130.78125 gaze=1
+[14:07:16] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=130.78125 gaze=1
+[14:07:16] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=130.78125 gaze=1
+[14:07:20] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I counted the minutes you were gone. Forty-seven. Don't ask why I know that.
+[14:07:21] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_satin_pajama_set allDrawn=true chunks=637/625 inView=7
+[14:07:21] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_satin_pajama_set_0_as_you_see_it clear
+[14:07:21] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_satin_pajama_set_1_south moved yaw=-25 pitch=58
+[14:07:21] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_satin_pajama_set_2_west moved yaw=210 pitch=58
+[14:07:22] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2001ms or 40 ticks behind
+[14:07:22] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_satin_pajama_set_3_north moved yaw=205 pitch=58
+[14:07:22] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_satin_pajama_set_4_east moved yaw=220 pitch=58
+[14:07:22] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_satin_pajama_set_5_above moved yaw=20 pitch=75
+[14:07:22] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=29.53125 gaze=1
+[14:07:22] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=19.6875 gaze=1
+[14:07:22] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=0.0 gaze=2
+[14:07:27] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_scrunch_dolphin_set allDrawn=true chunks=637/625 inView=7
+[14:07:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_scrunch_dolphin_set_0_as_you_see_it clear
+[14:07:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_scrunch_dolphin_set_1_south moved yaw=0 pitch=58
+[14:07:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_scrunch_dolphin_set_2_west moved yaw=140 pitch=58
+[14:07:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_scrunch_dolphin_set_3_north moved yaw=180 pitch=58
+[14:07:28] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_scrunch_dolphin_set_4_east moved yaw=270 pitch=58
+[14:07:29] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_scrunch_dolphin_set_5_above moved yaw=45 pitch=75
+[14:07:29] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-180.0 gaze=2
+[14:07:29] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-180.0 gaze=1
+[14:07:29] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-180.0 gaze=1
+[14:07:34] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_sequin_mini_dress allDrawn=true chunks=637/625 inView=7
+[14:07:34] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_sequin_mini_dress_0_as_you_see_it clear
+[14:07:34] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_sequin_mini_dress_1_south moved yaw=-25 pitch=58
+[14:07:34] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_sequin_mini_dress_2_west moved yaw=140 pitch=58
+[14:07:35] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_sequin_mini_dress_3_north moved yaw=155 pitch=58
+[14:07:35] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_sequin_mini_dress_4_east moved yaw=320 pitch=58
+[14:07:35] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_sequin_mini_dress_5_above blocked free=4.2/4.2
+[14:07:35] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=123.75 gaze=2
+[14:07:35] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=123.75 gaze=2
+[14:07:35] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=123.75 gaze=2
+[14:07:40] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_short_shorts allDrawn=true chunks=637/625 inView=7
+[14:07:40] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_short_shorts_0_as_you_see_it clear
+[14:07:41] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_short_shorts_1_south moved yaw=0 pitch=58
+[14:07:41] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_short_shorts_2_west moved yaw=10 pitch=58
+[14:07:41] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_short_shorts_3_north moved yaw=205 pitch=58
+[14:07:41] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_short_shorts_4_east moved yaw=220 pitch=58
+[14:07:41] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_short_shorts_5_above blocked free=4.2/4.2
+[14:07:42] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=95.625 gaze=0
+[14:07:42] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=89.0625 gaze=0
+[14:07:42] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=75.46875 gaze=0
+[14:07:47] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_silk_kimono_robe allDrawn=true chunks=637/625 inView=7
+[14:07:47] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_silk_kimono_robe_0_as_you_see_it clear
+[14:07:47] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_silk_kimono_robe_1_south moved yaw=0 pitch=58
+[14:07:47] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_silk_kimono_robe_2_west moved yaw=10 pitch=58
+[14:07:47] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_silk_kimono_robe_3_north moved yaw=205 pitch=58
+[14:07:48] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_silk_kimono_robe_4_east moved yaw=220 pitch=58
+[14:07:48] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_silk_kimono_robe_5_above blocked free=4.2/4.2
+[14:07:48] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=95.625 gaze=0
+[14:07:48] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=88.59375 gaze=0
+[14:07:48] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=74.53125 gaze=0
+[14:07:53] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_swimsuit allDrawn=true chunks=637/625 inView=7
+[14:07:53] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_swimsuit_0_as_you_see_it clear
+[14:07:54] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_swimsuit_1_south moved yaw=0 pitch=58
+[14:07:54] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_swimsuit_2_west moved yaw=90 pitch=58
+[14:07:54] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_swimsuit_3_north moved yaw=180 pitch=58
+[14:07:54] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_swimsuit_4_east moved yaw=270 pitch=58
+[14:07:54] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_swimsuit_5_above moved yaw=45 pitch=75
+[14:07:54] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=60.0 gaze=0
+[14:07:55] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=61.875 gaze=0
+[14:07:55] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=42.1875 gaze=0
+[14:08:00] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_thin_fishnet_tights allDrawn=true chunks=637/625 inView=7
+[14:08:00] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_thin_fishnet_tights_0_as_you_see_it clear
+[14:08:00] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_thin_fishnet_tights_1_south moved yaw=0 pitch=58
+[14:08:00] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_thin_fishnet_tights_2_west moved yaw=40 pitch=58
+[14:08:00] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_thin_fishnet_tights_3_north moved yaw=205 pitch=58
+[14:08:01] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_thin_fishnet_tights_4_east moved yaw=245 pitch=58
+[14:08:01] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_thin_fishnet_tights_5_above moved yaw=-5 pitch=75
+[14:08:01] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=120.9375 gaze=0
+[14:08:01] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=120.9375 gaze=0
+[14:08:01] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-124.21875 gaze=0
+[14:08:06] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_twirl_skirt allDrawn=true chunks=637/625 inView=7
+[14:08:06] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_0_as_you_see_it clear
+[14:08:06] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Gotcha~ you're not going anywhere.
+[14:08:06] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_1_south moved yaw=-25 pitch=58
+[14:08:07] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_2_west moved yaw=210 pitch=58
+[14:08:07] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_3_north moved yaw=205 pitch=58
+[14:08:07] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_4_east moved yaw=350 pitch=58
+[14:08:07] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_5_above blocked free=4.2/4.2
+[14:08:07] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=88.125 gaze=0
+[14:08:07] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=75.729164 gaze=0
+[14:08:07] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=-18.4375 gaze=0
+[14:08:12] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_twirl_skirt_short allDrawn=true chunks=637/625 inView=7
+[14:08:13] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_short_0_as_you_see_it clear
+[14:08:13] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_short_1_south moved yaw=0 pitch=58
+[14:08:13] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_short_2_west moved yaw=10 pitch=58
+[14:08:13] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_short_3_north moved yaw=205 pitch=58
+[14:08:13] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_short_4_east moved yaw=220 pitch=58
+[14:08:14] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_twirl_skirt_short_5_above blocked free=4.2/4.2
+[14:08:14] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=77.8125 gaze=2
+[14:08:14] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=59.0625 gaze=2
+[14:08:14] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=54.375 gaze=2
+[14:08:17] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Look, a plane! Where do you think they're going?
+[14:08:19] [Test thread/INFO] (girlfriend-mod) GF SHOT look_wear_zip_jacket_gym_set allDrawn=true chunks=637/625 inView=7
+[14:08:19] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_zip_jacket_gym_set_0_as_you_see_it clear
+[14:08:19] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_zip_jacket_gym_set_1_south moved yaw=0 pitch=58
+[14:08:19] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_zip_jacket_gym_set_2_west moved yaw=90 pitch=58
+[14:08:20] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_zip_jacket_gym_set_3_north moved yaw=180 pitch=58
+[14:08:20] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_zip_jacket_gym_set_4_east moved yaw=270 pitch=58
+[14:08:20] [Test thread/INFO] (girlfriend-mod) GF CAM look_wear_zip_jacket_gym_set_5_above moved yaw=45 pitch=75
+[14:08:20] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=90.0 gaze=0
+[14:08:20] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=83.4375 gaze=0
+[14:08:20] [Render thread/INFO] (girlfriend-mod) GF EYES headYaw=69.84375 gaze=0
+[14:08:21] [Server thread/INFO] (girlfriend-mod) GF CHECK love_tree blocks=219 initials=Block{girlfriend-mod:carved_initials} PASS
+[14:08:24] [Render thread/INFO] (Minecraft) Loaded 18 advancements
+[14:08:25] [Test thread/INFO] (girlfriend-mod) GF SHOT love_tree allDrawn=true chunks=637/625 inView=8
+[14:08:25] [Test thread/INFO] (girlfriend-mod) GF CAM love_tree_0_as_you_see_it clear
+[14:08:26] [Test thread/INFO] (girlfriend-mod) GF CAM love_tree_1_south moved yaw=-80 pitch=58
+[14:08:26] [Test thread/INFO] (girlfriend-mod) GF CAM love_tree_2_west moved yaw=115 pitch=58
+[14:08:26] [Test thread/INFO] (girlfriend-mod) GF CAM love_tree_3_north moved yaw=130 pitch=58
+[14:08:26] [Test thread/INFO] (girlfriend-mod) GF CAM love_tree_4_east moved yaw=270 pitch=58
+[14:08:26] [Test thread/INFO] (girlfriend-mod) GF CAM love_tree_5_above blocked free=4.2/4.2
+[14:08:27] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS makeout_seated_l: started
+[14:08:27] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: C'mere~
+[14:08:31] [Test thread/INFO] (girlfriend-mod) GF SHOT makeout_seated_l allDrawn=true chunks=637/625 inView=8
+[14:08:31] [Test thread/INFO] (girlfriend-mod) GF CAM makeout_seated_l_0_as_you_see_it clear
+[14:08:32] [Test thread/INFO] (girlfriend-mod) GF CAM makeout_seated_l_1_south moved yaw=120 pitch=58
+[14:08:32] [Test thread/INFO] (girlfriend-mod) GF CAM makeout_seated_l_2_west moved yaw=115 pitch=58
+[14:08:32] [Test thread/INFO] (girlfriend-mod) GF CAM makeout_seated_l_3_north moved yaw=230 pitch=38
+[14:08:32] [Test thread/INFO] (girlfriend-mod) GF CAM makeout_seated_l_4_east moved yaw=245 pitch=58
+[14:08:32] [Test thread/INFO] (girlfriend-mod) GF CAM makeout_seated_l_5_above blocked free=4.2/4.2
+[14:08:33] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS meal_breakfast: started
+[14:08:33] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Good morning~ I'm making us waffles, eggs and bacon! ♥
+[14:08:37] [Test thread/INFO] (girlfriend-mod) GF SHOT meal_breakfast allDrawn=true chunks=637/625 inView=8
+[14:08:37] [Test thread/INFO] (girlfriend-mod) GF CAM meal_breakfast_0_as_you_see_it clear
+[14:08:38] [Test thread/INFO] (girlfriend-mod) GF CAM meal_breakfast_1_south moved yaw=80 pitch=58
+[14:08:38] [Test thread/INFO] (girlfriend-mod) GF CAM meal_breakfast_2_west moved yaw=90 pitch=58
+[14:08:38] [Test thread/INFO] (girlfriend-mod) GF CAM meal_breakfast_3_north moved yaw=260 pitch=58
+[14:08:38] [Test thread/INFO] (girlfriend-mod) GF CAM meal_breakfast_4_east moved yaw=270 pitch=58
+[14:08:38] [Test thread/INFO] (girlfriend-mod) GF CAM meal_breakfast_5_above moved yaw=70 pitch=75
+[14:08:39] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS meal_dinner: started
+[14:08:39] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I'm cooking us steak tonight~ don't be late!
+[14:08:40] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Mmm~ was it good?...You ate everything. Good boy ♥
+[14:08:43] [Test thread/INFO] (girlfriend-mod) GF SHOT meal_dinner allDrawn=true chunks=637/625 inView=8
+[14:08:43] [Test thread/INFO] (girlfriend-mod) GF CAM meal_dinner_0_as_you_see_it clear
+[14:08:44] [Test thread/INFO] (girlfriend-mod) GF CAM meal_dinner_1_south moved yaw=80 pitch=58
+[14:08:44] [Test thread/INFO] (girlfriend-mod) GF CAM meal_dinner_2_west moved yaw=90 pitch=58
+[14:08:44] [Test thread/INFO] (girlfriend-mod) GF CAM meal_dinner_3_north moved yaw=260 pitch=58
+[14:08:44] [Test thread/INFO] (girlfriend-mod) GF CAM meal_dinner_4_east moved yaw=270 pitch=58
+[14:08:44] [Test thread/INFO] (girlfriend-mod) GF CAM meal_dinner_5_above moved yaw=70 pitch=75
+[14:08:45] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS morning_spoon: started
+[14:08:46] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Same time tomorrow? It's a date~
+[14:08:49] [Test thread/INFO] (girlfriend-mod) GF SHOT morning_spoon allDrawn=true chunks=637/625 inView=18
+[14:08:49] [Test thread/INFO] (girlfriend-mod) GF CAM morning_spoon_0_as_you_see_it clear
+[14:08:50] [Test thread/INFO] (girlfriend-mod) GF CAM morning_spoon_1_south moved yaw=0 pitch=38
+[14:08:50] [Test thread/INFO] (girlfriend-mod) GF CAM morning_spoon_2_west moved yaw=90 pitch=38
+[14:08:50] [Test thread/INFO] (girlfriend-mod) GF CAM morning_spoon_3_north moved yaw=180 pitch=38
+[14:08:50] [Test thread/INFO] (girlfriend-mod) GF CAM morning_spoon_4_east moved yaw=270 pitch=38
+[14:08:50] [Test thread/INFO] (girlfriend-mod) GF CAM morning_spoon_5_above blocked free=4.2/4.2
+[14:08:51] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS morning_tummy: started
+[14:08:55] [Test thread/INFO] (girlfriend-mod) GF SHOT morning_tummy allDrawn=true chunks=637/625 inView=18
+[14:08:55] [Test thread/INFO] (girlfriend-mod) GF CAM morning_tummy_0_as_you_see_it clear
+[14:08:56] [Test thread/INFO] (girlfriend-mod) GF CAM morning_tummy_1_south moved yaw=0 pitch=58
+[14:08:56] [Test thread/INFO] (girlfriend-mod) GF CAM morning_tummy_2_west moved yaw=140 pitch=58
+[14:08:56] [Test thread/INFO] (girlfriend-mod) GF CAM morning_tummy_3_north moved yaw=180 pitch=58
+[14:08:56] [Test thread/INFO] (girlfriend-mod) GF CAM morning_tummy_4_east moved yaw=295 pitch=58
+[14:08:56] [Test thread/INFO] (girlfriend-mod) GF CAM morning_tummy_5_above moved yaw=-5 pitch=75
+[14:08:57] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS movie_night: started
+[14:08:57] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I made popcorn! Extra butter, because you deserve it ♥
+[14:08:57] [Render thread/INFO] (Minecraft) Loaded 20 advancements
+[14:09:01] [Test thread/INFO] (girlfriend-mod) GF SHOT movie_night allDrawn=true chunks=637/625 inView=8
+[14:09:01] [Test thread/INFO] (girlfriend-mod) GF CAM movie_night_0_as_you_see_it clear
+[14:09:02] [Test thread/INFO] (girlfriend-mod) GF CAM movie_night_1_south moved yaw=0 pitch=38
+[14:09:02] [Test thread/INFO] (girlfriend-mod) GF CAM movie_night_2_west moved yaw=140 pitch=38
+[14:09:02] [Test thread/INFO] (girlfriend-mod) GF CAM movie_night_3_north moved yaw=180 pitch=38
+[14:09:02] [Test thread/INFO] (girlfriend-mod) GF CAM movie_night_4_east moved yaw=270 pitch=38
+[14:09:02] [Test thread/INFO] (girlfriend-mod) GF CAM movie_night_5_above blocked free=4.2/4.2
+[14:09:03] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS nose_nuzzle: started
+[14:09:07] [Test thread/INFO] (girlfriend-mod) GF SHOT nose_nuzzle allDrawn=true chunks=637/625 inView=8
+[14:09:07] [Test thread/INFO] (girlfriend-mod) GF CAM nose_nuzzle_0_as_you_see_it clear
+[14:09:08] [Test thread/INFO] (girlfriend-mod) GF CAM nose_nuzzle_1_south moved yaw=0 pitch=38
+[14:09:08] [Test thread/INFO] (girlfriend-mod) GF CAM nose_nuzzle_2_west moved yaw=90 pitch=38
+[14:09:08] [Test thread/INFO] (girlfriend-mod) GF CAM nose_nuzzle_3_north moved yaw=180 pitch=38
+[14:09:08] [Test thread/INFO] (girlfriend-mod) GF CAM nose_nuzzle_4_east moved yaw=270 pitch=38
+[14:09:08] [Test thread/INFO] (girlfriend-mod) GF CAM nose_nuzzle_5_above blocked free=4.2/4.2
+[14:09:09] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS photo_booth: started
+[14:09:09] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Say cheese~!
+[14:09:13] [Test thread/INFO] (girlfriend-mod) GF SHOT photo_booth allDrawn=true chunks=637/625 inView=18
+[14:09:13] [Test thread/INFO] (girlfriend-mod) GF CAM photo_booth_0_as_you_see_it clear
+[14:09:13] [Test thread/INFO] (girlfriend-mod) GF CAM photo_booth_1_south moved yaw=0 pitch=38
+[14:09:13] [Test thread/INFO] (girlfriend-mod) GF CAM photo_booth_2_west moved yaw=140 pitch=38
+[14:09:14] [Test thread/INFO] (girlfriend-mod) GF CAM photo_booth_3_north moved yaw=180 pitch=38
+[14:09:14] [Test thread/INFO] (girlfriend-mod) GF CAM photo_booth_4_east moved yaw=270 pitch=38
+[14:09:14] [Test thread/INFO] (girlfriend-mod) GF CAM photo_booth_5_above blocked free=4.2/4.2
+[14:09:14] [Render thread/INFO] (Minecraft) [System] [CHAT] 📸 Photo strip printed! It's in your phone's Pics.
+[14:09:15] [Server thread/INFO] (girlfriend-mod) GF CHECK photo_wall frames=12 PASS
+[14:09:19] [Test thread/INFO] (girlfriend-mod) GF SHOT photo_wall allDrawn=true chunks=637/625 inView=8
+[14:09:19] [Test thread/INFO] (girlfriend-mod) GF CAM photo_wall_0_as_you_see_it clear
+[14:09:19] [Test thread/INFO] (girlfriend-mod) GF CAM photo_wall_1_south moved yaw=0 pitch=58
+[14:09:19] [Test thread/INFO] (girlfriend-mod) GF CAM photo_wall_2_west moved yaw=90 pitch=58
+[14:09:20] [Test thread/INFO] (girlfriend-mod) GF CAM photo_wall_3_north moved yaw=180 pitch=58
+[14:09:20] [Test thread/INFO] (girlfriend-mod) GF CAM photo_wall_4_east moved yaw=270 pitch=58
+[14:09:20] [Test thread/INFO] (girlfriend-mod) GF CAM photo_wall_5_above moved yaw=45 pitch=75
+[14:09:20] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS pillow_fight: started
+[14:09:21] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Pillow fight!!
+[14:09:25] [Test thread/INFO] (girlfriend-mod) GF SHOT pillow_fight allDrawn=true chunks=637/625 inView=18
+[14:09:25] [Test thread/INFO] (girlfriend-mod) GF CAM pillow_fight_0_as_you_see_it clear
+[14:09:25] [Test thread/INFO] (girlfriend-mod) GF CAM pillow_fight_1_south moved yaw=120 pitch=58
+[14:09:25] [Test thread/INFO] (girlfriend-mod) GF CAM pillow_fight_2_west moved yaw=115 pitch=58
+[14:09:26] [Test thread/INFO] (girlfriend-mod) GF CAM pillow_fight_3_north moved yaw=230 pitch=38
+[14:09:26] [Test thread/INFO] (girlfriend-mod) GF CAM pillow_fight_4_east moved yaw=245 pitch=58
+[14:09:26] [Test thread/INFO] (girlfriend-mod) GF CAM pillow_fight_5_above blocked free=4.2/4.2
+[14:09:30] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: We should build a little house together. With a garden!
+[14:09:31] [Test thread/INFO] (girlfriend-mod) GF SHOT plates_wash allDrawn=true chunks=637/625 inView=130
+[14:09:31] [Test thread/INFO] (girlfriend-mod) GF CAM plates_wash_0_as_you_see_it clear
+[14:09:31] [Test thread/INFO] (girlfriend-mod) GF CAM plates_wash_1_south moved yaw=0 pitch=58
+[14:09:31] [Test thread/INFO] (girlfriend-mod) GF CAM plates_wash_2_west moved yaw=90 pitch=58
+[14:09:31] [Test thread/INFO] (girlfriend-mod) GF CAM plates_wash_3_north moved yaw=180 pitch=58
+[14:09:32] [Test thread/INFO] (girlfriend-mod) GF CAM plates_wash_4_east moved yaw=270 pitch=58
+[14:09:32] [Test thread/INFO] (girlfriend-mod) GF CAM plates_wash_5_above moved yaw=45 pitch=75
+[14:09:32] [Server thread/INFO] (girlfriend-mod) GF CHECK plates_wash picked=true dirty=2 washed=1 clean=girlfriend-mod:platex2 PASS
+[14:09:32] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS pool_edge: started
+[14:09:37] [Test thread/INFO] (girlfriend-mod) GF SHOT pool_edge allDrawn=true chunks=637/625 inView=16
+[14:09:37] [Test thread/INFO] (girlfriend-mod) GF CAM pool_edge_0_as_you_see_it clear
+[14:09:37] [Test thread/INFO] (girlfriend-mod) GF CAM pool_edge_1_south moved yaw=0 pitch=38
+[14:09:37] [Test thread/INFO] (girlfriend-mod) GF CAM pool_edge_2_west moved yaw=210 pitch=58
+[14:09:37] [Test thread/INFO] (girlfriend-mod) GF CAM pool_edge_3_north moved yaw=180 pitch=38
+[14:09:38] [Test thread/INFO] (girlfriend-mod) GF CAM pool_edge_4_east moved yaw=270 pitch=38
+[14:09:38] [Test thread/INFO] (girlfriend-mod) GF CAM pool_edge_5_above blocked free=4.2/4.2
+[14:09:38] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS pool_splash: started
+[14:09:39] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Gotcha~!
+[14:09:43] [Test thread/INFO] (girlfriend-mod) GF SHOT pool_splash allDrawn=true chunks=637/625 inView=86
+[14:09:43] [Test thread/INFO] (girlfriend-mod) GF CAM pool_splash_0_as_you_see_it clear
+[14:09:43] [Test thread/INFO] (girlfriend-mod) GF CAM pool_splash_1_south moved yaw=120 pitch=58
+[14:09:43] [Test thread/INFO] (girlfriend-mod) GF CAM pool_splash_2_west moved yaw=115 pitch=58
+[14:09:43] [Test thread/INFO] (girlfriend-mod) GF CAM pool_splash_3_north moved yaw=260 pitch=58
+[14:09:44] [Test thread/INFO] (girlfriend-mod) GF CAM pool_splash_4_east moved yaw=245 pitch=58
+[14:09:44] [Test thread/INFO] (girlfriend-mod) GF CAM pool_splash_5_above blocked free=4.2/4.2
+[14:09:44] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS porch_swing: started
+[14:09:49] [Test thread/INFO] (girlfriend-mod) GF SHOT porch_swing allDrawn=true chunks=637/625 inView=8
+[14:09:49] [Test thread/INFO] (girlfriend-mod) GF CAM porch_swing_0_as_you_see_it clear
+[14:09:49] [Test thread/INFO] (girlfriend-mod) GF CAM porch_swing_1_south moved yaw=0 pitch=38
+[14:09:49] [Test thread/INFO] (girlfriend-mod) GF CAM porch_swing_2_west moved yaw=140 pitch=38
+[14:09:49] [Test thread/INFO] (girlfriend-mod) GF CAM porch_swing_3_north moved yaw=180 pitch=38
+[14:09:50] [Test thread/INFO] (girlfriend-mod) GF CAM porch_swing_4_east moved yaw=270 pitch=38
+[14:09:50] [Test thread/INFO] (girlfriend-mod) GF CAM porch_swing_5_above blocked free=4.2/4.2
+[14:09:50] [Server thread/INFO] (Minecraft) Player Player0 standing on air - force-sending blocks below
+[14:09:50] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS rain_dance: started
+[14:09:51] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Kiss me in the rain? It's the rules.
+[14:09:55] [Test thread/INFO] (girlfriend-mod) GF SHOT rain_dance allDrawn=true chunks=637/625 inView=18
+[14:09:55] [Test thread/INFO] (girlfriend-mod) GF CAM rain_dance_0_as_you_see_it clear
+[14:09:55] [Test thread/INFO] (girlfriend-mod) GF CAM rain_dance_1_south moved yaw=0 pitch=38
+[14:09:56] [Test thread/INFO] (girlfriend-mod) GF CAM rain_dance_2_west moved yaw=90 pitch=38
+[14:09:56] [Test thread/INFO] (girlfriend-mod) GF CAM rain_dance_3_north moved yaw=180 pitch=38
+[14:09:56] [Test thread/INFO] (girlfriend-mod) GF CAM rain_dance_4_east moved yaw=270 pitch=38
+[14:09:57] [Test thread/INFO] (girlfriend-mod) GF CAM rain_dance_5_above blocked free=4.2/4.2
+[14:09:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2035ms or 40 ticks behind
+[14:09:58] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS rocking_chair: started
+[14:10:08] [Test thread/INFO] (girlfriend-mod) GF SHOT rocking_chair allDrawn=true chunks=637/625 inView=8
+[14:10:08] [Test thread/INFO] (girlfriend-mod) GF CAM rocking_chair_0_as_you_see_it clear
+[14:10:08] [Test thread/INFO] (girlfriend-mod) GF CAM rocking_chair_1_south moved yaw=50 pitch=38
+[14:10:09] [Test thread/INFO] (girlfriend-mod) GF CAM rocking_chair_2_west moved yaw=90 pitch=38
+[14:10:09] [Test thread/INFO] (girlfriend-mod) GF CAM rocking_chair_3_north moved yaw=180 pitch=38
+[14:10:10] [Test thread/INFO] (girlfriend-mod) GF CAM rocking_chair_4_east moved yaw=270 pitch=38
+[14:10:10] [Test thread/INFO] (girlfriend-mod) GF CAM rocking_chair_5_above blocked free=4.2/4.2
+[14:10:11] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS sleep_together_left: started
+[14:10:13] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Shh... I'll sing you to sleep~
+[14:10:21] [Test thread/INFO] (girlfriend-mod) GF SHOT sleep_together_left allDrawn=true chunks=637/625 inView=16
+[14:10:21] [Test thread/INFO] (girlfriend-mod) GF CAM sleep_together_left_0_as_you_see_it clear
+[14:10:22] [Test thread/INFO] (girlfriend-mod) GF CAM sleep_together_left_1_south moved yaw=0 pitch=58
+[14:10:22] [Test thread/INFO] (girlfriend-mod) GF CAM sleep_together_left_2_west moved yaw=90 pitch=58
+[14:10:22] [Test thread/INFO] (girlfriend-mod) GF CAM sleep_together_left_3_north moved yaw=180 pitch=58
+[14:10:23] [Test thread/INFO] (girlfriend-mod) GF CAM sleep_together_left_4_east moved yaw=270 pitch=58
+[14:10:23] [Test thread/INFO] (girlfriend-mod) GF CAM sleep_together_left_5_above moved yaw=45 pitch=75
+[14:10:24] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS slow_dance: started
+[14:10:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15035ms or 300 ticks behind
+[14:10:34] [Test thread/INFO] (girlfriend-mod) GF SHOT slow_dance allDrawn=true chunks=637/625 inView=18
+[14:10:34] [Test thread/INFO] (girlfriend-mod) GF CAM slow_dance_0_as_you_see_it clear
+[14:10:35] [Test thread/INFO] (girlfriend-mod) GF CAM slow_dance_1_south moved yaw=0 pitch=38
+[14:10:36] [Test thread/INFO] (girlfriend-mod) GF CAM slow_dance_2_west moved yaw=90 pitch=38
+[14:10:36] [Test thread/INFO] (girlfriend-mod) GF CAM slow_dance_3_north moved yaw=180 pitch=38
+[14:10:36] [Test thread/INFO] (girlfriend-mod) GF CAM slow_dance_4_east moved yaw=270 pitch=38
+[14:10:37] [Test thread/INFO] (girlfriend-mod) GF CAM slow_dance_5_above blocked free=4.2/4.2
+[14:10:38] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS spa_day: started
+[14:10:38] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Boop~ Hold still!
+[14:10:48] [Test thread/INFO] (girlfriend-mod) GF SHOT spa_day allDrawn=true chunks=637/625 inView=8
+[14:10:48] [Test thread/INFO] (girlfriend-mod) GF CAM spa_day_0_as_you_see_it clear
+[14:10:48] [Test thread/INFO] (girlfriend-mod) GF CAM spa_day_1_south moved yaw=0 pitch=38
+[14:10:49] [Test thread/INFO] (girlfriend-mod) GF CAM spa_day_2_west moved yaw=90 pitch=38
+[14:10:49] [Test thread/INFO] (girlfriend-mod) GF CAM spa_day_3_north moved yaw=180 pitch=38
+[14:10:50] [Test thread/INFO] (girlfriend-mod) GF CAM spa_day_4_east moved yaw=270 pitch=38
+[14:10:50] [Test thread/INFO] (girlfriend-mod) GF CAM spa_day_5_above blocked free=4.2/4.2
+[14:10:51] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS storm_blanket: started
+[14:10:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15035ms or 300 ticks behind
+[14:11:01] [Test thread/INFO] (girlfriend-mod) GF SHOT storm_blanket allDrawn=true chunks=637/625 inView=18
+[14:11:01] [Test thread/INFO] (girlfriend-mod) GF CAM storm_blanket_0_as_you_see_it clear
+[14:11:02] [Test thread/INFO] (girlfriend-mod) GF CAM storm_blanket_1_south moved yaw=0 pitch=38
+[14:11:02] [Test thread/INFO] (girlfriend-mod) GF CAM storm_blanket_2_west moved yaw=210 pitch=58
+[14:11:02] [Test thread/INFO] (girlfriend-mod) GF CAM storm_blanket_3_north moved yaw=180 pitch=38
+[14:11:03] [Test thread/INFO] (girlfriend-mod) GF CAM storm_blanket_4_east moved yaw=270 pitch=38
+[14:11:03] [Test thread/INFO] (girlfriend-mod) GF CAM storm_blanket_5_above blocked free=4.2/4.2
+[14:11:04] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS sunset: started
+[14:11:06] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I love you. Just wanted you to hear it.
+[14:11:14] [Test thread/INFO] (girlfriend-mod) GF SHOT sunset allDrawn=true chunks=637/625 inView=18
+[14:11:14] [Test thread/INFO] (girlfriend-mod) GF CAM sunset_0_as_you_see_it clear
+[14:11:15] [Test thread/INFO] (girlfriend-mod) GF CAM sunset_1_south moved yaw=50 pitch=38
+[14:11:15] [Test thread/INFO] (girlfriend-mod) GF CAM sunset_2_west moved yaw=90 pitch=38
+[14:11:16] [Test thread/INFO] (girlfriend-mod) GF CAM sunset_3_north moved yaw=180 pitch=38
+[14:11:16] [Test thread/INFO] (girlfriend-mod) GF CAM sunset_4_east moved yaw=270 pitch=38
+[14:11:16] [Test thread/INFO] (girlfriend-mod) GF CAM sunset_5_above blocked free=4.2/4.2
+[14:11:17] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS sway_hug: started
+[14:11:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15035ms or 300 ticks behind
+[14:11:27] [Test thread/INFO] (girlfriend-mod) GF SHOT sway_hug allDrawn=true chunks=637/625 inView=18
+[14:11:28] [Test thread/INFO] (girlfriend-mod) GF CAM sway_hug_0_as_you_see_it clear
+[14:11:28] [Test thread/INFO] (girlfriend-mod) GF CAM sway_hug_1_south moved yaw=0 pitch=38
+[14:11:28] [Test thread/INFO] (girlfriend-mod) GF CAM sway_hug_2_west moved yaw=90 pitch=38
+[14:11:29] [Test thread/INFO] (girlfriend-mod) GF CAM sway_hug_3_north moved yaw=180 pitch=38
+[14:11:29] [Test thread/INFO] (girlfriend-mod) GF CAM sway_hug_4_east moved yaw=270 pitch=38
+[14:11:30] [Test thread/INFO] (girlfriend-mod) GF CAM sway_hug_5_above blocked free=4.2/4.2
+[14:11:31] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS tickle: started
+[14:11:31] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: NO NO NO— HAHAHA STOP—
+[14:11:41] [Test thread/INFO] (girlfriend-mod) GF SHOT tickle allDrawn=true chunks=637/625 inView=8
+[14:11:41] [Test thread/INFO] (girlfriend-mod) GF CAM tickle_0_as_you_see_it clear
+[14:11:41] [Test thread/INFO] (girlfriend-mod) GF CAM tickle_1_south moved yaw=0 pitch=38
+[14:11:42] [Test thread/INFO] (girlfriend-mod) GF CAM tickle_2_west moved yaw=90 pitch=38
+[14:11:42] [Test thread/INFO] (girlfriend-mod) GF CAM tickle_3_north moved yaw=180 pitch=38
+[14:11:42] [Test thread/INFO] (girlfriend-mod) GF CAM tickle_4_east moved yaw=270 pitch=38
+[14:11:43] [Test thread/INFO] (girlfriend-mod) GF CAM tickle_5_above blocked free=4.2/4.2
+[14:11:54] [Test thread/INFO] (girlfriend-mod) GF SHOT toy_car allDrawn=true chunks=637/625 inView=8
+[14:11:54] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_0_as_you_see_it clear
+[14:11:54] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_1_south moved yaw=50 pitch=58
+[14:11:55] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_2_west moved yaw=90 pitch=58
+[14:11:55] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_3_north moved yaw=130 pitch=58
+[14:11:56] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_4_east moved yaw=450 pitch=58
+[14:11:56] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_5_above blocked free=4.2/4.2
+[14:11:56] [Server thread/INFO] (girlfriend-mod) GF CHECK car in=true her=true driver=true seatGap=0.94 noThirdSeat=true keys=true PASS
+[14:11:57] [Server thread/INFO] (girlfriend-mod) GF CHECK car_hood started=true why=null her=(0.8499999880790712, 141.7, -0.5500000000000002) you=(0.15000000000000013, 141.7, -0.55) PASS
+[14:11:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15040ms or 300 ticks behind
+[14:11:57] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: ✔ "Stargaze on the car's hood"! Checked off~ 2 down! ♥
+[14:12:07] [Test thread/INFO] (girlfriend-mod) GF SHOT toy_car_hood allDrawn=true chunks=637/625 inView=8
+[14:12:07] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_hood_0_as_you_see_it clear
+[14:12:08] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_hood_1_south moved yaw=80 pitch=58
+[14:12:08] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_hood_2_west moved yaw=90 pitch=58
+[14:12:08] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_hood_3_north moved yaw=205 pitch=58
+[14:12:09] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_hood_4_east moved yaw=270 pitch=58
+[14:12:09] [Test thread/INFO] (girlfriend-mod) GF CAM toy_car_hood_5_above moved yaw=45 pitch=75
+[14:12:10] [Server thread/INFO] (girlfriend-mod) [dream house] kitchen kit: 20 of 20 pieces
+[14:12:10] [Server thread/INFO] (girlfriend-mod) [dream house] living_room kit: 25 of 25 pieces
+[14:12:10] [Server thread/INFO] (girlfriend-mod) [dream house] bedroom kit: 19 of 19 pieces
+[14:12:11] [Server thread/INFO] (girlfriend-mod) [dream house] garage kit: 14 of 14 pieces
+[14:12:11] [Server thread/INFO] (girlfriend-mod) [dream house] on the 'everything else' row: [elevator, billboard, video_wall, big_screen, wall_safe, customs_pad, vending_machine, payphone]
+[14:12:11] [Server thread/INFO] (girlfriend-mod) [dream house] built at BlockPos{x=300, y=141, z=0}: 128 of 128 furniture blocks placed
+[14:12:11] [Server thread/INFO] (girlfriend-mod) GF CHECK dreamhouse placed=128/128 missing=[] PASS
+[14:12:11] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: There you are! I missed you~
+[14:12:21] [Test thread/INFO] (girlfriend-mod) GF SHOT toy_dreamhouse allDrawn=true chunks=651/625 inView=31
+[14:12:21] [Test thread/INFO] (girlfriend-mod) GF CAM toy_dreamhouse_0_as_you_see_it clear
+[14:12:22] [Test thread/INFO] (girlfriend-mod) GF CAM toy_dreamhouse_1_south moved yaw=80 pitch=18
+[14:12:22] [Test thread/INFO] (girlfriend-mod) GF CAM toy_dreamhouse_2_west clear
+[14:12:22] [Test thread/INFO] (girlfriend-mod) GF CAM toy_dreamhouse_3_north moved yaw=260 pitch=58
+[14:12:23] [Test thread/INFO] (girlfriend-mod) GF CAM toy_dreamhouse_4_east clear
+[14:12:23] [Test thread/INFO] (girlfriend-mod) GF CAM toy_dreamhouse_5_above blocked free=4.2/4.2
+[14:12:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15248ms or 304 ticks behind
+[14:12:31] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Sooo... do you know what day it is today?
+[14:12:36] [Server thread/INFO] (girlfriend-mod) GF CHECK kiss_streak streak=4 sameDay=4 PASS
+[14:12:36] [Server thread/INFO] (girlfriend-mod) GF CHECK our_song title='First Song' reacted=true PASS
+[14:12:36] [Server thread/INFO] (girlfriend-mod) GF CHECK more arcadeBest=0->7 hotTub=true strip='Photo Strip ♥' PASS
+[14:12:40] [Server thread/INFO] (girlfriend-mod) GF CHECK bar_carry closeness=2 PASS
+[14:12:46] [Test thread/INFO] (girlfriend-mod) GF SHOT toy_more allDrawn=true chunks=748/625 inView=17
+[14:12:46] [Test thread/INFO] (girlfriend-mod) GF CAM toy_more_0_as_you_see_it clear
+[14:12:46] [Test thread/INFO] (girlfriend-mod) GF CAM toy_more_1_south moved yaw=-80 pitch=58
+[14:12:47] [Test thread/INFO] (girlfriend-mod) GF CAM toy_more_2_west moved yaw=140 pitch=58
+[14:12:47] [Test thread/INFO] (girlfriend-mod) GF CAM toy_more_3_north moved yaw=180 pitch=58
+[14:12:47] [Test thread/INFO] (girlfriend-mod) GF CAM toy_more_4_east moved yaw=270 pitch=58
+[14:12:48] [Test thread/INFO] (girlfriend-mod) GF CAM toy_more_5_above blocked free=4.2/4.2
+[14:12:49] [Server thread/INFO] (girlfriend-mod) GF CHECK room_kit_bedroom placed=19/19 PASS
+[14:12:49] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Hehe, it sounds like a sewing machine.
+[14:12:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15023ms or 300 ticks behind
+[14:12:59] [Test thread/INFO] (girlfriend-mod) GF SHOT toy_rooms_bedroom allDrawn=true chunks=721/625 inView=104
+[14:12:59] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_bedroom_0_as_you_see_it clear
+[14:12:59] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_bedroom_1_south moved yaw=-80 pitch=58
+[14:13:00] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_bedroom_2_west moved yaw=140 pitch=58
+[14:13:00] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_bedroom_3_north moved yaw=180 pitch=58
+[14:13:01] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_bedroom_4_east moved yaw=270 pitch=58
+[14:13:01] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_bedroom_5_above blocked free=4.2/4.2
+[14:13:03] [Server thread/INFO] (girlfriend-mod) GF CHECK room_kit_kitchen placed=20/20 PASS
+[14:13:07] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: You're such a good boy, you know that?
+[14:13:13] [Test thread/INFO] (girlfriend-mod) GF SHOT toy_rooms_kitchen allDrawn=true chunks=721/625 inView=104
+[14:13:13] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_kitchen_0_as_you_see_it clear
+[14:13:13] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_kitchen_1_south moved yaw=-80 pitch=58
+[14:13:14] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_kitchen_2_west moved yaw=140 pitch=58
+[14:13:14] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_kitchen_3_north moved yaw=180 pitch=58
+[14:13:14] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_kitchen_4_east moved yaw=270 pitch=58
+[14:13:15] [Test thread/INFO] (girlfriend-mod) GF CAM toy_rooms_kitchen_5_above blocked free=4.2/4.2
+[14:13:26] [Test thread/INFO] (girlfriend-mod) GF SHOT toy_subs allDrawn=true chunks=721/625 inView=8
+[14:13:26] [Test thread/INFO] (girlfriend-mod) GF CAM toy_subs_0_as_you_see_it clear
+[14:13:27] [Test thread/INFO] (girlfriend-mod) GF CAM toy_subs_1_south moved yaw=-80 pitch=58
+[14:13:27] [Test thread/INFO] (girlfriend-mod) GF CAM toy_subs_2_west moved yaw=140 pitch=58
+[14:13:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15023ms or 300 ticks behind
+[14:13:28] [Test thread/INFO] (girlfriend-mod) GF CAM toy_subs_3_north moved yaw=180 pitch=58
+[14:13:28] [Test thread/INFO] (girlfriend-mod) GF CAM toy_subs_4_east moved yaw=270 pitch=58
+[14:13:28] [Test thread/INFO] (girlfriend-mod) GF CAM toy_subs_5_above blocked free=4.2/4.2
+[14:13:29] [Server thread/INFO] (girlfriend-mod) GF CHECK vehicles rows=6 upgrades=3 keys=true cargoInKeys=true PASS
+[14:13:35] [Render thread/INFO] (Minecraft) [System] [CHAT] 🌊 The car sank. It's gone...
+[14:13:36] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: I made you a mixtape~ Track one is OUR song. The rest is just... you.
+[14:13:39] [Test thread/INFO] (girlfriend-mod) GF SHOT toy_vehicles allDrawn=true chunks=721/625 inView=42
+[14:13:40] [Test thread/INFO] (girlfriend-mod) GF CAM toy_vehicles_0_as_you_see_it clear
+[14:13:40] [Test thread/INFO] (girlfriend-mod) GF CAM toy_vehicles_1_south moved yaw=-80 pitch=58
+[14:13:40] [Test thread/INFO] (girlfriend-mod) GF CAM toy_vehicles_2_west moved yaw=140 pitch=58
+[14:13:41] [Test thread/INFO] (girlfriend-mod) GF CAM toy_vehicles_3_north moved yaw=180 pitch=58
+[14:13:41] [Test thread/INFO] (girlfriend-mod) GF CAM toy_vehicles_4_east moved yaw=270 pitch=58
+[14:13:42] [Test thread/INFO] (girlfriend-mod) GF CAM toy_vehicles_5_above blocked free=4.2/4.2
+[14:13:42] [Server thread/INFO] (girlfriend-mod) GF CHECK car_sinks soaked=60 gone=true PASS
+[14:13:43] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS train_night: Get on a train with her first (at a station).
+[14:13:53] [Test thread/INFO] (girlfriend-mod) GF SHOT train_night allDrawn=true chunks=721/625 inView=18
+[14:13:53] [Test thread/INFO] (girlfriend-mod) GF CAM train_night_0_as_you_see_it clear
+[14:13:53] [Test thread/INFO] (girlfriend-mod) GF CAM train_night_1_south moved yaw=-80 pitch=58
+[14:13:54] [Test thread/INFO] (girlfriend-mod) GF CAM train_night_2_west moved yaw=140 pitch=58
+[14:13:54] [Test thread/INFO] (girlfriend-mod) GF CAM train_night_3_north moved yaw=180 pitch=58
+[14:13:54] [Test thread/INFO] (girlfriend-mod) GF CAM train_night_4_east moved yaw=270 pitch=58
+[14:13:55] [Test thread/INFO] (girlfriend-mod) GF CAM train_night_5_above blocked free=4.2/4.2
+[14:13:56] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: It's a winter wonderland!! ❄ Hold me, I'm cold~
+[14:13:56] [Render thread/INFO] (Minecraft) Loaded 22 advancements
+[14:13:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15023ms or 300 ticks behind
+[14:14:06] [Test thread/INFO] (girlfriend-mod) GF SHOT trip_camp_snow allDrawn=true chunks=721/625 inView=8
+[14:14:06] [Test thread/INFO] (girlfriend-mod) GF CAM trip_camp_snow_0_as_you_see_it clear
+[14:14:06] [Test thread/INFO] (girlfriend-mod) GF CAM trip_camp_snow_1_south moved yaw=0 pitch=38
+[14:14:07] [Test thread/INFO] (girlfriend-mod) GF CAM trip_camp_snow_2_west moved yaw=140 pitch=38
+[14:14:07] [Test thread/INFO] (girlfriend-mod) GF CAM trip_camp_snow_3_north moved yaw=205 pitch=38
+[14:14:08] [Test thread/INFO] (girlfriend-mod) GF CAM trip_camp_snow_4_east moved yaw=270 pitch=38
+[14:14:08] [Test thread/INFO] (girlfriend-mod) GF CAM trip_camp_snow_5_above blocked free=4.2/4.2
+[14:14:09] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS van_sunset: started
+[14:14:19] [Test thread/INFO] (girlfriend-mod) GF SHOT van_sunset allDrawn=true chunks=721/625 inView=8
+[14:14:19] [Test thread/INFO] (girlfriend-mod) GF CAM van_sunset_0_as_you_see_it clear
+[14:14:20] [Test thread/INFO] (girlfriend-mod) GF CAM van_sunset_1_south moved yaw=0 pitch=38
+[14:14:20] [Test thread/INFO] (girlfriend-mod) GF CAM van_sunset_2_west moved yaw=140 pitch=38
+[14:14:20] [Test thread/INFO] (girlfriend-mod) GF CAM van_sunset_3_north moved yaw=180 pitch=38
+[14:14:21] [Test thread/INFO] (girlfriend-mod) GF CAM van_sunset_4_east moved yaw=270 pitch=38
+[14:14:21] [Test thread/INFO] (girlfriend-mod) GF CAM van_sunset_5_above blocked free=4.2/4.2
+[14:14:22] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS warm_hands: started
+[14:14:23] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Your hands are freezing!! Give them here~
+[14:14:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15023ms or 300 ticks behind
+[14:14:32] [Test thread/INFO] (girlfriend-mod) GF SHOT warm_hands allDrawn=true chunks=721/625 inView=8
+[14:14:32] [Test thread/INFO] (girlfriend-mod) GF CAM warm_hands_0_as_you_see_it clear
+[14:14:33] [Test thread/INFO] (girlfriend-mod) GF CAM warm_hands_1_south moved yaw=0 pitch=38
+[14:14:33] [Test thread/INFO] (girlfriend-mod) GF CAM warm_hands_2_west moved yaw=90 pitch=38
+[14:14:34] [Test thread/INFO] (girlfriend-mod) GF CAM warm_hands_3_north moved yaw=180 pitch=38
+[14:14:34] [Test thread/INFO] (girlfriend-mod) GF CAM warm_hands_4_east moved yaw=270 pitch=38
+[14:14:34] [Test thread/INFO] (girlfriend-mod) GF CAM warm_hands_5_above blocked free=4.2/4.2
+[14:14:35] [Server thread/INFO] (girlfriend-mod) GF SCENE SHOTS whisper: started
+[14:14:41] [Render thread/INFO] (Minecraft) [System] [CHAT] ♥ Sally: Don't tell anyone~
+[14:14:46] [Test thread/INFO] (girlfriend-mod) GF SHOT whisper allDrawn=true chunks=721/625 inView=18
+[14:14:46] [Test thread/INFO] (girlfriend-mod) GF CAM whisper_0_as_you_see_it clear
+[14:14:46] [Test thread/INFO] (girlfriend-mod) GF CAM whisper_1_south moved yaw=-50 pitch=58
+[14:14:47] [Test thread/INFO] (girlfriend-mod) GF CAM whisper_2_west moved yaw=115 pitch=58
+[14:14:47] [Test thread/INFO] (girlfriend-mod) GF CAM whisper_3_north moved yaw=130 pitch=58
+[14:14:48] [Test thread/INFO] (girlfriend-mod) GF CAM whisper_4_east moved yaw=270 pitch=58
+[14:14:48] [Test thread/INFO] (girlfriend-mod) GF CAM whisper_5_above blocked free=4.2/4.2
+[14:14:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15022ms or 300 ticks behind
+[14:14:59] [Test thread/INFO] (girlfriend-mod) GF SHOT zone_highlight allDrawn=true chunks=721/625 inView=130
+[14:14:59] [Test thread/INFO] (girlfriend-mod) GF CAM zone_highlight_0_as_you_see_it clear
+[14:15:00] [Test thread/INFO] (girlfriend-mod) GF CAM zone_highlight_1_south blocked free=3.6/3.6
+[14:15:00] [Test thread/INFO] (girlfriend-mod) GF CAM zone_highlight_2_west blocked free=3.6/3.6
+[14:15:00] [Server thread/INFO] (Minecraft) System chat: Player0 has made the advancement [Diamonds!]
+[14:15:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Diamonds!]
+[14:15:00] [Render thread/INFO] (Minecraft) Loaded 43 advancements
+[14:15:00] [Test thread/INFO] (girlfriend-mod) GF CAM zone_highlight_3_north blocked free=3.6/3.6
+[14:15:01] [Test thread/INFO] (girlfriend-mod) GF CAM zone_highlight_4_east blocked free=3.6/3.6
+[14:15:01] [Test thread/INFO] (girlfriend-mod) GF CAM zone_highlight_5_above blocked free=2.5/4.2
+[14:15:02] [Test thread/INFO] (girlfriend-mod) GF CHECK stage_scenes tried=115 refused=[] PASS
+[14:15:03] [Render thread/INFO] (girlfriend-mod) GF CHECK async_paint first=girlfriend-mod:dynamic/clothed_200 later=girlfriend-mod:dynamic/clothed_218 PASS
+[14:15:03] [Render thread/INFO] (girlfriend-mod) GF PERF textures painted=223 avg=6.16ms max=27.25ms
+[14:15:03] [Render thread/INFO] (girlfriend-mod) GF PERF her ticks=14554 avg=180us max=17.18ms
+[14:15:03] [Test thread/INFO] (girlfriend-mod) GF CHECK blocks_real_part1 unknown=[] PASS
+[14:15:03] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[14:15:03] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[14:15:03] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[14:15:03] [Server thread/INFO] (Minecraft) Stopping server
+[14:15:03] [Server thread/INFO] (Minecraft) Saving players
+[14:15:03] [Server thread/INFO] (Minecraft) Saving worlds
+[14:15:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[14:15:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[14:15:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[14:15:04] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[14:15:04] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796479159455.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/printer-driver-notes/printer-driver-notes/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 15m 48s
+10 actionable tasks: 9 executed, 1 up-to-date
