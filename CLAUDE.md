@@ -61,8 +61,14 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   Sightseeing.HOLD_TICKS + logic test), "all chunks in" counts only chunks near the camera. Check
   tour_postcards_finished. STILL OPEN (CI-only so far): a few postcards per city on OpenGL+llvmpipe come out without the
   couple/part of the landmark though every sign says ready (TESTING.md). Not seen on Vulkan.
-- Full sodium+iris run 47527823784 on adb81d8 going -> look at pictures, then deliver (README Dec 5 section ready in
-  /tmp/deliver4/README.txt: towel/costume reload, where are we, selfie, wait/follow, her questions, diary, actions).
+- Full sodium+iris run 47527823784 (adb81d8): 268/271, pictures looked at; the 3 failures: pose_for_me/gym selfie
+  tests waited a fixed 300 ticks for a picture that may now take 600 (fixed 3c37601), city_traffic honk timing and
+  eyes_clear outlets (client 48 blocks behind after the monkey) - both passed on rerun. Reruns 47534617966 +
+  47536549395 (3c37601): city_traffic, monkey_44, fitness_club, outlet_mall, pose_for_me, new_places, ui_menus all PASS.
+- READY TO DELIVER (PC offline at 15:45Z Dec 5): /mnt/user-data/outputs/deliver/ has girlfriend-mod-2.4.0.jar
+  (release "latest" = 3c37601, 9203928 bytes), README.txt (Dec 5 section) and password.txt. Put the jar in
+  Desktop\claude\mod AND installations\Fabric Loader 26.3\mods (replace), README.txt + password.txt in Desktop\claude;
+  check the jar size on the PC.
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
