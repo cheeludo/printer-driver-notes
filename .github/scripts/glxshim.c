@@ -1,7 +1,7 @@
 /* The test machine's X server (Xvfb + Mesa software GL) has no sRGB-capable or
  * multisampled GLX configs, so the game's OpenGL window can't be made there and
  * the game quietly falls back to Vulkan. His PC runs OpenGL, so the tests must too.
- * This library stands in for libGL (SDL_OPENGL_LIBRARY): it leaves the sRGB and
+ * This library stands in for libGL (found as libGL.so.1 first): it leaves the sRGB and
  * multisample wishes out of the config request and forwards everything else to
  * the real libGL (it links to it, so every other glX function is found through it).
  * Build: gcc -shared -fPIC -O2 -o libglxshim.so glxshim.c -Wl,--no-as-needed /usr/lib/x86_64-linux-gnu/libGL.so.1 -ldl */
@@ -18,9 +18,13 @@ typedef void XVisualInfo;
 #define SAMPLE_BUFFERS 100000
 #define SAMPLES 100001
 
+#ifndef REAL_GL
+#define REAL_GL "libGL.so.1"
+#endif
+
 static void *gl(const char *name) {
     static void *lib;
-    if (!lib) lib = dlopen("libGL.so.1", RTLD_NOW | RTLD_GLOBAL);
+    if (!lib) lib = dlopen(REAL_GL, RTLD_NOW | RTLD_GLOBAL);
     return lib ? dlsym(lib, name) : 0;
 }
 

@@ -86,8 +86,13 @@ jobs:
         run: |
           # Xvfb's software GL has no sRGB/multisample configs, so the game's OpenGL window fails and it falls back to
           # Vulkan; this stand-in for libGL leaves those wishes out (.github/scripts/glxshim.c)
-          gcc -shared -fPIC -O2 -o "$RUNNER_TEMP/libglxshim.so" .github/scripts/glxshim.c -Wl,--no-as-needed "$(ls /usr/lib/x86_64-linux-gnu/libGL.so.1)" -ldl
-          echo "SDL_OPENGL_LIBRARY=$RUNNER_TEMP/libglxshim.so" >> "$GITHUB_ENV"
+          # It is found as libGL.so.1 (LD_LIBRARY_PATH) by both the window library and LWJGL, and passes everything else
+          # on to the real one, copied as libGL.so.R (same bytes, its own name changed so the two don't clash).
+          d="$RUNNER_TEMP/glxshim"; mkdir -p "$d"
+          python3 -c "import sys; b=open('/usr/lib/x86_64-linux-gnu/libGL.so.1','rb').read(); assert b.count(b'libGL.so.1\0')==1; open(sys.argv[1],'wb').write(b.replace(b'libGL.so.1\0', b'libGL.so.R\0'))" "$d/libGL.so.R"
+          gcc -shared -fPIC -O2 -DREAL_GL='"libGL.so.R"' -Wl,-soname,libGL.so.1 -o "$d/libGL.so.1" .github/scripts/glxshim.c -Wl,--no-as-needed -L"$d" -l:libGL.so.R -ldl -Wl,-rpath,'$ORIGIN'
+          readelf -d "$d/libGL.so.1" | grep -E "NEEDED|SONAME"
+          echo "LD_LIBRARY_PATH=$d${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
           echo "GF_BACKEND=OpenGL" >> "$GITHUB_ENV"
       - name: run the game tests (part ${{ matrix.part }})
         env:
@@ -102,6 +107,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" timeout 3300 ./gradlew runClientGameTest --no-daemon --stacktrace > shots.log 2>&1 || echo "client test exited with $?"
           grep -n "What went wrong" -A20 shots.log || true
           grep -c "GF CHECK" shots.log || true
+          grep -m3 -E "glxshim|Using graphics backend" shots.log || true
           # (readable straight from the job's log: every verdict, and where it stopped if it crashed)
           grep -E "GF CHECK" shots.log | sed -E 's/^.*GF CHECK/GF CHECK/' | cut -c1-300 || true
           grep -nE "Exception|Caused by|at com\.beckytidus" shots.log | head -40 || true

@@ -460,8 +460,8 @@ the rendering-heavy tests with it (his "chunks missing" was seen with these mods
 
 Drawing backend: his PC draws with OpenGL (his latest.log: "Using graphics backend OpenGL"). The test display (Xvfb,
 Mesa software GL) has no sRGB/multisample window configs, so until Dec 4 the game quietly fell back to Vulkan in every
-CI run. `.github/scripts/glxshim.c` (built by scenes.yml, given to the game as SDL_OPENGL_LIBRARY) leaves those wishes
-out so the OpenGL window opens; check `backend` (GF_BACKEND) reads the game's own log and fails unless the asked
+CI run. `.github/scripts/glxshim.c` (built by scenes.yml and found by the game as libGL.so.1 through LD_LIBRARY_PATH; it passes
+everything else on to the real libGL, copied under another name) leaves those wishes out so the OpenGL window opens; check `backend` (GF_BACKEND) reads the game's own log and fails unless the asked
 backend is the one used. Input `backend=vulkan` runs the old way.
 
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or
