@@ -6398,6 +6398,9 @@ public class SceneShots implements FabricClientGameTest {
                         // and you two were on the spot in your game when it was snapped (postcards of an empty square:
                         // the game heard of the move after the picture)
                         if (!com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastSnapState.contains("inPlace=true")) TOUR_SNAPS[1]++;
+                        // and every chunk had its light (an unlit chunk isn't drawn: half a landmark, nobody on the spot)
+                        if (!com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastSnapState.contains("light=done")
+                            || !com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastSnapState.contains("unlitNear=0 ")) TOUR_SNAPS[1]++;
                         java.nio.file.Path card = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
                         String rung = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sightseeing.lastRung());
                         boolean herIn = rung.contains("her=true");

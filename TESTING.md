@@ -477,7 +477,10 @@ Postcards of an empty square (with or without Sodium, Dec 5): the server puts yo
 hears of it later (much later on the busy test machine, 15 s behind), and the picture was snapped at its fixed time.
 The spot now goes with the request ("with:<id>@x,z") and the picture waits until your game has you and her there
 (`ScenicPhoto.inPlace`, up to 20 s; then it counts its frames again), and both are among what your game draws
-(`entitiesForRendering`: right after a build's ground is sent again, it knows where she is but leaves her out). `tour_postcards_finished` also fails any postcard
+(`entitiesForRendering`: right after a build's ground is sent again, it knows where she is but leaves her out). Still
+empty squares after that: a finished build sends its chunks again, and your game doesn't draw a chunk (nor anyone in
+it) until its light is worked out, a queue that takes seconds after 200 chunks. `RenderReady.ready` now also waits for
+that queue (`lightDone`); the snap records `light=done|waiting` and the check fails a postcard snapped with it waiting. `tour_postcards_finished` also fails any postcard
 snapped with `inPlace=false`.
 
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or

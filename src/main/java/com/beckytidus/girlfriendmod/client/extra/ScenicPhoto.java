@@ -156,12 +156,13 @@ public final class ScenicPhoto {
         ticks++;
         // she's in her pose by SNAP_AT; then wait until everything in view is drawn (far landmarks come in last)
         // (and you two are really there in your game: see inPlace; the frames count again from when you are)
-        boolean here = inPlace(mc);
+        // (the chunks round the spot lit and so drawn: see RenderReady.ready)
+        boolean here = inPlace(mc) && RenderReady.unlitAround(mc, aim.x, aim.z, 4) == 0;
         if (!here) frame0 = ShotCamera.frames;
         if (snapped < 0 && ticks >= SNAP_AT && ((here && RenderReady.ready(mc, frame0, 40)) || ticks >= (here ? MAX_WAIT : 2 * MAX_WAIT))) {
             snapped = ticks;
             lastWait = ticks;
-            lastSnapState = RenderReady.describe(mc) + " inPlace=" + here + " " + where(mc);
+            lastSnapState = RenderReady.describe(mc) + " inPlace=" + here + " unlitNear=" + RenderReady.unlitAround(mc, aim.x, aim.z, 4) + " " + where(mc);
             String cap = caption, who = from;
             Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
                 try {

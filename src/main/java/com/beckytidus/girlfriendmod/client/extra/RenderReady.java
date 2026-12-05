@@ -114,7 +114,58 @@ public final class RenderReady {
         }
         if (now - fromFrame < minFrames) return false;
         if (n >= 0 && now - stableSinceFrame < 20) return false;
+        // (and every chunk that came in has its light: until then your game doesn't draw it at all, nor anyone standing
+        // in it. A picture right after the ground round you was sent again - a build just finished, or you just arrived
+        // - came out with whole chunks missing: half a landmark, and the two of you gone)
+        if (!lightDone(mc)) return false;
         return allCompiled(mc);
+    }
+
+    private static java.lang.reflect.Method chunkLit;
+    private static boolean chunkLitLooked;
+
+    /** How many chunks within r of (x, z) your game has but hasn't lit yet (so doesn't draw); 0 if that can't be told. */
+    public static int unlitAround(Minecraft mc, double x, double z, int r) {
+        if (mc.level == null) return 0;
+        if (!chunkLitLooked) {
+            chunkLitLooked = true;
+            for (var m : net.minecraft.world.level.chunk.LevelChunk.class.getMethods())
+                if (m.getParameterCount() == 0 && m.getReturnType() == boolean.class && m.getName().toLowerCase(java.util.Locale.ROOT).contains("lightready")) chunkLit = m;
+        }
+        if (chunkLit == null) return 0;
+        int cx = net.minecraft.util.Mth.floor(x) >> 4, cz = net.minecraft.util.Mth.floor(z) >> 4, n = 0;
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                var ch = mc.level.getChunkSource().getChunk(cx + dx, cz + dz, false);
+                if (ch == null) continue;
+                try {
+                    if (!(Boolean) chunkLit.invoke(ch)) n++;
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                }
+            }
+        return n;
+    }
+
+    private static java.lang.reflect.Method lightQueue;
+    private static boolean lightLooked;
+
+    /** Your game has no chunk light still waiting to be worked out (true if that can't be told). */
+    public static boolean lightDone(Minecraft mc) {
+        if (mc.level == null) return true;
+        if (!lightLooked) {
+            lightLooked = true;
+            try {
+                lightQueue = mc.level.getClass().getMethod("isLightUpdateQueueEmpty");
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                lightQueue = null;
+            }
+        }
+        if (lightQueue == null) return true;
+        try {
+            return (Boolean) lightQueue.invoke(mc.level);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return true;
+        }
     }
 
     private static java.lang.reflect.Field graphField;
@@ -228,6 +279,6 @@ public final class RenderReady {
 
     public static String describe(Minecraft mc) {
         return "visible=" + visibleSections(mc) + " field=" + (sodiumVisible() != -2 ? "sodium" : visible == null ? "?" : visible.getName())
-            + " flawless=" + (FlawlessFrames.available() ? (FlawlessFrames.isOn() ? "on" : "off") : "none") + " frames=" + ShotCamera.frames + " allCompiled=" + allCompiled(mc) + " smartCullField=" + (smartCull != null) + " " + distances(mc);
+            + " flawless=" + (FlawlessFrames.available() ? (FlawlessFrames.isOn() ? "on" : "off") : "none") + " light=" + (lightLooked && lightQueue == null ? "?" : lightDone(mc) ? "done" : "waiting") + " frames=" + ShotCamera.frames + " allCompiled=" + allCompiled(mc) + " smartCullField=" + (smartCull != null) + " " + distances(mc);
     }
 }
