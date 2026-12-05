@@ -467,6 +467,12 @@ CI run. `.github/scripts/glxshim.c` (built by scenes.yml and found by the game a
 everything else on to the real ones, copied under other names) leaves those wishes out so the OpenGL window opens; check `backend` (GF_BACKEND) reads the game's own log and fails unless the asked
 backend is the one used. Input `backend=vulkan` runs the old way.
 
+Pictures with Sodium: Sodium draws what's in view a little at a time from its own list, so the game's own "all drawn"
+signs said ready too early and World Tour postcards came out as an empty square (no landmark, no couple). The mod now
+takes Sodium's "flawless frames" switch (`FlawlessFrames`, entry point `frex_flawless_frames`) and turns it on while a
+picture camera or selfie is in charge; `RenderReady` counts Sodium's own sections in view. Checks: `his_mods` needs
+the switch handed over, `tour_postcards_finished` needs every postcard snapped with it on.
+
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or
 GF_MONKEY_SEEDS), 150 random steps each, out on open ground: her menu buttons (the same packets her menu sends, with
 random but possible arguments), interactions started, answered, loved and stopped at random or left running, every

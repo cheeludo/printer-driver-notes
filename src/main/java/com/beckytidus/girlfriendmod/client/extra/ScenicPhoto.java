@@ -73,6 +73,8 @@ public final class ScenicPhoto {
     private static int snapped = -1;
     /** For tests: how many ticks the last picture waited for the world to be drawn. */
     public static volatile int lastWait;
+    /** For tests: how the renderer stood the moment the last picture was taken (Sodium: its frames-finished switch). */
+    public static volatile String lastSnapState = "";
 
     public static boolean busy() {
         return ticks >= 0;
@@ -98,6 +100,7 @@ public final class ScenicPhoto {
         if (snapped < 0 && ticks >= SNAP_AT && (RenderReady.ready(mc, frame0, 40) || ticks >= MAX_WAIT)) {
             snapped = ticks;
             lastWait = ticks;
+            lastSnapState = RenderReady.describe(mc);
             String cap = caption, who = from;
             Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
                 try {

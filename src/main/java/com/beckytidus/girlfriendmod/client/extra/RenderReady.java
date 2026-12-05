@@ -42,8 +42,34 @@ public final class RenderReady {
     private RenderReady() {
     }
 
+    private static java.lang.reflect.Method sodiumInstance, sodiumVisible;
+    private static boolean sodiumLooked;
+
+    /** Sodium's own count of sections in view (it keeps its own list; the game's stays empty), or -2 without Sodium. */
+    static int sodiumVisible() {
+        if (!sodiumLooked) {
+            sodiumLooked = true;
+            try {
+                Class<?> c = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer");
+                sodiumInstance = c.getMethod("instanceNullable");
+                sodiumVisible = c.getMethod("getVisibleChunkCount");
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                sodiumInstance = null;
+            }
+        }
+        if (sodiumInstance == null) return -2;
+        try {
+            Object r = sodiumInstance.invoke(null);
+            return r == null ? -1 : (Integer) sodiumVisible.invoke(r);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return -1;
+        }
+    }
+
     /** How many sections are in view right now (-1 if it can't be told). */
     public static int visibleSections(Minecraft mc) {
+        int s = sodiumVisible();
+        if (s != -2) return s;
         if (!looked) {
             looked = true;
             for (Class<?> c = mc.levelRenderer.getClass(); c != null && visible == null; c = c.getSuperclass())
@@ -201,6 +227,7 @@ public final class RenderReady {
     }
 
     public static String describe(Minecraft mc) {
-        return "visible=" + visibleSections(mc) + " field=" + (visible == null ? "?" : visible.getName()) + " frames=" + ShotCamera.frames + " allCompiled=" + allCompiled(mc) + " smartCullField=" + (smartCull != null) + " " + distances(mc);
+        return "visible=" + visibleSections(mc) + " field=" + (sodiumVisible() != -2 ? "sodium" : visible == null ? "?" : visible.getName())
+            + " flawless=" + (FlawlessFrames.available() ? (FlawlessFrames.isOn() ? "on" : "off") : "none") + " frames=" + ShotCamera.frames + " allCompiled=" + allCompiled(mc) + " smartCullField=" + (smartCull != null) + " " + distances(mc);
     }
 }

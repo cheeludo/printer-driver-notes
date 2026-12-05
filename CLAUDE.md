@@ -47,6 +47,13 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
 - Dec 4 20:38 PT his ask "find more bugs, make no mistakes". His PC runs Sodium 0.9.2 + Iris 1.11.7 (mods folder): CI
   never did. scenes.yml input mods=sodium downloads those into the test game (check his_mods). His logs (latest.log
   Dec 3) showed only old, fixed things (snow globe texture, profile .tmp race) and vanilla noise.
+- Found Dec 4 night: his game draws with OpenGL ("Using graphics backend OpenGL", RTX 4070), but EVERY CI run so far
+  fell back to Vulkan (Xvfb's software GL has no sRGB window config: "Couldn't find matching GLX visual"; Iris then
+  crashed on it). .github/scripts/glxshim.c stands in for libGLX.so.0/libGL.so.1 (LD_LIBRARY_PATH) and drops the
+  sRGB/multisample wish: OpenGL is now the default (input backend=vulkan for the old way), check `backend`.
+  mods=sodium or sodium+iris. Sodium+Iris+OpenGL pictures match the Vulkan ones (hands_feet, pose, figure screen).
+- Real bug found with it: a costume role (Roleplay.restore) put its costume back on over a towel after a reload
+  (fixed c0e996c; save_reload now runs in a role). Full sodium+iris run 47494471939 on c0e996c going.
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;

@@ -22,6 +22,9 @@
 		],
 		"client": [
 			"com.beckytidus.girlfriendmod.GirlfriendModClient"
+		],
+		"frex_flawless_frames": [
+			"com.beckytidus.girlfriendmod.client.extra.FlawlessFrames"
 		]
 	},
 	"mixins": [

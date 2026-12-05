@@ -17,6 +17,8 @@ public final class ShotCamera {
      * gaps" shortcut works from where you stand, and hid far landmarks from the camera); back to normal after.
      */
     public static void cull(net.minecraft.client.Minecraft mc) {
+        // (with Sodium: every frame finished while a picture camera is in charge, see FlawlessFrames)
+        FlawlessFrames.set(active || SelfieClient.busy());
         if (active && !cullOff) {
             cullWas = RenderReady.smartCull(mc, false);
             cullOff = true;
