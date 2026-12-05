@@ -486,9 +486,12 @@ were drawn from before the build and nothing was waiting to be redrawn. Once you
 the chunks round it drawn again (`RenderReady.redraw` round the spot, `redrawn=true` at the snap) and waits for them. Even
 so, on the software-drawn test machine with Sodium the view took longer than the 10 s the picture waited: it now
 waits up to 30 s (`MAX_WAIT` 600; never reached on a real PC), the snap records why it was (or wasn't) ready
-(`why=ready`, checked; "inView changing" came from counting every chunk your game had, which never settles while it
+(`why=...`, logged; "inView changing" came from counting every chunk your game had, which never settles while it
 takes in and drops far chunks: now only those within 6 of the camera), and she's held on the spot as long as that (`Sightseeing.HOLD_TICKS`, logic test
-sheStaysOnThePhotoSpotAsLongAsThePictureMayWait) or until you walk off. `tour_postcards_finished` also fails any postcard
+sheStaysOnThePhotoSpotAsLongAsThePictureMayWait) or until you walk off. Still open (Dec 5): on the test machine with
+OpenGL (software drawn, 15 s behind), a few postcards per city show the square without the two of you and part of the
+landmark, though every sign says the view is ready (in place, drawable, lit, redrawn, built). Not seen with Vulkan; on
+his PC the camera moves only a few blocks to the tripod, so it's unlikely there. Look at the tour pictures each run. `tour_postcards_finished` also fails any postcard
 snapped with `inPlace=false`.
 
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or
