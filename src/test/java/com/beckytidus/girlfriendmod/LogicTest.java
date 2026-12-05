@@ -1527,6 +1527,52 @@ class LogicTest {
     }
 
     @Test
+    void herDiaryIsAboutYouWhenSheSaysItToYou() {
+        // "I was just thinking... Our first real date. I think I'm falling for him." was said to his face (random player)
+        assertEquals("Our first real date. I think I'm falling for you.", com.beckytidus.girlfriendmod.util.GirlfriendText.toYou("Our first real date. I think I'm falling for him."));
+        assertEquals("Fell asleep in your arms.", com.beckytidus.girlfriendmod.util.GirlfriendText.toYou("Fell asleep in his arms."));
+        assertEquals("I hope you make me soup.", com.beckytidus.girlfriendmod.util.GirlfriendText.toYou("I hope he makes me soup."));
+        assertEquals("You were sad today. I held you for a long time. I hope you know how loved you are.",
+            com.beckytidus.girlfriendmod.util.GirlfriendText.toYou("He was sad today. I held him for a long time. I hope he knows how loved he is."));
+        assertEquals("I made it VERY clear you're mine.", com.beckytidus.girlfriendmod.util.GirlfriendText.toYou("I made it VERY clear he's mine."));
+        assertEquals("You always say you love me.", com.beckytidus.girlfriendmod.util.GirlfriendText.toYou("He always says he loves me."));
+        assertEquals("You try so hard and you watch over me.", com.beckytidus.girlfriendmod.util.GirlfriendText.toYou("He tries so hard and he watches over me."));
+        assertEquals("The hen is here. Shelly helped.", com.beckytidus.girlfriendmod.util.GirlfriendText.toYou("The hen is here. Shelly helped."));
+    }
+
+    @Test
+    void wordsThatGoOnFromAnActionKeepIt() {
+        // her actions are played, not typed; but "*sings your name in a silly little tune* ...that's the whole song" came
+        // out as "that's the whole song" on its own
+        String sing = "*sings your name in a silly little tune* ...that's the whole song. It's a masterpiece.";
+        assertTrue(com.beckytidus.girlfriendmod.util.GirlfriendText.spoken(sing, sing.replaceAll("\\*[^*]{1,80}\\*", "")).startsWith("*sings your name"));
+        String giggle = "*giggles* You're sweet~";
+        assertEquals("You're sweet~", com.beckytidus.girlfriendmod.util.GirlfriendText.spoken(giggle, giggle.replaceAll("\\*[^*]{1,80}\\*", "")));
+        String kiss = "...that was our first kiss. *touches her lips* I'm never forgetting today.";
+        assertEquals("That was our first kiss. I'm never forgetting today.", com.beckytidus.girlfriendmod.util.GirlfriendText.spoken(kiss, kiss.replaceAll("\\*[^*]{1,80}\\*", "")));
+    }
+
+    @Test
+    void askingForASelfieTakesOne() {
+        // "take a selfie" got a line about scrolling her phone (random player): it takes one of you two now
+        var S = com.beckytidus.girlfriendmod.util.GirlfriendText.SELFIE;
+        for (String q : new String[]{"take a selfie", "let's take a selfie", "selfie!", "selfie time", "can we take a picture together?", "babe, take a selfie with me", "snap a pic of us"})
+            assertTrue(S.matcher(q).matches(), q);
+        for (String q : new String[]{"i hate selfies", "that selfie was cute", "where is the selfie stick", "take a picture of the sunset"})
+            assertFalse(S.matcher(q).matches(), q);
+    }
+
+    @Test
+    void sheKnowsWhereAreWe() {
+        // "where are we" got "That's a mystery~" (random player): it's understood now, in its usual forms, and only those
+        var W = com.beckytidus.girlfriendmod.util.GirlfriendText.WHERE_ARE_WE;
+        for (String q : new String[]{"where are we", "where are we?", "Where are we right now?", "where am i", "babe where are we", "babe, where are we?", "what is this place"})
+            assertTrue(W.matcher(q).matches(), q);
+        for (String q : new String[]{"where are my diamonds", "where are we having dinner tonight with your mom", "we are here", "where's the car", "where are we going"})
+            assertFalse(W.matcher(q).matches(), q);
+    }
+
+    @Test
     void sheSaysAnBeforeAVowel() {
         // "Ooh, a Umbrella!" (the random player gave her one): "an Umbrella" now, wherever she names a thing
         assertEquals("an Umbrella", com.beckytidus.girlfriendmod.util.GirlfriendText.a("Umbrella"));
@@ -1549,7 +1595,7 @@ class LogicTest {
         // her role's filler line ("Hmm? Tell me more, nya~") only for small talk; questions and things she understands get
         // her real answer (the random player found "where are we" and "tell me a joke" answered with the filler)
         for (String q : new String[]{"where are we", "tell me a joke", "what time is it", "how are you", "what do you want to do?", "are you hungry",
-            "do you like pizza", "i'm sad", "good morning", "what's your name", "?"})
+            "do you like pizza", "i'm sad", "good morning", "what's your name", "?", "I'm leaving", "bye", "wait here", "I'm sorry"})
             assertFalse(com.beckytidus.girlfriendmod.interaction.Roleplay.smallTalk(q), q);
         for (String q : new String[]{"lol", "hehe", "yes", "hmm"})
             assertTrue(com.beckytidus.girlfriendmod.interaction.Roleplay.smallTalk(q), q);

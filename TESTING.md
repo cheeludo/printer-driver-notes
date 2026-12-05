@@ -478,7 +478,13 @@ and you fell to your death): out of a private jet, a helicopter and the fighter 
 ground below at full health (`SeatSafety.outAt`). After you die she also comes even if her rescue had started a scene
 with you (it ends). It leaves the game as it found it (`leftClean=yes`: settings, where you were, no scene running
 - her rescue as you went down once left a hold scene up and every later picture from above came out as sky -, no
-screen open, your own eyes). Talking: when she's close (16), free and not sulking she answers
+screen open, your own eyes). What she answers fits (from the random player's chat): "where are we" names the place or
+the land and roughly where (`whereWeAre`, logic test `sheKnowsWhereAreWe`), "take a selfie" takes one of you two
+(logic test `askingForASelfieTakesOne`), "I'm leaving" isn't answered with a costume role's filler, her diary isn't
+read out about you as "him" (`GirlfriendText.toYou`, logic test `herDiaryIsAboutYouWhenSheSaysItToYou`), and words
+that go on from an action keep it ("*sings your name...* ...that's the whole song"; `GirlfriendText.spoken`, logic
+test `wordsThatGoOnFromAnActionKeepIt`). Telling her to wait/follow when she already is gets a yes, not a random line.
+Talking: when she's close (16), free and not sulking she answers
 within 7 seconds, and "wait here" / "follow me" do what they say. Logic test `inARoleSheStillAnswersRealQuestions`: in a
 costume role her filler line ("Hmm? Tell me more, nya~") only answers small talk (the random player found "where are
 we" and "tell me a joke" answered with it). Every problem is a "GF MONKEY BUG" line with its seed, step and what was done;

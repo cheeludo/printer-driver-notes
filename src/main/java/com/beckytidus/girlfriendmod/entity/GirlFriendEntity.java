@@ -800,8 +800,9 @@ public class GirlFriendEntity extends PathfinderMob {
             m.appendReplacement(out, "");
         }
         m.appendTail(out);
-        return out.toString().replaceAll("\\s{2,}", " ").replaceAll("^[\\s.,]+", "").replaceAll("\\s+([,.!?~])", "$1").strip();
+        return com.beckytidus.girlfriendmod.util.GirlfriendText.spoken(message, out.toString());
     }
+
 
     /** Hug (0) or kiss (1) you now if she's close, else run over and do it when she gets there. */
     private void giveAffection(ServerPlayer owner, int kind) {

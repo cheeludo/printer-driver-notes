@@ -681,13 +681,29 @@ final class Monkey {
         });
         PENDING.addAll(newLogProblems());
         CHAT_SEEN.clear();
+        int selfies0 = com.beckytidus.girlfriendmod.interaction.SceneActions.selfies;
         ctx.runOnClient(mc -> mc.player.connection.sendChat(line));
         boolean answered = false;
+        String answer = "";
         for (int t = 0; t < 10 && !answered; t++) {
             ctx.waitTicks(15);
             PENDING.addAll(newLogProblems());
-            for (String l : CHAT_SEEN) if (!name.isEmpty() && l.contains("\u2665 " + name + ":")) answered = true;
+            for (String l : CHAT_SEEN)
+                if (!name.isEmpty() && l.contains("\u2665 " + name + ":")) {
+                    answered = true;
+                    answer = l.substring(l.indexOf("\u2665 " + name + ":"));
+                }
         }
+        // what she said makes sense for what was said (the random player found "where are we" -> "That's a mystery~",
+        // "take a selfie" -> a line about her phone, "I'm leaving" -> "Tell me more, nya~")
+        if (answered && line.equals("where are we") && !answer.matches("(?i).*(around -?\\d|we're at|this is|nether|the end|, silly).*"))
+            bug(seed, step, "said \"where are we\"", "\"where are we\" got: " + answer);
+        if (answered && line.equals("take a selfie") && com.beckytidus.girlfriendmod.interaction.SceneActions.selfies == selfies0 && !answer.matches("(?i).*(come here|get over here).*"))
+            bug(seed, step, "said \"take a selfie\"", "\"take a selfie\" took none: " + answer);
+        if (answered && line.equals("I'm leaving") && answer.matches("(?i).*tell me more.*"))
+            bug(seed, step, "said \"I'm leaving\"", "\"I'm leaving\" got the role's filler: " + answer);
+        if (answered && answer.matches("(?i).*\\b(falling for him|his arms|he makes me|he's mine)\\b.*"))
+            bug(seed, step, "said \"" + line + "\"", "she talked about you as \"him\" to your face: " + answer);
         String shortLine = line.length() > 30 ? line.substring(0, 30) + "..." : line;
         // "wait here" / "follow me" do what they say
         if (!name.isEmpty() && (line.equals("wait here") || line.equals("follow me"))) {

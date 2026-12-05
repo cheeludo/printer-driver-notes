@@ -105,7 +105,7 @@ public final class Roleplay {
             new String[]{"*ears go flat and she hides her face* Nyaa... you can't say that to the staff~ say it again",
                 "*purrs very loudly* I love you too, %s~", "*curls up against your arm* Nya... best customer ever ♥"},
             new String[]{"*twirls her apron* Isn't it cute? The paw pocket was my idea~ nya",
-                "*wiggles her ears* They're real. Shh. Don't tell anyone~", "Purr~ compliments make maids work harder, you know!"},
+                "*wiggles her cat ears* The ears are real, you know. Shh. Don't tell anyone~", "Purr~ compliments make maids work harder, you know!"},
             new String[]{"Right away, %s~! *scurries off and comes back* ...What was it again? Nya~",
                 "Of course, nya~ anything for my favorite master— I mean customer~", "*nods, ears bouncing* One order of whatever you want, coming up~",
                 "Hmm? *tilts her head like a curious kitty* Tell me more, nya~"},
@@ -311,6 +311,8 @@ public final class Roleplay {
     public static boolean smallTalk(String content) {
         var p = com.beckytidus.girlfriendmod.talk.Understand.read(content);
         if (p.question || content.trim().endsWith("?") || !p.topics.isEmpty()) return false;
+        // (leaving, goodbyes, things she should do: "I'm leaving" got "Tell me more, nya~")
+        if (content.toLowerCase(java.util.Locale.ROOT).matches(".*\\b(leav\\w*|bye|goodbye|good ?night|gotta go|got to go|going|wait|follow|stay|come|stop|help|sorry|love|miss)\\b.*")) return false;
         // (a topic she has things to say about: "take a selfie", "the police are after me")
         if (!com.beckytidus.girlfriendmod.talk.Topics.match(com.beckytidus.girlfriendmod.talk.Understand.normalise(content)).isEmpty()) return false;
         for (var a : p.acts) if (!SMALL.contains(a)) return false;

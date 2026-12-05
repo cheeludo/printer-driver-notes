@@ -254,6 +254,27 @@ public final class GirlfriendChatHandler {
             if (content.matches(".*where.{0,6} (my|the|our|all my|all the|all our) [a-z _]+\\??")) return;
         }
 
+        // "where are we": she says (the place, or the land and roughly where) - it used to be "That's a mystery~"
+        if (com.beckytidus.girlfriendmod.util.GirlfriendText.WHERE_ARE_WE.matcher(content).matches()) {
+            sender.level().getServer().execute(() -> gf.sayReply(whereWeAre(gf, sender)));
+            LAST_REPLY.put(gf.getUUID(), sender.level().getServer().getTickCount());
+            return;
+        }
+
+        // "take a selfie": she takes one of you two (it used to get a line about her phone)
+        if (com.beckytidus.girlfriendmod.util.GirlfriendText.SELFIE.matcher(content).matches()) {
+            sender.level().getServer().execute(() -> {
+                if (gf.isInInteraction() || gf.distanceTo(sender) > 8 || gf.level() != sender.level()) {
+                    gf.sayReply(gf.pick("Come here first, silly~ I want us both in it!", "Get over here and we'll take one~"));
+                    return;
+                }
+                gf.sayReply(gf.pick("Selfie time~ squeeze in! *holds the phone up*", "Okay okay, smile! 3... 2... 1~", "Ooh yes, get close~ *leans her head on your shoulder*"));
+                com.beckytidus.girlfriendmod.interaction.SceneActions.selfie(gf, sender, "Us~ ");
+            });
+            LAST_REPLY.put(gf.getUUID(), sender.level().getServer().getTickCount());
+            return;
+        }
+
         String command = DialogueData.commandIn(content);
         if (command != null && (addressed || nearby.size() == 1)) {
             boolean wantFollow = "follow".equals(command);
@@ -261,6 +282,11 @@ public final class GirlfriendChatHandler {
                 sender.level().getServer().execute(gf::toggle);
                 return;
             }
+            // already doing it: she says so (instead of an answer to something else)
+            sender.level().getServer().execute(() -> gf.sayReply(wantFollow
+                ? gf.pick("I'm right here~ not going anywhere.", "Already right behind you, silly~", "Lead the way, I'm with you.")
+                : gf.pick("I'm staying put~ come back for me, okay?", "Not moving an inch. Promise~", "Still here, waiting for you~")));
+            return;
         }
 
         int now = sender.level().getServer().getTickCount();
@@ -292,5 +318,26 @@ public final class GirlfriendChatHandler {
             if (reply.emote.equals("shy")) gf.setExpression(GirlFriendEntity.FACE_BLUSH, 80);
             DelayedChatReply.scheduleTyped(sender, gf, reply.joined());
         });
+    }
+
+
+    /** Where you two are, the way she'd say it. */
+    static String whereWeAre(com.beckytidus.girlfriendmod.entity.GirlFriendEntity gf, ServerPlayer p) {
+        var server = p.level().getServer();
+        net.minecraft.core.BlockPos at = p.blockPosition();
+        String place = com.beckytidus.girlfriendmod.city.Here.placeAt(server, at);
+        if (place != null) {
+            String name = com.beckytidus.girlfriendmod.city.Here.nameOf(place);
+            return gf.pick("We're at " + name + "~", "This is " + name + "! *looks around happily*", name.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + name.substring(1) + ", silly~ with you.");
+        }
+        String dim = p.level().dimension().toString();
+        if (dim.contains("the_nether")) return gf.pick("The Nether. It's way too hot... stay close to me.", "We're in the Nether! Let's not stay long, okay?");
+        if (dim.contains("the_end")) return gf.pick("The End... it's so quiet out here. Hold my hand.", "We're in the End! Don't fall off anything, please.");
+        String biome = ((net.minecraft.server.level.ServerLevel) p.level()).getBiome(at).getRegisteredName();
+        biome = biome.substring(biome.indexOf(':') + 1).replace('_', ' ');
+        String around = "around " + at.getX() + ", " + at.getZ();
+        return gf.pick("Somewhere in the " + biome + ", " + around + "~ wherever it is, I'm with you.",
+            "Out in the " + biome + "! " + around.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + around.substring(1) + ", if you need it.",
+            "The " + biome + "~ (" + at.getX() + ", " + at.getZ() + ") Pretty, isn't it?");
     }
 }

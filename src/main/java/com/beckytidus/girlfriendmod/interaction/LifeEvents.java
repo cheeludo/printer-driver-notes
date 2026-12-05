@@ -222,7 +222,8 @@ public final class LifeEvents {
         List<String> mine = memories();
         if (!mine.isEmpty() && gf.getRandom().nextInt(3) == 0) {
             String one = mine.get(gf.getRandom().nextInt(mine.size()));
-            return gf.pick("*smiles to herself* I was just thinking... ", "Remember? ", "You know what I think about sometimes? ") + one;
+            // (her diary writes about you as "him": said to you, it's "you" - "I think I'm falling for him" was said out loud)
+            return gf.pick("*smiles to herself* I was just thinking... ", "Remember? ", "You know what I think about sometimes? ") + com.beckytidus.girlfriendmod.util.GirlfriendText.toYou(one);
         }
         if (firsts.isEmpty()) return null;
         List<String> keys = new ArrayList<>(firsts.keySet());
