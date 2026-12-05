@@ -149,7 +149,10 @@ final class Monkey {
             pl.getAbilities().mayfly = youWere[5] > 0;
             pl.getAbilities().flying = youWere[6] > 0;
             pl.onUpdateAbilities();
-            pl.teleportTo(server.overworld(), youWere[0], youWere[1], youWere[2], java.util.Set.of(), (float) youWere[3], (float) youWere[4], true);
+            // (and if you weren't flying, on the ground there: the floor you stood on may be gone by now - the last
+            // test's grass patch was - and you fell to your death)
+            double y = youWere[6] > 0 ? youWere[1] : ground(server.overworld(), net.minecraft.util.Mth.floor(youWere[0]), net.minecraft.util.Mth.floor(youWere[2])).getY();
+            pl.teleportTo(server.overworld(), youWere[0], y, youWere[2], java.util.Set.of(), (float) youWere[3], (float) youWere[4], true);
             pl.resetFallDistance();
         });
         ctx.waitTicks(40);
