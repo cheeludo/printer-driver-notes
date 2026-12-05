@@ -36,7 +36,21 @@ public class SceneShots implements FabricClientGameTest {
         if (extra != null && !extra.isBlank()) {
             boolean sodium = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium");
             boolean iris = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
-            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK his_mods asked={} sodium={} iris={} {}", extra, sodium, iris, sodium && iris ? "PASS" : "FAIL");
+            boolean ok = sodium && (iris || !extra.contains("iris"));
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK his_mods asked={} sodium={} iris={} {}", extra, sodium, iris, ok ? "PASS" : "FAIL");
+        }
+        // the drawing backend his PC uses (OpenGL; the test machine's display needs the glxshim for it, without it the
+        // game quietly falls back to Vulkan and nothing here would be tested the way he plays)
+        String wantBackend = System.getenv("GF_BACKEND");
+        if (wantBackend != null && !wantBackend.isBlank()) {
+            String got = "unknown";
+            try {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("Using graphics backend (\\w+)")
+                    .matcher(java.nio.file.Files.readString(ctx.computeOnClient(mc -> mc.gameDirectory.toPath().resolve("logs").resolve("latest.log"))));
+                if (m.find()) got = m.group(1);
+            } catch (Exception e) { got = "log unreadable: " + e.getMessage(); }
+            com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK backend asked={} got={} {}", wantBackend, got,
+                got.equalsIgnoreCase(wantBackend) ? "PASS" : "FAIL");
         }
         if (TestPlan.exportOnly()) {
             exportWorld(ctx);

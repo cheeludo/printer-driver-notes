@@ -69,6 +69,9 @@ tasks.matching { it.name == "runClientGameTest" }.configureEach {
 	environment("GF_SCENES", System.getenv("GF_SCENES") ?: "")
 	environment("GF_SHARD", System.getenv("GF_SHARD") ?: "")
 	environment("GF_MODS", System.getenv("GF_MODS") ?: "")
+	// OpenGL on the test display, as on his PC (.github/scripts/glxshim.c, set up by scenes.yml)
+	environment("GF_BACKEND", System.getenv("GF_BACKEND") ?: "")
+	if (System.getenv("SDL_OPENGL_LIBRARY")) environment("SDL_OPENGL_LIBRARY", System.getenv("SDL_OPENGL_LIBRARY"))
 }
 
 processResources {

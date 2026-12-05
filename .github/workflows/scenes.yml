@@ -17,8 +17,12 @@ on:
         description: "Only these tests (comma-separated names). Empty = everything, in 7 parts at once."
         required: false
         default: ""
+      backend:
+        description: "Drawing backend: 'opengl' (as on his PC; the test display gets the glxshim for it) or 'vulkan'. Mods always use OpenGL (Iris needs it)."
+        required: false
+        default: "opengl"
       mods:
-        description: "Extra mods to run the game with, as on his PC: 'sodium' (Sodium + Iris, his versions). Empty = plain game."
+        description: "Extra mods to run the game with, as on his PC (his versions): 'sodium', or 'sodium+iris'. Empty = plain game."
         required: false
         default: ""
 
@@ -59,11 +63,13 @@ jobs:
       - name: virtual display and software graphics
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 > /dev/null
       - name: his rendering mods (Sodium + Iris, the versions in his mods folder)
-        if: ${{ inputs.mods == 'sodium' }}
+        if: ${{ inputs.mods == 'sodium' || inputs.mods == 'sodium+iris' }}
         run: |
           mkdir -p extra-mods
           # (found by the exact file names in his mods folder)
-          for pf in "sodium sodium-fabric-0.9.2+mc26.3.jar" "iris iris-fabric-1.11.7+mc26.3.jar"; do
+          list="sodium sodium-fabric-0.9.2+mc26.3.jar"
+          [ "${{ inputs.mods }}" = "sodium+iris" ] && list="$list;iris iris-fabric-1.11.7+mc26.3.jar"
+          IFS=';'; for pf in $list; do unset IFS
             set -- $pf
             url=$(curl -fsSL "https://api.modrinth.com/v2/project/$1/version" | jq -r --arg f "$2" '.[] | .files[] | select(.filename==$f) | .url' | head -1)
             echo "$1 $2 -> $url"
@@ -75,6 +81,14 @@ jobs:
             fi
           done
           ls -la extra-mods
+      - name: OpenGL on the test display (as on his PC)
+        if: ${{ inputs.backend != 'vulkan' || inputs.mods != '' }}
+        run: |
+          # Xvfb's software GL has no sRGB/multisample configs, so the game's OpenGL window fails and it falls back to
+          # Vulkan; this stand-in for libGL leaves those wishes out (.github/scripts/glxshim.c)
+          gcc -shared -fPIC -O2 -o "$RUNNER_TEMP/libglxshim.so" .github/scripts/glxshim.c -Wl,--no-as-needed "$(ls /usr/lib/x86_64-linux-gnu/libGL.so.1)" -ldl
+          echo "SDL_OPENGL_LIBRARY=$RUNNER_TEMP/libglxshim.so" >> "$GITHUB_ENV"
+          echo "GF_BACKEND=OpenGL" >> "$GITHUB_ENV"
       - name: run the game tests (part ${{ matrix.part }})
         env:
           GF_SCENES: ${{ inputs.scenes }}
