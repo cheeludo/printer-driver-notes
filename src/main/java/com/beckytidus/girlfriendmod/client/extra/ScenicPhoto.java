@@ -102,6 +102,25 @@ public final class ScenicPhoto {
 
     private static Vec3 spot;
 
+    /** For tests: where the lens, you and she are in your game at the snap, and whether her part of the world is drawn. */
+    static String where(Minecraft mc) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format(java.util.Locale.ROOT, "lens=%.1f,%.1f,%.1f aim=%.1f,%.1f,%.1f", lens.x, lens.y, lens.z, aim.x, aim.y, aim.z));
+        if (mc.player != null) sb.append(String.format(java.util.Locale.ROOT, " you=%.1f,%.1f,%.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ()));
+        var her = herId < 0 || mc.level == null ? null : mc.level.getEntity(herId);
+        if (her != null) {
+            sb.append(String.format(java.util.Locale.ROOT, " her=%.1f,%.1f,%.1f", her.getX(), her.getY(), her.getZ()));
+            try {
+                var m = mc.levelRenderer.getClass().getMethod("isSectionCompiled", net.minecraft.core.BlockPos.class);
+                sb.append(" herSectionDrawn=").append(m.invoke(mc.levelRenderer, her.blockPosition()));
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                sb.append(" herSectionDrawn=?");
+            }
+            sb.append(" cam=").append(mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().getName().getString());
+        } else sb.append(" her=none");
+        return sb.toString();
+    }
+
     private static double horizontal(Vec3 a, Vec3 b) {
         double dx = a.x - b.x, dz = a.z - b.z;
         return Math.sqrt(dx * dx + dz * dz);
@@ -138,7 +157,7 @@ public final class ScenicPhoto {
         if (snapped < 0 && ticks >= SNAP_AT && ((here && RenderReady.ready(mc, frame0, 40)) || ticks >= (here ? MAX_WAIT : 2 * MAX_WAIT))) {
             snapped = ticks;
             lastWait = ticks;
-            lastSnapState = RenderReady.describe(mc) + " inPlace=" + here;
+            lastSnapState = RenderReady.describe(mc) + " inPlace=" + here + " " + where(mc);
             String cap = caption, who = from;
             Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
                 try {
