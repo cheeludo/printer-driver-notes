@@ -53,7 +53,16 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
   sRGB/multisample wish: OpenGL is now the default (input backend=vulkan for the old way), check `backend`.
   mods=sodium or sodium+iris. Sodium+Iris+OpenGL pictures match the Vulkan ones (hands_feet, pose, figure screen).
 - Real bug found with it: a costume role (Roleplay.restore) put its costume back on over a towel after a reload
-  (fixed c0e996c; save_reload now runs in a role). Full sodium+iris run 47494471939 on c0e996c going.
+  (fixed c0e996c; save_reload now runs in a role). Full sodium+iris run 47494471939 (c0e996c): 269/269, pictures
+  looked at: World Tour postcards of an empty square / half a landmark. Fixes 2f50525..adb81d8: Sodium's flawless
+  frames switch while a picture camera/selfie is on (FlawlessFrames, entry point frex_flawless_frames; his_mods checks
+  it), Sodium's own visible-section count, postcards wait until your game has you two on the spot (spot sent as
+  "with:<id>@x,z") and drawable, chunks lit and redrawn round the spot, up to 30 s (MAX_WAIT 600; she's held that long,
+  Sightseeing.HOLD_TICKS + logic test), "all chunks in" counts only chunks near the camera. Check
+  tour_postcards_finished. STILL OPEN (CI-only so far): a few postcards per city on OpenGL+llvmpipe come out without the
+  couple/part of the landmark though every sign says ready (TESTING.md). Not seen on Vulkan.
+- Full sodium+iris run 47527823784 on adb81d8 going -> look at pictures, then deliver (README Dec 5 section ready in
+  /tmp/deliver4/README.txt: towel/costume reload, where are we, selfie, wait/follow, her questions, diary, actions).
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
