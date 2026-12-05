@@ -473,6 +473,12 @@ takes Sodium's "flawless frames" switch (`FlawlessFrames`, entry point `frex_fla
 picture camera or selfie is in charge; `RenderReady` counts Sodium's own sections in view. Checks: `his_mods` needs
 the switch handed over, `tour_postcards_finished` needs every postcard snapped with it on.
 
+Postcards of an empty square (with or without Sodium, Dec 5): the server puts you two on the photo spot, but your game
+hears of it later (much later on the busy test machine, 15 s behind), and the picture was snapped at its fixed time.
+The spot now goes with the request ("with:<id>@x,z") and the picture waits until your game has you and her there
+(`ScenicPhoto.inPlace`, up to 20 s; then it counts its frames again). `tour_postcards_finished` also fails any postcard
+snapped with `inPlace=false`.
+
 The random player (`monkey`, `Monkey.java`, pictures `monkey_<seed>_<step>`): four fixed seeds (11, 22, 33, 44; or
 GF_MONKEY_SEEDS), 150 random steps each, out on open ground: her menu buttons (the same packets her menu sends, with
 random but possible arguments), interactions started, answered, loved and stopped at random or left running, every

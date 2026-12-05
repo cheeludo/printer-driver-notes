@@ -54,9 +54,22 @@ public final class ScenicPhoto {
         }
         caption = text;
         from = "Postcards";
+        herId = -1;
+        spot = null;
+        // ("...@x,z": where the server put you two for it, a World Tour photo spot)
+        int at = who.indexOf('@');
+        if (at >= 0) {
+            try {
+                String[] xz = who.substring(at + 1).split(",");
+                spot = new Vec3(Double.parseDouble(xz[0]), 0, Double.parseDouble(xz[1]));
+            } catch (RuntimeException ignored) {
+            }
+            who = who.substring(0, at);
+        }
         if (who.startsWith("with:") && mc.level != null) {
             try {
-                var e = mc.level.getEntity(Integer.parseInt(who.substring(5)));
+                herId = Integer.parseInt(who.substring(5));
+                var e = mc.level.getEntity(herId);
                 if (e != null) from = e.getName().getString();
             } catch (NumberFormatException ignored) {
             }
@@ -71,6 +84,28 @@ public final class ScenicPhoto {
     }
 
     private static int snapped = -1;
+    private static int herId = -1;
+
+    /**
+     * You (and she, if she's in it) are on the spot in your game: the server puts you both there, but your game hears
+     * of it a moment later (longer when it's busy, and she may come from far off, so your game has to be told she's
+     * there at all). A picture snapped before that was a postcard of an empty square.
+     */
+    static boolean inPlace(Minecraft mc) {
+        if (spot == null) return true; // (a picture where nobody was moved: a selfie, her photoshoot)
+        if (mc.player == null || mc.level == null) return false;
+        if (horizontal(mc.player.position(), spot) > 3.0) return false;
+        if (herId < 0) return true;
+        var her = mc.level.getEntity(herId);
+        return her != null && horizontal(her.position(), spot) <= 3.0;
+    }
+
+    private static Vec3 spot;
+
+    private static double horizontal(Vec3 a, Vec3 b) {
+        double dx = a.x - b.x, dz = a.z - b.z;
+        return Math.sqrt(dx * dx + dz * dz);
+    }
     /** For tests: how many ticks the last picture waited for the world to be drawn. */
     public static volatile int lastWait;
     /** For tests: how the renderer stood the moment the last picture was taken (Sodium: its frames-finished switch). */
@@ -97,10 +132,13 @@ public final class ScenicPhoto {
         if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
         ticks++;
         // she's in her pose by SNAP_AT; then wait until everything in view is drawn (far landmarks come in last)
-        if (snapped < 0 && ticks >= SNAP_AT && (RenderReady.ready(mc, frame0, 40) || ticks >= MAX_WAIT)) {
+        // (and you two are really there in your game: see inPlace; the frames count again from when you are)
+        boolean here = inPlace(mc);
+        if (!here) frame0 = ShotCamera.frames;
+        if (snapped < 0 && ticks >= SNAP_AT && ((here && RenderReady.ready(mc, frame0, 40)) || ticks >= (here ? MAX_WAIT : 2 * MAX_WAIT))) {
             snapped = ticks;
             lastWait = ticks;
-            lastSnapState = RenderReady.describe(mc);
+            lastSnapState = RenderReady.describe(mc) + " inPlace=" + here;
             String cap = caption, who = from;
             Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
                 try {

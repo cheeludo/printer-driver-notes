@@ -153,7 +153,8 @@ public final class Sightseeing {
         lastTarget = aim;
         String cam = String.format(Locale.ROOT, "%.2f %.2f %.2f %.2f %.2f %.2f", lens.x, lens.y, lens.z, aim.x, aim.y, aim.z);
         String caption = "📍 " + a.spot().name() + ", " + place;
-        ServerPlayNetworking.send(p, new PhonePayloads.Message("__scenic__", caption, cam, gf == null ? "solo" : "with:" + gf.getId()));
+        ServerPlayNetworking.send(p, new PhonePayloads.Message("__scenic__", caption, cam, (gf == null ? "solo" : "with:" + gf.getId())
+            + String.format(Locale.ROOT, "@%.2f,%.2f", mid.x, mid.z)));
         boolean first = stamp(p, a);
         int have = stamps(p).size(), total = WorldTour.spotCount();
         lastRing = a.key() + " her=" + (gf != null) + " first=" + first;

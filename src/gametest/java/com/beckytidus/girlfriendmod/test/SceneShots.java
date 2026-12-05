@@ -6385,7 +6385,7 @@ public class SceneShots implements FabricClientGameTest {
                             else lens = lens + " by " + what;
                         }
                         // the picture is taken once everything in view is drawn: wait for it (and the file)
-                        for (int w = 0; w < com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.MAX_WAIT + 20 && ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()); w += 5)
+                        for (int w = 0; w < 2 * com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.MAX_WAIT + 20 && ctx.computeOnClient(mc -> com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.busy()); w += 5)
                             ctx.waitTicks(5);
                         ctx.waitTicks(6);
                         com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF tour postcard waited {} ticks for the view (at the snap: {})", com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastWait,
@@ -6395,6 +6395,9 @@ public class SceneShots implements FabricClientGameTest {
                         TOUR_SNAPS[0]++;
                         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium") && !com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastSnapState.contains("flawless=on"))
                             TOUR_SNAPS[1]++;
+                        // and you two were on the spot in your game when it was snapped (postcards of an empty square:
+                        // the game heard of the move after the picture)
+                        if (!com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.lastSnapState.contains("inPlace=true")) TOUR_SNAPS[1]++;
                         java.nio.file.Path card = com.beckytidus.girlfriendmod.client.extra.ScenicPhoto.last;
                         String rung = sp.getServer().computeOnServer(server -> com.beckytidus.girlfriendmod.city.Sightseeing.lastRung());
                         boolean herIn = rung.contains("her=true");
@@ -6473,7 +6476,7 @@ public class SceneShots implements FabricClientGameTest {
                 });
                 com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_passport stamps/menuRows/kind={} photos={}/{} {}", pass, photosOk, photosAll,
                     pass.equals(photosAll + " " + cityN + " true") || pass.startsWith(photosOk + " " + cityN + " true") ? "PASS" : "FAIL");
-                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_postcards_finished taken={} snappedUnfinished={} sodium={} {}", TOUR_SNAPS[0], TOUR_SNAPS[1],
+                com.beckytidus.girlfriendmod.GirlfriendMod.LOGGER.info("GF CHECK tour_postcards_finished taken={} snappedUnfinishedOrEmpty={} sodium={} {}", TOUR_SNAPS[0], TOUR_SNAPS[1],
                     net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium"), TOUR_SNAPS[0] > 0 && TOUR_SNAPS[1] == 0 ? "PASS" : "FAIL");
                 // the World Tour menu opens from the travel menu and lists every city
                 ctx.runOnClient(mc -> mc.gui.setScreen(new com.beckytidus.girlfriendmod.client.extra.WorldTourScreen(null)));
