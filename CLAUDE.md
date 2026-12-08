@@ -68,7 +68,8 @@ Files for his PC go in one folder on his Desktop called `claude` (the mod jar co
 - READY TO DELIVER (PC offline at 15:45Z Dec 5): /mnt/user-data/outputs/deliver/ has girlfriend-mod-2.4.0.jar
   (release "latest" = 3c37601, 9203928 bytes), README.txt (Dec 5 section) and password.txt. Put the jar in
   Desktop\claude\mod AND installations\Fabric Loader 26.3\mods (replace), README.txt + password.txt in Desktop\claude;
-  check the jar size on the PC.
+  check the jar size on the PC. (Dec 8 01:56 PT he asked to cancel the automatic 3-hourly delivery checks: done, none
+  scheduled. Deliver only when he's back and asks / the PC is reachable in a session he started.)
 
 ## Dec 3 morning/afternoon (after his 09:44-09:56 PT messages)
 - His asks: move the real Valerie (New World (4)) here; Valerie in tune with the city world; interactions not working;
